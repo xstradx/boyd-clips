@@ -33,6 +33,16 @@ theirs.
 We measure their editing only. We never reuse their files, graphics, captions
 or audio. Our Shorts are always cut from our own copy of the public stream.
 
+## Evidence, not a template
+
+Nathan, 2026-09-28: *"i dont want you anchoring anything especially if its
+retarded youre sopposed to mog still"*. Every rival number is a hypothesis.
+Adopt a pattern only when it plausibly drives the views (continuous audio,
+ending on the consequence). Reject rival sloppiness even when it has views
+(clipped audio above 0 dBFS, words chopped at the head, spammy titles). Aim
+past them: tighter hooks, cleaner sound, better captions. Nathan's own old
+limits get the same test; the forced 45-59 s length is gone.
+
 ## What gets measured
 
 ### 1. The story edit: which moments, in what order
