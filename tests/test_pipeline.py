@@ -2258,8 +2258,8 @@ def test_short_render_uses_the_house_grade_in_both_paths(tmp_path, monkeypatch):
     tiles = ("crop=640:360:0:0", "crop=640:360:640:0")
     windows = (render.plan_fill_window(tiles[0], 1080 / 960), render.plan_fill_window(tiles[1], 1080 / 960))
     src = tmp_path / "src.mp4"
-    render.render_short(src, 0.0, segs, cfg, None, tmp_path / "legacy.mp4", tile_crops=windows)
-    render.render_short(src, 0.0, segs, cfg, None, tmp_path / "v2.mp4", tile_crops=windows,
+    render.render_short(src, 0.0, segs, cfg, None, tmp_path / "short.mp4", tile_crops=windows)
+    render.render_short(src, 0.0, segs, cfg, None, tmp_path / "short.mp4", tile_crops=windows,
                         duo_punch=[(windows[0], windows[1]), (windows[0], windows[1])])
     graphs = [cmd[cmd.index("-filter_complex") + 1] for cmd in captured]
     assert len(graphs) == 2

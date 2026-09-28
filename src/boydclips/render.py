@@ -2244,7 +2244,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if side == "above":
             pos = f"{{\\an1\\pos({x_left},{base_y - gap})}}"
         elif side == "below":
-            pos = f"{{\\an7\\pos({x_left},{base_y + gap})}}"
+            # y_top: moved under her face (layout.boyd_captions_off_face)
+            pos = f"{{\\an7\\pos({x_left},{int(c.get('y_top', base_y + gap))})}}"
         else:
             pos = f"{{\\an4\\pos({x_left},{rail_y})}}"
         if mode == "karaoke":
@@ -3643,10 +3644,12 @@ def render_short(
         if fonts_dir.is_dir() and any(fonts_dir.iterdir()):
             rel = os.path.relpath(fonts_dir, ass_path.parent).replace("\\", "/")
             tail += f":fontsdir='{rel}'"
-    # the end card's text, burned last so nothing grades or covers it
+    # the end card's text, burned last so nothing grades or covers it. Named
+    # after the output: short.mp4 and vertical_source.mp4 render into the same
+    # review folder, and a shared name let the second overwrite the first's.
     card_dir = ass_path.parent if ass_path is not None else out_path.parent
     card_dir.mkdir(parents=True, exist_ok=True)
-    card_ass = _cta_mod.write_end_card_ass(end_card, card_dir / "end_card.ass")
+    card_ass = _cta_mod.write_end_card_ass(end_card, card_dir / f"{out_path.stem}_end_card.ass")
     end_card["ass_path"] = str(card_ass)
     tail += f",ass={card_ass.name}:fontsdir='{os.path.relpath(fonts_dir, card_dir).replace(chr(92), '/')}'"
     tail += "[vbase]"

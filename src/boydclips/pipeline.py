@@ -1825,6 +1825,10 @@ class Pipeline:
                                          for s in ("above", "below", "center")},
                                "hard_breaks": cres["hard_breaks"], "qc": cap_qc,
                                "reveal_lag_s": cap_cfg.get("reveal_lag_s")}
+            rec["captions"]["moved_off_face"] = layout.boyd_captions_off_face(
+                cards, [seg.bottom for seg in comp["_segments"]], tiles.crops[1],
+                (anchors.get("tracks") or {}).get("bottom") or [],
+                [(s.start_s, s.end_s) for s in plan.segments], layout.caption_side_boxes(cap_cfg)[1])
             plan.captions = cards
             bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
             if bad_caps:
@@ -2446,13 +2450,14 @@ class Pipeline:
                         x, y, w, h = (float(v) for v in r[:4])
                         cx, cy = x + w / 2.0, y + h / 2.0
                         if tx <= cx <= tx + tw and ty <= cy <= ty + th:
-                            inside.append((w, (cx - tx) / tw, (cy - ty) / th, w / tw, h / th))
+                            eye_y = (float(r[5]) + float(r[7])) / 2.0      # YuNet's two eye landmarks
+                            inside.append((w, (cx - tx) / tw, (cy - ty) / th, w / tw, h / th, (eye_y - ty) / th))
                     role = "boyd" if (tile_map or {}).get("boyd") == name else "defendant"
                     pick = choose_subject_face(inside, role)
                     if pick:
-                        _w, fx, fy, fw, fh = pick
+                        _w, fx, fy, fw, fh, efy = pick
                         found[name].append((fx, fy, fw, fh))
-                        tracks[name].append((t, layout.Anchor(fx, fy, fw, fh, "yunet face", 1)))
+                        tracks[name].append((t, layout.Anchor(fx, fy, fw, fh, "yunet face", 1, efy)))
             try:
                 probe.unlink()
             except OSError:
