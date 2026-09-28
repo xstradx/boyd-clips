@@ -309,7 +309,7 @@ output:
     # as such); a punch-in is a zoom inside the speaker's tile around that
     # anchor. src/boydclips/layout.py.
     recenter_frac: 0.06
-    punch_zoom: 1.08          # motivated punch-in on the payoff (+ a hook question); 1.06-1.12
+    punch_zoom: 1.05          # rival winners 1.048x median, instant, on a word onset (research/rival_shorts, 2026-09-28)
     punch_ins:
       enabled: true         # presentation only; false disables zooms without changing the edit
       max_count: 3           # grill/callout/sentence beats, never per word
