@@ -64,11 +64,14 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--pad", type=float, default=720.0)
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--model", default="", help="override analysis.model for the finder (cost test)")
     args = ap.parse_args()
     only = {s.strip().lower() for s in args.only.split(",") if s.strip()}
 
     cfg = load_config()
     cfg._data["analysis"]["max_model_calls_per_run"] = 10_000
+    if args.model:
+        cfg._data["analysis"]["model"] = args.model
 
     jobs = []
     for name, vid, t, span in POSITIVES:
@@ -100,7 +103,8 @@ def main() -> int:
     out = ROOT / "out" / "banger_proof"
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{time.strftime('%Y%m%d-%H%M%S')}.json"
-    path.write_text(json.dumps({"version": banger_finder.VERSION, "results": results},
+    path.write_text(json.dumps({"version": banger_finder.VERSION, "model": cfg.get("analysis.model"),
+                                "results": results},
                                ensure_ascii=False, indent=2), encoding="utf-8")
     for r in results:
         best = max((b["score"] for b in r["near"]), default=0)
