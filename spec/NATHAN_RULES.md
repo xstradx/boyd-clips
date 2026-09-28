@@ -1635,3 +1635,26 @@ B 7; the case itself stays weak (A, C flagged) - consistent with his verdict.
 NOT AUTOMATED: whether the critic's taste matches his; his verdicts are the
 ground truth (docs/verdicts/team_A_verdicts.md).
 
+---
+
+### R62 - Boyd displeased, the defendant's face fitting the title
+
+2026-09-28: *"it would be a whole lot better if the pictures it got of the judge
+and defendant were better like if the judge always looks upset angry or
+displeased thats good and then defendant should be fitting to whatever the
+title is"*.
+
+CHECK: **AUTOMATED (measured faces).** `thumbnail.expressive_frames` samples the
+whole banger exchange at 2 fps (max 150 frames) and scores each person's Zoom
+tile separately with MediaPipe blendshapes (tools/expression.py): Boyd on
+max(`displeased`, `yelling`); the defendant on the look the title step chose
+(`defendant_look`: shocked/scared/angry/smug/nervous/serious, falling back to the
+titles' words). Blinks and reading poses are vetoed. Each person's best moment
+is taken separately and Boyd's tile is pasted into the defendant's frame (tiles
+are separate Zoom panels). Scores and times land in packaging-subjects.json
+`expression`. Moore: Boyd 0.167 (old approved floor 0.04) at 8001.8 s, defendant
+nervous 0.173 at 7985.6 s, vs the calm frame the old picker chose.
+NOT AUTOMATED: whether the look reads right to a person; a mild hearing may not
+contain an angry Boyd at all - the search takes the most displeased moment
+available.
+

@@ -719,6 +719,85 @@ def choose_frame(candidates, judge_crop):
     return min(ranked, key=lambda row: row[:2])[2]
 
 
+def _tile_faces(frame_img, crop, expression, role):
+    """Blendshapes of the subject in one Zoom tile (defendant: leftmost of the
+    two largest faces, the same rule as subject_face)."""
+    import numpy as np
+    w, h, x, y = crop
+    tile = frame_img.crop((x, y, x + w, round(y + h * .93))).convert('RGB')
+    faces = expression.blendshapes(np.asarray(tile)[:, :, ::-1].copy())
+    if not faces:
+        return None, tile
+    faces.sort(key=lambda f: f['box'][2] * f['box'][3], reverse=True)
+    face = min(faces[:2], key=lambda f: f['box'][0]) if role == 'defendant' else faces[0]
+    return face['shapes'], tile
+
+
+def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work: Path,
+                      cfg: dict) -> dict | None:
+    """Nathan 2026-09-28: "if the judge always looks upset angry or displeased
+    thats good and then defendant should be fitting to whatever the title is".
+
+    Samples the whole banger exchange (or the anchor +-15 s) at `expression_fps`
+    and scores each person's tile separately: Boyd on max(displeased, yelling),
+    the defendant on the look the title step chose (fallback: the profile the
+    titles' words imply). Blinks and reading poses are vetoed by
+    expression.score. Returns each person's best frame, or None when no face
+    scores (the caller keeps the sharpest-frame pick).
+    """
+    tool_dir = str(ROOT / 'tools')
+    if tool_dir not in sys.path:
+        sys.path.insert(0, tool_dir)
+    import expression
+    banger = case.get('banger') or {}
+    if banger.get('start_s') is not None:
+        lo, hi = float(banger['start_s']) - 3.0, float(banger['end_s']) + 3.0
+    else:
+        anchor = float(case.get('packaging_frame_s', case.get('hook_start_s', case.get('start_s'))))
+        lo, hi = anchor - 15.0, anchor + 15.0
+    lo = max(lo, float(case.get('start_s', lo)))
+    hi = min(hi, float(case.get('end_s', hi)))
+    fps = float(cfg.get('expression_fps', 2.0))
+    max_frames = int(cfg.get('expression_max_frames', 150))
+    dur = max(1.0, hi - lo)
+    fps = min(fps, max_frames / dur)
+    start_v = max(0.0, lo - float(offset))
+    proc = subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{start_v:.3f}",
+         "-i", str(source), "-t", f"{dur:.3f}", "-vf", f"fps={fps:.4f}",
+         str(work / "expr_%04d.png")], capture_output=True, text=True, timeout=600)
+    paths = sorted(work.glob("expr_*.png"))
+    if proc.returncode != 0 or not paths:
+        return None
+    look = str(case.get('defendant_look') or '').lower()
+    def_profile = look if look in expression.PROFILES else expression.profile_for(case.get('look_headline', ''))
+    best = {'boyd': None, 'defendant': None}
+    for i, path in enumerate(paths):
+        t_video = start_v + i / fps
+        with Image.open(path) as raw:
+            frame_img = raw.convert('RGB')
+        for role in ('boyd', 'defendant'):
+            shapes, tile = _tile_faces(frame_img, crops[role], expression, role)
+            if shapes is None:
+                continue
+            if role == 'boyd':
+                score = max(expression.score(shapes, 'displeased'), expression.score(shapes, 'yelling'))
+            else:
+                score = expression.score(shapes, def_profile)
+            if score <= 0:
+                continue
+            sharp = ImageStat.Stat(tile.convert('L').filter(ImageFilter.FIND_EDGES)).stddev[0]
+            key = (round(score, 4), sharp)
+            if best[role] is None or key > best[role]['key']:
+                best[role] = {'key': key, 'path': path, 'score': round(score, 4),
+                              'video_s': round(t_video, 3), 'source_s': round(t_video + float(offset), 3)}
+    if not best['boyd'] or not best['defendant']:
+        return None
+    return {'boyd': best['boyd'], 'defendant': best['defendant'], 'defendant_profile': def_profile,
+            'boyd_profile': 'displeased|yelling', 'searched': [round(lo, 3), round(hi, 3)],
+            'frames_scored': len(paths)}
+
+
 def subject_face(image: "Image.Image", role: str) -> tuple[float, float, float, float]:
     """Reuse the local identity detector; refuse distant-face geometric guesses."""
     import numpy as np
@@ -775,6 +854,31 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
         except ValueError:
             frame_video_s = round(around, 3)
         crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
+        expr = None
+        if cfg.get("expression_search", True):
+            role_crops = dict(zip(("boyd", "defendant"), crops if side == "left" else crops[::-1]))
+            try:
+                expr = expressive_frames(source, offset, case, role_crops, work, cfg)
+            except ModuleNotFoundError as exc:
+                if exc.name != "mediapipe":
+                    raise
+            if expr is None:
+                log.warning("  packaging: no scorable faces in the exchange; keeping the sharpest frame")
+            else:
+                # One source frame for the generator: the defendant's best
+                # moment with Boyd's tile from HER best moment pasted in. Zoom
+                # tiles are separate panels, so the seam is the panel edge.
+                bw, bh, bx, by = role_crops["boyd"]
+                with Image.open(expr["defendant"]["path"]) as dframe, \
+                        Image.open(expr["boyd"]["path"]) as bframe:
+                    composite = dframe.convert("RGB")
+                    composite.paste(bframe.convert("RGB").crop((bx, by, bx + bw, by + bh)), (bx, by))
+                    frame = work / "expression_composite.png"
+                    composite.save(frame)
+                frame_video_s = expr["defendant"]["video_s"]
+                log.info("  packaging: Boyd displeased %.3f at %.1fs, defendant %s %.3f at %.1fs (%d frames)",
+                         expr["boyd"]["score"], expr["boyd"]["source_s"], expr["defendant_profile"],
+                         expr["defendant"]["score"], expr["defendant"]["source_s"], expr["frames_scored"])
         with Image.open(frame) as raw:
             frame_size = list(raw.size)
             subjects = [raw.crop((x, y, x + w, y + h)).convert("RGB") for w, h, x, y in crops]
@@ -802,6 +906,11 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
         'frame_video_s': frame_video_s,
         'frame_source_s': round(frame_video_s + float(offset), 3),
         'source_video': str(Path(source).resolve()),
+        'expression': None if expr is None else {
+            role: {k: v for k, v in expr[role].items() if k not in ('key', 'path')}
+            for role in ('boyd', 'defendant')} | {
+            'defendant_profile': expr['defendant_profile'], 'boyd_profile': expr['boyd_profile'],
+            'searched_source_s': expr['searched'], 'frames_scored': expr['frames_scored']},
     }
     (out_dir / 'packaging-subjects.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
     return record

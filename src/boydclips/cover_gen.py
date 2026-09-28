@@ -383,7 +383,11 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     inputs_dir = thumbs / "inputs"
     style_land = _style_inputs(s, "landscape", inputs_dir) if landscape else []
     style_short = _style_inputs(s, "short", inputs_dir) if cover else []
-    frames = thumbnail.prepare_packaging_frames(source, offset, case, inputs_dir, tcfg or {})
+    # The defendant's face should fit the titles (brain-chosen look); Boyd is
+    # always searched for displeasure (Nathan 2026-09-28).
+    look_case = {**case, "defendant_look": pkg.get("defendant_look") or case.get("defendant_look"),
+                 "look_headline": " ".join(p.get("title", "") for p in pkg.get("packaging_pairs") or [])}
+    frames = thumbnail.prepare_packaging_frames(source, offset, look_case, inputs_dir, tcfg or {})
     source_frame = Path(frames["source_frame"])
     ident = {role: _identity_crop(Path(frames[role]), frames["faces"][role],
                                   inputs_dir / f"identity_{role}.png")

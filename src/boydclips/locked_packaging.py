@@ -50,11 +50,12 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
-TITLE_VERSION = "brain-titles-2026-09-28-v3"
+TITLE_VERSION = "brain-titles-2026-09-28-v4"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {key: {"type": "string"} for key in ("A", "B", "C", "B_thumb", "C_banner", "cover_text")},
-    "required": ["A", "B", "C", "B_thumb", "C_banner", "cover_text"],
+    "properties": {key: {"type": "string"} for key in ("A", "B", "C", "B_thumb", "C_banner", "cover_text",
+                                                      "defendant_look")},
+    "required": ["A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look"],
 }
 TITLE_PROMPT = """Write the copy for one Judge Boyd court clip: three YouTube titles
 and two thumbnail texts. Each title is tested together with its own thumbnail.
@@ -89,13 +90,17 @@ cover_text: 1-4 words for the vertical Short's cover, max 24 characters. Pick
   whichever a scroller would stop for in THIS case: Boyd's own words when her line
   is the moment ("REPORTING IS SO EASY"), or the outcome when the sentence is the
   payoff ("8 MONTHS"). Her words must be copied from the transcript.
-Return JSON {"A", "B", "C", "B_thumb", "C_banner", "cover_text"}.
+defendant_look: how the defendant's face should look in the thumbnails so it fits
+  these titles - one of: shocked, scared, angry, smug, nervous, serious. (Judge
+  Boyd is always shown displeased; that is not yours to choose.)
+Return JSON {"A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look"}.
 """
 # Nathan 2026-09-28 on the Moore C thumbnail ("SURGERY IN EUROPE"): "idek who
 # would click on that". The title rules can't decide clickability, so a second
 # brain call judges each pair the way a scroller meets it: title + thumbnail
 # words only, no transcript, no legal background.
 CLICK_MIN = 6
+DEFENDANT_LOOKS = ("shocked", "scared", "angry", "smug", "nervous", "serious")
 CLICK_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {label: {"type": "object", "additionalProperties": False,
@@ -153,7 +158,7 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
     and "good title not bs" itself.
     """
     if not isinstance(titles, dict) or not {"A", "B", "C"} <= set(titles) \
-            or not set(titles) <= {"A", "B", "C", "B_thumb", "C_banner", "cover_text"}:
+            or not set(titles) <= {"A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look"}:
         raise ValueError("titles: need exactly A, B and C (+ optional B_thumb, C_banner)")
     out = [censor(" ".join(str(titles[k]).split())).strip(' "“”') for k in "ABC"]
 
@@ -214,7 +219,13 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             source = f" {_normal(transcript_text)} "
             if f" {_normal(cover)} " not in source:
                 raise ValueError(f"cover_text '{cover}' is neither the sentence nor Boyd's exact words")
-    return {"titles": out, "B_thumb": b_thumb, "C_banner": c_banner, "cover_text": cover}
+    look = None
+    if titles.get("defendant_look"):
+        look = str(titles["defendant_look"]).strip().lower()
+        if look not in DEFENDANT_LOOKS:
+            raise ValueError(f"defendant_look '{look}' must be one of {', '.join(DEFENDANT_LOOKS)}")
+    return {"titles": out, "B_thumb": b_thumb, "C_banner": c_banner, "cover_text": cover,
+            "defendant_look": look}
 
 
 def _name_terms(case: dict) -> tuple[str, ...]:
@@ -491,7 +502,11 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
              for key, value in fields.items()}
     if quoted and not clean["outcome"]:
         raise NoDecision("packaging: no court decision in this clip - it ends before Boyd rules")
-    for key, lo, hi in (("violation", 2, 5 if quoted else 4), ("outcome", 2, 6), ("hook_line", 2, 5)):
+    # Quoted path: the outcome is a fact anchor proven by outcome_quote, not the
+    # visible copy (B_thumb is), so the brain may keep the full phrase ("send
+    # you to eight months in the Bexar County Jail" failed 2-6 three times).
+    for key, lo, hi in (("violation", 2, 5 if quoted else 4), ("outcome", 2, 10 if quoted else 6),
+                        ("hook_line", 2, 5)):
         if not lo <= len(clean[key].split()) <= hi:
             raise ValueError(f"packaging: {key} must contain {lo}-{hi} words")
     issue, outcome, hook = (clean[key] for key in FIELD_KEYS)
@@ -583,9 +598,10 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     extra = {}
     if brain_copy is not None:
         saved_titles = dict(zip("ABC", titles))
-        saved_titles.update({k: brain_copy[k] for k in ("B_thumb", "C_banner", "cover_text")
-                             if brain_copy.get(k)})
-        extra = {"title_source": TITLE_VERSION,
+        saved_titles.update({k: brain_copy[k] for k in ("B_thumb", "C_banner", "cover_text",
+                                                        "defendant_look") if brain_copy.get(k)})
+        extra = {"defendant_look": brain_copy.get("defendant_look"),
+                 "title_source": TITLE_VERSION,
                  "brain_titles": saved_titles,
                  "title_guard": {"forbidden_terms": list(forbidden)}}
     return {
@@ -733,7 +749,7 @@ def validate(pkg: dict) -> dict[str, dict]:
         expected = _legacy_build(fields, source)
     elif pkg.get("title_source") is not None:
         if pkg["title_source"] not in (TITLE_VERSION, "brain-titles-2026-09-28-v1",
-                                       "brain-titles-2026-09-28-v2") \
+                                       "brain-titles-2026-09-28-v2", "brain-titles-2026-09-28-v3") \
                 or not pkg.get("brain_titles"):
             raise ValueError("unknown or incomplete brain-title package")
         expected = build(fields, source, titles=pkg["brain_titles"],

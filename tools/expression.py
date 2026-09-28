@@ -98,6 +98,21 @@ PROFILES = {
                ("mouthStretchLeft", 0.6), ("mouthStretchRight", 0.6),
                ("mouthFrownLeft", 0.4), ("mouthFrownRight", 0.4),
                ("jawOpen", 0.3)],
+    # Nathan 2026-09-28: "the judge always looks upset angry or displeased".
+    # Brows down is the core; a frown, pressed lips or a sneer add to it.
+    "displeased": [("browDownLeft", 1.0), ("browDownRight", 1.0),
+                   ("mouthFrownLeft", 0.7), ("mouthFrownRight", 0.7),
+                   ("mouthPressLeft", 0.5), ("mouthPressRight", 0.5),
+                   ("noseSneerLeft", 0.4), ("noseSneerRight", 0.4),
+                   ("eyeSquintLeft", 0.3), ("eyeSquintRight", 0.3)],
+    # "defendant should be fitting to whatever the title is" - the looks the
+    # title step can ask for that the profiles above did not cover.
+    "smug": [("mouthSmileLeft", 0.6), ("mouthSmileRight", 0.6),
+             ("eyeSquintLeft", 0.5), ("eyeSquintRight", 0.5),
+             ("browDownLeft", 0.2), ("browDownRight", 0.2)],
+    "nervous": [("browInnerUp", 1.0),
+                ("mouthPressLeft", 0.5), ("mouthPressRight", 0.5),
+                ("mouthStretchLeft", 0.3), ("mouthStretchRight", 0.3)],
 }
 
 # Words in a headline that imply a target profile. The headline is the brief.
