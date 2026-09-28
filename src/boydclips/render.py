@@ -1744,7 +1744,22 @@ def strip_caption_artifact(token: str) -> str:
     YouTube's bleep "[ __ ]" is NOT a sound cue: it stands for a word the
     viewer hears, so it survives as the censored word censor.BLEEP_TEXT
     (2026-09-28: stripping it made the caption drop a spoken word)."""
-    return _CAPTION_ARTIFACT.sub("", unbleep(token)).strip()
+    return _collapse_loop(_CAPTION_ARTIFACT.sub("", unbleep(token)).strip())
+
+
+def _collapse_loop(text: str) -> str:
+    """One pass of a phrase auto-captions repeated inside a single token.
+    X4fifbLpvYs:4400 (2026-09-28): one token read "10 two 10 two ... 10"
+    (21 words, 2192 px) and held a banger-8 Short at caption FIT."""
+    words = text.split()
+    for n in (1, 2, 3):
+        if len(words) >= 3 * n and all(words[i] == words[i % n] for i in range(len(words))):
+            return " ".join(words[:n])
+        # a loop cut off mid-cycle ("10 two 10 two 10")
+        if len(words) >= 3 * n + 1 and all(words[i] == words[i % n] for i in range(len(words) - 1)) \
+                and words[-1] == words[(len(words) - 1) % n]:
+            return " ".join(words[:n])
+    return text
 
 
 def group_words(
