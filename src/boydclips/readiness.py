@@ -812,6 +812,14 @@ def _require_packaging_pairs(
             pairs = locked_packaging.validate(packaging)
         except ValueError as exc:
             raise ReadinessError(str(exc)) from exc
+        # validate() still rebuilds older title versions; a package is only
+        # postable on the current prompt and with every pair past the click check.
+        if packaging.get("title_source") != locked_packaging.TITLE_VERSION:
+            raise ReadinessError(f"stale copy - rebuild (title_source {packaging.get('title_source')}, "
+                                 f"current {locked_packaging.TITLE_VERSION})")
+        weak = (packaging.get("click_check") or {}).get("weak")
+        if weak:
+            raise ReadinessError(f"click check scored {', '.join(weak)} under the minimum - rewrite the copy")
         thumbnail = _outputs(data)[2]
         from . import cover_gen
         if thumbnail_mode not in (locked_packaging.VERSION, cover_gen.MODE):
@@ -955,7 +963,7 @@ def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
 def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = True) -> dict[str, Any]:
     """Select one of a complete A/B/C set and bind approval to exact bytes."""
     manifest_path = Path(manifest_path)
-    data = stamp_manifest(manifest_path)
+    data = _read(manifest_path)         # verified against the existing stamp, never a fresh one
     longform, short, thumbnail = _outputs(data)
     if longform is None:
         raise ReadinessError("approval requires a long-form output")

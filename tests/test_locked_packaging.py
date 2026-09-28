@@ -168,7 +168,7 @@ def rendered(tmp_path, monkeypatch):
     # Frame prep is shared (thumbnail.prepare_packaging_frames) since 2026-09-28.
     monkeypatch.setattr(thumbnail, "subject_face", lambda *a: (210,160,160,180))
     monkeypatch.setattr(thumbnail, "choose_frame", lambda candidates,*a: candidates[0])
-    pkg = locked.build(FIELDS, TEXT)
+    pkg = locked.build(FIELDS, TEXT, titles=BRAIN)     # readiness needs the current title prompt
     result = thumbnail.build_locked_pairs(tmp_path / "source.mp4", 0, {"hook_start_s": 0}, pkg, tmp_path, {})
     return pkg, result
 
@@ -200,6 +200,23 @@ def test_three_actual_layouts_and_copy_binding(rendered):
     result["variants"]["C"]["title"] = pkg["packaging_pairs"][0]["title"]
     with pytest.raises(readiness.ReadinessError, match="locked title"):
         readiness._require_packaging_pairs(data)
+
+
+def test_readiness_refuses_stale_title_prompt_and_weak_click_copy(rendered):
+    """2026-09-28 audit: a v4-prompt package whose A scored 5 said ready:true."""
+    pkg, result = rendered
+    result['variants']['B']['geometry']['arrow_on_defendant'] = False
+    data = {"packaging": pkg, "outputs": {"thumbnail": result,
+            "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
+    assert set(readiness._require_packaging_pairs(data)) == set("ABC")          # positive control
+    pkg["click_check"] = {"scores": {}, "min_required": locked.CLICK_MIN, "weak": ["A"]}
+    with pytest.raises(readiness.ReadinessError, match="click check scored A"):
+        readiness._require_packaging_pairs(data)
+    pkg["click_check"]["weak"] = []
+    pkg["title_source"] = "brain-titles-2026-09-28-v4"
+    locked.validate(pkg)                           # validate() still accepts the old prompt ...
+    with pytest.raises(readiness.ReadinessError, match="stale copy - rebuild"):
+        readiness._require_packaging_pairs(data)    # ... readiness does not
 
 
 def test_non_b_recommendation_sets_thumbnail_receipt_file_path(rendered, tmp_path):
@@ -299,6 +316,19 @@ def test_brain_titles_replace_templates_and_validate():
 def test_brain_titles_rejected_when_they_break_rules(patch, msg):
     with pytest.raises(ValueError, match=msg):
         locked.build(FIELDS, TEXT, titles={**BRAIN, **patch}, forbidden=("Rodriguez",))
+
+
+def test_description_line_is_the_checked_copy_not_the_raw_court_quote():
+    """2026-09-28 audit: line 1 was 'The court states: "Court will deny the
+    motion. Uh alter and amend ..."' - raw court talk with fillers."""
+    text = "Why did you never report? Uh I revoke your probation. I sentence you to eight months in state jail."
+    pkg = locked.build(FIELDS, text, titles={**BRAIN, "B_thumb": "EIGHT MONTHS IN JAIL"})
+    assert pkg["summary"] == f"{BRAIN[pkg['recommended_pair']]}. Outcome: Eight months in jail."
+    assert "court states" not in pkg["summary"].lower() and "Uh" not in pkg["summary"]
+    assert pkg["claim_evidence"]["court_action_quote"] == "I sentence you to eight months in state jail."
+    rude = locked.build({**FIELDS, "hook_line": "That's bullshit!"}, "That's bullshit! " + TEXT)
+    assert "bullshit" not in rude["summary"].lower()
+    assert pkg["upload_policy"]["fallback_files"] == ["A.jpg", "C.jpg"]   # the generated names
 
 
 def test_duration_digits_count_as_the_sentence():

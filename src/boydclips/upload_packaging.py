@@ -22,6 +22,32 @@ def desktop() -> Path:
     return Path.home() / "Desktop"
 
 
+STEMS = ("A", "B", "C", "short_cover")
+CURRENT = "CURRENT-PACKAGING.txt"
+
+
+def retire_current(folder: Path, keep: dict[str, str] | None = None) -> None:
+    """Move the images and CURRENT note of whatever case this folder showed
+    last into superseded-packaging/, so another case's A.png never sits beside
+    this one's A.jpg. Files already identical to `keep` ({name: sha256}) stay."""
+    if not folder.is_dir():
+        return
+    for old in list(folder.iterdir()):
+        slot = old.is_file() and (old.name == CURRENT or old.stem in STEMS
+                                  and old.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
+        if not slot:
+            continue
+        digest = sha256_file(old)
+        if (keep or {}).get(old.name) == digest:
+            continue
+        backup = folder / "superseded-packaging" / digest[:12] / old.name
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        if backup.exists():
+            old.unlink()
+        else:
+            old.replace(backup)
+
+
 def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
                    recommended_pair: str | None = None) -> dict:
     """Save and verify all four requested images in both visible destinations.
@@ -29,28 +55,29 @@ def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
     Compositor files are PNG; generated ones (cover_gen) are JPEG under 2 MB.
     Each keeps its own extension so a JPEG is never delivered as '.png'."""
     sources={}
-    for stem in ('A','B','C','short_cover'):
-        found=[review_dir/f'{stem}{ext}' for ext in ('.png','.jpg') if (review_dir/f'{stem}{ext}').is_file()]
-        path=found[0] if found else review_dir/f'{stem}.png'
+    for stem in STEMS:
+        found=[review_dir/f'{stem}{ext}' for ext in ('.jpg','.png') if (review_dir/f'{stem}{ext}').is_file()]
+        path=found[0] if found else review_dir/f'{stem}.jpg'
         sources[path.name]=require_thumbnail(path)
     result={}
     for folder in dict.fromkeys([case_folder,today_folder]):
         folder.mkdir(parents=True,exist_ok=True)
         result[str(folder)]=[]
+        retire_current(folder, {name: sha256_file(source) for name, source in sources.items()})
         for name,source in sources.items():
             target=folder/name
             digest=sha256_file(source)
             if source.resolve()!=target.resolve():
-                if target.exists() and sha256_file(target)!=digest:
-                    backup=folder/'superseded-packaging'/sha256_file(target)[:12]/name
-                    backup.parent.mkdir(parents=True,exist_ok=True)
-                    if not backup.exists():shutil.copy2(target,backup)
                 staged=target.with_name(target.stem+'.copying'+target.suffix)
                 shutil.copy2(source,staged)
                 if sha256_file(staged)!=digest:raise IOError(f'Packaging copy mismatch: {target}')
                 staged.replace(target)
             if sha256_file(target)!=digest:raise IOError(f'Packaging delivery mismatch: {target}')
             result[str(folder)].append({'path':str(target.resolve()),'sha256':digest})
+    if today_folder != case_folder:     # say which case the root images belong to
+        (today_folder / CURRENT).write_text("\n".join(
+            [f"Default pair: {recommended_pair or 'not chosen'}", f"Case: {case_folder}",
+             *(row["path"] for row in result[str(case_folder)])]) + "\n", encoding="utf-8")
     return {'complete':True,'files':result,'recommended_pair':recommended_pair}
 
 

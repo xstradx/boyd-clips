@@ -1378,6 +1378,18 @@ def section_sidecar_path(path: Path) -> Path:
     return Path(path).with_name(Path(path).name + SECTION_SIDECAR_SUFFIX)
 
 
+def stamp_floor(path: Path) -> dict[str, Any]:
+    """R40: write <video>.floor.json with tools/floor_stamp.py, so the
+    youtube-channel skill's pre-post `floor_stamp.py check` can print FLOOR_OK.
+    Called once a render has passed its gate."""
+    import sys
+    tools = str(Path(__file__).resolve().parents[2] / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import floor_stamp  # noqa: WPS433 - tools/ is not a package
+    return floor_stamp.stamp(str(path))
+
+
 def read_section_sidecar(path: Path) -> dict[str, Any] | None:
     """The sidecar of a downloaded section, or None when it has none."""
     side = section_sidecar_path(Path(path))
@@ -3117,6 +3129,22 @@ def measure_body_loudness(source: Path, segments: list[Segment], offset_s: float
             "audio_bitrate": ma.AUDIO_BITRATE}
 
 
+STING_TARGET_I = -16.0   # just under the -14 body; sting_topple measured -30.8 (2026-09-28 audit)
+
+
+def measure_sting_loudness(intro: Path, ceiling_db: float) -> dict[str, Any] | None:
+    """The sting's own fixed gain + limiter to STING_TARGET_I, or None for a
+    silent sting. Without it the sting played ~16 dB under the hearing."""
+    if not _has_audio(Path(intro)):
+        return None
+    ma = master_audio_module()
+    meas = ma.analyse(str(intro))
+    gain = STING_TARGET_I - float(meas["input_i"])
+    return {"input_i": float(meas["input_i"]), "input_tp": float(meas["input_tp"]),
+            "target_i": STING_TARGET_I, "gain_db": round(gain, 3), "ceiling_dbfs": ceiling_db,
+            "chain": ma._chain(gain, ceiling_db)}
+
+
 def render_longform(
     source: Path,
     offset_s: float,
@@ -3130,6 +3158,7 @@ def render_longform(
     coldopen: tuple[float, float] | None = None,
     coldopen_label: str = COLDOPEN_LABEL,
     audio_master: dict[str, Any] | None = None,
+    intro_master: dict[str, Any] | None = None,
 ) -> float:
     """The case, trimmed, behind the branded sting. The low-level encoder:
     the live path reaches it only through longform.build_longform, which plans
@@ -3146,8 +3175,9 @@ def render_longform(
 
     `audio_master` is measure_body_loudness()'s record: its fixed gain +
     limiter `chain` is applied to the body (and cold-open) audio before the
-    concat, so the sting keeps its own level and the hearing lands at the
-    Shorts' -14 LUFS.
+    concat, and the hearing lands at the Shorts' -14 LUFS.
+    `intro_master` is measure_sting_loudness()'s record, applied to the sting
+    the same way.
 
     `coldopen` = (start_s, end_s) in SOURCE-absolute seconds (same frame of
     reference as `segments`): that span is rendered first - body treatment,
@@ -3248,7 +3278,8 @@ def render_longform(
         )
         norm = "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo"
         if _has_audio(Path(intro)):
-            parts.append(f"[{intro_idx}:a]{afade}{norm}[ia]")
+            sting_gain = str(intro_master["chain"]).strip().strip(",") + "," if intro_master else ""
+            parts.append(f"[{intro_idx}:a]{sting_gain}{afade}{norm}[ia]")
         else:
             # A silent intro still needs an audio stream, or concat drops it.
             parts.append(

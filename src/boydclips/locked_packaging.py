@@ -692,6 +692,7 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
                  "title_source": TITLE_VERSION,
                  "brain_titles": saved_titles,
                  "title_guard": {"forbidden_terms": list(forbidden)}}
+    summary_title = titles["ABC".index(recommended)]
     return {
         **extra,
         "packaging_mode": VERSION, "copy_version": COPY_VERSION,
@@ -705,13 +706,18 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         "short_cover_text": ((brain_copy or {}).get("cover_text") or (brain_copy or {}).get("B_thumb")
                              or (durations[-1] if durations else outcome)).upper(),
         "hook_line": hook, "hook_verified": True,
-        "summary": f'The court states: "{censor(court_line).strip()}"',
+        # Description line 1: the checked title and B's ruling words, not the raw
+        # court quote (its fillers read as noise); the quote stays in claim_evidence.
+        "summary": censor(summary_title + ("" if summary_title[-1:] in ".!?" else ".")
+                          + ("" if _normal(visible[1]) in _normal(summary_title)
+                             else f" Outcome: {visible[1].capitalize()}.")),
         "claim_evidence": {"issue_source_excerpt": censor(issue_excerpt),
                            "hook_quote": hook, "court_action_quote": censor(court_line)},
         "upload_policy": {"video_count": 1, "test_and_compare": True,
                           "matched_title_thumbnail_test": True,
                           "fallback_pair": recommended,
-                          "fallback_files": [f"{label}.png" for label in "ABC" if label != recommended]},
+                          # cover_gen.FINAL_NAMES: the generated set is JPEG
+                          "fallback_files": [f"{label}.jpg" for label in "ABC" if label != recommended]},
     }
 
 
