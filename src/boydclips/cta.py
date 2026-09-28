@@ -1025,11 +1025,14 @@ END_CARD_DEFAULTS: dict[str, Any] = {
     "text": "FULL VIDEO OUT NOW",
     "duration_s": 5.0,            # the approved Moore wrapper: cta_s 5.0
     "font": "Anton",
-    "font_size": 60,              # em px (the wrapper's 60, through ass_font_scale)
+    # 2026-09-28: 60 px plain white read as another caption on the crowbar
+    # Short; the CTA is now bigger, on a red plate, and pops in.
+    "font_size": 88,              # em px (through ass_font_scale)
+    "box": True,                  # opaque red plate behind the words (BorderStyle 3)
     "x": 540,
     "y": 780,                     # over the defendant's tile, clear of the defendant's captions
-    "outline": 5,
-    "shadow": 1,
+    "outline": 16,                # with the plate: its padding around the words
+    "shadow": 0,
     "whoosh": {"path": "assets/sfx/user_2P6QerHOCGE/whoosh.wav",
                "trim_start_s": 0.076, "trim_end_s": 0.284, "gain_db": -2.0},
 }
@@ -1073,7 +1076,7 @@ def end_card_plan(sh_cfg: dict[str, Any] | None, duration_s: float) -> dict[str,
     start = max(0.0, float(duration_s) - float(c["duration_s"]))
     return {"text": str(c["text"]), "start_s": round(start, 3), "end_s": round(float(duration_s), 3),
             "x": int(c["x"]), "y": int(c["y"]), "font": str(c["font"]), "font_size": int(c["font_size"]),
-            "outline": c["outline"], "shadow": c["shadow"],
+            "outline": c["outline"], "shadow": c["shadow"], "box_plate": bool(c.get("box", True)),
             "whoosh": {**wh, "path": str(path.resolve()), "at_s": round(start, 3)},
             "box": end_card_box(c)}
 
@@ -1087,11 +1090,13 @@ def write_end_card_ass(plan: dict[str, Any], out_path: Path) -> Path:
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
         "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
         "MarginR, MarginV, Encoding\n"
-        f"Style: EndCard,{plan['font']},{size},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,"
+        f"Style: EndCard,{plan['font']},{size},&H00FFFFFF,&H00FFFFFF,"
+        f"{'&H001C1CDB' if plan.get('box_plate', True) else '&H00000000'},&H80000000,-1,0,0,0,100,100,0,0,"
+        f"{3 if plan.get('box_plate', True) else 1},"
         f"{plan['outline']},{plan['shadow']},5,0,0,0,1\n\n"
         "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"
         f"Dialogue: 2,{_ass_time(plan['start_s'])},{_ass_time(plan['end_s'] + 0.5)},EndCard,,0,0,0,,"
-        f"{{\\an5\\pos({plan['x']},{plan['y']})}}{plan['text']}\n",
+        f"{{\\an5\\pos({plan['x']},{plan['y']})\\fscx70\\fscy70\\t(0,160,\\fscx100\\fscy100)}}{plan['text']}\n",
         encoding="utf-8")
     return out_path
 
