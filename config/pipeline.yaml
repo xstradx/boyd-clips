@@ -1030,7 +1030,8 @@ packaging:
       timeout_s: 900
       max_images_per_approval: 5  # A_base, B, C, A (+arrow), cover
       style_refs:
-        landscape: [assets/reference/style_audit_the_court.jpg]
+        # Boyd's head blurred out: the model copied the ref's red-glasses Boyd.
+        landscape: [assets/reference/style_audit_the_court_no_boyd.jpg]
         short: [docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png,
                 docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png]
       # Nathan 2026-09-28, top or bottom: "depends". auto = the open band

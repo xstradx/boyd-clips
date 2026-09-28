@@ -113,6 +113,22 @@ def test_ocr_joined_words_preserve_all_letters_and_negations():
     assert TD.recovered_copy_words(['20','dispute'],['S20 DISPUTE']) == {1}
 
 
+def test_ocr_digit_lookalikes_count_only_where_a_digit_is_expected():
+    want = ['90', 'days', 'in', 'custody']
+    # crowbar B, 2026-09-28: RapidOCR read "9O DAYS IN CUSTODY" and QC called the 90 missing
+    assert TD.recovered_copy_words(want, ['9O DAYS IN CUSTODY']) == {0, 1, 2, 3}
+    assert TD.recovered_copy_words(want, ['9ODAYS']) == {0, 1}
+    assert TD.recovered_copy_words(['10', 'days'], ['|0 DAYS']) == {0, 1}
+    assert TD.recovered_copy_words(['10', 'days'], ['lO DAYS']) == {0, 1}
+    # a different or truncated number still fails
+    assert TD.recovered_copy_words(want, ['9 DAYS IN CUSTODY']) == {1, 2, 3}
+    assert TD.recovered_copy_words(want, ['80 DAYS']) == {1}
+    assert TD.recovered_copy_words(want, ['SO DAYS']) == {1}
+    # letters are never read as digits where a letter is expected
+    assert TD.recovered_copy_words(['so', 'easy'], ['50 EASY']) == {1}
+    assert TD.recovered_copy_words(['why', 'are'], ['WHY | ARE']) == {0, 1}
+
+
 def test_no_text_allowed_only_when_explicitly_planned(tmp_path, monkeypatch):
     source = _synthetic(tmp_path / "portrait.png", text="")
     monkeypatch.setattr(TD, "ocr_words", lambda *a: [])

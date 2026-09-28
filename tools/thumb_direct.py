@@ -703,9 +703,14 @@ def ocr_words(bgr, width: int = 336) -> list[tuple[str, float]]:
     return out
 
 
-def faces_and_identity(bgr, refs: dict[str, Path], cfg: dict[str, Any], family: str | None = None) -> dict[str, Any]:
+def faces_and_identity(bgr, refs: dict[str, Path], cfg: dict[str, Any], family: str | None = None,
+                       others: dict[str, Path] | None = None) -> dict[str, Any]:
     """YuNet faces on the final frame; SFace cosine against the source crops.
-    Reports which reference each large face matches best."""
+    Reports which reference each large face matches best.
+
+    `others` maps a reference name to a second image of that person (e.g. the
+    style reference's Boyd): each face also gets `cosine_other[name]`, its
+    cosine to the face in that image most like the source crop."""
     import cv2
     import numpy as np
     try:
@@ -725,19 +730,28 @@ def faces_and_identity(bgr, refs: dict[str, Path], cfg: dict[str, Any], family: 
         rr = sorted(I.faces_in(im, 0.5), key=lambda r: -(r[2] * r[3]))
         if rr:
             ref_vec[who] = I.embed(im, rr[0])
+    other_vec: dict[str, Any] = {}
+    for who, p in (others or {}).items():
+        im = cv2.imread(str(p), cv2.IMREAD_COLOR)
+        if im is None or who not in ref_vec:
+            continue
+        vecs = [I.embed(im, r) for r in I.faces_in(im, 0.5)]
+        if vecs:
+            other_vec[who] = max(vecs, key=lambda v: float(I.cosine(v, ref_vec[who])))
     faces = []
     for r in big:
         x, y, fw, fh = (int(v) for v in r[:4])
         cut = x < 2 or y < 2 or x + fw > w - 2 or y + fh > h - 2
-        best, best_s = None, -1.0
+        best, best_s, other = None, -1.0, {}
         if ref_vec:
             v = I.embed(bgr, r)
             for who, rv in ref_vec.items():
                 s = float(I.cosine(v, rv))
                 if s > best_s:
                     best, best_s = who, s
+            other = {who: round(float(I.cosine(v, ov)), 3) for who, ov in other_vec.items()}
         faces.append({"box": [x, y, fw, fh], "height_frac": round(fh / h, 3), "cut_by_frame": bool(cut),
-                      "match": best, "cosine": round(best_s, 3)})
+                      "match": best, "cosine": round(best_s, 3), "cosine_other": other})
     return {"faces": faces, "refs": sorted(ref_vec)}
 
 
@@ -774,11 +788,25 @@ def text_grounded(text: str, brief: dict[str, Any], transcript: list[str], cfg: 
     return True, "phrase built from case words"
 
 
+_DIGIT_LOOKALIKE = {"o": "0", "i": "1", "l": "1", "|": "1", "s": "5", "b": "8", "z": "2"}
+
+
 def recovered_copy_words(expected: list[str], ocr: list[str], currency_numbers: tuple[str, ...] = ()) -> set[int]:
-    """OCR may merge adjacent words. Require the whole chunk to match a sequence."""
-    compact = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
+    """OCR may merge adjacent words. Require the whole chunk to match a sequence.
+
+    Heavy display type reads digits as look-alike letters (crowbar B: "90" came
+    back "9O"). Where the EXPECTED character is a digit, its look-alike letter
+    counts; lengths and every other character must still match ("9" or "80"
+    never pass for "90")."""
+    # A pipe touching a letter or digit may be a "1"; a free-standing one is noise.
+    compact = lambda s: re.sub(r"[^a-z0-9|]|(?<![a-z0-9])\|(?![a-z0-9])", "", s.lower())
     want = [compact(word) for word in expected]
     recovered: set[int] = set()
+
+    def same(word: str, key: str) -> bool:
+        return len(word) == len(key) and all(
+            w == k or (w.isdigit() and _DIGIT_LOOKALIKE.get(k) == w) for w, k in zip(word, key))
+
     for chunk in ocr:
         # Dollar glyphs are often read as S. Only normalize an explicitly
         # planned dollar amount, with every digit intact (S200 cannot match $20).
@@ -787,7 +815,7 @@ def recovered_copy_words(expected: list[str], ocr: list[str], currency_numbers: 
         # Real OCR also returns complete spaced lines in one box.
         for part in chunk.split():
             key = compact(part)
-            recovered.update(i for i, word in enumerate(want) if key and word == key)
+            recovered.update(i for i, word in enumerate(want) if key and same(word, key))
         token = compact(chunk)
         if not token:
             continue
@@ -795,7 +823,7 @@ def recovered_copy_words(expected: list[str], ocr: list[str], currency_numbers: 
             joined = ""
             for end in range(start, len(want)):
                 joined += want[end]
-                if joined == token:
+                if same(joined, token):
                     recovered.update(range(start, end + 1))
                     break
                 if len(joined) >= len(token):

@@ -82,8 +82,11 @@ DEFAULTS: dict[str, Any] = {
     "timeout_s": 900,
     # One approval covers at most this many generated images (5 = a full pair).
     "max_images_per_approval": 5,
+    # The landscape ref has Boyd's head blurred out: the unmasked one showed
+    # her in red glasses from another hearing and the model copied that face
+    # (crowbar A_base: SFace 0.673 to the hearing crop, 0.688 to the ref).
     "style_refs": {
-        "landscape": ["assets/reference/style_audit_the_court.jpg"],
+        "landscape": ["assets/reference/style_audit_the_court_no_boyd.jpg"],
         "short": ["docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png",
                   "docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png"],
     },
@@ -102,7 +105,15 @@ DEFAULTS: dict[str, Any] = {
     "arrow_min_frac": 0.002,
     "arrow_absent_max_frac": 0.0008,
     # thumb_direct QC (advisory; the human review decides).
-    "identity_min": 0.55,
+    # SFace cosine to the hearing crop. Approved Moore set: Boyd 0.878-0.908,
+    # defendant 0.802-0.827; crowbar A/B/C Boyd (copied from the style ref)
+    # 0.670-0.688. Was 0.55, which passed the copied face.
+    "identity_min": 0.70,
+    # boyd_from_source: generated Boyd must look more like the hearing crop
+    # than like the style reference's Boyd by this SFace margin (crowbar:
+    # A_base -0.015 copied the ref; cover +0.369 came from the hearing).
+    "boyd_source_margin": 0.10,
+    "style_boyd_ref": "assets/reference/style_audit_the_court.jpg",
     "ocr_min_recall": 0.6,
     "text_margin_frac": 0.02,
     "text_min_height_frac": 0.05,
@@ -280,6 +291,15 @@ STYLE_FREEDOM = (" Style note: placement, size, colour split and treatment above
                  "the exact words, text never over a face, no invented props or events.")
 
 
+def _faces_rule(frames: dict[str, Any], src: int) -> str:
+    """Faces come from the hearing only, with the look the frame search picked
+    (R62: Boyd displeased, the defendant fitting the title)."""
+    look = (frames.get("expression") or {}).get("defendant_profile")
+    why = f" Boyd's frame was picked for her sternest moment, the defendant's for looking {look}:" if look else ""
+    return (f"Faces, brows, mouths and gaze come ONLY from input {src}, never a style reference.{why} "
+            f"{'keep' if look else 'Keep'} them exactly, never softened to neutral.")
+
+
 def prompt_a_base(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dict[str, Any],
                   s: dict[str, Any]) -> str:
     a = copy["A"]
@@ -287,8 +307,8 @@ def prompt_a_base(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: di
     quote_rule = "Include quotation marks as shown. " if a.get("quoted") else ""
     return f"""Use case: compositing / identity-preserve.
 Create one finished YouTube long-form thumbnail, exact 16:9 landscape, 1920x1080. Input {_n(inputs, 'source_frame')} is the actual hearing frame and is the ONLY source for the people and court. Input {_n(inputs, 'style_ref')} is STYLE ONLY: an Audit the Court thumbnail, for photographic treatment and typography; never copy its people, words, arrow or layout marks. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {_n(inputs, 'source_frame')} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {_n(inputs, 'source_frame')} showing Judge Stephanie Boyd. They only identify who is who.
-Recompose tight authentic closeups from input {_n(inputs, 'source_frame')}: the defendant on the left; Judge Stephanie Boyd, wearing her glasses and black robe, on the right; heads level. Only these two people; exclude attorneys, officers and background bystanders. Keep each person's EXACT photographic likeness, original facial features, age, expression, skin texture, hair, clothing. No invented emotion, no AI beautification, no synthetic replacement faces. Crop their actual photographs and modestly clarify exposure; natural colour, no pale or blue skin, no harsh white on faces. Both heads large, fully visible with breathing room, no hard crop through an arm. Honest courtroom photographic background from their original panels, clean edge-to-edge composition, no black letterbox, no Zoom/name labels, no bright green border.
-Keep eyes and mouths clear. Put the following EXACT text in ONE horizontal line in {_band(s)}: {shown}. {quote_rule}Bold heavy sans-serif, {_colour_phrase(a['text'], a['yellow_words'])}, thick black outline and subtle black separation like the style reference. Large phone-readable text, at least 6% margin. The text never touches a face. No other words, no icons, no arrow, no circle, no watermark, no invented bars or props. Real courtroom evidence, compelling through recognizable large faces and the blunt quote, not exaggeration. Preserve enough of each person's clothing to instantly distinguish the subjects."""
+Recompose tight authentic closeups from input {_n(inputs, 'source_frame')}: the defendant on the left; Judge Stephanie Boyd, in her black robe, on the right; heads level. Only these two people; exclude attorneys, officers and background bystanders. {_faces_rule(frames, _n(inputs, 'source_frame'))} Keep each person's EXACT photographic likeness, age, skin texture, hair, clothing. No AI beautification, no synthetic replacement faces. Crop their actual photographs and modestly clarify exposure; natural colour, no pale or blue skin, no harsh white on faces. Both heads large, fully visible with breathing room, no hard crop through an arm. Honest courtroom photographic background from their original panels, clean edge-to-edge composition, no black letterbox, no Zoom/name labels, no bright green border.
+Keep eyes and mouths clear. Put the following EXACT text in ONE horizontal line in {_band(s)}: {shown}. {quote_rule}Bold heavy sans-serif, {_colour_phrase(a['text'], a['yellow_words'])}, thick black outline and subtle black separation like the style reference. Large phone-readable text, at least 6% margin. No other words, no icons, no arrow, no circle, no watermark, no invented bars or props."""
 
 
 def prompt_text_edit(label: str, copy: dict[str, Any], s: dict[str, Any]) -> str:
@@ -323,11 +343,11 @@ def prompt_cover(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dic
               else f"Inputs {_style_numbers(inputs)} are sheets")
     return f"""Use case: compositing / identity-preserve.
 Create ONE finished vertical YouTube Shorts cover, exact 9:16 portrait, 1080x1920 or proportional high resolution. Input {src} is the real hearing and the ONLY source of people. {sheets} of saved Shorts cover STYLE references, not people or text to reuse. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {src} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {src} showing Judge Stephanie Boyd. Output one cover only, no grid or user interface.
-Match the Shorts style precisely: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, with her glasses and black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. Preserve the original photographic facial likeness, natural expression, glasses, hair, skin and clothing exactly. Do not invent emotions or redraw faces into idealized portraits. Keep the honest softness of the source photography, not AI-sharpened plastic texture.
-Upper defendant view occupies roughly half of the image, lower Boyd view roughly half. Use each subject's real courtroom background, no invented furniture or prison bars. Large fully visible faces, both eyes and mouths clear. Source screenshot crops reassembled vertically, no black letterbox bars, Zoom branding, green outlines or name labels.
+Match the Shorts style precisely: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, in her black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. {_faces_rule(frames, src)} Preserve their photographic likeness, hair, skin and clothing; no idealized portraits. Keep the source's honest softness, not AI-sharpened plastic texture.
+Use each subject's real courtroom background, no invented furniture or prison bars. Large fully visible faces, both eyes and mouths clear. Source screenshot crops reassembled vertically, no black letterbox bars, Zoom branding, green outlines or name labels.
 Place exactly this headline across the middle seam in {layout_lines}:
 {chr(10).join(lines)}
-Heavy uppercase bold sans serif, {colour}, thick black outline and modest black shadow. About the same relative size and placement as the style references. Clear of faces. No quotation marks, no other words.
+Heavy uppercase bold sans serif, {colour}, thick black outline and modest black shadow. About the same relative size and placement as the style references. No quotation marks, no other words.
 {circle}No arrow anywhere on the cover. Match the reference treatment, no extra effects, badges, borders, logos or fake glowing skin. Compose with comfortable safe margins."""
 
 
@@ -634,7 +654,7 @@ class CodexRunner:
         return f"""You are generating ONE image for the Texas Trial Tracker YouTube channel (Judge Stephanie Boyd, 187th District Court). Use the built-in image_gen tool exactly ONCE.
 Attached input images, in order:
 {legend}
-Pass them to the image tool as reference/input images (referenced_image_paths) in exactly that order.{edit} Follow the brief below exactly; do not add, drop or reword anything it says.
+Pass them to the image tool as reference/input images (referenced_image_paths) in exactly that order.{edit} Follow the brief below: its words, people and facts exactly; style as its style note allows.
 After the tool returns, copy the generated PNG to ./{job.out_name} in the current working directory with one shell command. Do not resize, crop, recompress or edit it. Generate no other images.
 Reply ONLY with the JSON object the output schema requires: file (the file name you saved), images_generated_total (how many images the image tool produced in this session), notes (one line).
 
@@ -813,6 +833,27 @@ def arrow_measure(image: Path, base: Path) -> dict[str, Any]:
             "largest_blob_frac": round(largest / float(added.size), 5), "grid": list(size)}
 
 
+_FACE_WORDS = r"(?:face|faces|expression|expressions|identity|likeness|features)"
+_NOTE_BAD = (
+    re.compile(r"\b" + _FACE_WORDS + r"\b[^.;]{0,60}?\b(?:differ(?:s|ed|ent)?|changed|altered|lost|"
+               r"not (?:preserved|kept|match(?:ed)?|the same))\b", re.I),
+    re.compile(r"(?<!not )(?<!n't )(?<!never )\b(?:changed|altered|redrew|redrawn)\b[^.;]{0,40}?\b"
+               + _FACE_WORDS + r"\b", re.I),
+)
+
+
+def runner_note_problem(notes: Any) -> str | None:
+    """The runner's own words when it reports a face/expression/identity that
+    differs from the source (crowbar A_base: "Boyd's expression differs from
+    the source" sat in runner_notes while every gate passed)."""
+    text = str(notes or "")
+    for pattern in _NOTE_BAD:
+        hit = pattern.search(text)
+        if hit:
+            return hit.group(0)
+    return None
+
+
 def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
     """tools/thumb_direct.py's checks, applied to one generated image.
 
@@ -850,7 +891,9 @@ def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any
     gate("critical_copy_words_visible", all(i in recovered for i in critical),
          "negations and numbers recovered" if all(i in recovered for i in critical)
          else f"missing {[expected[i] for i in critical if i not in recovered]}")
-    fi = td.faces_and_identity(bgr, ctx.get("refs") or {}, {"identity_min": s["identity_min"]})
+    style_boyd = _resolve(s["style_boyd_ref"]) if s.get("style_boyd_ref") else None
+    fi = td.faces_and_identity(bgr, ctx.get("refs") or {}, {"identity_min": s["identity_min"]},
+                               others={"boyd": style_boyd} if style_boyd else None)
     report["faces"] = fi
     faces = fi.get("faces", [])
     gate("faces_found", len(faces) >= 2, f"{len(faces)} large face(s)")
@@ -862,6 +905,15 @@ def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any
     for who in ("defendant", "boyd"):
         cos = best.get(who, {}).get("cosine", 0.0)
         gate(f"identity_{who}", cos >= float(s["identity_min"]), f"SFace cosine {cos:.2f}")
+    if style_boyd:
+        cos = best.get("boyd", {}).get("cosine", 0.0)
+        other = best.get("boyd", {}).get("cosine_other", {}).get("boyd")
+        margin = None if other is None else cos - other
+        gate("boyd_from_source", margin is not None and margin >= float(s["boyd_source_margin"]),
+             "no Boyd to compare" if margin is None else
+             f"hearing {cos:.3f} - style-ref Boyd {other:.3f} = {margin:+.3f} (min {s['boyd_source_margin']})")
+    bad_note = runner_note_problem(ctx.get("runner_notes"))
+    gate("runner_notes_clean", not bad_note, f"runner said: {bad_note}" if bad_note else "no face/identity warning")
     if "defendant" in best and "boyd" in best:
         d, b = best["defendant"]["box"], best["boyd"]["box"]
         if ctx.get("orientation") == "portrait":
@@ -992,7 +1044,7 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
             measure = arrow_measure(Path(output["path"]), Path(edit_base["path"]))
         base_final = review_dir / THUMBS / "native" / f"A_base_{LANDSCAPE[0]}.jpg" if step in EDITS_OF_BASE else None
         ctx = {"text": row["text"], "refs": refs, "orientation": orientation,
-               "base_final": str(base_final) if base_final else None}
+               "base_final": str(base_final) if base_final else None, "runner_notes": result.get("notes")}
         try:
             qc_report = qc(step, Path(output["path"]), ctx, s)
         except Exception as exc:  # noqa: BLE001 - QC is evidence; its absence is recorded, not hidden
@@ -1041,24 +1093,49 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
 
 
 def review_sheet(review_dir: Path) -> Path | None:
-    """Full-size-ish and feed-size views side by side for the phone review."""
-    finals = {k: Path(review_dir) / v for k, v in FINAL_NAMES.items() if (Path(review_dir) / v).is_file()}
+    """Each image at review size and feed size, its title under it, and every
+    failing QC gate and runner note - cropped to what it holds."""
+    import textwrap
+    from PIL import ImageFont
+    review_dir = Path(review_dir)
+    finals = {k: review_dir / v for k, v in FINAL_NAMES.items() if (review_dir / v).is_file()}
     if not finals:
         return None
-    land = [k for k in "ABC" if k in finals]
-    sheet = Image.new("RGB", (max(1, len(land)) * 650 + 420, 820), "black")
+    thumbs = review_dir / THUMBS
+    copy = (_read_json(thumbs / "PENDING.json").get("copy") or {}) if (thumbs / "PENDING.json").is_file() else {}
+    font = ImageFont.load_default(size=16)
+    cols = [(k, (640, 360)) for k in "ABC" if k in finals] + ([("cover", (405, 720))] if "cover" in finals else [])
+    sheet = Image.new("RGB", (sum(size[0] + 10 for _k, size in cols), 2400), "black")
     d = ImageDraw.Draw(sheet)
-    for i, k in enumerate(land):
-        with Image.open(finals[k]) as im:
-            sheet.paste(im.convert("RGB").resize((640, 360)), (i * 650, 30))
-            sheet.paste(im.convert("RGB").resize((168, 94)), (i * 650, 430))
-        d.text((i * 650 + 4, 8), f"{k} (640 px and 168 px feed size)", fill="white")
-    if "cover" in finals:
-        with Image.open(finals["cover"]) as im:
-            sheet.paste(im.convert("RGB").resize((405, 720)), (len(land) * 650, 30))
-        d.text((len(land) * 650 + 4, 8), "Short cover", fill="white")
-    out = Path(review_dir) / THUMBS / "review_sheet.jpg"
-    sheet.save(out, quality=90)
+    x = bottom = 0
+    for key, (w, h) in cols:
+        title = (copy.get(key) or {}).get("title") or ""
+        head = f"{key}: {title}" if title else ("Short cover" if key == "cover" else key)
+        lines = [(t, "white") for t in textwrap.wrap(head, w // 9)]
+        # A/B/C are edits of A_base: its failures and notes are listed under A.
+        for step in (["A_base", key] if key == "A" else [key]):
+            receipt = thumbs / "receipts" / f"{step}.json"
+            rec = _read_json(receipt) if receipt.is_file() else {}
+            tag = f"{step} " if step != key else ""
+            lines += [(t, (255, 90, 90)) for g in (rec.get("qc") or {}).get("gates", []) if not g.get("ok")
+                      for t in textwrap.wrap(f"FAIL {tag}{g['gate']}: {g.get('detail', '')}", w // 9)]
+            if rec.get("runner_notes"):
+                lines += [(t, (170, 170, 170)) for t in textwrap.wrap(f"{tag}runner: {rec['runner_notes']}", w // 9)]
+        with Image.open(finals[key]) as im:
+            rgb = im.convert("RGB")
+            sheet.paste(rgb.resize((w, h)), (x, 4))
+            y = h + 10
+            if key != "cover":
+                sheet.paste(rgb.resize((168, 94)), (x, y))
+                d.text((x + 176, y + 38), "feed size", fill=(170, 170, 170), font=font)
+                y += 100
+        for text, colour in lines:
+            d.text((x + 2, y), text, fill=colour, font=font)
+            y += 20
+        bottom = max(bottom, y + 6)
+        x += w + 10
+    out = thumbs / "review_sheet.jpg"
+    sheet.crop((0, 0, sheet.width, bottom)).save(out, quality=90)
     return out
 
 
