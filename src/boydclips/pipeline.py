@@ -31,8 +31,10 @@ from .artifacts import require_thumbnail
 from .censor import censor
 from .config import SPEC_VERSION, Config, load_config
 from .publish import publish_pair
+from .prior_work import PriorWork
 from .state import Store
 from .stories import StoryLedger
+from . import transcribe
 from .transcribe import Word, get_transcript, hhmmss
 
 log = logging.getLogger("boydclips")
@@ -200,6 +202,15 @@ def _docket_meta(docket: discover.Docket) -> dict[str, Any]:
     if judge_name:
         meta["judge_name"] = judge_name
     return meta
+
+
+def _banger_plan_cfg(sh_cfg: dict[str, Any]) -> dict[str, Any]:
+    """The Short editor's config: the one the render plans with and the one the
+    pre-download viability check plans with, so the two cannot disagree."""
+    pcfg = dict(sh_cfg.get("banger") or {})
+    pcfg["max_duration_s"] = min(59.0, float(pcfg.get("max_duration_s", sh_cfg.get("max_duration_s", 59))))
+    pcfg.setdefault("min_duration_s", 45.0)
+    return pcfg
 
 
 def _stored_docket(row: Any) -> discover.Docket:
@@ -502,12 +513,31 @@ class Pipeline:
                 case["total_score"] = float(best["score"]) * 10.0
                 case["hook_start_s"] = best["start_s"]
                 case["hook_quote"] = best["start_quote"]
+                # Before any download: can a 45-59 s Short with a hook and a
+                # payoff be cut around this banger? None = no transcript to judge.
+                viable = self._short_viability(docket.video_id, case, transcript)
+                case["short_viability"] = viable
+                if viable is not None and viable["ok"] is False:
+                    case["eligible"] = False
+                    case["ineligible_reason"] = f"no Short: {viable['reason']}"
         scored.sort(key=lambda c: (c["eligible"], c["total_score"]), reverse=True)
         for i, case in enumerate(scored, start=1):
             case["rank"] = i if case["eligible"] else None
         log.info("  bangers: %d found, %d hearing(s) eligible",
                  len(bangers), sum(1 for c in scored if c["eligible"]))
         return scored
+
+    def _short_viability(self, video_id: str, case: dict[str, Any], transcript) -> dict[str, Any] | None:
+        """payoff_editor.viability on the transcript alone; no model call."""
+        from . import payoff_editor
+        if transcript is None:
+            return None
+        try:
+            return payoff_editor.viability(case, Store.case_key(video_id, case["start_s"]), transcript.words,
+                                           _banger_plan_cfg(self.cfg.get("output.short") or {}))
+        except Exception as exc:                  # recorded on the row; unknown, not a pass
+            log.warning("  short viability check failed on %s: %s", video_id, exc)
+            return {"ok": None, "reason": f"check failed: {type(exc).__name__}: {exc}"}
 
     def restamp_bangers(self) -> int:
         """Re-apply every docket's cached bangers.json to ALL its stored hearings.
@@ -530,7 +560,10 @@ class Pipeline:
             cases = [c for c in cases if c.get("source") != "moments" and "safety" in c]
             if not cases:
                 continue
-            for case in self._apply_bangers(_stored_docket(row), None, cases):
+            # the cached transcript only: a restamp never downloads anything
+            transcript = (get_transcript(row["video_id"], cache.parent)
+                          if transcribe.cache_file(cache.parent, row["video_id"]).is_file() else None)
+            for case in self._apply_bangers(_stored_docket(row), transcript, cases):
                 self.store.save_case(row["video_id"], case, case.get("rank"))
             stamped += len(cases)
         return stamped
@@ -1589,9 +1622,7 @@ class Pipeline:
                     "case_key": case_key})
         sh_cfg = dict(sh_cfg)
         w_px, _h_px = sh_cfg.get("resolution", [1080, 1920])
-        pcfg = dict(sh_cfg.get("banger") or {})
-        pcfg["max_duration_s"] = min(59.0, float(pcfg.get("max_duration_s", sh_cfg.get("max_duration_s", 59))))
-        pcfg.setdefault("min_duration_s", 45.0)
+        pcfg = _banger_plan_cfg(sh_cfg)
         cap_cfg = dict(sh_cfg.get("captions", {}))
         cap_cfg.update(dict(cap_cfg.pop("rail", {}) or {}))
         cap_cfg = captions.resolve_style(cap_cfg)
@@ -2848,32 +2879,29 @@ class Pipeline:
             log.warning("  repeat tie-break skipped: %s", exc)
             return eligible
 
-    def _story_memory(self, docket: discover.Docket, case: dict[str, Any]) -> dict[str, Any]:
-        """Print the pre-flight memory block and refuse a story already on record.
+    def _prior_work(self) -> PriorWork:
+        return PriorWork(self.store.conn, self.out / "review")
 
-        Runs before any download, model call or render. Raises StoryReuseError
-        when the ledger holds work for this story and no revisit reason was
-        given; with a reason, the reopening is recorded against the story so the
-        next reader knows it was deliberate.
-        """
+    def _story_memory(self, docket: discover.Docket, case: dict[str, Any]) -> None:
+        """Refuse a hearing that is already made (prior_work: posted, rejected,
+        rendered, or a finished Short on disk). Runs before any download, model
+        call or render. With --revisit-reason the reopening is recorded against
+        the story so the next reader knows it was deliberate."""
+        why = self._prior_work().block(docket.video_id, float(case["start_s"]), float(case["end_s"]),
+                                       case.get("cause_number"))
+        if why is None:
+            return
+        key = Store.case_key(docket.video_id, case["start_s"])
+        revisit = getattr(self, "_revisit_reason", None)
+        if not revisit:
+            raise StoryReuseError(f"{key} is already made: {why}. To make it again, re-run with "
+                                  '--revisit-reason "<why>".')
         ledger = StoryLedger(self.store.conn)
-        memory = ledger.preflight(
-            docket.video_id, float(case["start_s"]), float(case["end_s"]),
-            case.get("cause_number"), case.get("defendant_name"))
-        for line in ledger.format_preflight(memory).splitlines():
-            log.info("%s", line)
-        if memory["story_match"] != "NEW" and not memory["selection_eligible"]:
-            revisit = getattr(self, "_revisit_reason", None)
-            if not revisit:
-                raise StoryReuseError(
-                    f"the ledger already holds work for this story "
-                    f"({memory['story_id']}) — {memory['reason']}. If this story is "
-                    'genuinely being reopened, re-run with --revisit-reason "<why>".')
-            ledger.add_decision(
-                memory["story_id"], "REVISIT_AUTHORISED", reason=revisit,
-                source="operator (boyd run --case --revisit-reason)", quote=revisit)
-            log.warning("  story memory: reopening %s — %s", memory["story_id"], revisit)
-        return memory
+        story_id = ledger.resolve(docket.video_id, float(case["start_s"]), float(case["end_s"]),
+                                  case.get("cause_number"), case.get("defendant_name"))
+        ledger.add_decision(story_id, "REVISIT_AUTHORISED", reason=revisit,
+                            source="operator (boyd run --revisit-reason)", quote=revisit)
+        log.warning("  already made (%s) - reopening: %s", why, revisit)
 
     def _produce_thumbnail(self, source: Path, offset: float, case: dict[str, Any],
                            pkg: dict[str, Any], review_dir: Path) -> dict[str, str]:
@@ -3076,7 +3104,7 @@ class Pipeline:
         excluded: set[str],
     ) -> list[tuple[discover.Docket, dict[str, Any], str, int]]:
         rows: list[tuple[discover.Docket, dict[str, Any], str, int]] = []
-        for raw_row in self.store.banked_cases(max(20, per_day * 5)):
+        for raw_row in self.store.banked_cases(max(20, per_day * 5), self._prior_work()):
             raw = dict(raw_row)
             try:
                 case = json.loads(raw.get("payload") or "{}")
@@ -3087,7 +3115,7 @@ class Pipeline:
             if not video_id or docket_row is None:
                 continue
             key = self.store.case_key(video_id, float(case.get("start_s", raw.get("start_s", 0))))
-            if key in excluded or self.store.case_published(key) or not Store.bankable(case):
+            if key in excluded or not Store.bankable(case):
                 continue
             excluded.add(key)
             docket = _stored_docket(docket_row)
@@ -3218,8 +3246,13 @@ class Pipeline:
             log.error("unknown case %s — run `boyd bank` to list available cases", case_key)
             return None
 
-        if self.store.case_published(case_key):
-            log.error("case %s is already published", case_key)
+        # Before any transcript, model call or download. produce() asks again
+        # on the final window, in case re-scoring below moves it.
+        why = self._prior_work().block(case_key.rpartition(":")[0], float(case["start_s"]),
+                                       float(case["end_s"]), case.get("cause_number"))
+        if why and not revisit_reason:
+            log.error("case %s is already made: %s — refusing; re-run with "
+                      '--revisit-reason "<why>" to make it again', case_key, why)
             return None
 
         row = self.store.get_docket_row(case_key.split(":")[0])
@@ -3274,16 +3307,10 @@ class Pipeline:
         new_key = self.store.case_key(docket.video_id, case["start_s"])
         if new_key != case_key:
             # Re-scoring moved the window (2026-09-28: 2825->2284, 5007->4661,
-            # 6963->6608). Same hearing: the old row leaves the queue, and a
-            # window that already has a clip is not rendered again unasked.
+            # 6963->6608). Same hearing: the old row leaves the queue; produce()
+            # refuses the new window if it is already made.
             self.store.supersede(case_key, new_key)
             log.warning("case %s re-scored as %s; old row superseded", case_key, new_key)
-            if not revisit_reason and self.store.story_rendered(
-                    new_key, docket.video_id, case.get("cause_number"),
-                    case["start_s"], case["end_s"]):
-                log.error("case %s already has a rendered clip — refusing; re-run with "
-                          '--revisit-reason "<why>" to render it again', new_key)
-                return None
 
         # A row scored under the CURRENT rubric can still be HOLD/SKIP (an
         # operator-bounded re-score, 2026-09-06: Miosek 71 = HOLD). The
@@ -3470,7 +3497,7 @@ class Pipeline:
         # could render several cases and an older weak docket could win before
         # a stronger recent docket was even scored.
         self._revisit_reason = None
-        ledger = StoryLedger(self.store.conn)
+        prior = self._prior_work()
         for docket_index, docket in enumerate(new):
             log.info("docket %s — %s", docket.video_id, docket.title)
             try:
@@ -3490,23 +3517,15 @@ class Pipeline:
 
             eligible = []
             for candidate in scored:
-                if not candidate["eligible"]:
-                    continue
                 key = self.store.case_key(docket.video_id, candidate["start_s"])
-                blocked, why = ledger.selection_block(
-                    docket.video_id, candidate["start_s"], candidate["end_s"],
-                    candidate.get("cause_number"), candidate.get("defendant_name"))
-                if blocked:
-                    log.info("  story memory: %s — %s", key, why)
+                if not candidate["eligible"]:
+                    if (candidate.get("short_viability") or {}).get("ok") is False:
+                        log.info("  skipped %s — %s", key, candidate["ineligible_reason"])
                     continue
-                if self.store.story_rendered(
-                    key,
-                    docket.video_id,
-                    candidate.get("cause_number"),
-                    candidate.get("start_s"),
-                    candidate.get("end_s"),
-                ):
-                    log.info("  already rendered locally (same window or cause): %s — excluded from new selection", key)
+                why = prior.block(docket.video_id, candidate["start_s"], candidate["end_s"],
+                                  candidate.get("cause_number"))
+                if why:
+                    log.info("  already made: %s — %s", key, why)
                     continue
                 eligible.append(candidate)
 
@@ -3623,9 +3642,6 @@ class Pipeline:
                 budget_blocked = "thumbnail-image limit cannot fund another A/B/C set"
                 break
             key = self.store.case_key(docket.video_id, case["start_s"])
-            if self.store.case_published(key):
-                log.info("  case %s already published — skipping", key)
-                continue
             if dry_run:
                 log.info(
                     "  [dry-run] global pick: %s (score %.1f, %s) — %s",

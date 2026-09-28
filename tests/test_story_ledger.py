@@ -20,6 +20,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from boydclips.pipeline import Pipeline, StoryReuseError  # noqa: E402
+from boydclips.prior_work import PriorWork  # noqa: E402
 from boydclips.stories import StoryLedger  # noqa: E402
 
 
@@ -76,9 +77,6 @@ def test_existing_long_and_short_blocks_unattended_selection(tmp_path):
     led.add_artifact(story, "short", Path("v_10_short.mp4"), technical_status="VALID",
                      editorial_status="UNREVIEWED", evidence="test fixture")
 
-    blocked, why = led.selection_block("v", 10, 610, "2026 CR 1", "Jordan Rhodess")
-
-    assert blocked and "already has a package" in why
     info = led.preflight("v", 10, 610, "2026 CR 1", "Jordan Rhodess")
     assert info["story_match"] == "EXISTING"
     assert info["prior_longform"] == "YES" and info["prior_short"] == "YES"
@@ -111,16 +109,16 @@ def test_rejected_package_may_be_retried_only_with_an_explicit_reason(tmp_path, 
 
     pipe = Pipeline.__new__(Pipeline)
     pipe.store = FakeStore()
+    pipe.out = tmp_path
     case = {"start_s": 8929.0, "end_s": 9469.0, "cause_number": "unknown",
             "defendant_name": "unknown (detention officer defendant)"}
 
     pipe._revisit_reason = None
-    with pytest.raises(StoryReuseError, match="already holds work"):
+    with pytest.raises(StoryReuseError, match="already made: ON RECORD"):
         pipe._story_memory(FakeDocket(), case)
 
     pipe._revisit_reason = "the user asked for a fresh Short cut on this hearing"
-    memory = pipe._story_memory(FakeDocket(), case)
-    assert memory["story_match"] == "EXISTING"
+    pipe._story_memory(FakeDocket(), case)
     decisions = [row["decision"] for row in led.conn.execute(
         "SELECT decision FROM story_decisions WHERE story_id = ?", (story_id,))]
     assert "REVISIT_AUTHORISED" in decisions
@@ -130,25 +128,22 @@ def test_genuinely_new_story_is_selectable(tmp_path):
     led = ledger(tmp_path)
     add_story(led, video="other", start=1, end=2, cause="2020 CR 9")
 
-    blocked, why = led.selection_block("newvideo", 500, 900, "2026 CR 77777", "A Person")
     info = led.preflight("newvideo", 500, 900, "2026 CR 77777", "A Person")
 
-    assert not blocked and why == ""
     assert info["story_match"] == "NEW"
     assert info["prior_longform"] == "NO" and info["prior_short"] == "NO"
 
 
-def test_ambiguous_name_match_is_flagged_and_blocks(tmp_path):
+def test_ambiguous_name_match_is_flagged(tmp_path):
     """Same first name AND surname is a lead a human must settle."""
     led = ledger(tmp_path)
     add_story(led, video="v", start=100, end=400, cause="2026 CR 5",
               defendant="Denise Marie Thomas", clip="longform")
 
     info = led.preflight("other", 900, 1200, "unknown", "Denise Thomas")
-    blocked, why = led.selection_block("other", 900, 1200, "unknown", "Denise Thomas")
 
-    assert info["story_match"] == "POSSIBLE_MATCH" and blocked
-    assert "same surname is not identity" in why
+    assert info["story_match"] == "POSSIBLE_MATCH"
+    assert "same surname is not identity" in info["why"]
 
 
 def test_a_shared_surname_alone_is_not_identity(tmp_path):
@@ -195,11 +190,10 @@ def test_the_real_ledger_blocks_the_garcia_story():
         pytest.skip("story ledger has not been built in this checkout")
 
     info = led.preflight("dAKO7myCd-g", 8929.0, 9469.0, "unknown")
-    blocked, why = led.selection_block("dAKO7myCd-g", 8929.0, 9469.0, "unknown")
 
     assert info["story_match"] == "EXISTING"
     assert info["prior_longform"] == "YES" and info["prior_short"] == "YES"
-    assert blocked and "already has a package" in why
+    assert PriorWork(conn, None).block("dAKO7myCd-g", 8929.0, 9469.0, "unknown")
     short = conn.execute(
         "SELECT editorial_status FROM story_artifacts WHERE story_id = ?"
         " AND kind = 'short' AND path LIKE ?",

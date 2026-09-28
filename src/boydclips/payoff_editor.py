@@ -1086,7 +1086,12 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         lead = 0
         while lead < len(opener_obj.words) - 1 and _LEAD_FILLER.match(opener_obj.words[lead].w):
             lead += 1
-        opener_obj = _split_before(lines, opener_obj, lead)
+        split = _split_before(lines, opener_obj, lead)
+        # the split replaces the line in the list: a reference to it must follow
+        # (a banger that starts on "All right. Why ...?" raised StopIteration)
+        first_obj = split if first_obj is opener_obj else first_obj
+        end_obj = split if end_obj is opener_obj else end_obj
+        opener_obj = split
         first, end_li, opener = idx(first_obj), idx(end_obj), idx(opener_obj)
 
         # 2. the exchange quotes: REQUIRED lines
@@ -1389,6 +1394,47 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         plan.ok = False
         plan.refusal = str(exc)
     return plan
+
+
+HOOK_S = 3.0
+
+
+def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None = None) -> dict:
+    """Can this hearing become a 45-59 s Short? Judged BEFORE any download.
+
+    The same transcript-only plan `plan_short` builds as step 1 of a render
+    (no audio, no speakers, no brain), so a hearing the render would HOLD is
+    known at pick time - oL6lV6gCyOc:5182 was downloaded and its long-form
+    rendered, then the Short held on "16.4 s of exchange available".
+    On top of the plan: a real line (not an acknowledgment or scheduling) must
+    start inside the first HOOK_S of the Short, and the ending must say
+    something. Speakers are unknown here; the render still requires Boyd's opener.
+    """
+    plan = plan_short(case, case_key, words, cfg)
+    out = {"ruleset": RULESET, "ok": False, "reason": plan.refusal,
+           "duration_s": round(plan.duration_s, 1), "hook": None, "payoff": None}
+    if not plan.ok:
+        return out
+
+    def real(text: str) -> bool:
+        return len(_ntok(text)) >= 3 and not _ACK.fullmatch(text) and not _PROCEDURE.search(text)
+
+    def heard_at(beat: dict) -> float:
+        return next((w["t"] for w in plan.word_stream if w["src_t"] >= beat["start_s"] - 0.05), math.inf)
+
+    hook = next((b for b in plan.beats if real(b["text"]) and heard_at(b) <= HOOK_S), None)
+    payoff = (plan.anchor or {}).get("note") or ""
+    if (plan.anchor or {}).get("kind") == "catch" and len(_ntok(payoff)) < 3:
+        payoff = str((case.get("banger") or {}).get("end_quote") or payoff)   # the caption split the catch line
+    out.update(hook=hook["text"] if hook else plan.beats[0]["text"], payoff=payoff,
+               payoff_kind=(plan.anchor or {}).get("kind"))
+    if hook is None:
+        out["reason"] = f"no hook in the first {HOOK_S:.0f} s: the Short would open on {out['hook']!r}"
+    elif not real(payoff):
+        out["reason"] = f"no payoff: the Short would end on {payoff!r}"
+    else:
+        out["ok"], out["reason"] = True, ""
+    return out
 
 
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,

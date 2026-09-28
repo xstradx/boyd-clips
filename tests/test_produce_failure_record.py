@@ -119,6 +119,7 @@ def test_a_retry_archives_the_old_record_and_writes_its_own(tmp_path, monkeypatc
 def test_run_case_rebuilds_the_docket_session_from_the_stored_title(tmp_path, monkeypatch):
     pipe = object.__new__(pipeline.Pipeline)
     pipe.store = Store(tmp_path / "state.db")
+    pipe.out = tmp_path / "out"
     pipe.store.add_docket("vid", TITLE, "2026-09-21", 10121)
     pipe.store.save_case("vid", {"start_s": 100.0, "end_s": 400.0,
                                  "safety": {"safety_pass": True}, "eligible": True,

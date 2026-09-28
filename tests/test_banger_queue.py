@@ -13,6 +13,7 @@ import pytest
 
 from boydclips import analyze, banger_finder, competitor, pipeline
 from boydclips.config import load_config
+from boydclips.prior_work import PriorWork
 from boydclips.state import Store
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,10 @@ def _case(start, end, banger=None, **extra):
         case["total_score"] = banger * 10.0
     case.update(extra)
     return case
+
+
+def _bank(store):
+    return store.banked_cases(20, PriorWork(store.conn, None))
 
 
 @pytest.fixture
@@ -51,22 +56,22 @@ def test_bank_ranks_by_banger_and_serves_only_banger_hearings(store, tmp_path):
     store.save_clip(rendered, "short", tmp_path / "s.mp4", 50, "t", "", "v")
     store.save_case("vid", _case(7100, 7500, banger=10), 1)                            # inside a rendered window
 
-    assert [r["case_key"] for r in store.banked_cases()] == ["vid:1000", "vid:100"]
-    assert store.banked_cases()[0]["banger_score"] == 9
+    assert [r["case_key"] for r in _bank(store)] == ["vid:1000", "vid:100"]
+    assert _bank(store)[0]["banger_score"] == 9
 
 
 def test_bank_lists_overlapping_windows_of_one_hearing_once(store):
     store.save_case("vid", _case(100, 700, banger=6), 1)
     store.save_case("vid", _case(400, 900, banger=8), 1)       # re-scored window of the same hearing
     store.save_case("vid", _case(900, 1200, banger=6), 1)      # touches, does not overlap
-    assert [r["case_key"] for r in store.banked_cases()] == ["vid:400", "vid:900"]
+    assert [r["case_key"] for r in _bank(store)] == ["vid:400", "vid:900"]
 
 
 def test_supersede_takes_the_old_row_out_of_the_queue(store):
     store.save_case("vid", _case(2825, 2900, banger=8), 1)
     store.supersede("vid:2825", "vid:2284")
     assert store.get_case("vid:2825")["superseded_by"] == "vid:2284"
-    assert store.banked_cases() == []
+    assert _bank(store) == []
     store.supersede("vid:2284", "vid:2284")                   # no row, same key: no-op
     assert store.get_case("vid:2284") is None
 
@@ -92,6 +97,7 @@ def _pipe(tmp_path, store):
     pipe.cfg = load_config()
     pipe.store = store
     pipe.work = tmp_path / "work"
+    pipe.out = tmp_path / "out"
     pipe._analyzer = Mock()
     return pipe
 
@@ -121,7 +127,7 @@ def test_restamp_stamps_every_hearing_of_the_docket_without_a_model_call(store, 
     assert hit["eligible"] and hit["banger"]["score"] == 8
     assert not miss["eligible"] and miss["banger"] is None            # score 4 is below min_score
     assert "banger" not in store.get_case("vid:3000")                 # moments rows untouched
-    assert [r["case_key"] for r in store.banked_cases()] == ["vid:4400"]
+    assert [r["case_key"] for r in _bank(store)] == ["vid:4400"]
 
 
 def test_restamp_ignores_a_bangers_json_from_another_finder_version(store, tmp_path):
@@ -140,7 +146,9 @@ def _remapping_pipe(tmp_path, store, monkeypatch, new_start):
     pipe._analyzer.score = lambda *a, **k: [_case(new_start, new_start + 400, banger=8,
                                                   rubric_version="current")]
     pipe._apply_bangers = lambda docket, transcript, cases: cases
-    pipe.produce = Mock(return_value={"review_dir": "review"})
+    # produce() refuses made work before any download: its first step
+    pipe.produce = Mock(side_effect=lambda docket, case, **k: pipe._story_memory(docket, case)
+                        or {"review_dir": "review"})
     store.save_case("vid", _case(2825, 2900, banger=8, rubric_version="old"), 1)
     return pipe
 
@@ -152,7 +160,6 @@ def test_run_case_supersedes_old_row_and_refuses_an_already_rendered_window(stor
 
     assert pipe.run_case("vid:2825") is None
     assert store.get_case("vid:2825")["superseded_by"] == "vid:2284"
-    pipe.produce.assert_not_called()
 
     assert pipe.run_case("vid:2825", revisit_reason="new edit") == {"review_dir": "review"}
 

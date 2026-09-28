@@ -74,61 +74,33 @@ def candidates(limit: int = 12) -> int:
     dAKO7myCd-g was scored twice — 8340 (8340-9465, cause 2023 CR 10327, clips on
     disk) and 8929 (8929-9469, cause "unknown") — and this query offered the
     second row as never-rendered material. The run it produced was a second
-    package for the same nine minutes. A candidate window that is mostly inside a
-    rendered window on the same docket is excluded now, alongside the exact-key
-    and same-cause matches the pipeline's own selection guard also makes.
+    package for the same nine minutes. The check is now the pipeline's own
+    (boydclips.prior_work): any overlap with made work, or the same cause.
     """
     conn = connect()
     rows = conn.execute(
         """
-        SELECT c.case_key, c.video_id, c.start_s, c.end_s, c.total_score, c.defendant,
-               c.proceeding_type, c.guilt_posture, d.title AS docket_title, d.docket_date
+        SELECT c.case_key, c.video_id, c.start_s, c.end_s, c.cause_number, c.total_score,
+               c.defendant, c.proceeding_type, c.guilt_posture, d.title AS docket_title,
+               d.docket_date
         FROM cases c
-        LEFT JOIN clips cl ON cl.case_key = c.case_key
         LEFT JOIN dockets d ON d.video_id = c.video_id
         WHERE COALESCE(c.shortable, 0) = 1
-          AND cl.case_key IS NULL
-          AND NOT EXISTS (
-              SELECT 1 FROM clips made_clip
-              JOIN cases made_case ON made_case.case_key = made_clip.case_key
-              WHERE made_case.video_id = c.video_id
-                AND (
-                    (c.end_s > c.start_s
-                     AND (MIN(c.end_s, made_case.end_s) - MAX(c.start_s, made_case.start_s))
-                         >= 0.5 * (c.end_s - c.start_s))
-                    OR (c.cause_number IS NOT NULL AND c.cause_number != 'unknown'
-                        AND made_case.cause_number = c.cause_number)
-                )
-          )
         ORDER BY c.total_score DESC
-        LIMIT ?
         """,
-        (limit,),
     ).fetchall()
-    # 2026-09-16: this list is case-key filtered, and a re-scored hearing has a
-    # new case key. The story ledger is the level at which "already made" is
-    # true, so every row is checked against it before it is offered.
-    ledger_note = ""
-    try:
-        sys.path.insert(0, str(ROOT / "src"))
-        from boydclips.stories import StoryLedger  # noqa: WPS433
+    # "Already made" is one answer everywhere (boydclips.prior_work): posted,
+    # rejected, rendered, or a finished Short in out/review.
+    sys.path.insert(0, str(ROOT / "src"))
+    from boydclips.prior_work import PriorWork  # noqa: WPS433
 
-        ledger = StoryLedger(conn)
-        kept: list = []
-        skipped: list = []
-        for row in rows:
-            blocked, why = ledger.selection_block(
-                row["video_id"], row["start_s"], row["end_s"], None, row["defendant"])
-            (skipped if blocked else kept).append((row, why))
-        if skipped:
-            ledger_note = (
-                f"\nstory ledger: {len(skipped)} case(s) already have a story on record "
-                "and were not offered:\n"
-                + "\n".join(f"  {row['case_key']:<26} {why}" for row, why in skipped[:6]))
-        rows = [row for row, _ in kept]
-    except Exception as exc:  # noqa: BLE001 — a missing ledger must not fake a clean list
-        ledger_note = (f"\nstory ledger unavailable ({exc}); this list is case-key "
-                       "based only — check `python tools/story_ledger.py preflight` first")
+    prior = PriorWork(conn, ROOT / "out" / "review")
+    kept, skipped = [], []
+    for row in rows:
+        why = prior.block(row["video_id"], row["start_s"], row["end_s"], row["cause_number"])
+        (skipped if why else kept).append((row, why))
+    ledger_note = f"\nalready made: {len(skipped)} case(s) not offered" if skipped else ""
+    rows = [row for row, _ in kept][:limit]
     if not rows:
         print("deep_scan: no unused shortable cases in the store")
         if ledger_note:

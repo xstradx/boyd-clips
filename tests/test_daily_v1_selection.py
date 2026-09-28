@@ -44,18 +44,13 @@ class FakeStore:
     def case_key(video_id, start_s):
         return f"{video_id}:{int(start_s)}"
 
-    @staticmethod
-    def case_published(_key):
-        return False
-
-    def story_rendered(self, case_key, _video_id, _cause_number, _start_s=None, _end_s=None):
-        return case_key in self.rendered
-
     def mark_docket(self, video_id, status, *args, **kwargs):
         self.marks.append((video_id, status))
 
-    def banked_cases(self, limit=20):
-        return self.bank[:limit]
+    def banked_cases(self, limit, prior):
+        return [r for r in self.bank
+                if not prior.block(r["video_id"], r["start_s"], r["end_s"], None)][:limit]
+
 
     def get_docket_row(self, video_id):
         for row in self.bank:
@@ -67,6 +62,17 @@ class FakeStore:
                     "docket_date": "2026-09-10",
                 }
         return None
+
+
+class FakePrior:
+    """prior_work.PriorWork's contract: a reason for made work, else None."""
+
+    def __init__(self, made=()):
+        self.made = set(made)
+
+    def block(self, video_id, start_s, _end_s, _cause=None):
+        key = f"{video_id}:{int(start_s)}"
+        return f"RENDERED - {key}" if key in self.made else None
 
 
 def case(score, start=10.0, summary="candidate"):
@@ -83,6 +89,7 @@ def make_pipeline(tmp_path, dockets, scored, bank=(), rendered=()):
     pipe = object.__new__(pipeline.Pipeline)
     pipe.cfg = FakeConfig(tmp_path)
     pipe.store = FakeStore(bank, rendered)
+    pipe._prior_work = lambda: FakePrior(rendered)
     pipe.work = tmp_path / "work"
     pipe.out = tmp_path / "out"
     pipe._analyzer = SimpleNamespace(calls_used=0, usage_events=[], reserved_calls=0)
@@ -285,53 +292,6 @@ def test_same_story_bank_rows_are_attempted_once(tmp_path, monkeypatch):
 
     assert attempts == [94]
     assert len(outputs) == 1
-
-
-def test_rendered_sibling_removes_entire_same_cause_story_from_bank(tmp_path):
-    store = Store(tmp_path / "state.db")
-    store.add_docket("video", "docket", "2026-09-12", 3600)
-    first = store.save_case(
-        "video", {**case(82, start=100), "cause_number": "2026 CR 1", "banger": {"score": 8},
-                  "safety": {"safety_pass": True}}, 2,
-    )
-    store.save_case(
-        "video", {**case(94, start=700), "cause_number": "2026 CR 1", "banger": {"score": 8},
-                  "safety": {"safety_pass": True}}, 1,
-    )
-    assert [r["case_key"] for r in store.banked_cases()] == ["video:100", "video:700"]
-    store.save_clip(first, "longform", tmp_path / "first.mp4", 600, "title", "", "v")
-
-    assert store.banked_cases() == []
-    assert store.story_rendered("video:700", "video", "2026 CR 1") is True
-    store.close()
-
-
-def test_overlapping_rescored_row_of_a_rendered_hearing_counts_as_rendered(tmp_path):
-    """dAKO7myCd-g, 2026-09-16. The hearing was scored twice: 8340 (8340-9465,
-    cause 2023 CR 10327, rendered) and 8929 (8929-9469, cause "unknown"). The
-    second row matched no clip by key and no sibling by cause, so it was handed
-    to the renderer as "never rendered" and produced a second package for the
-    same nine minutes. A candidate window that is mostly inside a window that
-    already has media is the same story, whatever the row calls itself."""
-    store = Store(tmp_path / "state.db")
-    store.add_docket("dAKO7myCd-g", "docket", "2024-03-07", 10800)
-    rendered = store.save_case(
-        "dAKO7myCd-g",
-        {**case(94, start=8340), "end_s": 9465.0, "cause_number": "2023 CR 10327",
-         "safety": {"safety_pass": True}},
-        1,
-    )
-    store.save_clip(rendered, "longform", tmp_path / "l.mp4", 1164, "title", "", "v")
-
-    # Same hearing, re-scored row: unknown cause, window inside the rendered one.
-    assert store.story_rendered("dAKO7myCd-g:8929", "dAKO7myCd-g", "unknown",
-                                8929.0, 9469.0) is True
-    # A genuinely different case in the same docket is untouched.
-    assert store.story_rendered("dAKO7myCd-g:6000", "dAKO7myCd-g", "2024 CR 55",
-                                6000.0, 6300.0) is False
-    # And without a window to compare, the old behaviour is unchanged.
-    assert store.story_rendered("dAKO7myCd-g:8929", "dAKO7myCd-g", "unknown") is False
-    store.close()
 
 
 def test_cli_limit_cannot_raise_hard_daily_ceiling(tmp_path, monkeypatch, caplog):
