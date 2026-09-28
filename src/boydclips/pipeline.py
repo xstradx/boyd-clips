@@ -790,6 +790,19 @@ class Pipeline:
             if boundary_cap is not None and index == len(windows) - 1:
                 padded_end = min(padded_end, boundary_cap)
             lf_windows.append((max(0.0, start - pad_before), padded_end))
+        # A "hearing" far longer than any long-form is several hearings the
+        # segmenter merged (5OZS4uy5J84:816: 3879 s; its 65-minute section
+        # download crashed ffmpeg). Keep the story around the banger only.
+        banger = case.get("banger") or {}
+        lf_max = float(lf_cfg.get("max_duration_s", 1200))
+        if sum(e - s for s, e in lf_windows) > 1.5 * lf_max and banger.get("start_s") is not None:
+            b0, b1 = float(banger["start_s"]), float(banger.get("end_s") or banger["start_s"])
+            lo, hi = max(lf_windows[0][0], b0 - 300.0), min(lf_windows[-1][1], b1 + 600.0)
+            log.info("  case: window %.0f s is merged hearings - keeping %s-%s around the banger",
+                     sum(e - s for s, e in lf_windows), hhmmss(lo), hhmmss(hi))
+            lf_windows = [(lo, hi)]
+            story_case["start_s"], story_case["end_s"] = lo, hi
+            story_case["story_windows"] = [[lo, hi]]
         lf_start = lf_windows[0][0]
         lf_end = lf_windows[-1][1]
         used_s = sum(e - s for s, e in lf_windows)
