@@ -1687,7 +1687,9 @@ class Pipeline:
         choose = None
         if sh_cfg.get("brain_edit", True) and callable(getattr(self.analyzer, "short_edit", None)):
             choose = lambda rows, err: self.analyzer.short_edit(case, rows, err)  # noqa: E731
-        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels, choose=choose)
+        watch = (self.analyzer.short_watch
+                 if choose is not None and callable(getattr(self.analyzer, "short_watch", None)) else None)
+        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels, choose=choose, watch=watch)
         plan.speakers_method = att.method
         if not plan.ok:
             return hold(plan.refusal, plan)

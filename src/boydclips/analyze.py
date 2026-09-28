@@ -459,6 +459,13 @@ class Analyzer:
         return self._complete("short_edit", payoff_editor.EDIT_VERSION, payoff_editor.EDIT_PROMPT,
                               json.dumps(payload, ensure_ascii=False), payoff_editor.EDIT_SCHEMA)
 
+    def short_watch(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """A stranger's watch-to-the-end score for a planned cut (no context)."""
+        from . import payoff_editor
+        self.prompt_versions["short_watch"] = payoff_editor.EDIT_VERSION
+        return self._complete("short_watch", payoff_editor.EDIT_VERSION, payoff_editor.WATCH_PROMPT,
+                              json.dumps({"short": rows}, ensure_ascii=False), payoff_editor.WATCH_SCHEMA)
+
     def find_bangers(self, window_text: str) -> dict[str, Any]:
         """One caption window -> banger picks (banger_finder grounds them)."""
         from . import banger_finder

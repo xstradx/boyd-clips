@@ -938,46 +938,78 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v6"
+EDIT_VERSION = "brain-edit-2026-09-28-v7-strategy"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
-                   "hook": {"type": "string"}, "reason": {"type": "string"},
-                   "overrides": {"type": "array", "items": {"type": "string"}}},
-    "required": ["keep", "hook", "reason", "overrides"],
+    "properties": {
+        "strategy": {
+            "type": "object", "additionalProperties": False,
+            "properties": {
+                "viewer_question": {"type": "string"},
+                "beats": {"type": "array", "items": {
+                    "type": "object", "additionalProperties": False,
+                    "properties": {"job": {"type": "string"},
+                                   "lines": {"type": "array", "items": {"type": "integer"}}},
+                    "required": ["job", "lines"]}},
+                "why_they_stay": {"type": "string"},
+            },
+            "required": ["viewer_question", "beats", "why_they_stay"],
+        },
+        "keep": {"type": "array", "items": {"type": "integer"}},
+        "hook": {"type": "string"}, "reason": {"type": "string"},
+        "overrides": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["strategy", "keep", "hook", "reason", "overrides"],
 }
-EDIT_PROMPT = """You cut a YouTube Short from Judge Boyd's courtroom for retention. You get
-`moment` (the exchange the Short is built around) and the numbered transcript
-lines of the hearing around it, each with speaker and seconds. Choose which
-lines to KEEP; they play in original order with the gaps between them cut.
+# Nathan 2026-09-28: "it almost seems like youre just randomly editing and not
+# planning it out on maximum enteratinment and stratigy before hand". The brain
+# plans the story first (the question the hook plants, the beats, the payoff
+# that answers it), then keeps exactly the lines of that plan; a separate
+# viewer pass (WATCH_PROMPT) then judges the cut the way a scroller meets it.
+EDIT_PROMPT = """You edit a YouTube Short from Judge Boyd's courtroom. The goal: a stranger
+scrolling past watches to the end. Plan the story first, then pick the lines.
 
-- Keep every line of moment.exchange.
-- The first kept line is Boyd's. In 3 seconds it tells a stranger who did
-  what: her pointed callout or question that names what happened - not a
-  greeting, a name, paperwork, or a bare question with no context.
-- Keep the back-and-forth: the excuse, Boyd putting a hole in it, the answer
-  that makes it worse. A stronger callout or excuse from elsewhere in the
-  lines may join only if it escalates the same story.
-- Cut filler, repeats, procedure and lawyers talking over nothing. Keep a
-  short reaction when it lands.
-- End on the consequence when one is ordered in these lines (jail time,
-  custody, bond revoked): the whole sentence, even if it comes minutes later.
-  Only when none is ordered, end on Boyd's burn or the catch. Never end on a
-  hypothetical or half a choice ("three years in prison or ...").
-- Flow: read the cut aloud as the viewer hears it. Every kept line follows
-  from the one before. Keep what an answer answers; keep a line that needs
-  its setup with that setup, or drop both. A cut never creates a
-  contradiction or a gap in logic. Never start a stretch mid-sentence or on a
-  connector ("and", "so", "I mean").
-- Pacing: at most 2 cuts in any 10 s (a trimmed pause is a cut), and no
-  stretch between cuts under 2 s except the last. Fewer, longer stretches.
-- The kept lines add up to 44-55 s. Never reorder.
+Input: `moment` (the exchange this Short exists for) and the numbered lines of
+the hearing around it, each with speaker and seconds. Kept lines play in
+original order; the gaps between them are cut.
 
-Lines with role "opener" / "ending" are the rule editor's picks ("in_rule_cut"
-is its whole cut); they are kept unless you override them. To override, add
-"opener: why" or "ending: why" to "overrides".
-Return JSON {"keep": [line numbers], "hook": "the first line in a few words",
-"reason": "one sentence on the edit", "overrides": ["ending: why", ...]}.
+1. strategy (write this first):
+   - viewer_question: the one question the first 3 seconds plant in a
+     stranger's head ("what did he do?", "is she about to lock him up?").
+   - beats, in order, each with its job and its lines: hook (Boyd names what
+     he did or catches him, inside 3 s), excuse, catch (Boyd puts a hole in
+     it), escalate (it gets worse or funnier), payoff (answers the question:
+     the consequence when one is ordered, else Boyd's final burn). Something
+     new happens at least every 5 s; a beat that repeats the one before is cut.
+   - why_they_stay: one sentence.
+2. keep: exactly the lines of your beats.
+
+Rules: keep every line of moment.exchange. The first kept line is Boyd's -
+never a greeting, a name, paperwork or a bare question with no context. Every
+kept line follows from the one before: keep what an answer answers, never
+create a contradiction, never start a stretch mid-sentence or on a connector.
+End on a complete sentence, never on half a choice ("three years or ...").
+At most 2 cuts that skip lines in any 10 s. 44-55 s total. Never reorder.
+Lines marked "opener"/"ending" are the rule editor's picks; they stay unless
+you add "opener: why" / "ending: why" to overrides.
+Return JSON {"strategy": {"viewer_question", "beats": [{"job", "lines"}],
+"why_they_stay"}, "keep": [...], "hook", "reason", "overrides": [...]}.
+"""
+WATCH_MIN = 7
+WATCH_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"score": {"type": "integer"}, "swipe_at": {"type": "string"},
+                   "why": {"type": "string"}},
+    "required": ["score", "swipe_at", "why"],
+}
+WATCH_PROMPT = """You are a stranger scrolling YouTube Shorts. Below is exactly what a Short
+plays: the lines in order, who says each, and when. Would you watch it to the
+end? Score 1-10 (most court clips are 4-6). swipe_at: the line where you
+would swipe away, or "none". why: one sentence - what bored or lost you, or
+what kept you. Judge only what is on screen: a slow or confusing opening, a
+repeated beat, a line that only makes sense with context you never got, an
+ending that doesn't pay off the opening.
+Return JSON {"score", "swipe_at", "why"}.
 """
 
 
@@ -986,7 +1018,7 @@ _DANGLING = re.compile(r"\b(?:or|and|but|if|unless|either|because)[,.]?\s*$", re
 
 def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None = None,
                cap_style: dict | None = None, diar: Any = None, tile_map: dict | None = None,
-               speakers: dict | None = None, choose: Any = None) -> ShortPlan:
+               speakers: dict | None = None, choose: Any = None, watch: Any = None) -> ShortPlan:
     """THE Short plan, built around case["banger"] (see the module docstring).
 
     `words` may carry aligned timings (`.e` ends); `speakers` maps source
@@ -1251,7 +1283,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         if choose is not None:
             kept, brain_note = _brain_cut(
                 choose, lines, kept, opener, opener_last, ending, ending_last, window, speakers, dur, lo_s, hi_s,
-                words=words)
+                words=words, watch=watch)
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
                 # the brain chose its own ending (an override): its last line is the ending
@@ -1360,7 +1392,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 
 
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
-               dur, lo_s, hi_s, words=None):
+               dur, lo_s, hi_s, words=None, watch=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
     Each run of adjacent lines counts as one stretch."""
     # The whole hearing around the banger, through Boyd's ruling: the best
@@ -1396,13 +1428,15 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         last = line.words[-1]
         return bool(_END.search(last.w)) or bool(words is not None and getattr(words[last.i], "sent_end", False))
 
-    error = ""
-    for _ in range(2):
+    error, passed = "", None
+    for _ in range(3):
         try:
             picked = choose(rows, error)
         except Exception as exc:  # noqa: BLE001 - the brain is optional; the rule cut stands
             return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})"
         keep = {int(k) for k in (picked or {}).get("keep") or [] if int(k) in cands}
+        planned = {int(k) for beat in ((picked or {}).get("strategy") or {}).get("beats") or []
+                   for k in beat.get("lines") or [] if int(k) in cands}
         overrides = [str(o) for o in (picked or {}).get("overrides") or []]
         # Nathan 2026-09-28: "if opus knows something would be better but is
         # limited because of the rules then over ride it". Only an explicit
@@ -1440,12 +1474,35 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
             problems.append(f"the cut ends mid-choice on '{lines[order[-1]].text[-40:]}' - finish the thought")
         if not lo_s <= d <= hi_s:
             problems.append(f"the kept lines play {d:.1f} s; it must be {lo_s:.0f}-{hi_s:.0f} s")
-        if not problems:
-            return keep, (f"Edit: brain ({EDIT_VERSION}) kept {len(keep)} line(s), {d:.1f} s; "
-                          f"hook: {picked.get('hook', '')}; {picked.get('reason', '')}"
-                          + (f"; OVERRIDES: {' | '.join(overrides)}" if overrides else ""))
-        error = "; ".join(problems)
-    return rule_kept, f"Edit: rule cut (brain cut rejected twice: {error})"
+        if planned and not planned <= keep:
+            problems.append(f"keep leaves out lines of your own beats: {sorted(planned - keep)}")
+        if problems:
+            error = "; ".join(problems)
+            continue
+        strategy = (picked or {}).get("strategy") or {}
+        note = (f"Edit: brain ({EDIT_VERSION}) kept {len(keep)} line(s), {d:.1f} s; "
+                f"question: {strategy.get('viewer_question', '')}; beats: "
+                + " > ".join(str(b.get("job")) for b in strategy.get("beats") or [])
+                + f"; {picked.get('reason', '')}"
+                + (f"; OVERRIDES: {' | '.join(overrides)}" if overrides else ""))
+        if watch is None:
+            return keep, note
+        try:
+            seen = watch([{"n": k, "speaker": _line_speaker(lines[k], speakers), "text": censor(lines[k].text)}
+                          for k in sorted(keep)])
+            score = int(seen.get("score", 0))
+        except Exception as exc:  # noqa: BLE001 - the viewer pass is advisory when it cannot run
+            return keep, note + f"; viewer pass unavailable ({type(exc).__name__})"
+        note += f"; viewer {score}/10 ({seen.get('why', '')})"
+        if passed is None or score > passed[2]:
+            passed = (keep, note, score)
+        if score >= WATCH_MIN:
+            return keep, note
+        error = (f"a stranger scored this cut {score}/10 and would swipe at {seen.get('swipe_at')}: "
+                 f"{seen.get('why')}. Re-plan the story so they stay.")
+    if passed is not None:
+        return passed[0], passed[1] + f" (best of the re-plans; under {WATCH_MIN})"
+    return rule_kept, f"Edit: rule cut (brain cut rejected: {error})"
 
 
 def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict | None = None) -> list[dict]:

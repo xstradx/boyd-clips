@@ -719,7 +719,7 @@ def test_brain_cut_out_of_length_falls_back_to_rules():
     kept, note = pe._brain_cut(lambda rows, err: {"keep": [2, 3], "hook": "", "reason": "", "overrides":
                                                   ["ending: short"]},
                                lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), 45.0, 59.0)
-    assert kept == rule and "rejected twice" in note
+    assert kept == rule and "rule cut (brain cut rejected" in note
 
 
 def test_dangling_choice_is_never_an_ending():
@@ -732,3 +732,29 @@ def test_dangling_choice_is_never_an_ending():
     kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 2, 17, 17, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert kept == set(range(2, 18)) and "mid-choice" in note
+
+
+def test_brain_plans_first_and_a_bored_viewer_forces_a_replan():
+    """Nathan 2026-09-28: plan for entertainment before cutting. keep must be
+    the lines of the brain's own beats; a viewer score under WATCH_MIN sends
+    the cut back once more, and the best-scoring valid cut wins."""
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    beats = {"viewer_question": "what did he do?", "why_they_stay": "x",
+             "beats": [{"job": "hook", "lines": [2, 3]}, {"job": "payoff", "lines": list(range(4, 17))}]}
+    good = {"strategy": beats, "keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
+    # negative: keep drops lines of its own plan -> rejected, rule cut stands
+    off_plan = dict(good, keep=list(range(2, 16)) + [16])
+    off_plan["strategy"] = dict(beats, beats=beats["beats"] + [{"job": "escalate", "lines": [30]}])
+    # (line 30 is outside the candidates, so it is ignored; plan == keep here)
+    calls = []
+    watch_scores = iter([4, 8])
+    kept, note = pe._brain_cut(lambda rows, err: calls.append(err) or good, lines, set(range(2, 20)), 2, 2, 19, 19,
+                               0, None, _dur_of(lines), 45.0, 59.0,
+                               watch=lambda rows: {"score": next(watch_scores), "swipe_at": "3", "why": "slow"})
+    assert "viewer 8/10" in note and len(calls) == 2 and "scored this cut 4/10" in calls[1]
+    missing = dict(good, strategy=dict(beats, beats=[{"job": "hook", "lines": [2, 3, 17]}]),
+                   keep=list(range(2, 17)))
+    kept, note = pe._brain_cut(lambda rows, err: missing, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert "rule cut" in note and "your own beats" in note
