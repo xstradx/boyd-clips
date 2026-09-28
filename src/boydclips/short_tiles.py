@@ -292,7 +292,7 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
         res.refusal = "Boyd's face reference (config/boyd_reference.npy) is missing - identity cannot be verified"
         return res
     per_tile: list[dict[str, Any]] = [{"boyd": [], "faces": 0, "boxes": [], "boyd_boxes": []} for _ in tiles]
-    for _t, frame in frames:
+    for fi, (_t, frame) in enumerate(frames):
         rows = ident.faces_in(frame, score=0.6)
         best_tile, best_score, best_row = None, -1.0, None
         frame_best = [-1.0] * len(tiles)
@@ -303,7 +303,7 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
                 continue
             s = float(ident.score_against(ident.embed(frame, r), ref))
             per_tile[k]["faces"] += 1
-            per_tile[k]["boxes"].append((float(r[0]), float(r[1]), float(r[2]), float(r[3]), s))
+            per_tile[k]["boxes"].append((float(r[0]), float(r[1]), float(r[2]), float(r[3]), s, fi))
             frame_best[k] = max(frame_best[k], s)
             if s > best_score:
                 best_tile, best_score, best_row = k, s, r
@@ -385,9 +385,23 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
                                        f"label {labels[k]!r} speaking {scores.get(k)}" for k in cands))
             return res
     res.defendant = tiles[kd]
-    boxes = [b[:4] for b in per_tile[kd]["boxes"]]
-    if boxes:
-        res.defendant_face = tuple(float(v) for v in np.median(np.array(boxes), axis=0))
+    # ONE person's face. A courtroom tile holds the defendant, counsel and an
+    # officer; the median over all their boxes was a point between them
+    # (crowbar 2ke8yWbgfnk:5258, 2026-09-28: x=297, between the defendant at
+    # ~95 and counsel at ~460), so "the defendant's lips" were background.
+    # Per frame, the lectern rule the punch-ins use picks him.
+    from .pipeline import choose_subject_face
+    td = tiles[kd]
+    picks = []
+    for fi in sorted({b[5] for b in per_tile[kd]["boxes"]}):
+        rows = [b for b in per_tile[kd]["boxes"] if b[5] == fi]
+        inside = [(b[2], (b[0] + b[2] / 2.0 - td.x) / td.w, (b[1] + b[3] / 2.0 - td.y) / td.h,
+                   b[2] / td.w, b[3] / td.h) for b in rows]
+        pick = choose_subject_face(inside, "defendant")
+        if pick is not None:
+            picks.append(rows[inside.index(pick)][:4])
+    if picks:
+        res.defendant_face = tuple(float(v) for v in np.median(np.array(picks), axis=0))
     res.defendant_method = method
     res.ok = True
     return res

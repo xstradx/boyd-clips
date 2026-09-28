@@ -58,6 +58,13 @@ seed "Boyd's voice", the opposite windows seed "the other voice", and every
 speech window is then labelled by the ECAPA embedding nearest to those seeds.
 Turn markers (">>") hold one speaker per turn. The method, the unknown share
 and any diarisation failure are returned for the manifest - never skipped.
+
+Three speakers, not two (2026-09-28): "not Boyd" is not "the defendant".
+Counsel, the clerk, probation and family were all labelled defendant, and the
+Short editor treated a lawyer's "he used a crowbar to get into the church" as
+his line. `split_third_voice` names the defendant's voice from the windows
+where HIS lips move, and a non-Boyd window far from that voice while his
+lips are still is "other".
 """
 
 from __future__ import annotations
@@ -237,7 +244,7 @@ def diarize(source: Path, sr: int = 16000) -> list[tuple[float, str]]:
 
 # ====================================================================== identity-tied speakers
 
-OTHER = DEFENDANT
+OTHER = "other"           # a third voice: counsel, the clerk, probation, family
 UNKNOWN = "unknown"
 HZ = 10.0                 # visual and loudness sampling rate
 
@@ -413,11 +420,11 @@ def voice_windows(X, voice_ref, margin: float = 0.04):
         cb /= np.linalg.norm(cb) + 1e-9
         co /= np.linalg.norm(co) + 1e-9
         score = X @ cb - X @ co
-        labels = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+        labels = np.where(score > margin, BOYD, np.where(score < -margin, DEFENDANT, UNKNOWN)).astype(object)
         rec.update(method="ECAPA voices named by Boyd's voice reference, re-centred on this hearing",
                    centroid_cosine=round(float(cb @ co), 3))
         return labels, rec
-    labels = np.where(s >= VOICE_SPLIT + 0.03, BOYD, np.where(s <= VOICE_SPLIT - 0.03, OTHER, UNKNOWN)).astype(object)
+    labels = np.where(s >= VOICE_SPLIT + 0.03, BOYD, np.where(s <= VOICE_SPLIT - 0.03, DEFENDANT, UNKNOWN)).astype(object)
     rec["method"] = "ECAPA windows against Boyd's voice reference (one threshold)"
     return labels, rec
 
@@ -454,7 +461,7 @@ def label_windows(centres, X, lip_t, lip_diff, seed_z: float = 0.6, margin: floa
         if gap >= 0.25:
             boyd_c = int(np.argmax(m))
             score = X @ cen[boyd_c] - X @ cen[1 - boyd_c]
-            out = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+            out = np.where(score > margin, BOYD, np.where(score < -margin, DEFENDANT, UNKNOWN)).astype(object)
             rec["method"] = "ECAPA voices (2 clusters) named by Boyd's lip motion"
             return out, rec
         rec["unverified"] = f"the voices' lip motion differs by {gap:.2f} only - no identity from clustering"
@@ -462,18 +469,71 @@ def label_windows(centres, X, lip_t, lip_diff, seed_z: float = 0.6, margin: floa
         rec.setdefault("unverified", "too few lip seeds")
         rec["method"] = "no verified voice identity"
         return np.array([UNKNOWN] * n, dtype=object), rec
-    labels = np.where(boyd_seed, BOYD, np.where(other_seed, OTHER, UNKNOWN)).astype(object)
+    labels = np.where(boyd_seed, BOYD, np.where(other_seed, DEFENDANT, UNKNOWN)).astype(object)
     for _round in range(2):
         cb = X[labels == BOYD].mean(axis=0)
-        co = X[labels == OTHER].mean(axis=0)
+        co = X[labels == DEFENDANT].mean(axis=0)
         cb /= np.linalg.norm(cb) + 1e-9
         co /= np.linalg.norm(co) + 1e-9
         score = X @ cb - X @ co
-        labels = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
-        if (labels == BOYD).sum() < 2 or (labels == OTHER).sum() < 2:
+        labels = np.where(score > margin, BOYD, np.where(score < -margin, DEFENDANT, UNKNOWN)).astype(object)
+        if (labels == BOYD).sum() < 2 or (labels == DEFENDANT).sum() < 2:
             break
     rec.update(method="ECAPA voices seeded by lip motion on the identified tiles",
                centroid_cosine=round(float(cb @ co), 3))
+    return labels, rec
+
+
+# Measured 2026-09-28 on the crowbar hearing (2ke8yWbgfnk:5258) with the
+# defendant's own face box: on windows of lines read as his (first person,
+# answering Boyd) his lip z is p10 2.27 and the window's cosine to his voice
+# p10 0.23 / median 0.46; on counsel's and probation's lines ("he used a
+# crowbar", "the evaluation was done") lip z p90 0.30 and cosine p95 0.21.
+DEF_SEED_Z = 2.0          # his lips clearly move: the window seeds his voice
+OTHER_FAR = 0.22          # a window this far from his voice is not his
+STILL_Z = 1.0             # below this his lips are not moving
+
+
+def split_third_voice(centres, X, labels, lip_t, lip_def):
+    """Split the non-Boyd windows into the defendant and "other".
+
+    The defendant's voice is the centroid of the non-Boyd windows where HIS
+    lips move (lip z >= DEF_SEED_Z), trimmed three times to the half nearest
+    it (a seed can be his mouth moving while counsel talks). A non-Boyd
+    window then is "other" when it is far from that voice (cosine <
+    OTHER_FAR) and his lips are still; far but with his lips moving is a
+    conflict and stays unknown. Boyd's lips are not asked: they keep moving
+    for a beat after her own line, and requiring them still gave counsel's
+    first words ("Well, the criminal mission...") to her (crowbar, measured
+    2026-09-28) - her voice is already excluded. Nothing is split without enough
+    seeds - every non-Boyd window stays the defendant's, as before.
+    Returns (labels, record)."""
+    import numpy as np
+    labels = np.array(labels, dtype=object)
+    nb = labels == DEFENDANT
+    if not len(lip_t) or not len(centres) or not np.any(lip_def):
+        return labels, {"ok": False, "why": "no lip signal on the defendant's face"}
+    zd = np.interp(centres, lip_t, lip_def)
+    seeds = nb & (zd >= DEF_SEED_Z)
+    rec: dict[str, Any] = {"defendant_seeds": int(seeds.sum())}
+    if seeds.sum() < 8:
+        return labels, dict(rec, ok=False, why="his lips move in fewer than 8 non-Boyd windows")
+
+    def unit(v):
+        return v / (np.linalg.norm(v) + 1e-9)
+
+    cd = unit(X[seeds].mean(axis=0))
+    for _round in range(3):
+        cs = X @ cd
+        cd = unit(X[seeds & (cs >= np.median(cs[seeds]))].mean(axis=0))
+    cs = X @ cd
+    far = nb & (cs < OTHER_FAR)
+    still = zd < STILL_Z
+    labels[far & still] = OTHER
+    labels[far & ~still] = UNKNOWN
+    rec.update(ok=True, seed_cosine_median=round(float(np.median(cs[seeds])), 3),
+               other_windows=int((far & still).sum()), conflict_windows=int((far & ~still).sum()),
+               defendant_windows=int((labels == DEFENDANT).sum()))
     return labels, rec
 
 
@@ -540,10 +600,12 @@ def _breath_groups(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
 
 def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: Sequence[int],
                     region: tuple[float, float], boyd_face, defendant_face) -> Attribution:
-    """A speaker for every word in `indices`: "boyd" | "defendant" | "unknown".
+    """A speaker for every word in `indices`: "boyd" | "defendant" | "other"
+    | "unknown" ("other": counsel, the clerk, probation, family).
 
-    Evidence, in order: ECAPA speech windows labelled by lip-motion seeds on
-    the two IDENTIFIED faces (diarisation), then the lips alone where no
+    Evidence, in order: ECAPA speech windows labelled by Boyd's voice and
+    split into the defendant and other voices by HIS lips
+    (split_third_voice), then the lips alone where no
     speech window covers a word, then one speaker per '>>' turn by majority.
     A diarisation failure is recorded (record["diarization"]["error"]) and the
     lips carry the attribution alone - it is never silently skipped."""
@@ -551,14 +613,13 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     att = Attribution()
     rec: dict[str, Any] = {"region": [round(region[0], 3), round(region[1], 3)]}
     idx = [i for i in indices if strip_word(words[i].w)]
-    lip_t, lip_diff, lip_boyd, lip_def = np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0)
+    lip_t, lip_boyd, lip_def = np.zeros(0), np.zeros(0), np.zeros(0)
     try:
         tb, eb = face_motion(source, offset, region, boyd_face)
         td, ed = face_motion(source, offset, region, defendant_face) if defendant_face else (tb, np.zeros_like(eb))
         n = min(len(eb), len(ed))
         lip_t = tb[:n]
         lip_boyd = _smooth(_robust_z(eb[:n]), 5)
-        lip_diff = _smooth(_robust_z(eb[:n]) - _robust_z(ed[:n]), 5)
         lip_def = _smooth(_robust_z(ed[:n]), 5) if defendant_face else np.zeros(n)
         rec["visual"] = {"ok": True, "samples": int(n), "hz": HZ,
                          "defendant_face": bool(defendant_face)}
@@ -576,6 +637,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             win_labels, drec = voice_windows(X, ref)
         else:
             win_labels, drec = label_windows(centres, X, lip_t, lip_boyd, seed_z=0.8)
+        win_labels, drec["third_voice"] = split_third_voice(centres, X, win_labels, lip_t, lip_def)
         if len(win_labels):
             win_labels = _smooth_labels(list(win_labels), 5)
         rec["diarization"] = {"ok": True, **drec}
@@ -601,8 +663,10 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             sel = (lip_t >= t0 - 0.15) & (lip_t <= t1 + 0.15)
             if sel.any():
                 v = float(lip_boyd[sel].mean())
-                if v >= 1.0 or v <= -0.8:
-                    lab = BOYD if v > 0 else OTHER
+                # Boyd's lips still is "not Boyd"; it is the defendant only
+                # when his lips move (or his face is unknown)
+                if v >= 1.0 or (v <= -0.8 and (not defendant_face or float(lip_def[sel].mean()) >= STILL_Z)):
+                    lab = BOYD if v > 0 else DEFENDANT
                     by_source["lips"] += 1
         labels[i] = lab
     first_pass = dict(labels)
@@ -731,7 +795,7 @@ def speaking_scores(source: Path, offset: float, region: tuple[float, float],
         if len(ek) < 10:
             continue
         zk = np.interp(centres, tk, _smooth(_robust_z(ek), 3))
-        other, boyd = labels == OTHER, labels == BOYD
+        other, boyd = labels == DEFENDANT, labels == BOYD
         if other.sum() < 3 or boyd.sum() < 3:
             continue
         out[k] = float(zk[other].mean() - zk[boyd].mean())

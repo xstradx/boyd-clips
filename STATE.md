@@ -43,6 +43,19 @@
   `8338 short_only_b3`: flags "got dropped off" (4.5 s) and/or "I was celebrating" (37.7 s) on Boyd's half -
   plausible defendant lines labelled boyd; unverified by audio. Run-to-run variance is real: one earlier run
   passed crowbar _b3, another flagged a momentary Boyd lean as critical (fixed by the crop-vs-lean rule).
+## 2026-09-28 (night) — third speaker "other" in the Short's attribution
+- [x] `diarize.split_third_voice`: non-Boyd windows far from the defendant's voice (seeded where HIS lips move)
+  while his face is still are "other" (counsel, clerk, probation, family). Root cause found on the way:
+  `short_tiles` gave the defendant's face as the median of every face in the courtroom tile (crowbar x=297,
+  between him and counsel) - now one person per frame by `choose_subject_face`.
+- Measured on cached features (same words, old vs new code): crowbar defendant 502 -> 187, other 302,
+  boyd 928 -> 940 (12 former "defendant" words), 0 Boyd words changed; 2284 defendant 261 -> 182, other 69.
+  Crowbar: every counsel line incl. "the criminal mission was that he used a crowbar" -> other; every line
+  of his ("I just went over to get something to eat") stays defendant.
+- Known misses: 2284 counsel "Your honor, would the two Mr. Miller be dismissed" stays defendant; crowbar
+  "have him report before we can get him into service" (probation) partly defendant - his lips move there.
+- Editor: brain rows carry "other"; the excuse punch-in must be the defendant's; EDIT_VERSION v8.
+  Captions: `side_by_speaker.other: above` (the courtroom tile) was already in config. Not re-rendered.
 
 ## 2026-09-28 (evening) — audit + fixes in flight (read this first)
 Nathan on the crowbar thumbs: *"the only one i think would even work is the 90 days in custdy one i really dont
