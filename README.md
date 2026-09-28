@@ -61,6 +61,8 @@ codex login
 python -m boydclips.cli doctor
 ```
 
+**Launcher (2026-09-28): use `python -m boydclips.cli ...`** (pythoncore-3.14, the only interpreter with both PIL and nvidia cuBLAS); the `boyd` on PATH (Python312) lacks cuBLAS (`doctor` warns; alignment falls back to slow CPU) and `.venv` lacks PIL (every command exits naming the interpreter).
+
 `doctor` checks yt-dlp, ffmpeg (including libass, needed for burned-in
 captions), the configured backend, credentials, and your config. Astra is the
 project orchestrator. Bounded workers run through `scripts/deepseek_worker.py`;
@@ -107,7 +109,8 @@ don't exist yet.
 | `boyd approve <case_key> --concept A|B|C` | Bind approval to one exact title-thumbnail pair and artifact hashes |
 | `boyd reject <case_key> --reason "..."` | Record rejection (`--safety` if safety-related) |
 | `boyd stats` | Reliability ledger and autonomy promotion readiness |
-| `boyd bank` | Qualifying runner-up cases held for slow days |
+| `boyd bank [--restamp]` | The queue: unrendered hearings holding a banger, best banger first (`--restamp` re-applies cached bangers.json first, no model call) |
+| `boyd run --at VIDEO_ID:SECONDS` | Analyse that stream if needed, then render the hearing holding that second (viral-seed picks) |
 | `boyd auth youtube` | One-time OAuth |
 | `boyd release-check <packet>` | Verify the selected long-form and thumbnail for manual Studio release; no production or upload |
 

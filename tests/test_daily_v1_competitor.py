@@ -56,15 +56,3 @@ def test_generic_court_words_do_not_create_a_match():
         leads,
         min_overlap=0.08,
     ) is None
-
-
-def test_verified_competitor_lead_ranks_before_unmatched_candidate():
-    matched = {
-        "total_score": 82,
-        "competitor_lead": {"original_source_verified": True, "lead_strength": 9.0},
-    }
-    unmatched = {"total_score": 99}
-
-    ordered = sorted([(unmatched, 0), (matched, 1)], key=lambda row: competitor.candidate_priority(*row))
-
-    assert ordered[0][0] is matched

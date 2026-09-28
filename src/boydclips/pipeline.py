@@ -196,6 +196,21 @@ def _docket_meta(docket: discover.Docket) -> dict[str, Any]:
     return meta
 
 
+def _stored_docket(row: Any) -> discover.Docket:
+    """A docket rebuilt from its stored row. The session and stream kind come
+    from the stored title, as they did at discovery ("unknown" here once reached
+    every run --case manifest)."""
+    row = dict(row)
+    title = str(row.get("title") or row["video_id"])
+    return discover.Docket(
+        video_id=row["video_id"],
+        title=title,
+        duration_s=float(row.get("duration_s") or 0.0),
+        docket_date=str(row.get("docket_date") or ""),
+        session=discover.parse_session(title),
+    )
+
+
 def setup_logging(cfg: Config, verbose: bool = False) -> None:
     log_dir = cfg.path("paths.logs")
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -501,6 +516,32 @@ class Pipeline:
         log.info("  bangers: %d found, %d hearing(s) eligible",
                  len(bangers), sum(1 for c in scored if c["eligible"]))
         return scored
+
+    def restamp_bangers(self) -> int:
+        """Re-apply every docket's cached bangers.json to ALL its stored hearings.
+
+        No model call: only dockets whose bangers.json is the current finder
+        version are touched. run --case used to stamp only the case it was
+        handed, so X4fifbLpvYs:4400 sat banger-less while bangers.json held a
+        score-8 banger inside it. Returns the number of rows re-stamped.
+        """
+        from . import banger_finder
+        stamped = 0
+        for cache in sorted(self.work.glob("*/bangers.json")):
+            row = self.store.get_docket_row(cache.parent.name)
+            if row is None:
+                continue
+            if json.loads(cache.read_text(encoding="utf-8")).get("version") != banger_finder.VERSION:
+                continue
+            cases = [self.store.get_case(r["case_key"])
+                     for r in self.store.cases_for_docket(row["video_id"])]
+            cases = [c for c in cases if c.get("source") != "moments" and "safety" in c]
+            if not cases:
+                continue
+            for case in self._apply_bangers(_stored_docket(row), None, cases):
+                self.store.save_case(row["video_id"], case, case.get("rank"))
+            stamped += len(cases)
+        return stamped
 
     def produce(self, docket: discover.Docket, case: dict[str, Any], *,
                 prepared_plan: dict[str, Any] | None = None,
@@ -2893,18 +2934,10 @@ class Pipeline:
             if not video_id or docket_row is None:
                 continue
             key = self.store.case_key(video_id, float(case.get("start_s", raw.get("start_s", 0))))
-            if key in excluded or self.store.case_published(key):
+            if key in excluded or self.store.case_published(key) or not Store.bankable(case):
                 continue
             excluded.add(key)
-            stored = dict(docket_row)
-            docket = discover.Docket(
-                video_id=video_id,
-                title=str(stored.get("title") or video_id),
-                duration_s=float(stored.get("duration_s") or 0.0),
-                docket_date=str(stored.get("docket_date") or ""),
-                session=discover.parse_session(str(stored.get("title") or "")),
-            )
-            case.setdefault("eligible", True)
+            docket = _stored_docket(docket_row)
             case.setdefault("total_score", float(raw.get("total_score") or 0.0))
             case.setdefault("summary", "stored eligible case")
             rows.append((docket, case, "bank", len(rows)))
@@ -3041,15 +3074,7 @@ class Pipeline:
             log.error("no stored docket for %s", case_key)
             return None
 
-        # The session and stream kind come from the stored title, as they did at
-        # discovery; "unknown" here reached every run --case manifest.
-        docket = discover.Docket(
-            video_id=row["video_id"],
-            title=row["title"],
-            duration_s=row["duration_s"] or 0.0,
-            docket_date=row["docket_date"] or "",
-            session=discover.parse_session(str(row["title"] or "")),
-        )
+        docket = _stored_docket(row)
 
         if dry_run:
             log.info(
@@ -3093,6 +3118,19 @@ class Pipeline:
         if use_finder:
             case = self._apply_bangers(docket, transcript, [case])[0]
         self.store.save_case(docket.video_id, case, case.get("rank"))
+        new_key = self.store.case_key(docket.video_id, case["start_s"])
+        if new_key != case_key:
+            # Re-scoring moved the window (2026-09-28: 2825->2284, 5007->4661,
+            # 6963->6608). Same hearing: the old row leaves the queue, and a
+            # window that already has a clip is not rendered again unasked.
+            self.store.supersede(case_key, new_key)
+            log.warning("case %s re-scored as %s; old row superseded", case_key, new_key)
+            if not revisit_reason and self.store.story_rendered(
+                    new_key, docket.video_id, case.get("cause_number"),
+                    case["start_s"], case["end_s"]):
+                log.error("case %s already has a rendered clip — refusing; re-run with "
+                          '--revisit-reason "<why>" to render it again', new_key)
+                return None
 
         # A row scored under the CURRENT rubric can still be HOLD/SKIP (an
         # operator-bounded re-score, 2026-09-06: Miosek 71 = HOLD). The
@@ -3119,6 +3157,32 @@ class Pipeline:
             return None
         log.info("  rendered -> %s", result["review_dir"])
         return result
+
+    def run_at(self, video_id: str, seconds: float, dry_run: bool = False,
+               revisit_reason: str | None = None,
+               workflow: str = "full_pair") -> dict[str, Any] | None:
+        """Render the hearing that holds VIDEO_ID at SECONDS.
+
+        A viral-seed pick (out/viral_seed/*.json) names a moment in a stream,
+        not a case key. The docket is analysed first (segment, safety, bangers;
+        cached after the first time), then run_case renders the hearing whose
+        window contains the moment, under every gate run_case applies.
+        """
+        row = self.store.get_docket_row(video_id)
+        if row is None:
+            log.error("no stored docket %s — run `boyd discover` first", video_id)
+            return None
+        if dry_run and not self.store.cases_for_docket(video_id):
+            log.info("  [dry-run] %s has never been analysed; a real run analyses it first", video_id)
+            return None
+        scored = self.analyze_docket(_stored_docket(row))
+        hits = [c for c in scored if c["start_s"] <= seconds <= c["end_s"]]
+        if not hits:
+            log.error("no hearing in %s contains %.0fs", video_id, seconds)
+            return None
+        best = max(hits, key=lambda c: (bool(c.get("eligible")), c.get("total_score") or 0.0))
+        return self.run_case(self.store.case_key(video_id, best["start_s"]), dry_run=dry_run,
+                             revisit_reason=revisit_reason, workflow=workflow)
 
     def run_moment(self, key: str, dry_run: bool = False) -> dict[str, Any] | None:
         """Render one judged MOMENT — the thing this channel actually sells.
@@ -3293,16 +3357,6 @@ class Pipeline:
                     continue
                 eligible.append(candidate)
 
-            # Re-rank the cases that already cleared safety and the rubric.
-            #
-            # Ranking is the rubric's total_score and nothing else.
-            #
-            # A second ranker (notoriety) and a third (banger) both used to sit
-            # here. Both are retired to research/retired/ — see spec/SPEC.md §3.
-            # Each was hand-fitted against a handful of cases, neither was ever
-            # validated against a published outcome, and together they made the
-            # order impossible to explain. One scorer that reads the transcript
-            # and answers concrete questions replaces all three.
             if not eligible:
                 log.info("  no case cleared the gates")
                 self.store.mark_docket(docket.video_id, "no_eligible_cases")
@@ -3324,6 +3378,8 @@ class Pipeline:
             self.store.case_key(docket.video_id, case["start_s"])
             for docket, case, _source, _order in candidates
         }
+        if not dry_run:
+            self.restamp_bangers()
         bank = self._bank_candidates(per_day, excluded)
         base_order = len(candidates)
         candidates.extend(
@@ -3362,10 +3418,8 @@ class Pipeline:
 
         self._attach_competitor_matches(candidates, lead_transcripts)
 
-        # A verified transcript match to a proven daily competitor is a lead,
-        # never a source or safety bypass. Every candidate here already passed
-        # the normal gates; lead strength ranks matched originals, then the
-        # BOYD_EDITORIAL_V2 total ranks everything else.
+        # Best banger first; at an equal banger a case no rival has posted goes
+        # ahead of one a rival already posted (competitor.candidate_priority).
         candidates.sort(key=lambda item: competitor.candidate_priority(item[1], item[3]))
         if self.cfg.get("output.bank_extras") and len(candidates) > per_day:
             log.info("banking %d globally ranked runner-up case(s)", len(candidates) - per_day)

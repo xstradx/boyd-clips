@@ -34,20 +34,24 @@ PROMPT = None
 
 def _model(model_size):
     from faster_whisper import WhisperModel
-    device, compute = "cpu", "int8"
     try:
         import ctranslate2
-        if ctranslate2.get_cuda_device_count() > 0:
-            device, compute = "cuda", "float16"
+        cuda = ctranslate2.get_cuda_device_count() > 0
     except Exception:                                  # noqa: BLE001
-        pass
-    try:
-        return WhisperModel(model_size, device=device, compute_type=compute), device
-    except Exception as exc:                           # noqa: BLE001
-        if device == "cuda":
+        cuda = False
+    if cuda:
+        # A missing cuBLAS ("cublas64_12.dll is not found", 2026-09-28) does not
+        # fail the model load; it fails the first transcribe. So the CUDA model
+        # transcribes a second of silence before it is handed out, and any
+        # failure there means CPU.
+        try:
+            import numpy as np
+            m = WhisperModel(model_size, device="cuda", compute_type="float16")
+            list(m.transcribe(np.zeros(16000, dtype=np.float32), language="en")[0])
+            return m, "cuda"
+        except Exception as exc:                       # noqa: BLE001
             print(f"  cuda unusable ({str(exc)[:60]}) - falling back to cpu")
-            return WhisperModel(model_size, device="cpu", compute_type="int8"), "cpu"
-        raise
+    return WhisperModel(model_size, device="cpu", compute_type="int8"), "cpu"
 
 
 def align(media, out_json=None, model_size="large-v3", verbose=True, _m=None):

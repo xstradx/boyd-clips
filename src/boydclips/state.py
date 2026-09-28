@@ -349,24 +349,58 @@ class Store:
             "SELECT * FROM dockets WHERE video_id = ?", (video_id,)
         ).fetchone()
 
-    def banked_cases(self, limit: int = 20) -> list[sqlite3.Row]:
-        """Qualifying cases that were never published — inventory for slow days."""
-        return list(
-            self._conn.execute(
-                "SELECT c.* FROM cases c "
-                "WHERE c.safety_pass = 1 AND c.total_score IS NOT NULL "
-                "AND NOT EXISTS ("
-                "  SELECT 1 FROM clips made_clip "
-                "  JOIN cases made_case ON made_case.case_key = made_clip.case_key "
-                "  WHERE made_case.case_key = c.case_key "
-                "     OR (c.cause_number IS NOT NULL AND c.cause_number != 'unknown' "
-                "         AND made_case.video_id = c.video_id "
-                "         AND made_case.cause_number = c.cause_number)"
-                ") "
-                "ORDER BY c.total_score DESC LIMIT ?",
-                (limit,),
-            )
+    @staticmethod
+    def bankable(case: dict[str, Any]) -> bool:
+        """May the queue hand this row out? (spec/SPEC.md §2-§3)
+
+        A hearing the banger finder stamped eligible, with a banger inside it.
+        Never a jury trial (closed-room Zoom audio), never a 30-60 s row from
+        the moments lane, never a row whose hearing was re-scored into another
+        window (`superseded_by`).
+        """
+        return bool(
+            case.get("eligible") and case.get("banger")
+            and case.get("proceeding_type") != "trial_segment"
+            and case.get("source") != "moments"
+            and not case.get("superseded_by")
         )
+
+    def supersede(self, old_key: str, new_key: str) -> None:
+        """Keep a re-scored hearing's old row for the record, out of the queue."""
+        case = self.get_case(old_key)
+        if case is None or old_key == new_key:
+            return
+        case["superseded_by"] = new_key
+        with self.tx() as c:
+            c.execute("UPDATE cases SET payload = ? WHERE case_key = ?",
+                      (json.dumps(case, ensure_ascii=False), old_key))
+
+    def banked_cases(self, limit: int = 20) -> list[dict[str, Any]]:
+        """Unrendered hearings holding a banger, best banger first: the queue.
+
+        2026-09-28: this ordered by total_score, which mixed the retired rubric
+        (/100) with banger x 10, so 58 of the top 60 rows had no banger and the
+        top four were moments rows. Ranking is the banger score; overlapping
+        windows of one hearing appear once, as the better row.
+        """
+        rows = []
+        for row in self._conn.execute("SELECT * FROM cases WHERE safety_pass = 1"):
+            case = json.loads(row["payload"])
+            if not self.bankable(case) or self.story_rendered(
+                    row["case_key"], row["video_id"], row["cause_number"],
+                    row["start_s"], row["end_s"]):
+                continue
+            rows.append({**dict(row), "banger_score": int(case["banger"]["score"])})
+        # At an equal banger the tighter window wins: it is the hearing, not a
+        # 50-minute run of the docket that happens to contain it.
+        rows.sort(key=lambda r: (-r["banger_score"], r["end_s"] - r["start_s"], r["case_key"]))
+        out: list[dict[str, Any]] = []
+        for r in rows:
+            if not any(o["video_id"] == r["video_id"]
+                       and min(o["end_s"], r["end_s"]) > max(o["start_s"], r["start_s"])
+                       for o in out):
+                out.append(r)
+        return out[:limit]
 
     # ------------------------------------------------------------------ clips
 

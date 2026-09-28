@@ -2926,6 +2926,7 @@ def test_run_case_refuses_an_ineligible_current_rubric_row(monkeypatch):
         "safety": {"safety_pass": True, "safety_rule_violations": []},
     }
     pipe.store.case_published.return_value = False
+    pipe.store.case_key.side_effect = lambda vid, start: f"{vid}:{int(round(start))}"
     pipe.store.get_docket_row.return_value = {"video_id": "vid", "title": "t", "duration_s": 1000.0, "docket_date": "2026-01-01"}
     pipe.produce = MagicMock(side_effect=AssertionError("produce must not run for an ineligible row"))
     assert pipe.run_case("vid:10") is None
@@ -2951,6 +2952,7 @@ def test_run_case_refuses_a_hearing_with_no_banger(monkeypatch, tmp_path):
     pipe.store = MagicMock()
     pipe.store.get_case.side_effect = lambda _k: dict(row)
     pipe.store.case_published.return_value = False
+    pipe.store.case_key.side_effect = lambda vid, start: f"{vid}:{int(round(start))}"
     pipe.store.get_docket_row.return_value = {"video_id": "vid", "title": "t", "duration_s": 1000.0,
                                              "docket_date": "2026-01-01"}
     monkeypatch.setattr(pipeline, "get_transcript", lambda *a, **k: Transcript("vid", [Word(1.0, "x")]))
