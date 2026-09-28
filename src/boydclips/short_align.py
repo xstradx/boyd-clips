@@ -38,11 +38,15 @@ _MODELS: dict[str, Any] = {}
 
 @dataclass
 class AWord:
-    """A transcript word with a measured start `t` and end `e` (source seconds)."""
+    """A transcript word with a measured start `t` and end `e` (source
+    seconds). `sent_end`: the aligner heard a sentence end after it (its
+    punctuation) - auto-captions of many streams carry none, and a sentence
+    end is where a line may break and a turn may change."""
     t: float
     w: str
     e: float | None = None
     aligned: bool = False
+    sent_end: bool = False
 
 
 def _ntok(text: str) -> list[str]:
@@ -65,8 +69,26 @@ def model(size: str = DEFAULT_MODEL):
 
 
 def align_media(media: Path, size: str = DEFAULT_MODEL) -> list[dict[str, Any]]:
-    """[{s, e, w, p}] for a media file, in its own clock."""
-    return _aligner().align(str(media), model_size=size, verbose=False, _m=model(size))
+    """[{s, e, w, p}] for a media file, in its own clock.
+
+    tools/align_words.py's settings (no prompt, VAD, beam 5) with two
+    differences, both for REPEATABILITY: temperature 0 only (faster-whisper's
+    default falls back to SAMPLING at 0.2-1.0 when a window looks unsure, so
+    two runs on the same audio could time and punctuate words differently -
+    seen 2026-09-28 on 06RuZWBg1EM), and no conditioning on the previous
+    window's text."""
+    m, _dev = model(size)
+    segs, _info = m.transcribe(str(media), language="en", word_timestamps=True, vad_filter=True,
+                               beam_size=5, initial_prompt=None, temperature=0.0,
+                               condition_on_previous_text=False)
+    words = []
+    for s in segs:
+        for w in (s.words or []):
+            tok = w.word.strip()
+            if tok:
+                words.append({"s": round(float(w.start), 3), "e": round(float(w.end), 3),
+                              "w": tok, "p": round(float(w.probability), 3)})
+    return words
 
 
 def extract_audio(source: Path, start_s: float, dur_s: float, out: Path) -> Path:
@@ -90,19 +112,21 @@ def match(words: Sequence[Any], idx: Sequence[int], heard: Sequence[dict[str, An
             b_tok.append(n)
             b_own.append(j)
     spans: dict[int, list[tuple[float, float]]] = {}
+    ends: dict[int, bool] = {}
     for tag, i0, i1, j0, j1 in SequenceMatcher(None, a_tok, b_tok, autojunk=False).get_opcodes():
         if tag != "equal":
             continue
         for p, q in zip(range(i0, i1), range(j0, j1)):
             h = heard[b_own[q]]
             spans.setdefault(a_own[p], []).append((float(h["s"]), float(h["e"])))
+            ends[a_own[p]] = bool(re.search(r"[.?!][\"')\]]*$", str(h["w"]).strip()))
     out: dict[int, tuple[float, float]] = {}
     for i in idx:
         toks = _ntok(strip_caption_artifact(words[i].w))
         got = spans.get(i) or []
         # the word's FIRST token must be matched for its start to be measured
         if toks and got and len(got) >= max(1, len(toks) // 2):
-            out[i] = (min(s for s, _e in got), max(e for _s, e in got))
+            out[i] = (min(s for s, _e in got), max(e for _s, e in got), ends.get(i, False))
     return out
 
 
@@ -131,8 +155,9 @@ def apply(words: Sequence[Any], idx: Sequence[int], matched: dict[int, tuple[flo
         mids = sorted(deltas)
         for i in idx:
             if i in matched:
-                s, e = matched[i]
-                out[i] = AWord(s, words[i].w, max(e, s + 0.04), True)
+                s, e = matched[i][0], matched[i][1]
+                sent_end = bool(matched[i][2]) if len(matched[i]) > 2 else False
+                out[i] = AWord(s, words[i].w, max(e, s + 0.04), True, sent_end)
                 continue
             # local offset: the median of the nearest matched neighbours
             near = sorted(mids, key=lambda j: abs(j - i))[:6]

@@ -664,7 +664,11 @@ def _banger_lines(case: dict, words: Sequence[Word], speakers: dict | None = Non
             if current:
                 gap = word.t - current[-1].e
                 changed = bool(spk and prev_spk and spk != prev_spk and "unknown" not in (spk, prev_spk))
-                if ">>" in word.w or gap >= 0.8 or changed:
+                # a run-on caption line (no punctuation) also breaks at a real
+                # pause once it is long, so the cut can take a phrase, not 15 s
+                folded = current[-1].e - current[-1].t >= 0.8          # a pause the aligner folded into the word
+                long_pause = (gap >= 0.4 or folded) and current[-1].e - current[0].t >= 5.0
+                if ">>" in word.w or gap >= 0.8 or changed or long_pause:
                     lines.append(_Line(current, window, True))
                     current = []
             e = min(_word_end(words, i), end)
@@ -673,7 +677,9 @@ def _banger_lines(case: dict, words: Sequence[Word], speakers: dict | None = Non
             current.append(_Token(i, float(word.t), float(e), strip_caption_artifact(word.w)))
             if spk and spk != "unknown":
                 prev_spk = spk
-            if _END.search(current[-1].w):
+            # a sentence end in the caption text, or one the aligner heard
+            # (short_align.AWord.sent_end) - many auto-captions carry no punctuation
+            if _END.search(current[-1].w) or getattr(word, "sent_end", False):
                 lines.append(_Line(current, window, True))
                 current = []
         if current:
@@ -884,7 +890,10 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             if ranked:
                 ending, ending_kind = ranked[0], "sentence"
         ending_last = ending
-        while (not _END.search(lines[ending_last].words[-1].w) and ending_last + 1 < len(lines)
+        # complete the jail / consequence sentence the captions broke on a
+        # pause; a catch ends exactly on the finder's end quote
+        while (ending_kind != "catch" and not _END.search(lines[ending_last].words[-1].w)
+               and ending_last + 1 < len(lines)
                and lines[ending_last + 1].window == window
                and lines[ending_last + 1].start - lines[ending_last].end <= 1.5
                and lines[ending_last + 1].end - lines[ending_last + 1].start <= 4.0
@@ -982,6 +991,42 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                     break                                        # long enough, and it opens on Boyd
                 if dur(kept | {k}) > hi_s:
                     break
+                line = lines[k]
+                if dur(kept | {k}) > lo_s + 2.0 and line.end - line.start > 4.0:
+                    # Only the TAIL of a long line is needed: take it from the
+                    # latest real pause that still reaches the floor (and, when
+                    # speakers are known, starts on Boyd) - not 15 s of docket.
+                    base = [lines[i] for i in sorted(kept)]
+                    cut_at = None
+                    for strict in (True, False):
+                        for p in range(len(line.words) - 1, 0, -1):
+                            prev = line.words[p - 1]
+                            # a pause: a gap, or one the aligner folded into the
+                            # previous word (whisper's words run end to end)
+                            if strict and not (line.words[p].t - prev.e >= 0.15 or prev.e - prev.t >= 0.5
+                                               or prev.w.rstrip().endswith((",", ".", "?", "!"))):
+                                continue
+                            tail = _Line(line.words[p:], line.window, line.complete)
+                            if speakers and _line_speaker(tail, speakers) != _BOYD:
+                                continue
+                            if _duration(base + [tail], words, c) >= lo_s:
+                                cut_at = p
+                                break
+                        if cut_at is not None:
+                            break
+                    if cut_at is not None:
+                        _split_before(lines, line, cut_at)          # head stays at k, tail is k + 1
+
+                        def sh(i: int) -> int:
+                            return i + 1 if i > k else i
+                        kept = {sh(i) for i in kept}
+                        added = [sh(i) for i in added]
+                        anchors = {sh(i) for i in anchors}
+                        omitted = {sh(i): r for i, r in omitted.items()}
+                        ending, ending_last, first, end_li = sh(ending), sh(ending_last), sh(first), sh(end_li)
+                        kept.add(k + 1)
+                        added.append(k + 1)
+                        break
                 kept.add(k)
                 added.append(k)
                 omitted.pop(k, None)

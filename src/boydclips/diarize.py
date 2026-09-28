@@ -375,14 +375,65 @@ def _ecapa_windows_uncached(source: Path, offset: float, region: tuple[float, fl
     return np.array(starts), X
 
 
-def label_windows(centres, X, lip_t, lip_diff, seed_z: float = 0.6, margin: float = 0.04):
-    """Label ECAPA windows boyd / defendant / unknown with seeds from the lips.
+VOICE_REFERENCE = Path(__file__).resolve().parents[2] / "config" / "boyd_voice_reference.npy"
+# Measured 2026-09-28 on three held-out hearings (the reference was built from
+# 21 OTHER cached sections): windows of Boyd speaking score 0.38-0.41 mean
+# cosine to the reference (p10 0.21-0.28), the defendant 0.07-0.15 (p90
+# 0.12-0.27).
+VOICE_BOYD, VOICE_OTHER, VOICE_SPLIT = 0.33, 0.18, 0.26
 
-    `lip_diff` is z(Boyd's lip energy) - z(the defendant's) sampled at lip_t.
-    Windows where Boyd's lips clearly move and the defendant's do not seed
-    Boyd's voice; the opposite seed the other voice. Each window is then the
-    voice whose centroid it is nearer to (two refinement rounds). Returns
-    (labels, record)."""
+
+def load_voice_reference(path: Path = VOICE_REFERENCE):
+    """Boyd's voice (unit ECAPA embedding), or None. Built by
+    tools/build_boyd_voice_reference.py the way config/boyd_reference.npy is
+    built for her face: from hearings where she is recognised, her speech
+    being the windows where her lips move most."""
+    import numpy as np
+    if not Path(path).is_file():
+        return None
+    ref = np.load(path).astype(np.float64).reshape(-1)
+    return ref / (np.linalg.norm(ref) + 1e-9)
+
+
+def voice_windows(X, voice_ref, margin: float = 0.04):
+    """(labels, record) from Boyd's VOICE: every window's cosine to her
+    reference seeds her voice (>= VOICE_BOYD) and the other voice (<=
+    VOICE_OTHER); the two voices are then re-centred on THIS hearing's own
+    audio and each window goes to the nearer one (a window about equally
+    close stays unknown). Too few seeds: one threshold on the reference."""
+    import numpy as np
+    s = X @ voice_ref
+    rec: dict[str, Any] = {"voice_reference": str(VOICE_REFERENCE.name),
+                           "ref_cosine_quartiles": [round(float(q), 3) for q in np.percentile(s, [25, 50, 75])]}
+    b, o = s >= VOICE_BOYD, s <= VOICE_OTHER
+    rec.update(boyd_seeds=int(b.sum()), other_seeds=int(o.sum()))
+    if b.sum() >= 4 and o.sum() >= 4:
+        cb = X[b].mean(axis=0)
+        co = X[o].mean(axis=0)
+        cb /= np.linalg.norm(cb) + 1e-9
+        co /= np.linalg.norm(co) + 1e-9
+        score = X @ cb - X @ co
+        labels = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+        rec.update(method="ECAPA voices named by Boyd's voice reference, re-centred on this hearing",
+                   centroid_cosine=round(float(cb @ co), 3))
+        return labels, rec
+    labels = np.where(s >= VOICE_SPLIT + 0.03, BOYD, np.where(s <= VOICE_SPLIT - 0.03, OTHER, UNKNOWN)).astype(object)
+    rec["method"] = "ECAPA windows against Boyd's voice reference (one threshold)"
+    return labels, rec
+
+
+def label_windows(centres, X, lip_t, lip_diff, seed_z: float = 0.6, margin: float = 0.04):
+    """Label ECAPA windows boyd / defendant / unknown - voices from the
+    audio, NAMES from the lips.
+
+    The voices are separated by clustering the embeddings into two (k-means
+    on the unit sphere); the cluster during which Boyd's lips move more is
+    hers - never "the bigger cluster" (the old rule, wrong whenever the
+    defendant or counsel out-talks her). A window about equally close to both
+    voices stays unknown. When the clusters do not differ in lip motion the
+    names are unverified; lip-seeded centroids are then tried, else every
+    window is unknown. `lip_diff`: Boyd's lip z (or Boyd - defendant) at
+    lip_t. Returns (labels, record)."""
     import numpy as np
     n = len(centres)
     rec: dict[str, Any] = {"windows": int(n)}
@@ -391,19 +442,26 @@ def label_windows(centres, X, lip_t, lip_diff, seed_z: float = 0.6, margin: floa
     v = np.interp(centres, lip_t, lip_diff) if len(lip_t) else np.zeros(n)
     boyd_seed, other_seed = v > seed_z, v < -seed_z
     rec.update(boyd_seeds=int(boyd_seed.sum()), other_seeds=int(other_seed.sum()))
-    if boyd_seed.sum() < 4 or other_seed.sum() < 4:
-        # clusters, then name the clusters by the lips (never by size)
-        from sklearn.cluster import AgglomerativeClustering
-        lab = AgglomerativeClustering(n_clusters=2, metric="cosine", linkage="average").fit_predict(X)
+    if n >= 8:
+        from sklearn.cluster import KMeans
+        km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
+        lab = km.labels_
+        cen = km.cluster_centers_ / (np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True) + 1e-9)
         m = [float(v[lab == c].mean()) if (lab == c).any() else 0.0 for c in (0, 1)]
         gap = abs(m[0] - m[1])
-        rec.update(method="ECAPA 2 clusters named by lip motion", cluster_lip_means=[round(x, 3) for x in m])
-        if gap < 0.25:
-            rec["unverified"] = f"the clusters' lip motion differs by {gap:.2f} only - no identity"
-            return np.array([UNKNOWN] * n, dtype=object), rec
-        boyd_c = int(np.argmax(m))
-        out = np.array([BOYD if c == boyd_c else OTHER for c in lab], dtype=object)
-        return out, rec
+        rec.update(cluster_sizes=[int((lab == c).sum()) for c in (0, 1)],
+                   cluster_lip_means=[round(x, 3) for x in m], centroid_cosine=round(float(cen[0] @ cen[1]), 3))
+        if gap >= 0.25:
+            boyd_c = int(np.argmax(m))
+            score = X @ cen[boyd_c] - X @ cen[1 - boyd_c]
+            out = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+            rec["method"] = "ECAPA voices (2 clusters) named by Boyd's lip motion"
+            return out, rec
+        rec["unverified"] = f"the voices' lip motion differs by {gap:.2f} only - no identity from clustering"
+    if boyd_seed.sum() < 4 or other_seed.sum() < 4:
+        rec.setdefault("unverified", "too few lip seeds")
+        rec["method"] = "no verified voice identity"
+        return np.array([UNKNOWN] * n, dtype=object), rec
     labels = np.where(boyd_seed, BOYD, np.where(other_seed, OTHER, UNKNOWN)).astype(object)
     for _round in range(2):
         cb = X[labels == BOYD].mean(axis=0)
@@ -462,10 +520,15 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     win_labels = None
     try:
         centres, X = _ecapa_windows(source, offset, region)
-        # The voices are NAMED by Boyd's lips alone: her close webcam is the
-        # reliable picture (a defendant on a far courtroom camera or a
-        # frozen Zoom feed is not). The defendant's lips pick his tile only.
-        win_labels, drec = label_windows(centres, X, lip_t, lip_boyd, seed_z=0.8)
+        # Boyd's VOICE names the voices (config/boyd_voice_reference.npy);
+        # without a reference, Boyd's lips name the two voice clusters. The
+        # defendant's lips only pick his tile - a far courtroom camera or a
+        # frozen Zoom feed does not say who is talking.
+        ref = load_voice_reference()
+        if ref is not None and len(centres):
+            win_labels, drec = voice_windows(X, ref)
+        else:
+            win_labels, drec = label_windows(centres, X, lip_t, lip_boyd, seed_z=0.8)
         if len(win_labels):
             win_labels = _smooth_labels(list(win_labels), 5)
         rec["diarization"] = {"ok": True, **drec}
@@ -517,6 +580,22 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
                     if labels[i] != top:
                         by_source["breath_group"] = by_source.get("breath_group", 0) + 1
                     labels[i] = top
+    # A sentence the aligner heard (short_align.AWord.sent_end) is one
+    # speaker's: a clear majority names it.
+    sentence: list[int] = []
+    for n, i in enumerate(idx):
+        sentence.append(i)
+        if getattr(words[i], "sent_end", False) or n == len(idx) - 1:
+            known = [labels[j] for j in sentence if labels[j] != UNKNOWN]
+            # only a real sentence: a run the aligner never punctuated is not one
+            if 3 <= len(sentence) <= 20 and known:
+                top = max(set(known), key=known.count)
+                if known.count(top) >= 0.6 * len(known):
+                    for j in sentence:
+                        if labels[j] != top:
+                            by_source["sentence"] = by_source.get("sentence", 0) + 1
+                        labels[j] = top
+            sentence = []
     # a one-word flip between two runs of the same speaker is the 0.75 s
     # window smearing across a boundary, not a turn ("WHAT" alone on the
     # other side of the split)
@@ -600,7 +679,8 @@ def speaking_scores(source: Path, offset: float, region: tuple[float, float],
     centres, X = _ecapa_windows(source, offset, region)
     if not len(centres):
         return {}
-    labels, _rec = label_windows(centres, X, tb, zb, seed_z=0.8)
+    ref = load_voice_reference()
+    labels, _rec = voice_windows(X, ref) if ref is not None else label_windows(centres, X, tb, zb, seed_z=0.8)
     labels = np.array(labels, dtype=object)
     out: dict[int, float] = {}
     for k, face in faces.items():

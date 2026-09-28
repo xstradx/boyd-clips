@@ -54,7 +54,7 @@ ROOT = Path(__file__).resolve().parents[2]
 # The Zoom watermark, bottom-right of the court's 16:9 frame, as fractions of
 # the frame (measured on XhlKwGPztS8 / mvGmUbuS0sU / X4fifbLpvYs: x 1095-1230,
 # y 648-683 of 1280x720), padded.
-ZOOM_LOGO_FRAC = (0.835, 0.875, 0.975, 0.965)          # x0, y0, x1, y1
+ZOOM_LOGO_FRAC = (0.79, 0.875, 0.975, 0.965)           # x0, y0, x1, y1 (x0 0.79: the "Z" glyph showed at 0.835, RC Curtis)
 # Measured 2026-09-28 on 8 cached sources: where two Zoom cameras meet without
 # a gutter the seam column is 15-18.5x its neighbourhood (grey diff 45-63) and
 # sits at the middle of the band (x 637-640 of 1280); the strongest column
