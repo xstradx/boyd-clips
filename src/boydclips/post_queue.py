@@ -117,6 +117,15 @@ def ready_problem(manifest_path: Path, manifest: dict) -> str | None:
         readiness._require_publishable_thumbnails(manifest)
     except readiness.ReadinessError as exc:
         return str(exc)
+    # Every defect Nathan has flagged, measured on the files (tools/check_short.py)
+    import sys
+    tools = str(Path(__file__).resolve().parents[2] / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import check_short  # noqa: WPS433
+    failed = [f"{n} {ev}" for n, st, ev in check_short.check(str(manifest_path.parent)) if st == "FAIL"]
+    if failed:
+        return "defect check failed: " + " | ".join(failed)[:400]
     return None
 
 

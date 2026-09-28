@@ -110,7 +110,7 @@ def references(name, own_path):
     hits = []
     for d in SEARCH_DIRS + (".",):
         for ext in ("*.py", "*.md", "*.ps1", "*.sh", "*.yml", "*.yaml", "*.toml"):
-            for p in glob.glob(os.path.join(ROOT, d, ext)):
+            for p in glob.glob(os.path.join(ROOT, d, "**", ext), recursive=d != "."):  # src/boydclips/* calls checks too
                 rel = os.path.relpath(p, ROOT)
                 # EXCLUDE THIS FILE. Its docstring names every check in the
                 # repo, so without this it manufactures one reference for each
