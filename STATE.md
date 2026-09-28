@@ -55,7 +55,20 @@
 - Known misses: 2284 counsel "Your honor, would the two Mr. Miller be dismissed" stays defendant; crowbar
   "have him report before we can get him into service" (probation) partly defendant - his lips move there.
 - Editor: brain rows carry "other"; the excuse punch-in must be the defendant's; EDIT_VERSION v8.
-  Captions: `side_by_speaker.other: above` (the courtroom tile) was already in config. Not re-rendered.
+  Captions: superseded below - "other" no longer sits on the defendant's half.
+
+## 2026-09-28 (late) — render-watch holds fixed: per-segment framing, seam captions for "other"
+- [x] Framing: faces measured every ~0.75 s inside each kept segment (`_subject_anchors` -> `tracks`);
+  `layout.plan_follow` frames each segment on its own face, re-centres only past 6 % of the tile, and a
+  sustained move inside a continuous run is an eased crop pan (ffmpeg `crop` x/y smoothstep expression).
+  `composition_checks` now checks centring in EVERY segment and pan keyframe. X4fifbLpvYs:4400 32.66-37.38 s,
+  Boyd's face centre in the rendered bottom crop (faces measured every 0.5 s): before 244-279 px (max off
+  296 px), after 532-567 px (max off 27 px). Not re-rendered.
+- [x] Captions: `captions.caption_side` puts anyone but boyd/defendant on the seam (config `other: above`
+  removed), drawn in `seam_color` grey #BEBEBE, red active word kept. Side gates (`calibrate_caption_positions`,
+  `caption_side_frames`) fail an "other" card on a person's half. Crowbar 2ke8: 9 "other" cards above -> seam;
+  caption-layer check 51/51, rendered-frame check on a burned test clip 51/51; old placement fails 9/51.
+  render_watch prompt says grey seam captions are other speakers. Not re-rendered.
 
 ## 2026-09-28 (evening) — audit + fixes in flight (read this first)
 Nathan on the crowbar thumbs: *"the only one i think would even work is the 90 days in custdy one i really dont

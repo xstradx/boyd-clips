@@ -19,7 +19,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Sequence
 
-VERSION = "render-watch-2026-09-28-v1"
+VERSION = "render-watch-2026-09-28-v2"
 
 STEP_S = 1.5
 TILE_W, TILE_H = 360, 640
@@ -45,6 +45,12 @@ The intended picture:
   above the divider when the defendant (top) is speaking and just below it
   when Boyd (bottom) is speaking - a caption belongs on the half of the
   person whose words it is;
+- a GREY caption centred ON the divider (straddling the seam) is someone who
+  is in neither tile - a lawyer, the clerk, a probation officer (speaker
+  "other" in the plan). It is NOT the defendant's line and NOT Boyd's; do
+  not report it as a caption on the wrong half. A white caption above or
+  below the divider for words the plan gives to "other" IS critical: it puts
+  a lawyer's words in the mouth of the person on that half;
 - short punch-ins (a zoom on a key line) are intentional; a soft blurred band
   at the edge of a tile is intentional fill when the subject was re-centred;
 - the Short ends on the payoff line, then a "FULL VIDEO OUT NOW" end card.
@@ -61,7 +67,9 @@ not the person's movement:
 - the face centre sits outside the magenta marks in most frames of a stretch
   (the crop is placed wrong) = critical;
 - the person briefly leans or turns out of the band for one or two frames
-  while the crop holds = minor.
+  while the crop holds = minor;
+- the crop slowly sliding to follow a person who moved is intentional (a
+  subtle eased pan), not a fault - unless it jitters or overshoots.
 
 Look at every frame. Report each real problem as {t, what, severity}:
 - critical = Nathan would reject the Short on sight. Examples: the wrong

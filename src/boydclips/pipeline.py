@@ -1763,7 +1763,8 @@ class Pipeline:
         anchors = self._subject_anchors(source, offset, plan, tiles.crops, review_dir, tile_map)
         plan_d = plan.as_dict()
         focus, punch = layout.banger_punch_plan(plan_d, sh_cfg)
-        comp = layout.compose(focus, punch, tiles.crops, tile_map, anchors, sh_cfg)
+        comp = layout.compose(focus, punch, tiles.crops, tile_map, anchors, sh_cfg, tracks=anchors.get("tracks"),
+                              segments=[(s.start_s, s.end_s) for s in plan.segments])
         try:
             end_card = cta.end_card_plan(sh_cfg, plan.duration_s, editor.speech_end_s(plan, pcfg))
         except FileNotFoundError as exc:
@@ -2155,7 +2156,8 @@ class Pipeline:
         anchors = self._subject_anchors(source, offset, plan, tiles, review_dir, tile_map)
         focus, punch = (layout.presentation_punch_plan(plan.as_dict(), sh_cfg) if payoff_first
                         else (plan.focus_plan, plan.punch_plan))
-        comp = layout.compose(focus, punch, tiles, tile_map, anchors, sh_cfg)
+        comp = layout.compose(focus, punch, tiles, tile_map, anchors, sh_cfg, tracks=anchors.get("tracks"),
+                              segments=[(s.start_s, s.end_s) for s in plan.segments])
         result["short_editor"]["presentation"] = {"segment_focus": focus, "segment_punch": punch}
         # The "FULL VIDEO" call to action (src/boydclips/cta.py) is planned
         # here so its box is part of the ONE overlay layout: a collision with
@@ -2406,19 +2408,24 @@ class Pipeline:
         """Where each person sits in their tile, MEASURED: YuNet faces
         (tools/identity.faces_in — the detector the thumbnail path already
         trusts) on frames sampled inside the kept ranges, the largest face
-        inside each tile per frame, the median over frames. One stable
-        anchor per tile for the whole Short (no tracking, no jitter). When
-        no face is found in a tile the geometric fallback is used and
+        inside each tile per frame. "top"/"bottom" are the median over all
+        frames (the fallback and the CTA's reference); "tracks" keeps every
+        frame's face with its source time so layout.compose frames each
+        segment on its own subject (X4fifbLpvYs:4400: Boyd leaned down-left
+        for 5 s and the Short-wide median left her 295 px off-centre). A frame
+        every ~0.75 s inside every kept segment, at least one per segment.
+        When no face is found in a tile the geometric fallback is used and
         recorded as such."""
         from . import layout
+        step = 0.75
         samples: list[float] = []
         for s in plan.segments:
-            samples.append(s.start_s + min(0.5, s.duration / 2.0))
-            if s.duration > 3.0:
-                samples.append(s.start_s + s.duration / 2.0)
-        samples = sorted(set(round(t, 2) for t in samples))[:10]
+            k = max(1, int(s.duration / step))
+            samples += [s.start_s + (j + 0.5) * s.duration / k for j in range(k)]
+        samples = sorted(set(round(t, 2) for t in samples))
         rects = [layout.parse_crop(t) for t in tiles]
         found: dict[str, list[tuple[float, float, float, float]]] = {"top": [], "bottom": []}
+        tracks: dict[str, list[tuple[float, Any]]] = {"top": [], "bottom": []}
         try:
             import sys as _sys
             tools = Path(__file__).resolve().parents[2] / "tools"
@@ -2445,6 +2452,7 @@ class Pipeline:
                     if pick:
                         _w, fx, fy, fw, fh = pick
                         found[name].append((fx, fy, fw, fh))
+                        tracks[name].append((t, layout.Anchor(fx, fy, fw, fh, "yunet face", 1)))
             try:
                 probe.unlink()
             except OSError:
@@ -2461,6 +2469,7 @@ class Pipeline:
             else:
                 out[name] = layout.Anchor(0.5, 0.42, None, None, "geometric fallback (no face detected)", 0)
             log.info("  anchors: %s tile -> fx=%.3f fy=%.3f (%s)", name, out[name].fx, out[name].fy, out[name].source)
+        out["tracks"] = tracks
         return out
 
     def _plan_cta(self, source: Path, offset: float, plan: Any, comp: dict[str, Any], cap_cfg: dict[str, Any],

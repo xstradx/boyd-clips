@@ -324,10 +324,12 @@ output:
     # THE FIXED COURTROOM LAYOUT (Nathan, 2026-09-06, third pass). A stable
     # 50/50 split - defendant top, Boyd bottom per the case's tile map -
     # with the divider at y=960 for the whole Short; each person centred in
-    # their 1080x960 slot from a MEASURED subject anchor (YuNet face, median
-    # over frames inside the kept ranges; geometric fallback recorded as
-    # such); a punch-in is a zoom inside the speaker's tile around that
-    # anchor. The 60/40 "weighted" focus layout is gone. src/boydclips/layout.py.
+    # their 1080x960 slot from a MEASURED subject anchor (YuNet face per
+    # segment, re-centred only past recenter_frac of the tile, eased pan on
+    # a sustained move inside a continuous run; geometric fallback recorded
+    # as such); a punch-in is a zoom inside the speaker's tile around that
+    # anchor. src/boydclips/layout.py.
+    recenter_frac: 0.06
     punch_zoom: 1.08          # motivated punch-in on the payoff (+ a hook question); 1.06-1.12
     punch_ins:
       enabled: true         # presentation only; false disables zooms without changing the edit
@@ -606,9 +608,12 @@ output:
         hard_max_words: 4
         forbid_single_word_cards: true
         # the defendant's cards bottom-anchored just ABOVE the split, Boyd's
-        # top-anchored just BELOW it; unattributed words straddle the seam
-        side_by_speaker: {defendant: above, other: above, boyd: below}
+        # top-anchored just BELOW it; anyone else (counsel, clerk, probation -
+        # diarize "other") and unattributed words straddle the seam in grey,
+        # never on a person's half (captions.caption_side enforces it)
+        side_by_speaker: {defendant: above, boyd: below}
         side_gap_px: 16
+        seam_color: "&H00BEBEBE"     # ASS BGR: neutral grey #BEBEBE for seam (other-speaker) cards
         # karaoke words appear only once spoken (measured starts, short_align);
         # a highlight 40 ms late is invisible, one early shows the word before it is said
         reveal_lag_s: 0.04
