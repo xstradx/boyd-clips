@@ -52,10 +52,12 @@ The intended picture:
   person whose words it is;
 - a GREY caption centred ON the divider (straddling the seam) is someone who
   is in neither tile - a lawyer, the clerk, a probation officer (speaker
-  "other" in the plan). It is NOT the defendant's line and NOT Boyd's; do
-  not report it as a caption on the wrong half. A white caption above or
-  below the divider for words the plan gives to "other" IS critical: it puts
-  a lawyer's words in the mouth of the person on that half;
+  "other" in the plan). It is NOT the defendant's line and NOT Boyd's;
+- each kept line's "caption" field says where that caption was drawn
+  ("above", "below", or "seam" = grey on the divider). The position and
+  colour are measured on the pixels by a separate gate, and grey is hard to
+  tell from white in these small frames, so take the field as fact. Your
+  caption job is whether that placement matches who is ACTUALLY speaking;
 - short punch-ins (a zoom on a key line) are intentional; a soft blurred band
   at the edge of a tile is intentional fill when the subject was re-centred;
 - the Short ends on the payoff line, then a "FULL VIDEO OUT NOW" end card.
@@ -201,16 +203,28 @@ def sample_times(duration: float, cuts: Sequence[float], end_card_s: float | Non
 
 
 def plan_lines(plan: dict[str, Any]) -> list[dict[str, Any]]:
-    """Kept lines with their time in the Short (from the placed word stream)."""
+    """Kept lines with their time in the Short (from the placed word stream)
+    and where their caption cards were drawn. The placement is stated, not
+    left for the brain to read off 360-px frames: on 2ke8yWbgfnk:5258 it saw
+    the lawyer's grey seam cards (#BEBEBE, measured on the render) as white
+    cards on the defendant's half and held a correct Short."""
     words = plan.get("word_stream") or []
+    cards = plan.get("captions") or []
     rows = []
     for beat in plan.get("beats") or []:
         a, b = float(beat["start_s"]), float(beat["end_s"])
         inside = [w for w in words if a - 1e-3 <= float(w.get("src_t", -1)) <= b + 1e-3]
         if not inside:
             continue
-        rows.append({"t": [round(float(inside[0]["t"]), 2), round(float(inside[-1]["e"]), 2)],
-                     "speaker": beat.get("speaker"), "text": beat.get("text"),
+        t0, t1 = round(float(inside[0]["t"]), 2), round(float(inside[-1]["e"]), 2)
+        sides = []
+        for c in cards:
+            if c.get("start_s") is not None and t0 - 0.05 <= float(c["start_s"]) < t1:
+                side = {"center": "seam"}.get(str(c.get("side") or "center"), str(c.get("side")))
+                if side not in sides:
+                    sides.append(side)
+        rows.append({"t": [t0, t1], "speaker": beat.get("speaker"), "text": beat.get("text"),
+                     **({"caption": "/".join(sides)} if sides else {}),
                      **({"key_line": True} if beat.get("key") else {})})
     return rows
 

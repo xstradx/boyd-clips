@@ -50,6 +50,20 @@ def test_plan_lines_carry_output_time_and_speaker():
     assert render_watch.plan_lines(plan) == [{"t": [0.05, 1.9], "speaker": "boyd", "text": "Why?", "key_line": True}]
 
 
+def test_plan_lines_state_where_each_caption_was_drawn():
+    # 2ke8yWbgfnk:5258: the brain read the lawyer's grey seam cards as white
+    # cards on the defendant's half; the placement is now stated per line.
+    plan = {"beats": [{"start_s": 10.0, "end_s": 12.0, "speaker": "boyd", "text": "Or did he break in?"},
+                      {"start_s": 13.0, "end_s": 15.0, "speaker": "other", "text": "He used a crowbar."}],
+            "word_stream": [{"src_t": 10.0, "t": 0.0, "e": 0.4}, {"src_t": 11.8, "t": 1.8, "e": 2.0},
+                            {"src_t": 13.0, "t": 2.1, "e": 2.5}, {"src_t": 14.8, "t": 3.9, "e": 4.2}],
+            "captions": [{"side": "below", "start_s": 0.0}, {"side": "below", "start_s": 1.2},
+                         {"side": "center", "start_s": 2.1}, {"side": "center", "start_s": 3.0}]}
+    lines = render_watch.plan_lines(plan)
+    assert lines[1]["speaker"] == "other" and lines[1]["caption"] == "seam"      # positive
+    assert lines[0]["caption"] == "below"                                        # control: Boyd's own half
+
+
 # ------------------------------------------------------------------ verdict
 
 

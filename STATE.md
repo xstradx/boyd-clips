@@ -1,3 +1,12 @@
+## 2026-09-28 (late) — 2ke8yWbgfnk:5258 held by a watcher misread, not a caption bug
+- The live render WAS right: both lawyer lines are grey (rendered fill 189,189,189) on the seam (ink rows 932-1013);
+  captions.ass regenerated from the saved plan is byte-identical. The vision watch read grey-on-seam in 360-px
+  tiles as white on the defendant's half, and the pixel side gate's even spread sampled 14 cards, none a seam card.
+- Fix: render.side_sample adds the first card of any side the spread missed (live Short: 15 rows, seam row
+  card 8 ok). render_watch kept_lines carry `caption` (above/below/seam); the prompt no longer asks the brain to
+  tell grey from white (VERSION v3). Re-watch of the live Short: PASS; the pre-fix `_b3` (lawyer on his half): HOLD.
+- The lawyer lines are the brain's choice: they answer Boyd's opening question (crowbar, gummy bears); its notes
+  say "the lawyers' back-and-forth are cut". Kept.
 ## 2026-09-28 (night) — 6 audit-fix branches MERGED into main (tests 1198 pass, selftest 57/57, rules ALL_OK)
 - fac0de3 prompts cut (EDIT_PROMPT 593->366 words, finder v3, score_cases 2146->457 words SAFETY_ONLY; caches re-run).
 - 450c297 thumbnails: real Boyd only (style ref face blurred, boyd_from_source gate, identity_min 0.70, runner-notes
