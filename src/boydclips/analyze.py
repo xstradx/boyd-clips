@@ -455,12 +455,21 @@ class Analyzer:
             json.dumps(payload, ensure_ascii=False), locked_packaging.FIELD_SCHEMA,
         )
 
-    def short_edit(self, case: dict[str, Any], rows: list[dict[str, Any]], previous_error: str = "") -> dict[str, Any]:
-        """The brain's retention edit of the Short: which numbered lines to keep."""
-        from . import payoff_editor
+    def short_edit(self, case: dict[str, Any], rows: list[dict[str, Any]], previous_error: str = "",
+                   examples: list[str] | None = None) -> dict[str, Any]:
+        """The brain's retention edit of the Short: which numbered lines to keep,
+        cut like the winning rival Shorts most similar to this banger
+        (edit_examples; `examples` overrides the pick, e.g. a held-out eval)."""
+        from . import edit_examples, payoff_editor
         self.prompt_versions["short_edit"] = payoff_editor.EDIT_VERSION
         banger = case.get("banger") or {}
-        payload = {"moment": {k: banger.get(k) for k in ("flavour", "why", "exchange")},
+        if examples is None:
+            examples = edit_examples.for_banger(banger)
+        if not examples:
+            raise RuntimeError("no worked examples (research/rival_shorts/examples missing or empty) - "
+                               "the example-driven edit cannot run")
+        payload = {"examples": examples,
+                   "moment": {k: banger.get(k) for k in ("flavour", "why", "exchange")},
                    "lines": rows}
         if previous_error:
             payload["previous_cut_rejected_because"] = previous_error

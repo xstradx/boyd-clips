@@ -731,7 +731,7 @@ def test_the_short_route_is_the_banger_editor_unless_an_old_one_is_named(value, 
     assert CFG.require("output.short")["editor"] == "banger"
 
 
-# --- brain edit with overrides (Nathan 2026-09-28) ---------------------------
+# --- the example-driven brain edit (spec/REVERSE_EDIT.md stage 4) -------------
 
 def _mk_lines(n=30, secs=3.0):
     from boydclips.payoff_editor import _Line, _Token
@@ -742,34 +742,18 @@ def _dur_of(lines):
     return lambda ids: sum(lines[k].end - lines[k].start for k in ids)
 
 
-def test_brain_override_can_drop_the_rule_ending():
+def test_the_brain_picks_its_own_opening_and_ending():
+    """v12: the rule editor's opener/ending are no longer forced into the
+    brain's cut (they pulled a sentence line minutes away into the crowbar
+    Short); the rows carry no rule hints."""
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
-    pick = {"keep": list(range(2, 18)), "hook": "x", "reason": "y",
-            "overrides": ["ending: line 17 lands harder than the sentence"]}
-    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
-    assert max(kept) == 17 and "OVERRIDES" in note
-
-
-def test_without_an_override_the_ending_is_forced_back():
-    from boydclips import payoff_editor as pe
-    lines = _mk_lines()
-    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
-    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
-    assert 19 in kept and "brain" in note
-
-
-def test_an_override_needs_the_explicit_prefix():
-    """'end' inside 'defendant' is not an ending override (the substring hack)."""
-    from boydclips import payoff_editor as pe
-    lines = _mk_lines()
-    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y",
-            "overrides": ["kept the defendant's closing excuse"]}
-    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
-    assert 19 in kept and 2 in kept
+    seen = []
+    pick = {"keep": list(range(4, 14)), "reason": "cut like example 1"}
+    kept, note, _ = pe._brain_cut(lambda rows, err: seen.extend(rows) or pick, lines, set(range(2, 20)), 2, 2,
+                                  19, 19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
+    assert kept == set(range(4, 14)) and "brain (" in note
+    assert seen and all(set(r) == {"n", "speaker", "seconds", "text"} for r in seen)
 
 
 def test_pacing_counts_story_cuts_not_trimmed_pauses():
@@ -792,7 +776,7 @@ def test_a_stretch_never_starts_mid_sentence():
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
     lines[18].words[-1].w = "there is"                               # no sentence end, 1 s before 19
-    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
+    pick = {"keep": list(range(2, 17)) + [19], "reason": "y"}
     kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == set(range(2, 20)) and "mid-sentence" in note
@@ -869,8 +853,10 @@ def test_the_plan_records_the_story_packaging_sells():
     assert rule.story["hook_line"] == rule.beats[0]["text"]
     assert "two years in state jail" in rule.story["payoff_line"]
 
+    rule_texts = {b["text"] for b in rule.beats}
+
     def choose(rows, err):
-        keep = [r["n"] for r in rows if r["in_rule_cut"]]
+        keep = [r["n"] for r in rows if r["text"] in rule_texts]
         return {"strategy": {"viewer_question": "why did he stop reporting?", "why_they_stay": "x",
                              "beats": [{"job": "hook", "lines": keep[:1]}, {"job": "catch", "lines": keep[1:-1]},
                                        {"job": "payoff", "lines": keep[-1:]}]},

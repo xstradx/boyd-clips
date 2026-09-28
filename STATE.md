@@ -1,3 +1,18 @@
+## 2026-09-28 (night) — example-driven Short editor (spec/REVERSE_EDIT.md stage 4), branch worktree-agent-a27b745fdec3be319
+- NEW src/boydclips/edit_examples.py: loads research/rival_shorts/examples (drops >90 s, reordered, >2 cuts/10 s: 32 of 34
+  usable), picks the 3 most similar (TF-IDF over exchange+why vs the source words, ending-kind + views_rel bonus, one per
+  stream), renders each as [KEPT n s]/[CUT n s] source text. analyze.short_edit sends them as payload `examples`
+  (refuses loudly with none -> rule cut). EDIT_PROMPT v12-examples rewritten around them; v11 rule list, `hook`,
+  `overrides` and the FORCED rule opener/ending are gone; rows carry no role/in_rule_cut hints.
+- tools/eval_editor.py: `heldout` (finder on the rival's stretch, old v11 from git 9d0d201 vs new, overlap/length/ending
+  vs the rival cut, viewer pass on the rival's own cut too) and `ours` (replays review cases with their aligned words,
+  speakers, measured silences). Output out/eval_editor/<stamp>/.
+- Measured (plan only, no render): ours crowbar 5258 115.6 s/v6 -> 57.6 s/v7; X4fi 4400 94.6/v6 -> 82.6/v7;
+  sB8Y 2943 103.8/v6 -> 65.5/v6; h0UH 2000 73.7/v5 -> 90.2/v5 (worse). Held-out 9 rival winners: overlap median
+  old 0.34 / new 0.36 (mean 0.46 / 0.41) - NOT clearly better; length median old 96.8 s / new 73.5 s / rival 40.7 s.
+- Findings: the viewer pass scores the RIVAL WINNERS themselves median 5/10 (6.3 M-view Short: 3) - it does not
+  separate winners, so WATCH_MIN 7 is not a valid target. Held-out runs use raw captions (no aligned sentence ends,
+  no speakers), so lines are 15-120 s and no editor can cut finer; 5/12 targets needed a forced banger, 3/12 none.
 ## 2026-09-28 (late) — 2ke8yWbgfnk:5258 held by a watcher misread, not a caption bug
 - The live render WAS right: both lawyer lines are grey (rendered fill 189,189,189) on the seam (ink rows 932-1013);
   captions.ass regenerated from the saved plan is byte-identical. The vision watch read grey-on-seam in 360-px
