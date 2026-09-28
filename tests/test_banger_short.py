@@ -686,22 +686,19 @@ def test_an_override_needs_the_explicit_prefix():
     assert 19 in kept and 2 in kept
 
 
-def test_pacing_counts_the_real_cuts_in_output_time():
-    """v7 (crowbar 2026-09-28): one run of adjacent lines played as four cuts
-    in 6.3 s because trimmed pauses are cuts too. Measured on segments."""
+def test_pacing_counts_story_cuts_not_trimmed_pauses():
+    """A skipped line is a story cut; a pause trimmed inside adjacent lines
+    is not (bHAuH5U4NYI:8338: counting trims rejected every brain cut)."""
     from boydclips import payoff_editor as pe
-    from boydclips.render import Segment
     lines = _mk_lines()
-    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
-    choppy = lambda ids: [Segment(0, 30), Segment(31, 32.5), Segment(33, 34.6), Segment(35, 36.5),
-                          Segment(37, 52)]
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0, segments=choppy)
-    assert kept == set(range(2, 20)) and "cuts inside 10 s" in note and "too short" in note
-    joined = lambda ids: [Segment(0, 30), Segment(30, 52)]          # zero-gap join: not a cut
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0, segments=joined)
+    adjacent = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
+    kept, note = pe._brain_cut(lambda rows, err: adjacent, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
     assert "brain (" in note
+    choppy = {"keep": [2, 4, 6, 8, 10, 12, 14, 16], "hook": "x", "reason": "y", "overrides": []}
+    kept, note = pe._brain_cut(lambda rows, err: choppy, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert "cuts inside 10 s" in note
 
 
 def test_a_stretch_never_starts_mid_sentence():

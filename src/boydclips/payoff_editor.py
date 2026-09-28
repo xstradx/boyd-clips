@@ -1251,7 +1251,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         if choose is not None:
             kept, brain_note = _brain_cut(
                 choose, lines, kept, opener, opener_last, ending, ending_last, window, speakers, dur, lo_s, hi_s,
-                segments=lambda ids: _segments_for([lines[k] for k in sorted(ids)], words, c), words=words)
+                words=words)
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
                 # the brain chose its own ending (an override): its last line is the ending
@@ -1360,12 +1360,9 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 
 
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
-               dur, lo_s, hi_s, segments=None, words=None):
+               dur, lo_s, hi_s, words=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
-
-    `segments(ids)` returns the source ranges the kept lines really play as
-    (_segments_for); pacing is measured on those. Without it each run of
-    adjacent lines counts as one stretch."""
+    Each run of adjacent lines counts as one stretch."""
     # The whole hearing around the banger, through Boyd's ruling: the best
     # ending is often minutes after the rule editor's. Capped so the brief
     # stays readable.
@@ -1382,17 +1379,11 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
              "in_rule_cut": k in rule_kept} for k in cands]
 
     def stretches(keep: set[int]) -> list[float]:
-        """Output seconds between real cuts; a zero-gap join is not a cut."""
-        if segments is not None:
-            out: list[float] = []
-            prev = None
-            for seg in segments(keep):
-                if prev is not None and abs(seg.start_s - prev.end_s) <= 1e-3:
-                    out[-1] += seg.duration
-                else:
-                    out.append(seg.duration)
-                prev = seg
-            return out
+        """Output seconds between story cuts (a skipped line). A trimmed pause
+        inside a run of adjacent lines is not counted: counting them rejected
+        every brain cut on bHAuH5U4NYI:8338 once dead air was trimmed on the
+        measured audio, and the rule cut shipped a paperwork opener. How
+        tight pros trim pauses is being measured (spec/REVERSE_EDIT.md)."""
         runs: list[list[int]] = []
         for k in sorted(keep):
             if runs and k == runs[-1][-1] + 1:
@@ -1433,7 +1424,7 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         dense = max((sum(1 for c in cuts_at if x <= c < x + 10.0) for x in cuts_at), default=0)
         short = [round(x, 1) for x in spans[:-1] if x < 1.8]
         if dense > 2:
-            problems.append(f"{dense} cuts inside 10 s of the Short (trimmed pauses count) - max 2; "
+            problems.append(f"{dense} cuts inside 10 s of the Short - max 2; "
                             "keep longer stretches")
         if len(short) > 1:
             problems.append(f"stretches of {short} s between cuts are too short to follow")
