@@ -2558,8 +2558,9 @@ def test_visual_qc_checks_flag_a_moved_divider_and_a_collision():
     moved = dict(comp)
     moved["segments"] = [dict(sg, divider_y=1152) for sg in comp["segments"][:1]] + comp["segments"][1:]
     assert not next(c for c in layout.composition_checks(moved, overlay) if c["check"] == "divider_fixed")["ok"]
-    off = dict(comp)
-    off["base"] = {"top": dict(comp["base"]["top"], subject_x=356.0), "bottom": comp["base"]["bottom"]}
+    off = dict(comp)          # checks read every segment's window (per-segment framing, 2026-09-28)
+    off["segments"] = [dict(comp["segments"][0], top=dict(comp["segments"][0]["top"], subject_x=356.0))] \
+        + comp["segments"][1:]
     assert not next(c for c in layout.composition_checks(off, overlay) if c["check"] == "top_subject_centered")["ok"]
 
 

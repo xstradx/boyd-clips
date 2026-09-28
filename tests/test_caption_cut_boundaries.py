@@ -42,7 +42,7 @@ def test_short_v2_passes_cut_positions_not_source_indices(tmp_path, monkeypatch)
     monkeypatch.setattr(render, "detect_tile_crops", lambda source: ("10:10:0:0", "10:10:10:0"))
     monkeypatch.setattr(render, "map_words_to_timeline", lambda *args, **kwargs: [])
     monkeypatch.setattr(diarize, "diarize", lambda source: [])
-    monkeypatch.setattr(layout, "compose", lambda *args: {
+    monkeypatch.setattr(layout, "compose", lambda *args, **kw: {
         "divider_y": 960,
         "base": {"top": {"subject_x": 5}, "bottom": {"subject_x": 5}},
         "anchors": {"top": {"source": "fixture"}, "bottom": {"source": "fixture"}},

@@ -2223,8 +2223,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                f"\\t({rise},{pop_ms},{ease_settle:g},\\fscx100\\fscy100)")
     lag = float(style.get("reveal_lag_s", 0.0) or 0.0)
     gap = int(style.get("side_gap_px", 16))
+    # In a sided layout a seam card is a speaker in neither tile (counsel,
+    # clerk, probation): drawn in the neutral seam colour so it never reads
+    # as Boyd's or the defendant's line. The active word stays red.
+    sided = any(str(c.get("side") or "center") != "center" for c in cards)
+    seam_fill = str(style.get("seam_color") or "") if sided else ""
     events: list[str] = []
     for c in cards:
+        fill = seam_fill if seam_fill and str(c.get("side") or "center") == "center" else primary
         toks = list(c["tokens"])
         # the origin of the COMPLETED phrase, centred on its visual box
         # (captions.caption_origin, calibrated by calibrate_caption_positions);
@@ -2261,9 +2267,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 # then red on just the word theyre currently saying". The whole
                 # card shows from its FIRST spoken word (never before); only the
                 # current word is red.
-                text = " ".join(f"{{\\c{active}}}{word}{{\\c{primary}}}" if j == i else word
+                text = " ".join(f"{{\\c{active}}}{word}{{\\c{fill}}}" if j == i else word
                                 for j, (_a, _b, word) in enumerate(timed))
-                events.append(f"Dialogue: 0,{_ass_time_up(start)},{_ass_time_up(end)},Rail,,0,0,0,,{pos}{text}")
+                tint = f"{{\\c{fill}}}" if fill != primary else ""
+                events.append(f"Dialogue: 0,{_ass_time_up(start)},{_ass_time_up(end)},Rail,,0,0,0,,{pos}{tint}{text}")
             continue
         if mode == "static":
             start = max(0.0, float(c["start_s"]))
@@ -2421,6 +2428,7 @@ def calibrate_caption_positions(cards: Sequence[dict[str, Any]], style: dict[str
             continue
         ok = (m["ink_bottom"] <= rail if side == "above" else
               m["ink_top"] >= rail if side == "below" else m["ink_top"] < rail < m["ink_bottom"])
+        ok = ok and _side_allowed(cards[m["index"]].get("speaker"), side)
         side_rows.append({"index": m["index"], "side": side, "speaker": cards[m["index"]].get("speaker"),
                           "ink_top": m["ink_top"], "ink_bottom": m["ink_bottom"], "ok": bool(ok)})
     summary["side_check"] = {"measured": len(side_rows), "failed": [r for r in side_rows if not r["ok"]],
@@ -2431,6 +2439,23 @@ def calibrate_caption_positions(cards: Sequence[dict[str, Any]], style: dict[str
     summary["measured_phrases"] = sum(1 for m in current if m["error_px"] is not None)
     summary["per_card"] = current
     return summary
+
+
+def _side_allowed(speaker: Any, side: str) -> bool:
+    """A card may sit on a person's half only if that person is speaking:
+    anyone outside the two tiles (counsel, clerk, probation - diarize
+    "other") belongs on the seam (crowbar 7.1-13.6 s: counsel's line sat on
+    the defendant's half and read as his)."""
+    return side == "center" or str(speaker or "") in ("boyd", "defendant")
+
+
+def _ass_rgb(color: Any) -> tuple[int, int, int] | None:
+    """&HAABBGGRR -> (r, g, b); None when unset."""
+    m = re.fullmatch(r"&H([0-9A-Fa-f]{2})?([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})([0-9A-Fa-f]{2})&?", str(color or "").strip())
+    if not m:
+        return None
+    b, g, r = (int(v, 16) for v in m.groups()[1:])
+    return r, g, b
 
 
 def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str, Any]], style: dict[str, Any],
@@ -2448,6 +2473,8 @@ def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str,
     import numpy as np
     rail = float(style.get("rail_y", 960))
     lag = float(style.get("reveal_lag_s", 0.0) or 0.0)
+    seam = _ass_rgb(style.get("seam_color"))
+    seam = None if seam is None else np.array(seam, dtype=np.int16)
     picks: list[tuple[int, float]] = []
     for k, c in enumerate(cards):
         if not c.get("words"):
@@ -2490,15 +2517,19 @@ def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str,
         if fr.returncode != 0 or len(fr.stdout) < w * h * 3:
             continue
         img = np.frombuffer(fr.stdout[: w * h * 3], dtype=np.uint8).reshape(h, w, 3).astype(np.int16)
+        lay = layer[n].astype(np.int16)
         core = ink & (layer[n].min(axis=2) > 200) | (ink & (layer[n][:, :, 0] > 200) & (layer[n][:, :, 1] < 60))
+        if seam is not None:                                  # the neutral seam fill (other speakers)
+            core = core | (ink & (np.abs(lay - seam).max(axis=2) < 12))
         px = img[core]
         white = (px.min(axis=1) > 185)
         red = (px[:, 0] > 170) & (px[:, 1] < 110) & (px[:, 2] < 110)
-        present = float((white | red).mean()) if px.size else 0.0
+        grey = (np.abs(px - seam).max(axis=1) < 45) if seam is not None and px.size else np.zeros(len(px), bool)
+        present = float((white | red | grey).mean()) if px.size else 0.0
         side = str(cards[k].get("side") or "center")
         top, bottom = float(ys.min()), float(ys.max() + 1)
         on_side = (bottom <= rail + 1 if side == "above" else top >= rail - 1 if side == "below"
-                   else top < rail < bottom)
+                   else top < rail < bottom) and _side_allowed(cards[k].get("speaker"), side)
         rows.append({"card": k, "t": round(t, 3), "speaker": cards[k].get("speaker"), "side": side,
                      "ink_top": top, "ink_bottom": bottom, "present_frac": round(present, 3),
                      "ok": bool(on_side and present >= 0.6)})

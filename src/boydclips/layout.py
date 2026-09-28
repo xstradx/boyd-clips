@@ -61,6 +61,14 @@ DEFAULTS: dict[str, Any] = {
     "caption_line_height_frac": 1.12,   # line height as a fraction of the font size (Anton at 120 measured ~1.1)
     "caption_pad": 12,
     "watermark_margin_frac": 0.035,
+    # Per-segment framing (2026-09-28, X4fifbLpvYs:4400 32.7-37.4 s: Boyd
+    # leaned down-left to read for 5 s and the one-per-Short anchor left her
+    # face 295 px off-centre). The crop follows the face measured inside each
+    # segment, but only re-centres when the face has moved more than this
+    # fraction of the tile (width for x, height for y), so detector noise and
+    # small shifts never make a visible jump.
+    "recenter_frac": 0.06,
+    "pan_min_s": 0.8,              # shortest eased pan inside a continuous run
 }
 
 
@@ -150,6 +158,10 @@ class Window:
     pad_right: int = 0
     tile: str = ""
     blur_sigma: float = 20.0
+    # Eased pans inside the segment (plain crops only): each move slides the
+    # crop from where it is to (x, y) - source coordinates - between t0 and
+    # t1 seconds after the segment starts, smoothstep eased.
+    pan: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def window_w(self) -> int:
@@ -162,11 +174,26 @@ class Window:
 
     @property
     def spec(self) -> str:
-        """What the renderer draws for this window: the plain crop, or, when
-        the window runs off the tile, `blurfill=W:H:PAD_LEFT:SIGMA|<valid
-        crop>|<tile crop>` (render._window_chain expands it)."""
+        """What the renderer draws for this window: the plain crop, an eased
+        crop pan (`crop=w=..:h=..:x='expr':y='expr'`), or, when the window
+        runs off the tile, `blurfill=W:H:PAD_LEFT:SIGMA|<valid crop>|<tile
+        crop>` (render._window_chain expands it)."""
         if not (self.pad_left or self.pad_right):
-            return self.crop
+            if not self.pan:
+                return self.crop
+            w, h, x, y = parse_crop(self.crop)
+            ex, ey = str(x), str(y)
+            px, py = x, y
+            for m in self.pan:
+                d = max(0.01, float(m["t1"]) - float(m["t0"]))
+                p = f"clip((t-{float(m['t0']):.3f})/{d:.3f},0,1)"
+                ease = f"{p}*{p}*(3-2*{p})"
+                if int(m["x"]) != px:
+                    ex += f"+({int(m['x']) - px})*{ease}"
+                if int(m["y"]) != py:
+                    ey += f"+({int(m['y']) - py})*{ease}"
+                px, py = int(m["x"]), int(m["y"])
+            return f"crop=w={w}:h={h}:x='{ex}':y='{ey}'"
         h = parse_crop(self.crop)[1]
         return f"blurfill={self.window_w}:{h}:{self.pad_left}:{self.blur_sigma:g}|{self.crop}|{self.tile}"
 
@@ -174,6 +201,8 @@ class Window:
         out = {"crop": self.crop, "zoom": round(self.zoom, 4), "subject_x": round(self.subject_x, 1),
                "subject_y": round(self.subject_y, 1), "residual_x": round(self.residual_x, 1),
                "upscale": round(self.upscale, 2), "notes": self.notes}
+        if self.pan:
+            out["pan"] = self.pan
         if self.pad_left or self.pad_right:
             out.update(pad_left=self.pad_left, pad_right=self.pad_right, window_w=self.window_w,
                        blur_fill_frac=round((self.pad_left + self.pad_right) / self.window_w, 3))
@@ -434,12 +463,103 @@ def banger_punch_plan(plan: dict[str, Any], sh_cfg: dict[str, Any]) -> tuple[lis
     return focus, punch
 
 
+def _smooth(pts: Sequence[tuple[float, Anchor]]) -> list[tuple[float, Anchor]]:
+    """Median of three neighbours in fx and fy: one misdetected frame or a
+    one-frame turn never moves the crop."""
+    out = []
+    for k, (t, a) in enumerate(pts):
+        win = [p[1] for p in pts[max(0, k - 1):k + 2]]
+        fx = sorted(w.fx for w in win)[len(win) // 2] if len(win) != 2 else (win[0].fx + win[1].fx) / 2.0
+        fy = sorted(w.fy for w in win)[len(win) // 2] if len(win) != 2 else (win[0].fy + win[1].fy) / 2.0
+        out.append((t, Anchor(fx, fy, a.face_w, a.face_h, "yunet face, this segment", 1)))
+    return out
+
+
+def plan_follow(segments: Sequence[Sequence[float]], samples: Sequence[tuple[float, Anchor]], start: Anchor,
+                cfg: dict[str, Any] | None = None) -> list[tuple[Anchor, list[tuple[float, float, Anchor]]]]:
+    """Per segment: (the anchor at its first frame, the eased moves inside it
+    as (t0, t1, anchor) in seconds from the segment's start).
+
+    `samples` are (source time, measured face anchor). Contiguous segments
+    (a zero-gap split) are one continuous shot: the face track runs across
+    them, and a sustained move becomes an eased pan that may span the split.
+    At a real cut the crop may jump - but only when the face moved more than
+    recenter_frac of the tile, so small drift never shows as a jump."""
+    c = _cfg(cfg)
+    thr, min_s = float(c["recenter_frac"]), float(c["pan_min_s"])
+
+    def moved(a: Anchor, b: Anchor) -> bool:
+        return abs(a.fx - b.fx) > thr or abs(a.fy - b.fy) > thr
+
+    runs: list[list[int]] = []
+    for i, (a, _b) in enumerate(segments):
+        if i and abs(float(a) - float(segments[i - 1][1])) <= 1e-3:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    hold = start
+    out: list[Any] = [None] * len(segments)
+    for run in runs:
+        a0, b0 = float(segments[run[0]][0]), float(segments[run[-1]][1])
+        pts = _smooth(sorted((t, s) for t, s in samples if a0 <= t <= b0))
+        run_start = hold
+        moves: list[tuple[float, float, Anchor, Anchor]] = []
+        prev_t, floor_t = a0, a0
+        for k, (t, s) in enumerate(pts):
+            if moved(hold, s):
+                if k == 0:
+                    # re-centre on the cut, on the median of the run's first
+                    # three faces (the first frame alone can be mid-settle)
+                    head = [p[1] for p in pts[:3]]
+                    mid = len(head) // 2
+                    hold = run_start = Anchor(sorted(h.fx for h in head)[mid], sorted(h.fy for h in head)[mid],
+                                              s.face_w, s.face_h, s.source, len(head))
+                else:
+                    t0 = max(floor_t, min(prev_t, t - min_s))
+                    moves.append((t0, t, hold, s))
+                    hold, floor_t = s, t
+            prev_t = t
+        for i in run:
+            a, b = float(segments[i][0]), float(segments[i][1])
+            base = run_start
+            for m in moves:
+                if m[1] <= a:
+                    base = m[3]
+            live = [m for m in moves if m[1] > a and m[0] < b]
+            if live:
+                base = live[0][2]
+            out[i] = (base, [(m[0] - a, m[1] - a, m[3]) for m in live])
+    return out
+
+
+def _with_pan(tile: str, win: Window, moves: Sequence[tuple[float, float, Anchor]], zoom: float,
+              c: dict[str, Any]) -> Window:
+    """Attach eased pan keyframes (same zoom, same target) to a plain window."""
+    if not moves or win.pad_left or win.pad_right:
+        return win
+    _tw, _th, tx, ty = parse_crop(tile)
+    pan = []
+    for t0, t1, anchor in moves:
+        k = _window_at(tile, anchor, zoom, c)
+        _w, _h, kx, ky = parse_crop(k.crop)
+        pan.append({"t0": round(t0, 3), "t1": round(t1, 3), "x": kx, "y": ky,
+                    "subject_x": round(k.subject_x, 1), "subject_y": round(k.subject_y, 1)})
+    win.pan = pan
+    win.notes = win.notes + [f"follows the face: {len(pan)} eased pan(s)"]
+    return win
+
+
 def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: tuple[str, str],
-            tile_map: dict[str, Any], anchors: dict[str, Anchor], sh_cfg: dict[str, Any]) -> dict[str, Any]:
-    """Per-segment windows for a fixed 50/50 stack. The base windows are the
-    same for every segment; a punched segment zooms the SPEAKER's tile by
-    punch_zoom around its anchor and leaves the other tile and the divider
-    exactly where they were."""
+            tile_map: dict[str, Any], anchors: dict[str, Anchor], sh_cfg: dict[str, Any],
+            tracks: dict[str, Sequence[tuple[float, Anchor]]] | None = None,
+            segments: Sequence[Sequence[float]] | None = None) -> dict[str, Any]:
+    """Per-segment windows for a fixed 50/50 stack. Without `tracks` the base
+    windows are the same for every segment (one anchor per tile). With
+    `tracks` ({slot: [(source time, Anchor)]}, faces measured inside the
+    segments) and the `segments` source ranges, each segment is framed on its
+    own anchor (plan_follow) and a sustained move inside a continuous run is
+    an eased crop pan. A punched segment zooms the SPEAKER's tile by
+    punch_zoom around its anchor; the divider never moves."""
     c = _cfg(sh_cfg)
     top_tile, bottom_tile = tiles[0], tiles[1]
     top_anchor = anchors.get("top") or Anchor(0.5, float(c["target_y_frac"]))
@@ -447,17 +567,37 @@ def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: 
     base_top = center_window(top_tile, top_anchor, c)
     base_bottom = center_window(bottom_tile, bottom_anchor, c)
     pz = float(c["punch_zoom"])
-    punched_top = punch_window(top_tile, top_anchor, base_top, pz, c)
-    punched_bottom = punch_window(bottom_tile, bottom_anchor, base_bottom, pz, c)
+    n = len(segment_focus)
+    follow = bool(tracks) and segments is not None and len(segments) == n
+    plans = {slot: (plan_follow(segments, (tracks or {}).get(slot) or [], anc, c) if follow
+                    else [(anc, [])] * n)
+             for slot, anc in (("top", top_anchor), ("bottom", bottom_anchor))}
+    tile_of = {"top": top_tile, "bottom": bottom_tile}
+    run_zoom: dict[str, Window] = {}
+
+    def window(slot: str, i: int, punched: bool) -> Window:
+        tile = tile_of[slot]
+        anchor, moves = plans[slot][i]
+        cont = follow and i > 0 and abs(float(segments[i][0]) - float(segments[i - 1][1])) <= 1e-3
+        first = run_zoom.get(slot)
+        if cont and first is not None:
+            # one continuous shot keeps one zoom: no size jump at a zero-gap split
+            base = first if (first.pad_left or first.pad_right) else _window_at(tile, anchor, first.zoom, c)
+        else:
+            base = center_window(tile, anchor, c)
+            run_zoom[slot] = base
+        if not punched:
+            return _with_pan(tile, Window(**{**base.__dict__, "notes": list(base.notes)}), moves, base.zoom, c)
+        win = punch_window(tile, anchor, base, pz, c)
+        tc = dict(c, target_x_frac=win.subject_x / CANVAS_W, target_y_frac=win.subject_y / SLOT_H)
+        return _with_pan(tile, win, moves, base.zoom * pz, tc)
+
     segs: list[SegmentLayout] = []
     for i, (focus, punch) in enumerate(zip(segment_focus, segment_punch)):
         tile = tile_map.get(focus) if focus in ("boyd", "defendant") else None
-        if punch and tile == "top":
-            segs.append(SegmentLayout(i, punched_top, base_bottom, "top", pz))
-        elif punch and tile == "bottom":
-            segs.append(SegmentLayout(i, base_top, punched_bottom, "bottom", pz))
-        else:
-            segs.append(SegmentLayout(i, base_top, base_bottom, "", 1.0))
+        which = tile if punch and tile in ("top", "bottom") else ""
+        segs.append(SegmentLayout(i, window("top", i, which == "top"), window("bottom", i, which == "bottom"),
+                                  which, pz if which else 1.0))
     return {
         "divider_y": DIVIDER_Y,
         "slot": [CANVAS_W, SLOT_H],
@@ -465,6 +605,9 @@ def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: 
         "anchors": {"top": top_anchor.as_dict(), "bottom": bottom_anchor.as_dict()},
         "base": {"top": base_top.as_dict(), "bottom": base_bottom.as_dict()},
         "punch_zoom": pz,
+        "follow": ({"recenter_frac": float(c["recenter_frac"]),
+                    "segment_anchors": {slot: [p[0].as_dict() for p in plans[slot]] for slot in plans}}
+                   if follow else None),
         "segments": [s.as_dict() for s in segs],
         "_segments": segs,
     }
@@ -494,16 +637,24 @@ def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_
                     "ok": tm.get("defendant") == "top" and tm.get("boyd") == "bottom" and bool(tm.get("verified")),
                     "value": {k: tm.get(k) for k in ("defendant", "boyd", "verified", "source")}})
     for slot in ("top", "bottom"):
-        sx = comp["base"][slot]["subject_x"]
-        at_cap = any("zoom cap" in n for n in comp["base"][slot].get("notes", []))
-        # Centred within tolerance, full stop. The old "or at the zoom cap"
-        # clause let the crowbar defendant pass 242 px off-centre; Nathan
-        # (2026-09-28): "they should always be in the middle". A subject the
-        # cap cannot centre is centred by the blur fill instead.
-        out.append({"check": f"{slot}_subject_centered", "ok": abs(sx - CANVAS_W / 2.0) <= tolerance_px,
-                    "value": sx, "want": CANVAS_W / 2.0, "residual": comp["base"][slot]["residual_x"],
-                    "at_zoom_cap": at_cap, "upscale": comp["base"][slot].get("upscale"),
-                    "blur_fill_frac": comp["base"][slot].get("blur_fill_frac", 0.0)})
+        # Centred within tolerance, full stop, in EVERY segment and at every
+        # pan keyframe (the subject is measured per segment since 2026-09-28;
+        # checking one Short-wide base let X4fi's 295 px lean pass). The old
+        # "or at the zoom cap" clause let the crowbar defendant pass 242 px
+        # off-centre; Nathan (2026-09-28): "they should always be in the
+        # middle". A subject the cap cannot centre is centred by the blur fill.
+        wins = [s[slot] for s in comp.get("segments") or [] if isinstance(s.get(slot), dict)] or [comp["base"][slot]]
+        worst_i, worst_x = 0, CANVAS_W / 2.0
+        for k, w in enumerate(wins):
+            for sx in [w["subject_x"]] + [p["subject_x"] for p in w.get("pan") or []]:
+                if abs(sx - CANVAS_W / 2.0) > abs(worst_x - CANVAS_W / 2.0):
+                    worst_i, worst_x = k, sx
+        ww = wins[worst_i]
+        out.append({"check": f"{slot}_subject_centered", "ok": abs(worst_x - CANVAS_W / 2.0) <= tolerance_px,
+                    "value": worst_x, "want": CANVAS_W / 2.0, "segment": worst_i,
+                    "residual": round(worst_x - CANVAS_W / 2.0, 1),
+                    "at_zoom_cap": any("zoom cap" in n for n in ww.get("notes", [])), "upscale": ww.get("upscale"),
+                    "blur_fill_frac": ww.get("blur_fill_frac", 0.0)})
         sy = comp["base"][slot]["subject_y"]
         # Floor 0.12, not 0.2: a defendant standing at the lectern has his face
         # centre at ~13 % of the source tile (Garcia, 2026-09-06, fy 0.128 ->

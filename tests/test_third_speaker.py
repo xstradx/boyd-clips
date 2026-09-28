@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from boydclips import captions, diarize, payoff_editor as editor, short_tiles
+from boydclips import captions, diarize, payoff_editor as editor, render, short_tiles
 from boydclips.short_align import AWord
 
 from test_banger_short import SCRIPT, banger_case, live_caption_style
@@ -142,10 +142,37 @@ def test_the_editor_never_takes_counsels_line_as_the_excuse():
     assert "Speaker \"other\" is" in editor.EDIT_PROMPT
 
 
-def test_other_cards_sit_on_the_courtroom_side_not_boyds():
+def test_other_cards_sit_on_the_seam_never_on_a_persons_half():
+    # crowbar 7.1-13.6 s: counsel's "WELL, THE CRIMINAL MISSION ... A CROWBAR"
+    # on the defendant's half read as the defendant's own line
     style = live_caption_style()
-    assert captions.caption_side("other", style) == "above"                       # the courtroom tile
+    assert captions.caption_side("other", style) == "center"
+    assert captions.caption_side("other", dict(style, side_by_speaker={"other": "above"})) == "center"
+    assert captions.caption_side("defendant", style) == "above"                   # positive controls
     assert captions.caption_side("boyd", style) == "below"
+
+
+def test_other_speaker_on_a_half_fails_the_side_rule():
+    assert render._side_allowed("other", "center")
+    assert render._side_allowed("defendant", "above") and render._side_allowed("boyd", "below")
+    assert not render._side_allowed("other", "above")                              # negative controls
+    assert not render._side_allowed("other", "below")
+
+
+def test_seam_cards_are_drawn_neutral_grey(tmp_path):
+    style = dict(live_caption_style(), seam_color="&H00BEBEBE")
+    cards = [{"tokens": ["WELL,", "THE", "CRIMINAL"], "words": [[0.0], [0.3], [0.6]], "clear_s": 1.2,
+              "side": "center", "speaker": "other", "x_left": 200, "events": []},
+             {"tokens": ["I", "DID"], "words": [[1.3], [1.6]], "clear_s": 2.2,
+              "side": "above", "speaker": "defendant", "x_left": 300, "events": []}]
+    style["mode"] = "karaoke"
+    ass = render.build_rail_ass(cards, style, 3.0, tmp_path / "c.ass").read_text(encoding="utf-8")
+    lines = [ln for ln in ass.splitlines() if ln.startswith("Dialogue")]
+    seam = [ln for ln in lines if "\\an4" in ln]
+    sided = [ln for ln in lines if "\\an1" in ln]
+    assert seam and all("{\\c&H00BEBEBE}" in ln for ln in seam)
+    assert sided and not any("BEBEBE" in ln for ln in sided)
+    assert render._ass_rgb("&H00BEBEBE") == (190, 190, 190) and render._ass_rgb("") is None
 
 
 class _TwoPeopleInTheCourtroom:

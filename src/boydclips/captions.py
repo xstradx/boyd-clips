@@ -168,6 +168,9 @@ DEFAULTS: dict[str, Any] = {
     # kinetic rail). An unattributed card always straddles it.
     "side_by_speaker": {},
     "side_gap_px": 16,
+    # Fill colour of a seam card in a sided layout (a speaker who is not in
+    # either tile); empty = the primary colour.
+    "seam_color": "",
     # Seconds added to every karaoke word start (a highlight a hair late is
     # invisible; one a hair early shows a word before it is said).
     "reveal_lag_s": 0.0,
@@ -653,9 +656,19 @@ class Card:
 
 
 def caption_side(speaker: Any, style: dict[str, Any] | None) -> str:
-    """"above" | "below" | "center" for a card spoken by `speaker`."""
+    """"above" | "below" | "center" for a card spoken by `speaker`.
+
+    Only the two people in the tiles get a half. Anyone else - counsel, the
+    clerk, a probation officer (diarize's "other") or an unknown voice - sits
+    on the seam, never on a person's half: on the defendant's half a viewer
+    reads the lawyer's line as the defendant's (crowbar 7.1-13.6 s)."""
+    if str(speaker or "") not in PRINCIPALS:
+        return "center"
     table = dict((style or {}).get("side_by_speaker") or {})
     return str(table.get(str(speaker or ""), "center"))
+
+
+PRINCIPALS = ("boyd", "defendant")
 
 
 def _single_ok(stream: Sequence[dict[str, Any]], k: int, lo: int, hi: int, hard: set[int],
