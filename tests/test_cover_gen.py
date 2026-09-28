@@ -169,6 +169,67 @@ def test_case_run_prepares_pending_package_and_calls_no_runner(tmp_path, frames,
     assert not list(review.glob("*.jpg")) and not list(review.glob("[ABC].png"))
 
 
+def test_produce_writes_a_pending_package_that_candidate_readiness_accepts(tmp_path, frames, monkeypatch, no_spend):
+    """Audit finding #1: the daily run could never pass readiness because the
+    cover review was written "pending" and readiness demanded "passed". Here
+    the REAL _produce_thumbnail, _default_short_cover and _write_manifest run;
+    the thumbnail/cover blocks they write pass the candidate checks while
+    pending, and the approval/publish check refuses them."""
+    from test_vertical_source import _harness, _case, _docket
+    pipe = _harness(tmp_path, monkeypatch, [], {}, vertical="ok")
+    del pipe._produce_thumbnail                  # the harness mocks it; use the real one
+    harness_short = pipe._short_v2
+
+    def short(*args):
+        harness_short(*args)
+        Path(args[-1]["short"]["file_path"]).write_bytes(b"rendered short fixture")
+
+    pipe._short_v2 = short
+    result = pipe.produce(_docket(), _case())
+    data = json.loads((Path(result["review_dir"]) / "manifest.json").read_text(encoding="utf-8"))
+    thumb, short_out = data["outputs"]["thumbnail"], data["outputs"]["short"]
+    assert thumb["mode"] == cover_gen.MODE and thumb["generation_status"] == cover_gen.PENDING
+    assert short_out["vertical_thumbnail"]["generation_status"] == cover_gen.PENDING
+    assert readiness._require_candidates(thumb) == {}
+    readiness._require_vertical_short_thumbnail(short_out)          # pending is not a failure
+    assert set(readiness._require_packaging_pairs(data)) == set("ABC")
+    with pytest.raises(readiness.ReadinessError, match="pending generation"):
+        readiness._require_publishable_thumbnails(data)
+    assert "THUMBNAILS-PENDING.md" in result["review_copy"]["today_copied"]
+
+
+def test_short_only_cover_is_pending_then_generated_and_reviewed(tmp_path, frames):
+    pipe = object.__new__(pipeline.Pipeline)
+    config = {"packaging.thumbnail": tcfg()}
+    pipe.cfg = SimpleNamespace(get=lambda key, default=None: config.get(key, default))
+    review = tmp_path / "review"
+    review.mkdir()
+    short = review / "short.mp4"
+    short.write_bytes(b"short-only fixture")
+    pkg = {"short_cover_text": "EIGHT MONTHS", "hook_line": "Why did you never report?"}
+    cover = pipe._short_only_cover(tmp_path / "source.mp4", 0.0, {"start_s": 10, "hook_start_s": 20},
+                                   review, pkg, short)
+    assert cover["generation_status"] == cover_gen.PENDING and cover["file_path"] is None
+    record = json.loads((review / "thumbs" / "PENDING.json").read_text(encoding="utf-8"))
+    assert [row["step"] for row in record["plan"]] == ["cover"]      # no A/B/C in a short-only run
+    manifest = review / "manifest.json"
+    manifest.write_text(json.dumps({"workflow": "short_only", "outputs": {
+        "short": {"file_path": str(short), "vertical_thumbnail_required": True, "vertical_thumbnail": cover},
+        "short_cover": cover}}), encoding="utf-8")
+    runner = cover_gen.FakeRunner()
+    summary = cover_gen.approve_and_generate(manifest, runner, max_images=1, qc=qc_ok, s=settings())
+    assert summary["steps"] == ["cover"] and len(runner.calls) == 1
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    readiness._require_vertical_short_thumbnail(data["outputs"]["short"])
+    with pytest.raises(readiness.ReadinessError, match="visual review"):
+        readiness._require_cover_review(data["outputs"]["short"])
+    cover_gen.record_review(manifest)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    readiness._require_cover_review(data["outputs"]["short"])
+    with Image.open(data["outputs"]["short"]["vertical_thumbnail"]["file_path"]) as im:
+        assert im.size == (1080, 1920)
+
+
 def test_compositor_only_runs_with_the_flag(tmp_path, frames, monkeypatch):
     pipe = object.__new__(pipeline.Pipeline)
     called = []
@@ -266,6 +327,20 @@ def test_fake_runner_end_to_end_writes_receipts_and_publish_needs_the_review(tmp
     store.approved.add((evidence["case_key"], evidence["bundle_hash"]))
     checked = readiness.validate_publish_bundle(longform, short, store=store)
     assert checked["selected_label"] == "B"
+
+    # Delivery keeps each file's real type: JPEGs are never renamed '.png'.
+    from boydclips import upload_packaging
+    import boydclips.upload_packaging as up
+    desktop = tmp_path / "Desktop"
+    original = up.desktop
+    up.desktop = lambda: desktop
+    try:
+        prepared = upload_packaging.prepare(checked)
+    finally:
+        up.desktop = original
+    assert {Path(p).name for p in prepared["delivered"].values()} == {"A.jpg", "B.jpg", "C.jpg"}
+    case_folder = Path(prepared["desktop_case_folder"])
+    assert (case_folder / "short_cover.jpg").is_file() and not (case_folder / "A.png").exists()
 
     # Negative control: a thumbnail touched after the review is refused.
     with Image.open(review / "C.jpg") as im:

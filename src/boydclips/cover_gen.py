@@ -596,7 +596,7 @@ class CodexRunner:
         legend = "\n".join(f"  input {i}: {label} ({Path(p).name})" for i, (label, p) in enumerate(job.inputs, 1))
         edit = (" Input 1 is the finished image being edited: start from it, not from a blank canvas."
                 if job.kind != "composite" else "")
-        return f"""You are generating ONE image for the Texas Trial Tracker YouTube channel (Judge Stephanie Boyd, 187th District Court). Use the built-in image generation tool exactly ONCE.
+        return f"""You are generating ONE image for the Texas Trial Tracker YouTube channel (Judge Stephanie Boyd, 187th District Court). Use the built-in image_gen tool exactly ONCE.
 Attached input images, in order:
 {legend}
 Pass them to the image tool as reference/input images (referenced_image_paths) in exactly that order.{edit} Follow the brief below exactly; do not add, drop or reword anything it says.
