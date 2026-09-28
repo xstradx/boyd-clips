@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import subprocess
+import uuid
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -1591,10 +1592,28 @@ def download_section(
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     if out_path.exists():
+        # Reuse counts as use: Pipeline.cleanup() ages media by mtime, and a
+        # section another run in the batch is reading must not look stale.
+        os.utime(out_path)
         ok, why = validate_section(out_path, need_start, need_end, min_height)
         if ok:
             return out_path, float(read_section_sidecar(out_path)["t0_source_s"])
         _set_aside(out_path, why)
+
+    # Every write goes to a name only this call uses, and the finished file is
+    # moved into place (sidecar first, so a reader never sees media without
+    # it). Two runs used to write the same work/*.mp4, and one run's failure
+    # deleted the file the other had just finished.
+    tmp = out_path.with_name(f"{out_path.stem}.dl-{os.getpid()}-{uuid.uuid4().hex[:8]}{out_path.suffix}")
+
+    def publish(record: dict[str, Any]) -> tuple[Path, float]:
+        section_sidecar_path(tmp).replace(section_sidecar_path(out_path))
+        tmp.replace(out_path)
+        return out_path, float(record["t0_source_s"])
+
+    def discard() -> None:
+        for stale in out_path.parent.glob(f"{tmp.stem}*"):
+            stale.unlink(missing_ok=True)
 
     # Local full docket (tools/fetch_docket.py, 2026-09-06): googlevideo served
     # ranged section fetches at ~110 KB/s that day, a full docket fetched with
@@ -1602,17 +1621,18 @@ def download_section(
     # it with the same stream copy and gets the same sidecar.
     full = full_docket_path(video_id, out_path.parent)
     if full.exists():
-        cut_section(full, section_start, section_end, out_path)
+        os.utime(full)
         try:
+            cut_section(full, section_start, section_end, tmp)
             record = _finish_section(
-                out_path, video_id=video_id, section_start=section_start,
+                tmp, video_id=video_id, section_start=section_start,
                 section_end=section_end, need_start=need_start, need_end=need_end,
                 method="local full docket, stream copy", client=None,
                 format_note=full.name, min_height=min_height)
-        except SectionDownloadError:
-            out_path.unlink(missing_ok=True)       # created by this call
+        except Exception:
+            discard()
             raise
-        return out_path, float(record["t0_source_s"])
+        return publish(record)
 
     attempts: list[str] = []
     for client in (SECTION_PLAYER_CLIENTS if clients is None else tuple(clients)):
@@ -1642,7 +1662,7 @@ def download_section(
             f"bv*[height>={min_height}][height<=1080]+ba/b[height>={min_height}]",
             "--merge-output-format", "mp4",
             "--print", "after_move:SECTION_FORMAT %(format_id)s %(resolution)s",
-            "-o", str(out_path),
+            "-o", str(tmp),
             f"https://www.youtube.com/watch?v={video_id}",
         ]
         try:
@@ -1653,28 +1673,25 @@ def download_section(
         if proc is not None:
             fmt_note = next((ln.split(" ", 1)[1] for ln in (proc.stdout or "").splitlines()
                              if ln.startswith("SECTION_FORMAT ")), None)
-            if proc.returncode != 0 or not out_path.exists():
+            if proc.returncode != 0 or not tmp.exists():
                 tail = (proc.stderr or "").strip().splitlines()[-1:] or ["no file written"]
                 attempts.append(f"{client}: {tail[0][:200]}")
             else:
                 try:
                     record = _finish_section(
-                        out_path, video_id=video_id, section_start=section_start,
+                        tmp, video_id=video_id, section_start=section_start,
                         section_end=section_end, need_start=need_start, need_end=need_end,
                         method="yt-dlp --download-sections, stream copy", client=client,
                         format_note=fmt_note, min_height=min_height)
                     log.info("  download: %s via %s, %sp, t0 %.3f", out_path.name, client,
                              record["height"], record["t0_source_s"])
-                    return out_path, float(record["t0_source_s"])
+                    return publish(record)
                 except SectionDownloadError as exc:
                     attempts.append(f"{client}: rejected ({exc})")
         # A half-written or rejected section is worse than none: the next
         # client would otherwise resume onto a file whose t=0 came from a
-        # different stream. This call created these files; clear them.
-        for stale in out_path.parent.glob(f"{out_path.stem}*.part"):
-            stale.unlink(missing_ok=True)
-        out_path.unlink(missing_ok=True)
-        section_sidecar_path(out_path).unlink(missing_ok=True)
+        # different stream. Only this call's own temp files are cleared.
+        discard()
 
     raise SectionDownloadError(
         f"no usable section for {video_id} {section_start:.2f}-{section_end:.2f} "

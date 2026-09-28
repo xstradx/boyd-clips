@@ -3,8 +3,10 @@ sidecar with the measured t0, validation before reuse, a height floor that
 falls through to the next client. The yt-dlp path is exercised with a stand-in
 that writes real files, so nothing here touches the network."""
 import json
+import os
 import shutil
 import subprocess
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -79,9 +81,12 @@ def test_cache_key_is_the_exact_window_and_reuse_is_validated(tmp_path, monkeypa
     p2, o2 = render.download_section(vid, 2.26, 4.0, work / "c.mp4", margin_s=1.0)
     # Half a second apart used to resolve to ONE whole-second name.
     assert p1 != p2 and o1 == pytest.approx(1.76, abs=1 / 30) and o2 == pytest.approx(1.26, abs=1 / 30)
-    m1 = p1.stat().st_mtime_ns
+    old = p1.stat()
+    os.utime(p1, (old.st_atime - 5 * 86400, old.st_mtime - 5 * 86400))   # a section from days ago
     p3, o3 = render.download_section(vid, 2.76, 4.0, work / "c.mp4", margin_s=1.0)
-    assert (p3, o3) == (p1, o1) and p3.stat().st_mtime_ns == m1, "a valid cached file is reused"
+    assert (p3, o3) == (p1, o1) and p3.stat().st_ino == old.st_ino, "a valid cached file is reused"
+    # ...and touched, so cleanup() does not sweep it from under the run using it.
+    assert p3.stat().st_mtime >= old.st_mtime - 1
 
 
 def test_cached_file_without_sidecar_is_set_aside_not_trusted(tmp_path, monkeypatch):
@@ -175,3 +180,47 @@ def test_ytdlp_all_clients_low_is_an_error_naming_each(tmp_path, monkeypatch):
                                 clients=("web_embedded", "default"))
     assert "web_embedded: rejected" in str(exc.value) and "default: rejected" in str(exc.value)
     assert not list((tmp_path / "w").glob("*.mp4")), "rejected downloads are not left in the cache"
+
+
+def test_a_failed_download_never_deletes_the_file_another_run_finished(tmp_path, monkeypatch):
+    """Two runs wrote the same work/*.mp4 and a failure deleted the other's
+    file. Each call now downloads to its own temp name; a failure clears only
+    that, and a success is moved into place whole."""
+    src = tmp_path / "s.mp4"
+    _synthetic(src, seconds=6.0)
+    final = tmp_path / "w" / "c_1.00-4.00.mp4"
+    targets = []
+
+    def racing_run(cmd, *a, **kw):
+        if cmd and cmd[0] == "yt-dlp":
+            out = Path(cmd[cmd.index("-o") + 1])
+            targets.append(out)
+            out.write_bytes(b"half a download")
+            final.write_bytes(b"finished by the other run")   # the other run lands meanwhile
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="ERROR: 403")
+        return REAL_RUN(cmd, *a, **kw)
+
+    monkeypatch.setattr(render.subprocess, "run", racing_run)
+    with pytest.raises(render.SectionDownloadError):
+        render.download_section("vidRACE", 2.0, 3.0, tmp_path / "w" / "c.mp4", margin_s=1.0,
+                                clients=("default",))
+    assert targets and targets[0] != final, "yt-dlp writes a per-call temp name"
+    assert final.read_bytes() == b"finished by the other run"
+    assert sorted(p.name for p in (tmp_path / "w").iterdir()) == [final.name], "own temp cleared"
+
+    # Positive control: a good download is published at the final name, with its sidecar.
+    final.unlink()
+
+    def good_run(cmd, *a, **kw):
+        if cmd and cmd[0] == "yt-dlp":
+            REAL_RUN(["ffmpeg", "-y", "-v", "error", "-ss", "1", "-t", "3", "-i", str(src),
+                      "-c", "copy", cmd[cmd.index("-o") + 1]], check=True)
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        return REAL_RUN(cmd, *a, **kw)
+
+    monkeypatch.setattr(render.subprocess, "run", good_run)
+    path, _ = render.download_section("vidRACE", 2.0, 3.0, tmp_path / "w" / "c.mp4", margin_s=1.0,
+                                      clients=("default",))
+    assert path == final and render.read_section_sidecar(path) is not None
+    assert sorted(p.name for p in (tmp_path / "w").iterdir()) == [
+        final.name, final.name + render.SECTION_SIDECAR_SUFFIX]

@@ -277,7 +277,7 @@ def test_quote_mismatch_continues_produce_and_desktop_copy(tmp_path, monkeypatch
 
     pipe._short_banger = short  # the ONE live Short route (spec 4, 2026-09-28)
     result = pipe.produce(_docket(), {**_case(), "hook_quote": "The moon is made of cheese."})
-    assert order == ["longform", "vertical_source", "short"]
+    assert order == ["short", "longform", "vertical_source"]
     copied = list((tmp_path / "boyd_today").glob("*/PACKAGING.txt"))
     assert len(copied) == 1
     assert 'BEST LINE: "Why did you never report?"' in copied[0].read_text(encoding="utf-8")
@@ -314,7 +314,7 @@ def test_produce_writes_a_full_case_vertical_source_from_the_downloaded_source(t
     assert seen["vertical_source"] != result["review_dir"] / "short_window_cut.mp4"
 
     # call order/location: once, after the long-form render, before the short.
-    assert order == ["longform", "vertical_source", "short"]
+    assert order == ["short", "longform", "vertical_source"]
     # produce hands over the configured short block unchanged; forcing duo_fill
     # and 1080x1920 is the tool's own job (proven above).
     assert seen["vertical_cfg"] == dict(pipe.cfg.require("output.short"))
@@ -478,7 +478,7 @@ def test_a_failed_vertical_source_is_reported_without_losing_the_package(tmp_pat
 
     assert "ffmpeg missing" in result["vertical_source"]["error"]
     assert not (result["review_dir"] / "vertical_source.mp4").exists()
-    assert order == ["longform", "vertical_source", "short"]   # the short still ran
+    assert order == ["short", "longform", "vertical_source"]   # the short ran first
     review = (result["review_dir"] / "REVIEW.txt").read_text(encoding="utf-8")
     assert "VERTICAL SOURCE" in review and "ffmpeg missing" in review
     manifest = json.loads((result["review_dir"] / "manifest.json").read_text(encoding="utf-8"))

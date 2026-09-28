@@ -124,12 +124,16 @@ def test_longform_without_short_still_builds_thumbnail(tmp_path, monkeypatch):
     assert result['thumbnail']['status'] == 'candidate'
 
 
-def test_thumbnail_failure_prevents_success_manifest(tmp_path, monkeypatch):
+def test_thumbnail_failure_is_recorded_not_raised(tmp_path, monkeypatch):
+    """GUOzwzGiPYU:4661 lost its renders to a thumbnail CoverGenError. The
+    error now lands in outputs.thumbnail and the rendered long-form stands
+    (readiness still refuses the bundle: it has no thumbnail candidates)."""
     pipe, docket, case = _production(tmp_path, monkeypatch)
     pipe._produce_thumbnail = Mock(side_effect=RuntimeError('missing thumbnail'))
-    with pytest.raises(RuntimeError, match='missing thumbnail'):
-        pipe.produce(docket, case)
-    pipe._write_manifest.assert_not_called()
+    result = pipe.produce(docket, case)
+    assert result['longform']['duration_s'] == 600.0
+    assert result['thumbnail'] == {'error': 'RuntimeError: missing thumbnail'}
+    pipe._write_manifest.assert_called_once()
 
 
 def test_missing_sting_fails_before_the_download(tmp_path, monkeypatch):

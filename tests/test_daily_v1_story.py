@@ -47,8 +47,8 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     pipe.store = Mock()
     pipe.store.conn = sqlite3.connect(':memory:')   # the story ledger reads this
     pipe.store.case_key.return_value = "story:10"
-    pipe.store.case_windows.return_value = [(10.0, 250.0), (300.0, 500.0)]
-    pipe.store.next_case_start.return_value = 510.0
+    pipe.store.case_windows.return_value = [(10.0, 250.0), (300.0, 600.0)]
+    pipe.store.next_case_start.return_value = 610.0
     pipe.store.save_clip.return_value = "story:10:longform"
     pipe._analyzer = Mock()
     seen = {}
@@ -105,13 +105,13 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     assert result["longform"]["court_call"] == {"found": False}
     assert result["longform"]["duration_s"] == 600.0
     assert seen["package_case"]["start_s"] == 10.0
-    assert seen["package_case"]["end_s"] == 509.0
+    assert seen["package_case"]["end_s"] == 609.0
     assert seen["short_case"]["start_s"] == 10.0
-    assert seen["short_case"]["end_s"] == 509.0
-    assert seen["short_case"]["story_windows"] == [[10.0, 250.0], [300.0, 509.0]]
+    assert seen["short_case"]["end_s"] == 609.0
+    assert seen["short_case"]["story_windows"] == [[10.0, 250.0], [300.0, 609.0]]
     # Every sitting reaches the long-form, padded, the last one capped short
     # of the next case.
-    assert seen["longform_windows"] == [(6.0, 253.0), (296.0, 509.0)]
+    assert seen["longform_windows"] == [(6.0, 253.0), (296.0, 609.0)]
     pipe._write_manifest.assert_called_once()
 
 
