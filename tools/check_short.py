@@ -108,7 +108,10 @@ def check(folder):
     if plan and stream:
         cased = any(w["w"][:1].isupper() and _words(w["w"])[:1] not in (["i"], ["i'm"]) for w in stream)
         bad = []
-        for s, _e in plan["segments"]:
+        segs = plan["segments"]
+        # a zero-gap join is continuous audio, not a cut (bHAu 8338 false alarm)
+        starts = [s for k, (s, _e) in enumerate(segs) if k == 0 or abs(s - segs[k - 1][1]) > 1e-3]
+        for s in starts:
             w = next((w for w in stream if w["src_t"] >= s - 0.1), None)
             first = (_words(w["w"]) or [""])[0] if w else ""
             if w and f"{w['t']:.2f}s starts on {w['w']!r}" not in bad and (first in CONNECTORS or (cased and w["w"][:1].islower())):
@@ -201,8 +204,11 @@ def check(folder):
         from boydclips.render import detect_silences
         dead = [f"{a:.2f}-{b:.2f}s" for a, b in detect_silences(short, min_silence_s=DEAD_AIR_S)]
         cuts, acc = [], 0.0
-        for s, e in plan["segments"][:-1]:
+        segs = plan["segments"]
+        for k, (s, e) in enumerate(segs[:-1]):
             acc += e - s
+            if abs(segs[k + 1][0] - e) <= 1e-3:
+                continue          # zero-gap join: the audio runs straight through
             i = int(round(acc / 0.01))  # loud on BOTH sides of the cut: the cut went through a word
             lvl = min(float(max(env[max(0, i - 3):i], default=-120)), float(max(env[i:i + 3], default=-120)))
             if lvl > CUT_DB:
