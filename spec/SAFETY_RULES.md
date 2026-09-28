@@ -42,14 +42,19 @@ proceedings regardless of legality. This protects revenue.
 
 ---
 
-## R3 — No unredacted third-party contact details
+## R3 — Mute unredacted third-party contact details
 
-Rejected only if the clip contains an address, phone number, or employer of a
-victim or witness that the court did **not** mute. Names alone are fine — they
-are on the public record.
+Never a rejection. The scorer lists every spoken address, phone number, or
+employer of a victim, witness, or family member that the court did **not**
+mute, as `safety.mute_spans` (stream seconds, tight around the words); the
+long-form and the Short are published with those spans muted, and the Short
+shows no caption for the muted words. Names alone are fine — they are on the
+public record.
 
-**Why:** YouTube's harassment policy treats broadcast contact details as
-doxxing. Strike risk, not squeamishness.
+**Why:** YouTube's harassment policy treats *broadcast* contact details as
+doxxing. Strike risk, not squeamishness. Muting removes the broadcast, so the
+hearing stays usable: rejecting it threw away a whole case over one sentence
+the Short never used (crowbar `2ke8yWbgfnk:5258`, 2026-09-28).
 
 ---
 
@@ -102,7 +107,8 @@ The scoring model returns, per case:
 {
   "safety_pass": true | false,
   "safety_rule_violations": ["R2"],
-  "safety_reasoning": "..."
+  "safety_reasoning": "...",
+  "mute_spans": [[5444.2, 5460.1]]
 }
 ```
 

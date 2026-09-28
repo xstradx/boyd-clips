@@ -899,7 +899,7 @@ class Pipeline:
                 source=source, offset=offset, windows=lf_windows, words=transcript.words,
                 lf_cfg=lf_cfg, out_path=review_dir / "longform.mp4", case=story_case,
                 producer_cold_open=(producer.get("cold_open") if producer else None),
-                is_moment=is_moment,
+                is_moment=is_moment, mute_spans=mute_spans(case),
             )
         except Exception as exc:
             if not result.get("short"):
@@ -1765,7 +1765,13 @@ class Pipeline:
             _sys.path.insert(0, tools)
         import check_reveal  # noqa: WPS433
 
-        stream = plan.word_stream
+        # SAFETY_RULES R3: contact details are muted in the audio, and the
+        # words inside a muted span get no caption.
+        mutes = mute_spans(case)
+        stream = unmuted_words(plan.word_stream, mutes)
+        rec["mutes"] = {"source_s": [list(m) for m in mutes],
+                        "output_s": [list(m) for m in render.map_spans_to_timeline(mutes, plan.segments)],
+                        "captions_dropped": len(plan.word_stream) - len(stream)}
         hard = sorted(editor.caption_hard_breaks(plan, stream, pcfg))
         cres = captions.plan_captions(stream, cap_cfg, hard, None)
         cards = cres["cards"]
@@ -1794,6 +1800,7 @@ class Pipeline:
             source, offset, plan.segments, sh_cfg, ass_path, sh_path,
             crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
             duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
+            mute_spans=mutes,
         )
         loud = self._master_short_audio(sh_path, sh_cfg)
         if loud and loud.get("duration_s"):
@@ -4067,6 +4074,20 @@ def _proceeding_label(proceeding_type: str) -> str:
     return PROCEEDING_LABELS.get(
         proceeding_type, proceeding_type.replace("_", " ").capitalize()
     )
+
+
+def mute_spans(case: dict[str, Any]) -> list[tuple[float, float]]:
+    """SAFETY_RULES R3: the scorer's safety.mute_spans (stream seconds) as
+    valid (start, end) pairs; muted in the long-form and the Short."""
+    spans = (case.get("safety") or {}).get("mute_spans") or []
+    return sorted((float(s[0]), float(s[1])) for s in spans
+                  if len(s) == 2 and float(s[0]) < float(s[1]))
+
+
+def unmuted_words(stream: list[dict], mutes: list[tuple[float, float]]) -> list[dict]:
+    """The Short's word stream minus the words spoken inside a muted span:
+    a muted address is not captioned either."""
+    return [x for x in stream if not any(a <= x["src_t"] < b for a, b in mutes)]
 
 
 def _now() -> str:

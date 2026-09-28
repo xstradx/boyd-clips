@@ -320,6 +320,30 @@ def test_build_longform_meets_spec_and_passes_its_gate(e2e):
     assert rec["floor"]["kind"] == "short" and floor_stamp.check(rec["file_path"], verbose=False)[0]
 
 
+@needs_ffmpeg
+def test_longform_mutes_r3_spans_where_they_play(e2e):
+    """SAFETY_RULES R3: a span inside the hearing is silent in the file at its
+    recorded output time; a span outside every window changes nothing."""
+    from boydclips import cta
+    rec = _build(e2e, name="muted.mp4", mute_spans=[(1012.0, 1015.0), (1030.0, 1032.0)])
+    assert rec["gate"]["ok"], [c for c in rec["gate"]["checks"] if not c["ok"]]
+    out = rec["mutes"]["output_s"]
+    assert len(out) == 1                                        # the outside span maps to nothing
+    body0 = rec["source_timeline"]["segments"][0][0]           # the body follows the sting
+    a, b = out[0]
+    assert (a, b) == pytest.approx((1012.0 - body0 + rec["intro_s"], 1015.0 - body0 + rec["intro_s"]), abs=0.01)
+    pcm = cta._pcm(Path(rec["file_path"]), sr=16000)
+
+    def rms_db(t0: float, t1: float) -> float:
+        seg = pcm[int(t0 * 16000):int(t1 * 16000)]
+        return float(20 * np.log10(np.sqrt(np.mean(seg ** 2)) + 1e-9))
+
+    assert rms_db(a + 0.1, b - 0.1) < -60                       # muted
+    assert rms_db(a - 2.0, a - 0.2) > -30 and rms_db(b + 0.2, b + 2.0) > -30   # control: the tone plays
+    side = json.loads((e2e["tmp"] / "muted.mp4.gate.json").read_text(encoding="utf-8"))
+    assert side["mutes"]["output_s"] == out
+
+
 def _integrated_lufs(path: Path, seconds: float) -> float:
     proc = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-t", f"{seconds}", "-i", str(path),
                            "-af", "loudnorm=print_format=json", "-f", "null", "-"],
