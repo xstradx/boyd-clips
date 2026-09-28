@@ -798,7 +798,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v2"
+EDIT_VERSION = "brain-edit-2026-09-28-v3"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
@@ -819,8 +819,9 @@ Edit for retention:
 - Cut filler, repeated points, procedure, lawyers talking over nothing, and any
   line that doesn't move the fight forward. Every kept line must earn its seconds.
 - Keep short reactions that land ("No, ma'am.") when they sell the moment.
-- End on the punch: the catch, the consequence, or the sentence - the lines
-  marked "ending" MUST be kept and must be last.
+- End on the punch: the catch, the consequence, or the sentence. NEVER end on
+  a hypothetical or one half of a choice ("I will sentence him to three years
+  in prison or ...") - that states an outcome that did not happen.
 - Never reorder; you only choose a subset.
 The lines marked "opener" and "ending" are the rule-based editor's picks, and
 "in_rule_cut" is its whole cut. If you know better - a sharper hook, a stronger
@@ -833,6 +834,9 @@ is added on top).
 Return JSON {"keep": [line numbers], "hook": "the first line in a few words",
 "reason": "one sentence on the edit", "overrides": ["what: why", ...]}.
 """
+
+
+_DANGLING = re.compile(r"\b(?:or|and|but|if|unless|either|because)[,.]?\s*$", re.I)
 
 
 def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None = None,
@@ -944,6 +948,20 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                and _line_speaker(lines[ending_last + 1], speakers) in
                ("unknown", _line_speaker(lines[ending], speakers))):
             ending_last += 1
+        # Never end on a dangling half ("...three years in prison or"): that
+        # is one side of a CHOICE, and cutting there states a sentence he did
+        # not get (crowbar 2026-09-28: "I will sentence him to three years in
+        # prison or I'll continue him ... ISF cognitive" - he got the program).
+        # Complete the thought, whatever the line length, up to 20 s.
+        limit_t = lines[ending].start + 20.0
+        while (_DANGLING.search(lines[ending_last].text) and ending_last + 1 < len(lines)
+               and lines[ending_last + 1].window == window
+               and lines[ending_last + 1].start - lines[ending_last].end <= 2.0
+               and lines[ending_last + 1].end <= limit_t):
+            ending_last += 1
+        if _DANGLING.search(lines[ending_last].text):
+            raise ShortPlanError("the ending trails off mid-choice (\"... or\") and cannot be completed "
+                                 "within 20 s - it would state an outcome that did not happen")
         if ending_kind == "consequence":
             # the consequence has to LAND on camera: keep what is said while it happens
             tail_end = lines[ending_last].end + float(c["consequence_tail_s"])
@@ -1167,7 +1185,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         plan.qc = [{"gate": g, "ok": True} for g in
                    ("banger_inside", "opens_on_boyd" if speakers else "opens_on_banger_start",
                     "ends_on_" + ending_kind, "chronological", "duration_45_59", "whole_lines")]
-        plan.notes = [f"Built around the banger {b0:.1f}-{b1:.1f} ({flavour}, score {banger.get('score')}): "
+        plan.notes = plan.notes + [f"Built around the banger {b0:.1f}-{b1:.1f} ({flavour}, score {banger.get('score')}): "
                       f"{len(order)} line(s) kept, {len(plan.omissions)} omitted, ending on the {ending_kind}.",
                       f"Speakers: {plan.speakers_method}. Punch-in lines: {len(chosen)}."]
         plan.ok = True
@@ -1212,6 +1230,8 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
             error = "; ".join(problems)
             continue
         d = dur(keep)
+        if _DANGLING.search(lines[max(keep)].text):
+            problems.append(f"the cut ends mid-choice on '{lines[max(keep)].text[-40:]}' - finish the thought")
         if not lo_s <= d <= hi_s:
             problems.append(f"the kept lines play {d:.1f} s; it must be {lo_s:.0f}-{hi_s:.0f} s")
         if not problems:

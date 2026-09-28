@@ -690,3 +690,15 @@ def test_brain_cut_out_of_length_falls_back_to_rules():
                                                   ["ending: short"]},
                                lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), 45.0, 59.0)
     assert kept == rule and "rejected twice" in note
+
+
+def test_dangling_choice_is_never_an_ending():
+    from boydclips import payoff_editor as pe
+    assert pe._DANGLING.search("I will sentence him to three years in prison or")
+    assert not pe._DANGLING.search("I will sentence him to three years in prison.")
+    lines = _mk_lines()
+    lines[19].words[-1].w = "or"
+    pick = {"keep": list(range(2, 20)), "hook": "x", "reason": "y", "overrides": []}
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 2, 17, 17, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert kept == set(range(2, 18)) and "mid-choice" in note
