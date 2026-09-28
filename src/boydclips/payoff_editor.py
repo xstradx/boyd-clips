@@ -798,7 +798,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v4"
+EDIT_VERSION = "brain-edit-2026-09-28-v5"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
@@ -834,6 +834,15 @@ Edit for retention:
   jumping there is fine. NEVER end on
   a hypothetical or one half of a choice ("I will sentence him to three years
   in prison or ...") - that states an outcome that did not happen.
+- FLOW (Nathan 2026-09-28, on a cut that jumped "I just didn't go" -> "it was
+  like five or six o'clock and I just left": "edited weird"): read your cut
+  aloud exactly as the viewer hears it. Every kept line must make sense right
+  after the one before it. If you keep an answer, keep what it answers; if a
+  line only makes sense with the line before it ("I actually went over there"),
+  keep both or neither. A cut must never create a contradiction or a logic gap.
+  Don't start on a connector ("I mean", "and", "so") without its setup.
+- PACING: at most 2 cuts in any 10 seconds, and no kept stretch under ~2 s
+  unless it is the punchline. Fewer, longer stretches beat many soundbites.
 - Never reorder; you only choose a subset.
 The lines marked "opener" and "ending" are the rule-based editor's picks, and
 "in_rule_cut" is its whole cut. If you know better - a sharper hook, a stronger
@@ -1249,6 +1258,25 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
             error = "; ".join(problems)
             continue
         d = dur(keep)
+        # choppiness, measured on the cut as it plays: stretches of adjacent
+        # kept lines, and how many cuts land in any 10 s of output
+        order = sorted(keep)
+        stretches, t, cuts_at = [], 0.0, []
+        start = order[0]
+        for a, b in zip(order, order[1:] + [None]):
+            if b is None or b != a + 1:
+                span = dur(set(range(start, a + 1)) & keep)
+                stretches.append(span)
+                t += span
+                if b is not None:
+                    cuts_at.append(t)
+                    start = b
+        dense = max((sum(1 for c in cuts_at if x <= c < x + 10.0) for x in cuts_at), default=0)
+        short = [round(x, 1) for x in stretches[:-1] if x < 1.8]
+        if dense > 2:
+            problems.append(f"{dense} cuts inside 10 s of the Short - too choppy (max 2); keep longer stretches")
+        if len(short) > 1:
+            problems.append(f"stretches of {short} s between cuts are too short to follow")
         if _DANGLING.search(lines[max(keep)].text):
             problems.append(f"the cut ends mid-choice on '{lines[max(keep)].text[-40:]}' - finish the thought")
         if not lo_s <= d <= hi_s:
