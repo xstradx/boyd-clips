@@ -18,12 +18,13 @@ Nathan: *"please make sure you dont miss any of the steps i know i just kept say
 - [x] Scheduled tasks "Boyd Local Daily Jobs" + "Ollama Serve (Boyd)" disabled (Nathan: turn off).
 - [x] Nathan's calls recorded: Short = defendant on top (R46 reversed); arrow on A only (R3). SPEC §4/§5 updated.
 - [x] Brain calls isolated (`llm.py`): neutral cwd, no settings files, no tools, no MCP. Measured leak before, none after; live Moore run OK.
-- [ ] Thumbnail generator from real frames + Moore recipe as the one default path (code only; generating needs Nathan's OK for credits).
+- [x] Thumbnail generator `cover_gen.py` (Moore recipe: A_base composite from real frame + style ref; B/C text-only edits of A_base; arrow added to A last; cover defendant top/Boyd bottom). Spend gate: runs stop at PENDING.json/.md; `boyd thumbs --case KEY --approve` generates (5 images), `--reviewed` records Nathan's look. Codex runner NEVER run yet (would spend). Moore dry run: frame t=8200.37 s, identities 0.71, native crops.
+- [ ] Nathan: approve one real generation (Moore, 5 images) to prove the Codex runner, then decide the 7 recipe conflicts: text band bottom (recipe) vs top (R33); circle on the cover; cover words = B_thumb vs Boyd's line; C banner vs lower line; grading; yellow-word choice; 5 vs 4 images.
 - [ ] One full case end to end, shown to Nathan before anything is automated.
 
 ### Auditor findings still to fix (6 auditors, 2026-09-28; evidence in scratchpad/audit)
 Pipeline wiring
-- [ ] Readiness can never pass a daily run: Short cover visual review is always `pending`, readiness demands `passed` (readiness.py ~1010); also demands the rejected compositor's layout name, exact 1080x1920, arrow on A AND B.
+- [x] Readiness: pending thumbnails are a note, not a failure; approval/publish refuse pending/unreviewed/compositor images; arrow on A only; aspect + size + generation-receipt checks. Merged b5050a3.
 - [ ] `boyd run --case` needs a rubric-eligible bank row; must accept banger-eligible / Nathan-approved windows.
 - [ ] `doctor` prints auth OK without checking the login.
 - [ ] Model-call budget miscounted (claude_cli retries x3 ignoring cli_attempts; reserve formula counts calls that never happen).
@@ -55,8 +56,8 @@ Sourcing
 - [x] Failed runs write FAILED.json (stage, error, files); partial short-only folders no longer block a retry.
 - [x] Ungrounded model times flagged (`grounding_warnings`) and held to the case window. Manifests carry transcript source+sha256, session. One yt-dlp pinned (`source.yt_dlp`, pythoncore-3.14 2026.08.19), doctor reports it.
 Thumbnails
-- [ ] Live A/B/C + Short cover are the rejected compositor (faces Lanczos-upscaled 4-6x). Moore recipe exists nowhere in code.
-- [ ] short_cover_text can be 5-6 words; cover refuses >4 after the renders are done.
+- [x] Compositor out of the default path (`packaging.thumbnail.local_compositor: false`); frames native, never upscaled.
+- [x] short_cover_text from B_thumb, 1-4 words checked right after packaging, before any render.
 
 ## 2026-09-28 (later) — handback steps 2, 4, 6 (Claude)
 
