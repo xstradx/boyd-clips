@@ -11,7 +11,15 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from boydclips import cli, discover, payoff_editor, pipeline  # noqa: E402
+from boydclips import cli, discover, locked_packaging, payoff_editor, pipeline  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _brain_copy(monkeypatch):
+    monkeypatch.setattr(pipeline.Pipeline, "analyzer", property(lambda self: None), raising=False)
+    monkeypatch.setattr(locked_packaging, "produce", lambda *a, **k: {
+        "short_title": "Judge Boyd Gives Man 8 Months in Jail", "short_cover_text": "8 MONTHS IN JAIL",
+        "brain_titles": {}, "click_check": {"weak": []}})
 
 
 def _args(**changes):
@@ -161,7 +169,7 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
                                       source, 90, review, {"editor": "payoff_first"})
     manifest = json.loads((review / "manifest.json").read_text(encoding="utf-8"))
     assert result["longform"] is None
-    assert result["package"]["short_cover_text"] == "EIGHT MONTHS"
+    assert result["package"]["short_cover_text"] == "8 MONTHS IN JAIL"      # from the brain copy
     assert result["short"]["title"] == 'Judge Boyd: "What did you do?"'
     assert manifest["workflow"] == "short_only"
     assert set(manifest["outputs"]) == {"short", "vertical_source", "short_cover"}
@@ -219,22 +227,6 @@ def test_short_only_missing_source_timestamps_remains_editorial_hold(tmp_path):
     assert "Missing or invalid edit-plan source timestamps" in interaction["reason"]
     assert "Source timestamp evidence missing or invalid" in (
         review / "REVIEW.txt").read_text(encoding="utf-8")
-
-
-def test_short_only_rejects_unbacked_cover_before_render(tmp_path, monkeypatch):
-    pipe = object.__new__(pipeline.Pipeline)
-    monkeypatch.setattr(payoff_editor, "packaging_evidence", lambda case, words: {
-        "hook_verified": True, "hook_line": "Why didn't you report?",
-        "transcript_evidence": [{"quote": "Why didn't you report?"}],
-    })
-    monkeypatch.setattr(pipe, "_short_banger", lambda *args: pytest.fail("render called"))
-    case = {"start_s": 100, "end_s": 160, "short_cover_text": "MADE UP"}
-    transcript = SimpleNamespace(words=[SimpleNamespace(t=110, w="Why"),
-                                        SimpleNamespace(t=111, w="report?")])
-    docket = discover.Docket("x", "hearing", 180, "2026-09-23", "unknown")
-    with pytest.raises(pipeline.EditorialHoldError, match="not an exact source phrase"):
-        pipe._produce_short_only(docket, case, case, "x:100", transcript,
-                                 tmp_path / "source.mp4", 90, tmp_path, {})
 
 
 def test_short_only_refuses_a_mid_thought_ending(tmp_path, monkeypatch):

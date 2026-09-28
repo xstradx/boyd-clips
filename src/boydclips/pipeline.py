@@ -997,30 +997,17 @@ class Pipeline:
         pkg = payoff_editor.packaging_evidence(story_case, transcript.words)
         if not pkg["hook_verified"]:
             raise EditorialHoldError(f"{case_key}: no source-backed Short hook")
-        hook = str(pkg["hook_line"]).strip()
-        source_words = " ".join(w.w for w in transcript.words
-                                if story_case["start_s"] <= w.t <= story_case["end_s"])
-        # An operator's exact cover phrase wins. Otherwise use a short source
-        # excerpt; the final image and wording remain editorial review items.
-        cover = str(case.get("short_cover_text") or "").strip()
-        if cover:
-            normal = lambda value: " ".join(re.findall(r"[a-z0-9]+", censor(value).lower()))
-            if f" {normal(cover)} " not in f" {normal(source_words)} ":
-                raise EditorialHoldError("Short cover text is not an exact source phrase")
-        else:
-            outcome = next((row["quote"] for row in reversed(pkg["transcript_evidence"])
-                            if row["quote"] != hook), "")
-            duration = re.search(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
-                                 r"(?:days?|months?|years?)\b", outcome, re.I)
-            words = re.findall(r"[\w*]+(?:'[\w*]+)?", hook)
-            cover = duration.group(0) if duration else " ".join(words if 2 <= len(words) <= 4 else words[-4:])
-        cover = censor(cover).upper()
-        if not 2 <= len(cover.split()) <= 4:
-            raise EditorialHoldError("Short cover needs a source-backed 2–4 word phrase")
-        pkg["short_cover_text"] = cover
-        pkg["short_title"] = (f'Judge Boyd: "{hook}"' if len(hook) <= 86
-                              else f'Judge Boyd: "{cover.title()}"')
-        pkg["cover_copy_source"] = "case phrase" if case.get("short_cover_text") else "transcript excerpt"
+        # Title and cover come from the same brain copy + click check + ordered-
+        # time grounding as a full run (2026-09-28: this route built them from
+        # regex scraps - 'Judge Boyd: "<first line>"' and any number in a quote).
+        from . import locked_packaging
+        try:
+            copy = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir)
+        except ValueError as exc:
+            raise EditorialHoldError(f"{case_key}: Short copy failed: {exc}") from exc
+        for key in ("short_title", "short_cover_text", "brain_titles", "click_check", "defendant_look"):
+            if copy.get(key) is not None:
+                pkg[key] = copy[key]
         pkg["workflow"] = "short_only"
         for unused in ("longform_title", "thumbnail_quote", "thumbnail_quote_yellow", "packaging_pairs"):
             pkg.pop(unused, None)
@@ -1056,8 +1043,6 @@ class Pipeline:
             rendered_hook = censor(str(opening["text"]).strip())
             pkg["hook_line"] = rendered_hook
             pkg["hook_verified"] = True
-            pkg["short_title"] = (f'Judge Boyd: "{rendered_hook}"' if len(rendered_hook) <= 86
-                                  else f'Judge Boyd: "{cover.title()}"')
             result["short"]["title"] = pkg["short_title"]
             if result["short"].get("clip_id") is not None:
                 self.store.set_clip_title(result["short"]["clip_id"], pkg["short_title"])
