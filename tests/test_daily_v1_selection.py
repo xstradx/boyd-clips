@@ -250,7 +250,7 @@ def test_empty_discovery_uses_highest_unproduced_bank_case(tmp_path, monkeypatch
         "start_s": 20.0,
         "end_s": 620.0,
         "total_score": 96.0,
-        "payload": '{"eligible": true, "start_s": 20, "end_s": 620, "total_score": 96, "summary": "bank winner"}',
+        "payload": '{"eligible": true, "banger": {"score": 8}, "start_s": 20, "end_s": 620, "total_score": 96, "summary": "bank winner"}',
     }]
     pipe = make_pipeline(tmp_path, [], {}, bank=bank)
     produced = []
@@ -270,7 +270,7 @@ def test_same_story_bank_rows_are_attempted_once(tmp_path, monkeypatch):
             "case_key": f"banked:{start}", "video_id": "banked", "start_s": float(start),
             "end_s": float(end), "total_score": float(score),
             "payload": (
-                '{"eligible": true, "start_s": %d, "end_s": %d, '
+                '{"eligible": true, "banger": {"score": 8}, "start_s": %d, "end_s": %d, '
                 '"story_windows": [[100, 900]], "total_score": %d, "summary": "same story"}'
             ) % (start, end, score),
         }
@@ -291,11 +291,14 @@ def test_rendered_sibling_removes_entire_same_cause_story_from_bank(tmp_path):
     store = Store(tmp_path / "state.db")
     store.add_docket("video", "docket", "2026-09-12", 3600)
     first = store.save_case(
-        "video", {**case(82, start=100), "cause_number": "2026 CR 1", "safety": {"safety_pass": True}}, 2,
+        "video", {**case(82, start=100), "cause_number": "2026 CR 1", "banger": {"score": 8},
+                  "safety": {"safety_pass": True}}, 2,
     )
     store.save_case(
-        "video", {**case(94, start=700), "cause_number": "2026 CR 1", "safety": {"safety_pass": True}}, 1,
+        "video", {**case(94, start=700), "cause_number": "2026 CR 1", "banger": {"score": 8},
+                  "safety": {"safety_pass": True}}, 1,
     )
+    assert [r["case_key"] for r in store.banked_cases()] == ["video:100", "video:700"]
     store.save_clip(first, "longform", tmp_path / "first.mp4", 600, "title", "", "v")
 
     assert store.banked_cases() == []
@@ -338,7 +341,7 @@ def test_cli_limit_cannot_raise_hard_daily_ceiling(tmp_path, monkeypatch, caplog
             "case_key": f"d1:{start}", "video_id": "d1", "start_s": float(start),
             "end_s": float(start + 600), "total_score": float(score),
             "payload": (
-                '{"eligible": true, "start_s": %d, "end_s": %d, '
+                '{"eligible": true, "banger": {"score": 8}, "start_s": %d, "end_s": %d, '
                 '"total_score": %d, "summary": "%s"}'
             ) % (start, start + 600, score, summary),
         }
@@ -358,3 +361,21 @@ def test_cli_limit_cannot_raise_hard_daily_ceiling(tmp_path, monkeypatch, caplog
     assert outputs == []
     picks = [record for record in caplog.records if "[dry-run] global pick" in record.message]
     assert len(picks) == 1
+
+
+def test_bank_row_without_a_banger_is_never_handed_out(tmp_path, monkeypatch):
+    """Audit 2026-09-28: bank rows got setdefault("eligible", True) and were never checked."""
+    allow_ready(monkeypatch)
+    bank = [{
+        "case_key": "banked:20", "video_id": "banked", "start_s": 20.0, "end_s": 620.0,
+        "total_score": 96.0,
+        "payload": '{"eligible": true, "start_s": 20, "end_s": 620, "total_score": 96}',
+    }, {
+        "case_key": "banked:900", "video_id": "banked", "start_s": 900.0, "end_s": 1500.0,
+        "total_score": 60.0,
+        "payload": '{"start_s": 900, "end_s": 1500, "total_score": 60, "banger": {"score": 6}}',
+    }]
+    pipe = make_pipeline(tmp_path, [], {}, bank=bank)
+    pipe.produce = lambda docket, picked: (_ for _ in ()).throw(AssertionError("must not render"))
+
+    assert pipe.run_daily(limit=1) == []

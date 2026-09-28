@@ -141,13 +141,15 @@ def best_match(
     }
 
 
-def candidate_priority(case: dict[str, Any], stable_order: int) -> tuple[float, float, float, int]:
-    """Verified competitor reuse leads; editorial score ranks the rest."""
-    lead = case.get("competitor_lead") or {}
-    matched = bool(lead.get("original_source_verified"))
+def candidate_priority(case: dict[str, Any], stable_order: int) -> tuple[float, int, float, int]:
+    """Best banger first. At an equal banger, a case no rival has posted goes
+    ahead of one a rival already posted (CLAUDE.md: a case nobody else is
+    posting beats an ordinary one). This used to put rival-posted cases first.
+    """
+    posted = bool((case.get("competitor_lead") or {}).get("original_source_verified"))
     return (
-        0.0 if matched else 1.0,
-        -float(lead.get("lead_strength") or 0.0),
+        -float((case.get("banger") or {}).get("score") or 0.0),
+        int(posted),
         -float(case.get("total_score") or 0.0),
         int(stable_order),
     )

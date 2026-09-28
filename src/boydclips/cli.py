@@ -5,6 +5,7 @@
     boyd run --daily            opt in to the daily pipeline
     boyd run --dry-run          inspect stored bank candidates only
     boyd run --case <case_key>  render one specific defendant's case
+    boyd run --at <vid>:<sec>   render the hearing holding that second (viral-seed picks)
     boyd run --moment <key>     render one judged MOMENT (the real product)
     boyd docket [--days N]      Boyd's upcoming hearings, before they air
     boyd who <name>             jail record + custody status for a defendant
@@ -17,7 +18,7 @@
     boyd release-check <packet> verify selected files for manual Studio release
     boyd reject <case_key>      record rejection with a reason
     boyd stats                  reliability ledger and promotion readiness
-    boyd bank                   banked runner-up cases
+    boyd bank [--restamp]       the queue: unrendered hearings with a banger, best first
     boyd repeats                defendants who came back — the BACK AGAIN lane
     boyd oncamera <case_key>    is anyone in the other Zoom window?
     boyd moments [--top N]      where Judge Boyd chews somebody out
@@ -36,9 +37,15 @@ import sys
 from pathlib import Path
 
 from .config import load_config
-from .pipeline import Pipeline, setup_logging
-from .publish import YouTubePublisher, publish_pair
-from . import readiness
+try:
+    from .pipeline import Pipeline, setup_logging
+    from .publish import YouTubePublisher, publish_pair
+    from . import readiness
+except ModuleNotFoundError as exc:
+    # 2026-09-28: .venv has no PIL, so every command died here with a bare
+    # traceback, doctor included. Say which interpreter and which one works.
+    raise SystemExit(f"{exc} in {sys.executable}; launch with: python -m boydclips.cli "
+                     "(pythoncore-3.14, see README Setup)") from exc
 from . import moments as _moments
 from .oncamera import analyse, detect_layout, sample_frames
 from .transcribe import Transcript
@@ -103,6 +110,16 @@ def cmd_doctor(args: argparse.Namespace) -> int:
                 why = f"source.yt_dlp points at a missing file: {pinned}"
         print(f"  [{'ok ' if path else 'MISS'}] {tool:10s} {path or '-- ' + why}")
         ok &= bool(path)
+
+    # 2026-09-28: `boyd` on PATH (Python312) has no nvidia cuBLAS; only
+    # `python -m boydclips.cli` (pythoncore-3.14) has it. Alignment then runs
+    # on CPU (tools/align_words.py), which works but is slow.
+    try:
+        __import__("nvidia.cublas")
+        print("  [ok ] nvidia cuBLAS")
+    except ImportError:
+        print(f"  [warn] nvidia cuBLAS  -- missing in {sys.executable}; word alignment "
+              "falls back to slow CPU (use python -m boydclips.cli)")
 
     try:
         cfg = load_config()
@@ -195,10 +212,14 @@ def cmd_discover(args: argparse.Namespace) -> int:
 
 def cmd_run(args: argparse.Namespace) -> int:
     short_only = getattr(args, "short_only", False)
-    if short_only and (not args.case or getattr(args, "daily", False) or getattr(args, "moment", None)):
-        print("--short-only requires --case CASE_KEY and cannot be combined with --daily or --moment")
+    at = getattr(args, "at", None)
+    if short_only and (not (args.case or at) or getattr(args, "daily", False) or getattr(args, "moment", None)):
+        print("--short-only requires --case CASE_KEY or --at VIDEO_ID:SECONDS and cannot be combined with --daily or --moment")
         return 2
-    if not (args.case or getattr(args, "moment", None) or getattr(args, "daily", False) or args.dry_run):
+    if at and (":" not in at or not at.rsplit(":", 1)[1].replace(".", "", 1).isdigit()):
+        print("--at takes VIDEO_ID:SECONDS, e.g. X6UHdjrHx0c:6792")
+        return 2
+    if not (args.case or at or getattr(args, "moment", None) or getattr(args, "daily", False) or args.dry_run):
         print("Choose one case: boyd run --case CASE_KEY (see boyd bank). "
               "Full-docket scoring is opt-in: boyd run --daily.")
         return 2
@@ -206,6 +227,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     setup_logging(pipe.cfg, args.verbose)
     if getattr(args, "moment", None):
         one = pipe.run_moment(args.moment, dry_run=args.dry_run)
+        results = [one] if one else []
+    elif at:
+        video_id, seconds = at.rsplit(":", 1)
+        one = pipe.run_at(video_id, float(seconds), dry_run=args.dry_run,
+                          revisit_reason=getattr(args, "revisit_reason", None),
+                          workflow="short_only" if short_only else "full_pair")
         results = [one] if one else []
     elif args.case:
         one = pipe.run_case(args.case, dry_run=args.dry_run,
@@ -502,13 +529,18 @@ def cmd_stats(args: argparse.Namespace) -> int:
 
 
 def cmd_bank(args: argparse.Namespace) -> int:
+    if args.restamp:
+        pipe = Pipeline()
+        print(f"re-stamped {pipe.restamp_bangers()} hearing row(s) from bangers.json")
+        pipe.close()
     cfg = load_config()
     store = Store(cfg.path("paths.state_db"))
     rows = store.banked_cases(args.limit)
     if not rows:
         print("bank is empty")
     for row in rows:
-        print(f"  {row['case_key']:28s} score {row['total_score']:5.1f}  "
+        print(f"  {row['case_key']:28s} banger {row['banger_score']:2d}  "
+              f"{row['end_s'] - row['start_s']:5.0f}s  "
               f"{(row['defendant'] or '?')[:24]:24s} {row['proceeding_type']}")
     store.close()
     return 0
@@ -679,6 +711,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--case", default=None, metavar="CASE_KEY",
                      help="render one specific scored case instead of the "
                           "day's top pick (see `boyd bank` for keys)")
+    run.add_argument("--at", default=None, metavar="VIDEO_ID:SECONDS",
+                     help="analyse that stream if needed, then render the hearing holding that second")
     run.add_argument("--short-only", action="store_true",
                      help="with --case, render one Short, one cover and a vertical source; skip long-form and A/B/C")
     run.add_argument("--revisit-reason", default=None, metavar="WHY",
@@ -748,6 +782,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     bank = sub.add_parser("bank")
     bank.add_argument("--limit", type=int, default=20)
+    bank.add_argument("--restamp", action="store_true",
+                      help="first re-apply each docket's cached bangers.json to all its hearings (no model call)")
     bank.set_defaults(func=cmd_bank)
 
     auth = sub.add_parser("auth")
