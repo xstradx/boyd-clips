@@ -45,7 +45,14 @@ DEFAULTS: dict[str, Any] = {
     "target_x_frac": 0.5,          # subject centre lands at 540
     "target_y_frac": 0.42,         # subject (face) centre sits a little above the slot's middle: natural headroom
     "center_max_zoom": 1.15,       # conservative: a slightly off-centre sharp face beats a centred 4x upscale
-    "center_tolerance_px": 40,     # residual offset accepted once the zoom cap is reached
+    "center_tolerance_px": 40,     # largest subject offset from 540 the centring check accepts
+    # Nathan 2026-09-28: "why is the defendant not in the middle they should
+    # always be in the middle". A subject at a tile's edge (crowbar: face at
+    # fx 0.149, nothing further left) cannot be centred by cropping in without
+    # zooming into mush, so past the zoom cap the window runs off the tile and
+    # the missing side is filled with a blurred copy of the same tile.
+    "center_blur_fill": True,
+    "blur_fill_sigma": 20,         # gblur sigma in source pixels (the fill is then upscaled ~3x)
     "headroom_frac": 0.35,         # of the face height, kept above the face box
     "chinroom_frac": 0.9,          # of the face height, kept below the face box (chin + shoulders)
     "punch_zoom": 1.08,            # inside the 1.06–1.12 band he named
@@ -135,20 +142,45 @@ class Window:
     subject_y: float             # the anchor's Y in the slot (0..960)
     residual_x: float            # subject_x - 540
     notes: list[str] = field(default_factory=list)
+    # Blur fill: source pixels of the window that lie past the tile's left /
+    # right edge. `crop` is then only the valid part; the full window is
+    # crop width + pad_left + pad_right, with the pads showing a blurred copy
+    # of `tile`.
+    pad_left: int = 0
+    pad_right: int = 0
+    tile: str = ""
+    blur_sigma: float = 20.0
+
+    @property
+    def window_w(self) -> int:
+        return parse_crop(self.crop)[0] + self.pad_left + self.pad_right
 
     @property
     def upscale(self) -> float:
         """Source-to-slot magnification: slot width / window width."""
-        w = parse_crop(self.crop)[0]
-        return CANVAS_W / float(max(1, w))
+        return CANVAS_W / float(max(1, self.window_w))
+
+    @property
+    def spec(self) -> str:
+        """What the renderer draws for this window: the plain crop, or, when
+        the window runs off the tile, `blurfill=W:H:PAD_LEFT:SIGMA|<valid
+        crop>|<tile crop>` (render._window_chain expands it)."""
+        if not (self.pad_left or self.pad_right):
+            return self.crop
+        h = parse_crop(self.crop)[1]
+        return f"blurfill={self.window_w}:{h}:{self.pad_left}:{self.blur_sigma:g}|{self.crop}|{self.tile}"
 
     def as_dict(self) -> dict[str, Any]:
-        return {"crop": self.crop, "zoom": round(self.zoom, 4), "subject_x": round(self.subject_x, 1),
-                "subject_y": round(self.subject_y, 1), "residual_x": round(self.residual_x, 1),
-                "upscale": round(self.upscale, 2), "notes": self.notes}
+        out = {"crop": self.crop, "zoom": round(self.zoom, 4), "subject_x": round(self.subject_x, 1),
+               "subject_y": round(self.subject_y, 1), "residual_x": round(self.residual_x, 1),
+               "upscale": round(self.upscale, 2), "notes": self.notes}
+        if self.pad_left or self.pad_right:
+            out.update(pad_left=self.pad_left, pad_right=self.pad_right, window_w=self.window_w,
+                       blur_fill_frac=round((self.pad_left + self.pad_right) / self.window_w, 3))
+        return out
 
 
-def _window_at(tile: str, anchor: Anchor, zoom: float, cfg: dict[str, Any]) -> Window:
+def _window_at(tile: str, anchor: Anchor, zoom: float, cfg: dict[str, Any], blur_fill: bool = False) -> Window:
     tw, th, tx, ty = parse_crop(tile)
     # the largest slot-shaped window the tile allows, then zoomed in
     if tw / th > SLOT_ASPECT:
@@ -174,9 +206,24 @@ def _window_at(tile: str, anchor: Anchor, zoom: float, cfg: dict[str, Any]) -> W
         if y + win_h < bottom_needed:
             y = bottom_needed - win_h
             notes.append("chin/shoulders")
-    x = max(0.0, min(x, tw - win_w))
     y = max(0.0, min(y, th - win_h))
-    x_i, y_i = int(round(x)), int(round(y))
+    y_i = int(round(y))
+    if blur_fill and (x < 0 or x + win_w > tw):
+        # the window may run off the tile; even offsets keep yuv420 crops exact
+        x_i = int(round(x / 2.0)) * 2
+        pad_left = max(0, -x_i)
+        pad_right = max(0, x_i + win_w - tw)
+        valid_x = max(0, x_i)
+        valid_w = win_w - pad_left - pad_right
+        if valid_w > 0 and (pad_left or pad_right):
+            subject_x = (ax - x_i) / win_w * CANVAS_W
+            subject_y = (ay - y_i) / win_h * SLOT_H
+            notes.append(f"blur fill {pad_left + pad_right}px of {win_w} ({'left' if pad_left else 'right'})")
+            return Window(f"crop={valid_w}:{win_h}:{tx + valid_x}:{ty + y_i}", zoom, subject_x, subject_y,
+                          subject_x - CANVAS_W / 2.0, notes, pad_left, pad_right, tile,
+                          float(cfg.get("blur_fill_sigma", 20)))
+    x = max(0.0, min(x, tw - win_w))
+    x_i = int(round(x))
     subject_x = (ax - x_i) / win_w * CANVAS_W
     subject_y = (ay - y_i) / win_h * SLOT_H
     return Window(f"crop={win_w}:{win_h}:{tx + x_i}:{ty + y_i}", zoom, subject_x, subject_y,
@@ -203,6 +250,10 @@ def center_window(tile: str, anchor: Anchor, cfg: dict[str, Any] | None = None, 
     win = _window_at(tile, anchor, zoom * extra_zoom, c)
     if abs(win.residual_x) > float(c["center_tolerance_px"]) and zoom < float(c["center_max_zoom"]):
         win = _window_at(tile, anchor, float(c["center_max_zoom"]) * extra_zoom, c)
+    if abs(win.residual_x) > float(c["center_tolerance_px"]) and c["center_blur_fill"]:
+        # still off-centre at the quality cap: run the window off the tile
+        # edge and blur-fill the missing side instead of zooming further
+        win = _window_at(tile, anchor, float(c["center_max_zoom"]) * extra_zoom, c, blur_fill=True)
     if abs(win.residual_x) > float(c["center_tolerance_px"]):
         win.notes.append(f"residual {win.residual_x:+.0f}px at zoom cap {c['center_max_zoom']}")
     return win
@@ -217,7 +268,7 @@ def punch_window(tile: str, anchor: Anchor, base: Window, punch: float, cfg: dic
     c = dict(_cfg(cfg))
     c["target_x_frac"] = base.subject_x / CANVAS_W
     c["target_y_frac"] = base.subject_y / SLOT_H
-    win = _window_at(tile, anchor, base.zoom * punch, c)
+    win = _window_at(tile, anchor, base.zoom * punch, c, blur_fill=bool(base.pad_left or base.pad_right))
     win.notes = [n for n in win.notes if n not in ("headroom", "chin/shoulders")] + [f"punch {punch:.2f} about the subject"]
     return win
 
@@ -419,7 +470,7 @@ def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: 
     }
 
 
-def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_px: int = 60,
+def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_px: int = 40,
                        require_end_card: bool = False) -> list[dict[str, Any]]:
     """Deterministic checks over the composition table: captions placed per
     speaker around the split (sided layouts) or on the rail (legacy),
@@ -445,11 +496,14 @@ def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_
     for slot in ("top", "bottom"):
         sx = comp["base"][slot]["subject_x"]
         at_cap = any("zoom cap" in n for n in comp["base"][slot].get("notes", []))
-        # centred within tolerance, OR as centred as the quality cap allows
-        # (the residual is reported either way — composition over geometry)
-        out.append({"check": f"{slot}_subject_centered", "ok": abs(sx - CANVAS_W / 2.0) <= tolerance_px or at_cap,
+        # Centred within tolerance, full stop. The old "or at the zoom cap"
+        # clause let the crowbar defendant pass 242 px off-centre; Nathan
+        # (2026-09-28): "they should always be in the middle". A subject the
+        # cap cannot centre is centred by the blur fill instead.
+        out.append({"check": f"{slot}_subject_centered", "ok": abs(sx - CANVAS_W / 2.0) <= tolerance_px,
                     "value": sx, "want": CANVAS_W / 2.0, "residual": comp["base"][slot]["residual_x"],
-                    "at_zoom_cap": at_cap, "upscale": comp["base"][slot].get("upscale")})
+                    "at_zoom_cap": at_cap, "upscale": comp["base"][slot].get("upscale"),
+                    "blur_fill_frac": comp["base"][slot].get("blur_fill_frac", 0.0)})
         sy = comp["base"][slot]["subject_y"]
         # Floor 0.12, not 0.2: a defendant standing at the lectern has his face
         # centre at ~13 % of the source tile (Garcia, 2026-09-06, fy 0.128 ->

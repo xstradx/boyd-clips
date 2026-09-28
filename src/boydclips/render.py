@@ -2732,6 +2732,24 @@ def camera_clarity_filter(clarity_cfg: dict[str, Any] | None, role: str | None) 
     return str(val) if val else ""
 
 
+def _window_chain(spec: str, label: str) -> str:
+    """The head of one tile's chain from input pad [label]: a plain
+    `crop=...` window, or a blur-filled one (layout.Window.spec,
+    `blurfill=W:H:PAD_LEFT:SIGMA|<valid crop>|<tile crop>`): the whole tile
+    scaled to the window size and blurred behind, the valid crop overlaid at
+    PAD_LEFT, so a subject at the tile's edge still lands in the middle
+    (Nathan 2026-09-28: "they should always be in the middle")."""
+    if not spec.startswith("blurfill="):
+        return f"[{label}]{spec}"
+    head, valid, tile = spec.split("|")
+    ww, wh, pad_left, sigma = head[len("blurfill="):].split(":")
+    return (f"[{label}]split=2[{label}bg][{label}fg];"
+            f"[{label}bg]{tile},scale={ww}:{wh}:force_original_aspect_ratio=increase,crop={ww}:{wh},"
+            f"gblur=sigma={sigma},eq=brightness=-0.06:saturation=0.8[{label}bb];"
+            f"[{label}fg]{valid}[{label}ff];"
+            f"[{label}bb][{label}ff]overlay={pad_left}:0")
+
+
 def duo_punch_filter(
     segments: list[Segment],
     offset_s: float,
@@ -2788,8 +2806,8 @@ def duo_punch_filter(
         top, bottom = windows[i]
         parts.append(
             f"[0:v]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS,split=2[l{i}][r{i}];"
-            f"[l{i}]{top},{tf_top}scale={w}:{half}{sf}{tp_top},setsar=1[lt{i}];"
-            f"[r{i}]{bottom},{tf_bottom}scale={w}:{half}{sf}{tp_bottom},setsar=1[rt{i}];"
+            f"{_window_chain(top, f'l{i}')},{tf_top}scale={w}:{half}{sf}{tp_top},setsar=1[lt{i}];"
+            f"{_window_chain(bottom, f'r{i}')},{tf_bottom}scale={w}:{half}{sf}{tp_bottom},setsar=1[rt{i}];"
             f"[lt{i}][rt{i}]vstack=inputs=2[vv{i}]"
         )
     vpairs = "".join(f"[vv{i}]" for i in range(n))

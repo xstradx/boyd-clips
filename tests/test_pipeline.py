@@ -2487,8 +2487,9 @@ def test_layout_divider_fixed_and_punch_inside_tile():
     assert [sg["punch"] for sg in segs] == ["bottom", "", "", "bottom"]
     assert segs[0]["top"] == segs[1]["top"] == segs[2]["top"] == segs[3]["top"]        # the top tile never changes
     assert segs[1]["bottom"] == segs[2]["bottom"] and segs[0]["bottom"] == segs[3]["bottom"]
-    base_w = layout.parse_crop(segs[1]["bottom"]["crop"])[0]
-    punched_w = layout.parse_crop(segs[0]["bottom"]["crop"])[0]
+    # full window width (a blur-filled window's crop is only its valid part)
+    base_w = segs[1]["bottom"].get("window_w") or layout.parse_crop(segs[1]["bottom"]["crop"])[0]
+    punched_w = segs[0]["bottom"].get("window_w") or layout.parse_crop(segs[0]["bottom"]["crop"])[0]
     assert abs(punched_w * 1.08 - base_w) <= 4                                          # punch = 1.08 inside the tile
     assert abs(segs[0]["bottom"]["subject_x"] - segs[1]["bottom"]["subject_x"]) <= 3    # zoom about the anchor
     overlay = layout.overlay_layout(_CAP_STYLE, {"watermark_margin_frac": 0.035}, (119.0, 70.0))
@@ -2509,14 +2510,43 @@ def test_layout_centers_subject_from_measured_anchor():
     # a centred subject needs no zoom at all
     win2 = layout.center_window(tile, layout.Anchor(0.5, 0.42, 0.18, 0.28, "test"))
     assert win2.zoom == 1.0 and abs(win2.residual_x) <= 2
-    # far off-centre: the QUALITY cap wins — zoom stops at 1.15, the residual is recorded, not chased
-    win3 = layout.center_window(tile, layout.Anchor(0.12, 0.42, 0.18, 0.28, "test"))
+    # far off-centre with the blur fill OFF: zoom stops at the 1.15 quality
+    # cap, the residual stays - and the centring check now FAILS (the old
+    # "or at_cap" loophole passed the crowbar defendant 242 px off-centre)
+    off = {"center_blur_fill": False}
+    win3 = layout.center_window(tile, layout.Anchor(0.12, 0.42, 0.18, 0.28, "test"), off)
     assert win3.zoom == 1.15 and any("zoom cap" in n for n in win3.notes) and abs(win3.residual_x) > 40
     comp = layout.compose(["boyd"], [False], (tile, "crop=628:348:646:186"), {"boyd": "bottom", "defendant": "top"},
-                          {"top": layout.Anchor(0.12, 0.42, 0.18, 0.28, "test"), "bottom": layout.Anchor(0.5, 0.45)}, {})
+                          {"top": layout.Anchor(0.12, 0.42, 0.18, 0.28, "test"), "bottom": layout.Anchor(0.5, 0.45)}, off)
     checks = layout.composition_checks(comp, layout.overlay_layout(_CAP_STYLE, {}, (119.0, 70.0)))
     top = next(c for c in checks if c["check"] == "top_subject_centered")
-    assert top["ok"] and top["at_zoom_cap"] and top["upscale"] > 3.0
+    assert not top["ok"] and top["at_zoom_cap"]
+
+
+def test_layout_blur_fill_centres_edge_subject():
+    """Crowbar (2ke8yWbgfnk:5258): the defendant's face sits at fx 0.149 of
+    his Zoom tile with nothing further left. Default layout centres him by
+    running the window off the tile and blur-filling the gap; zoom stays at
+    the 1.15 quality cap."""
+    from boydclips import layout, render
+    tile = "crop=390:348:6:186"
+    anchor = layout.Anchor(0.1492, 0.2444, 0.1139, 0.2744, "test")
+    win = layout.center_window(tile, anchor)
+    assert abs(win.subject_x - 540) <= 40, win
+    assert win.zoom <= 1.15 and win.pad_left > 0 and win.pad_right == 0
+    w, h, x, y = layout.parse_crop(win.crop)
+    assert x == 6 and x + w <= 6 + 390 and w % 2 == 0 and win.pad_left % 2 == 0   # valid part inside the tile
+    assert abs(win.window_w / h - 1.125) < 0.02 and win.upscale < 3.3
+    assert win.spec.startswith("blurfill=") and win.spec.endswith("|" + tile)
+    chain = render._window_chain(win.spec, "l0")
+    assert f"overlay={win.pad_left}:0" in chain and "gblur" in chain and win.crop in chain
+    assert render._window_chain("crop=10:10:0:0", "l0") == "[l0]crop=10:10:0:0"
+    comp = layout.compose(["defendant"], [True], (tile, "crop=390:348:855:186"), {"boyd": "bottom", "defendant": "top"},
+                          {"top": anchor, "bottom": layout.Anchor(0.6439, 0.5911, 0.1764, 0.4147)}, {})
+    checks = {c["check"]: c for c in layout.composition_checks(comp, layout.overlay_layout(_CAP_STYLE, {}, (119.0, 70.0)))}
+    assert checks["top_subject_centered"]["ok"] and checks["top_subject_centered"]["blur_fill_frac"] > 0
+    punched = comp["_segments"][0].top                       # the punch zooms about him and keeps the fill
+    assert punched.pad_left > 0 and abs(punched.subject_x - win.subject_x) <= 4
 
 
 def test_overlay_layout_collision_verdict():

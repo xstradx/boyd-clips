@@ -1579,7 +1579,7 @@ class Pipeline:
         #      whoosh), mastered. If the reveal gate - the RENDERED audio
         #      aligned - finds a word drawn before it is said, the cards are
         #      re-timed to that measurement and burned once more.
-        windows = [(seg.top.crop, seg.bottom.crop) for seg in comp["_segments"]]
+        windows = [(seg.top.spec, seg.bottom.spec) for seg in comp["_segments"]]
         color_cfg = dict(sh_cfg.get("color") or {})
         clarity_cfg = dict(sh_cfg.get("clarity") or {})
         tile_filters = (render.camera_grade_filter(color_cfg, "defendant"), render.camera_grade_filter(color_cfg, "boyd"))
@@ -2007,7 +2007,7 @@ class Pipeline:
 
         # 7. Render on the fixed stack — each camera graded on its own before
         #    assembly (output.short.color.<role>), the floor grade after.
-        windows = [(seg.top.crop, seg.bottom.crop) for seg in comp["_segments"]]
+        windows = [(seg.top.spec, seg.bottom.spec) for seg in comp["_segments"]]
         color_cfg = dict(sh_cfg.get("color") or {})
         role_top = "defendant" if tile_map.get("defendant") == "top" else "boyd"
         role_bottom = "boyd" if role_top == "defendant" else "defendant"
