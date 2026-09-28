@@ -2,8 +2,9 @@
 
 Video enters the pipeline here and nowhere else. By this point exactly one case
 has been selected, so we fetch that case's minutes rather than the docket's
-hours, using yt-dlp's --download-sections with keyframe forcing so the returned
-file starts precisely at the requested timestamp.
+hours, using yt-dlp's --download-sections by STREAM COPY with a margin (no
+re-encode); the file's sidecar records the source time of its first decoded
+frame, and the render trims frame-accurately from there (download_section).
 """
 
 from __future__ import annotations
@@ -101,44 +102,103 @@ class Segment:
         return self.end_s - self.start_s
 
 
+# "court is calling" as the auto-captions spell it. The possessive forms are
+# the same words run together by the captioner.
+COURT_CALL_PHRASES: tuple[tuple[str, ...], ...] = (
+    ("court", "is", "calling"),
+    ("court's", "calling"),
+    ("courts", "calling"),
+)
+
+
+def court_call_search(
+    words: Sequence[Word],
+    segments: list[Segment],
+    max_wait_s: float = 90.0,
+    lead_s: float = 0.08,
+    not_after_s: float | None = None,
+) -> dict[str, Any]:
+    """Find where Boyd calls the case, and say how the search was bounded.
+
+    SPEC §4: the sting, then "start at 'court is calling'". The search runs
+    from the first kept second to the EARLIEST of:
+
+      - `max_wait_s` after it (config court_call_max_wait_s);
+      - the end of the FIRST piece, because the call opens the first sitting
+        (a "court is calling" in a later sitting is the recall, and entering
+        there would throw the whole first sitting away);
+      - `not_after_s`, the start of the defendant's exchange (money moment /
+        hook / first Short beat), because the body must never open after the
+        exchange it exists to show.
+
+    The 90 s window this replaced found the call on 216 of 967 stored cases
+    (22.3%); IDGfe1rPUQo:8024 calls its case at +402 s. Measured 2026-09-28
+    over the same 967 cases: 90 s 22.3%, 180 s 23.8%, 300 s 24.9%, 600 s
+    25.4%, whole case 26.0%. Most of the gap is not the window: roughly three
+    cases in four never say the phrase inside their window at all (resets,
+    quick matters), which is why a miss is RECORDED, not guessed around.
+    """
+    rec: dict[str, Any] = {"found": False, "call_s": None, "start_s": None,
+                           "searched_from_s": None, "searched_to_s": None,
+                           "bound": None, "reason": None}
+    if not segments:
+        rec["reason"] = "no pieces"
+        return rec
+    ordered = sorted(segments, key=lambda s: s.start_s)
+    first = ordered[0].start_s
+    bounds = {"max_wait": first + max(0.0, float(max_wait_s)),
+              "first_sitting_end": ordered[0].end_s}
+    if not_after_s is not None:
+        bounds["exchange_start"] = float(not_after_s)
+    bound, deadline = min(bounds.items(), key=lambda kv: kv[1])
+    rec.update(searched_from_s=round(first, 3), searched_to_s=round(deadline, 3), bound=bound)
+    if deadline <= first:
+        rec["reason"] = f"no room to search ({bound} is at or before the first kept second)"
+        return rec
+
+    def token(word: str) -> str:
+        return re.sub(r"[^a-z0-9']+", "", str(word).lower())
+
+    opening = [w for w in words if first <= float(w.t) <= deadline]
+    toks = [token(w.w) for w in opening]
+    for i in range(len(opening)):
+        for phrase in COURT_CALL_PHRASES:
+            n = len(phrase)
+            if tuple(toks[i:i + n]) != phrase:
+                continue
+            if float(opening[i + n - 1].t) - float(opening[i].t) > 2.5:
+                continue
+            t = float(opening[i].t)
+            if not (ordered[0].start_s <= t < ordered[0].end_s):
+                continue
+            rec.update(found=True, call_s=round(t, 3),
+                       start_s=round(max(first, t - max(0.0, float(lead_s))), 3),
+                       reason=f"'{' '.join(phrase)}' {t - first:.1f}s into the body")
+            return rec
+    rec["reason"] = (f"no 'court is calling' between {first:.1f}s and {deadline:.1f}s "
+                     f"(bounded by {bound}); original start kept")
+    return rec
+
+
 def align_body_to_court_call(
     words: Sequence[Word],
     segments: list[Segment],
     max_wait_s: float = 90.0,
     lead_s: float = 0.08,
+    not_after_s: float | None = None,
 ) -> tuple[list[Segment], float | None]:
     """Start a Boyd long-form body at the first "court is calling" line.
 
-    The cold open and sting already supply the setup. Keeping the Zoom room
-    before Boyd calls the case leaves a long, silent second opening after the
-    branded intro. Only align when the exact three-word phrase occurs inside
-    the opening window and inside a kept segment; otherwise preserve the
-    editor's original start unchanged.
+    The sting already supplies the opening. Keeping the Zoom room before Boyd
+    calls the case leaves a long, silent second opening after the branded
+    intro. Only align when the phrase occurs inside the bounded search (see
+    court_call_search) and inside the first kept piece; otherwise the
+    editor's original start is preserved unchanged.
     """
-    if not segments:
+    rec = court_call_search(words, segments, max_wait_s, lead_s, not_after_s)
+    if not rec["found"]:
         return segments, None
-    first = min(s.start_s for s in segments)
-    deadline = first + max(0.0, float(max_wait_s))
-
-    def token(word: str) -> str:
-        return re.sub(r"[^a-z0-9']+", "", word.lower())
-
-    opening = [w for w in words if first <= float(w.t) <= deadline]
-    target = ("court", "is", "calling")
-    call_s: float | None = None
-    for i in range(len(opening) - len(target) + 1):
-        sample = opening[i:i + len(target)]
-        if tuple(token(w.w) for w in sample) != target:
-            continue
-        if float(sample[-1].t) - float(sample[0].t) > 2.5:
-            continue
-        t = float(sample[0].t)
-        if any(s.start_s <= t < s.end_s for s in segments):
-            call_s = max(first, t - max(0.0, float(lead_s)))
-            break
-    if call_s is None:
-        return segments, None
-
+    call_s = float(rec["start_s"])
     aligned: list[Segment] = []
     for seg in segments:
         if seg.end_s <= call_s:
@@ -243,6 +303,326 @@ def detect_content_crop(
         return None
 
     return f"crop={w}:{h}:{x}:{y}"
+
+
+# ----------------------------------------------------------- the Zoom logo
+#
+# SPEC §1/§4: "always crop out the zoom logo in the bottom". The court's feed
+# is a Zoom recording, and Zoom burns its grey "zoom" wordmark into the
+# bottom-right of every frame. detect_content_crop only looks for letterbox
+# bars, and cropdetect counts the wordmark as picture: on the 17 cached
+# sections audited 2026-09-28, 10 cropped THROUGH the wordmark
+# (crop=1280:476:0:180 keeps the top of "zoom"), 5 full-frame layouts kept the
+# whole logo and only 2 removed it. The long-form now finds the wordmark by
+# template match and plans a crop that excludes it on every layout.
+
+ZOOM_WORDMARK = Path(__file__).resolve().parents[2] / "assets" / "zoom" / "zoom_wordmark.png"
+
+# Normalised cross-correlation on the temporal median frame. Measured
+# 2026-09-28 over all 27 cached sections (two logo sizes, 136 and 198 px wide
+# at 1280): every true logo scored 0.847-0.957, every logo-free control
+# region scored <= 0.31. 0.60 sits in the middle of that gap.
+ZOOM_LOGO_MIN_SCORE = 0.60
+
+# Template widths searched, as fractions of the frame width. 0.106 and 0.155
+# are the two sizes seen at 1280; the upper end covers a logo that survived a
+# crop and was scaled up into the 1920 canvas (the post-render gate).
+ZOOM_LOGO_WIDTH_FRACS = tuple(round(0.060 + 0.004 * i, 3) for i in range(56))
+
+# A pixel at or below this 8-bit luma (full range) is letterbox, not picture.
+PICTURE_LEVEL = 20.0
+
+
+def _zoom_template():
+    import numpy as np
+    from PIL import Image
+
+    if not ZOOM_WORDMARK.is_file():
+        raise FileNotFoundError(f"Zoom wordmark template missing: {ZOOM_WORDMARK}")
+    return np.asarray(Image.open(ZOOM_WORDMARK).convert("L"), dtype=np.float32) / 255.0
+
+
+def sample_gray_frames(source: Path, n: int = 12, t0: float = 0.0,
+                       t1: float | None = None) -> "np.ndarray":
+    """`n` full-resolution luma frames spread evenly over [t0, t1] (file time).
+
+    One seeked decode per frame, so a 15-minute section costs n short decodes
+    rather than a full pass.
+    """
+    import numpy as np
+
+    w, h = probe_dimensions(source)
+    end = probe_duration(source) if t1 is None else float(t1)
+    span = max(0.0, end - float(t0))
+    frames = []
+    for i in range(max(1, n)):
+        t = float(t0) + span * (i + 0.5) / max(1, n)
+        proc = subprocess.run(
+            ["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{t:.3f}", "-i", str(source),
+             "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+            capture_output=True, timeout=120,
+        )
+        if len(proc.stdout) == w * h:
+            frames.append(np.frombuffer(proc.stdout, np.uint8).reshape(h, w))
+    if not frames:
+        raise RuntimeError(f"could not sample any frame of {source}")
+    return np.stack(frames).astype(np.float32)
+
+
+def match_zoom_logo(image: "np.ndarray") -> dict[str, Any]:
+    """Best multi-scale match of the Zoom wordmark in one luma image.
+
+    Returns {"score", "box": [x0, y0, x1, y1] | None, "width"}. The image is
+    normally the temporal median of several frames: the wordmark is static,
+    so it survives the median while moving picture blurs away.
+    """
+    import cv2
+    import numpy as np
+
+    tpl = _zoom_template()
+    img = np.ascontiguousarray(image, dtype=np.float32)
+    ih, iw = img.shape[:2]
+    best: dict[str, Any] = {"score": -1.0, "box": None, "width": None, "inverted": False}
+    for frac in ZOOM_LOGO_WIDTH_FRACS:
+        tw = int(round(iw * frac))
+        th = max(4, int(round(tpl.shape[0] * tw / tpl.shape[1])))
+        if tw < 8 or tw >= iw or th >= ih:
+            continue
+        t = cv2.resize(tpl, (tw, th), interpolation=cv2.INTER_AREA)
+        res = cv2.matchTemplate(img, t, cv2.TM_CCOEFF_NORMED)
+        # A flat window (a letterbox band, pure black padding) has no
+        # variance, and normalised correlation against it is undefined:
+        # OpenCV returns 1.0 there. Nothing flat can be a wordmark.
+        mean = cv2.boxFilter(img, -1, (tw, th), anchor=(0, 0), normalize=True,
+                             borderType=cv2.BORDER_CONSTANT)
+        sq = cv2.boxFilter(img * img, -1, (tw, th), anchor=(0, 0), normalize=True,
+                           borderType=cv2.BORDER_CONSTANT)
+        std = np.sqrt(np.maximum(sq - mean * mean, 0.0))[:res.shape[0], :res.shape[1]]
+        res = np.where(std >= 6.0, res, 0.0).astype(np.float32)
+        # The grey wordmark over a BRIGHT picture is darker than what is
+        # around it: the same shape at inverted contrast is still the logo.
+        mn, mx, lmin, lmax = cv2.minMaxLoc(res)
+        for score, loc, inv in ((mx, lmax, False), (-mn, lmin, True)):
+            if score > best["score"]:
+                best = {"score": float(score), "box": [int(loc[0]), int(loc[1]),
+                                                       int(loc[0] + tw), int(loc[1] + th)],
+                        "width": tw, "inverted": inv}
+    return best
+
+
+def _logo_persists(stack: "np.ndarray", box: Sequence[int]) -> tuple[bool, float]:
+    """Zoom burns the wordmark into EVERY frame at the same place. It is
+    alpha-blended, so its pixel values follow the picture behind it (measured
+    on X4fifbLpvYs: 117-184 as the background moves), but its SHAPE is there
+    in each frame: the share of sampled frames whose own correlation at the
+    matched box is >= 0.5. A pattern that only lines up in the median is not
+    the logo."""
+    import cv2
+    import numpy as np
+
+    x0, y0, x1, y1 = (int(v) for v in box)
+    if stack.shape[0] < 3 or x1 <= x0 or y1 <= y0:
+        return True, 1.0
+    tpl = cv2.resize(_zoom_template(), (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    hits = 0
+    for f in stack:
+        region = np.ascontiguousarray(f[y0:y1, x0:x1], dtype=np.float32)
+        if region.std() < 6.0:
+            continue
+        r = float(cv2.matchTemplate(region, tpl, cv2.TM_CCOEFF_NORMED)[0, 0])
+        hits += abs(r) >= 0.5
+    share = hits / float(stack.shape[0])
+    return share >= 0.6, round(share, 3)
+
+
+def detect_zoom_logo(source: Path | None = None, frames: "np.ndarray | None" = None,
+                     samples: int = 12) -> dict[str, Any]:
+    """Where the Zoom wordmark is in this recording, if it is there at all."""
+    import numpy as np
+
+    stack = frames if frames is not None else sample_gray_frames(Path(source), samples)
+    median = np.median(stack, axis=0)
+    m = match_zoom_logo(median)
+    found = m["score"] >= ZOOM_LOGO_MIN_SCORE
+    persists, share = _logo_persists(stack, m["box"]) if m["box"] else (False, 0.0)
+    return {"found": bool(found and persists), "score": round(m["score"], 3),
+            "box": m["box"] if (found and persists) else None, "best_box": m["box"],
+            "inverted": m.get("inverted", False), "frames_with_shape": share,
+            "template_width": m["width"], "frames": int(stack.shape[0]),
+            "min_score": ZOOM_LOGO_MIN_SCORE}
+
+
+def _even(v: float, lo: int = 0) -> int:
+    return max(lo, int(v) // 2 * 2)
+
+
+def plan_longform_crop(
+    source: Path | None = None,
+    frames: "np.ndarray | None" = None,
+    samples: int = 16,
+    logo_margin: int = 6,
+    min_row_frac: float = 0.01,
+) -> dict[str, Any]:
+    """The long-form crop: all the picture, none of the Zoom wordmark.
+
+    1. The PICTURE box is the union, over sampled frames, of rows and columns
+       that carry picture (>= min_row_frac of their pixels above
+       PICTURE_LEVEL), with the wordmark blanked first so it can never count
+       as picture. A union, not a vote: a witness tile that appears for a
+       minute of a fifteen-minute hearing is still a participant, and a
+       static crop that cuts it off would lose them for that minute.
+    2. If the wordmark (plus a margin) lies outside that box, the box is the
+       crop: the letterbox goes and the logo goes with it.
+    3. If it lies inside (a full-frame speaker, a 3-up whose bottom tile runs
+       beside the logo), two crops exclude it: drop the rows from the logo's
+       top down, or the columns from its left edge across. The one that keeps
+       more picture wins, measured on the sampled frames.
+
+    Returns the ffmpeg crop plus the evidence; `crop` is None only when there
+    is neither a letterbox nor a logo to remove.
+    """
+    import numpy as np
+
+    stack = frames if frames is not None else sample_gray_frames(Path(source), samples)
+    n, H, W = stack.shape
+    logo = detect_zoom_logo(frames=stack)
+    pic = stack > PICTURE_LEVEL
+    lb = None
+    if logo["found"]:
+        x0, y0, x1, y1 = logo["box"]
+        lb = [max(0, x0 - logo_margin), max(0, y0 - logo_margin),
+              min(W, x1 + logo_margin), min(H, y1 + logo_margin)]
+        pic[:, lb[1]:lb[3], lb[0]:lb[2]] = False
+
+    rows_any = np.zeros(H, bool)
+    cols_any = np.zeros(W, bool)
+    for f in pic:
+        rows_any |= f.mean(axis=1) >= min_row_frac
+        cols_any |= f.mean(axis=0) >= min_row_frac
+    if not rows_any.any() or not cols_any.any():
+        raise RuntimeError("no picture found in the sampled frames; refusing to plan a crop")
+    ry = np.nonzero(rows_any)[0]
+    cx = np.nonzero(cols_any)[0]
+    box = [int(cx[0]), int(ry[0]), int(cx[-1]) + 1, int(ry[-1]) + 1]    # x0 y0 x1 y1
+
+    def mass(r: Sequence[int]) -> float:
+        return float(pic[:, r[1]:r[3], r[0]:r[2]].sum())
+
+    total = mass(box) or 1.0
+    strategy = "letterbox" if box != [0, 0, W, H] else "full frame"
+    rect = list(box)
+    if lb is not None and not (lb[2] <= box[0] or lb[0] >= box[2]
+                               or lb[3] <= box[1] or lb[1] >= box[3]):
+        cut_bottom = [box[0], box[1], box[2], min(box[3], lb[1])]
+        cut_right = [box[0], box[1], min(box[2], lb[0]), box[3]]
+        options = [(mass(r), name, r) for name, r in
+                   (("cut_bottom", cut_bottom), ("cut_right", cut_right))
+                   if r[2] - r[0] >= 64 and r[3] - r[1] >= 64]
+        if not options:
+            raise RuntimeError(f"no crop excludes the Zoom logo at {logo['box']} in {W}x{H}")
+        _, strategy, rect = max(options, key=lambda o: (o[0], o[1] == "cut_bottom"))
+    elif lb is not None:
+        strategy += ", logo outside the picture"
+
+    x0, y0 = _even(rect[0] + 1), _even(rect[1] + 1)
+    x1 = x0 + _even(rect[2] - x0, 2)
+    y1 = y0 + _even(rect[3] - y0, 2)
+    if lb is not None and not (lb[2] <= x0 or lb[0] >= x1 or lb[3] <= y0 or lb[1] >= y1):
+        raise RuntimeError(f"planned crop {x0},{y0}-{x1},{y1} still overlaps the logo {lb}")
+    crop = None if [x0, y0, x1, y1] == [0, 0, W, H] else f"crop={x1 - x0}:{y1 - y0}:{x0}:{y0}"
+    return {
+        "crop": crop, "rect": [x0, y0, x1 - x0, y1 - y0], "source_size": [W, H],
+        "picture_box": box, "logo": logo, "logo_exclusion_box": lb, "strategy": strategy,
+        "kept_picture_frac": round(mass([x0, y0, x1, y1]) / total, 4),
+        "frames": int(n),
+        # For plan_watermark_anchor; not JSON, stripped from every record.
+        "_picture_mask": pic,
+    }
+
+
+def canvas_placement(rect: Sequence[int], canvas: Sequence[int]) -> dict[str, Any]:
+    """Where a crop of `rect` = [x, y, w, h] lands in the canvas after
+    render_longform's scale (force_original_aspect_ratio=decrease) and pad."""
+    cw, ch = int(canvas[0]), int(canvas[1])
+    rw, rh = int(rect[2]), int(rect[3])
+    s = min(cw / rw, ch / rh)
+    pw, ph = min(cw, int(round(rw * s))), min(ch, int(round(rh * s)))
+    return {"scale": s, "pic": [(cw - pw) // 2, (ch - ph) // 2, pw, ph]}
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    from PIL import Image
+
+    with Image.open(path) as im:
+        return im.size
+
+
+def plan_watermark_anchor(plan: dict[str, Any], cfg: dict[str, Any],
+                          width_frac: float = 0.06) -> dict[str, Any]:
+    """Put the channel mark on PICTURE, as near its top-right as it can go.
+
+    pipeline.produce never passed watermark_y / watermark_right_x, so the mark
+    sat at the canvas corner, which on a letterboxed hearing is the black band
+    above the tiles. The anchor is now searched: candidate spots walk left and
+    down from the top-right of the placed picture, and the first one whose
+    whole footprint is picture in >= 95% of the sampled frames is taken (the
+    same frames the crop was planned from). No such spot is an error, never a
+    mark on black.
+    """
+    import numpy as np
+
+    raw = cfg.get("watermark", DEFAULT_WATERMARK)
+    if raw in (None, False, ""):
+        return {"watermark": None}
+    wm_path = Path(raw)
+    if not wm_path.is_file():
+        raise FileNotFoundError(f"configured watermark not found: {wm_path}")
+    cw, ch = cfg.get("resolution", [1920, 1080])
+    frac = float(cfg.get("watermark_width_frac", width_frac))
+    margin = int(round(cw * float(cfg.get("watermark_margin_frac", 0.035))))
+    png_w, png_h = _png_size(wm_path)
+    wm_w = int(round(cw * frac))
+    wm_h = int(round(png_h * wm_w / png_w))
+    rect = plan["rect"]
+    place = canvas_placement(rect, (cw, ch))
+    s = place["scale"]
+    px, py, pw, ph = place["pic"]
+    pic = plan.get("_picture_mask")
+
+    def on_picture(x_left: int, y_top: int) -> float:
+        if pic is None:
+            return 1.0
+        sx0 = rect[0] + int((x_left - px) / s)
+        sy0 = rect[1] + int((y_top - py) / s)
+        sx1 = rect[0] + int(np.ceil((x_left + wm_w - px) / s))
+        sy1 = rect[1] + int(np.ceil((y_top + wm_h - py) / s))
+        if sx0 < rect[0] or sy0 < rect[1] or sx1 > rect[0] + rect[2] or sy1 > rect[1] + rect[3]:
+            return 0.0
+        region = pic[:, sy0:sy1, sx0:sx1]
+        if region.size == 0:
+            return 0.0
+        per_frame = region.reshape(region.shape[0], -1).mean(axis=1)
+        return float((per_frame >= 0.90).mean())
+
+    inset = margin // 2
+    step = max(8, margin // 3)
+    for dy in range(0, max(1, ph // 2), step):
+        for dx in range(0, max(1, pw // 2), step):
+            right_x = px + pw - dx
+            x_left = right_x - wm_w - inset
+            y_top = py + margin + dy
+            if x_left < px or y_top + wm_h > py + ph:
+                continue
+            ok = on_picture(x_left, y_top)
+            if ok >= 0.95:
+                return {"watermark": str(wm_path), "watermark_y": int(y_top),
+                        "watermark_right_x": int(right_x),
+                        "box_canvas": [int(x_left), int(y_top),
+                                       int(x_left + wm_w), int(y_top + wm_h)],
+                        "picture_canvas": [px, py, pw, ph], "on_picture_frac": round(ok, 3),
+                        "moved_from_corner_px": [int(dx), int(dy)]}
+    raise RuntimeError("no spot near the picture's top-right is picture in 95% of the "
+                       "sampled frames; refusing to put the mark on a black band")
 
 
 def _content_boxes(
@@ -729,6 +1109,154 @@ def plan_silence_trim(
     return kept
 
 
+# ------------------------------------------------- long-form cuts (SPEC §4)
+#
+# SPEC §4, Nathan 2026-08-21: pauses stay - "only cut if the screen goes
+# black or she says shes gonna call them back in a couple min". Those are the
+# ONLY two interior cuts the long-form makes (plus the capfit planner when a
+# hearing runs past the 20-minute ceiling). The 4 s and then 25 s silence
+# cutters that stood in for this rule are gone from the live path;
+# plan_silence_trim above remains for the Short tooling only.
+
+# A black screen shorter than this is a Zoom layout switch, not the feed
+# going dark.
+BLACK_MIN_S = 2.0
+# Kept either side of a removed black run so the cut is not flush to the
+# first/last lit frame.
+BLACK_PAD_S = 0.10
+
+
+def detect_black_spans(
+    source: Path,
+    crop: str | None = None,
+    min_s: float = BLACK_MIN_S,
+    pix_th: float = 0.10,
+    pic_th: float = 0.98,
+) -> list[tuple[float, float]]:
+    """Spans where the PICTURE is black, in FILE time, via ffmpeg blackdetect.
+
+    Measured inside the long-form crop, not the whole frame: the Zoom
+    recording's letterbox is black by design and would otherwise make every
+    frame 40% black before anything went dark. Decoded at 5 fps and 320 px
+    wide, which is plenty for runs of `min_s` and several times faster than a
+    full-resolution pass.
+    """
+    pre = f"{crop}," if crop else ""
+    proc = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-nostdin", "-i", str(source), "-an",
+         "-vf", f"{pre}scale=320:-2,fps=5,"
+                f"blackdetect=d={min_s:.2f}:pix_th={pix_th:.3f}:pic_th={pic_th:.3f}",
+         "-f", "null", "-"],
+        capture_output=True, text=True, timeout=3600,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"blackdetect failed on {Path(source).name}: "
+                           f"{proc.stderr.strip()[-300:]}")
+    spans = []
+    for m in re.finditer(r"black_start:(-?[\d.]+)\s+black_end:(-?[\d.]+)", proc.stderr):
+        a, b = float(m.group(1)), float(m.group(2))
+        if b - a >= min_s:
+            spans.append((a, b))
+    return spans
+
+
+# "call them back in a couple min": an in-session pause, NOT a reset. "recall
+# this for the end of June" and "we'll call you back in three weeks" are
+# resets and are deliberately not matched. Measured 2026-09-28 over the 967
+# stored case windows: the broad pattern (any "call ... back" / "recall")
+# fired 251 times, almost all resets; this one fires only on a short wait.
+CALLBACK_RX = re.compile(
+    r"\bcall (?:them|you|him|her|it|y'all|you all|this|that|this one|you guys|everybody|"
+    r"the case|your case|this case)(?: \w+){0,2}? back(?: up| in)?\b[^.?!]{0,40}?"
+    r"\b(?:in a (?:couple|few)(?: of)? (?:minutes|mins|min|moments)|in a (?:minute|moment|bit|second)|"
+    r"shortly|after (?:lunch|the break|the recess)|later (?:today|this morning|this afternoon))",
+    re.I,
+)
+
+
+def find_callbacks(words: Sequence[Word], lo: float, hi: float) -> list[dict[str, Any]]:
+    """Every in-session "I'll call them back in a couple minutes" in [lo, hi].
+
+    Each hit is {"said_s", "end_s", "text"}: `end_s` is where the sentence
+    that carries it stops (the last word before a sentence end, or before a
+    gap of more than two seconds), so the cut never clips her line.
+    """
+    ws = sorted(((float(w.t), str(w.w)) for w in words if lo <= float(w.t) <= hi),
+                key=lambda x: x[0])
+    text, starts = "", []
+    for t, w in ws:
+        starts.append(len(text))
+        text += w + " "
+    hits = []
+    for m in CALLBACK_RX.finditer(text):
+        i0 = max(i for i, p in enumerate(starts) if p <= m.start())
+        i1 = max(i for i, p in enumerate(starts) if p < m.end())
+        j = i1
+        while j + 1 < len(ws) and not ws[j][1].rstrip("\"')]").endswith((".", "?", "!")) \
+                and ws[j + 1][0] - ws[j][0] <= 2.0:
+            j += 1
+        tail = min(0.9, (ws[j + 1][0] - ws[j][0]) if j + 1 < len(ws) else 0.9)
+        hits.append({"said_s": round(ws[i0][0], 3), "end_s": round(ws[j][0] + tail, 3),
+                     "text": m.group(0)})
+    return hits
+
+
+def plan_spec_cuts(
+    pieces: list[Segment],
+    black_spans: Sequence[tuple[float, float]],
+    callbacks: Sequence[dict[str, Any]],
+    resumes: Sequence[float],
+    pad_s: float = BLACK_PAD_S,
+) -> tuple[list[Segment], list[dict[str, Any]]]:
+    """Apply SPEC §4's two cuts to the long-form pieces. Nothing else.
+
+    `black_spans` are in SOURCE time. A call-back is cut from the end of her
+    sentence to the next "court is calling" in the same piece (`resumes`);
+    when the recall is not in the piece, nothing is cut and the note says so:
+    guessing where the hearing resumes risks cutting the ruling, and a pause
+    left in is the SPEC's default.
+
+    Returns (pieces, cuts): every removed range with its reason, and every
+    call-back that was left alone with why.
+    """
+    removals: list[tuple[float, float, str]] = []
+    notes: list[dict[str, Any]] = []
+    for a, b in black_spans:
+        removals.append((a + pad_s, b - pad_s, "black screen"))
+    for cb in callbacks:
+        piece = next((p for p in pieces if p.start_s <= cb["said_s"] < p.end_s), None)
+        if piece is None:
+            continue
+        nxt = min((r for r in resumes if cb["end_s"] < r < piece.end_s), default=None)
+        if nxt is None:
+            notes.append({"kind": "call-back", "at_s": cb["said_s"], "text": cb["text"],
+                          "cut": False, "why": "no recall inside this piece; pause kept"})
+            continue
+        removals.append((cb["end_s"], nxt - 0.08, "call-back until the case is recalled"))
+
+    out = list(pieces)
+    cuts: list[dict[str, Any]] = []
+    for r0, r1, why in sorted(removals):
+        if r1 - r0 <= 0.05:
+            continue
+        nxt_out: list[Segment] = []
+        hit = False
+        for p in out:
+            if r1 <= p.start_s or r0 >= p.end_s:
+                nxt_out.append(p)
+                continue
+            hit = True
+            if r0 > p.start_s:
+                nxt_out.append(Segment(p.start_s, r0))
+            if r1 < p.end_s:
+                nxt_out.append(Segment(r1, p.end_s))
+        if hit:
+            cuts.append({"kind": why, "start_s": round(r0, 3), "end_s": round(r1, 3),
+                         "cut": True})
+        out = [p for p in nxt_out if p.duration >= 0.08]
+    return out, cuts + notes
+
+
 def map_words_to_timeline(
     words: list[Word], segments: list[Segment], absorb_gap_s: float = 1.5
 ) -> list[Word]:
@@ -782,112 +1310,326 @@ def map_words_to_timeline(
 # WEB_EMBEDDED_PLAYER still returns the full adaptive ladder (136 avc1 720p +
 # 140 m4a) on URLs that accept both open-ended and mid-file ranges, which is
 # exactly what ffmpeg needs to seek into hour two of a livestream and pull only
-# the requested window. The rest are fallbacks: mweb/tv_simply/android offer
-# only itag 18 (muxed 360p) but still render, and "default" is kept last so a
-# video with embedding disabled is still attempted the old way.
+# the requested window.
+#
+# ORDER (2026-09-28 audit): the default client comes SECOND, ahead of mweb /
+# tv_simply / android. Those three historically expose only itag 18 (muxed
+# 360p) and used to sit ahead of the default client, so a web_embedded miss
+# fell through to a 360p section that then rendered (observed on 4zkUTUavW4I).
+# The format selector now refuses anything under SECTION_MIN_HEIGHT and the
+# downloaded file is probed again, so a 360p-only client fails over to the next
+# client instead of being accepted.
 SECTION_PLAYER_CLIENTS = (
-    "web_embedded", "mweb", "tv_simply", "android", "default",
+    "web_embedded", "default", "mweb", "tv_simply", "android",
 )
+
+# The source is a 720p Zoom recording. Anything under this is a degraded
+# ladder rung, not the recording, and is refused.
+SECTION_MIN_HEIGHT = 720
+
+# Sidecar written beside every downloaded section (see download_section).
+SECTION_SIDECAR_SUFFIX = ".section.json"
+
+
+class SectionDownloadError(RuntimeError):
+    """No client produced a section that decodes, covers the window and meets
+    the minimum height. Carries every attempt so the log says why."""
+
+
+def section_sidecar_path(path: Path) -> Path:
+    return Path(path).with_name(Path(path).name + SECTION_SIDECAR_SUFFIX)
+
+
+def read_section_sidecar(path: Path) -> dict[str, Any] | None:
+    """The sidecar of a downloaded section, or None when it has none."""
+    side = section_sidecar_path(Path(path))
+    if not side.is_file():
+        return None
+    try:
+        data = json.loads(side.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def section_cache_name(out_path: Path, section_start: float, section_end: float) -> Path:
+    """The cache file for EXACTLY this window.
+
+    The name used to round the window to whole seconds, so requests at 2959.76
+    and 2959.26 both resolved to case_2939-3042.mp4 and the second caller got a
+    file whose t=0 was half a second away from the offset it was handed, which
+    shifts every cut and burned-in caption by that much. Centisecond names
+    cannot collide that way, and the offset a caller receives comes from the
+    file's own sidecar, never from the name.
+    """
+    out_path = Path(out_path)
+    return out_path.with_name(
+        f"{out_path.stem}_{section_start:.2f}-{section_end:.2f}{out_path.suffix}"
+    )
+
+
+def _probe_section(path: Path) -> dict[str, Any]:
+    """Container and stream facts of a section, straight from ffprobe."""
+    proc = subprocess.run(
+        ["ffprobe", "-v", "error",
+         "-show_entries",
+         "format=start_time,duration:stream=codec_type,codec_name,width,height",
+         "-of", "json", str(path)],
+        capture_output=True, text=True, timeout=120,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffprobe failed on {Path(path).name}: {proc.stderr.strip()[-300:]}")
+    data = json.loads(proc.stdout or "{}")
+    fmt = data.get("format") or {}
+    streams = data.get("streams") or []
+    video = next((s for s in streams if s.get("codec_type") == "video"), {})
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
+    first_pkt = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "packet=pts_time", "-read_intervals", "%+#1",
+         "-of", "csv=p=0", str(path)],
+        capture_output=True, text=True, timeout=120,
+    ).stdout.strip().splitlines()
+    try:
+        first_pts = float(first_pkt[0].strip().rstrip(","))
+    except (IndexError, ValueError):
+        first_pts = 0.0
+    return {
+        "format_start_s": float(fmt.get("start_time") or 0.0),
+        "duration_s": float(fmt.get("duration") or 0.0),
+        "width": int(video.get("width") or 0),
+        "height": int(video.get("height") or 0),
+        "vcodec": video.get("codec_name"),
+        "acodec": audio.get("codec_name"),
+        # Stream copy keeps the GOP in front of the requested start and the
+        # mp4 edit list hides it. Recorded so a consumer that ignores edit
+        # lists can be diagnosed from the sidecar alone.
+        "preroll_s": round(max(0.0, -first_pts), 3),
+    }
+
+
+def _decodes(path: Path, at_s: float, span_s: float = 1.0) -> bool:
+    """A short decode at `at_s` finishes without an error line."""
+    proc = subprocess.run(
+        ["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{max(0.0, at_s):.3f}",
+         "-i", str(path), "-t", f"{span_s:.3f}", "-f", "null", "-"],
+        capture_output=True, text=True, timeout=300,
+    )
+    return proc.returncode == 0 and not proc.stderr.strip()
+
+
+def _section_problem(path: Path, t0: float, info: dict[str, Any], need_start: float,
+                     need_end: float, min_height: int) -> str | None:
+    """Why this section cannot be used for [need_start, need_end], or None."""
+    if info["height"] < min_height:
+        return f"{info['height']}p is under the {min_height}p floor"
+    if not info["acodec"]:
+        return "no audio stream"
+    t1 = t0 + info["duration_s"]
+    if t0 > need_start + 0.05 or t1 < need_end - 0.5:
+        return f"covers {t0:.2f}-{t1:.2f}, request needs {need_start:.2f}-{need_end:.2f}"
+    if not (_decodes(path, 0.0) and _decodes(path, max(0.0, info["duration_s"] - 1.5))):
+        return "does not decode cleanly at both ends"
+    return None
+
+
+def validate_section(path: Path, need_start: float, need_end: float,
+                     min_height: int = SECTION_MIN_HEIGHT) -> tuple[bool, str]:
+    """Is this cached section safe to reuse for [need_start, need_end]?
+
+    A cached file used to be reused on its name alone. That trusted a truncated
+    download, a 360p fallback and a file whose window was not the one asked
+    for. Now it needs its sidecar (so its origin is known), must decode at both
+    ends, carry audio, meet the height floor, and cover the requested window in
+    SOURCE time (sidecar t0 plus the probed duration).
+    """
+    side = read_section_sidecar(path)
+    if side is None or "t0_source_s" not in side:
+        return False, "no sidecar (origin unknown)"
+    try:
+        info = _probe_section(path)
+    except (RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+        return False, f"probe failed: {exc}"
+    problem = _section_problem(path, float(side["t0_source_s"]), info,
+                               need_start, need_end, min_height)
+    return (problem is None), (problem or "ok")
+
+
+def _finish_section(path: Path, *, video_id: str, section_start: float,
+                    section_end: float, need_start: float, need_end: float,
+                    method: str, client: str | None, format_note: str | None,
+                    min_height: int) -> dict[str, Any]:
+    """Measure a fresh section, refuse it if unusable, write its sidecar.
+
+    t0, the source time of the file's decoded first frame, is the requested
+    section start plus the container start time. Measured 2026-09-28 by
+    replaying yt-dlp's own section command (`-ss S -t D -i url -c copy`)
+    against a full YouTube download with 7 s GOPs (ozkHXK8Vr98): the copy keeps
+    the 2.3 s of GOP in front of S, the mp4 edit list hides it, the container
+    start is 0.000, and the decoded frame at t matched the source at S+t within
+    one frame (audio exact) for S = 1303.37 and 8305.81, in ffmpeg and in
+    OpenCV alike. If a muxer ever exposes the pre-roll instead, the container
+    start goes negative and t0 moves with it; the formula holds either way,
+    which is why t0 is measured rather than assumed.
+    """
+    import datetime as _dt
+
+    info = _probe_section(path)
+    t0 = section_start + info["format_start_s"]
+    problem = _section_problem(path, t0, info, need_start, need_end, min_height)
+    if problem:
+        raise SectionDownloadError(problem)
+    record = {
+        "video_id": video_id,
+        "requested_window_s": [round(need_start, 3), round(need_end, 3)],
+        "section_window_s": [round(section_start, 3), round(section_end, 3)],
+        "t0_source_s": round(t0, 3),
+        "method": method,
+        "client": client,
+        "format": format_note,
+        "width": info["width"], "height": info["height"],
+        "vcodec": info["vcodec"], "acodec": info["acodec"],
+        "duration_s": round(info["duration_s"], 3),
+        "preroll_s": info["preroll_s"],
+        "reencoded": False,
+        "created_at": _dt.datetime.now().isoformat(timespec="seconds"),
+    }
+    section_sidecar_path(path).write_text(json.dumps(record, indent=1), encoding="utf-8")
+    return record
+
+
+def _set_aside(path: Path, reason: str) -> None:
+    """Move an unusable pre-existing cache file out of the way. Never delete
+    it: it may be the only copy of a window that has since left YouTube."""
+    import datetime as _dt
+
+    stamp = _dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    for p in (Path(path), section_sidecar_path(path)):
+        if p.exists():
+            p.replace(p.with_name(f"{p.name}.invalid-{stamp}"))
+    log.warning("download: cached %s set aside (%s)", Path(path).name, reason)
 
 
 def download_section(
-    video_id: str, start_s: float, end_s: float, out_path: Path
+    video_id: str, start_s: float, end_s: float, out_path: Path, *,
+    min_height: int = SECTION_MIN_HEIGHT,
+    clients: Sequence[str] | None = None,
+    margin_s: float = SECTION_MARGIN_S,
 ) -> tuple[Path, float]:
-    """Fetch just the requested window.
+    """Fetch just the requested window, by stream copy, with a margin.
 
-    Returns (path, section_start_s). Everything downstream expresses cut points
-    relative to section_start_s, since the downloaded file's t=0 corresponds to
-    that moment in the source video.
+    Returns (path, t0): t0 is the SOURCE time of the file's decoded first
+    frame, read from the file's sidecar. Everything downstream expresses cut
+    points relative to it.
+
+    NO RE-ENCODE HERE. `--force-keyframes-at-cuts` made yt-dlp drop `-c copy`
+    and re-encode every section with ffmpeg's defaults (libx264 CRF 23) ahead
+    of the render's own CRF 16 encode, so every long-form paid a lossy
+    generation for nothing. The window is now copied as-is with `margin_s` on
+    each side, and the render trims frame-accurately (it decodes, so it can
+    cut anywhere). The price is up to one GOP of pre-roll that the mp4 edit
+    list hides; _finish_section records the measurement.
+
+    Every section gets a sidecar (client, format, height, t0, method), the
+    cache key is the exact window, and a cached file is validated (decodes at
+    both ends, covers the window, meets the height floor) before reuse.
     """
-    section_start = max(0.0, start_s - SECTION_MARGIN_S)
-    section_end = end_s + SECTION_MARGIN_S
-
-    # The cached file is only reusable if it holds the same window. Keying the
-    # name on the window itself means changing pad_before_s can't silently
-    # return a file whose t=0 is somewhere else — which would shift every
-    # downstream trim and desync the burned-in captions from the audio.
-    out_path = out_path.with_name(
-        f"{out_path.stem}_{int(section_start)}-{int(section_end)}{out_path.suffix}"
-    )
+    need_start, need_end = float(start_s), float(end_s)
+    section_start = max(0.0, need_start - float(margin_s))
+    section_end = need_end + float(margin_s)
+    out_path = section_cache_name(Path(out_path), section_start, section_end)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     if out_path.exists():
-        return out_path, section_start
+        ok, why = validate_section(out_path, need_start, need_end, min_height)
+        if ok:
+            return out_path, float(read_section_sidecar(out_path)["t0_source_s"])
+        _set_aside(out_path, why)
 
-    # Local full-docket cut (2026-09-06). yt-dlp's --download-sections hands
-    # the transfer to ffmpeg as a ranged HTTP fetch, which googlevideo served
-    # at ~110 KB/s that day: a 54-minute span would have taken hours. A full
-    # docket fetched with the normal fragment downloader (tools/fetch_docket.py)
-    # arrives at line speed, and the section is then cut here with a
-    # frame-accurate re-encode (-ss before -i, video and audio both decoded),
-    # so the file's t=0 is section_start exactly as the cached-file contract
-    # above requires. Same name, same offset semantics, same downstream.
+    # Local full docket (tools/fetch_docket.py, 2026-09-06): googlevideo served
+    # ranged section fetches at ~110 KB/s that day, a full docket fetched with
+    # the fragment downloader arrives at line speed. The section is cut from
+    # it with the same stream copy and gets the same sidecar.
     full = full_docket_path(video_id, out_path.parent)
     if full.exists():
         cut_section(full, section_start, section_end, out_path)
-        return out_path, section_start
-
-    last_error: RuntimeError | None = None
-    for client in SECTION_PLAYER_CLIENTS:
         try:
-            _run(
-                [
-                    "yt-dlp", "--no-warnings", "--ignore-config",
-                    # A single transient 403 from googlevideo otherwise kills
-                    # the whole unattended run. Observed 2026-08-10: the
-                    # section download failed with "403 Forbidden" while the
-                    # same command succeeded moments later, so the URL was
-                    # expiring or being throttled mid-transfer rather than the
-                    # video being unavailable.
-                    "--retries", "10",
-                    "--fragment-retries", "10",
-                    "--extractor-retries", "5",
-                    "--retry-sleep", "exp=2:60",
-                    # Node is what makes the non-default clients usable at all:
-                    # without a JS runtime the n-signature challenge goes
-                    # unsolved and web_embedded reports "Requested format is
-                    # not available", which is how the alternate clients were
-                    # wrongly ruled out earlier. Node 22 is on PATH; if it ever
-                    # isn't, yt-dlp warns and degrades rather than failing.
-                    "--js-runtimes", "node",
-                    *(() if client == "default" else
-                      ("--extractor-args", f"youtube:player_client={client}")),
-                    "--download-sections",
-                    f"*{section_start:.2f}-{section_end:.2f}",
-                    # Without this, the file starts at the preceding keyframe
-                    # and every timestamp downstream drifts by up to several
-                    # seconds.
-                    "--force-keyframes-at-cuts",
-                    # Explicitly avc1+mp4a rather than "best mp4". The generic
-                    # selector picked itag 398 (AV1), which costs a re-encode
-                    # on the way into the render chain. The trailing branches
-                    # cover the fallback clients, which only expose itag 18.
-                    "-f",
-                    "bv*[vcodec^=avc1][height<=1080]+ba[acodec^=mp4a]/"
-                    "bv*[height<=1080]+ba/best[ext=mp4]/best",
-                    "--merge-output-format", "mp4",
-                    "-o", str(out_path),
-                    f"https://www.youtube.com/watch?v={video_id}",
-                ],
-                timeout=3600,
-            )
-        except RuntimeError as exc:
-            # A half-written section is worse than none: the next client would
-            # otherwise resume onto a file whose t=0 came from a different
-            # stream. Clear the partials before falling through.
-            last_error = exc
-            for stale in out_path.parent.glob(f"{out_path.stem}*.part"):
-                stale.unlink(missing_ok=True)
-            out_path.unlink(missing_ok=True)
-            continue
+            record = _finish_section(
+                out_path, video_id=video_id, section_start=section_start,
+                section_end=section_end, need_start=need_start, need_end=need_end,
+                method="local full docket, stream copy", client=None,
+                format_note=full.name, min_height=min_height)
+        except SectionDownloadError:
+            out_path.unlink(missing_ok=True)       # created by this call
+            raise
+        return out_path, float(record["t0_source_s"])
 
-        if out_path.exists():
-            return out_path, section_start
+    attempts: list[str] = []
+    for client in (SECTION_PLAYER_CLIENTS if clients is None else tuple(clients)):
+        cmd = [
+            "yt-dlp", "--no-warnings", "--ignore-config",
+            # A single transient 403 from googlevideo otherwise kills the
+            # whole unattended run. Observed 2026-08-10: the section download
+            # failed with "403 Forbidden" while the same command succeeded
+            # moments later.
+            "--retries", "10",
+            "--fragment-retries", "10",
+            "--extractor-retries", "5",
+            "--retry-sleep", "exp=2:60",
+            # Node is what makes the non-default clients usable at all:
+            # without a JS runtime the n-signature challenge goes unsolved
+            # and web_embedded reports "Requested format is not available".
+            "--js-runtimes", "node",
+            *(() if client == "default" else
+              ("--extractor-args", f"youtube:player_client={client}")),
+            "--download-sections", f"*{section_start:.3f}-{section_end:.3f}",
+            # Deliberately NO --force-keyframes-at-cuts (see the docstring).
+            # avc1+mp4a at >= min_height, explicitly: the generic selector
+            # once picked AV1, and a client that only offers itag 18 (360p)
+            # now fails here instead of being accepted.
+            "-f",
+            f"bv*[vcodec^=avc1][height>={min_height}][height<=1080]+ba[acodec^=mp4a]/"
+            f"bv*[height>={min_height}][height<=1080]+ba/b[height>={min_height}]",
+            "--merge-output-format", "mp4",
+            "--print", "after_move:SECTION_FORMAT %(format_id)s %(resolution)s",
+            "-o", str(out_path),
+            f"https://www.youtube.com/watch?v={video_id}",
+        ]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+        except (OSError, subprocess.SubprocessError) as exc:
+            proc = None
+            attempts.append(f"{client}: {exc}")
+        if proc is not None:
+            fmt_note = next((ln.split(" ", 1)[1] for ln in (proc.stdout or "").splitlines()
+                             if ln.startswith("SECTION_FORMAT ")), None)
+            if proc.returncode != 0 or not out_path.exists():
+                tail = (proc.stderr or "").strip().splitlines()[-1:] or ["no file written"]
+                attempts.append(f"{client}: {tail[0][:200]}")
+            else:
+                try:
+                    record = _finish_section(
+                        out_path, video_id=video_id, section_start=section_start,
+                        section_end=section_end, need_start=need_start, need_end=need_end,
+                        method="yt-dlp --download-sections, stream copy", client=client,
+                        format_note=fmt_note, min_height=min_height)
+                    log.info("  download: %s via %s, %sp, t0 %.3f", out_path.name, client,
+                             record["height"], record["t0_source_s"])
+                    return out_path, float(record["t0_source_s"])
+                except SectionDownloadError as exc:
+                    attempts.append(f"{client}: rejected ({exc})")
+        # A half-written or rejected section is worse than none: the next
+        # client would otherwise resume onto a file whose t=0 came from a
+        # different stream. This call created these files; clear them.
+        for stale in out_path.parent.glob(f"{out_path.stem}*.part"):
+            stale.unlink(missing_ok=True)
+        out_path.unlink(missing_ok=True)
+        section_sidecar_path(out_path).unlink(missing_ok=True)
 
-    raise RuntimeError(
-        f"section download produced no file for {video_id} "
-        f"(tried {', '.join(SECTION_PLAYER_CLIENTS)})"
-    ) from last_error
+    raise SectionDownloadError(
+        f"no usable section for {video_id} {section_start:.2f}-{section_end:.2f} "
+        f"(>= {min_height}p); tried " + "; ".join(attempts or ["no clients"])
+    )
 
 
 def full_docket_path(video_id: str, work_dir: Path) -> Path:
@@ -895,24 +1637,22 @@ def full_docket_path(video_id: str, work_dir: Path) -> Path:
     return work_dir / f"{video_id}.full.mp4"
 
 
-CUT_SECTION_ARGS = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p",
-                    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
-
-
 def cut_section(full: Path, section_start: float, section_end: float, out_path: Path) -> Path:
-    """Frame-accurate cut of [section_start, section_end) from a local file.
+    """Stream-copy [section_start, section_end) out of a local file.
 
-    `-ss` before `-i` with a re-encode: ffmpeg seeks to the preceding keyframe
-    and decodes forward, so the first output frame is the frame at
-    section_start (not the keyframe). CRF 14 keeps the intermediate visually
-    lossless ahead of the render's own encode.
+    The same command shape yt-dlp uses for a remote section (`-ss` before `-i`,
+    `-c copy`), so both paths give a file whose decoded t=0 is section_start
+    with the GOP pre-roll hidden by the edit list. It used to be a CRF 14
+    re-encode; the render decodes and trims anyway, so that generation bought
+    nothing.
     """
     tmp = out_path.with_name(out_path.stem + ".cut.part.mp4")
     _run([
         "ffmpeg", "-y", "-hide_banner", "-nostats", "-loglevel", "error",
         "-ss", f"{section_start:.3f}", "-i", str(full),
         "-t", f"{max(0.0, section_end - section_start):.3f}",
-        *CUT_SECTION_ARGS, str(tmp),
+        "-map", "0:v:0", "-map", "0:a:0?", "-c", "copy",
+        "-movflags", "+faststart", str(tmp),
     ])
     tmp.replace(out_path)
     return out_path
@@ -2116,6 +2856,69 @@ def border_pad(size: int) -> int:
     return max(2, int(round(size * 0.10)))
 
 
+# ------------------------------------------------------------------ loudness
+
+
+def master_audio_module():
+    """tools/master_audio.py: the Shorts' masterer, and the ONE place the
+    loudness targets live (-14 LUFS integrated, -1.5 dBTP, fixed gain then a
+    limiter). The long-form borrows its numbers and its gain+limiter chain
+    rather than copying them. Missing is an error, not a silent skip."""
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[2] / "tools" / "master_audio.py"
+    if not path.is_file():
+        raise FileNotFoundError(f"loudness masterer missing: {path}")
+    spec = importlib.util.spec_from_file_location("boyd_master_audio", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)            # type: ignore[union-attr]
+    return mod
+
+
+def _audio_concat_filter(segments: list[Segment], offset_s: float,
+                         join_fade_s: float = 0.015) -> str:
+    """The audio half of _concat_filter, ending in [ac]. Same trims, same
+    15 ms join fades, so the measured audio is the rendered audio."""
+    parts = []
+    for i, seg in enumerate(segments):
+        a = max(0.0, seg.start_s - offset_s)
+        b = max(a + 0.05, seg.end_s - offset_s)
+        d = min(join_fade_s, (b - a) / 4.0)
+        parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS,"
+                     f"afade=t=in:st=0:d={d:.3f},afade=t=out:st={b - a - d:.3f}:d={d:.3f}[a{i}]")
+    pairs = "".join(f"[a{i}]" for i in range(len(segments)))
+    return ";".join(parts) + f";{pairs}concat=n={len(segments)}:v=0:a=1[ac]"
+
+
+def measure_body_loudness(source: Path, segments: list[Segment], offset_s: float) -> dict[str, Any]:
+    """Pass one of the long-form master: loudnorm's measurement of exactly the
+    audio the body will carry (audio-only decode, a few seconds).
+
+    Long-forms went out at -18 to -21 LUFS while the Shorts were mastered to
+    -14, so a viewer arriving from a Short heard the hearing 4-7 dB quieter.
+    """
+    ma = master_audio_module()
+    graph = (_audio_concat_filter(segments, offset_s)
+             + f";[ac]loudnorm=I={ma.TARGET_I}:TP={ma.TARGET_TP}:LRA={ma.TARGET_LRA}"
+               f":print_format=json[aout]")
+    proc = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostdin", "-vn", "-i", str(source),
+         "-filter_complex", graph, "-map", "[aout]", "-f", "null", "-"],
+        capture_output=True, text=True, timeout=1800,
+    )
+    m = re.search(r"\{[^{}]*input_i[^{}]*\}", proc.stderr, re.S)
+    if proc.returncode != 0 or not m:
+        raise RuntimeError("body loudness measurement failed: " + proc.stderr.strip()[-400:])
+    meas = json.loads(m.group(0))
+    gain = float(ma.TARGET_I) - float(meas["input_i"])
+    ceiling = float(ma.TARGET_TP) - float(ma.CEILING_MARGIN)
+    return {"input_i": float(meas["input_i"]), "input_tp": float(meas["input_tp"]),
+            "input_lra": float(meas["input_lra"]), "target_i": float(ma.TARGET_I),
+            "target_tp": float(ma.TARGET_TP), "gain_db": round(gain, 3),
+            "ceiling_dbfs": ceiling, "chain": ma._chain(gain, ceiling),
+            "audio_bitrate": ma.AUDIO_BITRATE}
+
+
 def render_longform(
     source: Path,
     offset_s: float,
@@ -2128,13 +2931,25 @@ def render_longform(
     watermark_right_x: int | None = None,
     coldopen: tuple[float, float] | None = None,
     coldopen_label: str = COLDOPEN_LABEL,
+    audio_master: dict[str, Any] | None = None,
 ) -> float:
-    """The case, trimmed, optionally behind a branded intro.
+    """The case, trimmed, behind the branded sting. The low-level encoder:
+    the live path reaches it only through longform.build_longform, which plans
+    the crop, cuts, mastering and watermark spot and gates the result.
+
+    `intro` is REQUIRED (SPEC §4: the sting fades in, then the hearing). A
+    missing sting used to render an unbranded long-form with one log line;
+    it now raises here, whatever the caller.
 
     `intro` is concatenated in front of the body inside the same filter graph
     rather than by a second encode, so the court footage is compressed once.
     The watermark is applied to the BODY only — the intro is already branding
     and stacking the mark on top of it reads as a mistake.
+
+    `audio_master` is measure_body_loudness()'s record: its fixed gain +
+    limiter `chain` is applied to the body (and cold-open) audio before the
+    concat, so the sting keeps its own level and the hearing lands at the
+    Shorts' -14 LUFS.
 
     `coldopen` = (start_s, end_s) in SOURCE-absolute seconds (same frame of
     reference as `segments`): that span is rendered first - body treatment,
@@ -2146,14 +2961,18 @@ def render_longform(
     across its top 279 rows at 1080p, and the default margin dropped the mark
     into it, where it sat on black instead of over the footage.
     """
+    if intro is None:
+        raise ValueError("a long-form needs the branded sting in front (SPEC §4); "
+                         "refusing to render without the intro")
     w, h = cfg.get("resolution", [1920, 1080])
     trims, concat, vlabel = _concat_filter(segments, offset_s)
     pre = f"{crop}," if crop else ""
+    master = ""
+    if audio_master:
+        master = str(audio_master["chain"]).strip().strip(",") + ","
 
     if coldopen is not None:
         c0, c1 = float(coldopen[0]), float(coldopen[1])
-        if intro is None:
-            raise ValueError("cold open needs the intro sting behind it")
         cold_min = float(cfg.get("coldopen_min_s", COLDOPEN_MIN_S))
         cold_max = float(cfg.get("coldopen_max_s", COLDOPEN_MAX_S))
         if not (cold_min <= c1 - c0 <= cold_max):
@@ -2170,14 +2989,12 @@ def render_longform(
                              f"(\"the hook or drama later in the vid\")")
 
     inputs: list[str] = ["-i", str(source)]
-    intro_idx = None
-    if intro is not None:
-        if not Path(intro).is_file():
-            raise FileNotFoundError(f"intro not found: {intro}")
-        intro_idx = 1
-        inputs += ["-i", str(Path(intro).resolve())]
+    if not Path(intro).is_file():
+        raise FileNotFoundError(f"intro not found: {intro}")
+    intro_idx = 1
+    inputs += ["-i", str(Path(intro).resolve())]
 
-    wm_index = 1 if intro_idx is None else 2
+    wm_index = 2
     wm_in, wm_filter = _watermark_chain(cfg, w, h, "vbase", "vwm", 0.06,
                                         wm_index=wm_index, y=watermark_y,
                                         right_x=watermark_right_x)
@@ -2199,8 +3016,7 @@ def render_longform(
     # and `trim=start=0` after the input seek gave the same frame again.
     cold_idx = None
     if coldopen is not None:
-        cold_idx = 1 + (1 if intro_idx is not None else 0) \
-                     + (1 if wm_index is not None else 0)
+        cold_idx = 2 + (1 if wm_index is not None else 0)
         inputs += ["-ss", f"{max(0.0, float(coldopen[0]) - offset_s):.3f}",
                    "-i", str(source)]
 
@@ -2217,10 +3033,7 @@ def render_longform(
     )
     parts = [trims, concat, chain, wm_filter]
 
-    if intro_idx is None:
-        parts.append("[vwm]format=yuv420p[vout]")
-        amap = "[ac]"
-    else:
+    if True:  # the sting is always present (checked above)
         # Both branches must agree on pixel format, SAR, frame rate, sample
         # rate and channel layout or concat refuses to join them.
         parts.append("[vwm]format=yuv420p,setsar=1[vbody]")
@@ -2244,7 +3057,7 @@ def render_longform(
                 f"anullsrc=channel_layout=stereo:sample_rate=48000:"
                 f"d={probe_duration(Path(intro)):.3f},{norm}[ia]"
             )
-        parts.append(f"[ac]{norm}[ab]")
+        parts.append(f"[ac]{master}{norm}[ab]")
         if coldopen is None:
             parts.append("[iv][ia][vbody][ab]concat=n=2:v=1:a=1[vout][aout]")
         else:
@@ -2278,7 +3091,7 @@ def render_longform(
             )
             parts.append(
                 f"[{cold_idx}:a]atrim=start=0:end={cdur:.3f},asetpts=PTS-STARTPTS,"
-                f"afade=t=in:st=0:d=0.015,"
+                f"{master}afade=t=in:st=0:d=0.015,"
                 f"afade=t=out:st={fade_st:.3f}:d={COLDOPEN_FADE_S:.3f},{norm}[ca]"
             )
             parts.append("[cv][ca][iv][ia][vbody][ab]concat=n=3:v=1:a=1[vout][aout]")
@@ -2291,6 +3104,7 @@ def render_longform(
         "-map", "[vout]", "-map", amap,
         *encode_args(cfg),
         "-c:a", "aac", "-b:a", cfg.get("audio_bitrate", "192k"),
+        "-ar", "48000", "-ac", "2",
         "-movflags", "+faststart",
         str(out_path),
     ])

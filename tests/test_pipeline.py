@@ -1066,21 +1066,27 @@ def test_publish_refuses_while_the_api_project_is_unaudited():
 
 
 def test_longform_duration_bounds_are_sane():
-    """Both bounds are enforced in produce() now; a config where the floor is
-    above the cap would reject every case with a confusing message."""
+    """SPEC §4: 8-20 minutes. The config may tighten that, never widen it, and
+    a floor above the cap would hold every case with a confusing message."""
     lf = CFG.require("output.longform")
-    assert lf["min_duration_s"] < lf["max_duration_s"]
-    assert lf.get("dead_air_s", 4.0) > 0
+    assert 480 <= lf["min_duration_s"] < lf["max_duration_s"] <= 1200
 
 
-def test_content_spec_dead_air_threshold_matches_config():
-    """CONTENT_SPEC §2 states the threshold in prose and the pipeline reads it
-    from config. If they drift, the rendered video stops matching the contract
-    it claims to follow — which is exactly how 21% dead air shipped."""
+def test_content_spec_defers_pauses_to_spec_and_no_silence_cutter_is_configured():
+    """SPEC §4: pauses stay; only a black screen or an explicit call-back is
+    cut. CONTENT_SPEC §2 used to carry its own dead-air number (4 s, then a
+    25 s stand-in) and the config a matching silence cutter. Both must stay
+    gone, or the live path grows a second rule again."""
     spec = (ROOT / "spec" / "CONTENT_SPEC.md").read_text(encoding="utf-8")
-    stated = re.search(r"[Dd]ead air longer than (\d+(?:\.\d+)?) seconds", spec)
-    assert stated, "CONTENT_SPEC §2 no longer states a dead-air threshold"
-    assert float(stated.group(1)) == float(CFG.require("output.longform")["dead_air_s"])
+    assert not re.search(r"[Dd]ead air longer than (\d+(?:\.\d+)?) seconds", spec)
+    assert "SPEC.md` §4 governs" in spec
+    lf = CFG.require("output.longform")
+    for key in ("trim_dead_air", "dead_air_s", "silence_noise_db", "silence_keep_s", "silence_min_piece_s"):
+        assert key not in lf, f"output.longform.{key} is a silence cutter; SPEC §4 has none"
+    live = (ROOT / "src" / "boydclips" / "longform.py").read_text(encoding="utf-8")
+    assert "plan_silence_trim" not in live and "detect_silences" not in live
+    pipeline_src = (ROOT / "src" / "boydclips" / "pipeline.py").read_text(encoding="utf-8")
+    assert "plan_silence_trim" not in pipeline_src
 
 
 

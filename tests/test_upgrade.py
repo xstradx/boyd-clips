@@ -14,7 +14,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'tools'))
-from boydclips import pipeline, publish, render
+from boydclips import longform, pipeline, publish, render
 from boydclips.artifacts import require_thumbnail
 from boydclips.config import Config, load_config
 from boydclips.discover import Docket
@@ -76,7 +76,6 @@ def _production(tmp_path, monkeypatch):
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
     pipe.cfg = load_config()
     pipe.cfg._data['analysis']['producer_brain']['enabled'] = False
-    pipe.cfg._data['output']['longform'].update(intro_enabled=False, trim_dead_air=False)
     pipe.cfg._data['output']['short']['autocrop'] = False
     pipe.work = tmp_path / 'work'
     pipe.out = tmp_path / 'out'
@@ -104,7 +103,10 @@ def _production(tmp_path, monkeypatch):
     transcript = Transcript('test', [Word(20 + i * .3, w) for i, w in enumerate(text.split())])
     monkeypatch.setattr(pipeline, 'get_transcript', lambda *a, **kw: transcript)
     monkeypatch.setattr(render, 'download_section', lambda *a, **kw: (tmp_path/'source.mp4', 0))
-    monkeypatch.setattr(render, 'render_longform', lambda *a, **kw: 600)
+    monkeypatch.setattr(longform, 'resolve_sting', lambda cfg: Path('sting_v2.mp4'))
+    monkeypatch.setattr(longform, 'build_longform', lambda **kw: {
+        'file_path': str(kw['out_path']), 'duration_s': 600.0,
+        'source_timeline': {'source_path': str(kw['source']), 'offset_s': kw['offset']}})
     monkeypatch.setattr(render, 'plan_short_segments', lambda *a, **kw: None)
     pipe._write_manifest = Mock()
     docket = Docket('test', 'test docket', 3600, '2026-09-06', 'morning')
@@ -130,13 +132,30 @@ def test_thumbnail_failure_prevents_success_manifest(tmp_path, monkeypatch):
     pipe._write_manifest.assert_not_called()
 
 
-def test_missing_enabled_intro_fails(tmp_path, monkeypatch):
+def test_missing_sting_fails_before_the_download(tmp_path, monkeypatch):
+    """SPEC §4: no long-form without the sting. A missing asset stops the case
+    before the download and the packaging calls, not after."""
     pipe, docket, case = _production(tmp_path, monkeypatch)
-    pipe.cfg._data['output']['longform']['intro_enabled'] = True
+    monkeypatch.setattr(longform, 'resolve_sting', _real_resolve_sting)
     monkeypatch.setattr(render, 'resolve_intro', lambda *a: None)
-    with pytest.raises(RuntimeError, match='intro is enabled'):
+    download = Mock(return_value=(tmp_path/'source.mp4', 0))
+    monkeypatch.setattr(render, 'download_section', download)
+    with pytest.raises(longform.LongformGateError, match='sting'):
+        pipe.produce(docket, case)
+    download.assert_not_called()
+    pipe._write_manifest.assert_not_called()
+
+
+def test_intro_disabled_is_refused_not_obeyed(tmp_path, monkeypatch):
+    pipe, docket, case = _production(tmp_path, monkeypatch)
+    monkeypatch.setattr(longform, 'resolve_sting', _real_resolve_sting)
+    pipe.cfg._data['output']['longform']['intro_enabled'] = False
+    with pytest.raises(longform.LongformGateError, match='requires the branded sting'):
         pipe.produce(docket, case)
     pipe._write_manifest.assert_not_called()
+
+
+_real_resolve_sting = longform.resolve_sting
 
 
 def test_watermark_missing_fails_but_explicit_disable_works(tmp_path):

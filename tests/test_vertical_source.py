@@ -26,6 +26,7 @@ for _extra in (ROOT / "src", ROOT / "tools"):
 
 import make_vertical_source as mvs  # noqa: E402  (needs tools/ on sys.path)
 from boydclips import pipeline, render  # noqa: E402
+from boydclips import longform as lf_module  # noqa: E402
 from boydclips.config import load_config  # noqa: E402
 from boydclips.discover import Docket  # noqa: E402
 from boydclips.transcribe import Transcript  # noqa: E402
@@ -141,7 +142,6 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
     pipe.cfg = load_config()
     pipe.cfg._data["analysis"]["producer_brain"]["enabled"] = False
     pipe.cfg._data["analysis"]["producer_brain"]["skip_for_payoff_first"] = False
-    pipe.cfg._data["output"]["longform"].update(intro_enabled=False, trim_dead_air=False)
     pipe.cfg._data["output"]["short"]["autocrop"] = False
     pipe.work = tmp_path / "work"
     pipe.out = tmp_path / "out"
@@ -171,11 +171,15 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
                         lambda *a, **k: (tmp_path / "source.mp4", 0.0))
     monkeypatch.setattr(render, "probe_duration", lambda _path: 600.0)
 
-    def longform(*_args, **_kwargs):
+    def build_longform(**kw):
         order.append("longform")
-        return 160.0
+        return {"file_path": str(kw["out_path"]), "duration_s": 600.0,
+                "source_timeline": {"source_path": str(kw["source"]), "offset_s": kw["offset"]}}
 
-    monkeypatch.setattr(render, "render_longform", longform)
+    # The long-form is one entry point (boydclips.longform); it has its own
+    # rendering tests, so the produce harness stubs it whole.
+    monkeypatch.setattr(lf_module, "resolve_sting", lambda cfg: Path("sting_v2.mp4"))
+    monkeypatch.setattr(lf_module, "build_longform", build_longform)
 
     def vertical_fn(source, out_path, cfg=None):
         order.append("vertical_source")
