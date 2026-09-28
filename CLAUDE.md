@@ -50,8 +50,8 @@ stop at rendering a raw cut — a video is not done until every one of these is
 true:
 
 1. **Download** the case's minutes from the source stream.
-2. **Edit** — dead air over 4s removed (CONTENT_SPEC §2), chronological, nothing
-   reordered.
+2. **Edit** — pauses stay; only a black screen or an explicit "call them back"
+   is cut (spec/SPEC.md §4), chronological, nothing reordered.
 3. **Intro** — the branded sting on the front (`boyd-brand/sting_v2.mp4`, 2.6s).
    `output.longform.intro_enabled`.
 4. **Watermark** — burned into the body, not the intro.
