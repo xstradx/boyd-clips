@@ -1,4 +1,14 @@
-"""Cut the hand-picked Boyd moments into one long-form compilation.
+"""DEPRECATED 2026-09-28 - DO NOT RENDER WITH THIS SCRIPT.
+The one long-form entry point is `boydclips.longform.build_longform`
+(called by `boyd run` / Pipeline.produce, scripts/rebuild_longform.py and
+scripts/build_case_longform.py). SPEC §4 governs: 8-20 min, the sting fading
+in, "court is calling" start, the Zoom logo cropped, pauses kept (only a black
+screen or an explicit call-back is cut), -14 LUFS, a post-render gate.
+A 2026-08 compilation experiment: no sting, crops through the Zoom logo,
+no loudness master, and a compilation is not the SPEC §1 product.
+The file is kept for its history; its render path refuses to run.
+
+Cut the hand-picked Boyd moments into one long-form compilation.
 
 Each moment gets ~2 minutes: the setup that makes it land, the moment itself,
 and enough of the ruling to resolve it. Five of those clears the 8-minute
@@ -39,6 +49,12 @@ PARTS = [
     ("0OXHpQjbb8Y", 80 * 60 + 8, 82 * 60 + 20, "batman",
      "\"Batman could beat anybody\" - Judge Boyd on comics"),
 ]
+
+
+def _deprecated() -> int:
+    print("DEPRECATED: build_compilation.py no longer renders; the long-form is "
+          "boydclips.longform.build_longform (SPEC section 4)")
+    return 2
 
 
 def main() -> int:
@@ -109,4 +125,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_deprecated())

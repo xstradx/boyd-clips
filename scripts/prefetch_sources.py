@@ -1,5 +1,13 @@
 """Pre-download the source section for the best-scoring cases in the bank.
 
+DEPRECATED FOR THE LONG-FORM (2026-09-28): the one download path is
+`boydclips.render.download_section` (stream copy, no CRF 23 pre-encode, a
+720p floor, an exact-window cache name and a `.section.json` sidecar with the
+file's measured t0). This script still re-encodes (--force-keyframes-at-cuts),
+accepts 360p and writes whole-second names without a sidecar, so the live
+path and scripts/rebuild_longform.py never reuse what it fetches. Kept for its
+stall watchdog and history.
+
 THE BOTTLENECK THIS FIXES. 273 cases clear the safety gate and the rubric, but
 only 27 have a downloaded section, so 246 cannot be rendered, thumbnailed or
 shown in the picker. Everything downstream has been choosing from the ~10% of

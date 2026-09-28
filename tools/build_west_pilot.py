@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from boydclips import captions, render
+from boydclips import captions, longform, render
 from boydclips.config import ROOT, load_config
 from boydclips.transcribe import Transcript
 
@@ -147,14 +147,17 @@ def main() -> None:
     long_cfg = dict(cfg.require("output.longform"))
     long_path = OUT / "west_longform.mp4"
     if not long_path.is_file():
-        render.render_longform(
-            SOURCE,
-            0.0,
-            [render.Segment(*LONGFORM_RANGE)],
-            long_cfg,
-            long_path,
-            intro=None,
-            coldopen=None,
+        # The one long-form entry point (SPEC §4: sting, logo crop, pauses
+        # kept, -14 LUFS, gated). This used to call render_longform directly
+        # with intro=None, i.e. an unbranded long-form; that path now raises.
+        longform.build_longform(
+            source=SOURCE,
+            offset=0.0,
+            windows=[LONGFORM_RANGE],
+            words=transcript.words,
+            lf_cfg=long_cfg,
+            out_path=long_path,
+            case={},
         )
 
     frame = OUT / "thumbnail_source.png"

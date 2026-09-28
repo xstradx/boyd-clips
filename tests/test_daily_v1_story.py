@@ -1,7 +1,9 @@
 import sqlite3
 from unittest.mock import Mock
 
-from boydclips import pipeline, render, shorts_editor
+from pathlib import Path
+
+from boydclips import longform, pipeline, render, shorts_editor
 from boydclips.config import load_config
 from boydclips.discover import Docket
 from boydclips.transcribe import Transcript
@@ -39,7 +41,6 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     pipe.cfg = load_config()
     pipe.cfg._data["analysis"]["producer_brain"]["enabled"] = False
     pipe.cfg._data["analysis"]["producer_brain"]["skip_for_payoff_first"] = False
-    pipe.cfg._data["output"]["longform"].update(intro_enabled=False, trim_dead_air=False)
     pipe.cfg._data["output"]["short"]["autocrop"] = False
     pipe.work = tmp_path / "work"
     pipe.out = tmp_path / "out"
@@ -68,7 +69,15 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     monkeypatch.setattr(locked_packaging, "produce", package)
     monkeypatch.setattr(pipeline, "get_transcript", lambda *args, **kwargs: Transcript("story"))
     monkeypatch.setattr(render, "download_section", lambda *args, **kwargs: (tmp_path / "source.mp4", 0.0))
-    monkeypatch.setattr(render, "render_longform", lambda *args, **kwargs: 160.0)
+    # The long-form is ONE entry point now; its own tests render for real.
+    monkeypatch.setattr(longform, "resolve_sting", lambda cfg: Path("sting_v2.mp4"))
+
+    def build_longform(**kw):
+        seen["longform_windows"] = [tuple(w) for w in kw["windows"]]
+        return {"file_path": str(kw["out_path"]), "duration_s": 600.0, "court_call": {"found": False},
+                "source_timeline": {"source_path": str(kw["source"]), "offset_s": kw["offset"]}}
+
+    monkeypatch.setattr(longform, "build_longform", build_longform)
     pipe._produce_thumbnail = Mock(return_value={"file_path": str(tmp_path / "A.jpg"), "status": "candidate"})
 
     def short(_source, _offset, story_case, *_args):
@@ -89,13 +98,20 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
         "total_score": 90.0,
     }
 
-    pipe.produce(docket, selected)
+    result = pipe.produce(docket, selected)
 
+    # SPEC §4 evidence rides into the manifest record: where the body entered
+    # (or that 'court is calling' was not found).
+    assert result["longform"]["court_call"] == {"found": False}
+    assert result["longform"]["duration_s"] == 600.0
     assert seen["package_case"]["start_s"] == 10.0
     assert seen["package_case"]["end_s"] == 509.0
     assert seen["short_case"]["start_s"] == 10.0
     assert seen["short_case"]["end_s"] == 509.0
     assert seen["short_case"]["story_windows"] == [[10.0, 250.0], [300.0, 509.0]]
+    # Every sitting reaches the long-form, padded, the last one capped short
+    # of the next case.
+    assert seen["longform_windows"] == [(6.0, 253.0), (296.0, 509.0)]
     pipe._write_manifest.assert_called_once()
 
 
@@ -132,3 +148,11 @@ def test_producer_gap_is_preserved_until_audio_proves_silence():
     assert len(shorts_editor.ranges_for(words, proven, words)) == 2
     wrong = {**cfg, 'verified_audio_silences': [[101, 102]]}
     assert len(shorts_editor.ranges_for(words, wrong, words)) == 1
+
+
+def test_a_too_short_hearing_is_an_editorial_hold():
+    """build_longform raises LongformHold; run_daily files it with the other
+    holds (TooShortError keeps its name as a subclass)."""
+    assert issubclass(pipeline.TooShortError, longform.LongformHold)
+    src = Path(pipeline.__file__).read_text(encoding="utf-8")
+    assert "except (longform.LongformHold, EditorialHoldError, capfit.CapFitError)" in src

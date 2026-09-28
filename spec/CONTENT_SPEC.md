@@ -40,7 +40,7 @@ degraded case.
 
 ```
 [0:00]  STING         — branded open, 2.6s, then straight into the case
-        BODY          — the proceeding, uncut except for dead air > 4s
+        BODY          — the proceeding; pauses stay (SPEC §4)
         RESOLUTION    — the judge's ruling or the case's natural end
 [end]   HARD CUT      — no outro, no "like and subscribe"
 ```
@@ -63,20 +63,11 @@ Rules:
   a hearing is retention spent on nothing.
 
 - **Never** cut mid-sentence. Boundaries snap to caption-segment edges.
-- Dead air longer than 25 seconds is removed. Shorter gaps stay — courtroom
-  pauses carry weight and cutting them makes proceedings feel falsified.
-
-  Raised from 4 seconds on 2026-08-21, asked directly. Nathan: *"only cut if the
-  screen goes black or she says shes gonna call them back in a couple min"*. The
-  four-second rule was written here, not by him, and it was removing the pause
-  before an answer — which is the moment, not dead air. His actual rule needs
-  black-frame detection, which does not exist yet; 25 seconds is a stand-in that
-  clears recesses and camera cuts while leaving ordinary pauses alone, and it is
-  recorded as a stand-in rather than as his rule.
+- Pauses and dead air: **`spec/SPEC.md` §4 governs** — pauses stay; the only interior cuts are a black screen or her explicit "call them back" (`src/boydclips/longform.py`).
 - No music. No sound effects. No added narration. The audio is the record.
   The sting carries its own audio; nothing is added over the proceeding.
 - No zooms, speed ramps, or reaction overlays. This is a document.
-- Trim only at the head and tail plus interior dead air. **Never reorder.**
+- Trim only at the head and tail plus the SPEC §4 cuts above. **Never reorder.**
   Reordering courtroom speech misrepresents a proceeding.
 
   **AMENDED 2026-09-06 — the story-preserving cap (accepted).** A long-form
@@ -84,7 +75,7 @@ Rules:
   may lose *interior* lower-value material, but only through the cap-fit
   planner (`src/boydclips/capfit.py`), which:
   - keeps an under-cap long-form exactly as the rules above produce it —
-    chronological, unchanged except for the existing head/tail/dead-air trims;
+    chronological, unchanged except for the head/tail and SPEC §4 cuts;
   - protects the setup, the money-moment window and the ending
     (`output.longform.cap_fit`) so they survive whole, and refuses the case
     with the reason if even those do not fit — nothing is truncated silently;

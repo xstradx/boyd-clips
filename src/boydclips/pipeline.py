@@ -23,7 +23,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from . import analyze, capfit, competitor, cta, diarize, discover, judges, metadata, momentrun, producer_brain, readiness, render, stage_context, thumbnail, short_thumbnail, narrated_short_intro
+from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, producer_brain, readiness, render, stage_context, thumbnail, short_thumbnail, narrated_short_intro
 from .analyze import Analyzer, RefusalError
 from .artifacts import require_thumbnail
 from .censor import censor
@@ -89,8 +89,11 @@ def validate_vertical_directive(directive: Any, configured_model: str) -> dict[s
     return data
 
 
-class TooShortError(RuntimeError):
-    """The case is under the long-form floor once dead air is removed.
+class TooShortError(longform.LongformHold):
+    """The case is under the long-form floor once SPEC §4's cuts are made.
+
+    longform.build_longform raises its base class, LongformHold; this name is
+    kept so existing handlers and imports still read the same.
 
     Raised before the encode. run_daily() already treats a production failure
     as "skip this case, keep the docket pending", which is the right handling:
@@ -647,6 +650,11 @@ class Pipeline:
 
         lf_cfg = self.cfg.require("output.longform")
         sh_cfg = self.cfg.require("output.short")
+        if workflow == "full_pair":
+            # The sting before anything is downloaded: SPEC §4 has no
+            # long-form without it, so a missing asset must stop the case
+            # here, not after the download and the packaging model calls.
+            longform.resolve_sting(lf_cfg)
 
         pad_before = lf_cfg.get("pad_before_s", 4.0)
         pad_after = lf_cfg.get("pad_after_s", 3.0)
@@ -710,8 +718,12 @@ class Pipeline:
             (lf_end - lf_start) / 60, used_s / 60, docket.duration_s / 3600,
         )
         if source_media is None:
+            dl = dict(lf_cfg.get("download") or {})
             source, offset = render.download_section(
-                docket.video_id, lf_start, lf_end, work / f"{case_key.replace(':', '_')}.mp4"
+                docket.video_id, lf_start, lf_end, work / f"{case_key.replace(':', '_')}.mp4",
+                min_height=int(dl.get("min_height", render.SECTION_MIN_HEIGHT)),
+                clients=dl.get("player_clients"),
+                margin_s=float(dl.get("margin_s", render.SECTION_MARGIN_S)),
             )
         else:
             source, offset = Path(source_media[0]).resolve(), float(source_media[1])
@@ -745,6 +757,9 @@ class Pipeline:
         # Keep the locked copy reviewable even if a later media render fails.
         self._write_packaging_txt(review_dir, docket, story_case, pkg, {"case_key": case_key})
 
+        # The SHORT's framing. Unchanged: the Short editors own it, and it is
+        # separate from the long-form's logo-excluding crop, which
+        # longform.build_longform plans for itself regardless of this flag.
         crop = None
         bg_crop = None
         if sh_cfg.get("autocrop", True):
@@ -756,159 +771,25 @@ class Pipeline:
             if bg_crop and not crop:
                 log.info("  framing: backdrop de-letterboxed -> %s", bg_crop)
 
-        # CONTENT_SPEC §2: "Dead air longer than 4 seconds is removed. Shorter
-        # gaps stay — courtroom pauses carry weight and cutting them makes
-        # proceedings feel falsified."
+        # THE LONG-FORM: one entry point (src/boydclips/longform.py). It plans
+        # the court-call start, the Zoom-logo crop, SPEC §4's only two cuts
+        # (black screen, explicit call-back), the 8-20 min bounds, the -14 LUFS
+        # master and the watermark spot, renders once, and gates the finished
+        # file; a hearing too short for the floor raises LongformHold.
         #
-        # This was implemented in render.detect_silences/plan_silence_trim and
-        # used only by scripts/build_thompson_longform.py — the daily path
-        # concatenated the raw sitting windows and shipped them. Measured on
-        # the render that path produced: 179.6s of silence in runs over 4s
-        # across 838s (21.4%), including a 75s run, and it opened on 4.8s of
-        # nothing. Every automated long-form was rendered against the spec
-        # rather than to it. The one-off script is now the pipeline's
-        # behaviour, with its constants and its refusals.
-        lf_pieces = [render.Segment(s, e) for s, e in lf_windows]
-        court_call_s = None
-        if lf_cfg.get("start_at_court_call", True):
-            lf_pieces, court_call_s = render.align_body_to_court_call(
-                transcript.words,
-                lf_pieces,
-                max_wait_s=float(lf_cfg.get("court_call_max_wait_s", 90.0)),
-                lead_s=float(lf_cfg.get("court_call_lead_s", 0.08)),
-            )
-            if court_call_s is not None:
-                log.info("  opening: body aligned to 'court is calling' at %.2fs", court_call_s)
-            else:
-                log.warning("  opening: no 'court is calling' found in the opening window; original start kept")
-        raw_s = sum(p.duration for p in lf_pieces)
-
-        if lf_cfg.get("trim_dead_air", True):
-            dead_air_s = float(lf_cfg.get("dead_air_s", 4.0))
-            silences = render.detect_silences(
-                source,
-                noise_db=float(lf_cfg.get("silence_noise_db", -30.0)),
-                min_silence_s=dead_air_s,
-            )
-            lf_pieces = render.plan_silence_trim(
-                lf_pieces, silences, offset,
-                min_silence_s=dead_air_s,
-                # A hard zero-length join between two rooms of silence reads as
-                # a glitch; a third of a second reads as an edit.
-                keep_s=float(lf_cfg.get("silence_keep_s", 0.35)),
-                # Looser than on a short deliberately: at 1.0s this refused a
-                # legitimate cut because the fragment between two dead runs was
-                # 0.80s, and a 6.5s dead run survived into an 11-minute video.
-                min_piece_s=float(lf_cfg.get("silence_min_piece_s", 0.5)),
-                edge_keep_s=0.05,
-            )
-            kept_s = sum(p.duration for p in lf_pieces)
-            log.info(
-                "  trim: dead air >%.0fs removed — %.0fs -> %.0fs (-%.0fs, %.1f%%) "
-                "across %d pieces",
-                dead_air_s, raw_s, kept_s, raw_s - kept_s,
-                (100 * (raw_s - kept_s) / raw_s) if raw_s else 0.0, len(lf_pieces),
-            )
-
-        planned_s = sum(p.duration for p in lf_pieces)
-
-        # The min/max duration bounds were documented in config and enforced
-        # nowhere — STATE.md flagged the 1200s cap as unenforced and a 33.9
-        # minute long-form went through it. Checked before the encode, because
-        # the encode is the expensive part.
-        floor_s = float(lf_cfg.get("min_duration_s", 120))
-        cap_s = float(lf_cfg.get("max_duration_s", 1200))
-
-        # A MOMENT is a short, not a long-form, so the long-form floor does not
-        # apply to it. See claude/MOMENTS.md: the unit is the 30-60 seconds
-        # where she goes off, and 58 seconds failing a 120-second floor is the
-        # floor being asked the wrong question, not the clip being too short.
-        #
-        # The long-form is still written — it is the same cut, unpadded — so
-        # every downstream consumer (thumbnail, manifest, publish ordering)
-        # keeps working. What a moment CANNOT do is carry the long-form half of
-        # the funnel on its own; stitching several into a compilation is the
-        # open product question, recorded in MOMENTS.md.
+        # A MOMENT is a short, not a long-form (claude/MOMENTS.md), so the
+        # long-form floor does not apply to it; the ceiling and every other
+        # check still do.
         is_moment = case.get("source") == "moments"
-        if planned_s < floor_s and not is_moment:
-            raise TooShortError(
-                f"{case_key}: {planned_s:.0f}s after trimming is under the "
-                f"{floor_s:.0f}s floor — nothing rendered"
-            )
-        if planned_s < floor_s:
-            log.info("  render: %.0fs moment — long-form floor of %.0fs does not "
-                     "apply, this is a short", planned_s, floor_s)
-        # Story-preserving cap (2026-09-06, src/boydclips/capfit.py). The old
-        # walk kept pieces in order until the budget ran out, which dropped the
-        # TAIL — the ruling, the payoff the case was selected for. Now the
-        # setup, the money-moment window and the ending are protected and the
-        # rest is spent nearest-to-the-story first. If the protected story
-        # itself does not fit, CapFitError is raised and run_daily skips the
-        # case with the reason (last fallback) — nothing is truncated silently.
-        cap_plan = None
-        if planned_s > cap_s:
-            gaps = capfit.word_gaps(transcript.words, lf_start, lf_end)
-            cap_plan = capfit.plan_cap_fit(lf_pieces, cap_s, case, lf_cfg.get("cap_fit") or {}, gaps=gaps)
-            lf_pieces = cap_plan.pieces
-            planned_s = sum(p.duration for p in lf_pieces)
-            for line in capfit.describe(cap_plan).splitlines():
-                log.warning("  render: %s", line)
-
-        starts = [p.start_s for p in lf_pieces]
-        if starts != sorted(starts):
-            raise ValueError(
-                f"{case_key}: long-form pieces are out of chronological order — "
-                "refusing to render reordered proceedings (CONTENT_SPEC §2)"
-            )
-
-        # The branded sting. render_longform has accepted an `intro` since it
-        # was written and nothing ever passed one, so every automated long-form
-        # went out unbranded — the same silent-degradation shape as the missing
-        # watermark and the missing thumbnail.
-        #
-        # NOTE, deliberately recorded: CONTENT_SPEC §2 specifies a cold open
-        # with "no intro, no branding". Nathan asked for the sting on
-        # 2026-08-17 and that governs, but the spec now disagrees with the
-        # build and one of the two should be amended.
-        intro = None
-        if lf_cfg.get("intro_enabled", True):
-            intro = render.resolve_intro(lf_cfg.get("intro_path"))
-            if intro is None:
-                raise RuntimeError("intro is enabled but no sting was found; restore the asset or explicitly disable the intro")
-            else:
-                log.info("  render: intro %s", intro.name)
-
-        # R49 cold open ("Coming up..."): the money moment, labelled, before the
-        # sting. render_longform has rendered it since 2026-09-02 and the posted
-        # long-forms carried it through the manual chain; the daily route never
-        # passed one. The span comes from the same money moment capfit protects.
-        coldopen = None
-        coldopen_note = "disabled"
-        if intro is not None and lf_cfg.get("coldopen_enabled", True):
-            producer = pkg.get("producer_brain") or {}
-            if producer:
-                opening = producer["cold_open"]
-                coldopen = (float(opening["start_s"]), float(opening["end_s"]))
-                if not any(a <= coldopen[0] < coldopen[1] <= b for a, b in windows):
-                    raise ValueError("Producer cold open leaves the authorized hearing")
-                lf_cfg = {**lf_cfg, "coldopen_min_s": 5.0, "coldopen_max_s": 12.0}
-                coldopen_note = "validated Producer Brain cold_open"
-                mm_src = "producer_brain.cold_open"
-            else:
-                mm, mm_src = capfit.resolve_money_moment(story_case, lf_start, lf_end)
-                coldopen, coldopen_note = render.coldopen_span(transcript.words, mm, lf_pieces)
-            if coldopen is not None:
-                log.info("  render: cold open %.1f-%.1f (%.1fs) from %s",
-                         coldopen[0], coldopen[1], coldopen[1] - coldopen[0], mm_src)
-            else:
-                log.warning("  render: cold open skipped: %s", coldopen_note)
-
-        log.info("  render: long-form (%d pieces, %.0fs)", len(lf_pieces), planned_s)
-        lf_path = review_dir / "longform.mp4"
-        lf_duration = render.render_longform(
-            source, offset, lf_pieces, lf_cfg, lf_path, crop=crop, intro=intro,
-            coldopen=coldopen,
+        producer = pkg.get("producer_brain") or {}
+        lf_record = longform.build_longform(
+            source=source, offset=offset, windows=lf_windows, words=transcript.words,
+            lf_cfg=lf_cfg, out_path=review_dir / "longform.mp4", case=story_case,
+            producer_cold_open=(producer.get("cold_open") if producer else None),
+            is_moment=is_moment,
         )
+        lf_path = Path(lf_record["file_path"])
+        lf_duration = float(lf_record["duration_s"])
         lf_clip_id = self.store.save_clip(
             case_key, "longform", lf_path, lf_duration,
             pkg["longform_title"], "", SPEC_VERSION,
@@ -924,6 +805,9 @@ class Pipeline:
         )
         self.store.set_clip_description(lf_clip_id, lf_description)
 
+        timeline = dict(lf_record.get("source_timeline") or {})
+        if timeline.get("source_path") and Path(timeline["source_path"]).is_file():
+            timeline["source_sha256"] = readiness.sha256_file(Path(timeline["source_path"]))
         result: dict[str, Any] = {
             "case_key": case_key,
             "review_dir": review_dir,
@@ -936,19 +820,19 @@ class Pipeline:
                 "duration_s": lf_duration,
                 "tags": pkg["tags"],
                 # Story-preserving cap plan (None when the case fit the cap).
-                # Rides into the manifest under outputs.longform so the kept /
-                # dropped ranges are auditable per clip.
-                "cap_fit": cap_plan.as_dict() if cap_plan else None,
+                "cap_fit": lf_record.get("cap_fit"),
                 # R49 cold open actually rendered (span None = skipped, with the reason).
-                "coldopen": {"span": list(coldopen) if coldopen else None, "note": coldopen_note},
-                "source_timeline": {
-                    "source_path": str(source.resolve()), "source_sha256": readiness.sha256_file(source),
-                    "offset_s": offset,
-                    "segments": [[piece.start_s, piece.end_s] for piece in lf_pieces],
-                    "court_call_start_s": court_call_s,
-                    "intro_path": str(intro) if intro else None,
-                    "intro_duration_s": render.probe_duration(intro) if intro else 0.0,
-                },
+                "coldopen": lf_record.get("coldopen"),
+                # SPEC §4 evidence, per clip: where the body entered (or why
+                # "court is calling" was not found), the crop and the logo it
+                # excludes, every cut and why, the master, the gate.
+                "court_call": lf_record.get("court_call"),
+                "frame": lf_record.get("frame"),
+                "watermark": lf_record.get("watermark"),
+                "cuts": lf_record.get("cuts"),
+                "loudness": lf_record.get("loudness"),
+                "gate": lf_record.get("gate"),
+                "source_timeline": timeline,
             },
             "short": None,
         }
@@ -3249,7 +3133,7 @@ class Pipeline:
                 log.info("  story memory blocked %s: %s", key, exc)
                 holds.append(f"{key}: StoryReuseError: {exc}")
                 continue
-            except (TooShortError, EditorialHoldError, capfit.CapFitError) as exc:
+            except (longform.LongformHold, EditorialHoldError, capfit.CapFitError) as exc:
                 attempted -= 1
                 log.info("  editorial hold for %s: %s", key, exc)
                 holds.append(f"{key}: {type(exc).__name__}: {exc}")
