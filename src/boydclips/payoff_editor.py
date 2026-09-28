@@ -1003,7 +1003,6 @@ mid-sentence, ends mid-choice ("... or"), or makes more than 2 cuts in any
 10 s. Return JSON {"strategy": {"viewer_question", "beats": [{"job",
 "lines"}], "why_they_stay"}, "keep": [...], "reason"}.
 """
-WATCH_MIN = 7
 WATCH_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {"score": {"type": "integer"}, "swipe_at": {"type": "string"},
@@ -1417,7 +1416,7 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         last = line.words[-1]
         return bool(_END.search(last.w)) or bool(words is not None and getattr(words[last.i], "sent_end", False))
 
-    error, passed = "", None
+    error = ""
     for _ in range(3):
         try:
             picked = choose(rows, error)
@@ -1474,15 +1473,11 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
             score = int(seen.get("score", 0))
         except Exception as exc:  # noqa: BLE001 - the viewer pass is advisory when it cannot run
             return keep, note + f"; viewer pass unavailable ({type(exc).__name__})", strategy
-        note += f"; viewer {score}/10 ({seen.get('why', '')})"
-        if passed is None or score > passed[2]:
-            passed = (keep, note, score, strategy)
-        if score >= WATCH_MIN:
-            return keep, note, strategy
-        error = (f"a stranger scored this cut {score}/10 and would swipe at {seen.get('swipe_at')}: "
-                 f"{seen.get('why')}. Re-plan the story so they stay.")
-    if passed is not None:
-        return passed[0], passed[1] + f" (best of the re-plans; under {WATCH_MIN})", passed[3]
+        # Advisory only (2026-09-28): the viewer pass scored the rivals' own
+        # winners a median 5/10 and the 6.3M-view Short 3/10, and re-planning
+        # to satisfy it made our cuts longer. It is recorded, never obeyed,
+        # until it can tell winners from flops.
+        return keep, note + f"; viewer {score}/10 ({seen.get('why', '')})", strategy
     return rule_kept, f"Edit: rule cut (brain cut rejected: {error})", {}
 
 
