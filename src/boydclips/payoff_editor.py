@@ -938,7 +938,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v7-strategy"
+EDIT_VERSION = "brain-edit-2026-09-28-v8-strategy"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -988,7 +988,8 @@ Rules: keep every line of moment.exchange. The first kept line is Boyd's -
 never a greeting, a name, paperwork or a bare question with no context. Every
 kept line follows from the one before: keep what an answer answers, never
 create a contradiction, never start a stretch mid-sentence or on a connector.
-End on a complete sentence, never on half a choice ("three years or ...").
+End on a complete sentence. If Boyd lays out a choice, end on what was
+chosen or ordered, never on the choice itself.
 At most 2 cuts that skip lines in any 10 s. 44-55 s total. Never reorder.
 Lines marked "opener"/"ending" are the rule editor's picks; they stay unless
 you add "opener: why" / "ending: why" to overrides.

@@ -21,3 +21,11 @@ def test_voiced_onset_finds_the_voice_after_an_early_mark():
     env = [-80.0] * 100 + [-30.0] * 50            # voice starts at 1.00 s
     assert check_reveal.voiced_onset(env, 0.85) == 1.0
     assert check_reveal.voiced_onset(env, 0.10) is None   # more than 0.6 s of silence: no repair
+
+
+def test_transcript_drops_caption_loop_tokens():
+    from boydclips.transcribe import is_caption_loop
+    assert is_caption_loop("10 two 10 two 10 two 10 two")
+    assert is_caption_loop("10 two 10 two 10 two 10 two 10 two 10")          # cut off mid-loop
+    for real in ("two", "year olds", ">> All right.", "no no", "two two year olds", "I did."):
+        assert not is_caption_loop(real)

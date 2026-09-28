@@ -421,6 +421,18 @@ def splice_file(work_dir: Path, video_id: str) -> Path:
     return Path(work_dir) / f"{video_id}.transcript.spliced.json"
 
 
+def is_caption_loop(text: str) -> bool:
+    """An auto-caption glitch: one token holding a phrase repeated 3+ times
+    ("10 two 10 two 10 two 10 two", X4fifbLpvYs 4835.2 s - three tokens at the
+    same instant). Nobody says that; the real words sit around it, so the
+    token is dropped before the finder, the editor or the captions see it."""
+    words = text.replace(">>", " ").split()
+    for n in (1, 2, 3):
+        if len(words) >= 3 * n and all(words[i].lower() == words[i % n].lower() for i in range(len(words))):
+            return len(words) >= 4
+    return False
+
+
 def load_cached(path: Path, video_id: str, *, persist: bool = False) -> Transcript:
     """Read a cached transcript and apply the known-name fixes in memory.
 
@@ -430,6 +442,7 @@ def load_cached(path: Path, video_id: str, *, persist: bool = False) -> Transcri
     holds the file) the corrected words are still returned.
     """
     t = Transcript.from_json(path.read_text(encoding="utf-8"))
+    t.words = [w for w in t.words if not is_caption_loop(w.w)]
     t.words, n = apply_phrase_fixes(t.words)
     t.words, case_n = apply_case_phrase_fixes(video_id, t.words)
     t.cache_path = str(path)
