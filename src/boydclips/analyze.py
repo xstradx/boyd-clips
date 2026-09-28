@@ -277,6 +277,7 @@ class Analyzer:
         schema: dict[str, Any],
         stage_context: stage_rules.StageContext | None = None,
         reserve: bool = True,
+        backend: Any = None,
     ) -> dict[str, Any]:
         # The current production rules are not in the prompt files; they are
         # rendered from the canonical sources here, fresh on every call, so an
@@ -324,17 +325,20 @@ class Analyzer:
         if events is None:
             self.usage_events = events = []
         events.append(event)
-        runs_before = int(getattr(self.backend, "cli_runs", 0))
+        backend = backend or self.backend
+        if backend is not self.backend:
+            event["model"] = str(getattr(backend, "model", "") or event["model"])
+        runs_before = int(getattr(backend, "cli_runs", 0))
         try:
-            result = self.backend.complete(system, request_text, schema, label)
+            result = backend.complete(system, request_text, schema, label)
         except Exception as exc:
             event["status"] = "failed"
             event["error"] = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
-            event["cli_runs"] = int(getattr(self.backend, "cli_runs", 0)) - runs_before
+            event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
             raise
         event["status"] = "complete"
         # Actual model runs behind this request (JSON-repair retries included).
-        event["cli_runs"] = int(getattr(self.backend, "cli_runs", 0)) - runs_before
+        event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
         return result
 
     def producer_plan(self, material: dict[str, Any], transcript: Transcript) -> dict[str, Any]:
@@ -540,7 +544,21 @@ class Analyzer:
         from . import banger_finder
         self.prompt_versions["find_bangers"] = banger_finder.VERSION
         return self._complete("find_bangers", banger_finder.VERSION, banger_finder.PROMPT,
-                              window_text, banger_finder.SCHEMA, reserve=False)
+                              window_text, banger_finder.SCHEMA, reserve=False,
+                              backend=self._finder_backend())
+
+    def _finder_backend(self):
+        """analysis.banger_finder.model: the finder's many window reads can run
+        on a cheaper model. Sonnet 5 passed the 16-clip proof set 16/16
+        (2026-09-28, out/banger_proof/20260928-093703.json). Unset = main brain."""
+        model = str(self.cfg.get("analysis.banger_finder.model") or "")
+        if not model or model == str(self.cfg.get("analysis.model") or "")                 or self.cfg.get("analysis.backend") != "claude_cli":
+            return None
+        if getattr(self, "_finder_be", None) is None:
+            from .llm import ClaudeCliBackend
+            self._finder_be = ClaudeCliBackend(
+                model=model, timeout_s=self.cfg.get("analysis.cli_timeout_s", 1800), log=self.log)
+        return self._finder_be
 
     def packaging_click_check(self, options: dict[str, Any]) -> dict[str, Any]:
         """A stranger's click score for each title + thumbnail pair (no transcript)."""
