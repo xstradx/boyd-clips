@@ -202,6 +202,47 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _analyze_line(key: str, case: dict, why: str | None) -> str:
+    """One hearing of `boyd analyze`: banger, Short viability, prior-work block, window."""
+    b = case.get("banger")
+    banger = f"{b['score']}/{b.get('flavour') or '?'}" if b else "none"
+    v = case.get("short_viability")
+    viable = ("unjudged" if v is None else "yes" if v.get("ok")
+              else f"no ({v.get('reason')})")
+    if v is None and not case.get("eligible"):
+        viable = f"no ({case.get('ineligible_reason') or 'ineligible'})"
+    blocked = f"yes ({why})" if why else "no"
+    window = float(case["end_s"]) - float(case["start_s"])
+    return f"{key}  banger={banger}  viable={viable}  blocked={blocked}  window={window:.0f}s"
+
+
+def cmd_analyze(args: argparse.Namespace) -> int:
+    """Score streams into the bank the way run --daily does; no download, no render."""
+    from . import discover
+    from .pipeline import _stored_docket
+    pipe = Pipeline()
+    setup_logging(pipe.cfg, args.verbose)
+    prior = pipe._prior_work()
+    for video_id in args.video_ids:
+        row = pipe.store.get_docket_row(video_id)
+        if row is not None:
+            docket = _stored_docket(row)
+        else:
+            meta = discover.probe(video_id)
+            title = meta.get("title") or video_id
+            docket = discover.Docket(video_id=video_id, title=title,
+                                     duration_s=float(meta.get("duration") or 0.0),
+                                     docket_date=discover.parse_docket_date(title),
+                                     session=discover.parse_session(title))
+            pipe.store.add_docket(video_id, docket.title, docket.docket_date, docket.duration_s)
+        print(f"{video_id}  {docket.title[:70]}")
+        for case in pipe.analyze_docket(docket):
+            why = prior.block(video_id, case["start_s"], case["end_s"], case.get("cause_number"))
+            print("  " + _analyze_line(Store.case_key(video_id, case["start_s"]), case, why))
+    pipe.close()
+    return 0
+
+
 def cmd_discover(args: argparse.Namespace) -> int:
     pipe = Pipeline()
     setup_logging(pipe.cfg, args.verbose)
@@ -745,6 +786,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("doctor").set_defaults(func=cmd_doctor)
     sub.add_parser("discover").set_defaults(func=cmd_discover)
+
+    analyze_p = sub.add_parser("analyze", help="score streams into the bank; no download or render")
+    analyze_p.add_argument("video_ids", nargs="+", metavar="VIDEO_ID")
+    analyze_p.set_defaults(func=cmd_analyze)
 
     run = sub.add_parser("run")
     run.add_argument("--daily", action="store_true",
