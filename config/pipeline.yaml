@@ -597,6 +597,9 @@ output:
 transcription:
   # YouTube auto-captions are free and available on this channel. Whisper is
   # only a fallback for the rare stream published without them.
+  # The cache is keyed by source: whisper is cached per model in
+  # work/<vid>/<vid>.transcript.whisper-<model>.json and never answered from the
+  # auto-caption cache. Whisper always runs with its silence (VAD) filter.
   source: auto_captions        # auto_captions | whisper | auto_captions_then_whisper
   language: "en"
   whisper_fallback: true

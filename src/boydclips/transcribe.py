@@ -12,10 +12,18 @@ Video is only ever downloaded for the handful of minutes we actually publish.
 from __future__ import annotations
 
 import glob
+import hashlib
 import json
+import logging
+import os
+import re
 import subprocess
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, Iterable
+
+log = logging.getLogger("boydclips")
 
 
 @dataclass
@@ -29,10 +37,22 @@ class Transcript:
     video_id: str
     words: list[Word] = field(default_factory=list)
     source: str = "auto_captions"
+    # The cache file this transcript was read from or written to ("" when it
+    # never touched disk). Provenance only: not serialised, not compared.
+    cache_path: str = field(default="", compare=False, repr=False)
 
     @property
     def duration_s(self) -> float:
         return self.words[-1].t if self.words else 0.0
+
+    def sha256(self) -> str:
+        """Digest of exactly the words and source the pipeline used."""
+        return hashlib.sha256(self.to_json().encode("utf-8")).hexdigest()
+
+    def provenance(self) -> dict[str, Any]:
+        """What a manifest records about the transcript a clip was cut from."""
+        return {"source": self.source, "sha256": self.sha256(),
+                "words": len(self.words), "cache_file": self.cache_path or None}
 
     def slice(self, start_s: float, end_s: float) -> list[Word]:
         return [w for w in self.words if start_s <= w.t <= end_s]
@@ -100,12 +120,14 @@ def fetch_captions(video_id: str, work_dir: Path, language: str = "en") -> Trans
     Returns None when the video has no usable English captions, which is the
     signal for the Whisper fallback.
     """
+    from .discover import ytdlp_binary  # noqa: PLC0415 - one resolved binary
+
     work_dir.mkdir(parents=True, exist_ok=True)
     stem = work_dir / video_id
 
     proc = subprocess.run(
         [
-            "yt-dlp", "--no-warnings", "--ignore-config",
+            ytdlp_binary(), "--no-warnings", "--ignore-config",
             "--skip-download",
             "--write-auto-subs", "--write-subs",
             "--sub-langs", f"{language}.*,{language}",
@@ -166,11 +188,55 @@ def parse_json3(raw: str) -> list[Word]:
     return words
 
 
+# Whisper turns silence into words. R14bev_wRBc (whisper:medium, 2026-09-20)
+# carries 141 lone "you" tokens exactly 30 s apart - one per empty decoding
+# window through the dead air of a Zoom docket. Two guards, both used by the
+# fallback here and by tools/whisper_splice.py:
+#   1. faster-whisper's Silero VAD, so windows without speech are never decoded;
+#   2. Whisper's own no-speech rule on whatever still comes back: a segment the
+#      model itself scores as probably-not-speech AND low-confidence is dropped
+#      (the thresholds openai-whisper uses to skip a window).
+# condition_on_previous_text=False stops one hallucination seeding the next.
+WHISPER_OPTIONS: dict[str, Any] = {
+    "vad_filter": True,
+    "vad_parameters": {"min_silence_duration_ms": 500},
+    "condition_on_previous_text": False,
+}
+NO_SPEECH_PROB = 0.6
+LOW_AVG_LOGPROB = -1.0
+
+
+def _is_hallucinated_segment(seg: Any) -> bool:
+    no_speech = float(getattr(seg, "no_speech_prob", 0.0) or 0.0)
+    avg_logprob = float(getattr(seg, "avg_logprob", 0.0) or 0.0)
+    return no_speech > NO_SPEECH_PROB and avg_logprob < LOW_AVG_LOGPROB
+
+
+def words_from_segments(segments: Iterable[Any], offset_s: float = 0.0) -> tuple[list[Word], int]:
+    """Word timings from faster-whisper segments, minus hallucinated segments.
+
+    Returns (words, dropped_segment_count). `offset_s` shifts every time onto
+    the source clock (a span transcribed from a cut starts at 0).
+    """
+    words: list[Word] = []
+    dropped = 0
+    for seg in segments:
+        if _is_hallucinated_segment(seg):
+            dropped += 1
+            continue
+        for w in (getattr(seg, "words", None) or []):
+            token = w.word.strip()
+            if token:
+                words.append(Word(t=round(offset_s + float(w.start), 3), w=token))
+    return words, dropped
+
+
 def transcribe_whisper(video_id: str, work_dir: Path, model: str = "medium") -> Transcript:
     """Fallback for streams published without auto-captions.
 
-    Downloads audio only (not video) and runs faster-whisper locally. Rare
-    enough on this channel that it is not on the hot path.
+    Downloads audio only (not video) and runs faster-whisper locally with the
+    silence guards above. Rare enough on this channel that it is not on the hot
+    path.
     """
     try:
         from faster_whisper import WhisperModel  # noqa: PLC0415
@@ -179,6 +245,7 @@ def transcribe_whisper(video_id: str, work_dir: Path, model: str = "medium") -> 
             "No captions available and faster-whisper is not installed. "
             "Install with: pip install faster-whisper"
         ) from exc
+    from .discover import ytdlp_binary  # noqa: PLC0415
 
     work_dir.mkdir(parents=True, exist_ok=True)
     audio = work_dir / f"{video_id}.m4a"
@@ -186,7 +253,7 @@ def transcribe_whisper(video_id: str, work_dir: Path, model: str = "medium") -> 
     if not audio.exists():
         subprocess.run(
             [
-                "yt-dlp", "--no-warnings", "--ignore-config",
+                ytdlp_binary(), "--no-warnings", "--ignore-config",
                 "-f", "bestaudio[ext=m4a]/bestaudio",
                 "-o", str(audio),
                 f"https://www.youtube.com/watch?v={video_id}",
@@ -196,15 +263,11 @@ def transcribe_whisper(video_id: str, work_dir: Path, model: str = "medium") -> 
         )
 
     whisper = WhisperModel(model, device="auto", compute_type="auto")
-    segments, _ = whisper.transcribe(str(audio), word_timestamps=True, language="en")
-
-    words: list[Word] = []
-    for seg in segments:
-        for w in (seg.words or []):
-            token = w.word.strip()
-            if token:
-                words.append(Word(t=float(w.start), w=token))
-
+    segments, _ = whisper.transcribe(str(audio), word_timestamps=True, language="en",
+                                     **WHISPER_OPTIONS)
+    words, dropped = words_from_segments(segments)
+    if dropped:
+        log.info("  whisper: dropped %d no-speech/looping segment(s)", dropped)
     return Transcript(video_id=video_id, words=words, source=f"whisper:{model}")
 
 
@@ -302,6 +365,88 @@ def apply_case_phrase_fixes(video_id: str, words: list[Word]) -> tuple[list[Word
     return words, fixed
 
 
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write via a temporary file in the same folder and os.replace, so a
+    reader never sees a half-written transcript and a crash leaves the old one."""
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+
+
+def _model_slug(model: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", model) or "default"
+
+
+def cache_file(work_dir: Path, video_id: str, source: str = "auto_captions",
+               whisper_model: str = "medium") -> Path:
+    """Where a transcript of this source is cached.
+
+    The default transcript (auto-captions, or the whisper fallback a stream
+    without captions got) keeps the historical name every tool reads. An
+    explicit whisper request is its own file per model, so asking for whisper
+    can never be answered with cached auto-captions.
+    """
+    if source == "whisper":
+        return Path(work_dir) / f"{video_id}.transcript.whisper-{_model_slug(whisper_model)}.json"
+    return Path(work_dir) / f"{video_id}.transcript.json"
+
+
+def splice_file(work_dir: Path, video_id: str) -> Path:
+    """tools/whisper_splice.py output: the default transcript with re-transcribed
+    spans, kept beside it instead of overwriting it."""
+    return Path(work_dir) / f"{video_id}.transcript.spliced.json"
+
+
+def load_cached(path: Path, video_id: str, *, persist: bool = False) -> Transcript:
+    """Read a cached transcript and apply the known-name fixes in memory.
+
+    Applied on read as well as on write, so transcripts cached before the fix
+    map existed are corrected without re-downloading anything. When `persist`,
+    a corrected file is rewritten atomically; if that fails (another process
+    holds the file) the corrected words are still returned.
+    """
+    t = Transcript.from_json(path.read_text(encoding="utf-8"))
+    t.words, n = apply_phrase_fixes(t.words)
+    t.words, case_n = apply_case_phrase_fixes(video_id, t.words)
+    t.cache_path = str(path)
+    if n + case_n and persist:
+        try:
+            atomic_write_text(path, t.to_json())
+        except OSError as exc:
+            log.warning("  transcript: fixes applied in memory only; %s not rewritten: %s",
+                        path.name, exc)
+    return t
+
+
+def _with_splice(base: Transcript, work_dir: Path, video_id: str) -> Transcript:
+    """The spliced transcript when one exists and was built on this exact base."""
+    path = splice_file(work_dir, video_id)
+    if not path.is_file():
+        return base
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        log.warning("  transcript: splice file %s unreadable (%s); using the base", path.name, exc)
+        return base
+    base_sha = (raw.get("splice") or {}).get("base_sha256")
+    if base_sha != base.sha256():
+        log.warning("  transcript: %s was built on a different base transcript "
+                    "(base changed since the splice); using the base, re-run whisper_splice",
+                    path.name)
+        return base
+    spliced = load_cached(path, video_id, persist=False)
+    return spliced
+
+
 def get_transcript(
     video_id: str,
     work_dir: Path,
@@ -312,18 +457,26 @@ def get_transcript(
     whisper_model: str = "medium",
 ) -> Transcript:
     """Cached transcript resolution. Transcripts are small and worth keeping —
-    they make backfilling and re-scoring free."""
-    cache = work_dir / f"{video_id}.transcript.json"
-    if cache.exists():
-        t = Transcript.from_json(cache.read_text(encoding="utf-8"))
-        # Applied on read as well as on write, so transcripts cached before the
-        # fix map existed are corrected without re-downloading anything.
-        t.words, n = apply_phrase_fixes(t.words)
-        t.words, case_n = apply_case_phrase_fixes(video_id, t.words)
-        n += case_n
-        if n:
-            cache.write_text(t.to_json(), encoding="utf-8")
-        return t
+    they make backfilling and re-scoring free.
+
+    The cache is keyed by source: `source="whisper"` reads and writes its own
+    file per model (cache_file). Any other source is the default transcript;
+    a whisper_splice result built on it is preferred when present.
+    """
+    work_dir = Path(work_dir)
+    cache = cache_file(work_dir, video_id, source, whisper_model)
+    if source == "whisper":
+        if cache.exists():
+            return load_cached(cache, video_id, persist=True)
+        # A caption-less stream's whisper fallback of the same model is the
+        # same transcript under the default name.
+        default = cache_file(work_dir, video_id)
+        if default.exists():
+            cached = Transcript.from_json(default.read_text(encoding="utf-8"))
+            if cached.source == f"whisper:{whisper_model}":
+                return load_cached(default, video_id, persist=True)
+    elif cache.exists():
+        return _with_splice(load_cached(cache, video_id, persist=True), work_dir, video_id)
 
     transcript: Transcript | None = None
 
@@ -338,5 +491,7 @@ def get_transcript(
 
     transcript.words, _ = apply_phrase_fixes(transcript.words)
     transcript.words, _ = apply_case_phrase_fixes(video_id, transcript.words)
-    cache.write_text(transcript.to_json(), encoding="utf-8")
+    work_dir.mkdir(parents=True, exist_ok=True)
+    atomic_write_text(cache, transcript.to_json())
+    transcript.cache_path = str(cache)
     return transcript
