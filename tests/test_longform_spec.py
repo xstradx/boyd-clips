@@ -269,11 +269,11 @@ def _synthetic_recording(path: Path, seconds: float = 24.0, full_frame: bool = F
                     "-c:a", "aac", "-b:a", "192k", str(path)], check=True)
 
 
-def _sting(path: Path) -> None:
+def _sting(path: Path, volume_db: float = 0.0) -> None:
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
                     "color=c=0x606060:size=640x360:rate=30:duration=1.6", "-f", "lavfi", "-i",
                     "sine=frequency=880:sample_rate=48000:duration=1.6",
-                    "-vf", "drawbox=x=200:y=120:w=240:h=120:color=white:t=fill",
+                    "-af", f"volume={volume_db}dB", "-vf", "drawbox=x=200:y=120:w=240:h=120:color=white:t=fill",
                     "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-shortest", str(path)], check=True)
 
@@ -315,12 +315,36 @@ def test_build_longform_meets_spec_and_passes_its_gate(e2e):
     assert checks["watermark on picture"]["value"] >= 0.6
     side = json.loads((e2e["tmp"] / "lf.mp4.gate.json").read_text(encoding="utf-8"))
     assert side["gate"]["ok"]
+    # R40: the youtube-channel skill runs `floor_stamp.py check` before posting.
+    import floor_stamp
+    assert rec["floor"]["kind"] == "short" and floor_stamp.check(rec["file_path"], verbose=False)[0]
+
+
+def _integrated_lufs(path: Path, seconds: float) -> float:
+    proc = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-t", f"{seconds}", "-i", str(path),
+                           "-af", "loudnorm=print_format=json", "-f", "null", "-"],
+                          capture_output=True, text=True)
+    return float(json.loads(proc.stderr[proc.stderr.rindex("{"):proc.stderr.rindex("}") + 1])["input_i"])
+
+
+@needs_ffmpeg
+def test_a_quiet_sting_is_brought_up_to_just_under_the_hearing(e2e):
+    """2026-09-28 audit: sting_topple measured -30.8 LUFS in front of a -14 body."""
+    quiet = e2e["tmp"] / "quiet_sting.mp4"
+    _sting(quiet, volume_db=-30.0)
+    assert _integrated_lufs(quiet, 1.6) < -40                      # the input really is quiet
+    rec = _build(e2e, name="quiet.mp4", lf_cfg={**e2e["cfg"], "intro_path": str(quiet)})
+    assert rec["gate"]["ok"]
+    assert rec["loudness"]["sting"]["target_i"] == render.STING_TARGET_I
+    # the 0.5 s fade-in costs a little of the 1.6 s sting's integrated level
+    assert -19.0 <= _integrated_lufs(Path(rec["file_path"]), 1.6) <= -14.0
 
 
 @needs_ffmpeg
 def test_gate_fails_when_the_logo_is_left_in(e2e):
     with pytest.raises(longform.LongformGateError, match="zoom logo absent"):
         _build(e2e, name="logo.mp4", crop_override="crop=1280:720:0:0")
+    assert not (e2e["tmp"] / "logo.mp4.floor.json").exists()      # a failed gate is never stamped
 
 
 @needs_ffmpeg

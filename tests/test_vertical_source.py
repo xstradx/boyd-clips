@@ -241,7 +241,9 @@ def test_payoff_produce_skips_both_large_producer_and_legacy_packager(tmp_path, 
     assert result["short"]
     packaging = next(pipe.out.rglob("PACKAGING.txt")).read_text(encoding="utf-8")
     assert 'BEST LINE: "Why did you never report?"' in packaging
-    assert 'WHAT HAPPENS: The court states: "I sentence you to eight months in state jail."' in packaging
+    # The checked title + ruling words, not the raw court quote (2026-09-28 audit).
+    assert "WHAT HAPPENS: Judge Boyd" in packaging and "Outcome: Eight months in jail." in packaging
+    assert "The court states" not in packaging
 
 
 def test_vertical_source_inherits_smaller_encode_without_changing_framing(tmp_path, monkeypatch):

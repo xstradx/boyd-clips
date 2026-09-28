@@ -394,6 +394,15 @@ def cmd_thumbs(args: argparse.Namespace) -> int:
             summary = cover_gen.approve_and_generate(manifest, runner, max_images=max_images, only=only, s=s)
             print(json.dumps({k: summary[k] for k in ("steps", "images_generated_total", "model_calls_used",
                                                       "qc_failures", "review_sheet")}, indent=2))
+            # The Desktop copies still hold the PENDING note and no images until redelivered.
+            pipe = Pipeline()
+            try:
+                copy = pipe.refresh_review_package(manifest)
+            finally:
+                pipe.close()
+            print(f"review package refreshed -> {copy['today_destination']}"
+                  + (f" (copy errors: {copy['errors'] + copy['today_errors']})"
+                     if copy["errors"] or copy["today_errors"] else ""))
             print("Look at them full size and at phone size, then: "
                   f'boyd thumbs --manifest "{manifest}" --reviewed')
             return 0

@@ -1196,9 +1196,14 @@ class Pipeline:
             if label in "ABC" and len(label) == 1:
                 sources.append((f"{label}{Path(path).suffix.lower() or '.png'}", Path(path)))
         # Generation waiting for approval: put the PENDING note in front of Nathan.
-        if (review_dir / "thumbs" / "PENDING.md").is_file():
+        # Once generated, the note is stale and the rerun below removes it.
+        from . import cover_gen
+        cover_block = (result.get("short") or {}).get("vertical_thumbnail") or {}
+        pending = cover_gen.PENDING in (thumbnail.get("generation_status"), cover_block.get("generation_status"))
+        if pending and (review_dir / "thumbs" / "PENDING.md").is_file():
             sources.append(("THUMBNAILS-PENDING.md", review_dir / "thumbs" / "PENDING.md"))
         sources.append(("UPLOAD.txt", review_dir / "UPLOAD.txt"))
+        sources.append(("SHORT_DESCRIPTION.txt", review_dir / "SHORT_DESCRIPTION.txt"))
         sources.append(("thumbnail_copy.json", review_dir / "thumbnail_copy.json"))
         if result.get("workflow") == "short_only":
             sources.extend((name, review_dir / name) for name in
@@ -1238,7 +1243,7 @@ class Pipeline:
             if not errors and destination.is_dir():
                 managed_names = {
                     "longform.mp4", "short.mp4", "vertical_source.mp4", "PACKAGING.txt",
-                    "THUMBNAILS-PENDING.md",
+                    "THUMBNAILS-PENDING.md", "SHORT_DESCRIPTION.txt",
                 }
                 image_suffixes = {".jpg", ".jpeg", ".png", ".webp"}
                 for old in destination.iterdir():
@@ -1260,10 +1265,16 @@ class Pipeline:
             "today_errors": today_report["errors"],
         })
         from .locked_packaging import VERSION as packaging_version
-        if thumbnail.get("mode") == packaging_version:
-            from .upload_packaging import deliver_images
+        from .upload_packaging import deliver_images, retire_current
+        if thumbnail.get("mode") == packaging_version or (
+                thumbnail.get("mode") == cover_gen.MODE and thumbnail.get("complete") is True):
             # Also expose the four current images directly in BOYD TODAY.
-            report["packaging_delivery"]=deliver_images(review_dir,Path(today_report['destination']),BOYD_TODAY_INBOX)
+            report["packaging_delivery"] = deliver_images(
+                review_dir, Path(today_report["destination"]), BOYD_TODAY_INBOX,
+                thumbnail.get("recommended_pair"))
+        elif thumbnail.get("mode") == cover_gen.MODE:
+            # Nothing generated yet: the root must not keep another case's images.
+            retire_current(BOYD_TODAY_INBOX)
         result["review_copy"] = report
         return report
 
@@ -1275,8 +1286,8 @@ class Pipeline:
         pkg: dict[str, Any],
         result: dict[str, Any],
     ) -> Path:
-        """Write model-free, paste-ready context for Nathan's Grok Bot."""
-        case_name = case.get("defendant_name") or result.get("case_key") or "UNKNOWN"
+        """Write model-free, paste-ready context for Nathan's Grok Bot, plus
+        UPLOAD.txt and (once the Short exists) SHORT_DESCRIPTION.txt."""
         start_s = float(case["start_s"])
         start_text = str(int(start_s)) if start_s.is_integer() else str(start_s)
 
@@ -1296,9 +1307,12 @@ class Pipeline:
         )
         thumbnail = result.get("thumbnail") or {}
         thumbnail_path = thumbnail.get("file_path") if isinstance(thumbnail, dict) else None
-        files = [name for name in ("longform.mp4", "short.mp4", "vertical_source.mp4", "short_cover.png")
-                 if (review_dir/name).is_file()]
-        if thumbnail_path and Path(str(thumbnail_path)).is_file():
+        # Real names on disk: generated images are .jpg, the old compositor's .png.
+        images = {stem: next((f"{stem}{ext}" for ext in (".jpg", ".png") if (review_dir / f"{stem}{ext}").is_file()),
+                             None) for stem in ("A", "B", "C", "short_cover")}
+        files = [name for name in ("longform.mp4", "short.mp4", "vertical_source.mp4") if (review_dir/name).is_file()]
+        files += [name for name in images.values() if name]
+        if thumbnail_path and Path(str(thumbnail_path)).is_file() and Path(str(thumbnail_path)).name not in files:
             files.append(Path(str(thumbnail_path)).name)
         pairs = {
             str(row.get("label")): row
@@ -1314,10 +1328,8 @@ class Pipeline:
             raise ValueError("A/B/C recommendation must match a source-backed pair")
         if recommended not in pairs:
             recommended = "PENDING"
-        files.extend(f"{label}.png" for label in "ABC"
-                     if (review_dir / f"{label}.png").is_file() and f"{label}.png" not in files)
+        # No CASE: line - it carried the defendant's name into a text surface.
         lines = [
-            f"CASE: {censor(str(case_name).strip())}",
             f"VIDEO: {docket.video_id}:{start_text}",
             f"WHAT HAPPENS: {censor(what_happens)}",
             f'BEST LINE: "{censor(str(pkg.get("hook_line") or "UNKNOWN").strip())}"',
@@ -1345,8 +1357,25 @@ class Pipeline:
         ]
         path = review_dir / "PACKAGING.txt"
         path.write_text("\n".join(lines), encoding="utf-8")
-        suggestion = (f"Recommendation: title {recommended} + {recommended}.png from PACKAGING.txt; "
-                      if recommended in pairs else "No A/B/C recommendation yet; ")
+        suggestion = (f"Recommendation: title {recommended} + {images[recommended] or recommended + ' image'} "
+                      "from PACKAGING.txt; " if recommended in pairs else "No A/B/C recommendation yet; ")
+        short_steps = ""
+        if (review_dir / "short.mp4").is_file():
+            short_title = censor(str(pkg.get("short_title") or "UNKNOWN").strip())
+            (review_dir / "SHORT_DESCRIPTION.txt").write_text(
+                self.cfg.require("packaging.short.description_template").format(
+                    hook_line=censor(str(pkg.get("hook_line") or "").strip()),
+                    longform_url="PASTE-LONG-FORM-URL-HERE",
+                    court=self.cfg.require("source.court"),
+                    hashtags=self.cfg.get("packaging.short.hashtags", "")),
+                encoding="utf-8")
+            short_steps = (
+                "\nSHORT, after the long-form is up:\n"
+                "Upload short.mp4 as its own video. Not Made for Kids.\n"
+                f"Title: {short_title}\n"
+                f"Cover: {images['short_cover'] or 'short_cover (not generated yet)'}\n"
+                "Description: SHORT_DESCRIPTION.txt - replace PASTE-LONG-FORM-URL-HERE "
+                "with the long-form's URL first.\n")
         (review_dir / "UPLOAD.txt").write_text(
             "Upload longform.mp4 ONCE. Reuse its video ID on every retry.\n"
             + suggestion
@@ -1356,9 +1385,24 @@ class Pipeline:
             "If unavailable (including thumbnail-only tests that cannot keep titles matched), "
             "use the approved selected pair. Keep the other images in this Desktop case folder.\n"
             "Never make three uploads, rotate thumbnails pretending it is a test, or rewrite titles.\n"
-            "A separately requested Short is a different asset, not an A/B/C test upload.\n",
+            "A separately requested Short is a different asset, not an A/B/C test upload.\n"
+            + short_steps,
             encoding="utf-8")
         return path
+
+    def refresh_review_package(self, manifest_path: Path) -> dict[str, Any]:
+        """After `boyd thumbs --approve`: rewrite PACKAGING/UPLOAD/SHORT_DESCRIPTION
+        from the manifest and redeliver the Desktop copies with the new images."""
+        manifest_path = Path(manifest_path)
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        outputs = data.get("outputs") or {}
+        result = {"thumbnail": outputs.get("thumbnail") or {}, "short": outputs.get("short"),
+                  "workflow": data.get("workflow")}
+        if data.get("workflow") != "short_only":         # short-only runs write no PACKAGING.txt
+            docket = discover.Docket((data.get("source") or {}).get("video_id") or "UNKNOWN", "", 0, "", "unknown")
+            self._write_packaging_txt(manifest_path.parent, docket, data.get("case") or {},
+                                      data.get("packaging") or {}, result)
+        return self._copy_review_package(manifest_path.parent, result)
 
     def _vertical_source(self, source: Path, review_dir: Path,
                          sh_cfg: dict[str, Any]) -> dict[str, Any] | None:
@@ -1673,6 +1717,7 @@ class Pipeline:
         if failed:
             return hold("Short QC failed: " + "; ".join(failed))
         rec["ok"] = True
+        rec["floor"] = render.stamp_floor(sh_path)
         log.info("  short: %.2fs PASS - Boyd bottom (cos %.2f), %d cards %s, sides %s, %d punch-in(s), "
                  "0 early words, end card + whoosh (NCC %.2f)", sh_duration, tiles.boyd_score, len(cards),
                  rec["captions"]["card_words"], rec["captions"]["sides"], punch_runs,

@@ -355,6 +355,66 @@ def test_fake_runner_end_to_end_writes_receipts_and_publish_needs_the_review(tmp
         readiness.validate_publish_bundle(longform, short, store=store)
 
 
+def test_generation_refreshes_the_desktop_package_and_retires_another_cases_root_images(
+        tmp_path, frames, monkeypatch):
+    """2026-09-28 audit: after --approve the Desktop copies kept THUMBNAILS-PENDING.md
+    and no images, PACKAGING/UPLOAD named .png files that do not exist, and the
+    BOYD TODAY root still showed A/B/C.png from a different case."""
+    manifest, _longform, _short = make_bundle(tmp_path, frames)
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["case"]["defendant_name"] = "Jane Sample"
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+    inbox, today = tmp_path / "inbox", tmp_path / "today"
+    monkeypatch.setattr(pipeline, "REVIEW_INBOX", inbox)
+    monkeypatch.setattr(pipeline, "BOYD_TODAY_INBOX", today)
+    today.mkdir()
+    Image.new("RGB", (1280, 720), "red").save(today / "A.png")          # another case's set
+    (today / "CURRENT-PACKAGING.txt").write_text("Case: some other case\n", encoding="utf-8")
+    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
+    pipe.cfg = load_config()
+    case_dir = today / manifest.parent.name
+
+    pipe.refresh_review_package(manifest)                          # pending: the note, no images
+    assert (case_dir / "THUMBNAILS-PENDING.md").is_file()
+    assert not (today / "A.png").exists() and not (today / "CURRENT-PACKAGING.txt").exists()
+    assert next((today / "superseded-packaging").rglob("A.png")).is_file()   # moved aside, not lost
+
+    cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=5, qc=qc_ok, s=settings())
+    report = pipe.refresh_review_package(manifest)
+    assert report["errors"] == [] and report["today_errors"] == []
+    for folder in (inbox / manifest.parent.name, case_dir):
+        names = {p.name for p in folder.iterdir()}
+        assert {"A.jpg", "B.jpg", "C.jpg", "short_cover.jpg", "SHORT_DESCRIPTION.txt"} <= names
+        assert "THUMBNAILS-PENDING.md" not in names and not names & {"A.png", "B.png", "C.png"}
+    root = {p.name for p in today.iterdir() if p.is_file()}
+    assert {"A.jpg", "B.jpg", "C.jpg", "short_cover.jpg", "CURRENT-PACKAGING.txt"} <= root
+    assert str(case_dir) in (today / "CURRENT-PACKAGING.txt").read_text(encoding="utf-8")
+    review = manifest.parent
+    packaging = (review / "PACKAGING.txt").read_text(encoding="utf-8")
+    upload = (review / "UPLOAD.txt").read_text(encoding="utf-8")
+    recommended = data["packaging"]["recommended_pair"]
+    assert "- A.jpg" in packaging and "- short_cover.jpg" in packaging and ".png" not in packaging
+    assert "Jane Sample" not in packaging and "CASE:" not in packaging
+    assert f"{recommended}.jpg" in upload and "SHORT, after the long-form is up" in upload
+    assert "Cover: short_cover.jpg" in upload and "Not Made for Kids" in upload
+    short_description = (review / "SHORT_DESCRIPTION.txt").read_text(encoding="utf-8")
+    assert "PASTE-LONG-FORM-URL-HERE" in short_description
+    assert "Why did you never report?" in short_description
+
+
+def test_approval_checks_the_existing_stamp_before_restamping(tmp_path, frames):
+    """2026-09-28 audit: approve_manifest stamped first, so a long-form swapped
+    after the stamp was hashed fresh and integrity always passed."""
+    manifest, longform, _short = make_bundle(tmp_path, frames)
+    cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=5, qc=qc_ok, s=settings())
+    cover_gen.record_review(manifest)
+    Path(longform["file_path"]).write_bytes(b"a different long-form")
+    with pytest.raises(readiness.ReadinessError, match="longform hash changed after manifest stamp"):
+        readiness.approve_manifest(manifest, "B", probe=False)
+    Path(longform["file_path"]).write_bytes(b"fixture long-form")
+    assert readiness.approve_manifest(manifest, "B", probe=False)["bundle_hash"]   # positive control
+
+
 def test_b_and_c_are_text_only_edits_of_the_same_a_base(tmp_path, frames):
     manifest, _longform, _short = make_bundle(tmp_path, frames)
     runner = cover_gen.FakeRunner()

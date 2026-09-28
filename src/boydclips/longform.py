@@ -398,13 +398,17 @@ def build_longform(
     log.info("  audio: body measures %.1f LUFS -> %+.1f dB to %.0f LUFS",
              master["input_i"], master["gain_db"], master["target_i"])
     lf_cfg.setdefault("audio_bitrate", master["audio_bitrate"])
+    sting_master = render.measure_sting_loudness(intro, master["ceiling_dbfs"])
+    if sting_master:
+        log.info("  audio: sting measures %.1f LUFS -> %+.1f dB to %.0f LUFS",
+                 sting_master["input_i"], sting_master["gain_db"], sting_master["target_i"])
 
     # 7. Render.
     log.info("  render: long-form (%d pieces, %.0fs body + %.1fs sting)", len(pieces), planned, intro_s)
     duration = render.render_longform(
         source, offset, pieces, lf_cfg, out_path, crop=crop, intro=intro,
         watermark_y=wm.get("watermark_y"), watermark_right_x=wm.get("watermark_right_x"),
-        coldopen=coldopen, audio_master=master)
+        coldopen=coldopen, audio_master=master, intro_master=sting_master)
 
     record: dict[str, Any] = {
         "file_path": str(out_path),
@@ -420,7 +424,8 @@ def build_longform(
         "cuts": {"rule": "SPEC §4: pauses stay; only a black screen or an explicit call-back is cut",
                  "removed_s": round(cut_s, 3), "items": cuts,
                  "black_spans_s": [[round(a, 3), round(b, 3)] for a, b in black]},
-        "loudness": {k: v for k, v in master.items() if k != "chain"},
+        "loudness": {**{k: v for k, v in master.items() if k != "chain"},
+                     "sting": {k: v for k, v in sting_master.items() if k != "chain"} if sting_master else None},
         "source_timeline": {
             "source_path": str(source.resolve()),
             "offset_s": offset,
@@ -444,4 +449,5 @@ def build_longform(
         bad = "; ".join(f"{c['check']}={c['value']} (want {c['want']})"
                         for c in gate["checks"] if not c["ok"])
         raise LongformGateError(f"{out_path.name} failed the long-form gate: {bad}")
+    record["floor"] = render.stamp_floor(out_path)
     return record

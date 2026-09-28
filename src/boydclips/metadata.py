@@ -27,9 +27,7 @@ TOPIC_RULES = (
     ("firearm", "firearm case"),
     ("ankle monitor", "ankle monitor violation"),
     ("gps", "gps monitor violation"),
-    ("drug", "drug treatment court"),
     ("alcohol", "alcohol monitoring"),
-    ("custody", "custody dispute"),
 )
 
 
@@ -54,14 +52,14 @@ def case_tags(base: Iterable[str], case: dict[str, Any], package: dict[str, Any]
     topic_rules = (
         ("probation", "probation hearing"),
         ("revocation", "probation revocation"),
-        ("sentenc", "sentencing hearing"),
+        (r"sentenc\w*", "sentencing hearing"),
         ("bond", "bond hearing"),
         ("plea", "plea hearing"),
         ("violation", "probation violation"),
         ("warrant", "warrant hearing"),
     ) + TOPIC_RULES
-    for needle, tag in topic_rules:
-        if needle in text:
+    for needle, tag in topic_rules:     # whole words: "plea" is not in "please"
+        if re.search(rf"\b{needle}\b", text):
             candidates.append(tag)
 
     if not has_case_specific_tag(candidates):

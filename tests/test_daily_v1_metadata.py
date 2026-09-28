@@ -27,3 +27,19 @@ def test_tags_add_specific_story_topic_when_proceeding_is_generic():
 
     assert "cell phone dispute" in tags
     assert has_case_specific_tag(tags)
+
+
+def test_tags_match_whole_words_and_skip_misleading_topics():
+    """2026-09-28 audit: "please" tagged a plea hearing, "in custody" a custody
+    dispute and "drug" a drug treatment court."""
+    tags = case_tags(
+        ["judge boyd"], {"proceeding_type": "other"},
+        {"longform_title": "Judge Boyd Sends Him to 90 Days in Custody",
+         "summary": "Please explain the drug test."},
+    )
+    assert "plea hearing" not in tags
+    assert "custody dispute" not in tags
+    assert "drug treatment court" not in tags
+    pleaded = case_tags(["judge boyd"], {"proceeding_type": "other"},
+                        {"longform_title": "Judge Boyd Takes the Plea", "summary": ""})
+    assert "plea hearing" in pleaded                  # positive control: the whole word still tags
