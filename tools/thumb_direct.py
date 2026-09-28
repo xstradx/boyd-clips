@@ -519,15 +519,21 @@ def _stage_image(src: Path, dst: Path, max_side: int = 1600) -> None:
 
 
 def run_codex(prompt: str, attachments: list[tuple[str, Path]], workdir: Path, cfg: dict[str, Any],
-              extra_args: list[str] | None = None) -> dict[str, Any]:
+              extra_args: list[str] | None = None, schema: Path | None = None) -> dict[str, Any]:
     """One codex exec session: images attached, workspace-write sandbox in
-    `workdir`, structured final message. Returns the parsed JSON."""
+    `workdir`, structured final message. Returns the parsed JSON.
+
+    `schema` defaults to the A/B/C concept schema; src/boydclips/cover_gen.py
+    passes its one-image schema. `cfg["stage_max_side"]` (default 1600) caps
+    the staged attachment size - cover_gen raises it so a 1920x1080 hearing
+    frame reaches the model at its native pixels."""
     workdir.mkdir(parents=True, exist_ok=True)
     staged: list[Path] = []
+    max_side = int(cfg.get("stage_max_side") or 1600)
     for label, p in attachments:
         dst = workdir / f"{label}.png"
         if not dst.exists() or dst.stat().st_mtime < p.stat().st_mtime:
-            _stage_image(p, dst)
+            _stage_image(p, dst, max_side=max_side)
         staged.append(dst)
     codex = shutil.which("codex") or shutil.which("codex.cmd")
     if not codex:
@@ -542,7 +548,7 @@ def run_codex(prompt: str, attachments: list[tuple[str, Path]], workdir: Path, c
         cmd += ["-m", str(cfg["model"])]
     cmd += ["-c", f'model_reasoning_effort="{cfg.get("effort", "medium")}"',
             "--sandbox", "workspace-write", "--skip-git-repo-check",
-            "-C", str(workdir), "-o", str(last), "--output-schema", str(SCHEMA)]
+            "-C", str(workdir), "-o", str(last), "--output-schema", str(schema or SCHEMA)]
     if extra_args:
         cmd += extra_args
     cmd += ["-"]

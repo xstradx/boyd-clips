@@ -910,6 +910,8 @@ packaging:
     # Thompson, 2026-08-17 — built from the video itself, no image model. The
     # direct block below is kept intact so flipping back is one line once an
     # image route exists again.
+    # 2026-09-28: `mode` only applies to packages that are NOT locked A/B/C
+    # (none of the current produce routes); locked packages use `generate` below.
     mode: legacy
     direct:
       # 2026-09-16 (Nathan: "make DeepSeek the production brain"): the direction
@@ -926,6 +928,42 @@ packaging:
       max_text_words: 12        # complete meaningful copy, including attribution; never cut a thought to fit seven
       ocr_min_recall: 0.6
       hero_face_min_frac: 0.28
+
+    # 2026-09-28 - THE DEFAULT ROUTE for locked A/B/C packages (every produce
+    # route): src/boydclips/cover_gen.py, image-model generation from the real
+    # hearing frame + style references, the recipe Nathan approved on Moore
+    # (out/review/2026-09-21_Moore-final-package/evidence/thumbnail-prompts.md).
+    # The daily/case run only PREPARES: prompts, the chosen frame (native
+    # pixels, never upscaled), copy and hashes, and a PENDING record. Nothing is
+    # generated until `boyd thumbs --case KEY --approve`. Arrow on A only; the
+    # Short cover puts the defendant on top.
+    #
+    # local_compositor: true brings back packaging_art / short_thumbnail -
+    # rejected 2026-09-24 ("you ruined those short thumbnails"). Comparison only;
+    # approval and publish refuse compositor output.
+    local_compositor: false
+    generate:
+      runner: codex_cli          # codex_cli | fake (fake spends nothing; tests/dry runs)
+      # Passed to `codex exec -m`. null = the Codex CLI default. NOT
+      # direct.model above: that is the Claude brain, which codex rejects.
+      codex_model: null
+      effort: medium
+      timeout_s: 900
+      max_images_per_approval: 5  # A_base, B, C, A (+arrow), cover
+      style_refs:
+        landscape: [assets/reference/style_audit_the_court.jpg]
+        short: [docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png,
+                docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png]
+      # OPEN for Nathan: the Moore recipe puts A/B/C text in the lower 22 %;
+      # NATHAN_RULES R33 says top of frame. Recipe value until he decides.
+      text_band: lower
+      # OPEN for Nathan: the approved Moore cover circles the defendant;
+      # only the arrow was decided (none on the cover). Recipe value.
+      cover_circle: true
+      min_size: {landscape: [1280, 720], cover: [900, 1600]}
+      aspect_tolerance: 0.02
+      arrow_min_frac: 0.002       # largest red blob the A arrow edit adds (320x180 grid); Audit ref arrow = 0.0037
+      arrow_absent_max_frac: 0.0008  # B, C: Moore B/C vs A measured 0.0000
 
     # Which half of the 2-up holds the judge. ASSUMPTION, not a measurement:
     # taken from JgvW7oCQxuI, where the right tile is the taller one (640x500

@@ -24,9 +24,15 @@ def desktop() -> Path:
 
 def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
                    recommended_pair: str | None = None) -> dict:
-    """Save and verify all four requested images in both visible destinations."""
-    names=('A.png','B.png','C.png','short_cover.png')
-    sources={name:require_thumbnail(review_dir/name) for name in names}
+    """Save and verify all four requested images in both visible destinations.
+
+    Compositor files are PNG; generated ones (cover_gen) are JPEG under 2 MB.
+    Each keeps its own extension so a JPEG is never delivered as '.png'."""
+    sources={}
+    for stem in ('A','B','C','short_cover'):
+        found=[review_dir/f'{stem}{ext}' for ext in ('.png','.jpg') if (review_dir/f'{stem}{ext}').is_file()]
+        path=found[0] if found else review_dir/f'{stem}.png'
+        sources[path.name]=require_thumbnail(path)
     result={}
     for folder in dict.fromkeys([case_folder,today_folder]):
         folder.mkdir(parents=True,exist_ok=True)
@@ -39,7 +45,7 @@ def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
                     backup=folder/'superseded-packaging'/sha256_file(target)[:12]/name
                     backup.parent.mkdir(parents=True,exist_ok=True)
                     if not backup.exists():shutil.copy2(target,backup)
-                staged=target.with_name(target.stem+'.copying.png')
+                staged=target.with_name(target.stem+'.copying'+target.suffix)
                 shutil.copy2(source,staged)
                 if sha256_file(staged)!=digest:raise IOError(f'Packaging copy mismatch: {target}')
                 staged.replace(target)
@@ -64,11 +70,13 @@ def prepare(evidence: dict) -> dict:
     folder = desktop() / "BOYD TODAY" / Path(evidence["manifest_path"]).parent.name
     folder.mkdir(parents=True, exist_ok=True)
     variants = []
+    delivered = {}
     for label in "ABC":
         source = require_thumbnail(Path(thumbnails[label]))
-        target = folder / f"{label}.png"
+        target = folder / f"{label}{source.suffix.lower() or '.png'}"
         if source.resolve() != target.resolve():
             shutil.copy2(source, target)
+        delivered[label] = str(target)
         variants.append({**pairs[label], "thumbnail": str(source.resolve()),
                          "thumbnail_sha256": sha256_file(source)})
     for name in ("PACKAGING.txt", "UPLOAD.txt"):
@@ -77,10 +85,12 @@ def prepare(evidence: dict) -> dict:
             shutil.copy2(source, folder / name)
     manifest_path=Path(evidence['manifest_path'])
     manifest=json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.is_file() else {}
-    if (manifest.get('outputs') or {}).get('short') or manifest_path.with_name('short_cover.png').is_file():
+    if ((manifest.get('outputs') or {}).get('short') or manifest_path.with_name('short_cover.png').is_file()
+            or manifest_path.with_name('short_cover.jpg').is_file()):
         deliver_images(manifest_path.parent,folder,desktop()/'BOYD TODAY',pkg["recommended_pair"])
     signature = hashlib.sha256(json.dumps(variants, sort_keys=True).encode()).hexdigest()
     return {"packaging": pkg, "variants": variants, "signature": signature, "desktop_case_folder": str(folder),
+            "delivered": delivered,
             "video_count": 1, "recommended_pair": pkg["recommended_pair"],
             "selected_label": selected_label,
             "selected_pair": next(variant for variant in variants if variant["label"] == selected_label)}
@@ -101,9 +111,11 @@ def apply(publisher, remote_id: str, prepared: dict) -> dict:
         raise RuntimeError("Test & Compare failed or is unverified; retain the uploaded video ID")
     else:
         selected = prepared["selected_label"]
+        delivered = prepared.get("delivered") or {}
         receipt = {**receipt, "video_id": remote_id, "status": f"fallback_{selected}",
-                   "pair": selected, "saved": [str(Path(prepared["desktop_case_folder"]) / f"{label}.png")
-                                             for label in "ABC" if label != selected]}
+                   "pair": selected, "saved": [delivered.get(label) or
+                                               str(Path(prepared["desktop_case_folder"]) / f"{label}.png")
+                                               for label in "ABC" if label != selected]}
     receipt["signature"] = prepared["signature"]
     path = Path(prepared["desktop_case_folder"]) / "UPLOAD-RESULT.json"
     path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")

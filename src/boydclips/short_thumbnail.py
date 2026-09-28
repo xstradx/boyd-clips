@@ -1,4 +1,11 @@
-"""Build a 9:16 Short thumbnail from authentic, unaltered source frames."""
+"""Build a 9:16 Short thumbnail locally - OFF by default.
+
+build_default() is the compositor cover Nathan rejected 2026-09-24 ("you ruined
+those short thumbnails"); build() stacks two frames for an approved local
+directive. Neither runs unless packaging.thumbnail.local_compositor is true.
+The default Short cover is generated from the real frame by cover_gen (the
+Moore recipe, defendant on top, no arrow) after `boyd thumbs ... --approve`.
+"""
 from __future__ import annotations
 
 import hashlib

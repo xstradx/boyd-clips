@@ -23,6 +23,12 @@ from .metadata import has_case_specific_tag
 # wording was built into real files and re-checked, may do that.
 THUMBNAIL_TEXT_ONLY_MODE = "thumbnail_text_only"
 
+# The rejected local compositor's cover layout name (packaging_art.COVER_LAYOUT),
+# kept as a string so readiness does not import the compositor. Its records
+# still validate technically; publish refuses compositor A/B/C (see
+# _require_publishable_thumbnails).
+LEGACY_COVER_LAYOUT = "moore_large_faces_white_red_v1"
+
 
 class ReadinessError(RuntimeError):
     """A review bundle is incomplete, stale, invalid, or unapproved."""
@@ -486,7 +492,9 @@ def _require_candidates(
     manifest_dir: Path | None = None,
 ) -> dict[str, str]:
     mode = str(thumbnail.get("mode") or "")
-    from . import locked_packaging
+    from . import cover_gen, locked_packaging
+    if mode == cover_gen.MODE:
+        return _require_generated_candidates(thumbnail)
     if mode == locked_packaging.VERSION:
         paths = thumbnail.get("candidates") or {}
         variants = thumbnail.get("variants") or {}
@@ -498,8 +506,11 @@ def _require_candidates(
             if variants[label].get("layout") != locked_packaging.LAYOUTS[label]:
                 raise ReadinessError(f"thumbnail {label} has the wrong locked layout")
             geometry=variants[label].get('geometry') or {}
-            if label in ('A','B') and not geometry.get('arrow_on_defendant'):
-                raise ReadinessError(f'thumbnail {label} requires the defendant arrow')
+            # Nathan 2026-09-28, asked directly: "A only". B and C carry no arrow.
+            if label == 'A' and not geometry.get('arrow_on_defendant'):
+                raise ReadinessError('thumbnail A requires the defendant arrow')
+            if label in ('B', 'C') and geometry.get('arrow_on_defendant'):
+                raise ReadinessError(f'thumbnail {label} must not carry an arrow (the arrow is A only)')
             if label=='C' and not geometry.get('banner_only'):
                 raise ReadinessError('thumbnail C requires the short top banner')
             if variants[label].get("sha256") != sha256_file(path):
@@ -545,6 +556,84 @@ def _require_candidates(
     # it because there is no concept to select.
     path = require_thumbnail(Path(str(thumbnail.get("file_path") or "")))
     return {"L": str(path.resolve())}
+
+
+def _require_generated_candidates(thumbnail: dict[str, Any]) -> dict[str, str]:
+    """Generated-from-frames A/B/C (cover_gen).
+
+    PENDING is not a failure: the package must be complete and unchanged
+    (prompts, frames, style refs, hashes, the arrow-on-A-only plan) and it
+    returns no candidates. GENERATED must carry valid receipts for every image.
+    The human visual review is NOT checked here - it belongs to approval and
+    publish (_require_publishable_thumbnails)."""
+    from . import cover_gen
+    try:
+        if thumbnail.get("generation_status") == cover_gen.PENDING:
+            if thumbnail.get("candidates"):
+                raise ReadinessError("a pending thumbnail set cannot carry candidates")
+            record = cover_gen.check_pending(thumbnail.get("pending_path") or "",
+                                             thumbnail.get("pending_sha256"))
+            steps = {row["step"] for row in record["plan"]}
+            if not {"A_base", "B", "C", "A"} <= steps:
+                raise ReadinessError("the pending generation package lacks the A/B/C steps")
+            variants = thumbnail.get("variants") or {}
+            for label in "ABC":
+                if record["copy"][label]["text"] != (variants.get(label) or {}).get("thumbnail_text"):
+                    raise ReadinessError(f"pending thumbnail {label} copy differs from the generation package")
+            return {}
+        return cover_gen.verify_landscape(thumbnail)
+    except cover_gen.CoverGenError as exc:
+        raise ReadinessError(str(exc)) from exc
+
+
+def _require_publishable_thumbnails(data: dict[str, Any]) -> None:
+    """Approval and publish: generated AND human-reviewed thumbnails only.
+
+    Moved here from candidate readiness (2026-09-28): the daily run always stops
+    at "generation pending", so requiring a passed review there meant no daily
+    bundle could ever be ready, while publish must still refuse without it."""
+    from . import cover_gen, locked_packaging
+    outputs = data.get("outputs") or {}
+    thumbnail = outputs.get("thumbnail") or {}
+    mode = str(thumbnail.get("mode") or "") if isinstance(thumbnail, dict) else ""
+    if mode == cover_gen.MODE:
+        if thumbnail.get("generation_status") != cover_gen.GENERATED:
+            raise ReadinessError(
+                "thumbnails are pending generation - nothing has been generated yet ("
+                + str(thumbnail.get("approve_command") or "boyd thumbs ... --approve")
+                + "); approval and publish need generated, reviewed thumbnails")
+        try:
+            current = cover_gen.verify_landscape(thumbnail)
+            cover_gen.verify_review(thumbnail.get("visual_review"), current)
+        except cover_gen.CoverGenError as exc:
+            raise ReadinessError(str(exc)) from exc
+    elif mode == locked_packaging.VERSION:
+        raise ReadinessError(
+            "A/B/C are local-compositor renders, rejected 2026-09-24 ('you ruined those short "
+            "thumbnails'); approval and publish need generated, reviewed thumbnails")
+    _require_cover_review(outputs.get("short") or {})
+
+
+def _require_cover_review(short: dict[str, Any]) -> None:
+    """The Short cover's full-size and phone-size review (approval/publish time)."""
+    if not short.get("vertical_thumbnail_required"):
+        return
+    from . import cover_gen
+    vertical = short.get("vertical_thumbnail") or {}
+    if vertical.get("mode") == cover_gen.MODE:
+        if vertical.get("generation_status") != cover_gen.GENERATED:
+            raise ReadinessError(
+                "the Short cover is pending generation; approval and publish need a generated, "
+                "reviewed cover")
+        try:
+            cover_gen.verify_cover(vertical, Path(short["file_path"]) if short.get("file_path") else None)
+            cover_gen.verify_review(vertical.get("visual_review"), {"cover": vertical["file_path"]})
+        except cover_gen.CoverGenError as exc:
+            raise ReadinessError(str(exc)) from exc
+        return
+    review = vertical.get("visual_review") or {}
+    if review.get("full_size") != "passed" or review.get("phone_size") != "passed":
+        raise ReadinessError("Short vertical thumbnail needs full-size and phone-size visual review")
 
 
 def _review_package_for_copy(
@@ -718,12 +807,16 @@ def _require_packaging_pairs(
         except ValueError as exc:
             raise ReadinessError(str(exc)) from exc
         thumbnail = _outputs(data)[2]
-        if thumbnail_mode != locked_packaging.VERSION:
+        from . import cover_gen
+        if thumbnail_mode not in (locked_packaging.VERSION, cover_gen.MODE):
             raise ReadinessError("locked packaging cannot use an old or wording-only thumbnail layout")
         _require_candidates(thumbnail, manifest_dir=manifest_dir)
+        fields = ("title", "thumbnail_text", "thumbnail_yellow", "thumbnail_yellow_words")
+        if thumbnail_mode == locked_packaging.VERSION:
+            fields += ("layout",)
         for label, pair in pairs.items():
             record = (thumbnail.get("variants") or {}).get(label) or {}
-            for field in ("title", "thumbnail_text", "thumbnail_yellow", "thumbnail_yellow_words", "layout"):
+            for field in fields:
                 if record.get(field) != pair[field]:
                     raise ReadinessError(f"thumbnail {label} does not match its locked {field}")
         return pairs
@@ -863,6 +956,7 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
     _require_qc(data)
     candidates = _require_candidates(thumbnail, manifest_dir=manifest_path.parent)
     pairs = _require_packaging_pairs(data, manifest_dir=manifest_path.parent)
+    _require_publishable_thumbnails(data)
     selected_label = str(selected_label or "").upper()
     if set(candidates) != {"A", "B", "C"}:
         raise ReadinessError(
@@ -931,7 +1025,18 @@ def validate_candidate_bundle(
             _require_vertical_source(data, probe=True)
     case_key = _case_key(longform, short)
     notes: list[str] = []
-    if set(candidates) != {"A", "B", "C"}:
+    from . import cover_gen
+    if _thumbnail_mode(data) == cover_gen.MODE:
+        if thumbnail.get("generation_status") == cover_gen.PENDING:
+            notes.append(
+                f"thumbnails: generation PENDING - {thumbnail.get('estimated_images')} image(s) "
+                "planned, nothing generated or spent; approve with: "
+                f"{thumbnail.get('approve_command')}. Approval and publish refuse until the "
+                "thumbnails are generated and reviewed")
+        elif not (thumbnail.get("visual_review") or {}).get("items"):
+            notes.append("thumbnails generated; Nathan's full-size and phone-size review is still "
+                         "required before approval/publish (boyd thumbs ... --reviewed)")
+    elif set(candidates) != {"A", "B", "C"}:
         notes.append(
             "thumbnail mode is legacy: one composited image was produced "
             f"({candidates.get('L', 'unknown')}); no A/B/C generated candidates exist"
@@ -982,34 +1087,48 @@ def _require_editorial_clearance(short: dict[str, Any]) -> None:
 def _require_vertical_short_thumbnail(
     short: dict[str, Any], *, allow_historical_models: bool = False,
 ) -> None:
+    """Candidate-stage checks for the Short cover: technical, not the human look.
+
+    Generated covers (cover_gen): a PENDING cover needs a complete, unchanged
+    generation package with a <=4-word cover text bound to this Short; a
+    GENERATED cover needs its receipt, no arrow, 9:16 and the minimum size.
+    Older local-recipe records need 9:16 at the minimum size (not the
+    compositor's exact 1080x1920 - the approved generated covers are 941x1672).
+    The full-size/phone-size visual review moved to approval/publish
+    (_require_cover_review) on 2026-09-28."""
     if not short.get("vertical_thumbnail_required"):
         return
-    from PIL import Image
+    from . import cover_gen
     vertical = short.get("vertical_thumbnail") or {}
-    if short.get('vertical_thumbnail_layout') and vertical.get('layout')!=short['vertical_thumbnail_layout']:
-        raise ReadinessError('Short cover does not use the required Moore layout')
+    short_path = Path(short["file_path"]) if short.get("file_path") else None
+    if vertical.get("mode") == cover_gen.MODE:
+        try:
+            if vertical.get("generation_status") == cover_gen.GENERATED:
+                cover_gen.verify_cover(vertical, short_path)
+            else:
+                cover_gen.verify_pending_cover(vertical, short_path)
+        except cover_gen.CoverGenError as exc:
+            raise ReadinessError(str(exc)) from exc
+        return
     path = Path(vertical.get("file_path") or "")
     if not path.is_file():
         raise ReadinessError("Short package requires a separate 9:16 vertical thumbnail")
     require_thumbnail(path)
-    with Image.open(path) as image:
-        if image.size != (1080, 1920):
-            raise ReadinessError(f"Short vertical thumbnail must decode at 1080x1920, got {image.size}")
+    try:
+        cover_gen.check_geometry(path, "portrait")
+    except cover_gen.CoverGenError as exc:
+        raise ReadinessError(f"Short vertical thumbnail: {exc}") from exc
     if vertical.get("sha256") != sha256_file(path):
         raise ReadinessError("Short vertical thumbnail hash changed")
     if vertical.get("short_sha256") != sha256_file(Path(short["file_path"])):
         raise ReadinessError("Short vertical thumbnail is not bound to the current Short")
     want_model = _configured_model("packaging.thumbnail.direct.model")
-    from .packaging_art import COVER_LAYOUT
-    fixed_reference = vertical.get('layout') == COVER_LAYOUT and bool(vertical.get('source_faces'))
+    fixed_reference = vertical.get('layout') == LEGACY_COVER_LAYOUT and bool(vertical.get('source_faces'))
     if not fixed_reference and vertical.get("direction_model") != want_model and not allow_historical_models:
         raise ReadinessError(
             f"Short vertical thumbnail direction model is "
             f"{vertical.get('direction_model') or 'unrecorded'}, not the configured {want_model}"
         )
-    review = vertical.get("visual_review") or {}
-    if review.get("full_size") != "passed" or review.get("phone_size") != "passed":
-        raise ReadinessError("Short vertical thumbnail needs full-size and phone-size visual review")
 
 
 def validate_publish_bundle(
@@ -1037,6 +1156,7 @@ def validate_publish_bundle(
     _require_qc(data)
     candidates = _require_candidates(thumbnail, manifest_dir=manifest_path.parent)
     pairs = _require_packaging_pairs(data, manifest_dir=manifest_path.parent)
+    _require_publishable_thumbnails(data)
     selection = thumbnail.get("selection") or {}
     selected_label = str(selection.get("label") or "")
     package_selection = (data.get("packaging") or {}).get("selection") or {}
