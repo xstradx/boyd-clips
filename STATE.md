@@ -22,6 +22,10 @@ Nathan: *"please make sure you dont miss any of the steps i know i just kept say
 - [x] Moore generation test (approved, 5 images, codex gpt-6-astra — the Codex default gpt-6-sol is refused on a ChatGPT login, pinned `generate.codex_model`). Output scratchpad/moore_gen/thumbs/native: A/B/C 1672x941, cover 941x1672; B/C faces identical to A; cover defendant top + circle, Boyd bottom. QC: A text 'inside frame' margin flag (closing quote near right edge). Weakness: calm expressions in the chosen frame. Sent to Nathan; awaiting his verdict. Decided: text band "depends" -> auto (open band off faces); cover words "depends" -> brain picks Boyd's line or the outcome (`cover_text`, brain chose REPORTING IS SO EASY on Moore); mild swear words stay uncensored. Still open: circle on the cover; C banner vs lower line; grading; yellow words; 5 vs 4 images.
 - [ ] One full case end to end, shown to Nathan before anything is automated.
 
+- [x] Nathan on the Moore set: generator "really good"; 3rd thumbnail + the video "idek who would click". -> R61 stranger click check (separate brain call on title+thumb words only; <6 rewritten; still-weak flagged). Moore live: C 3 -> 5, B 7, A/C flagged weak.
+- [x] "judge always looks upset angry or displeased ... defendant fitting to whatever the title is" -> R62 expression search over the whole banger (Boyd displeased|yelling, defendant = brain-chosen look). Moore: Boyd 0.167, defendant nervous 0.173 vs calm old frames.
+- [ ] Finder vs Nathan on Moore: finder scores its shifting-story exchange 7; calibration attempt dropped Porus -> reverted. Open whether that kind of caught lie counts.
+
 ### Auditor findings still to fix (6 auditors, 2026-09-28; evidence in scratchpad/audit)
 Pipeline wiring
 - [x] Readiness: pending thumbnails are a note, not a failure; approval/publish refuse pending/unreviewed/compositor images; arrow on A only; aspect + size + generation-receipt checks. Merged b5050a3.
