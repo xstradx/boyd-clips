@@ -481,6 +481,31 @@ def detect_tile_grid(
     return tiles
 
 
+TILE_SEAM_RATIO = 10.0     # short_tiles.SEAM_RATIO: two cameras meet at 15-18x, a door frame 8.5x
+
+
+def _seam_ratio(source: Path, x: int, samples_per_s: float = 0.2) -> float | None:
+    """How sharply column x differs from x+1 against its neighbourhood, over
+    sampled frames (median). Two cameras meeting there: well above
+    TILE_SEAM_RATIO; one continuous picture: close to 1. None when the file
+    cannot be sampled or a band gutter already separates the halves."""
+    try:
+        import numpy as np
+    except ImportError:                      # pragma: no cover
+        return None
+    stack, w, h = _gray_stack(source, samples_per_s)
+    if stack is None or len(stack) < 2 or not 45 <= x < w - 45:
+        return None
+    mid = stack[:, :, x - 44:x + 46].astype(np.float32)
+    # a dark gutter at the middle is a measured separation, not a picture
+    if float(mid[:, :, 40:50].mean()) < TILE_BLACK_LEVEL:
+        return None
+    d = np.median(np.abs(np.diff(mid, axis=2)).mean(axis=1), axis=0)      # per-column, median over frames
+    centre = float(d[43:46].max())
+    neigh = np.concatenate([d[:38], d[52:]])
+    return centre / max(float(np.median(neigh)), 0.5)
+
+
 def detect_tile_crops(
     source: Path,
     inset: int = 6,
@@ -504,6 +529,14 @@ def detect_tile_crops(
 
     Returns (left_crop, right_crop) as ffmpeg `crop=` arguments in the SOURCE
     frame's coordinates, or None when the halves are not stably letterboxed.
+
+    2026-09-28: THE SHORT NO LONGER USES THIS. It picks Boyd's tile and the
+    defendant's by who is in them (src/boydclips/short_tiles.py): this
+    function keeps the two most ACTIVE tiles with no role check (it kept an
+    attorney and dropped the defendant on XhlKwGPztS8). What changed here
+    for the remaining callers: the fallback no longer halves a frame that has
+    no seam in the middle - a single camera (X4fifbLpvYs) is one picture, and
+    halving it silently called its halves two people.
     """
     src_w, src_h = probe_dimensions(source)
     if not src_w or not src_h:
@@ -537,6 +570,11 @@ def detect_tile_crops(
             return cuts[0], cuts[1]
 
     half = src_w // 2
+    ratio = _seam_ratio(source, half, samples_per_s)
+    if ratio is not None and ratio < TILE_SEAM_RATIO:
+        log.warning("framing: no seam at the middle of the frame (x=%d, ratio %.1f < %.0f) - one camera, "
+                    "not halving it", half, ratio, TILE_SEAM_RATIO)
+        return None
 
     out: list[str] = []
     for side, x_off in (("left", 0), ("right", half)):

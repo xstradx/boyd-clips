@@ -845,7 +845,12 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             press = [x for x in reversed(lines[:idx(first_obj)])
                      if x.window == window and x.start >= look and _snap(x)
                      and _line_speaker(x, speakers) in ("unknown", _BOYD)]
-            if press:
+            # the grilling starts on her QUESTION ("So why didn't you report?"):
+            # the earliest one in reach; otherwise the nearest press line
+            questions = [x for x in press if x.text.rstrip().endswith("?")]
+            if questions:
+                opener_obj = questions[-1]
+            elif press:
                 opener_obj = press[0]
         lead = 0
         while lead < len(opener_obj.words) - 1 and _LEAD_FILLER.match(opener_obj.words[lead].w):
@@ -970,15 +975,21 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         #    answer to the ending
         k = min(kept) - 1
         floor_t = lines[min(kept)].start - float(c["extend_back_s"])
-        while dur(kept) < lo_s and k >= 0 and lines[k].window == window and lines[k].start >= floor_t:
-            if dur(kept | {k}) > hi_s:
-                break
-            kept.add(k)
-            omitted.pop(k, None)
-            k -= 1
-        if speakers:
-            while len(kept) > 1 and _line_speaker(lines[min(kept)], speakers) != _BOYD:
-                kept.discard(min(kept))
+        if dur(kept) < lo_s:
+            added: list[int] = []
+            while k >= 0 and lines[k].window == window and lines[k].start >= floor_t:
+                if dur(kept) >= lo_s and (not speakers or _line_speaker(lines[min(kept)], speakers) == _BOYD):
+                    break                                        # long enough, and it opens on Boyd
+                if dur(kept | {k}) > hi_s:
+                    break
+                kept.add(k)
+                added.append(k)
+                omitted.pop(k, None)
+                k -= 1
+            if speakers:
+                # never open on someone else: give back the lines above Boyd's
+                while added and _line_speaker(lines[min(kept)], speakers) != _BOYD:
+                    kept.discard(added.pop())
         if dur(kept) < lo_s and ending_last + 1 < len(lines):
             nxt = ending_last + 1
             if (lines[nxt].window == window and lines[nxt].start - lines[ending_last].end <= 1.5
