@@ -88,6 +88,16 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         ("ffprobe", "measures rendered durations"),
     ]:
         path = shutil.which(tool)
+        if tool == "yt-dlp":
+            # The pipeline pins source.yt_dlp (three installs exist); report
+            # the one it will actually run, not whichever PATH finds first.
+            try:
+                pinned = str(load_config().get("source.yt_dlp") or "")
+            except Exception:
+                pinned = ""
+            if pinned:
+                path = pinned if Path(pinned).is_file() else None
+                why = f"source.yt_dlp points at a missing file: {pinned}"
         print(f"  [{'ok ' if path else 'MISS'}] {tool:10s} {path or '-- ' + why}")
         ok &= bool(path)
 

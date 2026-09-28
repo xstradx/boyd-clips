@@ -48,12 +48,12 @@ Long-form
 - [ ] Dead-air rule conflicts (spec: pauses stay; code: 25 s; scripts: 4 s).
 - [ ] Watermark lands on black bands; no post-render gate; no loudness mastering (-18..-21 LUFS).
 Sourcing
-- [ ] Discovery drops any stream older than 4 days (09-17/21/22/23 dockets lost); jury streams not filtered.
-- [ ] cleanup() deletes scored.json + transcript backups after 3 days.
-- [ ] Section-cache names round start time -> up to 1 s caption/cut misalignment.
-- [ ] Whisper fallback writes silence as "you" every 30 s; transcript cache ignores requested source.
-- [ ] Failed runs leave empty review folders with no FAILED record.
-- [ ] Model timestamps kept silently when a quote isn't found.
+- [x] Discovery: logged backlog from the newest ANALYSED docket (20 streams / 30 days max), jury-only streams dropped, docket+jury flagged. 09-17..09-25: keeps 10 (old rule 4). Merged f2426ce. Open: jury portion of mixed streams still read; 08-24..09-03 (11 streams) need `source.backlog_from` — Nathan's call.
+- [x] cleanup() deletes stale media only; scored.json / bangers.json / transcripts kept per retention keys.
+- [ ] Section-cache names round start time -> up to 1 s caption/cut misalignment. (long-form agent)
+- [x] Whisper VAD on (10 invented tokens -> 0 on padded court audio); cache keyed by source/model; splices go to a separate file.
+- [x] Failed runs write FAILED.json (stage, error, files); partial short-only folders no longer block a retry.
+- [x] Ungrounded model times flagged (`grounding_warnings`) and held to the case window. Manifests carry transcript source+sha256, session. One yt-dlp pinned (`source.yt_dlp`, pythoncore-3.14 2026.08.19), doctor reports it.
 Thumbnails
 - [ ] Live A/B/C + Short cover are the rejected compositor (faces Lanczos-upscaled 4-6x). Moore recipe exists nowhere in code.
 - [ ] short_cover_text can be 5-6 words; cover refuses >4 after the renders are done.
