@@ -443,12 +443,18 @@ class Pipeline:
             saved = json.loads(cache.read_text(encoding="utf-8"))
             if saved.get("version") == banger_finder.VERSION:
                 found = saved
+        # Jury trials are closed-room Zoom audio (SPEC §2: always drop). On a
+        # mixed docket+jury stream only the non-trial hearings are read.
+        jury = {id(c) for c in scored if c.get("proceeding_type") == "trial_segment"}
+        hearings = [(max(0.0, float(c["start_s"]) - 30.0), float(c["end_s"]) + 30.0)
+                    for c in scored if id(c) not in jury]
         if found is None:
-            log.info("  bangers: reading %s of captions", hhmmss(transcript.duration_s))
+            log.info("  bangers: reading %s of captions (%d jury segment(s) skipped)",
+                     hhmmss(transcript.duration_s), len(jury))
             found = banger_finder.find(
                 self.analyzer, transcript,
                 workers=int(self.cfg.get("analysis.banger_finder.workers", 4)),
-                min_score=1)
+                min_score=1, only=hearings if jury else None)
             if found["errors"]:
                 # A window the brain never read is a hole in the pick, not a
                 # "no banger". Fail loudly rather than rank a half-read stream.
@@ -465,6 +471,11 @@ class Pipeline:
             case.setdefault("rubric_total", case.get("total_score"))
             case["banger"] = best
             case["banger_version"] = banger_finder.VERSION
+            if id(case) in jury:
+                case["eligible"] = False
+                case["ineligible_reason"] = "jury trial segment - closed-room Zoom audio (SPEC §2)"
+                case["total_score"] = 0.0
+                continue
             if not case["safety"]["safety_pass"]:
                 case["eligible"] = False                  # never picked, whatever the banger
                 if not case.get("ineligible_reason"):

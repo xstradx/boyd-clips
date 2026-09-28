@@ -104,3 +104,29 @@ def test_end_time_uses_the_caption_entry_holding_the_last_word():
            "exchange": [], "flavour": "caught_lie", "why": "x", "score": 8}
     b = bf.ground(raw, Transcript("v", words), 0, 10)
     assert b.start_s == 0.0 and b.end_s == pytest.approx(4.0 + 0.8)
+
+
+def test_jury_segments_are_not_read_and_never_picked(tmp_path, monkeypatch):
+    seen = {}
+    banger = {"video_id": "vid", "start_s": 120.0, "end_s": 150.0, "score": 9, "flavour": "argues_back",
+              "why": "x", "exchange": [], "start_quote": "q", "end_quote": "q"}
+
+    def fake_find(*a, **k):
+        seen["only"] = k.get("only")
+        return {"version": bf.VERSION, "bangers": [banger], "ungrounded": [], "errors": []}
+    monkeypatch.setattr(bf, "find", fake_find)
+    pipe, docket = _pipe(tmp_path, None)
+    jury = {**_case(100, 200), "proceeding_type": "trial_segment"}
+    plea = {**_case(400, 500), "proceeding_type": "plea"}
+    out = pipe._apply_bangers(docket, _tr(), [jury, plea])
+    assert seen["only"] == [(370.0, 530.0)]
+    by = {c["start_s"]: c for c in out}
+    assert not by[100]["eligible"] and "jury" in by[100]["ineligible_reason"]
+
+
+def test_find_only_reads_the_given_spans():
+    analyzer = SimpleNamespace(find_bangers=Mock(return_value={"bangers": []}))
+    long = _tr(" ".join(["word"] * 2000), start=0.0)
+    bf.find(analyzer, long, only=[(100.0, 200.0), (1500.0, 1600.0)], workers=1)
+    texts = [c.args[0] for c in analyzer.find_bangers.call_args_list]
+    assert len(texts) == 2 and all("[01:40]" in texts[0] or "[25:00]" in t for t in texts)

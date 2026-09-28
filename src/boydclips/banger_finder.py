@@ -177,10 +177,26 @@ def _dedupe(found: list[Banger]) -> list[Banger]:
     return sorted(out, key=lambda x: x.start_s)
 
 
+def _merge(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    out: list[tuple[float, float]] = []
+    for a, b in sorted(spans):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
 def find(analyzer, transcript: Transcript, start_s: float = 0.0, end_s: float | None = None,
-         workers: int = 4, min_score: int = 5) -> dict[str, Any]:
-    """Scan [start_s, end_s] of one stream. Returns bangers plus what was dropped."""
-    spans = list(windows(transcript, start_s, end_s))
+         workers: int = 4, min_score: int = 5,
+         only: list[tuple[float, float]] | None = None) -> dict[str, Any]:
+    """Scan [start_s, end_s] of one stream - or only the `only` spans (e.g. the
+    non-jury hearings of a mixed docket+jury stream). Returns bangers plus what
+    was dropped."""
+    if only is not None:
+        spans = [w for a, b in _merge(only) for w in windows(transcript, a, b)]
+    else:
+        spans = list(windows(transcript, start_s, end_s))
 
     def one(span):
         a, b = span
