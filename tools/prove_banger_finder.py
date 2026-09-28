@@ -43,11 +43,15 @@ POSITIVES = [
     ("Moore why didn't you report", "Y3UGSc7Cx3Q", 7954, 300),
     ("Porus no-contact", "Y3UGSc7Cx3Q", 8669, 360),
     ("Valdez bedroom fight", "g8D85ATxkGk", 10914, 300),
+    # rival's most-viewed Boyd clip (891k): scolding -> handcuffs on camera
+    ("Handcuffs 20-year-old (891k)", "h0UH9b8ymco", 6722, 180),
 ]
 # name, video, dud span start, end, scan start, scan end
 NEGATIVES = [
     ("Late lawyer reset", "aI8GLUUI05Q", 123, 372, 0, 600),
     ("Escobar paperwork mix-up", "X4fifbLpvYs", 10480, 10600, 10300, 10900),
+    # Boyd reading the probation report aloud just before the handcuffs
+    ("Probation report read aloud", "h0UH9b8ymco", 6613, 6700, 6500, 6720),
 ]
 
 

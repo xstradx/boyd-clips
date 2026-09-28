@@ -14,7 +14,7 @@ from typing import Any
 
 from .transcribe import Transcript
 
-VERSION = "banger-finder-2026-09-28-v1"
+VERSION = "banger-finder-2026-09-28-v2"
 WINDOW_S = 300.0
 STEP_S = 210.0          # 90 s overlap so an exchange on a boundary is seen whole
 
@@ -45,6 +45,11 @@ THE TEST - all must hold:
 EXCEPTION for visible_foolery: something you can picture (smoking on Zoom, in
 bed, no pants, dressed wrong) plus Boyd reacting to it counts even if the person
 barely speaks - the sight gag is the other half of the exchange.
+EXCEPTION for consequence_on_camera: Boyd scolds someone hard and then the
+consequence lands right there - handcuffs, "take him into custody", remanded on
+the spot - counts even if the person barely speaks. (The most-viewed Boyd clip
+on a rival channel, 891k views, is exactly this.) Reading a probation report or
+conditions aloud with no consequence is still NOT a banger.
 NEVER a banger: resets, scheduling, paperwork mix-ups, late lawyers, Boyd
 reading conditions to a quiet defendant, lawyers doing all the talking, plea
 formalities.
@@ -54,7 +59,7 @@ For each banger return:
 - start_quote: the first 4-8 words of the exchange, copied EXACTLY from the text
 - end_quote: the last 4-8 words of the payoff, copied EXACTLY from the text
 - exchange: 3-6 short verbatim lines showing the back-and-forth, in order
-- flavour: caught_lie | visible_foolery | argues_back | scolding | other
+- flavour: caught_lie | visible_foolery | argues_back | consequence_on_camera | scolding | other
 - why: one plain sentence on why a regular person would care
 - score: 1-10 (8+ = you'd post it today; 5 = maybe; below 5 don't return it)
 """

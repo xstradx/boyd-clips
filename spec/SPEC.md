@@ -80,6 +80,14 @@ in bed, no pants) plus Boyd reacting to it passes even when the person barely
 speaks — the sight gag is the other half of the exchange. (Found by the proof
 run 2026-09-28: Williams smoking on Zoom failed rules 1-2 as written.)
 
+Exception for consequence on camera: Boyd scolds someone hard and the
+consequence lands right there — *"Deputy Laura could you do me a favor, could
+you place the handcuffs on him please"* — passes even when the person barely
+speaks. Evidence: that exact moment is the rival channel's most-viewed Boyd
+video (891k, "Judge Boyd Shuts Down Mom's Courtroom Disrespect!"), and it is
+Nathan's own *"sometimes judge Boyd warns them then throws them in the
+slammer"*. Reading a report or conditions aloud with no consequence still drops.
+
 ### Always drop
 
 Resets, paperwork, late lawyers, scheduling, Boyd reading conditions to a quiet
