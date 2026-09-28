@@ -12,6 +12,20 @@
 - Batch 2 running (3-wide): X4fifbLpvYs:4400, 2ke8yWbgfnk:920 then :5258, eWsve0icYUk:3135, bHAuH5U4NYI:8338,
   oL6lV6gCyOc:5182. 2284 was stopped: the parallel session recorded Nathan's "bruh youve already made that short".
   Its folder restored; partial run kept as `_killed-duplicate`. Duplicate check (story_rendered) did not catch 2284 - open.
+## 2026-09-28 (evening) — `boyd outcomes` + `boyd queue` (holes 7, 8, learning from results)
+- `boyd outcomes` (src/boydclips/outcomes.py; tools/outcomes.py now calls it): public counters of every channel
+  video, one read at a time, appended to state/outcomes.jsonl, joined to the review folder's features (case key,
+  banger, Short cuts, opening/ending beat, live A/B/C label, thumbnail/cover text, click scores) ->
+  out/outcomes/REPORT.md. `--no-fetch` rebuilds from the last snapshot. Links: config/posted_videos.json
+  (hand-verified, 27 ids from STATE/BATCH/SOL docs) > id in the folder's files > identical title.
+  Live read 2026-09-28 14:21: 32 videos since 08-25, all 32 traced, 0 errors (titles now UTF-8: PYTHONUTF8).
+- Retention + Test & Compare winners: Studio only. Format + what to capture: docs/STUDIO-READ.md ->
+  state/studio/<id>.json. Winners become research/packaging_results.json (approved/rejected; empty until a
+  Studio read exists). locked_packaging does not read it yet (prompts unchanged, by request).
+- `boyd queue` (src/boydclips/post_queue.py) -> out/queue/QUEUE.md: Ready locally = cover_gen thumbnails
+  generated + reviewed and Short not editorially rejected; minus posted cases and rejected ones; order banger >
+  no rival > fresher hearing > total. Today: 0 ready, 48 blocked (7 pending cover_gen generation, the rest on
+  the old thumbnail recipe), 12 posted, 5 rejected.
 
 ## 2026-09-28 (evening) — audit + fixes in flight (read this first)
 Nathan on the crowbar thumbs: *"the only one i think would even work is the 90 days in custdy one i really dont

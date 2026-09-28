@@ -1,0 +1,32 @@
+{
+  "note": "Hand-verified links from a posted YouTube video to how it was made. `boyd outcomes` uses these over its own id/title search. folder = out/review/<folder>; case = key in config/cases.json (the pre-review-folder builds); evidence = where the id was read. Add a row when you post; leave a field out rather than guess.",
+  "videos": {
+    "lwpngpcZvd0": {"kind": "longform", "case": "SANCHEZ", "case_key": "3FMy2Kvu3UA:3703", "pair": "kQ0O7Rj6YXY", "evidence": "STATE.md 2026-08-29 BOTH POSTED"},
+    "kQ0O7Rj6YXY": {"kind": "short", "case": "SANCHEZ", "case_key": "3FMy2Kvu3UA:3703", "pair": "lwpngpcZvd0", "evidence": "STATE.md 2026-08-29 BOTH POSTED"},
+    "vLCkL_X1tWE": {"kind": "longform", "case": "CARTHIEF", "case_key": "EwwnbiAQtFk:3574", "pair": "jfaco56-J8o", "evidence": "STATE.md 2026-08-30 CARTHIEF pair SCHEDULED"},
+    "jfaco56-J8o": {"kind": "short", "case": "CARTHIEF", "case_key": "EwwnbiAQtFk:3574", "pair": "vLCkL_X1tWE", "evidence": "STATE.md 2026-08-30 CARTHIEF pair SCHEDULED"},
+    "ESSF8lSkNN4": {"kind": "longform", "case": "OFFERUP", "case_key": "l19Ijva3Rsk:10570", "pair": "LqAneu_GSOM", "evidence": "STATE.md 2026-08-31 first publish; A/B title test started"},
+    "LqAneu_GSOM": {"kind": "short", "case": "OFFERUP", "case_key": "l19Ijva3Rsk:10570", "pair": "ESSF8lSkNN4", "evidence": "STATE.md 2026-08-31 first publish"},
+    "fvpAA5dzC8Q": {"kind": "short", "case": "MONKEY", "evidence": "data/channel_catalog.json; spider-monkey title matches config/cases.json MONKEY"},
+    "BmM4AsCk86g": {"kind": "longform", "case": "TORRES", "case_key": "GUOzwzGiPYU:4669.6", "pair": "irWd-f4jK-M", "evidence": "STATE.md 2026-09-02 TORRES posted"},
+    "irWd-f4jK-M": {"kind": "short", "case": "TORRES", "case_key": "GUOzwzGiPYU:4669.6", "pair": "BmM4AsCk86g", "evidence": "STATE.md 2026-09-02 TORRES posted"},
+    "9mrARjeKJd8": {"kind": "longform", "case": "PERKINS", "case_key": "QzcSk3BNYqI:3484.2", "pair": "7bzmB2KX0uk", "evidence": "STATE.md 2026-09-03 PERKINS posted"},
+    "7bzmB2KX0uk": {"kind": "short", "case": "PERKINS", "case_key": "QzcSk3BNYqI:3484.2", "pair": "9mrARjeKJd8", "evidence": "STATE.md 2026-09-03 PERKINS posted"},
+    "yL4Ylx15HIY": {"kind": "longform", "case": "CLAYTON", "case_key": "TZsrm_Kwx2s:11060.4", "pair": "RnWXzuD5D_k", "evidence": "live title quotes Clayton's 'prison for three years' line (STATE.md shortlist 4, cases.json CLAYTON)"},
+    "RnWXzuD5D_k": {"kind": "short", "case": "CLAYTON", "case_key": "TZsrm_Kwx2s:11060.4", "pair": "yL4Ylx15HIY", "evidence": "live title quotes Clayton's 'a cookie?' line (STATE.md shortlist 4)"},
+    "-6cZsTtZQxc": {"kind": "longform", "case": "FLORES", "folder": "2026-05-21_eWsve0icYUk_2284", "case_key": "eWsve0icYUk:2284", "pair": "IUeMUrAz__c", "evidence": "STATE.md 2026-09-06 FLORES POSTED"},
+    "IUeMUrAz__c": {"kind": "short", "case": "FLORES", "folder": "2026-05-21_eWsve0icYUk_2284", "case_key": "eWsve0icYUk:2284", "pair": "-6cZsTtZQxc", "evidence": "STATE.md 2026-09-06 FLORES POSTED"},
+    "fml1wsqWN5I": {"kind": "longform", "folder": "2024-03-07_dAKO7myCd-g_8340", "pair": "H9q-LcYqHZg", "evidence": "docs/BATCH-2026-09-06.md Results (Garcia)"},
+    "H9q-LcYqHZg": {"kind": "short", "folder": "2024-03-07_dAKO7myCd-g_8340", "pair": "fml1wsqWN5I", "evidence": "STATE.md 2026-09-07 PUBLISHED third-pass Garcia short"},
+    "UEqhw3ZfsrU": {"kind": "longform", "folder": "2024-07-30_jdzBCVXENUk_3840", "pair": "69cPhCx65FY", "evidence": "docs/BATCH-2026-09-06.md Results (Diaz)"},
+    "69cPhCx65FY": {"kind": "short", "folder": "2024-07-30_jdzBCVXENUk_3840", "pair": "UEqhw3ZfsrU", "evidence": "the scheduled Short USDlwLIGwRA is not on the channel (2026-09-28 listing); 'left him to rot' appears only in this folder's manifest"},
+    "WLK5P-I03sg": {"kind": "longform", "folder": "2024-03-25_bHAuH5U4NYI_4383", "pair": "o4Erfkx211o", "evidence": "docs/BATCH-2026-09-06.md Results (Alonzo)"},
+    "o4Erfkx211o": {"kind": "short", "folder": "2024-03-25_bHAuH5U4NYI_4383", "pair": "WLK5P-I03sg", "evidence": "the scheduled Short 7DUgxKQNBfE is not on the channel (2026-09-28 listing); title repeats the Alonzo long-form's"},
+    "lvvPd7URzr8": {"kind": "longform", "folder": "2026-04-27_H_hXwF2dl7E_3540", "pair": "DghBzSuQmJg", "evidence": "docs/BATCH-2026-09-06.md Results (Robinson)"},
+    "DghBzSuQmJg": {"kind": "short", "folder": "2026-04-27_H_hXwF2dl7E_3540", "pair": "lvvPd7URzr8", "evidence": "the scheduled Short PlyDJ-7zCUU is not on the channel (2026-09-28 listing); same live title as the Robinson long-form"},
+    "A__5ADe36Ys": {"kind": "longform", "folder": "2026-05-04_mvGmUbuS0sU_6650", "pair": "f9M1gD41vMw", "evidence": "docs/BATCH-2026-09-06.md Results (Rodriguez III)"},
+    "f9M1gD41vMw": {"kind": "short", "folder": "2026-05-04_mvGmUbuS0sU_6650", "pair": "A__5ADe36Ys", "evidence": "the scheduled Short GVazdCWksVU is not on the channel (2026-09-28 listing); title is the Rodriguez thumbnail line DON'T PUT JESUS ON ME"},
+    "qLhDyrD1f4M": {"kind": "longform", "folder": "2026-04-30_oL6lV6gCyOc_736", "pair": "gh2Z3hrLxqs", "evidence": "docs/SOL-CLOSEOUT-QUEUE.md 2026-09-13 Perry pair verified"},
+    "gh2Z3hrLxqs": {"kind": "short", "folder": "2026-04-30_oL6lV6gCyOc_736", "pair": "qLhDyrD1f4M", "evidence": "docs/SOL-CLOSEOUT-QUEUE.md 2026-09-13 Perry pair verified"}
+  }
+}

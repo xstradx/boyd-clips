@@ -18,10 +18,12 @@
     boyd release-check <packet> verify selected files for manual Studio release
     boyd reject <case_key>      record rejection with a reason
     boyd stats                  reliability ledger and promotion readiness
-    boyd bank [--restamp]       the queue: unrendered hearings with a banger, best first
+    boyd bank [--restamp]       the render queue: unrendered hearings with a banger, best first
     boyd repeats                defendants who came back — the BACK AGAIN lane
     boyd oncamera <case_key>    is anyone in the other Zoom window?
     boyd moments [--top N]      where Judge Boyd chews somebody out
+    boyd outcomes [--no-fetch]  what every posted video did, joined to how it was made
+    boyd queue                  Ready-locally folders not yet posted, in posting order
     boyd auth youtube           one-time OAuth
     boyd cleanup                remove stale scratch files
 """
@@ -673,6 +675,37 @@ def cmd_moments(args: argparse.Namespace) -> int:
     return 0
 
 
+def _root(args: argparse.Namespace) -> Path:
+    from .config import ROOT
+    return Path(args.root).resolve() if args.root else ROOT
+
+
+def cmd_outcomes(args: argparse.Namespace) -> int:
+    from . import outcomes
+    runner = None
+    if not args.no_fetch:
+        runner = outcomes._ytdlp_runner(str(load_config().get("source.yt_dlp") or "yt-dlp"))
+    result = outcomes.run(_root(args), fetch=not args.no_fetch, since=args.since, runner=runner,
+                          limit=args.limit)
+    rows = result["rows"]
+    traced = sum(1 for r in rows if r.get("review_folder"))
+    print(f"{len(rows)} videos, {traced} traced to how they were made, {result['errors']} read errors")
+    print(f"  report   {result['report']}")
+    print(f"  ledger   {result['ledger']}" + (" (not appended: --no-fetch)" if args.no_fetch else ""))
+    print(f"  A/B      {result['packaging_results']}")
+    return 0 if not result["errors"] else 1
+
+
+def cmd_queue(args: argparse.Namespace) -> int:
+    from . import post_queue
+    q, out = post_queue.run(_root(args))
+    print(f"ready {len(q['ready'])}, blocked {len(q['blocked'])}, posted {len(q['posted'])}, "
+          f"rejected {len(q['rejected'])} -> {out}")
+    for i, r in enumerate(q["ready"][:10], 1):
+        print(f"  {i}. {r['folder']}  banger {r.get('banger') or '?'}  rivals {r.get('rivals')}")
+    return 0
+
+
 def cmd_auth(args: argparse.Namespace) -> int:
     cfg = load_config()
     if args.platform == "youtube":
@@ -810,6 +843,19 @@ def build_parser() -> argparse.ArgumentParser:
     mom.add_argument("--video", help="restrict to one docket id")
     mom.add_argument("--json", help="also write every moment to this path")
     mom.set_defaults(func=cmd_moments)
+
+    outc = sub.add_parser("outcomes", help="views/likes/comments of every posted video, joined to its features")
+    outc.add_argument("--no-fetch", action="store_true",
+                      help="rebuild the report from the last ledger snapshot and state/studio/ (no YouTube reads)")
+    outc.add_argument("--since", default=None, metavar="YYYY-MM-DD",
+                      help="only videos uploaded on or after this date")
+    outc.add_argument("--limit", type=int, default=200, help="videos per channel tab")
+    outc.add_argument("--root", default=None, help=argparse.SUPPRESS)
+    outc.set_defaults(func=cmd_outcomes)
+
+    que = sub.add_parser("queue", help="Ready-locally review folders not yet posted, in posting order")
+    que.add_argument("--root", default=None, help=argparse.SUPPRESS)
+    que.set_defaults(func=cmd_queue)
 
     sub.add_parser("cleanup").set_defaults(func=cmd_cleanup)
     return p
