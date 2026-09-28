@@ -394,7 +394,7 @@ def test_arrow_is_planned_and_prompted_on_a_only(tmp_path, frames):
         assert "Do not add any other words, arrow" in prompts[step]
     assert "No arrow anywhere on the cover" in prompts["cover"]
     assert "defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half" in prompts["cover"]
-    assert "Judge Stephanie Boyd, with her glasses and black robe, in the BOTTOM half" in prompts["cover"]
+    assert "Judge Stephanie Boyd, in her black robe, in the BOTTOM half" in prompts["cover"]
     # Negative control: a plan with an arrow on B is refused.
     bad = json.loads(json.dumps(record))
     next(row for row in bad["plan"] if row["step"] == "B")["arrow"] = True
@@ -543,3 +543,125 @@ def test_generated_cover_needs_9x16_and_its_receipt(tmp_path, frames):
     Image.new("RGB", (1920, 1080)).save(vertical["file_path"])      # replaced by a landscape image
     with pytest.raises(readiness.ReadinessError, match="not the file its generation receipt recorded"):
         readiness._require_vertical_short_thumbnail(data["outputs"]["short"])
+
+
+# ---------------------------------------------------------------- crowbar audit 2026-09-28
+
+
+def _prompt_inputs():
+    return [{"role": "source_frame"}, {"role": "style_ref"}, {"role": "identity_defendant"},
+            {"role": "identity_boyd"}]
+
+
+def test_prompts_take_faces_from_the_hearing_with_the_searched_look():
+    copy = cover_gen.package_copy(make_pkg())
+    looked = {"defendant_side": "left", "expression": {"defendant_profile": "nervous"}}
+    for prompt in (cover_gen.prompt_a_base(copy, _prompt_inputs(), looked, settings()),
+                   cover_gen.prompt_cover(copy, _prompt_inputs(), looked, settings())):
+        assert "glasses" not in prompt                  # Moore's glasses; this hearing had none
+        assert "never a style reference" in prompt and "ONLY from input 1" in prompt
+        assert "sternest moment" in prompt and "looking nervous" in prompt
+        assert "never softened to neutral" in prompt
+        assert "invent" not in prompt.lower().replace("invented bars", "").replace("invented furniture", "")
+    unsearched = cover_gen.prompt_a_base(copy, _prompt_inputs(), {"defendant_side": "left"}, settings())
+    assert "sternest" not in unsearched and "Keep them exactly" in unsearched
+
+
+def test_codex_runner_prompt_matches_the_style_note():
+    job = cover_gen.Job(step="A_base", kind="composite", orientation="landscape", brief="B",
+                        text="WHY?", inputs=[], out_name="A_base.png")
+    prompt = cover_gen.CodexRunner(settings()).prompt(job)
+    assert "do not add, drop or reword" not in prompt
+    assert "words, people and facts exactly" in prompt and "style note" in prompt
+
+
+@pytest.mark.parametrize("notes,bad", [
+    ("Copied unchanged; output is 1672x941 rather than requested 1920x1080, and Boyd\u2019s expression "
+     "differs from the source.", True),
+    ("Face identity not preserved for the judge.", True),
+    ("The model changed the defendant's face slightly.", True),
+    ("Copied unchanged; output is 1672x941 rather than requested 1920x1080.", False),
+    ("Added one red arrow pointing at the defendant; copied the generated PNG without further edits.", False),
+    ("Did not change the faces; text only.", False),
+    (None, False),
+])
+def test_runner_notes_about_changed_faces_fail_qc(notes, bad):
+    assert bool(cover_gen.runner_note_problem(notes)) is bad
+
+
+def _fake_td(boyd_cos, boyd_style_cos):
+    faces = [{"box": [100, 50, 200, 260], "cut_by_frame": False, "match": "defendant", "cosine": 0.8,
+              "cosine_other": {"boyd": 0.1}},
+             {"box": [700, 50, 200, 260], "cut_by_frame": False, "match": "boyd", "cosine": boyd_cos,
+              "cosine_other": {} if boyd_style_cos is None else {"boyd": boyd_style_cos}}]
+    return SimpleNamespace(
+        text_geometry=lambda bgr, cfg: {"found": True, "touches_margin": False, "height_frac": 0.1,
+                                        "bbox": [10, 600, 1200, 680]},
+        ocr_words=lambda bgr, w: [("WHY", 0.9)],
+        _norm_tokens=lambda s: ["why"],
+        recovered_copy_words=lambda expected, ocr: {0},
+        faces_and_identity=lambda bgr, refs, cfg, others=None: {"faces": faces},
+        text_face_overlap=lambda tg, faces: 0.0)
+
+
+@pytest.mark.parametrize("boyd_cos,style_cos,ok", [
+    (0.891, 0.522, True),      # crowbar cover: Boyd came from the hearing
+    (0.673, 0.688, False),     # crowbar A_base: Boyd copied from the style reference
+    (0.80, 0.71, False),       # closer to the hearing, but not by the 0.10 margin
+    (0.80, None, False),       # nothing to compare against is not a pass
+])
+def test_boyd_from_source_gate(tmp_path, monkeypatch, boyd_cos, style_cos, ok):
+    monkeypatch.setattr(cover_gen, "_thumb_direct", lambda: _fake_td(boyd_cos, style_cos))
+    img = tmp_path / "A.jpg"
+    Image.new("RGB", (1280, 720)).save(img)
+    report = cover_gen.quality_checks("A_base", img, {"text": "WHY", "refs": {}, "orientation": "landscape",
+                                                       "runner_notes": "Copied unchanged."}, settings())
+    gates = {g["gate"]: g for g in report["gates"]}
+    assert gates["boyd_from_source"]["ok"] is ok
+    assert gates["runner_notes_clean"]["ok"] is True
+
+
+def test_runner_note_gate_fails_the_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(cover_gen, "_thumb_direct", lambda: _fake_td(0.9, 0.5))
+    img = tmp_path / "A.jpg"
+    Image.new("RGB", (1280, 720)).save(img)
+    report = cover_gen.quality_checks("A_base", img, {"text": "WHY", "refs": {}, "orientation": "landscape",
+                                                       "runner_notes": "Boyd's expression differs from the source."},
+                                      settings())
+    gates = {g["gate"]: g for g in report["gates"]}
+    assert gates["runner_notes_clean"]["ok"] is False and report["ok"] is False
+    assert "expression differs" in gates["runner_notes_clean"]["detail"]
+
+
+def test_identity_floor_and_style_refs():
+    s = settings()
+    assert s["identity_min"] >= 0.70                    # Moore approved Boyd 0.878-0.908 still passes
+    assert s["boyd_source_margin"] == pytest.approx(0.10)
+    land = [cover_gen._resolve(p) for p in s["style_refs"]["landscape"]]
+    assert all(p.is_file() and "no_boyd" in p.name for p in land)
+    assert cover_gen._resolve(s["style_boyd_ref"]).is_file()
+
+
+def test_review_sheet_shows_titles_failures_and_notes_without_dead_space(tmp_path, monkeypatch):
+    thumbs = tmp_path / "thumbs"
+    (thumbs / "receipts").mkdir(parents=True)
+    for key, name in cover_gen.FINAL_NAMES.items():
+        Image.new("RGB", (1080, 1920) if key == "cover" else (1280, 720), (60, 60, 60)).save(tmp_path / name)
+    (thumbs / "PENDING.json").write_text(json.dumps({"copy": {k: {"title": f"Title {k}"} for k in "ABC"}}),
+                                         encoding="utf-8")
+    (thumbs / "receipts" / "B.json").write_text(json.dumps({
+        "qc": {"gates": [{"gate": "critical_copy_words_visible", "ok": False, "detail": "missing ['90']"},
+                         {"gate": "text_present", "ok": True, "detail": "fine"}]},
+        "runner_notes": "Boyd's expression differs from the source."}), encoding="utf-8")
+    drawn = []
+    real_text = ImageDraw.ImageDraw.text
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text",
+                        lambda self, xy, text, *a, **k: (drawn.append(text), real_text(self, xy, text, *a, **k))[1])
+    out = cover_gen.review_sheet(tmp_path)
+    joined = " | ".join(drawn)
+    for title in ("A: Title A", "B: Title B", "C: Title C"):
+        assert title in joined
+    assert "FAIL critical_copy_words_visible" in joined and "text_present" not in joined
+    assert "runner: Boyd's expression differs" in joined
+    with Image.open(out) as im:
+        assert im.height <= 790                     # the cover column (720) plus its caption, no black band

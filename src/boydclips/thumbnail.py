@@ -739,7 +739,7 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
     thats good and then defendant should be fitting to whatever the title is".
 
     Samples the whole banger exchange (or the anchor +-15 s) at `expression_fps`
-    and scores each person's tile separately: Boyd on max(displeased, yelling),
+    and scores each person's tile separately: Boyd on expression.boyd_displeased,
     the defendant on the look the title step chose (fallback: the profile the
     titles' words imply). Blinks and reading poses are vetoed by
     expression.score. Returns each person's best frame, or None when no face
@@ -781,7 +781,7 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
             if shapes is None:
                 continue
             if role == 'boyd':
-                score = max(expression.score(shapes, 'displeased'), expression.score(shapes, 'yelling'))
+                score = expression.boyd_displeased(shapes)
             else:
                 score = expression.score(shapes, def_profile)
             if score <= 0:
@@ -790,11 +790,14 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
             key = (round(score, 4), sharp)
             if best[role] is None or key > best[role]['key']:
                 best[role] = {'key': key, 'path': path, 'score': round(score, 4),
-                              'video_s': round(t_video, 3), 'source_s': round(t_video + float(offset), 3)}
+                              'video_s': round(t_video, 3), 'source_s': round(t_video + float(offset), 3),
+                              'shapes': {k: round(float(shapes.get(k, 0.0)), 3) for k in (
+                                  'browInnerUp', 'eyeLookOutLeft', 'eyeLookOutRight', 'jawOpen',
+                                  'mouthFrownLeft', 'mouthFrownRight', 'mouthPressLeft', 'mouthPressRight')}}
     if not best['boyd'] or not best['defendant']:
         return None
     return {'boyd': best['boyd'], 'defendant': best['defendant'], 'defendant_profile': def_profile,
-            'boyd_profile': 'displeased|yelling', 'searched': [round(lo, 3), round(hi, 3)],
+            'boyd_profile': 'boyd_displeased', 'searched': [round(lo, 3), round(hi, 3)],
             'frames_scored': len(paths)}
 
 
@@ -876,8 +879,9 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
                     frame = work / "expression_composite.png"
                     composite.save(frame)
                 frame_video_s = expr["defendant"]["video_s"]
-                log.info("  packaging: Boyd displeased %.3f at %.1fs, defendant %s %.3f at %.1fs (%d frames)",
-                         expr["boyd"]["score"], expr["boyd"]["source_s"], expr["defendant_profile"],
+                log.info("  packaging: Boyd %s %.3f at %.1fs %s, defendant %s %.3f at %.1fs (%d frames)",
+                         expr["boyd_profile"], expr["boyd"]["score"], expr["boyd"]["source_s"],
+                         expr["boyd"]["shapes"], expr["defendant_profile"],
                          expr["defendant"]["score"], expr["defendant"]["source_s"], expr["frames_scored"])
         with Image.open(frame) as raw:
             frame_size = list(raw.size)

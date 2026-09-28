@@ -1656,7 +1656,9 @@ title is"*.
 CHECK: **AUTOMATED (measured faces).** `thumbnail.expressive_frames` samples the
 whole banger exchange at 2 fps (max 150 frames) and scores each person's Zoom
 tile separately with MediaPipe blendshapes (tools/expression.py): Boyd on
-max(`displeased`, `yelling`); the defendant on the look the title step chose
+`boyd_displeased` (frown/pressed lips/sneer; raised inner brows cost, a gaze
+turned aside is vetoed - `yelling` was dropped 2026-09-28 because on the crowbar
+hearing it picked her talking); the defendant on the look the title step chose
 (`defendant_look`: shocked/scared/angry/smug/nervous/serious, falling back to the
 titles' words). Blinks and reading poses are vetoed. Each person's best moment
 is taken separately and Boyd's tile is pasted into the defendant's frame (tiles

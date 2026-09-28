@@ -105,6 +105,14 @@ PROFILES = {
                    ("mouthPressLeft", 0.5), ("mouthPressRight", 0.5),
                    ("noseSneerLeft", 0.4), ("noseSneerRight", 0.4),
                    ("eyeSquintLeft", 0.3), ("eyeSquintRight", 0.3)],
+    # Boyd's own displeasure (see boyd_displeased): her bangs hide her brows
+    # (crowbar hearing, 243 faces: browDown p90 0.055-0.068) so the mouth
+    # carries it - frown, pressed or rolled-in lips, sneer.
+    "boyd_displeased": [("mouthFrownLeft", 1.0), ("mouthFrownRight", 1.0),
+                        ("mouthPressLeft", 0.8), ("mouthPressRight", 0.8),
+                        ("noseSneerLeft", 0.5), ("noseSneerRight", 0.5),
+                        ("mouthRollLower", 0.5),
+                        ("eyeSquintLeft", 0.2), ("eyeSquintRight", 0.2)],
     # "defendant should be fitting to whatever the title is" - the looks the
     # title step can ask for that the profiles above did not cover.
     "smug": [("mouthSmileLeft", 0.6), ("mouthSmileRight", 0.6),
@@ -444,6 +452,30 @@ def score(shapes, profile):
     if eyes_shut(shapes):
         return 0.0                      # veto: no expression buys back a blink
     return max(0.0, raw_score(shapes, profile) - penalty(shapes))
+
+
+# R62, Nathan 2026-09-28: "the judge always looks upset angry or displeased".
+# On the crowbar hearing max(displeased, yelling) picked her TALKING (yelling
+# 0.202 is mostly jaw; displeased 0.024) with brows raised (browInnerUp 0.72)
+# and eyes turned off camera. Raised inner brows read worried/surprised, not
+# displeased, so they cost; a gaze turned well aside is vetoed. Cost measured
+# on the same hearing (243 faces, 5618.7-5740 s, 2 fps): at 0.15 a head turned
+# aside with a pout (t5710.2: frown 0.39, browInnerUp 0.73) still won; at 0.25
+# it and t5718.7 drop to 0 and the pressed-lips, facing-camera t5628.7 wins.
+BROW_INNER_UP_COST = 0.25
+GAZE_AWAY = 0.35
+
+
+def gaze_away(shapes):
+    return max(float(shapes.get("eyeLookOutLeft", 0.0)), float(shapes.get("eyeLookOutRight", 0.0))) > GAZE_AWAY
+
+
+def boyd_displeased(shapes):
+    """Boyd's displeasure score: 'boyd_displeased' minus raised inner brows,
+    zero for a blink or a gaze turned aside."""
+    if gaze_away(shapes):
+        return 0.0
+    return max(0.0, score(shapes, "boyd_displeased") - BROW_INNER_UP_COST * float(shapes.get("browInnerUp", 0.0)))
 
 
 def _matches(bgr, box, ref, thr):
