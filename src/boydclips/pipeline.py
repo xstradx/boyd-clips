@@ -180,6 +180,14 @@ def _transcript_provenance(transcript: Any) -> dict[str, Any]:
             "words": len(getattr(transcript, "words", []) or []), "cache_file": None}
 
 
+def _short_story(result: dict[str, Any]) -> dict[str, Any] | None:
+    """The story the rendered Short tells (payoff_editor ShortPlan.story) plus
+    the lines it shows, for locked_packaging.produce; None without a Short."""
+    plan = (result.get("short") or {}).get("edit_plan") or {}
+    shown = plan.get("body_text") or " ".join(str(b.get("text") or "") for b in plan.get("beats") or [])
+    return {**(plan.get("story") or {}), "shown": shown} if shown else None
+
+
 def _docket_meta(docket: discover.Docket) -> dict[str, Any]:
     """Source metadata for the analyzer calls, built from one docket.
 
@@ -823,28 +831,6 @@ class Pipeline:
             return self._produce_short_only(docket, case, story_case, case_key,
                                             transcript, source, offset, review_dir, sh_cfg)
 
-        from . import locked_packaging
-        log.info("  package: three source-backed A/B/C concepts; transcript fields only")
-        pkg = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir)
-        # The Short cover stamp is 1-4 words, checked before any render (the
-        # compositor used to refuse a long stamp only after both renders).
-        from . import cover_gen
-        if pkg.get("packaging_mode") == locked_packaging.VERSION:
-            try:
-                cover_gen.require_cover_text(pkg.get("short_cover_text"))
-            except cover_gen.CoverGenError as exc:
-                raise EditorialHoldError(f"{case_key}: {exc}") from exc
-        if not pkg["hook_verified"]:
-            log.warning(
-                "  package: hook line not found verbatim in transcript — "
-                "CONTENT_SPEC §6 requires titles the clip proves. Flagging for review."
-            )
-        pkg["tags"] = metadata.case_tags(
-            self.cfg.get("packaging.longform.tags", []), story_case, pkg,
-        )
-        # Keep the locked copy reviewable even if a later media render fails.
-        self._write_packaging_txt(review_dir, docket, story_case, pkg, {"case_key": case_key})
-
         # The SHORT's framing. Unchanged: the Short editors own it, and it is
         # separate from the long-form's logo-excluding crop, which
         # longform.build_longform plans for itself regardless of this flag.
@@ -862,7 +848,6 @@ class Pipeline:
         result: dict[str, Any] = {
             "case_key": case_key,
             "review_dir": review_dir,
-            "package": pkg,
             "longform": None,
             "short": None,
         }
@@ -876,8 +861,36 @@ class Pipeline:
         # ONE live editor (spec §4, 2026-09-28): the banger route. The older
         # editors stay in the tree for historical manifests and are reached
         # only by naming them explicitly in output.short.editor.
-        self._route_short(source, offset, story_case, case_key, pkg, review_dir,
+        # The Short is edited BEFORE the titles: one plan. The packaging sells
+        # the story the Short's edit tells (its question, hook and payoff); the
+        # Short needs nothing from the package but its title, set after.
+        self._route_short(source, offset, story_case, case_key, {"short_title": ""}, review_dir,
                           sh_cfg, crop, bg_crop, transcript, result)
+
+        from . import locked_packaging
+        log.info("  package: three source-backed A/B/C concepts selling the Short's story")
+        pkg = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir,
+                                       _short_story(result))
+        result["package"] = pkg
+        # The Short cover stamp is 1-4 words (the compositor used to refuse a
+        # long stamp only after both renders).
+        from . import cover_gen
+        if pkg.get("packaging_mode") == locked_packaging.VERSION:
+            try:
+                cover_gen.require_cover_text(pkg.get("short_cover_text"))
+            except cover_gen.CoverGenError as exc:
+                result.setdefault("packaging_held", {"reason": str(exc)})
+        if not pkg["hook_verified"]:
+            log.warning(
+                "  package: hook line not found verbatim in transcript — "
+                "CONTENT_SPEC §6 requires titles the clip proves. Flagging for review."
+            )
+        pkg["tags"] = metadata.case_tags(
+            self.cfg.get("packaging.longform.tags", []), story_case, pkg,
+        )
+        self._title_short(pkg, result)
+        # Keep the locked copy reviewable even if a later media render fails.
+        self._write_packaging_txt(review_dir, docket, story_case, pkg, {"case_key": case_key})
 
         # THE LONG-FORM: one entry point (src/boydclips/longform.py). It plans
         # the court-call start, the Zoom-logo crop, SPEC §4's only two cuts
@@ -972,7 +985,9 @@ class Pipeline:
         # after them; a Short-only case prepares the cover step alone. A failure
         # here is recorded in outputs.thumbnail and the renders stand.
         try:
-            if result["longform"]:
+            if result.get("packaging_held"):
+                result["thumbnail"] = {"error": f"packaging held: {result['packaging_held']['reason']}"}
+            elif result["longform"]:
                 result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir)
                 if result.get("short"):
                     # Packaging only: source portraits, no rerender or changes to the edit.
@@ -997,17 +1012,6 @@ class Pipeline:
         pkg = payoff_editor.packaging_evidence(story_case, transcript.words)
         if not pkg["hook_verified"]:
             raise EditorialHoldError(f"{case_key}: no source-backed Short hook")
-        # Title and cover come from the same brain copy + click check + ordered-
-        # time grounding as a full run (2026-09-28: this route built them from
-        # regex scraps - 'Judge Boyd: "<first line>"' and any number in a quote).
-        from . import locked_packaging
-        try:
-            copy = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir)
-        except ValueError as exc:
-            raise EditorialHoldError(f"{case_key}: Short copy failed: {exc}") from exc
-        for key in ("short_title", "short_cover_text", "brain_titles", "click_check", "defendant_look"):
-            if copy.get(key) is not None:
-                pkg[key] = copy[key]
         pkg["workflow"] = "short_only"
         for unused in ("longform_title", "thumbnail_quote", "thumbnail_quote_yellow", "packaging_pairs"):
             pkg.pop(unused, None)
@@ -1043,9 +1047,6 @@ class Pipeline:
             rendered_hook = censor(str(opening["text"]).strip())
             pkg["hook_line"] = rendered_hook
             pkg["hook_verified"] = True
-            result["short"]["title"] = pkg["short_title"]
-            if result["short"].get("clip_id") is not None:
-                self.store.set_clip_title(result["short"]["clip_id"], pkg["short_title"])
             evidence = list(pkg.get("transcript_evidence") or [])
             evidence.insert(0, {"start_s": opening.get("start_s"), "end_s": opening.get("end_s"),
                                 "quote": rendered_hook, "role": "rendered_opening"})
@@ -1053,8 +1054,23 @@ class Pipeline:
         ending = str(beats[-1].get("text") or "") if beats else ""
         if re.search(r"\b(?:and then|and|but|because|if|when|or)\s*[,;:]?\s*$", ending, re.I):
             raise EditorialHoldError(f"{case_key}: Short ends mid-thought: {ending[-80:]}")
-        result["short"]["vertical_thumbnail"] = self._short_only_cover(
-            source, offset, story_case, review_dir, pkg, Path(result["short"]["file_path"]))
+        # Title and cover: the same brain copy + click check + ordered-time
+        # grounding as a full run, written after the edit so they sell the
+        # story the Short tells.
+        from . import locked_packaging
+        try:
+            copy = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir,
+                                            _short_story(result))
+        except ValueError as exc:
+            raise EditorialHoldError(f"{case_key}: Short copy failed: {exc}") from exc
+        for key in ("short_title", "short_cover_text", "brain_titles", "click_check", "defendant_look",
+                    "short_story", "angle_match"):
+            if copy.get(key) is not None:
+                pkg[key] = copy[key]
+        self._title_short(pkg, result)
+        result["short"]["vertical_thumbnail"] = (
+            {"held": result["packaging_held"]["reason"]} if result.get("packaging_held") else
+            self._short_only_cover(source, offset, story_case, review_dir, pkg, Path(result["short"]["file_path"])))
         result["vertical_source"] = self._vertical_source(source, review_dir, short_cfg)
         if not (result["vertical_source"] or {}).get("file_path"):
             raise RuntimeError("Short-only vertical source failed; review bundle is incomplete")
@@ -1167,6 +1183,7 @@ class Pipeline:
                     "case": {"case_key": result["case_key"], "start_s": case["start_s"],
                              "end_s": case["end_s"], "story_windows": case.get("story_windows")},
                     "packaging": pkg, "short_editor": result.get("short_editor"),
+                    "packaging_held": result.get("packaging_held"),
                     "interaction_review": interaction_review,
                     "presentation": {"wrapper": False, "narration": False,
                                      "added_sfx": "end card whoosh", "end_card": "FULL VIDEO OUT NOW",
@@ -1193,7 +1210,8 @@ class Pipeline:
                   f"Source: {docket.url}", f"Source section: {source.resolve()} (offset {offset:.3f}s)",
                  f"Short: short.mp4 ({short['duration_s']:.3f}s)",
                  f"Title candidate: {short['title']}",
-                 (f"Cover: {Path(cover['file_path']).name} ({pkg['short_cover_text']})" if cover.get("file_path")
+                 (f"Cover: HELD - {cover['held']}" if cover.get("held")
+                  else f"Cover: {Path(cover['file_path']).name} ({pkg['short_cover_text']})" if cover.get("file_path")
                   else f"Cover: generation PENDING ({pkg['short_cover_text']}) - nothing generated; "
                        f"approve with: {cover.get('approve_command') or 'boyd thumbs --manifest <manifest> --approve'}"),
                  "Vertical source: vertical_source.mp4 (full downloaded case section)",
@@ -2790,6 +2808,19 @@ class Pipeline:
         Path(record["file_path"]).with_suffix(".json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         return record
 
+    def _title_short(self, pkg: dict[str, Any], result: dict[str, Any]) -> None:
+        """The Short takes the package's title. A cover that sells something the
+        Short never shows (angle_match) holds the packaging, not the render."""
+        angle = pkg.get("angle_match") or {}
+        if angle.get("ok") is False:
+            result.setdefault("packaging_held", {"reason": f"angle_match: {angle.get('detail')}"})
+            log.warning("  package: HELD - %s", angle.get("detail"))
+        short = result.get("short")
+        if short:
+            short["title"] = pkg["short_title"]
+            if short.get("clip_id") is not None:
+                self.store.set_clip_title(short["clip_id"], pkg["short_title"])
+
     def _default_short_cover(self, review_dir: Path, pkg: dict, result: dict) -> None:
         """Bind the Short cover to the generation package; generate nothing.
 
@@ -3802,6 +3833,9 @@ class Pipeline:
             # made: the case is Short-only and the Short's end card promises a
             # full video that does not exist.
             "longform_held": result.get("longform_held"),
+            # The cover sells something the Short never shows (angle_match) or
+            # breaks the stamp rules: the renders stand, the covers wait.
+            "packaging_held": result.get("packaging_held"),
             "outputs": {
                 k: dict(v)
                 for k, v in result.items()

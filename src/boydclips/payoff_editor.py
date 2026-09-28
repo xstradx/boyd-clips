@@ -143,6 +143,9 @@ class ShortPlan:
     banger: dict | None = None
     speakers_method: str = "none"
     omissions: list[dict] = field(default_factory=list)
+    # The story the Short tells: the question its hook plants, its hook line and
+    # its payoff line. Packaging sells exactly this (locked_packaging.produce).
+    story: dict = field(default_factory=dict)
 
     @property
     def focus_plan(self) -> list[str]:
@@ -1280,8 +1283,9 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                     and lines[nxt].end - lines[nxt].start <= 3.0 and dur(kept | {nxt}) <= hi_s
                     and _line_speaker(lines[nxt], speakers) != _line_speaker(lines[ending_last], speakers)):
                 kept.add(nxt)
+        strategy: dict = {}
         if choose is not None:
-            kept, brain_note = _brain_cut(
+            kept, brain_note, strategy = _brain_cut(
                 choose, lines, kept, opener, opener_last, ending, ending_last, window, speakers, dur, lo_s, hi_s,
                 words=words, watch=watch)
             plan.notes.append(brain_note)
@@ -1372,6 +1376,15 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                                      "speaker": (speakers or {}).get(tok.i, "unknown")})
             last_t = t
         plan.body_text = censor(" ".join(line.text for line in kept_lines))
+
+        def job_text(job: str, fallback: list[int]) -> str:
+            ks = sorted({int(k) for b in strategy.get("beats") or [] if str(b.get("job")).lower() == job
+                         for k in b.get("lines") or [] if int(k) in kept}) or fallback
+            return censor(" ".join(lines[k].text for k in ks))
+
+        plan.story = {"viewer_question": str(strategy.get("viewer_question") or ""),
+                      "hook_line": job_text("hook", [order[0]]),
+                      "payoff_line": job_text("payoff", list(range(ending, ending_last + 1)))}
         lo_t, hi_t = kept_lines[0].start, kept_lines[-1].end
         plan.omissions = [{"start_s": lines[k].start, "end_s": lines[k].end, "text": censor(lines[k].text),
                            "reason": omitted.get(k, "over the 59-second budget; lower priority than the kept exchange")}
@@ -1394,7 +1407,8 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
                dur, lo_s, hi_s, words=None, watch=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
-    Each run of adjacent lines counts as one stretch."""
+    Each run of adjacent lines counts as one stretch. Returns (keep, note,
+    strategy); strategy is {} when the rule cut stands."""
     # The whole hearing around the banger, through Boyd's ruling: the best
     # ending is often minutes after the rule editor's. Capped so the brief
     # stays readable.
@@ -1433,7 +1447,7 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         try:
             picked = choose(rows, error)
         except Exception as exc:  # noqa: BLE001 - the brain is optional; the rule cut stands
-            return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})"
+            return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})", {}
         keep = {int(k) for k in (picked or {}).get("keep") or [] if int(k) in cands}
         planned = {int(k) for beat in ((picked or {}).get("strategy") or {}).get("beats") or []
                    for k in beat.get("lines") or [] if int(k) in cands}
@@ -1486,23 +1500,23 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
                 + f"; {picked.get('reason', '')}"
                 + (f"; OVERRIDES: {' | '.join(overrides)}" if overrides else ""))
         if watch is None:
-            return keep, note
+            return keep, note, strategy
         try:
             seen = watch([{"n": k, "speaker": _line_speaker(lines[k], speakers), "text": censor(lines[k].text)}
                           for k in sorted(keep)])
             score = int(seen.get("score", 0))
         except Exception as exc:  # noqa: BLE001 - the viewer pass is advisory when it cannot run
-            return keep, note + f"; viewer pass unavailable ({type(exc).__name__})"
+            return keep, note + f"; viewer pass unavailable ({type(exc).__name__})", strategy
         note += f"; viewer {score}/10 ({seen.get('why', '')})"
         if passed is None or score > passed[2]:
-            passed = (keep, note, score)
+            passed = (keep, note, score, strategy)
         if score >= WATCH_MIN:
-            return keep, note
+            return keep, note, strategy
         error = (f"a stranger scored this cut {score}/10 and would swipe at {seen.get('swipe_at')}: "
                  f"{seen.get('why')}. Re-plan the story so they stay.")
     if passed is not None:
-        return passed[0], passed[1] + f" (best of the re-plans; under {WATCH_MIN})"
-    return rule_kept, f"Edit: rule cut (brain cut rejected: {error})"
+        return passed[0], passed[1] + f" (best of the re-plans; under {WATCH_MIN})", passed[3]
+    return rule_kept, f"Edit: rule cut (brain cut rejected: {error})", {}
 
 
 def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict | None = None) -> list[dict]:

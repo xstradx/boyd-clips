@@ -661,7 +661,7 @@ def test_brain_override_can_drop_the_rule_ending():
     lines = _mk_lines()
     pick = {"keep": list(range(2, 18)), "hook": "x", "reason": "y",
             "overrides": ["ending: line 17 lands harder than the sentence"]}
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert max(kept) == 17 and "OVERRIDES" in note
 
@@ -670,7 +670,7 @@ def test_without_an_override_the_ending_is_forced_back():
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
     pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert 19 in kept and "brain" in note
 
@@ -681,7 +681,7 @@ def test_an_override_needs_the_explicit_prefix():
     lines = _mk_lines()
     pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y",
             "overrides": ["kept the defendant's closing excuse"]}
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert 19 in kept and 2 in kept
 
@@ -692,11 +692,11 @@ def test_pacing_counts_story_cuts_not_trimmed_pauses():
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
     adjacent = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
-    kept, note = pe._brain_cut(lambda rows, err: adjacent, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: adjacent, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert "brain (" in note
     choppy = {"keep": [2, 4, 6, 8, 10, 12, 14, 16], "hook": "x", "reason": "y", "overrides": []}
-    kept, note = pe._brain_cut(lambda rows, err: choppy, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: choppy, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert "cuts inside 10 s" in note
 
@@ -707,7 +707,7 @@ def test_a_stretch_never_starts_mid_sentence():
     lines = _mk_lines()
     lines[18].words[-1].w = "there is"                               # no sentence end, 1 s before 19
     pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert kept == set(range(2, 20)) and "mid-sentence" in note
 
@@ -716,7 +716,7 @@ def test_brain_cut_out_of_length_falls_back_to_rules():
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
     rule = set(range(2, 20))
-    kept, note = pe._brain_cut(lambda rows, err: {"keep": [2, 3], "hook": "", "reason": "", "overrides":
+    kept, note, _ = pe._brain_cut(lambda rows, err: {"keep": [2, 3], "hook": "", "reason": "", "overrides":
                                                   ["ending: short"]},
                                lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), 45.0, 59.0)
     assert kept == rule and "rule cut (brain cut rejected" in note
@@ -729,7 +729,7 @@ def test_dangling_choice_is_never_an_ending():
     lines = _mk_lines()
     lines[19].words[-1].w = "or"
     pick = {"keep": list(range(2, 20)), "hook": "x", "reason": "y", "overrides": []}
-    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 2, 17, 17, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 2, 17, 17, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert kept == set(range(2, 18)) and "mid-choice" in note
 
@@ -749,12 +749,36 @@ def test_brain_plans_first_and_a_bored_viewer_forces_a_replan():
     # (line 30 is outside the candidates, so it is ignored; plan == keep here)
     calls = []
     watch_scores = iter([4, 8])
-    kept, note = pe._brain_cut(lambda rows, err: calls.append(err) or good, lines, set(range(2, 20)), 2, 2, 19, 19,
+    kept, note, _ = pe._brain_cut(lambda rows, err: calls.append(err) or good, lines, set(range(2, 20)), 2, 2, 19, 19,
                                0, None, _dur_of(lines), 45.0, 59.0,
                                watch=lambda rows: {"score": next(watch_scores), "swipe_at": "3", "why": "slow"})
     assert "viewer 8/10" in note and len(calls) == 2 and "scored this cut 4/10" in calls[1]
     missing = dict(good, strategy=dict(beats, beats=[{"job": "hook", "lines": [2, 3, 17]}]),
                    keep=list(range(2, 17)))
-    kept, note = pe._brain_cut(lambda rows, err: missing, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _ = pe._brain_cut(lambda rows, err: missing, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert "rule cut" in note and "your own beats" in note
+
+
+def test_the_plan_records_the_story_packaging_sells():
+    """One plan: the Short's question, hook and payoff ride on the plan so the
+    titles and covers (locked_packaging.produce) sell that story."""
+    case, words, speakers = banger_case()
+    rule = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert rule.ok and rule.story["viewer_question"] == ""            # no brain: no question
+    assert rule.story["hook_line"] == rule.beats[0]["text"]
+    assert "two years in state jail" in rule.story["payoff_line"]
+
+    def choose(rows, err):
+        keep = [r["n"] for r in rows if r["in_rule_cut"]]
+        return {"strategy": {"viewer_question": "why did he stop reporting?", "why_they_stay": "x",
+                             "beats": [{"job": "hook", "lines": keep[:1]}, {"job": "catch", "lines": keep[1:-1]},
+                                       {"job": "payoff", "lines": keep[-1:]}]},
+                "keep": keep, "hook": "x", "reason": "y", "overrides": []}
+
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers, choose=choose)
+    assert plan.ok, plan.refusal
+    assert plan.story["viewer_question"] == "why did he stop reporting?"
+    assert plan.story["hook_line"] == plan.beats[0]["text"]
+    assert plan.story["payoff_line"] == plan.beats[-1]["text"]
+    assert plan.as_dict()["story"] == plan.story
