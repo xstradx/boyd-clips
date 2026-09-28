@@ -339,7 +339,8 @@ def test_short_plan_accepts_valid_four_beats():
         {"beat": "turn", "start_s": 60, "end_s": 80, "quote": ""},
         {"beat": "button", "start_s": 200, "end_s": 212, "quote": ""},
     ]}
-    segs = render.plan_short_segments(case, CFG.require("output.short"))
+    # the HISTORICAL legacy planner keeps its own 25 s floor; the live Short is 45-59 s
+    segs = render.plan_short_segments(case, dict(CFG.require("output.short"), min_duration_s=25))
     assert segs is not None and len(segs) == 4
 
 
@@ -2768,7 +2769,8 @@ def test_caption_size_and_visual_centering():
     assert abs(k - 1.7334) < 0.001
     assert f"Style: Rail,Anton,{round(82 * k, 1)}," in text
     for c in res["cards"]:
-        n = text.count(f"\\an4\\pos({int(c['x_left'])},960)")
+        # one origin per card; its y is the speaker's side of the split (spec §4)
+        n = sum(text.count(f"\\{an}\\pos({int(c['x_left'])},{y})") for an, y in (("an1", 944), ("an4", 960), ("an7", 976)))
         expected = (sum(len(token.split()) for token in c["tokens"])
                     if cfg.get("mode") == "karaoke" else len(c["events"]))
         assert n == expected  # one fixed origin for every spoken word or reveal state

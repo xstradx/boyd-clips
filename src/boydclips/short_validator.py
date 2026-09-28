@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+"""THE Short validator - one gate, used by the render QC and by readiness.
+
+spec/SPEC.md §4 (2026-09-28). A Short is refused when:
+
+  * it is outside 45-59 seconds;
+  * Boyd is not on the BOTTOM tile (and the defendant on top);
+  * Boyd's identity on her tile was not verified by face recognition;
+  * the "FULL VIDEO OUT NOW" end card, or its whoosh, is missing.
+
+`evidence` is the record the Short route writes into the manifest
+(short_editor.validator.evidence); readiness re-reads it and re-checks the
+duration against the file's own.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+MIN_S, MAX_S = 45.0, 59.0
+END_CARD_TEXT = "FULL VIDEO OUT NOW"
+
+
+def problems(evidence: dict[str, Any] | None, duration_s: float | None = None) -> list[str]:
+    """Every reason this Short may not ship; [] when it passes."""
+    ev = dict(evidence or {})
+    if not ev:
+        return ["no Short validator evidence recorded (rendered before the 2026-09-28 validator)"]
+    out: list[str] = []
+    dur = duration_s if duration_s is not None else ev.get("duration_s")
+    try:
+        dur = float(dur)
+    except (TypeError, ValueError):
+        dur = None
+    if dur is None:
+        out.append("duration unknown")
+    elif not MIN_S <= dur <= MAX_S:
+        out.append(f"duration {dur:.2f}s is outside {MIN_S:.0f}-{MAX_S:.0f}s")
+    lay = ev.get("layout") or {}
+    if lay.get("top") != "defendant" or lay.get("bottom") != "boyd":
+        out.append(f"layout top={lay.get('top')!r} bottom={lay.get('bottom')!r}: the defendant must be on top "
+                   f"and Boyd on the bottom")
+    if lay.get("mode", "duo_fill") != "duo_fill":
+        out.append(f"render mode {lay.get('mode')!r}: the Short is the fixed 50/50 stack (duo_fill)")
+    ident = ev.get("boyd_identity") or {}
+    try:
+        score, thr = float(ident.get("median_cosine")), float(ident.get("threshold"))
+    except (TypeError, ValueError):
+        score, thr = None, None
+    if not ident.get("verified") or score is None or thr is None or score < thr:
+        out.append(f"Boyd's identity is unverified (median cosine {ident.get('median_cosine')}, "
+                   f"threshold {ident.get('threshold')})")
+    card = ev.get("end_card") or {}
+    if card.get("text") != END_CARD_TEXT or not card.get("text_present"):
+        out.append(f"the {END_CARD_TEXT!r} end card is missing from the frames")
+    if not card.get("whoosh_audible"):
+        out.append("the end card's whoosh is not audible in the file")
+    return out
+
+
+def validate(evidence: dict[str, Any] | None, duration_s: float | None = None) -> dict[str, Any]:
+    probs = problems(evidence, duration_s)
+    return {"ok": not probs, "problems": probs, "evidence": evidence or {}}

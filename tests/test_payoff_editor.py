@@ -1,3 +1,10 @@
+"""HISTORICAL editor (PAYOFF_FIRST_V1, now `plan_payoff_first`).
+
+spec/SPEC.md §4 (2026-09-28) made the banger editor the one live editor
+(tests/test_banger_short.py). These tests keep the historical editor honest
+for old manifests; the test that locked it in as the default route (and the
+force-disabled end card) was removed with that behaviour.
+"""
 import copy
 import json
 from pathlib import Path
@@ -37,7 +44,7 @@ def fixture(script=EXCHANGE, step=0.3):
 
 def make(script=EXCHANGE, **kwargs):
     words, case = fixture(script)
-    plan = editor.plan_short(case, "synthetic:100", words, **kwargs)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words, **kwargs)
     return plan, words, case
 
 
@@ -48,7 +55,7 @@ def locked_moore_fixture():
 
 def test_permanent_moore_spec_keeps_the_winning_cut_points_and_argument():
     snapshot, words = locked_moore_fixture()
-    plan = editor.plan_short(snapshot["case"], snapshot["case_key"], words)
+    plan = editor.plan_payoff_first(snapshot["case"], snapshot["case_key"], words)
     expected = snapshot["expected"]
     assert plan.ok, plan.refusal
     assert plan.as_dict()["segments"] == expected["segments"]
@@ -67,7 +74,7 @@ def test_permanent_moore_spec_rejects_under_35_when_the_longer_fight_exists():
     assert snapshot["expected"]["duration_s"] > 45
     case["short_segments"][1]["end_s"] = 8043.64
     assert sum(row["end_s"] - row["start_s"] for row in case["short_segments"]) < 35
-    plan = editor.plan_short(case, snapshot["case_key"], words)
+    plan = editor.plan_payoff_first(case, snapshot["case_key"], words)
     assert not plan.ok and "expand the grilling and argument to 45-59" in plan.refusal
 
 
@@ -77,7 +84,7 @@ def test_permanent_moore_spec_rejects_replacing_the_in_window_jail_outcome():
     # Leave the jail quote in metadata, but point at the court's motion/finding
     # discussion. Actual source words must determine whether the outcome exists.
     case["short_segments"][-1].update(start_s=8330.24, end_s=8332.52)
-    plan = editor.plan_short(case, snapshot["case_key"], words)
+    plan = editor.plan_payoff_first(case, snapshot["case_key"], words)
     assert not plan.ok and "locked outcome beat" in plan.refusal
 
 
@@ -129,7 +136,7 @@ def argument_fixture():
 
 def test_locked_scene_keeps_the_argument_between_press_and_outcome():
     words, case = argument_fixture()
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert plan.ok, plan.refusal
     assert [beat["role"] for beat in plan.beats] == ["press", "argument", "callout", "outcome"]
     assert 45 <= plan.duration_s <= 59
@@ -144,17 +151,17 @@ def test_locked_scene_keeps_the_argument_between_press_and_outcome():
 
 def test_three_isolated_sentences_are_rejected_as_too_short():
     words, case = three_beat_fixture()
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert not plan.ok and "expand the grilling and argument to 45-59" in plan.refusal
 
 
 def test_scene_allows_a_short_silent_tail_but_not_the_next_spoken_line():
     words, case = argument_fixture()
     case["short_segments"][-1]["end_s"] += 0.2
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert plan.ok, plan.refusal
     case["short_segments"][-1]["end_s"] += 0.1
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert not plan.ok and "complete source line" in plan.refusal
 
 
@@ -168,7 +175,7 @@ def test_locked_three_beats_reject_another_shape(damage):
         selected.pop(1)
     else:
         selected.append(dict(selected[-1]))
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert not plan.ok and "press, callout, outcome" in plan.refusal
 
 
@@ -177,17 +184,17 @@ def test_locked_three_beats_reject_filler_and_wrong_callout_text():
     lines = editor._lines(case, words)
     with_filler = copy.deepcopy(case)
     with_filler["short_segments"][1]["end_s"] = lines[3].end
-    plan = editor.plan_short(with_filler, "synthetic:100", words)
+    plan = editor.plan_payoff_first(with_filler, "synthetic:100", words)
     assert not plan.ok and "reporting instructions" in plan.refusal
     wrong_callout = copy.deepcopy(case)
     wrong_callout["short_segments"][1].update(start_s=lines[3].start, end_s=lines[3].end)
-    plan = editor.plan_short(wrong_callout, "synthetic:100", words)
+    plan = editor.plan_payoff_first(wrong_callout, "synthetic:100", words)
     assert not plan.ok and "reporting instructions" in plan.refusal
 
 
 def test_operator_two_block_cut_starts_on_outcome_and_keeps_callout_intact():
     words, case = two_block_fixture()
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert plan.ok, plan.refusal
     assert len(plan.segments) == len(plan.beats) == 2
     assert plan.beats[0]["text"] == "I sentence you to eight months in state jail."
@@ -208,7 +215,7 @@ def test_operator_two_block_cut_starts_on_outcome_and_keeps_callout_intact():
 @pytest.mark.parametrize("damage", ["third_block", "overlap", "false_teaser", "forward_order"])
 def test_two_block_shape_rejects_other_jumps(damage):
     words, case = two_block_fixture()
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     data = plan.as_dict()
     if damage == "third_block":
         data["segments"].append(data["segments"][0])
@@ -226,18 +233,18 @@ def test_operator_blocks_cannot_cut_words_or_claim_a_non_outcome_is_the_teaser()
     words, case = two_block_fixture()
     chopped = copy.deepcopy(case)
     chopped["short_segments"][0]["end_s"] -= 0.2
-    plan = editor.plan_short(chopped, "synthetic:100", words)
+    plan = editor.plan_payoff_first(chopped, "synthetic:100", words)
     assert not plan.ok and "chops" in plan.refusal
     lines = editor._lines(case, words)
     false_outcome = copy.deepcopy(case)
     false_outcome["short_segments"][0].update(start_s=lines[4].start, end_s=lines[4].end)
-    plan = editor.plan_short(false_outcome, "synthetic:100", words)
+    plan = editor.plan_payoff_first(false_outcome, "synthetic:100", words)
     assert not plan.ok and "complete 2-5 second outcome" in plan.refusal
 
 
 def test_declared_two_blocks_must_match_the_selected_source_ranges():
     words, case = two_block_fixture()
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     case["short_segments"][1]["start_s"] += 0.3
     with pytest.raises(editor.ShortPlanError, match="operator selection"):
         editor.verify_continuity(plan, words, case)
@@ -387,11 +394,11 @@ def test_source_boundaries_and_separate_appearances_are_respected():
     words, case = fixture()
     payoff_start = next(w.t for w in words if w.w == "revoke") - 0.3
     case["story_windows"] = [[case["start_s"], payoff_start], [payoff_start, case["end_s"]]]
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert not plan.ok
     plan, words, case = make()
     case["end_s"] = plan.anchor["end_s"] - 0.2
-    plan = editor.plan_short(case, "synthetic:100", words)
+    plan = editor.plan_payoff_first(case, "synthetic:100", words)
     assert not plan.ok and "incomplete" in plan.refusal
 
 
@@ -399,7 +406,7 @@ def test_producer_ranges_scores_and_teaser_tunables_do_not_control_new_editor():
     expected, words, case = make()
     case["producer_short_plan"] = {"decision": "SKIP", "sequence": [{"start_s": 100, "end_s": 105}]}
     case["hook_start_s"] = 100
-    plan = editor.plan_short(case, "synthetic:100", words,
+    plan = editor.plan_payoff_first(case, "synthetic:100", words,
                              {"allow_teaser": True, "target_min_s": 50, "min_score": 100})
     assert plan.ok
     assert plan.as_dict()["segments"] == expected.as_dict()["segments"]
@@ -411,8 +418,8 @@ def test_keeps_unverified_audio_gap_and_trims_verified_dead_air():
     for word in words[6:]:
         word.t += 4
     case["end_s"] += 4
-    retained = editor.plan_short(case, "synthetic:100", words, {"verified_audio_silences": []})
-    trimmed = editor.plan_short(case, "synthetic:100", words,
+    retained = editor.plan_payoff_first(case, "synthetic:100", words, {"verified_audio_silences": []})
+    trimmed = editor.plan_payoff_first(case, "synthetic:100", words,
                                {"verified_audio_silences": [[101.8, 106.5]]})
     assert retained.ok and trimmed.ok
     assert retained.duration_s > trimmed.duration_s + 3
@@ -426,82 +433,3 @@ def test_caption_words_match_kept_source_with_censorship_only():
         assert token["w"] == editor.censor(words[token["i"]].w)
     assert "bulls***" in plan.body_text
     assert "bullshit" not in json.dumps(plan.as_dict())
-
-
-@pytest.mark.parametrize("two_blocks,wrapper_on", [(False, False), (True, False), ("three", False), ("three", True)])
-def test_existing_render_path_gets_payoff_plan_without_old_editor_or_extra_models(tmp_path, monkeypatch, two_blocks, wrapper_on):
-    from boydclips import captions, diarize, layout, pipeline, render, shorts_editor, short_wrapper
-    from boydclips.config import load_config
-
-    words, case = (argument_fixture() if two_blocks == "three" else
-                   two_block_fixture() if two_blocks else fixture())
-    case["producer_short_plan"] = {"decision": "SKIP", "sequence": [{"start_s": 100, "end_s": 105}]}
-    case["approved_narrated_intro"] = {"text": "Never render this intro"}
-    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
-    sh_cfg = copy.deepcopy(load_config().require("output.short"))
-    assert sh_cfg["editor"] == "payoff_first"
-    sh_cfg["wrapper"]["enabled"] = wrapper_on
-    sh_cfg["cta"]["enabled"] = True  # Old config must not silently restore extras.
-    sh_cfg["captions"]["enabled"] = False
-    sh_cfg["captions"]["rail"]["enabled"] = False
-    boom = Mock(side_effect=AssertionError("disabled path called"))
-    monkeypatch.setattr(shorts_editor, "plan_short", boom)
-    monkeypatch.setattr(diarize, "diarize", boom)
-    pipe._caption_provider = boom
-    pipe._plan_cta = boom
-    pipe._render_approved_narrated_intro = boom
-    pipe._judge_tile_map = Mock(return_value={"boyd": "bottom", "defendant": "top", "source": "fixture"})
-    pipe._subject_anchors = Mock(return_value={})
-    pipe._watermark_size = Mock(return_value=None)
-    pipe._master_short_audio = Mock(return_value=None)
-    pipe._short_render_qc = Mock(return_value=[{"gate": "mock_media", "ok": True}])
-    pipe._produce_short_vertical_thumbnail = Mock(return_value=None)
-    pipe.store = Mock()
-    pipe.store.save_clip.return_value = "synthetic-short"
-    monkeypatch.setattr(render, "detect_tile_crops", lambda *a: ("crop=390:348:125:186", "crop=390:348:765:186"))
-    monkeypatch.setattr(render, "detect_silences", lambda *a, **kw: [])
-    monkeypatch.setattr(layout, "composition_checks", lambda *a: [])
-    monkeypatch.setattr(render, "visual_qc", lambda *a, **kw: {"ok": True, "checks": []})
-    captured = {}
-
-    def wrap_fixture(body, output, plan, composition, config, *, captions_path):
-        assert body.name == "short_body.mp4" and output.name == "short.mp4"
-        assert plan["segments"] == [[s.start_s, s.end_s] for s in captured["segments"]]
-        assert config["captions"]["rail"]["mode"] == "karaoke"
-        assert captured["ass_path"] is None
-        return {"enabled": True, "duration_s": plan["duration_s"] - .4}
-
-    wrapped = Mock(side_effect=wrap_fixture)
-    monkeypatch.setattr(short_wrapper, "render_wrapper", wrapped)
-
-    def render_fixture(source, offset, segments, config, ass_path, output, **kwargs):
-        captured.update(segments=segments, config=config, output=output, extras=kwargs, ass_path=ass_path)
-        return sum(s.duration for s in segments)
-
-    monkeypatch.setattr(render, "render_short", render_fixture)
-    result = {}
-    pipe._short_v2(tmp_path / "synthetic.mp4", 0, case, "synthetic:100", {"short_title": "Fixture"},
-                   tmp_path, sh_cfg, None, None, Transcript("synthetic", words), result)
-    assert "short" in result, result.get("short_editor")
-    assert result["short_editor"]["ruleset"] == editor.RULESET
-    assert "producer_brain_source" not in result["short_editor"]
-    assert captured["extras"]["cta"] is None
-    assert captured["output"].name == ("short_body.mp4" if wrapper_on else "short.mp4")
-    assert wrapped.call_count == int(wrapper_on)
-    assert captured["config"]["cta"]["enabled"] is False
-    assert sh_cfg["cta"]["enabled"] is True  # Caller configuration was not mutated.
-    if two_blocks == "three":
-        assert len(captured["segments"]) == 4
-        assert [beat["role"] for beat in result["short"]["edit_plan"]["beats"]] == ["press", "argument", "callout", "outcome"]
-        assert 45 <= result["short"]["edit_plan"]["duration_s"] <= 59
-        assert not result["short"]["edit_plan"]["teaser"]
-        assert result["short"]["edit_plan"]["beats"][-1]["text"].endswith("state jail.")
-    elif two_blocks:
-        assert result["short"]["edit_plan"]["beats"][0]["text"].endswith("state jail.")
-        assert len(captured["segments"]) == 2
-        assert result["short"]["edit_plan"]["beats"][-1]["text"].endswith("office.")
-    else:
-        assert result["short"]["edit_plan"]["beats"][-1]["text"].endswith("state jail.")
-    saved = json.loads((tmp_path / "short_plan.json").read_text(encoding="utf-8"))
-    assert saved["segments"] == [[s.start_s, s.end_s] for s in captured["segments"]]
-    boom.assert_not_called()

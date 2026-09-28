@@ -15,8 +15,12 @@ def style():
     return captions.resolve_style(cfg)
 
 
-def test_red_karaoke_preserves_phrase_and_word_timing(tmp_path):
-    cfg = style()
+def test_red_karaoke_draws_only_the_words_already_spoken(tmp_path):
+    """FLIPPED 2026-09-28 (spec §4: never shown before the word is spoken).
+    The old karaoke drew the whole card on every event - 160/198 Valdez words
+    were readable early. Now: spoken words white, the current word red, the
+    unspoken words laid out but invisible (alpha FF) so the line never moves."""
+    cfg = dict(style(), reveal_lag_s=0.0)
     assert cfg["mode"] == "karaoke"
     assert cfg["active_color"] == "&H000000FF"
     assert cfg["primary_color"] == "&H00FFFFFF"
@@ -28,22 +32,46 @@ def test_red_karaoke_preserves_phrase_and_word_timing(tmp_path):
     ass = render.build_rail_ass(cards, cfg, 1.2, tmp_path / "captions.ass").read_text()
     events = [line for line in ass.splitlines() if line.startswith("Dialogue:")]
     assert len(events) == 4
-    for event, token, a, b in zip(events, cards[0]["tokens"], [0, .3, .7, .9], [.3, .7, .9, 1.2]):
+    tokens = cards[0]["tokens"]
+    for i, (event, a, b) in enumerate(zip(events, [0, .3, .7, .9], [.3, .7, .9, 1.2])):
         assert f",{render._ass_time(a)},{render._ass_time(b)}," in event
         text = event.split(",", 9)[-1]
         assert text.count("\\c&H000000FF") == 1
-        assert f"{{\\c&H000000FF}}{token}{{\\c&H00FFFFFF}}" in text
-        assert re.sub(r"\{[^}]*\}", "", text) == "EIGHT MONTHS IN JAIL."
+        assert f"{{\\c&H000000FF}}{tokens[i]}{{\\c&H00FFFFFF}}" in text
+        visible, _sep, hidden = text.partition("{\\alpha&HFF&}")
+        assert re.sub(r"\{[^}]*\}", "", visible).split() == tokens[:i + 1]
+        assert hidden.split() == tokens[i + 1:]
         assert "\\pos(120,960)" in text
         assert "\\fsc" not in text and "\\t(" not in text
     assert cards == before
 
 
+def test_karaoke_never_rounds_a_word_earlier_and_honours_the_lag(tmp_path):
+    card = {"tokens": ["WHY", "NOT"], "words": [[1.234, "why"], [1.501, "not"]],
+            "start_s": 1.234, "clear_s": 2.0, "x_left": 300}
+    ass = render.build_rail_ass([card], dict(style(), reveal_lag_s=0.0), 3, tmp_path / "a.ass").read_text()
+    assert "0:00:01.24," in ass and "0:00:01.23," not in ass          # rounded UP, never 5 ms early
+    lagged = render.build_rail_ass([card], dict(style(), reveal_lag_s=0.04), 3, tmp_path / "b.ass").read_text()
+    assert "0:00:01.28," in lagged
+
+
+def test_cards_sit_on_their_speakers_side_of_the_split(tmp_path):
+    cfg = dict(style(), reveal_lag_s=0.0, side_gap_px=16)
+    cards = [{"tokens": ["YES", "MA'AM"], "words": [[0, "yes"], [.3, "ma'am"]], "clear_s": 1, "x_left": 400,
+              "side": "above"},
+             {"tokens": ["WHY", "NOT"], "words": [[1.1, "why"], [1.4, "not"]], "clear_s": 2, "x_left": 400,
+              "side": "below"}]
+    ass = render.build_rail_ass(cards, cfg, 3, tmp_path / "c.ass").read_text()
+    assert "{\\an1\\pos(400,944)}" in ass                        # defendant: bottom-anchored above 960
+    assert "{\\an7\\pos(400,976)}" in ass                        # Boyd: top-anchored below 960
+    assert "\\an4" not in ass
+
+
 def test_multiword_source_token_highlights_one_word_at_a_time(tmp_path):
     card = {"tokens": ["ALL RIGHT."], "words": [[0, "All right."]],
             "start_s": 0, "clear_s": .24, "x_left": 382}
-    ass = render.build_rail_ass([card], style(), .24, tmp_path / "captions.ass").read_text()
-    assert "{\\c&H000000FF}ALL{\\c&H00FFFFFF} RIGHT." in ass
+    ass = render.build_rail_ass([card], dict(style(), reveal_lag_s=0.0), .24, tmp_path / "captions.ass").read_text()
+    assert "{\\c&H000000FF}ALL{\\c&H00FFFFFF} {\\alpha&HFF&}RIGHT." in ass
     assert "ALL {\\c&H000000FF}RIGHT.{\\c&H00FFFFFF}" in ass
     assert "0:00:00.12" in ass
 

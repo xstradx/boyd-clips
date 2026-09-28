@@ -775,15 +775,11 @@ class Pipeline:
 
         # A long-form requires its thumbnail even when no short can be made.
         result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir)
-        # Payoff-first and V2 share the existing caption/layout/render path.
-        # Only the selected editor owns the Short's source ranges.
-        editor = str(sh_cfg.get("editor", "v2")).lower()
-        if editor == "legacy":
-            self._short_legacy(source, offset, story_case, case_key, pkg, review_dir,
-                               sh_cfg, crop, bg_crop, transcript, result)
-        else:
-            self._short_v2(source, offset, story_case, case_key, pkg, review_dir,
-                           sh_cfg, crop, bg_crop, transcript, result)
+        # ONE live editor (spec §4, 2026-09-28): the banger route. The older
+        # editors stay in the tree for historical manifests and are reached
+        # only by naming them explicitly in output.short.editor.
+        self._route_short(source, offset, story_case, case_key, pkg, review_dir,
+                          sh_cfg, crop, bg_crop, transcript, result)
         if result.get("short"):
             # Packaging only: source portraits, no rerender or changes to the edit.
             self._default_short_cover(review_dir, pkg, result)
@@ -829,15 +825,12 @@ class Pipeline:
         for unused in ("longform_title", "thumbnail_quote", "thumbnail_quote_yellow", "packaging_pairs"):
             pkg.pop(unused, None)
 
-        selected_roles = [row.get("beat") for row in case.get("short_segments") or []]
-        moore_beats = selected_roles in (["press", "callout", "outcome"],
-                                         ["press", "argument", "callout", "outcome"])
-        sentencing_outcome = any(payoff_editor.has_outcome(row["quote"])
-                                 for row in pkg["transcript_evidence"])
+        # ONE editor (spec §4): the banger route, whatever the transcript
+        # says. (This used to pick payoff_first vs V2 by a sentencing regex.)
+        # The wrapper stays off by spec; the end card is render_short's own
+        # always-on stage, so nothing here switches it off.
         short_cfg = dict(sh_cfg)
-        short_cfg["editor"] = "payoff_first" if moore_beats or sentencing_outcome else "v2"
         short_cfg["wrapper"] = {"enabled": False}
-        short_cfg["cta"] = {"enabled": False}
         short_cfg["punch_ins"] = {**dict(short_cfg.get("punch_ins") or {}), "enabled": True}
         captions_cfg = dict(short_cfg.get("captions") or {})
         captions_cfg["rail"] = {**dict(captions_cfg.get("rail") or {}),
@@ -852,8 +845,8 @@ class Pipeline:
         crop = render.detect_content_crop(source) if short_cfg.get("autocrop", True) else None
         bg_crop = crop or (render.detect_content_crop(source, min_agreement=0.25)
                            if short_cfg.get("autocrop", True) else None)
-        self._short_v2(source, offset, short_case, case_key, pkg, review_dir,
-                       short_cfg, crop, bg_crop, transcript, result)
+        self._route_short(source, offset, short_case, case_key, pkg, review_dir,
+                          short_cfg, crop, bg_crop, transcript, result)
         if not result.get("short"):
             reason = (result.get("short_editor") or {}).get("refusal") or "no complete Short story"
             raise EditorialHoldError(f"{case_key}: {reason}")
@@ -976,7 +969,8 @@ class Pipeline:
                     "packaging": pkg, "short_editor": result.get("short_editor"),
                     "interaction_review": interaction_review,
                     "presentation": {"wrapper": False, "narration": False,
-                                     "added_sfx": False, "karaoke": "red", "punch_ins": True},
+                                     "added_sfx": "end card whoosh", "end_card": "FULL VIDEO OUT NOW",
+                                     "karaoke": "red", "punch_ins": True},
                     "outputs": {"short": short, "vertical_source": vertical,
                                 "short_cover": cover},
                     "sha256": {"short.mp4": readiness.sha256_file(Path(short["file_path"])),
@@ -1001,7 +995,7 @@ class Pipeline:
                  "Vertical source: vertical_source.mp4 (full downloaded case section)",
                  "Edit plan: short_plan.json and short_plan.txt",
                  f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
-                 "Presentation: red karaoke, punch-ins; no wrapper narration or added SFX",
+                 "Presentation: red karaoke, punch-ins, FULL VIDEO OUT NOW end card + whoosh; no wrapper narration",
                  "Review complete Short and cover at phone size with audio before release.",
                  "No upload or publication was performed."]
         (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1291,6 +1285,289 @@ class Pipeline:
             log.warning("  review: vertical source unavailable (%s) — continuing without it", exc)
             return {"error": str(exc)}
 
+    # ------------------------------------------------------- short: THE route
+
+    def _route_short(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
+                     pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
+                     crop: str | None, bg_crop: str | None, transcript: Any,
+                     result: dict[str, Any]) -> None:
+        """The banger editor unless an old one is NAMED in output.short.editor
+        ("historical_legacy" / "historical_v2" / "historical_payoff_first");
+        the old values "legacy" / "v2" / "payoff_first" no longer select them."""
+        editor = str(sh_cfg.get("editor", "banger")).lower()
+        if editor == "historical_legacy":
+            return self._short_legacy(source, offset, case, case_key, pkg, review_dir,
+                                      sh_cfg, crop, bg_crop, transcript, result)
+        if editor in ("historical_v2", "historical_payoff_first"):
+            old = dict(sh_cfg, editor="v2" if editor == "historical_v2" else "payoff_first")
+            return self._short_v2(source, offset, case, case_key, pkg, review_dir,
+                                  old, crop, bg_crop, transcript, result)
+        return self._short_banger(source, offset, case, case_key, pkg, review_dir,
+                                  sh_cfg, crop, bg_crop, transcript, result)
+
+    def _short_banger(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
+                      pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
+                      crop: str | None, bg_crop: str | None, transcript: Any,
+                      result: dict[str, Any]) -> None:
+        """THE Short (spec/SPEC.md §4, 2026-09-28), built around case["banger"].
+
+        1. plan on the transcript alone (payoff_editor BANGER_SHORT_V1);
+        2. Boyd's and the defendant's tiles by face recognition on frames
+           INSIDE that plan (short_tiles) - refused when unverified;
+        3. word times measured on the source audio (short_align);
+        4. a speaker for every word (diarize.attribute_words: voices tied to
+           the identified faces, '>>' turns) - refused when too many unknown;
+        5. the final plan with the measured times and speakers, 45-59 s;
+        6. defendant on top, Boyd on the bottom; punch-ins on the key lines,
+           on the speaker's tile; the end card in the overlay layout;
+        7. 2-4 word red-karaoke cards, each on its speaker's side of the split,
+           never shown before the word is spoken;
+        8. one render (end card + whoosh always on), mastered;
+        9. QC: render, visual, caption sides on the rendered frames, the
+           reveal gate on the RENDERED audio (0 early words), the end card and
+           whoosh, and the ONE validator (short_validator). Any failure is an
+           editorial HOLD with the reason; nothing is shipped half-checked.
+        """
+        from . import captions, layout, short_align, short_tiles, short_validator
+        from . import payoff_editor as editor
+        rec = result.setdefault("short_editor", {})
+        rec.update({"ruleset": editor.RULESET, "editor": "banger", "ok": False, "refusal": None,
+                    "case_key": case_key})
+        sh_cfg = dict(sh_cfg)
+        w_px, _h_px = sh_cfg.get("resolution", [1080, 1920])
+        pcfg = dict(sh_cfg.get("banger") or {})
+        pcfg["max_duration_s"] = min(59.0, float(pcfg.get("max_duration_s", sh_cfg.get("max_duration_s", 59))))
+        pcfg.setdefault("min_duration_s", 45.0)
+        cap_cfg = dict(sh_cfg.get("captions", {}))
+        cap_cfg.update(dict(cap_cfg.pop("rail", {}) or {}))
+        cap_cfg = captions.resolve_style(cap_cfg)
+
+        def record_plan(plan: Any) -> None:
+            (review_dir / "short_plan.txt").write_text(editor.describe(plan), encoding="utf-8")
+            (review_dir / "short_plan.json").write_text(
+                json.dumps(plan.as_dict(), ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+            rec.update({"plan_ok": plan.ok, "total": round(plan.duration_s, 3), "anchor": plan.anchor,
+                        "source_segments": [[s.start_s, s.end_s] for s in plan.segments],
+                        "interior_cuts": plan.interior_cuts, "banger": plan.banger})
+
+        def hold(reason: str, plan: Any = None) -> None:
+            if plan is not None:
+                record_plan(plan)
+            rec["ok"] = False
+            rec["refusal"] = reason
+            log.error("  short: HOLD - %s", reason)
+
+        words = transcript.words
+        # 1. the transcript-only plan: which stretch of the hearing
+        pre = editor.plan_short(case, case_key, words, pcfg)
+        rec["transcript_plan"] = {"ok": pre.ok, "refusal": pre.refusal, "duration_s": round(pre.duration_s, 3)}
+        if not pre.ok:
+            return hold(pre.refusal, pre)
+        src_len = render.probe_duration(source)
+        lo = max(float(case["start_s"]), offset,
+                 pre.segments[0].start_s - float(pcfg.get("opener_lookback_s", 60.0)) - 5.0)
+        hi = min(float(case["end_s"]), offset + src_len, pre.segments[-1].end_s + 15.0)
+        region = (lo, hi)
+        rec["region"] = [round(lo, 3), round(hi, 3)]
+
+        # 2. the tiles, by who is in them
+        span_a, span_b = pre.segments[0].start_s, pre.segments[-1].end_s
+        probe = []
+        for seg in pre.segments:
+            probe += [seg.start_s + 0.4 * seg.duration]
+        probe = sorted(probe)
+        if len(probe) < 10:
+            probe = sorted(set(probe + [span_a + (span_b - span_a) * (k + 0.5) / 10 for k in range(10)]))
+        probe = [t for t in probe if offset <= t <= offset + src_len][:14]
+
+        def speaking(boyd_face: Any, faces: dict[int, Any]) -> dict[int, float]:
+            # the same region as the attribution below, so the ECAPA pass is shared
+            return diarize.speaking_scores(source, offset, region, boyd_face, faces)
+
+        tiles = short_tiles.identify(source, offset, probe, speech_activity=speaking)
+        rec["tiles"] = tiles.as_dict()
+        if not tiles.ok:
+            return hold(f"tiles: {tiles.refusal}", pre)
+        log.info("  tiles: defendant %s (top, %s) | Boyd %s (bottom, cosine %.2f in %d/%d frames)",
+                 tiles.defendant.crop, tiles.defendant_method, tiles.boyd.crop, tiles.boyd_score,
+                 tiles.boyd_frames, tiles.frames)
+
+        # 3. word times measured on the audio
+        try:
+            aligned, align_rec = short_align.align_region(source, offset, words, region, review_dir,
+                                                          str(sh_cfg.get("align_model", short_align.DEFAULT_MODEL)))
+        except Exception as exc:  # noqa: BLE001
+            rec["alignment"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+            return hold(f"word alignment unavailable ({exc}) - the highlight cannot be timed to the audio", pre)
+        rec["alignment"] = {"ok": True, **align_rec}
+        log.info("  timing: %s; %d/%d words matched, caption start median %+.3fs (p95 |%.3f|s)",
+                 align_rec.get("method"), align_rec.get("matched", 0), align_rec.get("words", 0),
+                 align_rec.get("median_delta_s", 0.0), align_rec.get("p95_abs_delta_s", 0.0))
+
+        # 4. who says each word
+        idx = [i for i, w in enumerate(aligned) if region[0] <= w.t <= region[1]]
+        att = diarize.attribute_words(source, offset, aligned, idx, region, tiles.boyd_face, tiles.defendant_face)
+        rec["speakers"] = att.as_dict()
+        if not (att.record.get("diarization") or {}).get("ok"):
+            log.warning("  speakers: diarisation FAILED (%s) - recorded; lips carry the attribution",
+                        (att.record.get("diarization") or {}).get("error"))
+
+        # 5. the final plan: measured times, known speakers
+        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels)
+        plan.speakers_method = att.method
+        if not plan.ok:
+            return hold(plan.refusal, plan)
+        editor.verify_continuity(plan, aligned, case, pcfg)          # raises on any drift
+        unknown = sum(1 for x in plan.word_stream if x["speaker"] == "unknown") / max(1, len(plan.word_stream))
+        rec["speakers"]["unknown_in_short"] = round(unknown, 3)
+        max_unknown = float(sh_cfg.get("max_unknown_speaker_frac", 0.2))
+        if unknown > max_unknown:
+            return hold(f"{unknown:.0%} of the Short's words have no speaker (ceiling {max_unknown:.0%}; "
+                        f"method: {att.method})", plan)
+        if plan.beats and plan.beats[0].get("speaker") not in ("boyd",):
+            return hold(f"the Short does not open on Boyd (first line is {plan.beats[0].get('speaker')})", plan)
+        record_plan(plan)
+        log.info("  plan: %.1fs around the banger, %d line(s), %d cut(s), ending on the %s",
+                 plan.duration_s, len(plan.beats), len(plan.interior_cuts), plan.anchor.get("kind"))
+
+        # 6. the composition: defendant top, Boyd bottom; punch-ins; the end card
+        tile_map = tiles.tile_map
+        anchors = self._subject_anchors(source, offset, plan, tiles.crops, review_dir, tile_map)
+        plan_d = plan.as_dict()
+        focus, punch = layout.banger_punch_plan(plan_d, sh_cfg)
+        comp = layout.compose(focus, punch, tiles.crops, tile_map, anchors, sh_cfg)
+        try:
+            end_card = cta.end_card_plan(sh_cfg, plan.duration_s)
+        except FileNotFoundError as exc:
+            return hold(str(exc), plan)
+        overlay = layout.overlay_layout(cap_cfg, sh_cfg, self._watermark_size(sh_cfg, w_px), sides=True,
+                                        end_card=end_card)
+        checks = layout.composition_checks(comp, overlay, require_end_card=True)
+        flags = [bool(s["punch"]) for s in comp["segments"]]
+        punch_runs = sum(1 for k, p in enumerate(flags) if p and (k == 0 or not flags[k - 1]))
+        rec["composition"] = {k: v for k, v in comp.items() if not k.startswith("_")}
+        rec["presentation"] = {"segment_focus": focus, "segment_punch": punch}
+        rec["punch_ins"] = {"count": punch_runs,
+                            "lines": [{"text": b["text"], "speaker": b.get("punch_speaker"), "start_s": b["start_s"]}
+                                      for b in plan.beats if b.get("key")]}
+        rec["overlay"] = overlay
+        rec["composition_checks"] = checks
+        bad = [c["check"] for c in checks if not c["ok"]]
+        if not overlay["ok"] or bad:
+            return hold("layout QC failed: " + "; ".join(([f"overlay {overlay['collisions']}"]
+                                                          if not overlay["ok"] else []) + bad), plan)
+
+        # 7-8. captions (2-4 word cards, on the speaker's side, never early)
+        #      and the render (per-camera grade, the fixed stack, end card +
+        #      whoosh), mastered. If the reveal gate - the RENDERED audio
+        #      aligned - finds a word drawn before it is said, the cards are
+        #      re-timed to that measurement and burned once more.
+        windows = [(seg.top.crop, seg.bottom.crop) for seg in comp["_segments"]]
+        color_cfg = dict(sh_cfg.get("color") or {})
+        clarity_cfg = dict(sh_cfg.get("clarity") or {})
+        tile_filters = (render.camera_grade_filter(color_cfg, "defendant"), render.camera_grade_filter(color_cfg, "boyd"))
+        tile_post = (render.camera_clarity_filter(clarity_cfg, "defendant"), render.camera_clarity_filter(clarity_cfg, "boyd"))
+        sh_cfg["vertical_mode"] = "duo_fill"          # the fixed 50/50 stack, never a letterbox
+        sh_path = review_dir / "short.mp4"
+        ass_path = review_dir / "captions.ass"
+        align_model = str(sh_cfg.get("align_model", short_align.DEFAULT_MODEL))
+        import sys as _sys
+        tools = str(Path(__file__).resolve().parents[2] / "tools")
+        if tools not in _sys.path:
+            _sys.path.insert(0, tools)
+        import check_reveal  # noqa: WPS433
+
+        stream = plan.word_stream
+        hard = sorted(editor.caption_hard_breaks(plan, stream))
+        reveal_ok, reveal, cards, heard, loud, sh_duration = False, {}, [], [], None, 0.0
+        for attempt in (1, 2):
+            cres = captions.plan_captions(stream, cap_cfg, hard, None)
+            cards = cres["cards"]
+            cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
+            sizes = [c["end"] - c["start"] for c in cards]
+            rec["captions"] = {"cards": len(cards), "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
+                               "words": len(stream), "displayed": len(cres["display"]),
+                               "card_words": {str(n): sizes.count(n) for n in sorted(set(sizes))},
+                               "sides": {s: sum(1 for c in cards if c.get("side") == s)
+                                         for s in ("above", "below", "center")},
+                               "hard_breaks": cres["hard_breaks"], "qc": cap_qc,
+                               "reveal_lag_s": cap_cfg.get("reveal_lag_s"), "timing_pass": attempt}
+            plan.captions = cards
+            bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
+            if bad_caps:
+                return hold("caption QC failed: " + ", ".join(bad_caps), plan)
+            centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
+            rec["captions"]["visual_center"] = {k: centering.get(k) for k in
+                                                ("max_error_px", "mean_error_px", "measured_phrases", "rounds")}
+            rec["captions"]["side_check_layer"] = centering.get("side_check")
+            if not (centering.get("side_check") or {}).get("ok"):
+                return hold("caption side check failed on the caption layer: "
+                            f"{(centering.get('side_check') or {}).get('failed')}", plan)
+            record_plan(plan)
+            sh_duration = render.render_short(
+                source, offset, plan.segments, sh_cfg, ass_path, sh_path,
+                crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
+                duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
+            )
+            loud = self._master_short_audio(sh_path, sh_cfg)
+            if loud and loud.get("duration_s"):
+                sh_duration = float(loud["duration_s"])
+            try:
+                heard = short_align.align_media(sh_path, align_model)
+                (review_dir / "short_words_aligned.json").write_text(json.dumps(heard, indent=1), encoding="utf-8")
+                reveal_ok, reveal = check_reveal.gate(str(ass_path), heard, cap_cfg["active_color"])
+            except Exception as exc:  # noqa: BLE001
+                reveal_ok, reveal = False, {"ok": None, "error": f"{type(exc).__name__}: {exc}"}
+            reveal["timing_pass"] = attempt
+            if reveal_ok or attempt == 2 or reveal.get("ok") is None:
+                break
+            log.info("  captions: %s early word(s) against the rendered audio - re-timing to it and burning again",
+                     (reveal.get("highlight") or {}).get("early"))
+            stream, retime = short_align.retime_stream(stream, heard)
+            rec["caption_retime"] = retime
+        rec["loudness"] = loud
+
+        # 9. QC on the rendered file
+        qc = self._short_render_qc(sh_path, sh_duration, plan, sh_cfg)
+        vqc = render.visual_qc(sh_path, dict(plan_d, segment_focus=focus, segment_punch=punch), comp, overlay,
+                               checks, review_dir)
+        side = render.caption_side_frames(sh_path, ass_path, cards, cap_cfg)
+        card = cta.verify_end_card(sh_path, end_card, Path(end_card["ass_path"]))
+        evidence = {
+            "duration_s": round(float(sh_duration), 3),
+            "layout": {"top": "defendant", "bottom": "boyd", "top_crop": tiles.defendant.crop,
+                       "bottom_crop": tiles.boyd.crop, "defendant_method": tiles.defendant_method,
+                       "mode": sh_cfg.get("vertical_mode")},
+            "boyd_identity": rec["tiles"]["boyd_identity"],
+            "end_card": {"text": card["text"], "text_present": card["text_present"],
+                         "whoosh_audible": card["whoosh_audible"], "whoosh": card["whoosh"],
+                         "start_s": card["start_s"]},
+        }
+        verdict = short_validator.validate(evidence, float(sh_duration))
+        rec.update({"render_qc": qc, "caption_sides": side, "end_card": card, "reveal": reveal,
+                    "validator": verdict,
+                    "visual_qc": {"contact_sheet": vqc.get("contact_sheet"), "ok": vqc.get("ok"),
+                                  "checks": vqc.get("checks"), "frames": vqc.get("frames")}})
+        failed = ([g["gate"] for g in qc if not g["ok"]] + [c["check"] for c in vqc.get("checks", []) if not c["ok"]]
+                  + ([] if side["ok"] else [f"caption sides on the rendered frames ({side['detail']})"])
+                  + ([] if reveal_ok else [f"reveal gate ({json.dumps(reveal, default=str)[:300]})"])
+                  + verdict["problems"])
+        if failed:
+            return hold("Short QC failed: " + "; ".join(failed))
+        rec["ok"] = True
+        log.info("  short: %.2fs PASS - Boyd bottom (cos %.2f), %d cards %s, sides %s, %d punch-in(s), "
+                 "0 early words, end card + whoosh (NCC %.2f)", sh_duration, tiles.boyd_score, len(cards),
+                 rec["captions"]["card_words"], rec["captions"]["sides"], punch_runs,
+                 card["whoosh"].get("ncc_peak", 0.0))
+        sh_clip_id = self.store.save_clip(case_key, "short", sh_path, sh_duration, pkg["short_title"], "", SPEC_VERSION)
+        result["short"] = {
+            "clip_id": sh_clip_id, "file_path": str(sh_path), "title": pkg["short_title"],
+            "description": "", "duration_s": sh_duration, "source_case_key": case_key,
+            "edit_plan": plan.as_dict(), "vertical_thumbnail_required": True, "vertical_thumbnail": None,
+        }
+        result["short"]["vertical_thumbnail"] = self._produce_short_vertical_thumbnail(
+            sh_path, case.get("approved_vertical_thumbnail"), review_dir)
+
     # ------------------------------------------------------------ short: V2
 
     def _short_v2(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
@@ -1316,8 +1593,6 @@ class Pipeline:
         else:
             from . import shorts_editor
         sh_cfg = dict(sh_cfg)
-        if payoff_first:
-            sh_cfg["cta"] = {**dict(sh_cfg.get("cta") or {}), "enabled": False}
         pcfg = {} if payoff_first else dict(sh_cfg.get("planner") or {})
         pcfg.setdefault("max_duration_s", sh_cfg.get("max_duration_s", 59))
         w_px, h_px = sh_cfg.get("resolution", [1080, 1920])
@@ -1419,6 +1694,12 @@ class Pipeline:
             log.warning("  framing: tile detection failed (%s)", exc)
         if tiles:
             tile_map = self._judge_tile_map(source, offset, case, tiles, sh_cfg, review_dir)
+            if not tile_map.get("boyd"):
+                pre.ok = False
+                pre.refusal = f"Boyd's tile is not verified ({tile_map.get('source')}) - no guessed side"
+                _record(pre, tile_map)
+                log.info("  render: no short — %s", pre.refusal)
+                return
             sh_cfg["vertical_mode"] = "duo_fill"
             log.info("  framing: fixed 50/50 — top %s | bottom %s; Boyd tile=%s (%s)",
                      tiles[0], tiles[1], tile_map.get("boyd"), tile_map.get("source"))
@@ -1433,8 +1714,12 @@ class Pipeline:
         #    from the transcript and lets the ECAPA turns override Boyd /
         #    not-Boyd when they exist.
         diar = None
+        result.setdefault("short_editor", {})["diarization"] = {
+            "ok": None, "skipped": "payoff_first editor has no speaker step" if payoff_first else None}
         try:
             raw = [] if payoff_first else diarize.diarize(source)
+            if not payoff_first:
+                result["short_editor"]["diarization"] = {"ok": True, "turns": len(raw)}
             if raw:
                 absolute_turns = [(t + offset, who) for t, who in raw]
                 relevant_speakers = {
@@ -1450,6 +1735,8 @@ class Pipeline:
                     diar = absolute_turns
                     log.info("  speakers: %d diarised turns", len(diar))
         except Exception as exc:
+            # recorded in the manifest, never silently skipped (2026-09-28)
+            result["short_editor"]["diarization"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
             log.warning("  speakers: diarisation unavailable (%s) — transcript labels only", exc)
 
         # 4. The plan, now with the tile map, diarised turns and measured silence.
@@ -1515,7 +1802,7 @@ class Pipeline:
         # The "FULL VIDEO" call to action (src/boydclips/cta.py) is planned
         # here so its box is part of the ONE overlay layout: a collision with
         # the caption rail or the watermark refuses the render like any other.
-        cta_place = None if payoff_first else self._plan_cta(source, offset, plan, comp, cap_cfg, sh_cfg, w_px, review_dir)
+        cta_place = self._plan_cta(source, offset, plan, comp, cap_cfg, sh_cfg, w_px, review_dir)
         overlay = layout.overlay_layout(cap_cfg, sh_cfg, self._watermark_size(sh_cfg, w_px),
                                         extra=[cta_place.box] if cta_place else None)
         checks = layout.composition_checks(comp, overlay)
@@ -1549,10 +1836,10 @@ class Pipeline:
         if len([w for w in mapped if render.strip_caption_artifact(w.w)]) != len(stream):
             log.warning("  captions: word stream (%d) differs from the transcript mapped through the segments (%d)",
                         len(stream), len(mapped))
-        hard_positions = shorts_editor.caption_hard_breaks(plan, stream)
-        # caption_hard_breaks locates cuts in the edited stream; the caption
-        # planner maps breaks from the original source-word indices.
-        hard = {int(stream[pos]["i"]) for pos in hard_positions}
+        # caption_hard_breaks locates cuts as POSITIONS in the edited stream,
+        # which is what the caption planner maps (by position, so a teaser
+        # that comes first cannot misplace the body's cuts - 2026-09-28).
+        hard = set(shorts_editor.caption_hard_breaks(plan, stream))
         cres = captions.plan_captions(stream, cap_cfg, sorted(hard),
                                      None if payoff_first else self._caption_provider(cap_cfg))
         cards, planner_used = cres["cards"], cres["planner_used"]
@@ -1913,9 +2200,9 @@ class Pipeline:
             log.info("  framing: Boyd not recognised in the probe frame (best cosine %.2f)", score)
         except Exception as exc:
             log.info("  framing: identity check unavailable (%s)", exc)
-        default = str(sh_cfg.get("judge_tile_default", "right")).lower()
-        return mapping("top" if default == "left" else "bottom",
-                       f"default judge_tile_default={default} (unverified)")
+        # No silent "right" default (2026-09-28): an unrecognised judge is an
+        # unverified map, and the caller refuses the Short.
+        return {"boyd": None, "defendant": None, "source": "unverified: Boyd not recognised"}
 
     def _master_short_audio(self, sh_path: Path, sh_cfg: dict[str, Any]) -> dict[str, Any] | None:
         """Loudness-normalise the rendered short in place with the manual
@@ -2065,7 +2352,10 @@ class Pipeline:
                             log.info("  captions: %d speaker turns anchored", len(turns))
                 except Exception as exc:
                     # A caption in the wrong slot is cosmetic; losing the short
-                    # is not. Fall back to a single margin.
+                    # is not. Fall back to a single margin - but RECORD it
+                    # (2026-09-28: failures were skipped with a log line).
+                    result.setdefault("short_editor", {})["diarization"] = {
+                        "ok": False, "error": f"{type(exc).__name__}: {exc}"}
                     log.warning("  captions: diarisation unavailable (%s)", exc)
 
             ass_path = render.build_ass(

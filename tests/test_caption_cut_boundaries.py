@@ -4,8 +4,9 @@ from types import SimpleNamespace
 from boydclips import captions, diarize, layout, pipeline, render, shorts_editor
 
 
-def test_short_v2_translates_cut_break_to_source_index(tmp_path, monkeypatch):
-    """The daily handoff must not confuse output positions with source indices."""
+def test_short_v2_passes_cut_positions_not_source_indices(tmp_path, monkeypatch):
+    """Cuts are STREAM POSITIONS end to end (2026-09-28): mapping by source
+    index lost every body cut when a teaser came first."""
     segments = [
         SimpleNamespace(start_s=10.0, end_s=10.6, duration=0.6),
         SimpleNamespace(start_s=20.0, end_s=20.6, duration=0.6),
@@ -58,8 +59,8 @@ def test_short_v2_translates_cut_break_to_source_index(tmp_path, monkeypatch):
     ])
 
     original_plan_captions = captions.plan_captions
-    assert original_plan_captions(stream, {}, [2], None)["hard_breaks"] == []  # wrong index is discarded
-    assert original_plan_captions(stream, {}, [102], None)["hard_breaks"] == [2]  # source index survives
+    assert original_plan_captions(stream, {}, [2], None)["hard_breaks"] == [2]  # a position survives
+    assert original_plan_captions(stream, {}, [102], None)["hard_breaks"] == []  # a source index is not a position
     received = {}
 
     def capture_plan_captions(words, style, hard_breaks, provider):
@@ -83,5 +84,5 @@ def test_short_v2_translates_cut_break_to_source_index(tmp_path, monkeypatch):
     )
 
     assert shorts_editor.caption_hard_breaks(plan, stream) == {2}  # output-position control
-    assert received["hard_breaks"] == [102]  # source index required by plan_captions
+    assert received["hard_breaks"] == [2]  # the position is what plan_captions maps
     assert plan.caption_hard_breaks == [2]  # mapped position retained in the plan

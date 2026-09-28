@@ -156,6 +156,21 @@ DEFAULTS: dict[str, Any] = {
     "clean_disfluencies": True,
     "uppercase": True,
     "speaker_colors": {},
+    # 2026-09-28 (spec/SPEC.md §4): 2-4 word cards and NO one-word fallback
+    # cards, except a genuinely lone word (see _single_ok). Off by default so
+    # the historical kinetic presets keep their behaviour; the live preset and
+    # config turn it on.
+    "forbid_single_word_cards": False,
+    "lone_pause_s": 1.0,
+    # Where each speaker's card sits. The live config (spec §4) maps the
+    # defendant ABOVE the split (bottom-anchored) and Boyd BELOW it
+    # (top-anchored); empty = every card straddles the seam (the historical
+    # kinetic rail). An unattributed card always straddles it.
+    "side_by_speaker": {},
+    "side_gap_px": 16,
+    # Seconds added to every karaoke word start (a highlight a hair late is
+    # invisible; one a hair early shows a word before it is said).
+    "reveal_lag_s": 0.0,
 }
 FONT_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 
@@ -164,9 +179,11 @@ FONT_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 CAPTION_STYLE_PRESETS: dict[str, dict[str, Any]] = {
     "kinetic_chunk": {},
     "clean_phrase": {
+        # spec/SPEC.md §4 (2026-09-28): 2-4 word cards, no one-word fallback.
         "mode": "static", "font": "Anton", "font_size": 82,
-        "target_words": 5.0, "min_words": 3, "max_words": 7,
-        "hard_max_words": 9, "max_chunks": 1, "density_target": 0.55,
+        "target_words": 3.0, "min_words": 2, "max_words": 4,
+        "hard_max_words": 4, "max_chunks": 1, "density_target": 0.55,
+        "forbid_single_word_cards": True,
         "speaker_colors": {"boyd": "&H00FFFFFF", "defendant": "&H003FD2FF"},
     },
     "bold_phrase": {
@@ -412,12 +429,22 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
 
 
 def map_hard_breaks(hard_breaks: Sequence[int] | None, audit: Sequence[dict[str, Any]]) -> set[int]:
-    """Source-stream break indices → display-stream indices (the first
-    displayed word at or after the break)."""
+    """Cut POSITIONS in the word stream -> display-stream indices (the first
+    displayed word at or after the cut).
+
+    `hard_breaks` are positions in the stream handed to plan_captions (the
+    audit has one row per stream position, in stream order), NOT source word
+    indices. Mapping by source index broke as soon as a teaser came first:
+    the teaser's source indices are larger than the body's, so the body's cuts
+    mapped onto the wrong words and a card could run across a cut (2026-09-28
+    audit)."""
     out: set[int] = set()
     for h in (hard_breaks or []):
-        for a in audit:
-            if a["kept"] and a["display_index"] is not None and int(a["i"]) >= int(h):
+        h = int(h)
+        if h <= 0 or h >= len(audit):
+            continue
+        for a in audit[h:]:
+            if a["kept"] and a["display_index"] is not None:
                 if a["display_index"] > 0:
                     out.add(int(a["display_index"]))
                 break
@@ -585,6 +612,11 @@ def phrase_cost(stream: Sequence[dict[str, Any]], tokens: Sequence[str], start: 
         c += 8.0                                      # must not open on the previous sentence's tail
     for i in range(start, end - 1):
         if _ends_terminal(stream[i]["w"]):
+            if cfg.get("forbid_single_word_cards"):
+                # With one-word cards banned, "OKAY." cannot stand alone in the
+                # middle of a run, so a sentence end inside a card is a cost.
+                c += 12.0
+                continue
             return None                               # a sentence never ends inside a phrase: no "THAT. WHY"
     if not any(_is_content(stream[i]["w"]) for i in range(start, end)) and n > 1:
         c += 6.0                                      # readability: a phrase of pure function words
@@ -605,6 +637,7 @@ class Card:
         return {
             "start": self.start, "end": self.end,
             "speaker": stream[self.start].get("speaker"),
+            "side": caption_side(stream[self.start].get("speaker"), style),
             "words": [(round(stream[i]["t"], 3), stream[i]["w"]) for i in range(self.start, self.end)],
             "src": [list(stream[i].get("src", [stream[i]["i"]])) for i in range(self.start, self.end)],
             "tokens": toks,
@@ -619,6 +652,72 @@ class Card:
 # ---------------------------------------------------------------- the planner
 
 
+def caption_side(speaker: Any, style: dict[str, Any] | None) -> str:
+    """"above" | "below" | "center" for a card spoken by `speaker`."""
+    table = dict((style or {}).get("side_by_speaker") or {})
+    return str(table.get(str(speaker or ""), "center"))
+
+
+def _single_ok(stream: Sequence[dict[str, Any]], k: int, lo: int, hi: int, hard: set[int],
+               cfg: dict[str, Any]) -> bool:
+    """A one-word card is allowed only for a GENUINELY LONE word: the only word
+    between two hard boundaries (a speaker change or a render cut), or a word
+    set apart from both neighbours by a long pause."""
+    left = k == lo or k in hard
+    right = k + 1 >= hi or (k + 1) in hard
+    if left and right:
+        return True
+    pause = float(cfg.get("lone_pause_s", 1.0))
+    before = left or float(stream[k]["t"]) - float(stream[k - 1]["t"]) >= pause
+    after = right or float(stream[k + 1]["t"]) - float(stream[k]["t"]) >= pause
+    return before and after
+
+
+def lone_words(stream: Sequence[dict[str, Any]], hard: set[int] | Sequence[int],
+               style: dict[str, Any] | None = None) -> set[int]:
+    """Display positions whose word may legitimately stand as a one-word card."""
+    cfg = _cfg(style)
+    hard = {int(h) for h in hard}
+    out: set[int] = set()
+    for lo, hi, _spk in speaker_runs(stream):
+        for k in range(lo, hi):
+            if _single_ok(stream, k, lo, hi, hard, cfg):
+                out.add(k)
+    return out
+
+
+def _fallback_cards(stream: Sequence[dict[str, Any]], tokens: Sequence[str], lo: int, hi: int,
+                    hard: set[int], cfg: dict[str, Any]) -> list[Card]:
+    """When the phrase DP finds no legal partition: balanced chunks of
+    min_words..max_words inside each cut-free stretch. Never a string of
+    one-word cards (the old fallback); a single word only when the stretch
+    itself is one word long."""
+    cuts = [lo] + sorted(h for h in hard if lo < h < hi) + [hi]
+    lo_w, hi_w = max(1, int(cfg["min_words"])), max(1, int(cfg["max_words"]))
+    cards: list[Card] = []
+    for a, b in zip(cuts, cuts[1:]):
+        n = b - a
+        if n <= 0:
+            continue
+        pieces = max(1, -(-n // hi_w))                 # ceil(n / max)
+        while pieces > 1 and n // pieces < lo_w:
+            pieces -= 1
+        base, extra = divmod(n, pieces)
+        pos = a
+        for p in range(pieces):
+            size = base + (1 if p < extra else 0)
+            chunk = (pos, pos + size)
+            # a chunk that does not fit one line is halved (still >= 2 words
+            # whenever it had 4)
+            if size > 1 and text_width(" ".join(tokens[chunk[0]:chunk[1]]), cfg) > float(cfg["safe_width"]):
+                mid = chunk[0] + size // 2
+                cards += [Card(chunk[0], mid), Card(mid, chunk[1])]
+            else:
+                cards.append(Card(*chunk))
+            pos += size
+    return cards
+
+
 def _plan_run(stream: Sequence[dict[str, Any]], tokens: Sequence[str], lo: int, hi: int,
               hard: set[int], cfg: dict[str, Any]) -> list[Card]:
     n = hi - lo
@@ -629,11 +728,14 @@ def _plan_run(stream: Sequence[dict[str, Any]], tokens: Sequence[str], lo: int, 
     prev = [-1] * (n + 1)
     best[0] = 0.0
     hard_max = int(cfg["hard_max_words"])
+    no_single = bool(cfg.get("forbid_single_word_cards"))
     for j in range(1, n + 1):
         for i in range(max(0, j - hard_max), j):
             if best[i] == INF:
                 continue
             if any((lo + k) in hard for k in range(i + 1, j)):
+                continue
+            if no_single and j - i == 1 and not _single_ok(stream, lo + i, lo, hi, hard, cfg):
                 continue
             end_abs = lo + j
             if end_abs < hi and end_abs not in hard and boundary_forbidden(stream, end_abs - 1, float(cfg["pause_break_s"])):
@@ -645,7 +747,21 @@ def _plan_run(stream: Sequence[dict[str, Any]], tokens: Sequence[str], lo: int, 
             if best[i] + c < best[j]:
                 best[j] = best[i] + c
                 prev[j] = i
+    if best[n] == INF and no_single:
+        # Relax only the soft boundary rules (glue words), never the card size.
+        for j in range(1, n + 1):
+            best[j], prev[j] = INF, -1
+            for i in range(max(0, j - hard_max), j):
+                if best[i] == INF or any((lo + k) in hard for k in range(i + 1, j)):
+                    continue
+                if j - i == 1 and not _single_ok(stream, lo + i, lo, hi, hard, cfg):
+                    continue
+                pc = phrase_cost(stream, tokens, lo + i, lo + j, cfg)
+                if pc is not None and best[i] + pc < best[j]:
+                    best[j], prev[j] = best[i] + pc, i
     if best[n] == INF:
+        if no_single:
+            return _fallback_cards(stream, tokens, lo, hi, hard, cfg)
         return [Card(lo + k, lo + k + 1) for k in range(n)]
     cards: list[Card] = []
     j = n
@@ -694,6 +810,10 @@ def validate_cards(raw: Any, stream: Sequence[dict[str, Any]], tokens: Sequence[
             return None, f"card {c.start}-{c.end} exceeds hard_max_words"
         if any(k in hard_breaks for k in range(c.start + 1, c.end)):
             return None, f"card {c.start}-{c.end} crosses a segment join"
+        if cfg.get("forbid_single_word_cards") and c.end - c.start == 1:
+            lo = max((a for a, b, _s in speaker_runs(stream) if a <= c.start < b), default=0)
+            if not _single_ok(stream, c.start, lo, run_end[c.start], hard_breaks, cfg):
+                return None, f"card {c.start}-{c.end} is a one-word card that is not a lone word"
         pos = c.end
     if pos != n:
         return None, "cards do not cover every word"
@@ -778,7 +898,8 @@ def plan_captions(words: Sequence[Any], style: dict[str, Any] | None = None,
                   hard_breaks: Sequence[int] | None = None, provider: Provider | None = None) -> dict[str, Any]:
     """The whole caption plan for a word stream:
     {cards, planner_used, display (the cleaned stream), audit, density}.
-    Hard breaks are given in SOURCE indices and mapped through the audit."""
+    Hard breaks are POSITIONS in `words` (where the picture cuts) and are
+    mapped through the audit onto the displayed words."""
     cfg = _cfg(style)
     source = normalize_stream(words)
     display, audit = clean_disfluencies(source, cfg)
@@ -912,4 +1033,15 @@ def kinetic_qc(cards: Sequence[dict[str, Any]], display: Sequence[Any], style: d
     gate("DENSITY", not too_many and dens["per_second"] <= float(cfg["density_max"]),
          f"{dens['changes']} visual changes over {dens['span_s']}s = {dens['per_second']}/s (ceiling {cfg['density_max']}), "
          f"<= {cfg['max_chunks']} reveals per phrase")
+    if cfg.get("forbid_single_word_cards"):
+        lo_w, hi_w = int(cfg["min_words"]), int(cfg["max_words"])
+        lone = lone_words(stream, hb, cfg)
+        bad = [c for c in cards
+               if not (lo_w <= c["end"] - c["start"] <= hi_w
+                       or (c["end"] - c["start"] == 1 and c["start"] in lone))]
+        sizes = [c["end"] - c["start"] for c in cards]
+        gate("CARD_WORDS", not bad,
+             f"every card {lo_w}-{hi_w} words ({sizes.count(1)} lone one-word card(s)); "
+             f"sizes {min(sizes, default=0)}-{max(sizes, default=0)}" if not bad
+             else f"{len(bad)} card(s) outside {lo_w}-{hi_w} words, e.g. {bad[0]['text']!r}")
     return gates

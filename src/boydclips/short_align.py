@@ -1,0 +1,206 @@
+# -*- coding: utf-8 -*-
+"""Word timings measured on the AUDIO, for the Short's captions and cuts.
+
+The transcript is YouTube's auto-captions: word STARTS only, and late -
+measured 2026-09-28 on the Mesa Short, +0.2 s median, worst +2.9 s. The red
+karaoke highlight used those starts directly, so words lit up before or well
+after they were said, and a cut placed at a caption start could clip the head
+of the real word.
+
+`align_region` runs faster-whisper word timestamps (tools/align_words.py - the
+same aligner the manual chain and tools/check_reveal.py are calibrated on)
+over the stretch of source audio the Short is cut from, matches its words to
+the caption words by text, and gives every caption word its measured start
+and end. Caption words the aligner did not hear keep their own time shifted
+by the local offset of their matched neighbours. When too few words match the
+whole region falls back to ONE per-stream offset (the median), and says so.
+
+The caption TEXT is untouched: only the times move.
+"""
+from __future__ import annotations
+
+import logging
+import re
+import subprocess
+import sys
+from dataclasses import dataclass
+from difflib import SequenceMatcher
+from pathlib import Path
+from typing import Any, Sequence
+
+from .render import strip_caption_artifact
+
+log = logging.getLogger("boydclips.short_align")
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MODEL = "large-v3"
+_MODELS: dict[str, Any] = {}
+
+
+@dataclass
+class AWord:
+    """A transcript word with a measured start `t` and end `e` (source seconds)."""
+    t: float
+    w: str
+    e: float | None = None
+    aligned: bool = False
+
+
+def _ntok(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9']+", str(text).lower().replace("’", "'"))
+
+
+def _aligner():
+    tools = str(ROOT / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import align_words  # noqa: WPS433
+    return align_words
+
+
+def model(size: str = DEFAULT_MODEL):
+    """faster-whisper model, loaded once per process (cuda when available)."""
+    if size not in _MODELS:
+        _MODELS[size] = _aligner()._model(size)
+    return _MODELS[size]
+
+
+def align_media(media: Path, size: str = DEFAULT_MODEL) -> list[dict[str, Any]]:
+    """[{s, e, w, p}] for a media file, in its own clock."""
+    return _aligner().align(str(media), model_size=size, verbose=False, _m=model(size))
+
+
+def extract_audio(source: Path, start_s: float, dur_s: float, out: Path) -> Path:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0.0, start_s):.3f}", "-t", f"{dur_s:.3f}",
+                    "-i", str(source), "-vn", "-ac", "1", "-ar", "16000", str(out)], check=True, timeout=600)
+    return out
+
+
+def match(words: Sequence[Any], idx: Sequence[int], heard: Sequence[dict[str, Any]]) -> dict[int, tuple[float, float]]:
+    """Caption word index -> (start, end) from the aligner's words, matched by
+    text in order (difflib over the flattened tokens)."""
+    a_tok, a_own = [], []
+    for i in idx:
+        for n in _ntok(strip_caption_artifact(words[i].w)):
+            a_tok.append(n)
+            a_own.append(i)
+    b_tok, b_own = [], []
+    for j, h in enumerate(heard):
+        for n in _ntok(h["w"]):
+            b_tok.append(n)
+            b_own.append(j)
+    spans: dict[int, list[tuple[float, float]]] = {}
+    for tag, i0, i1, j0, j1 in SequenceMatcher(None, a_tok, b_tok, autojunk=False).get_opcodes():
+        if tag != "equal":
+            continue
+        for p, q in zip(range(i0, i1), range(j0, j1)):
+            h = heard[b_own[q]]
+            spans.setdefault(a_own[p], []).append((float(h["s"]), float(h["e"])))
+    out: dict[int, tuple[float, float]] = {}
+    for i in idx:
+        toks = _ntok(strip_caption_artifact(words[i].w))
+        got = spans.get(i) or []
+        # the word's FIRST token must be matched for its start to be measured
+        if toks and got and len(got) >= max(1, len(toks) // 2):
+            out[i] = (min(s for s, _e in got), max(e for _s, e in got))
+    return out
+
+
+def apply(words: Sequence[Any], idx: Sequence[int], matched: dict[int, tuple[float, float]],
+          min_match: float = 0.5) -> tuple[list[AWord], dict[str, Any]]:
+    """The full word list with measured times inside `idx` (see module doc)."""
+    import statistics
+    idx = list(idx)
+    spoken = [i for i in idx if _ntok(strip_caption_artifact(words[i].w))]
+    deltas = {i: matched[i][0] - float(words[i].t) for i in matched}
+    rate = len(matched) / max(1, len(spoken))
+    summary: dict[str, Any] = {"words": len(spoken), "matched": len(matched), "match_rate": round(rate, 3)}
+    if deltas:
+        ds = sorted(deltas.values())
+        summary.update(median_delta_s=round(statistics.median(ds), 3),
+                       p95_abs_delta_s=round(sorted(abs(d) for d in ds)[min(len(ds) - 1, int(0.95 * len(ds)))], 3),
+                       max_abs_delta_s=round(max(abs(d) for d in ds), 3))
+    out = [AWord(float(w.t), w.w, getattr(w, "e", None)) for w in words]
+    if rate < min_match:
+        off = statistics.median(deltas.values()) if len(deltas) >= 10 else 0.0
+        for i in idx:
+            out[i] = AWord(float(words[i].t) + off, words[i].w, None, False)
+        summary.update(method=f"per-stream offset {off:+.3f} s (only {rate:.0%} of words matched the aligner)",
+                       fallback=True)
+    else:
+        mids = sorted(deltas)
+        for i in idx:
+            if i in matched:
+                s, e = matched[i]
+                out[i] = AWord(s, words[i].w, max(e, s + 0.04), True)
+                continue
+            # local offset: the median of the nearest matched neighbours
+            near = sorted(mids, key=lambda j: abs(j - i))[:6]
+            off = statistics.median(deltas[j] for j in near) if near else 0.0
+            out[i] = AWord(float(words[i].t) + off, words[i].w, None, False)
+        summary.update(method="faster-whisper word timestamps on the source audio, matched to the caption words",
+                       fallback=False)
+    # keep the stream chronological (a matched neighbour can overtake by a hair)
+    for k in range(1, len(out)):
+        if out[k].t < out[k - 1].t:
+            out[k].t = out[k - 1].t + 0.001
+            if out[k].e is not None and out[k].e <= out[k].t:
+                out[k].e = out[k].t + 0.04
+    return out, summary
+
+
+def retime_stream(stream: Sequence[dict[str, Any]], heard: Sequence[dict[str, Any]]
+                  ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The Short's word stream re-timed to the words heard in the RENDERED
+    file ([{s, e, w}] in output seconds): matched by text in order, each
+    matched word takes the measured start/end; the rest keep their time
+    (never earlier than the previous word). Used when the reveal gate finds a
+    word drawn before the rendered audio says it."""
+    a_tok, a_own = [], []
+    for k, x in enumerate(stream):
+        for n in _ntok(x["w"]):
+            a_tok.append(n)
+            a_own.append(k)
+    b_tok, b_own = [], []
+    for j, h in enumerate(heard):
+        for n in _ntok(h["w"]):
+            b_tok.append(n)
+            b_own.append(j)
+    got: dict[int, list[tuple[float, float]]] = {}
+    for tag, i0, i1, j0, j1 in SequenceMatcher(None, a_tok, b_tok, autojunk=False).get_opcodes():
+        if tag != "equal":
+            continue
+        for p, q in zip(range(i0, i1), range(j0, j1)):
+            h = heard[b_own[q]]
+            got.setdefault(a_own[p], []).append((float(h["s"]), float(h["e"])))
+    out = [dict(x) for x in stream]
+    moved = 0
+    for k, x in enumerate(out):
+        if k in got:
+            s = min(v[0] for v in got[k])
+            e = max(v[1] for v in got[k])
+            if abs(s - float(x["t"])) > 1e-3:
+                moved += 1
+            x["t"], x["e"] = round(s, 3), round(max(e, s + 0.04), 3)
+        if k and x["t"] < out[k - 1]["t"]:
+            x["t"] = out[k - 1]["t"] + 0.001
+    return out, {"matched": len(got), "of": len(stream), "moved": moved}
+
+
+def align_region(source: Path, offset: float, words: Sequence[Any], region: tuple[float, float],
+                 work_dir: Path, size: str = DEFAULT_MODEL) -> tuple[list[AWord], dict[str, Any]]:
+    """Measured word times for every caption word inside `region` (source
+    seconds). Returns (all words, summary)."""
+    a, b = float(region[0]), float(region[1])
+    idx = [i for i, w in enumerate(words) if a <= float(w.t) <= b]
+    wav = extract_audio(source, a - offset, b - a, Path(work_dir) / "align_region.wav")
+    heard = [dict(h, s=float(h["s"]) + a, e=float(h["e"]) + a) for h in align_media(wav, size)]
+    matched = match(words, idx, heard)
+    out, summary = apply(words, idx, matched)
+    summary.update(region=[round(a, 3), round(b, 3)], aligner=f"faster-whisper {size}",
+                   aligner_words=len(heard))
+    try:
+        wav.unlink()
+    except OSError:
+        pass
+    return out, summary

@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
-from .censor import censor
+from .censor import censor, unbleep
 from .transcribe import Word
 
 log = logging.getLogger("boydclips.render")
@@ -932,8 +932,12 @@ _CAPTION_ARTIFACT = re.compile(r">>+|\[[^\]]*\]")
 
 
 def strip_caption_artifact(token: str) -> str:
-    """Drop non-speech auto-caption markers, returning "" if nothing remains."""
-    return _CAPTION_ARTIFACT.sub("", token).strip()
+    """Drop non-speech auto-caption markers, returning "" if nothing remains.
+
+    YouTube's bleep "[ __ ]" is NOT a sound cue: it stands for a word the
+    viewer hears, so it survives as the censored word censor.BLEEP_TEXT
+    (2026-09-28: stripping it made the caption drop a spoken word)."""
+    return _CAPTION_ARTIFACT.sub("", unbleep(token)).strip()
 
 
 def group_words(
@@ -1002,6 +1006,13 @@ def _ass_time(seconds: float) -> str:
     m = int((seconds % 3600) // 60)
     s = seconds % 60
     return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def _ass_time_up(seconds: float) -> str:
+    """ASS centiseconds rounded UP: a karaoke word may appear a few ms late,
+    never a few ms before it is spoken (plain rounding can go 5 ms early)."""
+    import math
+    return _ass_time(math.ceil(round(max(0.0, seconds) * 100.0, 6)) / 100.0)
 
 
 def caption_cards(
@@ -1303,8 +1314,16 @@ def build_rail_ass(
     speaker's phrase starts from empty by construction.
 
     mode "static" draws each phrase whole (the fallback). Mode "karaoke"
-    keeps that full phrase fixed, colouring only the current timed word.
-    No boxes, no fade, no end card.
+    (spec/SPEC.md §4, 2026-09-28) draws ONLY the words whose start has
+    passed: the current word red, the earlier ones white, the words not yet
+    spoken laid out but invisible ({\\alpha&HFF&}) so the line never shifts.
+    It used to draw the whole card on every event - 160 of 198 Valdez words
+    were readable before they were said.
+
+    Speaker side (spec §4): a card whose `side` is "above" (the defendant)
+    is bottom-anchored just above the split, "below" (Boyd) top-anchored just
+    below it, "center" (unattributed) straddles the seam as before.
+    No boxes, no fade; the end card is its own stage (cta.end_card_*).
     """
     font = style.get("font", "Anton")
     size = int(style.get("font_size", 96))
@@ -1354,6 +1373,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                + (f"\\t(0,{fade_ms},{ease_fade:g},\\alpha&H00&)" if fade_ms > 0 else "\\alpha&H00&")
                + f"\\t(0,{rise},{ease_rise:g},\\fscx{pop_peak}\\fscy{pop_peak})"
                f"\\t({rise},{pop_ms},{ease_settle:g},\\fscx100\\fscy100)")
+    lag = float(style.get("reveal_lag_s", 0.0) or 0.0)
+    gap = int(style.get("side_gap_px", 16))
     events: list[str] = []
     for c in cards:
         toks = list(c["tokens"])
@@ -1364,26 +1385,38 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             x_left = int(c["x_left"])
         else:
             x_left = int(round(rail_x - float(c.get("width_px", 0.0)) / 2.0))
-        pos = f"{{\\an4\\pos({x_left},{rail_y})}}"
+        side = str(c.get("side") or "center")
+        base_y = int(round(int(style.get("rail_y", 960))))
+        if side == "above":
+            pos = f"{{\\an1\\pos({x_left},{base_y - gap})}}"
+        elif side == "below":
+            pos = f"{{\\an7\\pos({x_left},{base_y + gap})}}"
+        else:
+            pos = f"{{\\an4\\pos({x_left},{rail_y})}}"
         if mode == "karaoke":
-            # Reuse the card's transcript timings and completed phrase origin.
-            # A few source tokens contain multiple words (e.g. "All right.");
-            # divide only those token intervals, without changing the edit.
+            # The card's word timings and completed phrase origin. A few
+            # source tokens contain multiple words (e.g. "All right."); divide
+            # only those token intervals, without changing the edit.
             timed: list[tuple[float, float, str]] = []
             for i, token in enumerate(toks):
-                start = float(c["words"][i][0])
-                end = float(c["words"][i + 1][0]) if i + 1 < len(toks) else float(c["clear_s"])
+                start = float(c["words"][i][0]) + lag
+                end = (float(c["words"][i + 1][0]) + lag) if i + 1 < len(toks) else float(c["clear_s"]) + lag
                 parts = token.split()
                 for j, part in enumerate(parts):
                     timed.append((start + (end - start) * j / len(parts),
                                   start + (end - start) * (j + 1) / len(parts), part))
             for i, (start, end, _token) in enumerate(timed):
                 start, end = max(0.0, start), min(float(total_duration_s), end)
-                if _ass_time(end) <= _ass_time(start) or end <= start:
+                if _ass_time_up(end) <= _ass_time_up(start) or end <= start:
                     continue
-                text = " ".join(f"{{\\c{active}}}{word}{{\\c{primary}}}" if j == i else word
-                                for j, (_a, _b, word) in enumerate(timed))
-                events.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Rail,,0,0,0,,{pos}{text}")
+                spoken = [f"{{\\c{active}}}{word}{{\\c{primary}}}" if j == i else word
+                          for j, (_a, _b, word) in enumerate(timed[:i + 1])]
+                unspoken = [word for (_a, _b, word) in timed[i + 1:]]
+                text = " ".join(spoken)
+                if unspoken:
+                    # laid out, never readable: the line keeps its final shape
+                    text += " {\\alpha&HFF&}" + " ".join(unspoken)
+                events.append(f"Dialogue: 0,{_ass_time_up(start)},{_ass_time_up(end)},Rail,,0,0,0,,{pos}{text}")
             continue
         if mode == "static":
             start = max(0.0, float(c["start_s"]))
@@ -1420,15 +1453,24 @@ def measure_caption_centering(ass_path: Path, cards: Sequence[dict[str, Any]], s
     rail_x = float(style.get("rail_x", 540))
     rail_y = int(style.get("rail_y", 960))
     pop_s = float(style.get("pop_ms", 110)) / 1000.0
+    karaoke = str(style.get("mode", "kinetic")).lower() == "karaoke"
+    lag = float(style.get("reveal_lag_s", 0.0) or 0.0)
     picks: list[tuple[int, float]] = []
     for k, c in enumerate(cards):
         evs = c.get("events") or []
         if not evs:
             continue
-        last_t = float(evs[-1]["t"])
-        t = min(last_t + pop_s + 0.06, float(c["clear_s"]) - 0.03)
-        if t < last_t + pop_s + 0.01:
-            continue
+        if karaoke:
+            # the completed phrase exists only once its LAST word has started
+            last_t = float(c["words"][-1][0]) + lag
+            t = min(last_t + 0.05, float(c["clear_s"]) + lag - 0.03)
+            if t < last_t + 0.02:
+                continue
+        else:
+            last_t = float(evs[-1]["t"])
+            t = min(last_t + pop_s + 0.06, float(c["clear_s"]) - 0.03)
+            if t < last_t + pop_s + 0.01:
+                continue
         picks.append((k, t))
     out: list[dict[str, Any]] = [{"index": k, "text": c["text"], "t": None, "ink_left": None, "ink_right": None,
                                   "center": None, "error_px": None} for k, c in enumerate(cards)]
@@ -1506,10 +1548,14 @@ def calibrate_caption_positions(cards: Sequence[dict[str, Any]], style: dict[str
         current = measure_caption_centering(ass_path, cards, style, w, h)
     # vertical: the ink block (capitals) sits lower in the cell than its
     # middle, so centre the MEAN ink block on the rail with one uniform
-    # offset for every phrase (the rail stays one line at one height)
-    ys = [float(m["error_y_px"]) for m in current if m.get("error_y_px") is not None]
+    # offset for every phrase (the rail stays one line at one height).
+    # Speaker-sided cards (spec §4) are anchored above / below the split on
+    # purpose and are NOT pulled back onto it.
+    sided = any(str(c.get("side") or "center") != "center" for c in cards)
+    ys = [float(m["error_y_px"]) for m in current if m.get("error_y_px") is not None
+          and str(cards[m["index"]].get("side") or "center") == "center"]
     y_off = round(sum(ys) / len(ys), 1) if ys else 0.0
-    if abs(y_off) > 1.0:
+    if abs(y_off) > 1.0 and not sided:
         style = dict(style, rail_y_offset=float(style.get("rail_y_offset", 0.0)) - y_off)
         build_rail_ass(cards, style, total_duration_s, ass_path)
         current = measure_caption_centering(ass_path, cards, style, w, h)
@@ -1517,16 +1563,103 @@ def calibrate_caption_positions(cards: Sequence[dict[str, Any]], style: dict[str
     ys2 = [float(m["error_y_px"]) for m in current if m.get("error_y_px") is not None]
     summary["vertical_error_px"] = {"before": y_off, "after_mean": round(sum(ys2) / len(ys2), 1) if ys2 else 0.0,
                                     "after_max": round(max(abs(v) for v in ys2), 1) if ys2 else 0.0}
+    rail = float(style.get("rail_y", 960))
+    side_rows = []
     for m in current:
         cards[m["index"]]["center_error_px"] = m["error_px"]
         cards[m["index"]]["measured_center"] = m["center"]
         cards[m["index"]]["center_error_y_px"] = m.get("error_y_px")
+        side = str(cards[m["index"]].get("side") or "center")
+        if m.get("ink_top") is None:
+            continue
+        ok = (m["ink_bottom"] <= rail if side == "above" else
+              m["ink_top"] >= rail if side == "below" else m["ink_top"] < rail < m["ink_bottom"])
+        side_rows.append({"index": m["index"], "side": side, "speaker": cards[m["index"]].get("speaker"),
+                          "ink_top": m["ink_top"], "ink_bottom": m["ink_bottom"], "ok": bool(ok)})
+    summary["side_check"] = {"measured": len(side_rows), "failed": [r for r in side_rows if not r["ok"]],
+                             "ok": bool(side_rows) and all(r["ok"] for r in side_rows)}
     summary["measured_after"] = {"max_error_px": _max_abs(current), "mean_error_px": _mean_abs(current)}
     summary["max_error_px"] = summary["measured_after"]["max_error_px"]
     summary["mean_error_px"] = summary["measured_after"]["mean_error_px"]
     summary["measured_phrases"] = sum(1 for m in current if m["error_px"] is not None)
     summary["per_card"] = current
     return summary
+
+
+def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str, Any]], style: dict[str, Any],
+                        max_cards: int = 14, w: int = 1080, h: int = 1920, fps: int = 50) -> dict[str, Any]:
+    """PER-SPEAKER CAPTION SIDE, measured on the RENDERED FRAMES (spec §4:
+    the defendant's captions just above the split, Boyd's just below).
+
+    For a spread of cards, at a moment the whole phrase is drawn: the caption
+    layer alone (the same .ass on black, same libass and fonts) gives the ink
+    mask; the finished frame is then read at the same instant and the mask
+    must be caption-coloured there (white or the red highlight) - proving the
+    captions in the file are where the layer says - and the mask's rows must
+    sit on the card's side of the seam. Replaces the "captions ON the seam"
+    gate, which failed every correctly sided card."""
+    import numpy as np
+    rail = float(style.get("rail_y", 960))
+    lag = float(style.get("reveal_lag_s", 0.0) or 0.0)
+    picks: list[tuple[int, float]] = []
+    for k, c in enumerate(cards):
+        if not c.get("words"):
+            continue
+        t = float(c["words"][-1][0]) + lag + 0.06
+        if t < float(c["clear_s"]) + lag - 0.03:
+            picks.append((k, t))
+    if len(picks) > max_cards:
+        step = len(picks) / float(max_cards)
+        picks = [picks[int(i * step)] for i in range(max_cards)]
+    rows: list[dict[str, Any]] = []
+    if not picks:
+        return {"ok": False, "rows": rows, "detail": "no card lives long enough to sample"}
+    frames = sorted({int(round(t * fps)) for _k, t in picks})
+    sel = "+".join(f"eq(n\\,{n})" for n in frames)
+    fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
+    rel = os.path.relpath(fonts_dir, ass_path.parent).replace("\\", "/")
+    dur = max(t for _k, t in picks) + 0.5
+    proc = subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={dur:.2f}",
+         "-vf", f"ass={ass_path.name}:fontsdir='{rel}',select='{sel}'", "-fps_mode", "passthrough",
+         "-frames:v", str(len(frames)), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+        capture_output=True, cwd=ass_path.parent)
+    if proc.returncode != 0:
+        return {"ok": False, "rows": rows, "detail": "caption layer render failed"}
+    buf = np.frombuffer(proc.stdout, dtype=np.uint8)
+    got = len(buf) // (w * h * 3)
+    layer = {n: buf[i * w * h * 3:(i + 1) * w * h * 3].reshape(h, w, 3) for i, n in enumerate(frames[:got])}
+    for k, t in picks:
+        n = int(round(t * fps))
+        if n not in layer:
+            continue
+        ink = layer[n].max(axis=2) > 100
+        ys, xs = np.where(ink)
+        if ys.size == 0:
+            continue
+        fr = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{n / fps:.3f}", "-i", str(sh_path), "-frames:v", "1",
+                             "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                            capture_output=True)
+        if fr.returncode != 0 or len(fr.stdout) < w * h * 3:
+            continue
+        img = np.frombuffer(fr.stdout[: w * h * 3], dtype=np.uint8).reshape(h, w, 3).astype(np.int16)
+        core = ink & (layer[n].min(axis=2) > 200) | (ink & (layer[n][:, :, 0] > 200) & (layer[n][:, :, 1] < 60))
+        px = img[core]
+        white = (px.min(axis=1) > 185)
+        red = (px[:, 0] > 170) & (px[:, 1] < 110) & (px[:, 2] < 110)
+        present = float((white | red).mean()) if px.size else 0.0
+        side = str(cards[k].get("side") or "center")
+        top, bottom = float(ys.min()), float(ys.max() + 1)
+        on_side = (bottom <= rail + 1 if side == "above" else top >= rail - 1 if side == "below"
+                   else top < rail < bottom)
+        rows.append({"card": k, "t": round(t, 3), "speaker": cards[k].get("speaker"), "side": side,
+                     "ink_top": top, "ink_bottom": bottom, "present_frac": round(present, 3),
+                     "ok": bool(on_side and present >= 0.6)})
+    ok = bool(rows) and all(r["ok"] for r in rows)
+    bad = [r for r in rows if not r["ok"]]
+    return {"ok": ok, "rows": rows,
+            "detail": (f"{len(rows)} card(s) sampled on the rendered frames, every one on its speaker's side"
+                       if ok else f"{len(bad)}/{len(rows)} sampled card(s) off their side or missing in the frame")}
 
 
 def _max_abs(ms: Sequence[dict[str, Any]]) -> float:
@@ -1868,8 +2001,12 @@ def duo_punch_filter(
         fade = ""
         if join_fade_s > 0:
             d = min(join_fade_s, (b - a) / 4.0)
-            fade = (f",afade=t=in:st=0:d={d:.3f}"
-                    f",afade=t=out:st={b - a - d:.3f}:d={d:.3f}")
+            # A zero-gap split (made so a punch-in covers one line) is not a
+            # cut: the audio runs straight through it, so no fade there.
+            cont_in = i > 0 and abs(seg.start_s - segments[i - 1].end_s) <= 1e-3
+            cont_out = i + 1 < n and abs(segments[i + 1].start_s - seg.end_s) <= 1e-3
+            fade = (("" if cont_in else f",afade=t=in:st=0:d={d:.3f}")
+                    + ("" if cont_out else f",afade=t=out:st={b - a - d:.3f}:d={d:.3f}"))
         parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS{fade}[a{i}]")
         top, bottom = windows[i]
         parts.append(
@@ -2337,6 +2474,7 @@ def render_short(
     duo_punch_filters: tuple[str, str] | None = None,
     duo_punch_post: tuple[str, str] | None = None,
     cta: dict[str, Any] | None = None,
+    end_card: dict[str, Any] | None = None,
 ) -> float:
     """Render the short. `duo_punch` (SHORTS_EDITOR_V2) gives per-segment
     (top, bottom) windows for the fixed 50/50 stack from layout.compose —
@@ -2345,9 +2483,18 @@ def render_short(
 
     `cta` is the record cta.build_assets returned: the "FULL VIDEO" call to
     action's PNG sequence (and its sound) composited AFTER the watermark in
-    this same pass — one encode, no second re-encode of the picture."""
+    this same pass — one encode, no second re-encode of the picture.
+
+    THE END CARD is an always-on stage (spec/SPEC.md §4, 2026-09-28): the
+    "FULL VIDEO OUT NOW" card over the last seconds and the wrapper's real
+    whoosh at its start, in the same pass. `end_card` is the plan from
+    cta.end_card_plan; when omitted it is planned here from output.short
+    end_card on the planned duration. A missing whoosh raises."""
+    from . import cta as _cta_mod
     w, h = cfg.get("resolution", [1080, 1920])
     fps = cfg.get("fps", 30)
+    if end_card is None:
+        end_card = _cta_mod.end_card_plan(cfg, sum(s.duration for s in segments))
     trims, concat, vlabel = _concat_filter(segments, offset_s)
     # Strip the source's baked-in letterbox first, or the participants end up
     # occupying a fraction of the vertical canvas.
@@ -2482,6 +2629,7 @@ def render_short(
     # A curve fixes that: lift the shadows and midtones hard, then pull the
     # top end DOWN to 0.97 so the highlights roll off instead of clipping.
     # Brighter picture, whites intact.
+    fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
     if ass_path is not None:
         # ffmpeg's filter parser mangles Windows drive letters and backslashes,
         # so run with cwd set to the file's directory and reference it by name.
@@ -2489,10 +2637,15 @@ def render_short(
         # Project fonts travel with the repo rather than being installed into
         # Windows. Without this libass silently falls back to a default face,
         # which renders but looks nothing like the design.
-        fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
         if fonts_dir.is_dir() and any(fonts_dir.iterdir()):
             rel = os.path.relpath(fonts_dir, ass_path.parent).replace("\\", "/")
             tail += f":fontsdir='{rel}'"
+    # the end card's text, burned last so nothing grades or covers it
+    card_dir = ass_path.parent if ass_path is not None else out_path.parent
+    card_dir.mkdir(parents=True, exist_ok=True)
+    card_ass = _cta_mod.write_end_card_ass(end_card, card_dir / "end_card.ass")
+    end_card["ass_path"] = str(card_ass)
+    tail += f",ass={card_ass.name}:fontsdir='{os.path.relpath(fonts_dir, card_dir).replace(chr(92), '/')}'"
     tail += "[vbase]"
 
     # Shorts are 1080 wide against a 1920-tall canvas, so the same 6% used on the
@@ -2528,15 +2681,22 @@ def render_short(
             cta_filters += ";" + cta_a
             audio_out = "[acta]"
 
+    # the whoosh under the card's first frames (the approved wrapper's file,
+    # trims and gain), mixed after any CTA sound
+    card_idx = 1 + len(wm_in) // 2 + sum(1 for x in cta_in if x == "-i")
+    card_in, card_af = _cta_mod.end_card_audio(end_card, card_idx, audio_out.strip("[]"), "aend")
+    cta_filters += ";" + card_af
+    audio_out = "[aend]"
+
     if punched:
         filter_complex = f"{punch_chain};{tail};{wm_filter}{cta_filters};{post}"
     else:
         filter_complex = f"{trims};{concat};{vertical};{tail};{wm_filter}{cta_filters};{post}"
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    cwd = ass_path.parent if ass_path is not None else None
+    cwd = card_dir
     _run([
-        "ffmpeg", "-y", "-i", str(source.resolve()), *wm_in, *cta_in,
+        "ffmpeg", "-y", "-i", str(source.resolve()), *wm_in, *cta_in, *card_in,
         "-filter_complex", filter_complex,
         "-map", "[vout]", "-map", audio_out,
         *encode_args(cfg),
