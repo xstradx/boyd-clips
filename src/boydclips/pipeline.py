@@ -494,7 +494,7 @@ class Pipeline:
         """Download, cut, caption, and package one selected case.
 
         If it raises once its review folder exists, the folder gets FAILED.json
-        (error, stage, time, what was left) before the error propagates: 18
+        (error, stage, time, what was left) before the error propagates: 20
         review folders sat empty with no record of why. A retry moves an old
         FAILED.json (and a partial Short-only folder's files) into
         _failed_attempts/<time>/ and runs again.
