@@ -97,8 +97,8 @@ additionally re-mattes after any move and REJECTS a move losing over 1% of area.
 **WHERE, decided 2026-09-28** (sources disagreed: handoff A only, accepted
 Porus set A+B, Moore recipe none). Nathan, asked directly: **"A only"** — the
 red arrow goes on the defendant in the A (Audit) landscape thumbnail only. B, C
-and the Short cover carry no arrow. `readiness.py`'s arrow-on-A-and-B check is
-therefore wrong and must follow this.
+and the Short cover carry no arrow. readiness (src/boydclips/readiness.py) now
+enforces this: A requires the arrow, B and C refuse it.
 
 CHECK: **NOT ENFORCED.** `tools/thumb.py` writes `arrow.on_face_px` and
 `arrow.on_any_face_px` to `_build_log.json` and prints a WARNING when they are

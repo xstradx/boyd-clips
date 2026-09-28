@@ -90,3 +90,4 @@ Nothing was deleted. To restore one: `git mv archive/2026-09-28/<path> <path>`.
 - scripts/top_picks.py
 - scripts/upscale_tile.py
 - scripts/wm_preview.py
+- scripts/verify_thumbnail.py (its only caller, thumbdoctor.py, was archived above; left behind it failed check_registry, verify_build H and check_floor_gates)
