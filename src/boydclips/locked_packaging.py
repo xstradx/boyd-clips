@@ -161,6 +161,11 @@ _DUR = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|elev
                   r"six|seven|eight|nine))?[- ](day|month|year)s?\b", re.I)
 
 
+# Words that make a time in a title read as the court's sentence.
+_SENTENCE_WORDS = re.compile(r"\b(jail|prison|custody|sentenc\w*|probation|gets?|given|serves?|serving|locked)\b",
+                             re.I)
+
+
 def _durations_in(text: str) -> set[tuple[int, str]]:
     out = set()
     for m in _DUR.finditer(text.replace("\u2011", "-")):
@@ -241,8 +246,16 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             raise ValueError(f"{label} '{text}' states a time the court did not order "
                              f"({', '.join(f'{n} {u}' for n, u in sorted(bad))})")
 
+    # A title may state any time that was SAID ("Hasn't Worked in 5 Years",
+    # WQMMqJp9s0g:4321) unless it presents that time as the sentence; the
+    # thumbnail texts below keep the ordered-only rule.
+    spoken = _durations_in(transcript_text)
     for label, title in zip("ABC", out):
-        grounded(f"title {label}", title)
+        if _SENTENCE_WORDS.search(title):
+            grounded(f"title {label}", title)
+        elif transcript_text and (bad := _durations_in(title) - ordered - spoken):
+            raise ValueError(f"title {label} '{title}' states a time nobody said "
+                             f"({', '.join(f'{n} {u}' for n, u in sorted(bad))})")
     if durations and not has_duration(out[1]):
         raise ValueError(f"title B must state the sentence ({durations[-1]})")
     a_thumb = b_thumb = c_banner = None

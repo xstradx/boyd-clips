@@ -23,7 +23,7 @@ import traceback
 import tempfile
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Sequence
 
 from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, producer_brain, readiness, render, render_watch, stage_context, thumbnail, short_thumbnail, narrated_short_intro
 from .analyze import Analyzer, RefusalError
@@ -1773,7 +1773,8 @@ class Pipeline:
 
         # 6. the composition: defendant top, Boyd bottom; punch-ins; the end card
         tile_map = tiles.tile_map
-        anchors = self._subject_anchors(source, offset, plan, tiles.crops, review_dir, tile_map)
+        anchors = self._subject_anchors(source, offset, plan, tiles.crops, review_dir, tile_map,
+                                        subject_faces={"top": tiles.defendant_face})
         plan_d = plan.as_dict()
         focus, punch = layout.banger_punch_plan(plan_d, sh_cfg)
         comp = layout.compose(focus, punch, tiles.crops, tile_map, anchors, sh_cfg, tracks=anchors.get("tracks"),
@@ -2439,7 +2440,8 @@ class Pipeline:
         )
 
     def _subject_anchors(self, source: Path, offset: float, plan: Any, tiles: tuple[str, str],
-                         review_dir: Path, tile_map: dict[str, Any] | None = None) -> dict[str, Any]:
+                         review_dir: Path, tile_map: dict[str, Any] | None = None,
+                         subject_faces: dict[str, Any] | None = None) -> dict[str, Any]:
         """Where each person sits in their tile, MEASURED: YuNet faces
         (tools/identity.faces_in — the detector the thumbnail path already
         trusts) on frames sampled inside the kept ranges, the largest face
@@ -2450,7 +2452,11 @@ class Pipeline:
         for 5 s and the Short-wide median left her 295 px off-centre). A frame
         every ~0.75 s inside every kept segment, at least one per segment.
         When no face is found in a tile the geometric fallback is used and
-        recorded as such."""
+        recorded as such. `subject_faces` ({slot: source-pixel box}) names
+        the person already identified in a tile (short_tiles: the lectern
+        face that speaks); each frame then takes the face nearest that
+        person, and a frame without them gives no sample rather than
+        someone else's face."""
         from . import layout
         step = 0.75
         samples: list[float] = []
@@ -2483,7 +2489,9 @@ class Pipeline:
                         if tx <= cx <= tx + tw and ty <= cy <= ty + th:
                             inside.append((w, (cx - tx) / tw, (cy - ty) / th, w / tw, h / th))
                     role = "boyd" if (tile_map or {}).get("boyd") == name else "defendant"
-                    pick = choose_subject_face(inside, role)
+                    ref = (subject_faces or {}).get(name)
+                    pick = (nearest_face(inside, ref, (tw, th, tx, ty)) if ref
+                            else choose_subject_face(inside, role))
                     if pick:
                         _w, fx, fy, fw, fh = pick
                         found[name].append((fx, fy, fw, fh))
@@ -2499,7 +2507,9 @@ class Pipeline:
             pts = found[name]
             if pts:
                 med = lambda k: sorted(p[k] for p in pts)[len(pts) // 2]  # noqa: E731
-                rule = "largest face" if (tile_map or {}).get("boyd") == name else "lectern face (middle of 3+, left of 2), edges excluded"
+                rule = ("the identified person's face" if (subject_faces or {}).get(name)
+                        else "largest face" if (tile_map or {}).get("boyd") == name
+                        else "lectern face (middle of 3+, left of 2), edges excluded")
                 out[name] = layout.Anchor(med(0), med(1), med(2), med(3), f"yunet faces, {rule}, median of {len(pts)} frame(s)", len(pts))
             else:
                 out[name] = layout.Anchor(0.5, 0.42, None, None, "geometric fallback (no face detected)", 0)
@@ -4129,6 +4139,19 @@ def choose_subject_face(inside: list[tuple[float, float, float, float, float]], 
     if len(pool) >= 3:
         return pool[len(pool) // 2]
     return pool[0]
+
+
+def nearest_face(inside: list[tuple[float, float, float, float, float]], ref: Sequence[float],
+                 rect: tuple[float, float, float, float]) -> tuple[float, float, float, float, float] | None:
+    """The face in `inside` (rows as choose_subject_face) that is the person
+    whose source-pixel box is `ref`, inside the tile `rect` (w, h, x, y): the
+    nearest face centre among faces at least SUBJECT_FACE_MIN_REL_WIDTH of
+    their width. None when they are not in the frame."""
+    tw, th, tx, ty = rect
+    rx, ry, rw, rh = (float(v) for v in ref[:4])
+    fx, fy, fw = (rx + rw / 2.0 - tx) / tw, (ry + rh / 2.0 - ty) / th, rw / tw
+    near = [f for f in inside if f[3] >= SUBJECT_FACE_MIN_REL_WIDTH * fw and abs(f[1] - fx) <= 2.0 * fw]
+    return min(near, key=lambda f: abs(f[1] - fx) + abs(f[2] - fy), default=None)
 
 
 def split_thumbnail_quote(pkg: dict[str, Any]) -> tuple[str, str]:
