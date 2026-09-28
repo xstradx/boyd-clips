@@ -17,9 +17,10 @@ def test_a_thumb_must_be_boyds_exact_statement():
         lp.check_titles({**BASE, "A_thumb": "You broke into God's house"}, ["90 days"], (), SRC)
 
 
-def test_weak_copy_is_never_queued_for_image_credits(tmp_path):
-    pkg = {"click_check": {"weak": ["C"], "scores": {"C": {"score": 4, "reason": "quirky label"}}},
-           "short_cover_text": "90 DAYS"}
-    with pytest.raises(cover_gen.CoverGenError, match="click check"):
-        cover_gen.prepare(tmp_path / "x.mp4", 0.0, {}, pkg, tmp_path, {}, landscape=False)
-    assert not (tmp_path / "thumbs" / "PENDING.json").exists()
+def test_weak_copy_steps_are_blocked_not_generated(tmp_path):
+    plan = [{"step": k} for k in ("A_base", "B", "C", "A", "cover")]
+    plan[2]["blocked"] = "click check 4: quirky label"
+    record = {"plan": plan}
+    assert cover_gen._plan_order(record, None, tmp_path) == ["A_base", "B", "A", "cover"]
+    with pytest.raises(cover_gen.CoverGenError, match="blocked"):
+        cover_gen._plan_order(record, ["C"], tmp_path)

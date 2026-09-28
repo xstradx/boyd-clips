@@ -386,12 +386,12 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     copy = package_copy(pkg, landscape=landscape)
     # Nathan 2026-09-28 on the crowbar set: "the only one i think would even
     # work is the 90 days in custdy one". A pair the click check left under
-    # CLICK_MIN is not worth image credits: refuse before anything is PENDING.
-    weak = (pkg.get("click_check") or {}).get("weak") or []
-    if weak and not s.get("allow_weak_copy"):
-        scores = (pkg.get("click_check") or {}).get("scores") or {}
-        raise CoverGenError("thumbnail copy failed the click check, not queued for generation: " + "; ".join(
-            f"{k} {scores.get(k, {}).get('score')} ({scores.get(k, {}).get('reason')})" for k in weak))
+    # CLICK_MIN is not worth image credits: its step is BLOCKED in the plan
+    # (the render and the other images carry on; --approve skips it).
+    weak = [] if s.get("allow_weak_copy") else list((pkg.get("click_check") or {}).get("weak") or [])
+    scores = (pkg.get("click_check") or {}).get("scores") or {}
+    blocked = {k: f"click check {scores.get(k, {}).get('score')}: {scores.get(k, {}).get('reason')}"
+               for k in weak}
     review_dir = Path(review_dir)
     thumbs = review_dir / THUMBS
     inputs_dir = thumbs / "inputs"
@@ -426,6 +426,14 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
         c_inputs = [src_row, *style_short, def_row, boyd_row]
         steps.append(_step("cover", "composite", "cover", "portrait", False, c_inputs,
                            prompt_cover(copy, c_inputs, frames, s) + STYLE_FREEDOM, copy["cover"]["text"]))
+    if blocked:
+        if all(label in blocked for label in "ABC"):
+            blocked["A_base"] = "A, B and C are all blocked"
+        for row in steps:
+            if row["step"] in blocked:
+                row["blocked"] = blocked[row["step"]]
+        log.warning("  thumbnails: BLOCKED for weak copy (no credits spent on them): %s",
+                    "; ".join(f"{k} - {v}" for k, v in blocked.items()))
     for row in steps:
         brief = row.pop("_brief")
         (thumbs / row["prompt_file"]).parent.mkdir(parents=True, exist_ok=True)
@@ -451,7 +459,8 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
                   "short_cover": "defendant top, Judge Boyd bottom (2026-09-28)",
                   "spend": "nothing is generated until `boyd thumbs ... --approve`"},
         "runner": s["runner"], "model": model_label(s),
-        "estimated_images": len(steps), "approve_command": approve,
+        "estimated_images": sum(1 for row in steps if not row.get("blocked")), "approve_command": approve,
+        "blocked": blocked,
         "frames": frame_record, "copy": copy,
         "settings": {"text_band": s.get("text_band"), "cover_circle": s.get("cover_circle")},
         "plan": steps,
@@ -474,8 +483,9 @@ def _write_pending_md(path: Path, record: dict[str, Any]) -> None:
              f"(hearing t={record['frames']['source_frame'].get('hearing_s')}s, native, not upscaled)", "",
              "| step | kind | arrow | text | prompt |", "|---|---|---|---|---|"]
     for row in record["plan"]:
+        text = f"BLOCKED ({row['blocked']}) {row['text']}" if row.get("blocked") else row["text"]
         lines.append(f"| {row['step']} | {row['kind']} | {'yes' if row['arrow'] else 'no'} | "
-                     f"{row['text']} | {row['prompt_file']} |")
+                     f"{text} | {row['prompt_file']} |")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -883,9 +893,13 @@ def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any
 
 
 def _plan_order(record: dict[str, Any], only: list[str] | None, thumbs: Path) -> list[str]:
+    blocked = {row["step"] for row in record["plan"] if row.get("blocked")}
     steps = [row["step"] for row in record["plan"]]
     if not only:
-        return [s for s in STEP_ORDER if s in steps]
+        return [s for s in STEP_ORDER if s in steps and s not in blocked]
+    if blocked & {("cover" if i.lower() in ("cover", "short") else i.upper() if i.lower() != "a_base" else "A_base")
+                  for i in only}:
+        raise CoverGenError(f"{sorted(blocked)} failed the click check and are blocked; rewrite the copy first")
     wanted = set()
     for item in only:
         key = "cover" if item.lower() in ("cover", "short") else item.upper() if item.lower() != "a_base" else "A_base"
