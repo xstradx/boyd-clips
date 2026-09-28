@@ -1811,7 +1811,7 @@ class Pipeline:
         rec["mutes"] = {"source_s": [list(m) for m in mutes],
                         "output_s": [list(m) for m in render.map_spans_to_timeline(mutes, plan.segments)],
                         "captions_dropped": len(plan.word_stream) - len(stream)}
-        hard = sorted(editor.caption_hard_breaks(plan, stream, pcfg))
+        hard = sorted(editor.caption_hard_breaks(plan, stream, pcfg, words=aligned))
         for attempt in (1, 2):
             cres = captions.plan_captions(stream, cap_cfg, hard, None)
             cards = cres["cards"]

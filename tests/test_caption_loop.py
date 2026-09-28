@@ -29,3 +29,15 @@ def test_transcript_drops_caption_loop_tokens():
     assert is_caption_loop("10 two 10 two 10 two 10 two 10 two 10")          # cut off mid-loop
     for real in ("two", "year olds", ">> All right.", "no no", "two two year olds", "I did."):
         assert not is_caption_loop(real)
+
+
+def test_caption_cards_break_at_turn_markers():
+    from types import SimpleNamespace
+    from boydclips import payoff_editor as pe
+    from boydclips.render import Segment
+    plan = SimpleNamespace(segments=[Segment(0, 10)])
+    words = [SimpleNamespace(w="here"), SimpleNamespace(w="today"), SimpleNamespace(w=">> All"),
+             SimpleNamespace(w="got")]
+    stream = [{"i": i, "t": float(i)} for i in range(4)]
+    assert pe.caption_hard_breaks(plan, stream, {}, words=words) == {2}
+    assert pe.caption_hard_breaks(plan, stream, {}) == set()          # control: no words, no marker breaks

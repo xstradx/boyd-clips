@@ -521,7 +521,8 @@ def _verify_payoff_first(plan: ShortPlan, words: Sequence[Word], case: dict, cfg
     return cuts
 
 
-def caption_hard_breaks(plan: ShortPlan, stream: Sequence[dict], cfg: dict | None = None) -> set[int]:
+def caption_hard_breaks(plan: ShortPlan, stream: Sequence[dict], cfg: dict | None = None,
+                        words: Sequence[Word] | None = None) -> set[int]:
     """STREAM POSITIONS a card may never run across: where the picture really
     cuts, and - with the audio measured (cfg verified_audio_silences) - after
     every pause of pause_break_s or longer as it plays. A zero-gap split -
@@ -540,6 +541,11 @@ def caption_hard_breaks(plan: ShortPlan, stream: Sequence[dict], cfg: dict | Non
         index = next((i for i, word in enumerate(stream) if word["t"] >= at - 1e-3), None)
         if index is not None and index > 0:
             hard.add(index)
+    # a caption turn marker is a new speaker even when the attribution missed
+    # it (bHAuH5U4NYI:8338: "HERE TODAY ALL" put the defendant's first word on
+    # Boyd's card)
+    if words is not None:
+        hard |= {k for k, w in enumerate(stream) if k > 0 and ">>" in str(words[w["i"]].w)}
     return hard
 
 
