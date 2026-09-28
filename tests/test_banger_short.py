@@ -297,11 +297,11 @@ def test_render_short_always_burns_the_card_and_mixes_the_whoosh(tmp_path, monke
                         tile_crops=(win, win), duo_punch=[(win, win), (win, win)])
     cmd, cwd = captured[-1]
     graph = cmd[cmd.index("-filter_complex") + 1]
-    assert "ass=end_card.ass" in graph                                   # the card, burned in the same pass
+    assert "ass=short_end_card.ass" in graph                                   # the card, burned in the same pass
     assert any(str(a).endswith("whoosh.wav") for a in cmd)               # the wrapper's real whoosh
     assert "adelay=47000" in graph and "amix=inputs=2" in graph          # mixed at the card's start
     assert "[aend]" in cmd                                               # the mixed audio is what ships
-    card = (Path(cwd) / "end_card.ass").read_text(encoding="utf-8")
+    card = (Path(cwd) / "short_end_card.ass").read_text(encoding="utf-8")
     assert "FULL VIDEO OUT NOW" in card and "0:00:47.00" in card
 
 

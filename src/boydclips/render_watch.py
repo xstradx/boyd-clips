@@ -83,11 +83,16 @@ Look at every frame. Report each real problem as {t, what, severity}:
   person in a tile or the same person in both; a face cut off by a crop, or a
   crop that keeps a face off-centre (see the ruler); a caption on the half of the person who is NOT
   saying those words; a caption covering eyes or mouth; a frozen, black,
-  duplicated or garbage tile; a picture so blurred or smeared a phone viewer
-  would notice; the end card covering the punchline while it is still being
-  said; text that is unreadable.
+  duplicated or garbage tile; a smeared or blurred person in frames MORE than
+  1 s apart (a lasting fault); the end card covering the punchline while it
+  is still being said; text that is unreadable.
 - minor = noticeable but would not stop the post (a slightly soft frame, a
-  caption a little close to a chin, an awkward but acceptable crop).
+  caption a little close to a chin, an awkward but acceptable crop, motion
+  blur on a person who is moving - a lean, a turn, a gesture - seen in one
+  frame or in frames under 1 s apart: that is the court's webcam, not the
+  edit).
+Report a blur and a caption problem as separate issues, each with its own
+severity.
 Name the time of the frame that shows it and say exactly what is wrong and on
 which half. For a caption on the wrong half, also give caption_fixes: the
 exact caption words of the misattributed stretch (as spoken, in order), a t

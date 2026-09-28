@@ -133,6 +133,7 @@ class Anchor:
     face_h: float | None = None
     source: str = "geometric fallback"
     samples: int = 0
+    eye_fy: float | None = None    # the eye line (YuNet landmarks), a fraction of the tile height
 
     def as_dict(self) -> dict[str, Any]:
         return {"fx": round(self.fx, 4), "fy": round(self.fy, 4),
@@ -333,6 +334,60 @@ def caption_side_boxes(style: dict[str, Any], cfg: dict[str, Any] | None = None)
     above = Box(x, rail - gap - h + int(c["caption_pad"]), w, h - int(c["caption_pad"]), "caption_above", True)
     below = Box(x, rail + gap, w, h - int(c["caption_pad"]), "caption_below", True)
     return above, below
+
+
+def _window_y_at(win: Window, dt: float) -> float:
+    """The crop's source y `dt` seconds into its segment, eased pans included."""
+    y = float(parse_crop(win.crop)[3])
+    for m in win.pan:
+        t0, t1 = float(m["t0"]), float(m["t1"])
+        p = min(1.0, max(0.0, (dt - t0) / max(0.01, t1 - t0)))
+        y += (float(m["y"]) - y) * p * p * (3 - 2 * p)
+    return y
+
+
+def boyd_captions_off_face(cards: list[dict[str, Any]], windows: Sequence[Window], tile: str,
+                           track: Sequence[tuple[float, Anchor]], segments: Sequence[Sequence[float]],
+                           below: Box, ui_bottom_y: float = 0.885 * CANVAS_H, gap: float = 16.0,
+                           eye_clear_frac: float = 0.15) -> list[dict[str, Any]]:
+    """Move a Boyd card ("below") under her face when, at its time, her
+    measured eye line comes within eye_clear_frac of a face height of the
+    caption block (sB8Y8G05m2k:2943 61.5 s: she leaned into the camera and
+    "I'M SORRY WHAT" sat on her glasses). `windows` are the bottom slot's
+    per-segment crops, `track` her faces as (source time, Anchor with eye_fy)
+    and `segments` the kept source ranges. The card is top-anchored under the
+    lowest face box bottom of its span + gap, and only when it still clears
+    YouTube's bottom UI band. Sets card["y_top"]; returns one row per moved
+    card."""
+    _tw, th, _tx, ty = parse_crop(tile)
+    starts, t = [], 0.0
+    for a, b in segments:
+        starts.append(t)
+        t += float(b) - float(a)
+    moved = []
+    for k, c in enumerate(cards):
+        if str(c.get("side")) != "below" or not c.get("words"):
+            continue
+        c0, c1 = float(c["words"][0][0]), float(c["clear_s"])
+        covered, chin = False, 0.0
+        for src_t, a in track:
+            if not a.face_h or a.eye_fy is None:
+                continue
+            i = next((i for i, (s, e) in enumerate(segments) if float(s) <= src_t <= float(e)), None)
+            if i is None or not c0 - 0.4 <= starts[i] + src_t - float(segments[i][0]) <= c1 + 0.4:
+                continue
+            wh = parse_crop(windows[i].crop)[1]
+            y0 = _window_y_at(windows[i], src_t - float(segments[i][0]))
+            to_canvas = lambda fy: DIVIDER_Y + (ty + fy * th - y0) / wh * SLOT_H  # noqa: E731
+            fh = a.face_h * th / wh * SLOT_H
+            covered = covered or below.y2 > to_canvas(a.eye_fy) - eye_clear_frac * fh
+            chin = max(chin, to_canvas(a.fy) + fh / 2.0)
+        y = chin + gap
+        if not covered or y + below.h > ui_bottom_y:
+            continue
+        c["y_top"] = int(round(y))
+        moved.append({"card": k, "y_top": c["y_top"]})
+    return moved
 
 
 def watermark_box(sh_cfg: dict[str, Any], wm_w: float | None = None, wm_h: float | None = None) -> Box:

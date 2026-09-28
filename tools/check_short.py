@@ -6,7 +6,7 @@
 
 Items (each prints PASS, FAIL, N/A or UNMEASURED with its evidence):
   1 opener is paperwork / greeting / a bare "all right"
-  2 a kept stretch starts mid-sentence or on a connector
+  2 a kept stretch starts mid-sentence or on a connector (an opening connector before a question is fine)
   3 the ending is a choice ("X or Y"), a hypothetical or a question, not the order
   4 a caption sits on the wrong half for its words' speaker, or captions "other"
   5 garbage / looped caption text (a phrase repeated 3+ times)
@@ -35,6 +35,8 @@ PAPERWORK = re.compile(r"state your (full )?name|lower your hand|raise your (rig
                        r"good (morning|afternoon)|\bcalling\b|cause number|announce|\bhello\b")
 BARE = {"all right", "alright", "okay", "ok", "all right all right"}
 CONNECTORS = {"and", "so", "but", "because", "or", "well", "then", "that's", "like", "um", "uh", "which"}
+QUESTION_OPENERS = {"why", "what", "how", "who", "where", "when", "which", "did", "do", "does", "are", "is",
+                    "was", "were", "have", "has", "can", "could", "will", "would", "should"}
 HYPOTHETICAL = re.compile(r"\b(if|would|could|might|unless|whether)\b|\bor\b")
 CUT_DB = -30.0     # speech this loud straddling a cut point is a chopped word
 DEAD_AIR_S = 2.5
@@ -111,10 +113,15 @@ def check(folder):
         segs = plan["segments"]
         # a zero-gap join is continuous audio, not a cut (bHAu 8338 false alarm)
         starts = [s for k, (s, _e) in enumerate(segs) if k == 0 or abs(s - segs[k - 1][1]) > 1e-3]
-        for s in starts:
-            w = next((w for w in stream if w["src_t"] >= s - 0.1), None)
+        for k, s in enumerate(starts):
+            i = next((i for i, w in enumerate(stream) if w["src_t"] >= s - 0.1), None)
+            w = stream[i] if i is not None else None
             first = (_words(w["w"]) or [""])[0] if w else ""
-            if w and f"{w['t']:.2f}s starts on {w['w']!r}" not in bad and (first in CONNECTORS or (cased and w["w"][:1].islower())):
+            nxt = (_words(stream[i + 1]["w"]) or [""])[0] if i is not None and i + 1 < len(stream) else ""
+            # "So why are you..." opening a Short is natural; a connector is a
+            # fragment at an interior cut, or at the opening when no question follows
+            connector = first in CONNECTORS and not (k == 0 and nxt in QUESTION_OPENERS)
+            if w and f"{w['t']:.2f}s starts on {w['w']!r}" not in bad and (connector or (cased and w["w"][:1].islower())):
                 bad.append(f"{w['t']:.2f}s starts on {w['w']!r}")
         put(2, bad, "; ".join(bad), f"{len(plan['segments'])} stretches start clean")
     else:
@@ -175,20 +182,18 @@ def check(folder):
         res.append((6, "UNMEASURED", "needs short.mp4 and captions.ass"))
 
     # 7 end card over speech
-    ec = os.path.join(folder, "end_card.ass")
+    ec = os.path.join(folder, "short_end_card.ass")
     if os.path.exists(ec) and stream:
         starts = [check_reveal.ass_seconds(l.split(",")[1]) for l in open(ec, encoding="utf-8", errors="ignore")
                   if l.startswith("Dialogue:")]
         last = max(w["e"] for w in stream)
-        if starts and min(starts) > plan["duration_s"] + 5:
-            res.append((7, "UNMEASURED", f"end_card.ass starts at {min(starts):.0f}s: the long-form's, not this short's"))
-        elif starts:
+        if starts:
             put(7, min(starts) < last, f"end card at {min(starts):.2f}s, last word ends {last:.2f}s",
                 f"end card at {min(starts):.2f}s after last word {last:.2f}s")
         else:
             res.append((7, "PASS", "no end card event"))
     else:
-        res.append((7, "UNMEASURED", "needs end_card.ass and word_stream"))
+        res.append((7, "UNMEASURED", "needs short_end_card.ass and word_stream"))
 
     # 8 subject centring
     qc = _load(folder, "visual_qc.json")
