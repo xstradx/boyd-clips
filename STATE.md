@@ -9,10 +9,16 @@
   "In order to get something to eat, that was it" -> "No, you used a crowbar... why are you using a crowbar"
   -> sentencing rant "can't find your way to probation... but you can find your way to different churches"
   -> "Not when it's closed." Cuts land on sentence boundaries (read from aligned words, not heard by ear).
-- [ ] STILL WRONG: his repeat "to get something to eat" (short ~22.5-23.6 s) captioned on Boyd's side.
-  Frames show Boyd's mouth closed, defendant talking. Diarization (voice ref, centroid cosine 0.163) called it
-  Boyd. Not fixed; candidate fix = lip veto (word labelled Boyd while her lips still + his moving -> flip).
-- [ ] Thumbnails for crowbar still need Nathan's OK (5 images).
+- [x] Caption side fixed (d6c067e): cause was NOT the voice pass (it said defendant) - a breath group joined his
+  "eat." to Boyd's ">> No, you used a crowbar" (zero aligner gap) and her majority relabelled him. Groups now
+  break at '>>'. His lip z was ~0 there, so the proposed lip veto would not have caught it. Per-word evidence
+  now saved as `speakers_words.json`. Crowbar v7 rendered (57.9 s, sides above 6 / below 45), sent to Nathan.
+  v5/v6 kept as `_v5-caption-side`, `_v6-probe`. Note: v7 edit has "is to be no contact with any churches
+  after hours" (Boyd reading conditions; transcript garbled before it) - slightly abrupt start.
+- [ ] Crowbar thumbnails: Nathan approved ("yes pls"); generating.
+- [ ] Nathan: "do more shorts in parralle because we reaslly need to start putting videos out". Running 6 bank
+  cases 3-wide (full runs): eWsve0icYUk:2825 bHAuH5U4NYI:8338 oL6lV6gCyOc:3047 GUOzwzGiPYU:5007
+  X4fifbLpvYs:6963 eWsve0icYUk:2284. Logs in the session scratchpad `batch/`.
 
 ## 2026-09-28 (end of day) — HANDOFF: read `HANDOFF-2026-09-28-b.md` first
 Next: (1) centre the defendant with a blur fill (design in the handoff); (2) re-render crowbar
