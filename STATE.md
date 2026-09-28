@@ -1,3 +1,28 @@
+## 2026-09-28 (evening) — audit + fixes in flight (read this first)
+Nathan on the crowbar thumbs: *"the only one i think would even work is the 90 days in custdy one i really dont
+think the others would get clicks i need you to find out why and fix the problem"*; then *"look into all the
+prompts and remove all the retarded bs"*, *"when correcting stuff dont just add take away the bs"*, *"make paralle
+agents so its done asap idc if it cost more"*.
+Done (main): f1b644f/20ba4eb/a330740 thumbnail copy (A words brain-picked, critic calibrated on his verdicts -
+tools/prove_click_check.py 3/3 on held-out crowbar, CLICK_MIN 7, weak pairs BLOCKED not spent, TITLE_PROMPT
+rewritten ~75 -> ~35 lines, times must be ones the court ordered, B ships by default); ec884fe selftests 57/57
+(orphaned verify_thumbnail.py archived); b4af5de speaker majority steps can't overwrite real runs (2284 had
+52/52 cards on Boyd's side).
+Batch of 6: only eWsve0icYUk:2284 rendered (captions wrong side -> rebuild after merges); bHAu 8338 long-form
+floor killed the Short; GUO 5007 thumbnail error after long-form; oL6 3047 download collision with another
+process (a `boyd.exe --short-only` run not started by this session); X4fi 6963 "A/B/C layouts need identifiable
+Boyd and defendant tiles" killed it; 2825 remapped to 2284 (duplicate).
+In flight (worktree agents, merge + verify each): Short-first/fallbacks/locks; posting package + Desktop delivery;
+Short timing vs audio; editor + banger + score prompts; case selection + launcher; thumbnail faces + QC.
+Open for Nathan: claude_cli retries up to 3x per call (analysis.claude_cli_attempts unset) while the yaml says
+"one attempt per call" is his cost policy - his call.
+
+## 2026-09-28 (evening) — "QUICKLY make a banger judge boyd short"
+- Batch findings (FAILED.json): bHAuH5U4NYI:8338 failed render_longform (228 s < 480 s long-form floor) -> good Short
+  candidate (probation almost done, had a beer, extended). eWsve0icYUk:2284 failed thumbnail click check (B scored 5).
+- [ ] Running `.venv/Scripts/boyd.exe run --case bHAuH5U4NYI:8338 --short-only` (note: `python -m boydclips` does not
+  work; no __main__).
+
 ## 2026-09-28 (late) — defendant centred; crowbar v5 rendered, awaiting Nathan
 - [x] Centring (handoff step 1), commit 892355f: past the 1.15 zoom cap the window runs off the tile and the
   gap is a blurred copy of the tile (sigma 20; sigma 10/6 showed a ghost second head). `or at_cap` loophole
