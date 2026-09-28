@@ -3648,6 +3648,12 @@ def render_short(
     card_dir.mkdir(parents=True, exist_ok=True)
     card_ass = _cta_mod.write_end_card_ass(end_card, card_dir / "end_card.ass")
     end_card["ass_path"] = str(card_ass)
+    # Hold the last frame BEFORE the card is burned: the card starts after the
+    # last word, inside the hold, so a hold added after the burn cloned a
+    # frame without the card (h0UH9b8ymco:2000 and crowbar: "end card missing").
+    hold = float(end_card.get("hold_s") or 0.0)
+    if hold > 0:
+        tail += f",tpad=stop_mode=clone:stop_duration={hold:.3f}"
     tail += f",ass={card_ass.name}:fontsdir='{os.path.relpath(fonts_dir, card_dir).replace(chr(92), '/')}'"
     tail += "[vbase]"
 
@@ -3692,9 +3698,6 @@ def render_short(
     card_in, card_af = _cta_mod.end_card_audio(end_card, card_idx, audio_out.strip("[]"), "aend")
     cta_filters += ";" + card_af
     audio_out = "[aend]"
-    hold = float(end_card.get("hold_s") or 0.0)
-    if hold > 0:                          # the last frame held under the end card (cta.end_card_plan)
-        post = post.replace("format=yuv420p", f"tpad=stop_mode=clone:stop_duration={hold:.3f},format=yuv420p")
 
     if punched:
         filter_complex = f"{punch_chain};{tail};{wm_filter}{cta_filters};{post}"
