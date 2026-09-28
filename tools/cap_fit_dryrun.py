@@ -67,6 +67,10 @@ def main() -> int:
     if a.money_moment is not None:
         case.setdefault("editorial", {})["money_moment_s"] = a.money_moment
     pieces: list[Segment] = []
+    # SPEC §4 (2026-09-28): pauses stay, so the live long-form cuts no silence
+    # and output.longform.dead_air_s no longer exists. Without it the proxy is
+    # the untrimmed windows, which is what the live path renders.
+    a.no_trim = a.no_trim or "dead_air_s" not in lf
     for lo, hi in windows:
         if a.no_trim:
             pieces.append(Segment(max(0.0, lo - lf.get("pad_before_s", 4.0)), hi + lf.get("pad_after_s", 3.0)))

@@ -1,4 +1,16 @@
-"""Render one defendant's arc: every hearing of theirs, in order, as one video.
+"""DEPRECATED 2026-09-28 - DO NOT RENDER WITH THIS SCRIPT.
+The one long-form entry point is `boydclips.longform.build_longform`
+(called by `boyd run` / Pipeline.produce, scripts/rebuild_longform.py and
+scripts/build_case_longform.py). SPEC §4 governs: 8-20 min, the sting fading
+in, "court is calling" start, the Zoom logo cropped, pauses kept (only a black
+screen or an explicit call-back is cut), -14 LUFS, a post-render gate.
+This script is out of SPEC on its face: it builds 25-58 minute arcs
+(SPEC §4: 8-20), cuts every pause over 4 s, joins a 48 kHz mono sting to
+44.1 kHz stereo chapters with `-c copy` (audio drift), and renders without
+the sting when it is missing. `--list` and `--dry-run` still work (read-only).
+The file is kept for its history; its render path refuses to run.
+
+Render one defendant's arc: every hearing of theirs, in order, as one video.
 
 spec/SPEC.md §1 and §4. Chapters run chronologically, dead air over 4s is cut
 inside each chapter, the branded sting goes on the front, and the whole thing
@@ -121,6 +133,10 @@ def main() -> int:
               f"{(ch['end_s'] - ch['start_s']) / 60:4.1f}m  {ch['proceeding_type']}")
     if a.dry_run:
         return 0
+
+    print("DEPRECATED: build_arc.py no longer renders (see the module docstring); "
+          "use boydclips.longform.build_longform")
+    return 2
 
     dest = OUT / arc["name_key"].replace(" ", "_")
     dest.mkdir(parents=True, exist_ok=True)

@@ -1,4 +1,13 @@
-"""Rebuild the Thompson long-form to CONTENT_SPEC §2. Restart, not a patch.
+"""DEPRECATED 2026-09-28 - DO NOT RENDER WITH THIS SCRIPT.
+The one long-form entry point is `boydclips.longform.build_longform`
+(called by `boyd run` / Pipeline.produce, scripts/rebuild_longform.py and
+scripts/build_case_longform.py). SPEC §4 governs: 8-20 min, the sting fading
+in, "court is calling" start, the Zoom logo cropped, pauses kept (only a black
+screen or an explicit call-back is cut), -14 LUFS, a post-render gate.
+A one-off for one case (Thompson), with the retired 4 s dead-air rule.
+The file is kept for its history; its render path refuses to run.
+
+Rebuild the Thompson long-form to CONTENT_SPEC §2. Restart, not a patch.
 
 The shipped longform.mp4 was a straight concat of the two sitting windows. It
 carries **179.6s of silence in runs longer than 4 seconds across its 838s** —
@@ -80,6 +89,12 @@ def windows() -> list[tuple[float, float]]:
     return sorted(out)
 
 
+def _deprecated() -> int:
+    print("DEPRECATED: build_thompson_longform.py no longer renders; use "
+          "scripts/rebuild_longform.py <case_key> (boydclips.longform.build_longform)")
+    return 2
+
+
 def main() -> int:
     if not SOURCE.is_file():
         print(f"missing source: {SOURCE}", file=sys.stderr)
@@ -131,4 +146,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(_deprecated())
