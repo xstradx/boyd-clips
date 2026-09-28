@@ -2458,6 +2458,25 @@ def _ass_rgb(color: Any) -> tuple[int, int, int] | None:
     return r, g, b
 
 
+def side_sample(picks: Sequence[tuple[int, float]], cards: Sequence[dict[str, Any]],
+                max_cards: int) -> list[tuple[int, float]]:
+    """An even spread of at most `max_cards` picks, plus the first pick of
+    every side the spread missed. A plain spread can skip a whole side: on
+    2ke8yWbgfnk:5258 it took 14 of the cards and none of the lawyer's seam
+    cards, so the gate proved nothing about where his lines were drawn."""
+    if len(picks) <= max_cards:
+        return list(picks)
+    step = len(picks) / float(max_cards)
+    spread = [picks[int(i * step)] for i in range(max_cards)]
+    have = {str(cards[k].get("side") or "center") for k, _t in spread}
+    for k, t in picks:
+        side = str(cards[k].get("side") or "center")
+        if side not in have:
+            spread.append((k, t))
+            have.add(side)
+    return sorted(spread)
+
+
 def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str, Any]], style: dict[str, Any],
                         max_cards: int = 14, w: int = 1080, h: int = 1920, fps: int = 50) -> dict[str, Any]:
     """PER-SPEAKER CAPTION SIDE, measured on the RENDERED FRAMES (spec §4:
@@ -2482,9 +2501,7 @@ def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str,
         t = float(c["words"][-1][0]) + lag + 0.06
         if t < float(c["clear_s"]) + lag - 0.03:
             picks.append((k, t))
-    if len(picks) > max_cards:
-        step = len(picks) / float(max_cards)
-        picks = [picks[int(i * step)] for i in range(max_cards)]
+    picks = side_sample(picks, cards, max_cards)
     rows: list[dict[str, Any]] = []
     if not picks:
         return {"ok": False, "rows": rows, "detail": "no card lives long enough to sample"}

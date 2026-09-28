@@ -175,6 +175,19 @@ def test_seam_cards_are_drawn_neutral_grey(tmp_path):
     assert render._ass_rgb("&H00BEBEBE") == (190, 190, 190) and render._ass_rgb("") is None
 
 
+def test_side_gate_samples_every_side_even_when_the_spread_misses_it():
+    # 2ke8yWbgfnk:5258: 14 evenly spread picks held no seam card, so the
+    # lawyer's lines were never measured on the render.
+    cards = [{"side": "below"}] * 30
+    cards[7] = {"side": "center"}
+    picks = [(k, float(k)) for k in range(len(cards))]
+    sampled = render.side_sample(picks, cards, 5)
+    assert (7, 7.0) in sampled and len(sampled) == 6                               # positive: seam card added
+    only_boyd = [{"side": "below"}] * 30
+    assert render.side_sample(picks, only_boyd, 5) == [(0, 0.0), (6, 6.0), (12, 12.0), (18, 18.0), (24, 24.0)]
+    assert render.side_sample(picks[:4], cards, 5) == picks[:4]                    # controls: nothing added
+
+
 class _TwoPeopleInTheCourtroom:
     COSINE_SAME = 0.363
 
