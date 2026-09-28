@@ -103,7 +103,12 @@ def make_bundle(tmp_path: Path, frames: Path) -> tuple[Path, dict, dict]:
     short = review / "short.mp4"
     longform.write_bytes(b"fixture long-form")
     short.write_bytes(b"fixture short")
-    short_out = {"clip_id": "video:10:short", "file_path": str(short), "duration_s": 45,
+    # A Short that passes the one Short validator (merged 2026-09-28): the
+    # thumbnail tests are about thumbnails, so the Short is a known-good one.
+    validator_evidence = json.loads((Path(__file__).parent / "fixtures" / "short_validator_evidence.json")
+                                    .read_text(encoding="utf-8"))
+    short_out = {"clip_id": "video:10:short", "file_path": str(short),
+                 "duration_s": validator_evidence["duration_s"],
                  "source_case_key": "video:10", "vertical_thumbnail_required": True,
                  "vertical_thumbnail": cover_gen.bind_cover(review, pkg, short)}
     longform_out = {"clip_id": "video:10:longform", "file_path": str(longform), "duration_s": 600,
@@ -116,7 +121,8 @@ def make_bundle(tmp_path: Path, frames: Path) -> tuple[Path, dict, dict]:
         "models": {"analysis_model": str(load_config().require("analysis.model")), "prompt_versions": {}},
         "packaging": pkg,
         "short_editor": {"ok": True, "render_qc": [{"gate": "fixture", "ok": True}],
-                         "visual_qc": {"ok": True, "checks": [{"check": "fixture", "ok": True}]}},
+                         "visual_qc": {"ok": True, "checks": [{"check": "fixture", "ok": True}]},
+                         "validator": {"ok": True, "evidence": validator_evidence}},
         "outputs": {"longform": longform_out, "short": short_out, "thumbnail": block},
     }
     path = review / "manifest.json"
@@ -178,13 +184,13 @@ def test_produce_writes_a_pending_package_that_candidate_readiness_accepts(tmp_p
     from test_vertical_source import _harness, _case, _docket
     pipe = _harness(tmp_path, monkeypatch, [], {}, vertical="ok")
     del pipe._produce_thumbnail                  # the harness mocks it; use the real one
-    harness_short = pipe._short_v2
+    harness_short = pipe._short_banger      # the one live Short route since 2026-09-28
 
-    def short(*args):
-        harness_short(*args)
+    def short(*args, **kwargs):
+        harness_short(*args, **kwargs)
         Path(args[-1]["short"]["file_path"]).write_bytes(b"rendered short fixture")
 
-    pipe._short_v2 = short
+    pipe._short_banger = short
     result = pipe.produce(_docket(), _case())
     data = json.loads((Path(result["review_dir"]) / "manifest.json").read_text(encoding="utf-8"))
     thumb, short_out = data["outputs"]["thumbnail"], data["outputs"]["short"]
