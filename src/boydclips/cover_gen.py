@@ -384,6 +384,14 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
 
     s = settings(tcfg)
     copy = package_copy(pkg, landscape=landscape)
+    # Nathan 2026-09-28 on the crowbar set: "the only one i think would even
+    # work is the 90 days in custdy one". A pair the click check left under
+    # CLICK_MIN is not worth image credits: refuse before anything is PENDING.
+    weak = (pkg.get("click_check") or {}).get("weak") or []
+    if weak and not s.get("allow_weak_copy"):
+        scores = (pkg.get("click_check") or {}).get("scores") or {}
+        raise CoverGenError("thumbnail copy failed the click check, not queued for generation: " + "; ".join(
+            f"{k} {scores.get(k, {}).get('score')} ({scores.get(k, {}).get('reason')})" for k in weak))
     review_dir = Path(review_dir)
     thumbs = review_dir / THUMBS
     inputs_dir = thumbs / "inputs"
