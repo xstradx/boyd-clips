@@ -801,12 +801,30 @@ def ground_case_times(case: dict[str, Any], words: Sequence[Any], pad_s: float =
     """Re-anchor hook_start_s, editorial.money_moment_s and the short_segments
     to where their quotes are found in the transcript, searching the case
     span plus `pad_s`. A timestamp is only moved when the quote is found and
-    the model's value is more than `tolerance_s` away. Returns notes."""
+    the model's value is more than `tolerance_s` away. Returns notes.
+
+    A time whose quote is NOT found word for word is the model's guess, and
+    the model's times run late (Rodriguez: ~590 s). It is kept only when it
+    lies inside the case and is recorded in case["grounding_warnings"]; one
+    outside the case [start_s, end_s] - found or not - is corrected:
+    hook_start_s is clamped to the case edge (it is required downstream),
+    money_moment_s is cleared (every consumer treats None as "no payoff
+    anchor"), and a short segment is dropped. Each warning is also logged.
+    """
+    import logging  # noqa: PLC0415 - kept local to this function
+
     notes: list[str] = []
     try:
-        lo, hi = float(case["start_s"]) - pad_s, float(case["end_s"]) + pad_s
+        start, end = float(case["start_s"]), float(case["end_s"])
     except (KeyError, TypeError, ValueError):
         return notes
+    lo, hi = start - pad_s, end + pad_s
+    warnings: list[str] = []
+    logger = logging.getLogger("boydclips")
+
+    def warn(message: str) -> None:
+        warnings.append(message)
+        logger.warning("    grounding: %s", message)
 
     def moved(label: str, old: Any, new: float) -> bool:
         try:
@@ -817,11 +835,34 @@ def ground_case_times(case: dict[str, Any], words: Sequence[Any], pad_s: float =
         notes.append(f"{label}: {old} -> {new:.1f}")
         return True
 
+    def as_time(value: Any) -> float | None:
+        try:
+            return None if value is None else float(value)
+        except (TypeError, ValueError):
+            return None
+
+    def outside(t: float | None) -> bool:
+        return t is not None and not (start <= t <= end)
+
+    # hook_start_s
     hq = case.get("hook_quote")
     if hq:
         t = find_quote_time(words, hq, lo, hi)
-        if t is not None and moved("hook_start_s", case.get("hook_start_s"), t):
-            case["hook_start_s"] = t
+        if t is not None:
+            if moved("hook_start_s", case.get("hook_start_s"), t):
+                case["hook_start_s"] = t
+        elif case.get("hook_start_s") is not None:
+            warn(f"hook_quote not found verbatim; hook_start_s {case.get('hook_start_s')} is the "
+                 "model's unverified time")
+    hook_t = as_time(case.get("hook_start_s"))
+    if outside(hook_t):
+        clamped = min(max(hook_t, start), end)
+        warn(f"hook_start_s {hook_t:.1f} is outside the case {start:.0f}-{end:.0f}; "
+             f"clamped to {clamped:.1f}")
+        notes.append(f"hook_start_s: {hook_t} -> {clamped:.1f} (clamped)")
+        case["hook_start_s"] = clamped
+
+    # editorial.money_moment_s
     ed = case.get("editorial") or {}
     mm = ed.get("money_moment")
     if isinstance(mm, str) and mm:
@@ -832,19 +873,47 @@ def ground_case_times(case: dict[str, Any], words: Sequence[Any], pad_s: float =
                 if moved("editorial.money_moment_s", ed.get("money_moment_s"), t):
                     ed["money_moment_s"] = t
                 break
-    for seg in case.get("short_segments") or []:
-        q = seg.get("quote") if isinstance(seg, dict) else None
-        if not q:
-            continue
-        t = find_quote_time(words, q, lo, hi)
-        if t is None:
-            continue
-        try:
-            dur = max(2.0, float(seg.get("end_s", 0)) - float(seg.get("start_s", 0)))
-        except (TypeError, ValueError):
-            dur = 8.0
-        if moved(f"short_segments.{seg.get('beat')}", seg.get("start_s"), t):
-            seg["start_s"], seg["end_s"] = t, round(t + dur, 3)
+        else:
+            if ed.get("money_moment_s") is not None:
+                warn(f"money_moment quote not found verbatim; money_moment_s "
+                     f"{ed.get('money_moment_s')} is the model's unverified time")
+    mm_t = as_time(ed.get("money_moment_s"))
+    if outside(mm_t):
+        warn(f"money_moment_s {mm_t:.1f} is outside the case {start:.0f}-{end:.0f}; cleared")
+        notes.append(f"editorial.money_moment_s: {mm_t} -> None (outside the case)")
+        ed["money_moment_s"] = None
+
+    # short_segments
+    segments = case.get("short_segments")
+    if isinstance(segments, list):
+        kept_segments = []
+        for seg in segments:
+            if not isinstance(seg, dict):
+                kept_segments.append(seg)
+                continue
+            label = f"short_segments.{seg.get('beat')}"
+            q = seg.get("quote")
+            t = find_quote_time(words, q, lo, hi) if q else None
+            if t is not None:
+                try:
+                    dur = max(2.0, float(seg.get("end_s", 0)) - float(seg.get("start_s", 0)))
+                except (TypeError, ValueError):
+                    dur = 8.0
+                if moved(label, seg.get("start_s"), t):
+                    seg["start_s"], seg["end_s"] = t, round(t + dur, 3)
+            elif q and seg.get("start_s") is not None:
+                warn(f"{label} quote not found verbatim; start_s {seg.get('start_s')} is the "
+                     "model's unverified time")
+            seg_t = as_time(seg.get("start_s"))
+            if outside(seg_t):
+                warn(f"{label} start_s {seg_t:.1f} is outside the case {start:.0f}-{end:.0f}; "
+                     "segment dropped")
+                notes.append(f"{label}: dropped (outside the case)")
+                continue
+            kept_segments.append(seg)
+        case["short_segments"] = kept_segments
+
+    case["grounding_warnings"] = warnings
     return notes
 
 
