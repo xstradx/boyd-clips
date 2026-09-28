@@ -509,14 +509,21 @@ class CodexCliBackend:
 class ClaudeCliBackend:
     name = "claude_cli"
 
-    def __init__(self, model: str, timeout_s: int = 1800, log=None):
+    def __init__(self, model: str, timeout_s: int = 1800, log=None, attempts: int = MAX_ATTEMPTS):
         if shutil.which("claude") is None:
             raise BackendError(
                 "analysis.backend is 'claude_cli' but the claude CLI is not on PATH."
             )
+        if attempts < 1:
+            raise BackendError("analysis.claude_cli_attempts must be at least 1")
         self.model = model
         self.timeout_s = timeout_s
         self.log = log
+        # Attempts are JSON-repair retries (a malformed response is re-asked
+        # with the error). Every real CLI run is counted so the per-run call
+        # budget and the manifest can report actual model runs, not requests.
+        self.attempts = attempts
+        self.cli_runs = 0
 
     def complete(self, system: str, user: str, schema: dict[str, Any], label: str) -> dict[str, Any]:
         full_system = system + JSON_CONTRACT.format(
@@ -525,7 +532,8 @@ class ClaudeCliBackend:
         prompt = user
         last_error = ""
 
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        for attempt in range(1, self.attempts + 1):
+            self.cli_runs += 1
             raw = self._invoke(full_system, prompt, label, attempt)
             try:
                 data = extract_json(raw)
@@ -553,7 +561,7 @@ class ClaudeCliBackend:
             prompt = self._correction(user, last_error)
 
         raise BackendError(
-            f"{label}: response failed schema validation after {MAX_ATTEMPTS} "
+            f"{label}: response failed schema validation after {self.attempts} "
             f"attempts. Last error: {last_error}"
         )
 
@@ -732,7 +740,8 @@ def build_backend(cfg, log=None) -> Backend:
         )
     if kind == "claude_cli":
         return ClaudeCliBackend(
-            model=model, timeout_s=cfg.get("analysis.cli_timeout_s", 1800), log=log
+            model=model, timeout_s=cfg.get("analysis.cli_timeout_s", 1800), log=log,
+            attempts=int(cfg.get("analysis.claude_cli_attempts", MAX_ATTEMPTS)),
         )
     if kind == "sdk":
         return SdkBackend(

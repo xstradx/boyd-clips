@@ -324,13 +324,17 @@ class Analyzer:
         if events is None:
             self.usage_events = events = []
         events.append(event)
+        runs_before = int(getattr(self.backend, "cli_runs", 0))
         try:
             result = self.backend.complete(system, request_text, schema, label)
         except Exception as exc:
             event["status"] = "failed"
             event["error"] = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
+            event["cli_runs"] = int(getattr(self.backend, "cli_runs", 0)) - runs_before
             raise
         event["status"] = "complete"
+        # Actual model runs behind this request (JSON-repair retries included).
+        event["cli_runs"] = int(getattr(self.backend, "cli_runs", 0)) - runs_before
         return result
 
     def producer_plan(self, material: dict[str, Any], transcript: Transcript) -> dict[str, Any]:

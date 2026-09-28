@@ -11,7 +11,9 @@ Nathan: *"please make sure you dont miss any of the steps i know i just kept say
 - [x] Spec rewritten, old AI slop archived (`docs/archive/codex-era/SPEC-before-2026-09-28-rewrite.md`); banger definition from Nathan + his Grok session is §2.
 - [x] Banger finder proven: `python tools/prove_banger_finder.py` -> 14/14 (12 known bangers found, late-lawyer + paperwork duds ignored). Visible-foolery exception added after Williams failed the 2-answer rule.
 - [x] Finder wired as the picker (`Pipeline._apply_bangers`): eligible = safety + audio + banger inside the hearing; ranked by banger score; banger's quote/time feed hook + titles. Rubric kept for safety only. Finder calls exempt from the 20-call ceiling.
-- [ ] Viral-seeded sourcing: already-viral Boyd moments -> original stream -> re-clip ourselves.
+- [x] Viral-seeded sourcing: `python tools/viral_seed.py --top 20` -> rival's most-viewed videos (state/clip_alignment.json) -> finder on the matching span of OUR stream -> 20 ranked quoted picks (out/viral_seed/20260928-075934.md). Finder v2 adds "consequence on camera" (the rival's 891k clip is Boyd ordering handcuffs); proof now 16/16. Picks page for Nathan: https://claude.ai/artifact/PpKR4idtJGgbZrxELRTANt (Make it / Skip saved to its db collection `choices`, read back with ArtifactData).
+- [ ] Nathan picks on the page -> cut those first.
+- [x] Brain-call budget: claude_cli JSON-repair attempts configurable (`analysis.claude_cli_attempts`), every real CLI run counted in usage events (`cli_runs`).
 - [x] Git save point `2f73037` (Nathan: yes). Clean checkout of HEAD imports. `.unlazy`, media, Codex config backups (one holds a live API key) ignored.
 - [x] Scheduled tasks "Boyd Local Daily Jobs" + "Ollama Serve (Boyd)" disabled (Nathan: turn off).
 - [x] Nathan's calls recorded: Short = defendant on top (R46 reversed); arrow on A only (R3). SPEC §4/§5 updated.
