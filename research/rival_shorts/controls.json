@@ -1,0 +1,783 @@
+{
+ "own": {
+  "what": "own render 2ke8yWbgfnk_5258_v5 vs its source section; truth = short_plan.json segments",
+  "pieces_expected": 5,
+  "pieces_found": 5,
+  "constant_audio_delay_ms": 4.98,
+  "interior_cut_src_err_ms": [
+   0.5,
+   -0.2,
+   0.5,
+   0.3,
+   0.5,
+   -0.2,
+   0.5,
+   0.3
+  ],
+  "max_abs_interior_cut_err_ms": 0.5,
+  "rows": [
+   {
+    "expected_src": [
+     5654.859,
+     5675.279
+    ],
+    "found_src": [
+     5654.8618,
+     5675.2795
+    ],
+    "err_src_start_ms": 2.8,
+    "err_src_end_ms": 0.5,
+    "expected_short": [
+     0.0,
+     20.42
+    ],
+    "found_short": [
+     0.0077,
+     20.4254
+    ],
+    "offset_err_ms": -4.98,
+    "offset_spread_ms": 0.0,
+    "err_short_start_ms": 2.72,
+    "err_short_end_ms": 0.42
+   },
+   {
+    "expected_src": [
+     5676.019,
+     5678.299
+    ],
+    "found_src": [
+     5676.0195,
+     5678.2988
+    ],
+    "err_src_start_ms": 0.5,
+    "err_src_end_ms": -0.2,
+    "expected_short": [
+     20.42,
+     22.7
+    ],
+    "found_short": [
+     20.4254,
+     22.7048
+    ],
+    "offset_err_ms": -4.98,
+    "offset_spread_ms": null,
+    "err_short_start_ms": 0.42,
+    "err_short_end_ms": -0.18
+   },
+   {
+    "expected_src": [
+     5678.979,
+     5688.179
+    ],
+    "found_src": [
+     5678.9788,
+     5688.1795
+    ],
+    "err_src_start_ms": -0.2,
+    "err_src_end_ms": 0.5,
+    "expected_short": [
+     22.7,
+     31.9
+    ],
+    "found_short": [
+     22.7048,
+     31.9054
+    ],
+    "offset_err_ms": -4.98,
+    "offset_spread_ms": 0.0,
+    "err_short_start_ms": -0.18,
+    "err_short_end_ms": 0.42
+   },
+   {
+    "expected_src": [
+     6010.549,
+     6024.419
+    ],
+    "found_src": [
+     6010.5495,
+     6024.4193
+    ],
+    "err_src_start_ms": 0.5,
+    "err_src_end_ms": 0.3,
+    "expected_short": [
+     31.9,
+     45.77
+    ],
+    "found_short": [
+     31.9054,
+     45.7753
+    ],
+    "offset_err_ms": -4.98,
+    "offset_spread_ms": 0.0,
+    "err_short_start_ms": 0.42,
+    "err_short_end_ms": 0.32
+   },
+   {
+    "expected_src": [
+     6030.919,
+     6037.379
+    ],
+    "found_src": [
+     6030.9193,
+     6037.3791
+    ],
+    "err_src_start_ms": 0.3,
+    "err_src_end_ms": 0.1,
+    "expected_short": [
+     45.77,
+     52.23
+    ],
+    "found_short": [
+     45.7753,
+     52.2351
+    ],
+    "offset_err_ms": -4.98,
+    "offset_spread_ms": 0.0,
+    "err_short_start_ms": 0.32,
+    "err_short_end_ms": 0.12
+   }
+  ],
+  "fades_found_ms": [
+   [
+    15,
+    15,
+    0.0
+   ],
+   [
+    15,
+    15,
+    0.0
+   ],
+   [
+    15,
+    0,
+    0.0
+   ],
+   [
+    15,
+    15,
+    0.0
+   ]
+  ],
+  "fades_rendered_ms": "15 ms afade out + 15 ms afade in at every non-contiguous join (render.py join_fade_s)",
+  "captions": {
+   "truth_events": 141,
+   "truth_card_changes": 48,
+   "detected_events": 89,
+   "detected_cards": 5,
+   "truth_cards_with_detected_event_within_100ms": 48,
+   "event_minus_truth_ms_median": 20.0,
+   "event_minus_truth_ms_abs_p90": 26.7
+  },
+  "zooms_found": [
+   {
+    "half": "top",
+    "t": 20.433333333333334,
+    "kind": "step",
+    "ramp_ms": 33.333333333333336,
+    "scale": 1.078,
+    "nearest_word": "In",
+    "vs_word_onset_ms": 113.3
+   },
+   {
+    "half": "top",
+    "t": 22.7,
+    "kind": "step",
+    "ramp_ms": 33.333333333333336,
+    "scale": 0.93,
+    "nearest_word": "In",
+    "vs_word_onset_ms": 200.0
+   },
+   {
+    "half": "bot",
+    "t": 26.3,
+    "kind": "step",
+    "ramp_ms": 33.333333333333336,
+    "scale": 1.079,
+    "nearest_word": "Yeah.",
+    "vs_word_onset_ms": -300.0
+   },
+   {
+    "half": "bot",
+    "t": 31.9,
+    "kind": "step",
+    "ramp_ms": 33.333333333333336,
+    "scale": 0.938,
+    "nearest_word": "can't",
+    "vs_word_onset_ms": -80.0
+   },
+   {
+    "half": "bot",
+    "t": 50.833333333333336,
+    "kind": "step",
+    "ramp_ms": 33.333333333333336,
+    "scale": 1.098,
+    "nearest_word": "Not",
+    "vs_word_onset_ms": 33.3
+   },
+   {
+    "half": "bot",
+    "t": 52.03333333333333,
+    "t_land": 52.2,
+    "kind": "ramp",
+    "ramp_ms": 166.66666666666666,
+    "scale": 1.037,
+    "nearest_word": "closed.",
+    "vs_word_onset_ms": 460.0
+   }
+  ],
+  "zooms_truth": [
+   {
+    "t": 20.42,
+    "speaker": "defendant",
+    "beat": "order to get something to eat, that that"
+   },
+   {
+    "t": 26.315,
+    "speaker": "boyd",
+    "beat": "So, why are you using a crowbar to go go"
+   },
+   {
+    "t": 50.825,
+    "speaker": "boyd",
+    "beat": "Not when it's closed."
+   }
+  ],
+  "end_card_truth_s": 47.23,
+  "cuts": [
+   {
+    "short_t": 20.4254,
+    "fade_out_ms": 15,
+    "fade_in_ms": 15,
+    "curve": "sequential",
+    "ambiguity_ms": 1.0,
+    "picture_offset_ms": 7.9,
+    "picture_kind": "sync",
+    "out_after_word_end_ms": 308.0,
+    "in_before_onset_ms": 356.0,
+    "join_pause_ms": 664.0,
+    "out_lands_on": "room tone/silence",
+    "in_lands_on": "room tone/silence",
+    "label": "pause",
+    "removed_words": ""
+   },
+   {
+    "short_t": 22.7048,
+    "fade_out_ms": 15,
+    "fade_in_ms": 15,
+    "curve": "sequential",
+    "ambiguity_ms": 0.5,
+    "picture_offset_ms": -4.8,
+    "picture_kind": "sync",
+    "out_after_word_end_ms": 147.3,
+    "in_before_onset_ms": -46.3,
+    "join_pause_ms": 147.3,
+    "out_lands_on": "breath/noise",
+    "in_lands_on": "breath/noise",
+    "label": "crosstalk/mixed",
+    "removed_words": "to"
+   },
+   {
+    "short_t": 31.9054,
+    "fade_out_ms": 15,
+    "fade_in_ms": 0,
+    "curve": "sequential",
+    "ambiguity_ms": 2.0,
+    "picture_offset_ms": -5.4,
+    "picture_kind": "sync",
+    "out_after_word_end_ms": -267.0,
+    "in_before_onset_ms": 53.0,
+    "join_pause_ms": 53.0,
+    "out_lands_on": "voiced sound",
+    "in_lands_on": "room tone/silence",
+    "label": "second exchange skipped",
+    "removed_words": "because use of a crowbar usually means that it's locked so why did you think it was okay to remove a lock why did you think that was okay because i'm telling you right now they're they're saying job counseling i don't think this is a job counseling issue because people know they need to work in order to obtain things. Cognitive behavior. I don't know if this is necessarily cognitive or if there's something mentally going on. I know I did order a mental health evaluation and I did do a referral to the mental health court. Yes, if I may add, the evaluation was done 529 weeks ago and they recommend it. I'm sorry, they recommend it? It says MHI recommended, so I'm not sure if, after doing that. And Judge, I'm sorry, but we have to have him report before we can actually get a new survey. Yes, and he hasn't reported. it all right so you're not reporting why are you not reporting nobody can help you if you don't report make sure i report if i get the probation well no i mean you were given probation and you didn't report so i don't understand why are you not reporting i didn't i was gonna go get my id and social security card and i just wanted to take like a good two weeks for it to come in the mail so I could get me a job. No, you were supposed to report to probation. That doesn't have really anything to do with your identification and social security. So why are you not reporting? I just didn't know. All right. Do you expect probation to go out and look for you and say, please come in to report? I went over there. I actually went over there. When I got out, I was just sitting over there. It was only like five or six o 'clock that I just left. Why do you think they opened at five or six? Because I got up like this. Probation is not open at 5 o 'clock or 6 o 'clock. People are going home. Are you saying you exited the jail and went straight to probation? I went over there. I left the jail, but I was sitting there and I just left. All right, here's the thing. With businesses and probation offices, they're not made out of iron. They usually have their lunch break. They're entitled to have a lunch break legally and because human beings should be given a lunch break. So they're allowed to have a lunch break. And then they don't stay there for 24 -7. Five o 'clock, they leave. So, Ms. Abrams, what do you think should be done? I don't know if there's anything to do for him. What's the thing he's been on the issue? I mean, on the recommendation. And this cognitive behavior, I don't even know if there's a cognitive behavior issue. He just decided he doesn't want to do it, and he doesn't do it. And he comes up with reasons why he can't do it. Well, I think that we got to give it a chance, Judge. and you know um if he doesn't report you can put him on zero tolerance and we can be right back here but i mean i think the behavior needs to be addressed well i think that behavior if the behavior is going to be addressed it needs to be addressed in custody maybe he needs to go to isf cognitive and get his thoughts together so here are his choices i will sentence him to three years in prison? Or I'll continue him and he can go to ISF Cognitive and get his thoughts together. That's a 90 -day program. You want me to do that? Yes. All right. Ms. Abrams, on this case then, the court is finding four and one true. Court will deny the motion, alter and amend men to include ISF cognitive in custody and he's to remain in custody till transfer. Wherever ISF cognitive is. There is to be no contact with any churches after hours. So after hours, you're not allowed to go near a church. You're not allowed to go in a church. Do you understand? And there's to be restitution, if any, to, what's the name of the church again? Northeast Christian Church. Northeast Christian Church. You"
+   },
+   {
+    "short_t": 45.7753,
+    "fade_out_ms": 15,
+    "fade_in_ms": 15,
+    "curve": "sequential",
+    "ambiguity_ms": 1.0,
+    "picture_offset_ms": -8.6,
+    "picture_kind": "sync",
+    "out_after_word_end_ms": -515.2,
+    "in_before_onset_ms": -697.8,
+    "join_pause_ms": 0.0,
+    "out_lands_on": "voiced sound",
+    "in_lands_on": "voiced sound",
+    "label": "boyd aside",
+    "removed_words": "It doesn't matter if it's a church. you know you're not allowed to break into churches and you're doing it"
+   }
+  ],
+  "ending": {
+   "last_source_audio_s": 52.2351,
+   "video_end_s": 52.245,
+   "last_word": "closed.",
+   "last_word_end_s": 51.96,
+   "video_end_after_last_word_ms": 285
+  },
+  "summary": {
+   "n_pieces": 5,
+   "duration_s": 52.25,
+   "n_cuts": 4,
+   "cuts_per_10s": 0.77,
+   "max_cuts_in_10s": 2,
+   "median_piece_s": 9.2,
+   "min_piece_s": 2.28,
+   "max_piece_s": 20.42,
+   "pieces_under_1_8s": 0,
+   "kept_source_s": 52.23,
+   "removed_s": 330.29,
+   "source_span_s": 382.52,
+   "reordered": false,
+   "chronological": true,
+   "removal_labels": {
+    "pause": 1,
+    "crosstalk/mixed": 1,
+    "second exchange skipped": 1,
+    "boyd aside": 1
+   },
+   "removed_by_label_s": {
+    "pause": 0.74,
+    "crosstalk/mixed": 0.68,
+    "second exchange skipped": 322.37,
+    "boyd aside": 6.5
+   },
+   "open_words": "we're here because you went i guess after hours and used the crowbar to",
+   "open_speaker": "boyd",
+   "open_mid_sentence": true,
+   "open_is_question": false,
+   "open_s_into_boyd_turn": 1.9,
+   "open_kind": "boyd statement",
+   "last_words": "and then you come before me saying oh they offer food there not when it's closed",
+   "end_speaker": "boyd",
+   "end_kind": "burn/statement (Boyd)",
+   "tail_after_last_word_ms": -185.4,
+   "head_before_first_word_ms": -934.3,
+   "after_last_piece_s": 0.01
+  },
+  "sound": {
+   "lufs_i": -14.6,
+   "lra": 6.5,
+   "true_peak_dbfs": -1.9
+  },
+  "picture": {
+   "zooms": [
+    {
+     "half": "top",
+     "t": 20.433333333333334,
+     "kind": "step",
+     "ramp_ms": 33.333333333333336,
+     "scale": 1.078,
+     "nearest_word": "In",
+     "vs_word_onset_ms": 113.3
+    },
+    {
+     "half": "top",
+     "t": 22.7,
+     "kind": "step",
+     "ramp_ms": 33.333333333333336,
+     "scale": 0.93,
+     "nearest_word": "In",
+     "vs_word_onset_ms": 200.0
+    },
+    {
+     "half": "bot",
+     "t": 26.3,
+     "kind": "step",
+     "ramp_ms": 33.333333333333336,
+     "scale": 1.079,
+     "nearest_word": "Yeah.",
+     "vs_word_onset_ms": -300.0
+    },
+    {
+     "half": "bot",
+     "t": 31.9,
+     "kind": "step",
+     "ramp_ms": 33.333333333333336,
+     "scale": 0.938,
+     "nearest_word": "can't",
+     "vs_word_onset_ms": -80.0
+    },
+    {
+     "half": "bot",
+     "t": 50.833333333333336,
+     "kind": "step",
+     "ramp_ms": 33.333333333333336,
+     "scale": 1.098,
+     "nearest_word": "Not",
+     "vs_word_onset_ms": 33.3
+    },
+    {
+     "half": "bot",
+     "t": 52.03333333333333,
+     "t_land": 52.2,
+     "kind": "ramp",
+     "ramp_ms": 166.66666666666666,
+     "scale": 1.037,
+     "nearest_word": "closed.",
+     "vs_word_onset_ms": 460.0
+    }
+   ],
+   "layouts": [
+    {
+     "t": 0.0,
+     "dividers_pct": []
+    },
+    {
+     "t": 3.0,
+     "dividers_pct": [
+      50
+     ]
+    },
+    {
+     "t": 4.5,
+     "dividers_pct": []
+    },
+    {
+     "t": 24.67,
+     "dividers_pct": [
+      50
+     ]
+    },
+    {
+     "t": 27.5,
+     "dividers_pct": []
+    },
+    {
+     "t": 32.0,
+     "dividers_pct": [
+      50
+     ]
+    },
+    {
+     "t": 50.83,
+     "dividers_pct": []
+    }
+   ],
+   "holds": [],
+   "picture_only_cuts": [
+    26.3,
+    50.8333
+   ]
+  },
+  "caption_band": [
+   30,
+   97
+  ]
+ },
+ "negative": {
+  "tests": [
+   {
+    "test": "another Boyd hearing (GUOzwzGiPYU_4661_4637.00-5227.00.mp4), 60 s",
+    "matched": false,
+    "why": "coarse matches (240 runs) not confirmed by the 48 kHz waveform (GCC-PHAT sharpness / gain check)",
+    "pieces": 0,
+    "window_ncc_p50": 0.689,
+    "window_ncc_p99": 0.968,
+    "window_ncc_max": 0.975,
+    "confident_frac": 0.97
+   },
+   {
+    "test": "our own Short vs a stretch of the same stream it was not cut from",
+    "matched": false,
+    "why": "coarse matches (211 runs) not confirmed by the 48 kHz waveform (GCC-PHAT sharpness / gain check)",
+    "pieces": 0,
+    "window_ncc_p50": 0.708,
+    "window_ncc_p99": 0.953,
+    "window_ncc_max": 0.971,
+    "confident_frac": 0.973
+   },
+   {
+    "test": "narration voice + whoosh/gavel sfx",
+    "matched": false,
+    "why": "coarse matches (41 runs) not confirmed by the 48 kHz waveform (GCC-PHAT sharpness / gain check)",
+    "pieces": 0,
+    "window_ncc_p50": 0.646,
+    "window_ncc_p99": 0.874,
+    "window_ncc_max": 0.882,
+    "confident_frac": 0.922
+   }
+  ],
+  "ncc_threshold": 0.55,
+  "unrelated_window_ncc_p99_all": 0.96
+ },
+ "synthetic": {
+  "what": "synthetic Short cut from the 2ke8yWbgfnk section with known edits (see SYN in tools/reverse_edit.py)",
+  "truth": {
+   "pieces": [
+    {
+     "short": [
+      0.0,
+      8.333333333333334
+     ],
+     "src_stream": [
+      5655.0,
+      5663.333333333333
+     ]
+    },
+    {
+     "short": [
+      8.333333333333334,
+      14.186666666666666
+     ],
+     "src_stream": [
+      5665.2,
+      5671.053333333333
+     ]
+    },
+    {
+     "short": [
+      14.146666666666667,
+      20.166666666666668
+     ],
+     "src_stream": [
+      5674.0,
+      5680.02
+     ]
+    },
+    {
+     "short": [
+      20.166666666666668,
+      23.666666666666668
+     ],
+     "src_stream": [
+      5636.0,
+      5639.5
+     ]
+    },
+    {
+     "short": [
+      24.066666666666666,
+      31.066666666666666
+     ],
+     "src_stream": [
+      6024.0,
+      6031.0
+     ]
+    }
+   ],
+   "cuts": [
+    {
+     "at": 8.333333333333334,
+     "kind": "hard",
+     "picture_offset_ms": 99.99999999999964
+    },
+    {
+     "at": 14.166666666666666,
+     "kind": "crossfade 40 ms linear",
+     "picture_offset_ms": -99.99999999999964
+    },
+    {
+     "at": 20.166666666666668,
+     "kind": "sequential fades 30 + 30 ms, reorder",
+     "picture_offset_ms": 0.0
+    },
+    {
+     "at": 23.666666666666668,
+     "kind": "0.4 s inserted non-source sweep",
+     "picture_offset_ms": 0.0
+    }
+   ],
+   "zoom": {
+    "t": 27.0,
+    "scale": 1.15,
+    "half": "bot"
+   },
+   "hold_from": 31.066666666666666,
+   "duration": 32.56666666666666
+  },
+  "pieces_found": 5,
+  "rows": [
+   {
+    "truth_src": [
+     5655.0,
+     5663.3333
+    ],
+    "found_src": [
+     5655.0,
+     5663.3333
+    ],
+    "err_src_start_ms": 0.0,
+    "err_src_end_ms": -0.03,
+    "truth_short": [
+     0.0,
+     8.3333
+    ],
+    "found_short": [
+     0.0,
+     8.3333
+    ]
+   },
+   {
+    "truth_src": [
+     5665.2,
+     5671.0533
+    ],
+    "found_src": [
+     5665.2,
+     5671.0537
+    ],
+    "err_src_start_ms": 0.0,
+    "err_src_end_ms": 0.37,
+    "truth_short": [
+     8.3333,
+     14.1867
+    ],
+    "found_short": [
+     8.3333,
+     14.1871
+    ]
+   },
+   {
+    "truth_src": [
+     5674.0,
+     5680.02
+    ],
+    "found_src": [
+     5674.0004,
+     5680.0197
+    ],
+    "err_src_start_ms": 0.4,
+    "err_src_end_ms": -0.3,
+    "truth_short": [
+     14.1467,
+     20.1667
+    ],
+    "found_short": [
+     14.1471,
+     20.1663
+    ]
+   },
+   {
+    "truth_src": [
+     5636.0,
+     5639.5
+    ],
+    "found_src": [
+     5635.9997,
+     5639.498
+    ],
+    "err_src_start_ms": -0.3,
+    "err_src_end_ms": -2.0,
+    "truth_short": [
+     20.1667,
+     23.6667
+    ],
+    "found_short": [
+     20.1663,
+     23.6647
+    ]
+   },
+   {
+    "truth_src": [
+     6024.0,
+     6031.0
+    ],
+    "found_src": [
+     6023.8003,
+     6031.0
+    ],
+    "err_src_start_ms": -199.7,
+    "err_src_end_ms": 0.0,
+    "truth_short": [
+     24.0667,
+     31.0667
+    ],
+    "found_short": [
+     23.867,
+     31.0667
+    ]
+   }
+  ],
+  "cuts_found": [
+   {
+    "short_t": 8.3333,
+    "fade_out_ms": 0,
+    "fade_in_ms": 0,
+    "overlap_ms": 0.0,
+    "curve": "sequential",
+    "inserted_s": 0.0,
+    "reorder": false,
+    "picture_offset_ms": null,
+    "picture_kind": "no picture cut found",
+    "ambiguity_ms": 0.0
+   },
+   {
+    "short_t": 14.1671,
+    "fade_out_ms": null,
+    "fade_in_ms": null,
+    "overlap_ms": 40,
+    "curve": "crossfade",
+    "inserted_s": 0.0,
+    "reorder": false,
+    "picture_offset_ms": null,
+    "picture_kind": "no picture cut found",
+    "ambiguity_ms": 0.5
+   },
+   {
+    "short_t": 20.1663,
+    "fade_out_ms": 30,
+    "fade_in_ms": 30,
+    "overlap_ms": 0.0,
+    "curve": "sequential",
+    "inserted_s": 0.0,
+    "reorder": true,
+    "picture_offset_ms": 0.4,
+    "picture_kind": "sync",
+    "ambiguity_ms": 0.0
+   },
+   {
+    "short_t": 23.6647,
+    "fade_out_ms": 0,
+    "fade_in_ms": 0,
+    "overlap_ms": null,
+    "curve": "inserted: non-source audio",
+    "inserted_s": 0.202,
+    "reorder": false,
+    "picture_offset_ms": 2.0,
+    "picture_kind": "sync",
+    "ambiguity_ms": 59.8
+   }
+  ],
+  "zooms_found": [
+   {
+    "half": "bot",
+    "t": 27.0,
+    "kind": "step",
+    "ramp_ms": 33.333333333333336,
+    "scale": 1.152
+   }
+  ],
+  "holds_found": [
+   {
+    "t0": 14.1,
+    "t1": 16.666666666666668
+   },
+   {
+    "t0": 16.7,
+    "t1": 17.166666666666668
+   },
+   {
+    "t0": 26.133333333333333,
+    "t1": 26.833333333333332
+   },
+   {
+    "t0": 29.066666666666666,
+    "t1": 30.2
+   },
+   {
+    "t0": 31.066666666666666,
+    "t1": 32.56666666666667
+   }
+  ],
+  "nonsource_found": [
+   {
+    "t0": 23.66,
+    "t1": 23.87,
+    "rms_dbfs": -25.7
+   }
+  ]
+ }
+}
