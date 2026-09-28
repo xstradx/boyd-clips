@@ -24,8 +24,10 @@ source:
   # keeps every stream from the newest docket analysis has reached onward,
   # oldest first, and logs every skipped stream with its reason.
   backlog_max_streams: 20      # at most this many kept per run; the rest wait, logged
-  backlog_max_days: 30         # never reach further back than this, however old the floor
-  backlog_from: ""             # ISO date: override the floor to reach back over a gap on purpose
+  backlog_max_days: 40         # never reach further back than this, however old the floor
+  # Nathan 2026-09-28 "yes pull them in too": the 08-24..09-03 streams that
+  # were never stored. Clear this once they have been analysed.
+  backlog_from: "2026-08-24"   # ISO date: override the floor to reach back over a gap on purpose
 
   # The yt-dlp binary every stage runs, logged with its version on first use.
   # Pinned because three installs exist (miniconda 2026.08.19, Python312

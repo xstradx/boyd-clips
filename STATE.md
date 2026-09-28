@@ -48,7 +48,7 @@ Long-form
 - [ ] Dead-air rule conflicts (spec: pauses stay; code: 25 s; scripts: 4 s).
 - [ ] Watermark lands on black bands; no post-render gate; no loudness mastering (-18..-21 LUFS).
 Sourcing
-- [x] Discovery: logged backlog from the newest ANALYSED docket (20 streams / 30 days max), jury-only streams dropped, docket+jury flagged. 09-17..09-25: keeps 10 (old rule 4). Merged f2426ce. Open: jury portion of mixed streams still read; 08-24..09-03 (11 streams) need `source.backlog_from` — Nathan's call.
+- [x] Discovery: logged backlog from the newest ANALYSED docket (20 streams / 30 days max), jury-only streams dropped, docket+jury flagged. 09-17..09-25: keeps 10 (old rule 4). Merged f2426ce. Open: jury portion of mixed streams still read; 08-24..09-03: Nathan "yes pull them in too" -> `backlog_from: 2026-08-24`, `backlog_max_days: 40`. Read-only dry run vs live listing: all 11 kept + 3 unanalysed + 6 newer = 20; 4 newest (09-23..25) wait one run (20/run cap). Clear backlog_from once analysed.
 - [x] cleanup() deletes stale media only; scored.json / bangers.json / transcripts kept per retention keys.
 - [ ] Section-cache names round start time -> up to 1 s caption/cut misalignment. (long-form agent)
 - [x] Whisper VAD on (10 invented tokens -> 0 on padded court audio); cache keyed by source/model; splices go to a separate file.
