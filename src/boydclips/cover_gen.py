@@ -263,8 +263,15 @@ def _style_numbers(inputs: list[dict[str, Any]]) -> str:
 
 
 def _band(s: dict[str, Any]) -> str:
-    return "the lower 22% under both faces" if s.get("text_band", "lower") == "lower" \
-        else "the top 22% above both faces"
+    """Where the words go. Nathan 2026-09-28 on top vs bottom: "depends" -
+    so `auto` lets the image decide, never over a face."""
+    band = s.get("text_band", "auto")
+    if band == "lower":
+        return "the lower 22% under both faces"
+    if band == "top":
+        return "the top 22% above both faces"
+    return ("whichever horizontal band - the top 22% or the lower 22% - has open space "
+            "and keeps every letter off both faces (use the lower band when both are open)")
 
 
 def prompt_a_base(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dict[str, Any],

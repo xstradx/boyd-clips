@@ -50,11 +50,11 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
-TITLE_VERSION = "brain-titles-2026-09-28-v2"
+TITLE_VERSION = "brain-titles-2026-09-28-v3"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {key: {"type": "string"} for key in ("A", "B", "C", "B_thumb", "C_banner")},
-    "required": ["A", "B", "C", "B_thumb", "C_banner"],
+    "properties": {key: {"type": "string"} for key in ("A", "B", "C", "B_thumb", "C_banner", "cover_text")},
+    "required": ["A", "B", "C", "B_thumb", "C_banner", "cover_text"],
 }
 TITLE_PROMPT = """Write the copy for one Judge Boyd court clip: three YouTube titles
 and two thumbnail texts. Each title is tested together with its own thumbnail.
@@ -85,7 +85,11 @@ movie jokes, rhymes, emojis, hashtags, "State v." or first-person quotes. Only
 facts in the transcript; keep alleged/contested posture; never claim guilt the
 court did not find, and never credit Boyd with something someone else did.
 Censor profanity with asterisks. The three titles must be different angles.
-Return JSON {"A", "B", "C", "B_thumb", "C_banner"}.
+cover_text: 1-4 words for the vertical Short's cover, max 24 characters. Pick
+  whichever a scroller would stop for in THIS case: Boyd's own words when her line
+  is the moment ("REPORTING IS SO EASY"), or the outcome when the sentence is the
+  payoff ("8 MONTHS"). Her words must be copied from the transcript.
+Return JSON {"A", "B", "C", "B_thumb", "C_banner", "cover_text"}.
 """
 _STOP = set("a an the i you he she it we they me him her us them my your his its our "
             "their is am are was were be been do did does to of in on at for and or but "
@@ -123,7 +127,7 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
     and "good title not bs" itself.
     """
     if not isinstance(titles, dict) or not {"A", "B", "C"} <= set(titles) \
-            or not set(titles) <= {"A", "B", "C", "B_thumb", "C_banner"}:
+            or not set(titles) <= {"A", "B", "C", "B_thumb", "C_banner", "cover_text"}:
         raise ValueError("titles: need exactly A, B and C (+ optional B_thumb, C_banner)")
     out = [censor(" ".join(str(titles[k]).split())).strip(' "“”') for k in "ABC"]
 
@@ -171,7 +175,19 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
                        if len(w) >= 4 and w not in _STOP and not _prefix_in(w, source)]
             if missing:
                 raise ValueError(f"C_banner words not in the transcript: {missing}")
-    return {"titles": out, "B_thumb": b_thumb, "C_banner": c_banner}
+    cover = None
+    if titles.get("cover_text"):
+        # Nathan 2026-09-28, Boyd's line or the outcome on the cover: "depends".
+        # The brain picks per case; either way it must be real.
+        cover = censor(" ".join(str(titles["cover_text"]).split())).strip(' "“”').upper()
+        if not 1 <= len(cover.split()) <= 4 or len(cover) > 24:
+            raise ValueError(f"cover_text '{cover}' must be 1-4 words, max 24 chars")
+        names("cover_text", cover)
+        if transcript_text and not has_duration(cover):
+            source = f" {_normal(transcript_text)} "
+            if f" {_normal(cover)} " not in source:
+                raise ValueError(f"cover_text '{cover}' is neither the sentence nor Boyd's exact words")
+    return {"titles": out, "B_thumb": b_thumb, "C_banner": c_banner, "cover_text": cover}
 
 
 def _name_terms(case: dict) -> tuple[str, ...]:
@@ -540,7 +556,8 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     extra = {}
     if brain_copy is not None:
         saved_titles = dict(zip("ABC", titles))
-        saved_titles.update({k: brain_copy[k] for k in ("B_thumb", "C_banner") if brain_copy[k]})
+        saved_titles.update({k: brain_copy[k] for k in ("B_thumb", "C_banner", "cover_text")
+                             if brain_copy.get(k)})
         extra = {"title_source": TITLE_VERSION,
                  "brain_titles": saved_titles,
                  "title_guard": {"forbidden_terms": list(forbidden)}}
@@ -554,7 +571,8 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         "short_title": titles["ABC".index(recommended)],
         "thumbnail_quote": visible["ABC".index(recommended)],
         "thumbnail_quote_yellow": pairs["ABC".index(recommended)]["thumbnail_yellow"],
-        "short_cover_text": ((brain_copy or {}).get("B_thumb") or (durations[-1] if durations else outcome)).upper(),
+        "short_cover_text": ((brain_copy or {}).get("cover_text") or (brain_copy or {}).get("B_thumb")
+                             or (durations[-1] if durations else outcome)).upper(),
         "hook_line": hook, "hook_verified": True,
         "summary": f'The court states: "{censor(court_line).strip()}"',
         "claim_evidence": {"issue_source_excerpt": censor(issue_excerpt),
@@ -644,7 +662,8 @@ def validate(pkg: dict) -> dict[str, dict]:
     if not current:
         expected = _legacy_build(fields, source)
     elif pkg.get("title_source") is not None:
-        if pkg["title_source"] not in (TITLE_VERSION, "brain-titles-2026-09-28-v1") \
+        if pkg["title_source"] not in (TITLE_VERSION, "brain-titles-2026-09-28-v1",
+                                       "brain-titles-2026-09-28-v2") \
                 or not pkg.get("brain_titles"):
             raise ValueError("unknown or incomplete brain-title package")
         expected = build(fields, source, titles=pkg["brain_titles"],

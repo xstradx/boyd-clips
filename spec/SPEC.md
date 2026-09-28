@@ -180,6 +180,13 @@ Code: `locked_packaging.TITLE_PROMPT` and `check_titles()`.
 - **B Sentence:** the outcome huge, e.g. FOUR YEARS. Default to publish.
 - **C Roast:** a 2-3 word banner.
 
+Decided 2026-09-28: text top or bottom — *"depends"*: the band that is open
+and keeps every letter off both faces (bottom when both are open;
+`packaging.thumbnail.generate.text_band: auto`). Short cover words —
+*"depends"*: the brain picks per case between Boyd's own line ("REPORTING IS
+SO EASY") and the outcome ("8 MONTHS"), checked as her exact words or the
+sentence (`cover_text`).
+
 Rules: text never on faces; defendant left, Boyd right, heads level; arrow
 last, never over a face; natural colour (no pale or blue Boyd, no harsh white on
 faces); clean cutouts, no hard crops that cut off arms. Frame by expression.
@@ -211,7 +218,8 @@ every thumbnail rule with its checker.
 
 ### Standing rules
 
-- Profanity: leave it in the audio, censor every text surface.
+- Profanity: leave it in the audio, censor every text surface. Mild words
+  (ass, damn, hell, piss) stay uncensored — Nathan 2026-09-28: "Leave them".
 - Never declare Made for Kids.
 - **Publishing is a hard stop** and needs Nathan's confirmation in that turn.
   Rendering locally does not.

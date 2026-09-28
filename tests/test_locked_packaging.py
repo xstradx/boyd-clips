@@ -391,3 +391,22 @@ def test_brain_thumb_text_replaces_dead_charge_labels():
 def test_brain_thumb_text_rules(patch, msg):
     with pytest.raises(ValueError, match=msg):
         locked.build(FIELDS, TEXT, titles={**BRAIN, **patch})
+
+
+@pytest.mark.parametrize("cover, expect", [
+    ("did you never report", "DID YOU NEVER REPORT"),            # Boyd's exact words
+    ("8 months", "8 MONTHS"),                                    # the sentence
+])
+def test_cover_text_is_boyds_line_or_the_outcome(cover, expect):
+    pkg = locked.build(FIELDS, TEXT, titles={**BRAIN, "cover_text": cover})
+    assert pkg["short_cover_text"] == expect
+    locked.validate(pkg)
+
+
+@pytest.mark.parametrize("cover, msg", [
+    ("he skipped every single check in", "1-4 words"),
+    ("NEVER SHOWED UP", "neither the sentence"),
+])
+def test_cover_text_rejects_invented_or_long(cover, msg):
+    with pytest.raises(ValueError, match=msg):
+        locked.build(FIELDS, TEXT, titles={**BRAIN, "cover_text": cover})

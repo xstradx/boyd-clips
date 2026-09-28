@@ -19,7 +19,7 @@ Nathan: *"please make sure you dont miss any of the steps i know i just kept say
 - [x] Nathan's calls recorded: Short = defendant on top (R46 reversed); arrow on A only (R3). SPEC §4/§5 updated.
 - [x] Brain calls isolated (`llm.py`): neutral cwd, no settings files, no tools, no MCP. Measured leak before, none after; live Moore run OK.
 - [x] Thumbnail generator `cover_gen.py` (Moore recipe: A_base composite from real frame + style ref; B/C text-only edits of A_base; arrow added to A last; cover defendant top/Boyd bottom). Spend gate: runs stop at PENDING.json/.md; `boyd thumbs --case KEY --approve` generates (5 images), `--reviewed` records Nathan's look. Codex runner NEVER run yet (would spend). Moore dry run: frame t=8200.37 s, identities 0.71, native crops.
-- [ ] Nathan: approve one real generation (Moore, 5 images) to prove the Codex runner, then decide the 7 recipe conflicts: text band bottom (recipe) vs top (R33); circle on the cover; cover words = B_thumb vs Boyd's line; C banner vs lower line; grading; yellow-word choice; 5 vs 4 images.
+- [ ] Moore generation test APPROVED by Nathan (5 images) — running. Decided: text band "depends" -> auto (open band off faces); cover words "depends" -> brain picks Boyd's line or the outcome (`cover_text`, brain chose REPORTING IS SO EASY on Moore); mild swear words stay uncensored. Still open: circle on the cover; C banner vs lower line; grading; yellow words; 5 vs 4 images.
 - [ ] One full case end to end, shown to Nathan before anything is automated.
 
 ### Auditor findings still to fix (6 auditors, 2026-09-28; evidence in scratchpad/audit)

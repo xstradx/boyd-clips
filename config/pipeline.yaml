@@ -954,9 +954,9 @@ packaging:
         landscape: [assets/reference/style_audit_the_court.jpg]
         short: [docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png,
                 docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png]
-      # OPEN for Nathan: the Moore recipe puts A/B/C text in the lower 22 %;
-      # NATHAN_RULES R33 says top of frame. Recipe value until he decides.
-      text_band: lower
+      # Nathan 2026-09-28, top or bottom: "depends". auto = the open band
+      # that keeps the text off both faces (lower when both are open).
+      text_band: auto
       # OPEN for Nathan: the approved Moore cover circles the defendant;
       # only the arrow was decided (none on the cover). Recipe value.
       cover_circle: true
