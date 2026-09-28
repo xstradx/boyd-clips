@@ -170,7 +170,7 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
     manifest = json.loads((review / "manifest.json").read_text(encoding="utf-8"))
     assert result["longform"] is None
     assert result["package"]["short_cover_text"] == "8 MONTHS IN JAIL"      # from the brain copy
-    assert result["short"]["title"] == 'Judge Boyd: "What did you do?"'
+    assert result["short"]["title"] == "Judge Boyd Gives Man 8 Months in Jail"   # brain copy, not the first line
     assert manifest["workflow"] == "short_only"
     assert set(manifest["outputs"]) == {"short", "vertical_source", "short_cover"}
     # spec §4 (2026-09-28): the only added sound is the end card's whoosh
