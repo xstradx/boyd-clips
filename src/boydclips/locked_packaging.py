@@ -25,17 +25,18 @@ FIELD_SCHEMA = {
     "required": list(FIELD_KEYS + QUOTE_KEYS),
 }
 FIELD_PROMPT = """Extract grounded copy ingredients from one court clip, not titles.
-violation: a plain 2-5 word phrase for what the person is in trouble for, the way
-a regular person would say it ('kept texting his ex', 'never reported',
-'drunk driving crash'). Preserve alleged/contested posture; do not claim guilt.
+violation: the specific thing this person did, 2-5 plain words a stranger can
+picture ('kept texting his ex', 'broke into a church', 'drunk driving crash').
+Preserve alleged/contested posture; do not claim guilt.
 issue_quote: 4-25 words copied EXACTLY from the transcript that show that issue.
-outcome: 2-6 words for Boyd's actual decision in this clip, copied from the
+outcome: 2-10 words for Boyd's actual decision in this clip, copied from the
 transcript. Include the full duration and unit when stated. A grant, denial,
 extension, reset or other ruling counts. Never an offer, exposure, request,
 hypothetical, old sentence or rejected disposition.
 outcome_quote: the words Boyd says when she decides, copied EXACTLY (4-25 words);
 it must contain the outcome words.
-hook_line: a literal, complete short Boyd question or clause (2-5 words).
+hook_line: Boyd's bluntest complete statement about this person, 2-5 words,
+copied exactly; not a question.
 Copy quotes character for character from the supplied transcript. If Boyd makes
 no decision in this clip, return outcome and outcome_quote as empty strings.
 No titles, puns, State v., essays or commentary.
@@ -50,7 +51,7 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
-TITLE_VERSION = "brain-titles-2026-09-28-v5"
+TITLE_VERSION = "brain-titles-2026-09-28-v7"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -58,65 +59,41 @@ TITLE_SCHEMA = {
                    "overrides": {"type": "array", "items": {"type": "string"}}},
     "required": ["A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text", "defendant_look"],
 }
-TITLE_PROMPT = """Write the copy for one Judge Boyd court clip: three YouTube titles
-and two thumbnail texts. Each title is tested together with its own thumbnail.
-FIRST find the single most dramatic exchange in the transcript: the excuse and
-the hole Boyd puts in it, the thing you can picture (in bed on Zoom, no pants),
-someone arguing back, Boyd scolding hard. Build the titles around that moment,
-the way a regular person would retell it to a friend. The legal outcome is
-secondary everywhere except B.
-A (Audit): what Boyd catches or calls out.
-  A_thumb: Boyd's own words, copied EXACTLY from the transcript, 2-6 words, max
-  30 characters: her bluntest line ABOUT THIS PERSON - an accusation, a verdict
-  on them, or what happens to them ("YOU USED A CROWBAR", "YOUR RELATIONSHIP IS
-  DOOMED", "NOW YOU'RE GOING TO PRISON"). Never a question, never a generic
-  line that fits any probation case ("WHY ARE YOU NOT REPORTING?" was rejected).
-B (Sentence): leads to the court's actual outcome and MUST state it, with the
-  duration in words or digits when there is one (e.g. "...Then Gets FOUR YEARS").
-  B_thumb: the outcome in 1-4 plain words a regular person gets instantly
-  ("FOUR YEARS", "8 MONTHS IN JAIL", "4 MORE YEARS"), max 24 characters - it is
-  printed huge. Include the duration when there is one. No legal jargon like
-  "adjudication" or "motion".
-C (Roast): the behaviour or excuse Boyd is reacting to.
-  C_banner: 2-3 plain words naming what the person DID ("IN BED ON ZOOM",
-  "TEXTED HER AGAIN", "BROKE INTO CHURCH"), max 22 characters. Plain fact, not a
-  joke or a spin on it ("CROWBAR FOR SNACKS" was rejected). Never a raw charge
-  name like "ASSAULT FAMILY HOUSEHOLD MEMBER".
-WHAT GETS CLICKS ON THIS CHANNEL (Nathan's verdicts on real thumbnails): the big
-words state a consequence or Boyd's blunt judgment of the person. Approved: "90
-DAYS IN CUSTODY", "NOW YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS DOOMED!",
-"FOUR YEARS". Rejected: questions ("WHY ARE YOU NOT REPORTING?", "WHAT IF SHE
-CHEATED?", "REQUIRE A CROWBAR?"), jokes and quirky labels ("CROWBAR FOR SNACKS"),
-details that need the case to understand ("SURGERY IN EUROPE"), fragments.
-Title style that wins on this docket (third person, present tense, strong verb,
-who the person is in the story, then what happened):
-  Judge Boyd Shuts Down Mom's Courtroom Disrespect
-  Judge Boyd Sentences Rapper to 80 Years After Two Serious Cases
-  Judge Boyd Owns Smug Lawyer Who Went After a Probation Officer
-Rules: titles max 70 characters. Up to two words may be ALL CAPS for punch.
-Never use the defendant's or anyone's name except Judge Boyd. No puns, wordplay,
-movie jokes, rhymes, emojis, hashtags, "State v." or first-person quotes. Only
-facts in the transcript; keep alleged/contested posture; never claim guilt the
-court did not find, and never credit Boyd with something someone else did.
-Censor profanity with asterisks. The three titles must be different angles.
-cover_text: 1-4 words for the vertical Short's cover, max 24 characters. Pick
-  whichever a scroller would stop for in THIS case: Boyd's own blunt statement
-  when her line is the moment ("REPORTING IS SO EASY"), or the outcome when the
-  sentence is the payoff ("8 MONTHS"). Her words must be copied from the
-  transcript. A complete statement, never a question or a fragment.
-defendant_look: how the defendant's face should look in the thumbnails so it fits
-  these titles - one of: shocked, scared, angry, smug, nervous, serious. (Judge
-  Boyd is always shown displeased; that is not yours to choose.)
-OVERRIDES: the style limits above are defaults, not laws. If you know a better
-title or thumbnail text breaks one, break it and say why, one entry per rule, as
-"rule: why". Rule names: title_length (15-70 chars; 100 is the hard max),
-caps (max 3 ALL-CAPS words), b_states_sentence, a_thumb_length, a_thumb_question,
-b_thumb_length, jargon,
-c_banner_length, cover_length, cover_words (cover not her exact words / the
-sentence). NEVER overridable: facts only from the transcript, no names, censor
-profanity, no hashtags/emoji/State v.
-Return JSON {"A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text", "defendant_look",
-"overrides": [...]}.
+TITLE_PROMPT = """Write the packaging for one Judge Boyd court clip. The audience skews
+older. Each title is A/B tested together with its own thumbnail words.
+
+What clicks on this channel (the owner's verdicts on real thumbnails): big words
+that say what happens to the person, or Boyd's blunt verdict on them - "90 DAYS
+IN CUSTODY", "FOUR YEARS", "NOW YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS
+DOOMED!". What does not: questions ("WHY ARE YOU NOT REPORTING?"), jokes and
+quirky labels ("CROWBAR FOR SNACKS"), details that need the case ("SURGERY IN
+EUROPE"), a crime label with no consequence, fragments.
+
+best_moment is the exchange the Short is built on; the titles are about it.
+A: what Boyd catches or calls out. A_thumb: Boyd's words copied exactly, 2-5
+  words: her verdict on the person or what happens to them; if she says none,
+  her bluntest line about them that stands alone.
+B: states the court's actual outcome, with the duration when there is one.
+  B_thumb: that outcome in 1-4 plain words, max 24 characters ("8 MONTHS IN JAIL").
+C: what the person did. C_banner: 2-5 plain words, max 26 characters, what they
+  did plus what it cost them ("TEXTED HER, GOT 8 MONTHS"); different from B_thumb.
+cover_text (the vertical Short's cover): 1-4 words, max 24 characters: the
+  custody/jail time when there is one (may repeat B_thumb), else Boyd's blunt
+  statement copied exactly. Never a question.
+defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
+
+Titles: 15-70 characters, third person, present tense, strong verb, e.g. "Judge
+Boyd Owns Smug Lawyer Who Went After a Probation Officer". At most 3 ALL-CAPS
+words. Three different angles.
+Hard rules: facts only from the transcript. Numbers only from what the court
+actually ordered - never an offer, a choice ("three years or the program") or a
+maximum. Keep alleged/contested posture. No names except Judge Boyd. No puns,
+hashtags, emoji or "State v.". Censor profanity with asterisks.
+overrides: if breaking a length or caps limit makes one clearly better, break it
+and add "rule: why" (title_length, caps, a_thumb_length, b_thumb_length,
+c_banner_length, cover_length). Nothing else can be overridden.
+Return JSON {"A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text",
+"defendant_look", "overrides": [...]}.
 """
 # Nathan 2026-09-28 on the Moore C thumbnail ("SURGERY IN EUROPE"): "idek who
 # would click on that". The title rules can't decide clickability, so a second
@@ -178,6 +155,36 @@ def _prefix_in(term: str, text_norm: str, n: int = 4) -> bool:
     return f" {term[:n]}" in f" {text_norm}"
 
 
+_DUR = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+                  r"eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ](one|two|three|four|five|"
+                  r"six|seven|eight|nine))?[- ](day|month|year)s?\b", re.I)
+
+
+def _durations_in(text: str) -> set[tuple[int, str]]:
+    out = set()
+    for m in _DUR.finditer(text.replace("\u2011", "-")):
+        head = m.group(1).lower()
+        n = int(head) if head.isdigit() else _NUMBER_WORDS.get(head, 0)
+        if m.group(2):
+            n += _NUMBER_WORDS.get(m.group(2).lower(), 0)
+        out.add((n, m.group(3).lower()))
+    return out
+
+
+def _ordered_durations(transcript_text: str) -> set[tuple[int, str]]:
+    """Durations said in a sentence that is not an offer, a choice or a
+    hypothetical. Crowbar: "sentence him to three years in prison or I'll
+    continue him" is a choice (never '3 YEARS' on a thumbnail); "That's a
+    90-day program." is what he got."""
+    out = set()
+    for sentence in re.split(r"(?<=[.!?])\s+|>>", transcript_text):
+        if _HYPOTHETICAL.search(sentence) or re.search(r"\bor\b|\bmaximum\b|\bminimum\b|\bfacing\b",
+                                                       sentence, re.I):
+            continue
+        out |= _durations_in(sentence)
+    return out
+
+
 def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] = (),
                  transcript_text: str = "") -> dict:
     """Nathan's title rules that a machine can decide. Returns the cleaned copy or raises.
@@ -225,7 +232,17 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         norm = f" {_normal(text).replace('-', ' ')} "
         return any(f" {form} " in norm for d in durations for form in _duration_forms(d))
 
-    if durations and not has_duration(out[1]) and not ov("b_states_sentence"):
+    ordered = _ordered_durations(transcript_text) | _durations_in(" ".join(durations))
+
+    def grounded(label, text):
+        bad = _durations_in(text) - ordered
+        if transcript_text and bad:
+            raise ValueError(f"{label} '{text}' states a time the court did not order "
+                             f"({', '.join(f'{n} {u}' for n, u in sorted(bad))})")
+
+    for label, title in zip("ABC", out):
+        grounded(f"title {label}", title)
+    if durations and not has_duration(out[1]):
         raise ValueError(f"title B must state the sentence ({durations[-1]})")
     a_thumb = b_thumb = c_banner = None
     if titles.get("A_thumb"):
@@ -236,7 +253,7 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         a_thumb = censor(" ".join(str(titles["A_thumb"]).split())).strip(' "“”').upper()
         if (not 2 <= len(a_thumb.split()) <= 6 or len(a_thumb) > 30) and not ov("a_thumb_length"):
             raise ValueError(f"A_thumb '{a_thumb}' must be 2-6 words, max 30 chars")
-        if a_thumb.endswith("?") and not ov("a_thumb_question"):
+        if a_thumb.endswith("?"):
             raise ValueError(f"A_thumb '{a_thumb}' is a question; use Boyd's blunt statement")
         names("A_thumb", a_thumb)
         if transcript_text and f" {_normal(a_thumb)} " not in f" {_normal(transcript_text)} ":
@@ -245,16 +262,18 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         b_thumb = censor(" ".join(str(titles["B_thumb"]).split())).strip(' "“”').upper()
         if (not 1 <= len(b_thumb.split()) <= 4 or len(b_thumb) > 24) and not ov("b_thumb_length"):
             raise ValueError(f"B_thumb '{b_thumb}' must be 1-4 words, max 24 chars")
-        if re.search(r"adjudicat|motion|pursuant|hereby", b_thumb, re.I) and not ov("jargon"):
+        if re.search(r"adjudicat|motion|pursuant|hereby", b_thumb, re.I):
             raise ValueError(f"B_thumb '{b_thumb}' uses legal jargon")
-        if durations and not has_duration(b_thumb) and not ov("b_states_sentence"):
+        if durations and not has_duration(b_thumb):
             raise ValueError(f"B_thumb must state the sentence ({durations[-1]})")
+        grounded("B_thumb", b_thumb)
         names("B_thumb", b_thumb)
     if titles.get("C_banner"):
         c_banner = censor(" ".join(str(titles["C_banner"]).split())).strip(' "“”').upper()
-        if (not 2 <= len(c_banner.split()) <= 3 or len(c_banner) > 22) and not ov("c_banner_length"):
-            raise ValueError(f"C_banner '{c_banner}' must be 2-3 words, max 22 chars")
+        if (not 2 <= len(c_banner.split()) <= 5 or len(c_banner) > 26) and not ov("c_banner_length"):
+            raise ValueError(f"C_banner '{c_banner}' must be 2-5 words, max 26 chars")
         names("C_banner", c_banner)
+        grounded("C_banner", c_banner)
         if transcript_text:
             # Anchored, not transcribed: at least one real word from the hearing
             # ("TEXTED HER AGAIN", "EUROPE EXCUSE"); framing words are free.
@@ -270,14 +289,12 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         if (not 1 <= len(cover.split()) <= 4 or len(cover) > 24) and not ov("cover_length"):
             raise ValueError(f"cover_text '{cover}' must be 1-4 words, max 24 chars")
         names("cover_text", cover)
-        if transcript_text and not has_duration(cover):
-            source = f" {_normal(transcript_text)} "
-            if f" {_normal(cover)} " not in source:
-                # override "cover_words": a banner-style cover, still anchored
-                # by at least one real word from the hearing
-                content = [w for w in _normal(cover).split() if len(w) >= 4 and w not in _STOP]
-                if not ov("cover_words") or not any(_prefix_in(w, source) for w in content):
-                    raise ValueError(f"cover_text '{cover}' is neither the sentence nor Boyd's exact words")
+        if cover.endswith("?"):
+            raise ValueError(f"cover_text '{cover}' is a question")
+        grounded("cover_text", cover)
+        if transcript_text and not _durations_in(cover) \
+                and f" {_normal(cover)} " not in f" {_normal(transcript_text)} ":
+            raise ValueError(f"cover_text '{cover}' is neither the ordered time nor Boyd's exact words")
     look = None
     if titles.get("defendant_look"):
         look = str(titles["defendant_look"]).strip().lower()
@@ -543,7 +560,7 @@ def _outcome_title(message: str) -> str:
 
 
 def build(fields: dict, transcript_text: str, titles: dict | None = None,
-          forbidden: tuple[str, ...] = ()) -> dict:
+          forbidden: tuple[str, ...] = (), title_version: str = TITLE_VERSION) -> dict:
     """Derive three different case concepts from verified transcript ingredients.
 
     `titles` = brain-written {"A","B","C"[, "B_thumb", "C_banner"]}; they replace
@@ -633,7 +650,13 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         raise ValueError(f"packaging requires three distinct titles under {limit} characters")
     strong_custody = bool(durations and ("jail" in court_line.lower() or "prison" in court_line.lower()))
     spoken_consequence = bool(re.match(r"NOW YOU'RE GOING TO (?:JAIL|PRISON)$", visible[1]))
-    if question and spoken_consequence:
+    if brain_copy is not None and brain_copy.get("B_thumb") and title_version == TITLE_VERSION:
+        # SPEC 5: "B Sentence ... Default to publish"; Nathan 2026-09-28: only
+        # "90 DAYS IN CUSTODY" would get clicks. The old branch below picked A
+        # whenever the hook line was a question and shipped the weakest pair.
+        recommended = "B"
+        recommendation_reason = "B states what the court ordered, the copy that gets clicks."
+    elif question and spoken_consequence:
         recommended = "C"
         recommendation_reason = "The sourced question and Boyd's spoken consequence form the clearest exchange."
     elif strong_custody:
@@ -649,7 +672,9 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     sources = [(brain_copy or {}).get("A_thumb") or hook, court_line, issue_excerpt]
     pairs = []
     for label, style, title, message, source in zip("ABC", styles, titles, visible, sources):
-        yellow_words = punch_words(message) if label == "A" else message.split()[-1:] if label == "B" else []
+        dur = _DUR.search(message) if label == "B" else None
+        yellow_words = (punch_words(message) if label == "A"
+                        else dur.group(0).split() if dur else message.split()[-1:] if label == "B" else [])
         pairs.append({
             "label": label, "style": style, "layout": LAYOUTS[label],
             "title": title, "thumbnail_text": message,
@@ -719,9 +744,8 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
     if titles is None and callable(getattr(analyzer, "packaging_titles", None)):
         context = {
             "transcript": text,
-            "thumbnails": {p["label"]: p["thumbnail_text"] for p in pkg["packaging_pairs"]},
             "court_decision": pkg["claim_evidence"]["court_action_quote"],
-            "issue": pkg["fields"]["violation"], "boyd_line": pkg["hook_line"],
+            "issue": pkg["fields"]["violation"],
             "names_to_avoid": list(forbidden),
         }
         if case.get("banger"):          # the finder's pick: the exchange to build around
@@ -744,7 +768,7 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
                 best = (titles, clicks, worst)
             if not low:
                 break
-            error = "A stranger would not click: " + "; ".join(
+            error = f"Your last copy {json.dumps(titles, ensure_ascii=False)} - a stranger would not click: " + "; ".join(
                 f"{k} scored {v.get('score')} ({v.get('reason')})" for k, v in low.items()) + \
                 ". Rewrite those so a stranger instantly wants to see this person and what happened."
         if best is None:
@@ -813,11 +837,13 @@ def validate(pkg: dict) -> dict[str, dict]:
     elif pkg.get("title_source") is not None:
         if pkg["title_source"] not in (TITLE_VERSION, "brain-titles-2026-09-28-v1",
                                        "brain-titles-2026-09-28-v2", "brain-titles-2026-09-28-v3",
-                                       "brain-titles-2026-09-28-v4") \
+                                       "brain-titles-2026-09-28-v4", "brain-titles-2026-09-28-v5",
+                                       "brain-titles-2026-09-28-v6") \
                 or not pkg.get("brain_titles"):
             raise ValueError("unknown or incomplete brain-title package")
         expected = build(fields, source, titles=pkg["brain_titles"],
-                         forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()))
+                         forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()),
+                         title_version=pkg["title_source"])
     else:
         expected = build(fields, source)
     checked = ["packaging_pairs", "recommended_pair", "upload_policy", "short_title", "short_cover_text"]

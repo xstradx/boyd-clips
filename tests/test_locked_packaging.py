@@ -385,7 +385,7 @@ def test_brain_thumb_text_replaces_dead_charge_labels():
 @pytest.mark.parametrize("patch, msg", [
     ({"B_thumb": "Motion to revoke granted"}, "jargon"),
     ({"B_thumb": "Probation revoked"}, "must state the sentence"),
-    ({"C_banner": "ASSAULT FAMILY HOUSEHOLD MEMBER"}, "2-3 words"),
+    ({"C_banner": "ASSAULT FAMILY HOUSEHOLD MEMBER"}, "2-5 words"),
     ({"C_banner": "stole a truck"}, "no word from the hearing"),
 ])
 def test_brain_thumb_text_rules(patch, msg):
@@ -405,7 +405,7 @@ def test_cover_text_is_boyds_line_or_the_outcome(cover, expect):
 
 @pytest.mark.parametrize("cover, msg", [
     ("he skipped every single check in", "1-4 words"),
-    ("NEVER SHOWED UP", "neither the sentence"),
+    ("NEVER SHOWED UP", "neither the ordered time"),
 ])
 def test_cover_text_rejects_invented_or_long(cover, msg):
     with pytest.raises(ValueError, match=msg):
