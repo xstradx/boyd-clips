@@ -3234,22 +3234,94 @@ class Pipeline:
 
     # ------------------------------------------------------------------ upkeep
 
-    def cleanup(self) -> None:
-        keep_days = self.cfg.get("retention.work_days", 3)
-        cutoff = time.time() - keep_days * 86400
-        removed = 0
-        if self.work.exists():
-            for child in self.work.iterdir():
-                if not child.is_dir() or child.stat().st_mtime >= cutoff:
+    # Media is what fills the disk: downloaded sections, full dockets, audio,
+    # and partial downloads. Everything else under work/ is an analysis cache
+    # (transcripts and their whisper/splice variants and backups, scored.json,
+    # bangers.json, plans, rationale) - small, and expensive to regenerate.
+    CLEANUP_MEDIA_SUFFIXES = frozenset({
+        ".mp4", ".m4a", ".webm", ".mkv", ".mov", ".ts", ".flv",
+        ".wav", ".mp3", ".aac", ".opus", ".ogg", ".flac",
+        ".part", ".ytdl", ".frag",
+    })
+
+    def _posted_video_ids(self) -> set[str]:
+        rows = self.store.conn.execute(
+            "SELECT DISTINCT c.video_id FROM publications p "
+            "JOIN clips cl ON cl.clip_id = p.clip_id JOIN cases c ON c.case_key = cl.case_key"
+        ).fetchall()
+        return {str(r[0]) for r in rows}
+
+    @classmethod
+    def _is_cleanup_media(cls, path: Path) -> bool:
+        suffixes = [s.lower() for s in path.suffixes]
+        return bool(suffixes) and (suffixes[-1] in cls.CLEANUP_MEDIA_SUFFIXES
+                                   or any(s in (".part", ".ytdl") for s in suffixes))
+
+    def cleanup(self) -> dict[str, int]:
+        """Delete stale MEDIA from work/, keep analysis caches, honour retention.
+
+        retention.work_days       media age limit for a docket with nothing posted
+        retention.posted_days     media age limit for a docket with a published
+                                  clip (a posted clip may need a recut or a new
+                                  thumbnail from its source)
+        retention.keep_transcripts_days  age limit for the analysis caches;
+                                  0 or unset keeps them forever
+
+        Ages are per file (mtime). It used to delete every file except
+        *.transcript.json from any work folder older than work_days, which took
+        scored.json, bangers.json, whisper_splice backups and plans with it.
+        """
+        now = time.time()
+        work_days = float(self.cfg.get("retention.work_days", 3))
+        posted_days = float(self.cfg.get("retention.posted_days", 90))
+        cache_days = float(self.cfg.get("retention.keep_transcripts_days", 0) or 0)
+        counts = {"media_removed": 0, "media_bytes": 0, "caches_removed": 0, "kept": 0}
+        if not self.work.exists():
+            log.info("cleanup: no work folder")
+            return counts
+        posted = self._posted_video_ids()
+        for top in self.work.iterdir():
+            if not top.is_dir():
+                continue
+            media_days = posted_days if top.name in posted else work_days
+            for f in sorted(top.rglob("*")):
+                if not f.is_file():
                     continue
-                # Transcripts are tiny and make re-scoring free — keep them.
-                for f in child.iterdir():
-                    if f.is_file() and not f.name.endswith(".transcript.json"):
-                        f.unlink(missing_ok=True)
-                        removed += 1
-                    elif f.is_dir():
-                        shutil.rmtree(f, ignore_errors=True)
-        log.info("cleanup: removed %d stale work file(s)", removed)
+                try:
+                    stat = f.stat()
+                except OSError:
+                    continue
+                age_days = (now - stat.st_mtime) / 86400
+                if self._is_cleanup_media(f):
+                    expired, key = age_days > media_days, "media_removed"
+                else:
+                    expired, key = cache_days > 0 and age_days > cache_days, "caches_removed"
+                if not expired:
+                    counts["kept"] += 1
+                    continue
+                try:
+                    f.unlink()
+                except OSError as exc:
+                    log.warning("cleanup: could not remove %s: %s", f, exc)
+                    continue
+                counts[key] += 1
+                if key == "media_removed":
+                    counts["media_bytes"] += stat.st_size
+            # Folders emptied by the sweep go too; the docket folder stays.
+            for d in sorted((p for p in top.rglob("*") if p.is_dir()),
+                            key=lambda p: len(p.parts), reverse=True):
+                try:
+                    d.rmdir()
+                except OSError:
+                    pass
+        log.info(
+            "cleanup: removed %d media file(s) (%.1f GB; older than %g days, %g for posted "
+            "dockets) and %d analysis cache(s) older than %s; kept %d file(s)",
+            counts["media_removed"], counts["media_bytes"] / 1e9, work_days, posted_days,
+            counts["caches_removed"], f"{cache_days:g} days" if cache_days else "never",
+            counts["kept"],
+        )
+        return counts
 
 
 SUBJECT_FACE_MIN_REL_WIDTH = 0.6   # a face this much narrower than the largest is the gallery

@@ -1058,7 +1058,11 @@ paths:
   logs: "logs"
 
 retention:
-  # Housekeeping so a daily job doesn't fill the disk.
-  work_days: 3
-  posted_days: 90
-  keep_transcripts_days: 365   # transcripts are tiny and useful for backfill
+  # Housekeeping so a daily job doesn't fill the disk. `boyd cleanup` (and the
+  # end of every run) deletes MEDIA under work/ only - sections, full dockets,
+  # audio, partial downloads - by each file's age. Analysis caches (transcripts
+  # and their whisper/splice variants, scored.json, bangers.json, plans) stay
+  # until keep_transcripts_days.
+  work_days: 3                 # media age limit for a docket with nothing posted
+  posted_days: 90              # media age limit for a docket with a published clip
+  keep_transcripts_days: 365   # analysis caches; 0 keeps them forever
