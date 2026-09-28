@@ -945,7 +945,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v10-continuous"
+EDIT_VERSION = "brain-edit-2026-09-28-v11-tight"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -981,10 +981,11 @@ the hearing around it, with speaker and seconds. Speaker "other" is counsel,
 the clerk, probation or family - never the defendant. Kept lines play in
 order; the gaps between them are cut.
 
-Winning Shorts on this judge are ONE continuous stretch, from a Boyd line that
-sets up the story through the consequence or her burn, however long that is.
-Skip lines only where a viewer would: an aside, paperwork, crosstalk, a dead
-stretch, a second exchange before the ending.
+Winning Shorts on this judge are one continuous stretch, from a Boyd line that
+sets up the story through the consequence or her burn. There is no set length,
+but every line must earn its place: cut lawyers arguing, repeats, paperwork,
+asides and anything a viewer would skip. The tightest cut that still tells the
+whole story wins.
 
 1. strategy (first): viewer_question - the question the first 3 seconds plant
    ("what did he do?"); beats in order, each {job, lines}: hook (Boyd names
@@ -1015,8 +1016,9 @@ plays: the lines in order, who says each, and when. Would you watch it to the
 end? Score 1-10 (most court clips are 4-6). swipe_at: the line where you
 would swipe away, or "none". why: one sentence - what bored or lost you, or
 what kept you. Judge only what is on screen: a slow or confusing opening, a
-repeated beat, a line that only makes sense with context you never got, an
-ending that doesn't pay off the opening.
+repeated beat, a stretch that drags (lawyers talking, procedure), a line that
+only makes sense with context you never got, an ending that doesn't pay off
+the opening.
 Return JSON {"score", "swipe_at", "why"}.
 """
 
@@ -1477,7 +1479,8 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         if watch is None:
             return keep, note, strategy
         try:
-            seen = watch([{"n": k, "speaker": _line_speaker(lines[k], speakers), "text": censor(lines[k].text)}
+            seen = watch([{"n": k, "speaker": _line_speaker(lines[k], speakers), "text": censor(lines[k].text),
+                           "seconds": round(lines[k].end - lines[k].start, 1)}
                           for k in sorted(keep)])
             score = int(seen.get("score", 0))
         except Exception as exc:  # noqa: BLE001 - the viewer pass is advisory when it cannot run

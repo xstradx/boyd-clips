@@ -253,6 +253,15 @@ def voiced_onset(env_db, t, hop_s=0.01, floor_db=VOICED_DB, max_s=0.6):
     return None
 
 
+def speech_floor(env_db, cap_db=VOICED_DB):
+    """The level that counts as voice in THIS recording: room tone + 20 dB,
+    capped at cap_db so a noisy room never lowers the bar."""
+    import numpy as np
+    if not len(env_db):
+        return cap_db
+    return min(cap_db, float(np.percentile(np.asarray(env_db, dtype=float), 10)) + 20.0)
+
+
 def voiced_gate(ass_path, env_db, hop_s=0.01, active="&H000000FF", floor_db=VOICED_DB,
                 window_s=VOICED_WINDOW_S):
     """(ok, record) for the Short route, measured on the SOUND, not on any
@@ -261,7 +270,10 @@ def voiced_gate(ass_path, env_db, hop_s=0.01, active="&H000000FF", floor_db=VOIC
     fail - and cards ran up to 1.06 s ahead of the voice). Every card's first
     appearance and every red highlight must land on voiced audio: some 10 ms
     frame in [t, t + window_s] louder than floor_db. ok is False when nothing
-    was checked."""
+    was checked. The floor follows the recording: 20 dB over its room tone
+    (10th percentile), never looser than floor_db (bHAuH5U4NYI:8338: a quiet
+    "THIS" at -47 dBFS over -77 dB room tone was speech, not silence)."""
+    floor_db = speech_floor(env_db, floor_db)
     marks, starts = [], set()
     for w, t in first_visible(ass_path):
         if t not in starts:

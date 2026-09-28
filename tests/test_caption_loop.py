@@ -41,3 +41,14 @@ def test_caption_cards_break_at_turn_markers():
     stream = [{"i": i, "t": float(i)} for i in range(4)]
     assert pe.caption_hard_breaks(plan, stream, {}, words=words) == {2}
     assert pe.caption_hard_breaks(plan, stream, {}) == set()          # control: no words, no marker breaks
+
+
+def test_speech_floor_follows_the_room_tone():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import check_reveal
+    quiet_room = [-80.0] * 90 + [-47.0] * 10
+    assert check_reveal.speech_floor(quiet_room) == -60.0        # -47 dB speech counts here
+    noisy_room = [-50.0] * 90 + [-30.0] * 10
+    assert check_reveal.speech_floor(noisy_room) == -45.0        # never looser than the cap

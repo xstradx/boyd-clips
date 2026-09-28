@@ -1861,7 +1861,7 @@ class Pipeline:
             lag = float(cap_cfg.get("reveal_lag_s") or 0.0)
             moved = 0
             for mark in early:
-                onset = check_reveal.voiced_onset(env, mark["t"], max_s=1.2)   # whisper ran 0.7 s early on X4fi "if"
+                onset = check_reveal.voiced_onset(env, mark["t"], floor_db=check_reveal.speech_floor(env), max_s=1.2)   # whisper ran 0.7 s early on X4fi "if"
                 for w in stream:
                     if onset is not None and abs(w["t"] + lag - mark["t"]) <= 0.05 and onset - lag < w["e"]:
                         w["t"] = round(onset - lag, 3)
