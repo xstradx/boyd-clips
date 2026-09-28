@@ -406,20 +406,6 @@ class Pipeline:
             json.dumps(analyze.score_cache_dump(scored, rubric_version), ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
-        # BOYD_EDITORIAL_V2 PART 15 — a human-readable sidecar beside scored.json
-        # so "why did it pick this" is one file, not a log grep. Additive.
-        try:
-            from . import editorial
-            blocks = [f"# Editorial rationale — {docket.video_id} ({docket.docket_date})\n"
-                      f"ruleset {editorial.RULESET} · prompt {self.analyzer.prompt_versions.get('score_cases', '?')}\n"]
-            for case in scored:
-                head = (f"## {hhmmss(case['start_s'])}–{hhmmss(case['end_s'])} "
-                        f"{case.get('defendant_name', '?')} — {case.get('decision', '?')}"
-                        f"{' · rank ' + str(case['rank']) if case.get('rank') else ''}")
-                blocks.append(head + "\n\n```\n" + editorial.rationale_block(case) + "\n```\n")
-            (work / "editorial_rationale.md").write_text("\n".join(blocks), encoding="utf-8")
-        except Exception as exc:  # the sidecar must never break the run
-            log.warning("  editorial rationale sidecar not written: %s", exc)
         self.store.mark_docket(docket.video_id, "analyzed", analyzed_at=_now())
         for case in scored:
             self.store.save_case(docket.video_id, case, case.get("rank"))

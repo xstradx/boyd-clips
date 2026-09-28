@@ -757,21 +757,11 @@ analysis:
   # analyze.confirm_selection() exists to compensate for.
   score_batch_size: 4
 
-  # A case must clear ALL of these to be eligible. Hard gates, not weights.
-  #
-  # CALIBRATION NOTE — min_total_score was 70 until measured against real
-  # dockets. Across 18 scored cases from two sessions, 10 passed safety and
-  # *none* reached 70; the best was 57.0, and no single dimension exceeded 70.
-  # That is the rubric working correctly rather than failing: a pretrial docket
-  # is mostly status conferences and resets, and the rubric reserves its top
-  # band for liberty decided on camera. 50 is set from that distribution.
-  # Re-measure before moving it again — `boyd bank` shows the current spread.
   # spec/SPEC.md §3 (2026-09-28): the picker. The brain reads the stream's
   # captions in 5-min windows against Nathan's banger test; a hearing is
-  # eligible only if it passes safety and contains a banger >= min_score.
-  # Proof: python tools/prove_banger_finder.py (12 known bangers + 2 duds).
-  # The rubric below still runs for SAFETY; its editorial gate and score tiers
-  # no longer decide eligibility (they rewarded "story" over the fight).
+  # eligible only if it passes safety, has usable audio and contains a banger
+  # >= min_score. Proof: python tools/prove_banger_finder.py.
+  # prompts/score_cases.md is safety / posture / proceeding / audio only.
   banger_finder:
     enabled: true
     min_score: 6
@@ -782,34 +772,9 @@ analysis:
     model: ""
 
   gates:
-    # BOYD_EDITORIAL_V2 (2026-09-06). Order in analyze._check_gates: safety,
-    # then the editorial eligibility gate, then the score tier, then audio,
-    # then shortability. Tiers (src/boydclips/editorial.py):
-    #   85-100 A       exceptional
-    #   78-84  MAKE    good enough to make; must pass every hard gate
-    #   70-77  HOLD    manual review, ineligible_reason says what is missing
-    #   <70    SKIP    do not make a video because inventory is low
-    # The CALIBRATION NOTE above belongs to the retired 0-100-weighted rubric
-    # (best real case 57.0 under it). The new scale sums seven dimensions on
-    # their own maxima; see tools/editorial_eval.py for the re-measured set.
-    min_total_score: 78        # MAKE threshold
-    hold_threshold: 70         # HOLD band starts here; below it is SKIP
+    # analyze._check_gates: safety, then audio (scale in prompts/score_cases.md).
     safety_must_pass: true
-    # The model's editorial eligibility verdict (routine / no_story / no_payoff
-    # / context_dependency / fake_packaging / charge_severity / empty_conflict).
-    # A failed gate is a SKIP whatever the number says.
-    requires_editorial_gate: true
-    min_audio_quality: 3       # 1-5, judged from transcript coherence
-    # DEPRECATED, inert: requires_self_contained (retired 2026-08) and
-    # requires_pushback (retired 2026-09-06 — it rewarded volume and conflict
-    # over story; story_engine + clarity replace it). Neither is read.
-    requires_pushback: false
-
-    # A long-form with no short gets no discovery traffic — the short is the
-    # entire distribution mechanism. Cases that score well but cannot be cut
-    # into the four-beat structure are banked instead of published, so they
-    # stay available rather than being spent on a day they can't carry.
-    requires_shortable: true
+    min_audio_quality: 3       # 1-5; 3 = the exchange can be followed
 
     # Re-run the gate on the day's pick alone, against the full transcript,
     # before anything is downloaded. Batch scoring shows each batch only its

@@ -656,7 +656,7 @@ def test_the_short_route_is_the_banger_editor_unless_an_old_one_is_named(value, 
 
 def _mk_lines(n=30, secs=3.0):
     from boydclips.payoff_editor import _Line, _Token
-    return [_Line([_Token(i, i * 4.0, i * 4.0 + secs, f"line{i}")], 0) for i in range(n)]
+    return [_Line([_Token(i, i * 4.0, i * 4.0 + secs, f"line{i}.")], 0) for i in range(n)]
 
 
 def _dur_of(lines):
@@ -680,6 +680,46 @@ def test_without_an_override_the_ending_is_forced_back():
     kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
                                None, _dur_of(lines), 45.0, 59.0)
     assert 19 in kept and "brain" in note
+
+
+def test_an_override_needs_the_explicit_prefix():
+    """'end' inside 'defendant' is not an ending override (the substring hack)."""
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y",
+            "overrides": ["kept the defendant's closing excuse"]}
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert 19 in kept and 2 in kept
+
+
+def test_pacing_counts_the_real_cuts_in_output_time():
+    """v7 (crowbar 2026-09-28): one run of adjacent lines played as four cuts
+    in 6.3 s because trimmed pauses are cuts too. Measured on segments."""
+    from boydclips import payoff_editor as pe
+    from boydclips.render import Segment
+    lines = _mk_lines()
+    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
+    choppy = lambda ids: [Segment(0, 30), Segment(31, 32.5), Segment(33, 34.6), Segment(35, 36.5),
+                          Segment(37, 52)]
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0, segments=choppy)
+    assert kept == set(range(2, 20)) and "cuts inside 10 s" in note and "too short" in note
+    joined = lambda ids: [Segment(0, 30), Segment(30, 52)]          # zero-gap join: not a cut
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0, segments=joined)
+    assert "brain (" in note
+
+
+def test_a_stretch_never_starts_mid_sentence():
+    """v7 opened a stretch on 'is to be no contact with'."""
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    lines[18].words[-1].w = "there is"                               # no sentence end, 1 s before 19
+    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert kept == set(range(2, 20)) and "mid-sentence" in note
 
 
 def test_brain_cut_out_of_length_falls_back_to_rules():

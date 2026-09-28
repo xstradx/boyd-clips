@@ -78,6 +78,10 @@ def test_review_quote_snaps_to_source_or_stays_unknown():
     assert unknown["quote_status"] == "unknown"
     assert unknown["hook_line"] == "UNKNOWN" and not unknown["hook_verified"]
     assert "eight months" in unknown["summary"]
+    # the finder's 4-8 word start quote sits inside a longer caption line
+    # (bHAuH5U4NYI:8338 "so why are you using drugs on" was held as unverified)
+    inside = packaging_evidence({**case, "hook_quote": "you to eight months in"}, words)
+    assert inside["quote_status"] == "exact" and inside["hook_verified"]
 
 
 def test_copy_reuse_preserves_pairs_by_label_and_keeps_current_overrides(tmp_path):
