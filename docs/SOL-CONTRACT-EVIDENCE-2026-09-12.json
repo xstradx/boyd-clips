@@ -1,0 +1,302 @@
+{
+  "checked_at": "2026-09-12T17:37:01.971247+00:00",
+  "scope": "read-only artifact validation and instruction installation; no generation, playback, upload or approval",
+  "cases": [
+    {
+      "case_key": "IDGfe1rPUQo:6130",
+      "implemented_candidate_checks_passed": true,
+      "thumbnail_count": 3,
+      "manifest_sha256": "600487b2f643f20c49f04c2dde78113dd8a71ec8fec8469f14e27cba9b1a5ac2",
+      "producer_plan_sha256": "b2be8efa5868ec5bfd3bafc74f521a184f86df189a99541e0e4f326d4c3501b1",
+      "short_plan_sha256": "5f0a4e3c510594e641a9cbeedfa2765fc80109271641060deeb03631695a17ef",
+      "planned_hook": "And this whole thing with you wrestling with her trying to get her cell phone. So what if she would have s showed you her cell phone and she was cheating? Then what?",
+      "planned_sequence": [
+        {
+          "description": "Open on Boyd's unanswered question and cut before Rhodess's auto-captioned reply.",
+          "edit_order": 1,
+          "end_s": 6538.0,
+          "quote": "And this whole thing with you wrestling with her trying to get her cell phone. So what if she would have s showed you her cell phone and she was cheating? Then what?",
+          "role": "hook",
+          "source_order": 2,
+          "sources": [
+            {
+              "end_s": 6538.0,
+              "note": "Later source range presented first as a clearly marked preview.",
+              "quote": "And this whole thing with you wrestling with her trying to get her cell phone. So what if she would have s showed you her cell phone and she was cheating? Then what?",
+              "source_id": "hearing-transcript",
+              "source_type": "hearing_transcript",
+              "start_s": 6528.0
+            }
+          ],
+          "start_s": 6528.0
+        },
+        {
+          "description": "After an on-screen “Earlier” card, defense counsel identifies the dispute and says Rhodess accepts responsibility for his part.",
+          "edit_order": 2,
+          "end_s": 6457.0,
+          "quote": "possible cheating over phone and grabbing phones. And so, uh, obviously Mr. Rhodess is here to take responsibility for his part.",
+          "role": "context",
+          "source_order": 1,
+          "sources": [
+            {
+              "end_s": 6457.0,
+              "note": "Earlier context range; attribution to defense counsel must remain apparent.",
+              "quote": "possible cheating over phone and grabbing phones. And so, uh, obviously Mr. Rhodess is here to take responsibility for his part.",
+              "source_id": "hearing-transcript",
+              "source_type": "hearing_transcript",
+              "start_s": 6447.0
+            }
+          ],
+          "start_s": 6447.0
+        },
+        {
+          "description": "Return to the point immediately after the hook and let Boyd state her two alternatives.",
+          "edit_order": 3,
+          "end_s": 6549.0,
+          "quote": "So the thing the thing about it is if you think somebody is cheating, your only options are okay, I think they're cheating, I'm leaving. I think they're cheating, I'm going to accept this.",
+          "role": "turn",
+          "source_order": 3,
+          "sources": [
+            {
+              "end_s": 6549.0,
+              "note": "The intervening auto-captioned response and Boyd's “Yeah” are omitted; do not cut this as though her statement directly answers a different speaker.",
+              "quote": "So the thing the thing about it is if you think somebody is cheating, your only options are okay, I think they're cheating, I'm leaving. I think they're cheating, I'm going to accept this.",
+              "source_id": "hearing-transcript",
+              "source_type": "hearing_transcript",
+              "start_s": 6538.0
+            }
+          ],
+          "start_s": 6538.0
+        },
+        {
+          "description": "End with the announced disposition, completing the mini-story with a court consequence.",
+          "edit_order": 4,
+          "end_s": 6562.0,
+          "quote": "All right. This is what the court is going to do. The court is going to sentence you to 14 months deferred adjudication.",
+          "role": "payoff",
+          "source_order": 4,
+          "sources": [
+            {
+              "end_s": 6562.0,
+              "note": "Immediate chronological consequence after Boyd's relationship lesson.",
+              "quote": "All right. This is what the court is going to do. The court is going to sentence you to 14 months deferred adjudication.",
+              "source_id": "hearing-transcript",
+              "source_type": "hearing_transcript",
+              "start_s": 6549.0
+            }
+          ],
+          "start_s": 6549.0
+        }
+      ],
+      "actual_opening_text": "And do you have any children?",
+      "actual_body_text": "And do you have any children? I do not. All right. Are you employed? I am. What do you do? I'm a auto technician. Okay. So, here's the thing, and this is what I don't understand about relationships. And maybe it's because I was raised different. Who knows? Or maybe it's because I see things differently. Usually when you're in a romantic relationship with somebody, that person has not long you known you longer than your parents or other people have known you for all your life. This is what I don't understand. If you think somebody is cheating on you, why why the need to know for sure if they're cheating on you? If you're already questioning whether somebody's cheating you or not, your your relationship is doomed. And you know why it's doomed? Because there's no trust in the relationship. Absolutely right.",
+      "tags": [
+        "judge boyd",
+        "judge stephanie boyd",
+        "187th district court",
+        "bexar county",
+        "courtroom",
+        "zoom court",
+        "plea hearing"
+      ],
+      "editorial_review_this_task": "not performed; plan comparison only",
+      "phone_delivery_this_task": "not verified"
+    },
+    {
+      "case_key": "bHAuH5U4NYI:2725",
+      "implemented_candidate_checks_passed": true,
+      "thumbnail_count": 3,
+      "manifest_sha256": "502b3f2519e123c908b5c18177df6ee67cf12c96958f938d0e3875a09792ba3a",
+      "producer_plan_sha256": "a74f7bb3418d4deb476c923195b96f9ab829e3d0b487e6e7a053136ff5e4d991",
+      "short_plan_sha256": "cded5f43d8c0f2fd1e41775d7ae96b843bd45df18abd7fccace42b2e5c8f0953",
+      "planned_hook": "State Defense did you all consider having her replaced or consider rep placement in the mental health court",
+      "planned_sequence": [
+        {
+          "edit_order": 1,
+          "source_order": 1,
+          "role": "hook_and_context",
+          "start_s": 3528.5299999999997,
+          "end_s": 3534.799,
+          "quote": "State Defense did you all consider having her replaced or consider rep placement in the mental health court",
+          "description": "Boyd reopens the supervision question after the plea disposition by directly asking both sides about mental health court.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 3528.5299999999997,
+              "end_s": 3534.799,
+              "quote": "State Defense did you all consider having her replaced or consider rep placement in the mental health court",
+              "note": "Chronological opening of the proposed Short."
+            }
+          ]
+        },
+        {
+          "edit_order": 2,
+          "source_order": 2,
+          "role": "turn",
+          "start_s": 3533.0,
+          "end_s": 3544.0,
+          "quote": "I my understanding was that judge R hell lost funding and that there no I mean the last I heard okay nothing hurts a failure but a try so",
+          "description": "An uncertain funding concern meets Boyd's insistence that they should still attempt the placement.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 3533.0,
+              "end_s": 3544.0,
+              "quote": "I my understanding was that judge R hell lost funding and that there no I mean the last I heard okay nothing hurts a failure but a try so",
+              "note": "Preserves the uncertainty and Boyd's response in their original order."
+            }
+          ]
+        },
+        {
+          "edit_order": 3,
+          "source_order": 3,
+          "role": "proposal_and_stakes",
+          "start_s": 3544.0,
+          "end_s": 3564.0,
+          "quote": "if y'all would like to and if the state is in agreement if y all can see if mental health court would accept her and then y'all can do a motion for new trial and we can handle that this way because I believe and I could be wrong it's going to put a lot on probation to make sure that she takes her medications because she really needs a case manager",
+          "description": "Boyd proposes the procedural route and explains why more structured supervision may be necessary.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 3544.0,
+              "end_s": 3564.0,
+              "quote": "if y'all would like to and if the state is in agreement if y all can see if mental health court would accept her and then y'all can do a motion for new trial and we can handle that this way because I believe and I could be wrong it's going to put a lot on probation to make sure that she takes her medications because she really needs a case manager",
+              "note": "The proposal remains conditional and includes Boyd's own qualification."
+            }
+          ]
+        },
+        {
+          "edit_order": 4,
+          "source_order": 4,
+          "role": "payoff",
+          "start_s": 3564.0,
+          "end_s": 3574.0,
+          "quote": "for that and I don't want her to end up coming back here because she's not taking her medication I understand that Jud I'll go right now and check",
+          "description": "Boyd states the feared consequence, and defense counsel immediately agrees to investigate the option.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 3564.0,
+              "end_s": 3574.0,
+              "quote": "for that and I don't want her to end up coming back here because she's not taking her medication I understand that Jud I'll go right now and check",
+              "note": "Provides a complete but limited payoff: an immediate commitment to check, not program acceptance."
+            }
+          ]
+        }
+      ],
+      "actual_opening_text": "State Defense did you all consider having her replaced or consider rep placement in the mental health",
+      "actual_body_text": "State Defense did you all consider having her replaced or consider rep placement in the mental health court I my understanding was that judge R hell lost funding and that there no I mean the last I heard okay nothing hurts a failure but a try so if y'all would like to and if the state is in agreement if y all can see if mental health court would accept her and then y'all can do a motion for new trial and we can handle that this way because I believe and I could be wrong it's going to put a lot on probation to make sure that she takes her medications because she really needs a case manager for that and I don't want her to end up coming back here because she's not taking her medication I understand that Jud I'll go right now and check all right and here's the thing I",
+      "tags": [
+        "judge boyd",
+        "judge stephanie boyd",
+        "187th district court",
+        "bexar county",
+        "courtroom",
+        "zoom court",
+        "plea hearing",
+        "probation hearing",
+        "sentencing hearing"
+      ],
+      "editorial_review_this_task": "not performed; plan comparison only",
+      "phone_delivery_this_task": "not verified"
+    },
+    {
+      "case_key": "IDGfe1rPUQo:8988",
+      "implemented_candidate_checks_passed": true,
+      "thumbnail_count": 3,
+      "manifest_sha256": "aa44f34ce0ca174a81f7a2bab42744f089d34d56dffc4ef8ca5439c375ecfa13",
+      "producer_plan_sha256": "d05b58b017681ba613cddccdd2232452f5580c2dabaa38999eb3cdd6bd076a88",
+      "short_plan_sha256": "77bdec302beccc1633806ddb66f097422bb1f1007ca4dad68b68866118ffc137",
+      "planned_hook": "That's not what happened. I live there and I have proof that from mail being delivered there.",
+      "planned_sequence": [
+        {
+          "edit_order": 1,
+          "source_order": 1,
+          "role": "hook_and_context",
+          "start_s": 9416.49,
+          "end_s": 9423.6,
+          "quote": "That's not what happened. I live there and I have proof that from mail being delivered there.",
+          "description": "Jackson disputes the reported account and explains the residence issue in her own words.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 9416.49,
+              "end_s": 9423.6,
+              "quote": "That's not what happened. I live there and I have proof that from mail being delivered there.",
+              "note": "Opening chronological segment."
+            }
+          ]
+        },
+        {
+          "edit_order": 2,
+          "source_order": 2,
+          "role": "turn",
+          "start_s": 9436.0,
+          "end_s": 9467.0,
+          "quote": "All right. Do you want a jury trial? Because they're saying you slapped someone several times that then somebody tried to interfere and uh stop you from slapping this person. And then you turned around and punched them several times in the head and face area.",
+          "description": "Boyd reconnects Jackson's disagreement to the jury-trial choice and states the allegations as what others are saying.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 9436.0,
+              "end_s": 9467.0,
+              "quote": "All right. Do you want a jury trial? Because they're saying you slapped someone several times that then somebody tried to interfere and uh stop you from slapping this person. And then you turned around and punched them several times in the head and face area.",
+              "note": "Second chronological segment; retain 'they're saying' so the edit does not convert allegations into findings."
+            }
+          ]
+        },
+        {
+          "edit_order": 3,
+          "source_order": 3,
+          "role": "payoff",
+          "start_s": 9594.0,
+          "end_s": 9609.0,
+          "quote": "three years deferred adjudication.",
+          "description": "After the omitted recital of conditions, the court states the supervision term.",
+          "sources": [
+            {
+              "source_type": "hearing_transcript",
+              "source_id": "hearing-transcript",
+              "start_s": 9594.0,
+              "end_s": 9609.0,
+              "quote": "three years deferred adjudication.",
+              "note": "Final chronological segment and consequence."
+            }
+          ]
+        }
+      ],
+      "actual_opening_text": "That's not what happened.",
+      "actual_body_text": "That's not what happened. I live there and I have proof that from mail being delivered there. So I do Sorry, what? From mail being delivered there. So I do live there. No, they were saying that you're somebody's ex and they allowed you to keep your items there, but you don't live there. Well, that's what they stated to the police officers, but I never had a chance to talk to the police officer. I ended up leaving.",
+      "tags": [
+        "judge boyd",
+        "judge stephanie boyd",
+        "187th district court",
+        "bexar county",
+        "courtroom",
+        "zoom court",
+        "plea hearing"
+      ],
+      "editorial_review_this_task": "not performed; plan comparison only",
+      "phone_delivery_this_task": "not verified"
+    }
+  ],
+  "automation": {
+    "id": "boyd-daily-production",
+    "status": "ACTIVE",
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "medium",
+    "rrule": "FREQ=DAILY;BYHOUR=19;BYMINUTE=40",
+    "execution_environment": "local",
+    "target": {
+      "type": "project",
+      "project_id": "9f1114ba-e736-49d7-b440-dc686970d63e"
+    }
+  },
+  "automation_prompt_sha256": "bf62934e44b94bc0b41eb11292c7df7e4680eddc89826d55826ae14746b800bd"
+}

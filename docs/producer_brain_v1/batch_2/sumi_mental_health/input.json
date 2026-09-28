@@ -1,0 +1,76 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "bHAuH5U4NYI:2725",
+    "video_id": "bHAuH5U4NYI",
+    "source_url": "https://www.youtube.com/watch?v=bHAuH5U4NYI",
+    "docket_date": "2024-03-25",
+    "hearing_start_s": 2725.0,
+    "hearing_end_s": 3661.0,
+    "defendant_name_internal": "Justine Sumi",
+    "cause_number_internal": "2023-CR-7231",
+    "proceeding_type": "plea",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/bHAuH5U4NYI/bHAuH5U4NYI.transcript.json",
+    "transcript_sha256": "23d39e0d83c8c2df6eed67a920594d87070c7a38ad83ec4ede049f1751e7c1f1",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@4375-5006"
+  },
+  "existing_editorial": {
+    "selection_score": 84.0,
+    "selection_decision": "MAKE",
+    "story_angle": "A routine plea is nearly finished when Judge Boyd stops to ask about a line in the report saying the defendant was hearing voices, and the answer sends her looking for a placement that probation alone cannot provide.",
+    "money_moment": "After sentencing, Boyd asks whether the attorneys considered mental health court, says 'nothing hurts a failure but a try,' and explains that ordinary probation may struggle to keep the defendant connected to medication and case management.",
+    "money_moment_s": 3541.08
+  },
+  "visual_evidence": [
+    {
+      "id": "two-shot-report-question-3218",
+      "timestamp_s": 3218.0,
+      "source_path": "docs/producer_brain_v1/batch_2/sumi_mental_health/frames/frame_3218.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen while Boyd asks about the report. Boyd is speaking in the left tile; the defendant faces the bench in the right tile with a serious, attentive expression.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-diagnosis-answer-3222",
+      "timestamp_s": 3222.0,
+      "source_path": "docs/producer_brain_v1/batch_2/sumi_mental_health/frames/frame_3222.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as the defendant begins answering Boyd's mental-health question; both faces are visible and the defendant is speaking naturally.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-try-3542",
+      "timestamp_s": 3542.0,
+      "source_path": "docs/producer_brain_v1/batch_2/sumi_mental_health/frames/frame_3542.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen during Boyd's 'nothing hurts a failure but a try' line; Boyd speaks with a measured expression while the defendant listens.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-medication-explanation-3582",
+      "timestamp_s": 3582.0,
+      "source_path": "docs/producer_brain_v1/batch_2/sumi_mental_health/frames/frame_3582.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen while Boyd explains why a person who feels better may stop medication; Boyd is speaking directly and the defendant remains visible listening.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-injection-answer-3598",
+      "timestamp_s": 3598.0,
+      "source_path": "docs/producer_brain_v1/batch_2/sumi_mental_health/frames/frame_3598.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as the defendant says she is considering a monthly injection; she is visibly speaking while Boyd listens.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-next-step-3622",
+      "timestamp_s": 3622.0,
+      "source_path": "docs/producer_brain_v1/batch_2/sumi_mental_health/frames/frame_3622.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as Boyd explains the mental-health-court interview and possible next steps; Boyd speaks while the defendant gives a slight, natural smile.",
+      "same_hearing": true
+    }
+  ],
+  "public_records": []
+}

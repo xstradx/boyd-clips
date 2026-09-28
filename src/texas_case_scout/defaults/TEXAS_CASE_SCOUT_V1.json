@@ -1,0 +1,15 @@
+{
+  "system_version": "TEXAS_CASE_SCOUT_V1",
+  "config_version": 4,
+  "schema_version": 1,
+  "jurisdiction": "TX",
+  "database_path": "state/texas_case_scout/v1/cases.sqlite3",
+  "capabilities": {
+    "live_discovery": true,
+    "research": true,
+    "youtube_search": true,
+    "scoring": true,
+    "records_requests": false
+  },
+  "discovery": {"lookback_days": 90, "candidate_limit": 10}
+}

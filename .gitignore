@@ -66,3 +66,19 @@ research/**/*.mp4
 
 # workflow worktrees - embedded repos, never part of this one
 .claude/
+
+# --- 2026-09-28: handback save point ---
+# Codex-era scratch (424 MB of run artefacts) and its configs
+.unlazy/
+.codex/
+.codex-workers/
+# Bodycam project data (separate project, raw media)
+data/bwc/
+# Media and databases
+*.wav
+*.mkv
+*.webm
+*.db
+THUMBNAIL_PROBE/
+# Config backups can hold live API keys (codex-config.toml does)
+backups/**/*.toml

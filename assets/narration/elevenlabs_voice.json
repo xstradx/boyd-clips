@@ -1,0 +1,10 @@
+{
+  "provider": "elevenlabs",
+  "voice_name": "Liam - Energetic, Social Media Creator",
+  "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+  "model_id": "eleven_v3",
+  "voice_settings": {"stability": 0.5},
+  "source": "ElevenLabs history inspected 2026-09-21: September 12 Perry generations use this voice, Eleven v3, stability 50%.",
+  "history_generation_inspected": "1qSLoYM3qeRLfj5bbFe4",
+  "voice_id_status": "Verified through authenticated ElevenLabs API on 2026-09-21; Moore narration generated successfully with this ID."
+}

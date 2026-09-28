@@ -1,0 +1,383 @@
+import copy
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+from PIL import Image
+
+from boydclips import locked_packaging as locked, thumbnail, readiness, upload_packaging
+from boydclips.transcribe import Transcript, Word
+
+
+TEXT = "Why did you never report? I revoke your probation. I sentence you to eight months in state jail."
+FIELDS = {"violation": "never reporting", "outcome": "eight months", "hook_line": "Why did you never report?"}
+
+
+def test_three_source_concepts_have_distinct_copy_and_case_evidence():
+    pkg = locked.build(FIELDS, TEXT)
+    pairs = locked.validate(pkg)
+    assert "failure to report" in pairs["A"]["title"]
+    assert "Orders Jail Time After a failure to report" in pairs["B"]["title"]
+    assert "Why did you never report?" in pairs["C"]["title"]
+    assert "Eight Months" in pairs["C"]["title"]
+    assert pairs["A"]["thumbnail_yellow_words"] == ["NEVER", "REPORT?"]
+    assert pairs["B"]["thumbnail_text"] == "EIGHT MONTHS IN JAIL"
+    assert pairs["C"]["thumbnail_text"] == "NEVER REPORTING"
+    assert pkg["recommended_pair"] == "B"
+    assert pkg["longform_title"] == pkg["short_title"] == pairs["B"]["title"]
+    assert len({p["layout"] for p in pairs.values()}) == 3
+    assert len({p["title"] for p in pairs.values()}) == 3
+    assert len({p["thumbnail_text"] for p in pairs.values()}) == 3
+    assert pkg["copy_version"] == locked.COPY_VERSION
+    assert pkg["claim_evidence"]["court_action_quote"] == "I sentence you to eight months in state jail."
+
+
+def test_porus_copy_keeps_context_and_legacy_receipt():
+    text="Why are you texting her? You violated the protective order. Now you're going to prison. The court will sentence you to four years in prison."
+    fields={'violation':'protective order violation','outcome':'four years in prison','hook_line':'Why are you texting her?'}
+    pkg=locked.build(fields,text);a,b,c=pkg['packaging_pairs']
+    assert a['thumbnail_text']=='WHY ARE YOU TEXTING HER?'
+    assert a['thumbnail_yellow_words']==['TEXTING','HER?']
+    assert b['thumbnail_text']=="NOW YOU'RE GOING TO PRISON"
+    assert c['thumbnail_text']=='PROTECTIVE ORDER VIOLATION'
+    assert pkg['recommended_pair']=='C'
+    assert 'sourced question' in pkg['recommendation_reason']
+    assert 'protective order violation' in a['title']
+    assert 'Orders Prison Time After a protective order violation' in b['title']
+    assert "Now You're Going to Prison" in c['title']
+    assert pkg['short_cover_text']=='FOUR YEARS'
+    old=locked._legacy_build({'violation':'you kept contacting her',
+                              'outcome':'four years in prison','hook_line':'Why are you texting her?'},text)
+    assert locked.validate(old)['C']['thumbnail_text']=='VIOLATED NO-CONTACT ORDER'
+    with pytest.raises(ValueError,match='2-5'):
+        locked.build({**fields,'hook_line':'Then why are you texting her all those times?'},text)
+
+
+@pytest.mark.parametrize("fields,text", [
+    ({**FIELDS, "title": "cute writer title"}, TEXT),
+    ({**FIELDS, "hook_line": "The moon is cheese"}, TEXT),
+    ({**FIELDS, "violation": "stole a car"}, TEXT),
+    ({**FIELDS, "outcome": "ten months"}, TEXT),
+    ({**FIELDS, "outcome": "state jail"}, TEXT),
+    (FIELDS, "Why did you never report? If I revoke your probation I could sentence you to eight months in state jail."),
+    (FIELDS, "Why did you never report? I will not revoke your probation. You could get eight months in state jail."),
+])
+def test_hallucinated_extra_hypothetical_and_dropped_duration_fields_fail(fields, text):
+    with pytest.raises(ValueError):
+        locked.build(fields, text)
+
+
+def test_sentence_branch_and_censoring():
+    pkg = locked.build(FIELDS, TEXT.replace("I revoke your probation. ", ""))
+    assert "Orders Jail Time" in pkg["longform_title"]
+    fields = {**FIELDS, "hook_line": "That's bullshit!"}
+    pkg = locked.build(fields, "That's bullshit! " + TEXT)
+    assert "bullshit" not in json.dumps(pkg).lower()
+
+
+def test_non_sentence_decision_recommends_question_concept():
+    text = "Why did you contact her? The protective order remains in place. I deny the motion."
+    fields = {"violation": "protective order contact", "outcome": "deny the motion",
+              "hook_line": "Why did you contact her?"}
+    pkg = locked.build(fields, text)
+    assert pkg["recommended_pair"] == "A"
+    assert pkg["upload_policy"]["fallback_pair"] == "A"
+    assert pkg["packaging_pairs"][1]["thumbnail_text"] == "DENY THE MOTION"
+    assert "protective order" in pkg["packaging_pairs"][0]["title"]
+    assert "Jail" not in json.dumps(pkg)
+
+
+def test_unsupported_claim_and_swapped_pair_are_refused():
+    with pytest.raises(ValueError, match="unsupported"):
+        locked.build({**FIELDS, "violation": "stole a car"}, TEXT)
+    pkg = locked.build(FIELDS, TEXT)
+    pkg["packaging_pairs"][0]["title"] = pkg["packaging_pairs"][1]["title"]
+    with pytest.raises(ValueError, match="packaging_pairs"):
+        locked.validate(pkg)
+
+
+def test_negated_violation_cannot_be_presented_as_a_proven_violation():
+    text = "Why did you contact her? You did not violate the protective order. I deny the motion."
+    fields = {"violation": "protective order violation", "outcome": "deny the motion",
+              "hook_line": "Why did you contact her?"}
+    with pytest.raises(ValueError, match="unproven violation"):
+        locked.build(fields, text)
+
+
+def test_extraction_schema_is_fields_plus_proof_quotes_and_no_writer_context():
+    from boydclips.analyze import Analyzer
+    analyzer = Analyzer.__new__(Analyzer)
+    analyzer.prompt_versions = {}
+    analyzer._complete = Mock(return_value=FIELDS)
+    assert analyzer.packaging_fields(TEXT) == FIELDS
+    args = analyzer._complete.call_args.args
+    assert args[0] == "packaging_fields"
+    assert set(args[-1]["properties"]) == {"violation", "outcome", "hook_line",
+                                           "issue_quote", "outcome_quote"}
+    assert args[-1]["additionalProperties"] is False
+    assert "not titles" in args[2]
+
+
+def test_case_bound_cache_reuses_fields_but_never_saved_writer_pairs(tmp_path):
+    transcript = Transcript("video", [Word(i, w) for i, w in enumerate(TEXT.split())])
+    case = {"start_s": 0, "end_s": 100,
+            "packaging_pairs": [{"label": "B", "title": "Movie joke"}]}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS))
+    first = locked.produce(analyzer, transcript, case, "video:0", tmp_path)
+    assert first == locked.produce(analyzer, transcript, case, "video:0", tmp_path)
+    assert analyzer.packaging_fields.call_count == 1
+    locked.produce(analyzer, transcript, case, "different:0", tmp_path)
+    assert analyzer.packaging_fields.call_count == 2
+    bad = copy.deepcopy(first)
+    bad["packaging_pairs"][1]["title"] = "Cute writer title"
+    with pytest.raises(ValueError, match="changed"):
+        locked.validate(bad)
+
+
+@pytest.mark.parametrize("editor,enabled", [("payoff_first", True), ("v2", True), ("legacy", False)])
+def test_every_produce_route_uses_locked_packaging(tmp_path, monkeypatch, editor, enabled):
+    from test_vertical_source import _harness, _case, _docket
+    pipe = _harness(tmp_path, monkeypatch, [], {}, vertical="ok")
+    pipe.cfg._data["output"]["short"]["editor"] = editor
+    pipe.cfg._data["analysis"]["producer_brain"]["enabled"] = enabled
+    pipe._short_legacy = pipe._short_v2
+    pipe._analyzer.producer_plan.side_effect = AssertionError("writer brain called")
+    pipe._analyzer.package.side_effect = AssertionError("creative packager called")
+    result = pipe.produce(_docket(), {**_case(), "packaging_pairs": [{"label": "B", "title": "Movie joke"}]},
+                          prepared_plan={"packaging": {"title": "Old creative title"}})
+    assert result["package"]["packaging_mode"] == locked.VERSION
+    assert result["package"]["recommended_pair"] == "B"
+    pipe._analyzer.producer_plan.assert_not_called()
+    pipe._analyzer.package.assert_not_called()
+
+
+@pytest.fixture
+def rendered(tmp_path, monkeypatch):
+    # Real compositor subprocesses, isolated synthetic source tiles. Different
+    # pixels above the caption band prove layout changes, not just word swaps.
+    frame = tmp_path / "frame.png"
+    image = Image.new("RGB", (1280, 720), "green")
+    image.paste(Image.new("RGB", (640,720), "blue"), (640,0))
+    image.save(frame)
+    monkeypatch.setattr(thumbnail, "_sharpest_frame", lambda *a: frame)
+    monkeypatch.setattr(thumbnail.render, "detect_tile_crops",
+                        lambda *a: ("crop=640:720:0:0", "crop=640:720:640:0"))
+    monkeypatch.setattr(thumbnail, "_judge_tile_side", lambda *a: ("right", "fixture identity"))
+    from boydclips import packaging_art
+    monkeypatch.setattr(packaging_art, "subject_face", lambda *a: (210,160,160,180))
+    monkeypatch.setattr(packaging_art, "choose_frame", lambda candidates,*a: candidates[0])
+    pkg = locked.build(FIELDS, TEXT)
+    result = thumbnail.build_locked_pairs(tmp_path / "source.mp4", 0, {"hook_start_s": 0}, pkg, tmp_path, {})
+    return pkg, result
+
+
+def test_three_actual_layouts_and_copy_binding(rendered):
+    pkg, result = rendered
+    assert Path(result["file_path"]).name == "B.png"
+    panels = []
+    for label in "ABC":
+        with Image.open(result["candidates"][label]) as im:
+            assert im.size == (1280, 720)
+            panels.append(im.crop((0, 0, 1280, 220)).tobytes())
+    assert len(set(panels)) == 3
+    assert result['variants']['A']['geometry']['arrow_on_defendant']
+    assert result['variants']['B']['geometry']['arrow_on_defendant']
+    assert result['variants']['C']['geometry']['banner_only']
+    data = {"packaging": pkg, "outputs": {"thumbnail": result,
+            "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
+    assert set(readiness._require_packaging_pairs(data)) == set("ABC")
+    result["variants"]["C"]["title"] = pkg["packaging_pairs"][0]["title"]
+    with pytest.raises(readiness.ReadinessError, match="locked title"):
+        readiness._require_packaging_pairs(data)
+
+
+def test_non_b_recommendation_sets_thumbnail_receipt_file_path(rendered, tmp_path):
+    text = "Why did you contact her? The protective order remains in place. I deny the motion."
+    fields = {"violation": "protective order contact", "outcome": "deny the motion",
+              "hook_line": "Why did you contact her?"}
+    pkg = locked.build(fields, text)
+    assert pkg["recommended_pair"] == "A"
+    result = thumbnail.build_locked_pairs(tmp_path / "source.mp4", 0,
+                                           {"hook_start_s": 0}, pkg, tmp_path, {})
+    assert result["file_path"] == result["candidates"]["A"]
+    assert result["recommended_pair"] == "A"
+
+
+def test_old_or_word_swap_layouts_cannot_pass_as_locked(rendered):
+    pkg, result = rendered
+    result["variants"]["C"]["layout"] = result["variants"]["A"]["layout"]
+    with pytest.raises(readiness.ReadinessError, match="wrong locked layout"):
+        readiness._require_candidates(result)
+    result["variants"]["C"]["layout"] = locked.LAYOUTS["C"]
+    result["candidates"]["C"] = result["candidates"]["A"]
+    result["variants"]["C"]["sha256"] = result["variants"]["A"]["sha256"]
+    with pytest.raises(readiness.ReadinessError, match="three different images"):
+        readiness._require_candidates(result)
+
+
+def test_upload_native_test_or_b_fallback_never_uploads_more_videos(rendered, tmp_path, monkeypatch):
+    pkg, result = rendered
+    monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "Desktop")
+    prepared = upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
+        "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "B"})
+    assert prepared["selected_label"] == "B"
+    assert prepared["selected_pair"]["title"] == pkg["packaging_pairs"][1]["title"]
+    publisher = SimpleNamespace(publish=Mock(side_effect=AssertionError("no second upload")),
+        test_and_compare=Mock(return_value={"status": "running", "video_id": "one-video",
+                         "labels": ["A", "B", "C"], "matched_pairs": True, "verified": True}))
+    receipt = upload_packaging.apply(publisher, "one-video", prepared)
+    assert receipt["status"] == "running"
+    assert [v["label"] for v in publisher.test_and_compare.call_args.args[1]] == list("ABC")
+    publisher.test_and_compare.return_value = {"status": "unavailable", "reason": "channel ineligible"}
+    receipt = upload_packaging.apply(publisher, "one-video", prepared)
+    assert receipt["status"] == "fallback_B"
+    assert all(Path(path).is_file() for path in receipt["saved"])
+    publisher.publish.assert_not_called()
+    publisher.test_and_compare.return_value = {"status": "running", "video_id": "another-video"}
+    with pytest.raises(ValueError, match="same video"):
+        upload_packaging.apply(publisher, "one-video", prepared)
+
+
+def test_reviewed_a_can_be_fallback_without_changing_b_recommendation(rendered, tmp_path, monkeypatch):
+    pkg, result = rendered
+    monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "Desktop")
+    prepared = upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
+        "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "A",
+        "title": pkg["packaging_pairs"][0]["title"]})
+    assert prepared["recommended_pair"] == "B"
+    assert prepared["selected_label"] == "A"
+    receipt = upload_packaging.apply(SimpleNamespace(), "one-video", prepared)
+    assert receipt["status"] == "fallback_A" and receipt["pair"] == "A"
+    assert all(Path(path).is_file() for path in receipt["saved"])
+    with pytest.raises(ValueError, match="selected upload title"):
+        upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
+            "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "A",
+            "title": pkg["packaging_pairs"][1]["title"]})
+    with pytest.raises(ValueError, match="selected upload thumbnail"):
+        upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
+            "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "A",
+            "thumbnail": result["candidates"]["B"]})
+
+
+# --- brain-written titles (2026-09-28: replace the fixed templates) ---------
+
+BRAIN = {"A": "Judge Boyd Grills Man Who Never Reported to Probation",
+         "B": "Judge Boyd Revokes Probation and Gives Him EIGHT MONTHS",
+         "C": "Judge Boyd SNAPS at Probationer Who Skipped Every Check-In"}
+
+
+def test_brain_titles_replace_templates_and_validate():
+    pkg = locked.build(FIELDS, TEXT, titles=BRAIN, forbidden=("Rodriguez",))
+    pairs = locked.validate(pkg)
+    assert [pairs[k]["title"] for k in "ABC"] == [BRAIN[k] for k in "ABC"]
+    assert pkg["longform_title"] == BRAIN[pkg["recommended_pair"]]
+    tampered = copy.deepcopy(pkg)
+    tampered["packaging_pairs"][0]["title"] = "Judge Boyd Something Else Entirely"
+    with pytest.raises(ValueError):
+        locked.validate(tampered)
+
+
+@pytest.mark.parametrize("patch, msg", [
+    ({"B": "Judge Boyd Revokes Probation After He Never Reported"}, "must state the sentence"),
+    ({"A": "Judge Boyd Grills Rodriguez About Never Reporting"}, "uses a name"),
+    ({"C": "x" * 71}, "chars"),
+    ({"C": BRAIN["A"]}, "must differ"),
+    ({"A": "Judge Boyd GRILLS MAN WHO NEVER REPORTED"}, "ALL-CAPS"),
+])
+def test_brain_titles_rejected_when_they_break_rules(patch, msg):
+    with pytest.raises(ValueError, match=msg):
+        locked.build(FIELDS, TEXT, titles={**BRAIN, **patch}, forbidden=("Rodriguez",))
+
+
+def test_duration_digits_count_as_the_sentence():
+    ok = {**BRAIN, "B": "Judge Boyd Revokes Probation and Gives Him 8 Months"}
+    assert locked.build(FIELDS, TEXT, titles=ok)["brain_titles"]["B"].endswith("8 Months")
+
+
+def _transcript():
+    words = [Word(t=float(i), w=w) for i, w in enumerate(TEXT.split())]
+    return SimpleNamespace(words=words)
+
+
+def test_produce_asks_brain_retries_once_and_caches(tmp_path):
+    case = {"start_s": 0, "end_s": 100, "defendant_name": "State of Texas v. Juan Rodriguez"}
+    bad = {**BRAIN, "A": "Judge Boyd Grills Rodriguez"}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
+                               packaging_titles=Mock(side_effect=[bad, BRAIN]))
+    pkg = locked.produce(analyzer, _transcript(), case, "k", tmp_path)
+    assert pkg["brain_titles"] == BRAIN
+    assert analyzer.packaging_titles.call_count == 2
+    assert "uses a name" in analyzer.packaging_titles.call_args_list[1].args[1]
+    assert "Rodriguez" in analyzer.packaging_titles.call_args_list[0].args[0]["names_to_avoid"]
+    locked.produce(analyzer, _transcript(), case, "k", tmp_path)     # cached: no new call
+    assert analyzer.packaging_titles.call_count == 2
+
+
+def test_produce_fails_loudly_when_brain_titles_keep_breaking_rules(tmp_path):
+    case = {"start_s": 0, "end_s": 100}
+    bad = {**BRAIN, "B": "Judge Boyd Revokes Probation After He Never Reported"}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
+                               packaging_titles=Mock(return_value=bad))
+    with pytest.raises(ValueError, match="failed the title rules three times"):
+        locked.produce(analyzer, _transcript(), case, "k", tmp_path)
+
+
+# --- quote-grounded fields (2026-09-28: regex gates rejected true facts) -----
+
+GYOS = ("She was unsuccessfully discharged from the treatment unit. Why did you stop? "
+        "I relapsed. Okay. Two years deferred adjudication.")
+
+
+def test_quoted_fields_accept_true_facts_the_regex_path_rejected():
+    fields = {"violation": "unsuccessful treatment discharge", "outcome": "Two years deferred adjudication",
+              "hook_line": "Why did you stop?",
+              "issue_quote": "She was unsuccessfully discharged from the treatment unit",
+              "outcome_quote": "Okay. Two years deferred adjudication."}
+    pkg = locked.build(fields, GYOS)
+    assert pkg["claim_evidence"]["court_action_quote"] == "Okay. Two years deferred adjudication."
+    with pytest.raises(ValueError):              # the old path could not prove it
+        locked.build({k: fields[k] for k in ("violation", "outcome", "hook_line")}, GYOS)
+
+
+@pytest.mark.parametrize("patch, msg", [
+    ({"issue_quote": "She was discharged for smoking in the unit"}, "not copied exactly"),
+    ({"outcome_quote": "Okay. Two years deferred adjudication."[:0] + "I relapsed. Okay."}, "not inside outcome_quote"),
+    ({"outcome": "", "outcome_quote": ""}, "no court decision"),
+])
+def test_quoted_fields_reject_invented_or_missing_proof(patch, msg):
+    fields = {"violation": "unsuccessful treatment discharge", "outcome": "Two years deferred adjudication",
+              "hook_line": "Why did you stop?",
+              "issue_quote": "She was unsuccessfully discharged from the treatment unit",
+              "outcome_quote": "Okay. Two years deferred adjudication.", **patch}
+    with pytest.raises(ValueError, match=msg):
+        locked.build(fields, GYOS)
+
+
+def test_no_decision_is_not_retried(tmp_path):
+    none = {"violation": "never reporting", "outcome": "", "hook_line": "Why did you never report?",
+            "issue_quote": "Why did you never report?", "outcome_quote": ""}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=none), packaging_titles=Mock())
+    with pytest.raises(locked.NoDecision):
+        locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
+    assert analyzer.packaging_fields.call_count == 1
+    analyzer.packaging_titles.assert_not_called()
+
+
+def test_brain_thumb_text_replaces_dead_charge_labels():
+    copy = {**BRAIN, "B_thumb": "8 months in jail", "C_banner": "never reported"}
+    pairs = locked.validate(locked.build(FIELDS, TEXT, titles=copy))
+    assert pairs["B"]["thumbnail_text"] == "8 MONTHS IN JAIL"
+    assert pairs["C"]["thumbnail_text"] == "NEVER REPORTED"
+
+
+@pytest.mark.parametrize("patch, msg", [
+    ({"B_thumb": "Motion to revoke granted"}, "jargon"),
+    ({"B_thumb": "Probation revoked"}, "must state the sentence"),
+    ({"C_banner": "ASSAULT FAMILY HOUSEHOLD MEMBER"}, "2-3 words"),
+    ({"C_banner": "stole a truck"}, "not in the transcript"),
+])
+def test_brain_thumb_text_rules(patch, msg):
+    with pytest.raises(ValueError, match=msg):
+        locked.build(FIELDS, TEXT, titles={**BRAIN, **patch})

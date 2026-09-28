@@ -1,0 +1,753 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "bHAuH5U4NYI:2725",
+    "video_id": "bHAuH5U4NYI",
+    "source_url": "https://www.youtube.com/watch?v=bHAuH5U4NYI",
+    "docket_date": "2024-03-25",
+    "hearing_start_s": 2725.0,
+    "hearing_end_s": 3661.0,
+    "defendant_name_internal": "Justine Sumi",
+    "cause_number_internal": "2023-CR-7231",
+    "proceeding_type": "plea",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/bHAuH5U4NYI/bHAuH5U4NYI.transcript.json",
+    "transcript_sha256": "23d39e0d83c8c2df6eed67a920594d87070c7a38ad83ec4ede049f1751e7c1f1",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@4375-5006"
+  },
+  "story_summary": "A negotiated no-contest plea appears headed for a standard probation sentence. Then Boyd reaches a report saying the defendant had been hearing voices, asks about her diagnosis, housing, and medication plan, and decides the agreed sentence may not provide enough structure by itself. After imposing six years suspended for four years of probation, Boyd keeps working: she asks the lawyers to test a mental-health-court placement, explains why medication support and a case manager matter, and orders an interview while making clear that acceptance remains uncertain.",
+  "video_decision": {
+    "decision": "MAKE",
+    "watchability": "This hearing contains a clear human turn and a complete on-camera effort. Routine plea questions give way to Boyd testing whether the plan can work outside custody; the sentence lands; then Boyd refuses to treat sentencing as the end and creates a concrete, conditional next step. Viewers can follow the central question without knowing Texas plea procedure: is ordinary probation enough support for this defendant?",
+    "limitation": "The first eight minutes are mostly standard plea procedure, and mental-health court never accepts or rejects the defendant on camera. Packaging must promise Boyd's extra effort and the interview, not claim that the defendant entered the program or that the sentence was overturned. Mental-health details also require restrained, non-stigmatizing language."
+  },
+  "story_arc": {
+    "setup": {
+      "summary": "Boyd identifies the third-degree harassment charge, explains the punishment range, and confirms a negotiated plea calling for six years in prison, a $1,500 fine, and a State recommendation of community supervision. The defendant pleads no contest.",
+      "start_s": 2803.24,
+      "end_s": 2954.56,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2822.36,
+          "end_s": 2954.56,
+          "quote": "harassment of a public servant ... third deegree felony ... punishment is to be assessed at six years in the prison ... state recommends Community Supervision ... no contest",
+          "note": "Charge, negotiated punishment, supervision recommendation, and plea."
+        }
+      ]
+    },
+    "escalation": {
+      "summary": "After finding the defendant guilty, Boyd stops the routine script over a report that she had been hearing voices. The defendant says she has a schizophrenia diagnosis. Boyd then probes the stability of her housing, whether she is receiving medication in jail, and how she plans to continue treatment after release before imposing the probation sentence.",
+      "start_s": 3185.48,
+      "end_s": 3400.4,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3185.48,
+          "end_s": 3224.72,
+          "quote": "the court will find there sufficient evidence to find you guilty and the court will find you guilty ... what I read in the report said that she was hearing voices have you ever had a mental health diagnosis yes I'm diagnosed from a judge that I was schizophrenic",
+          "note": "Finding of guilt, report question, and the defendant's self-reported diagnosis."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3286.08,
+          "end_s": 3319.0,
+          "quote": "the reason why I ask these questions is because I'm trying to make sure that you have a stable placement I don't want to just send you out in the world without a stable placement ... are you on medications at the jail yes ... have you made any efforts to have your medication When You released",
+          "note": "Boyd states why she is testing the release plan."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3365.84,
+          "end_s": 3400.4,
+          "quote": "court is going to sentence you to a $1,500 fine that will be probated six years in the prison suspended and probated for four years ... we'll do a mick evaluation out of custody",
+          "note": "The imposed sentence and first treatment-related condition."
+        }
+      ]
+    },
+    "payoff": {
+      "summary": "Once the formal sentencing script is complete, Boyd asks whether counsel considered mental health court. She urges them to try, explains that ordinary probation may struggle to ensure medication and case-management support, and says she does not want the defendant returning because medication stopped. The hearing ends with a real but conditional path: mental health court will interview her, and counsel can seek a new trial only if that court accepts her.",
+      "start_s": 3526.32,
+      "end_s": 3657.48,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3526.32,
+          "end_s": 3568.76,
+          "quote": "did you all consider having her replaced or consider rep placement in the mental health court ... nothing hurts a failure but a try ... if mental health court would accept her and then y'all can do a motion for new trial ... it's going to put a lot on probation to make sure that she takes her medications because she really needs a case manager for that and I don't want her to end up coming back here because she's not taking her medication",
+          "note": "Boyd proposes the alternative and gives her reason."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3574.2,
+          "end_s": 3599.52,
+          "quote": "I used to represent people who had mental health issues and I did a lot of research on it sometimes you start feeling great and you're like why am I taking these medications I feel great and you stop ... I was thinking about getting the monthly injection instead",
+          "note": "Boyd's experience-based explanation and the defendant's response."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3617.12,
+          "end_s": 3657.48,
+          "quote": "they are going to interview you for the mental health court if the mental health court ends up accepting you then attorney's going to come back and we'll do a motion for new trial and they will end up supervising you ... we're going to find that out before we send you back",
+          "note": "The concrete interview and conditional next step."
+        }
+      ]
+    }
+  },
+  "big_moments": [
+    {
+      "start_s": 2901.88,
+      "end_s": 2954.56,
+      "description": "The negotiated terms are read as six years in prison, a $1,500 fine, and a State recommendation of community supervision; the defendant then pleads no contest.",
+      "why_it_matters": "This establishes the apparently settled path before Boyd finds a deeper practical problem with the plan.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2901.88,
+          "end_s": 2954.56,
+          "quote": "according to the plea punishment is to be assessed at six years in the prison there's a 1500 fine and the state recommends Community Supervision ... how do you plead guilty not guilty or no contest no contest",
+          "note": "The deal and plea."
+        }
+      ]
+    },
+    {
+      "start_s": 3185.48,
+      "end_s": 3224.72,
+      "description": "Boyd finds the defendant guilty, then immediately turns to a report saying she had been hearing voices. The defendant says she has a schizophrenia diagnosis.",
+      "why_it_matters": "A routine plea becomes a question about whether the proposed supervision structure can meet the defendant's needs.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3185.48,
+          "end_s": 3224.72,
+          "quote": "the court will find there sufficient evidence to find you guilty ... what I read in the report said that she was hearing voices have you ever had a mental health diagnosis yes I'm diagnosed from a judge that I was schizophrenic",
+          "note": "Finding, question, and answer."
+        }
+      ]
+    },
+    {
+      "start_s": 3286.08,
+      "end_s": 3319.0,
+      "description": "Boyd explains that her questions are meant to prevent an unstable release, then checks medication access in jail and plans for continuing medication outside.",
+      "why_it_matters": "The concern becomes practical rather than abstract: housing and continuity of care will determine whether the sentence can work.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3286.08,
+          "end_s": 3319.0,
+          "quote": "I'm trying to make sure that you have a stable placement I don't want to just send you out in the world without a stable placement ... are you on medications at the jail yes ... have you made any efforts to have your medication When You released",
+          "note": "Boyd's stated purpose and medication questions."
+        }
+      ]
+    },
+    {
+      "start_s": 3365.84,
+      "end_s": 3400.4,
+      "description": "Boyd imposes a $1,500 probated fine and six years in prison suspended for four years of probation, then orders an out-of-custody evaluation.",
+      "why_it_matters": "The formal consequence is clear before the hearing takes its final, unusual turn.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3365.84,
+          "end_s": 3400.4,
+          "quote": "court is going to sentence you to a $1,500 fine that will be probated six years in the prison suspended and probated for four years ... we'll do a mick evaluation out of custody",
+          "note": "Sentence and evaluation."
+        }
+      ]
+    },
+    {
+      "start_s": 3526.32,
+      "end_s": 3571.4,
+      "description": "After the formal plea script ends, Boyd asks about mental health court, says 'nothing hurts a failure but a try,' and tells counsel to check whether the program will accept the defendant. Defense responds, 'I'll go right now and check.'",
+      "why_it_matters": "Boyd turns concern into an immediate action instead of ending with a warning or general advice.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3526.32,
+          "end_s": 3571.4,
+          "quote": "did you all consider ... placement in the mental health court ... nothing hurts a failure but a try ... if mental health court would accept her ... I'll go right now and check",
+          "note": "The alternative, instruction, and immediate response."
+        }
+      ]
+    },
+    {
+      "start_s": 3574.2,
+      "end_s": 3599.52,
+      "description": "Boyd explains why feeling better or experiencing side effects can lead someone to stop medication; the defendant says she has considered a monthly injection.",
+      "why_it_matters": "The judge's reasoning and the defendant's answer make the placement question human and specific without claiming a medical outcome.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3574.2,
+          "end_s": 3599.52,
+          "quote": "sometimes you start feeling great and you're like why am I taking these medications I feel great and you stop ... sometimes what ends up happening is there are side effects and you stop taking your medication ... I was thinking about getting the monthly injection instead",
+          "note": "Boyd's explanation and defendant's proposed treatment conversation with her doctor."
+        }
+      ]
+    },
+    {
+      "start_s": 3617.12,
+      "end_s": 3657.48,
+      "description": "Boyd tells the defendant that mental health court will interview her and that counsel will seek a new trial only if she is accepted; court staff will first learn whether the interview requires continued custody.",
+      "why_it_matters": "This is the honest payoff: a concrete review process begins, but no acceptance or sentence change is falsely claimed.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3617.12,
+          "end_s": 3657.48,
+          "quote": "they are going to interview you for the mental health court if the mental health court ends up accepting you then attorney's going to come back and we'll do a motion for new trial ... see if they want her to remain in custody ... we're going to find that out before we send you back",
+          "note": "Interview, condition, and custody check."
+        }
+      ]
+    }
+  ],
+  "cold_open": {
+    "start_s": 3213.56,
+    "end_s": 3220.36,
+    "exact_audio": "So let's talk about the—what I read in the report said that she was hearing voices. Have you ever had a mental health diagnosis?",
+    "why_it_teases": "The plea has sounded routine, then one report detail makes Boyd stop and ask a personal question. A cold viewer wants the answer and wants to know whether it changes the sentence or the support plan.",
+    "spoiler_guard": "Cut immediately after 'diagnosis,' before the defendant answers at 00:53:41 and before Boyd tests housing, medication access, sentencing, or mental-health-court placement.",
+    "sources": [
+      {
+        "source_type": "hearing_transcript",
+        "source_id": "hearing-transcript",
+        "start_s": 3213.56,
+        "end_s": 3220.36,
+        "quote": "so let's talk about the what I read in the report said that she was hearing voices have you ever had a mental health diagnosis",
+        "note": "Exact 6.8-second curiosity question, ending before the answer."
+      }
+    ]
+  },
+  "intro_angle": "Open on the apparent finality: a no-contest plea and an agreed six-year sentence designed to remain suspended under supervision. Then introduce the single report detail that makes Boyd test whether the plan can work in real life. Keep the defendant's diagnosis answer, the sentence length of probation, the mental-health-court idea, and the interview outcome for the hearing itself. End on the practical question: is ordinary probation enough, or does this defendant need more structure?",
+  "intro_facts": [
+    {
+      "id": "F1",
+      "fact": "The defendant was charged with harassment of a public servant, described by Boyd as a third-degree felony, and pleaded no contest.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2822.36,
+          "end_s": 2954.56,
+          "quote": "harassment of a public servant ... third deegree felony ... no contest",
+          "note": "Charge classification and plea."
+        }
+      ],
+      "why_it_matters": "It states why she is in court and accurately fixes the plea posture without reciting the full colloquy.",
+      "relevance": {
+        "why_here": "The hearing resolves this felony charge through a negotiated plea.",
+        "payoff_connection": "Boyd's later search for more structured supervision happens after the plea and finding of guilt.",
+        "story_stakes": "The plea exposes the defendant to the negotiated prison term and supervision decision.",
+        "mentioned_by": "Boyd states the charge and the defendant answers no contest."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "fact": "The negotiated punishment was six years in prison and a $1,500 fine with community supervision recommended; Boyd later suspended the prison term and placed the defendant on four years of probation.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2901.88,
+          "end_s": 2911.92,
+          "quote": "according to the plea punishment is to be assessed at six years in the prison there's a 1500 fine and the state recommends Community Supervision",
+          "note": "Negotiated punishment and recommendation."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3365.84,
+          "end_s": 3380.6,
+          "quote": "court is going to sentence you to a $1,500 fine that will be probated six years in the prison suspended and probated for four years",
+          "note": "Sentence actually imposed."
+        }
+      ],
+      "why_it_matters": "It explains both the risk and why Boyd cares whether the supervision plan is workable.",
+      "relevance": {
+        "why_here": "The agreed disposition requires Boyd to decide the sentence and supervision structure.",
+        "payoff_connection": "After imposing probation, Boyd asks whether mental health court could provide closer support.",
+        "story_stakes": "Boyd imposes a six-year prison term but suspends it while placing the defendant on probation.",
+        "mentioned_by": "Boyd reads the plea terms and later pronounces sentence."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "fact": "Before sentencing, Boyd said the report indicated the defendant had been hearing voices and asked whether she had a mental-health diagnosis.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3213.56,
+          "end_s": 3220.36,
+          "quote": "what I read in the report said that she was hearing voices have you ever had a mental health diagnosis",
+          "note": "The report detail and Boyd's question."
+        }
+      ],
+      "why_it_matters": "This is the hinge that moves the hearing from legal procedure to whether the release plan has enough support.",
+      "relevance": {
+        "why_here": "The report is part of the material Boyd reviews before sentencing.",
+        "payoff_connection": "It leads to questions about stable housing, medication, case management, and mental health court.",
+        "story_stakes": "The answer may affect how supervision is structured, though acceptance into a specialty court remains unresolved.",
+        "mentioned_by": "Boyd attributes the information to the report and asks the defendant directly."
+      },
+      "confidence": "high"
+    }
+  ],
+  "excluded_facts": [
+    {
+      "fact": "The defendant said she had been diagnosed with schizophrenia and expected Social Security benefits.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3221.36,
+          "end_s": 3232.0,
+          "quote": "I'm diagnosed from a judge that I was schizophrenic ... I'm supposed to receive you know social security check for it but I don't re see I try and work",
+          "note": "The defendant's own account; no external medical or benefits record is available."
+        }
+      ],
+      "reason": "Keep the diagnosis answer out of the intro so the cold-open question pays off in the hearing. Treat it as self-report, not independently verified medical fact. The benefits detail does not advance the primary story."
+    },
+    {
+      "fact": "The defendant discussed children, adoption, a child in her father's custody through CPS, and Boyd ordered no unsupervised contact with minors.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3335.4,
+          "end_s": 3361.76,
+          "quote": "do you have any children I do ... my dad supports my son ... my other son I had so gave it to the adoption agency ... they have full custody of him was that through CPS yes ma'am",
+          "note": "The family discussion."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3485.28,
+          "end_s": 3495.2,
+          "quote": "no unsupervised contact with minors",
+          "note": "The imposed condition."
+        }
+      ],
+      "reason": "These facts are sensitive and belong to the complete sentencing record, but they do not drive Boyd's later mental-health-court effort. Leading with them would create a second story and risk exploitative packaging."
+    },
+    {
+      "fact": "Counsel said the defendant had prior criminal-trespass cases and had once been homeless.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3445.04,
+          "end_s": 3463.8,
+          "quote": "the criminal trespass and and another Criminal Trespass ... at one point judge she was homeless and I'm sure that's where the criminal trespass is arising out of",
+          "note": "Counsel's limited recollection and explanation."
+        }
+      ],
+      "reason": "Counsel speaks from recollection and qualifies the causal explanation. The detail adds a side history without clarifying the main question of present support."
+    },
+    {
+      "fact": "The defendant said she was considering a monthly injection instead of her current medication routine.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3595.68,
+          "end_s": 3604.72,
+          "quote": "I was thinking about getting the monthly injection instead ... you can talk to your your doctor about that",
+          "note": "Defendant's idea and Boyd's direction to discuss it with her doctor."
+        }
+      ],
+      "reason": "Useful as a natural late-hearing response, but too detailed for the intro and not proof of any future treatment choice."
+    }
+  ],
+  "sample_intro_narration": {
+    "text": "Everything looked settled. She had pleaded no contest, and the deal was built to keep a six-year prison sentence suspended while she served probation. Then Judge Boyd reached one line in the report: the defendant had been hearing voices. What looked like a routine plea had become a harder question—was ordinary probation enough, or did she need something more structured?",
+    "fact_ids": [
+      "F1",
+      "F2",
+      "F3"
+    ]
+  },
+  "mid_video_context_breaks": [],
+  "title_angles": [
+    {
+      "direction": "The report changes the conversation",
+      "title": "One Line in the Report Sent This Plea in a New Direction",
+      "story_promise": "The title promises the report question, Boyd's practical follow-up, and the new review process without disclosing the diagnosis or claiming acceptance into a program.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3213.56,
+          "end_s": 3224.72,
+          "quote": "what I read in the report said that she was hearing voices have you ever had a mental health diagnosis yes I'm diagnosed from a judge that I was schizophrenic",
+          "note": "The line and answer that redirect Boyd's questions."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3617.12,
+          "end_s": 3630.04,
+          "quote": "they are going to interview you for the mental health court if the mental health court ends up accepting you ... they will end up supervising you",
+          "note": "The conditional new direction."
+        }
+      ]
+    },
+    {
+      "direction": "The hearing keeps going",
+      "title": "The Sentence Was Set. But Judge Boyd Wasn't Finished.",
+      "story_promise": "The viewer sees Boyd complete the sentence, then keep working toward a more structured option instead of treating the plea as finished.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3365.84,
+          "end_s": 3380.6,
+          "quote": "court is going to sentence you ... six years in the prison suspended and probated for four years",
+          "note": "The formal sentence."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3526.32,
+          "end_s": 3552.52,
+          "quote": "we can go off the Record ... did you all consider ... placement in the mental health court ... if mental health court would accept her and then y'all can do a motion for new trial",
+          "note": "Boyd continues with a conditional alternative."
+        }
+      ]
+    },
+    {
+      "direction": "The judge tries anyway",
+      "title": "Judge Boyd Read the Report: 'Nothing Hurts a Failure but a Try'",
+      "story_promise": "The viewer gets Boyd's real line, why she believes ordinary probation may be insufficient, and the immediate effort to secure an interview.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3540.92,
+          "end_s": 3571.4,
+          "quote": "nothing hurts a failure but a try ... if mental health court would accept her ... she really needs a case manager for that ... I'll go right now and check",
+          "note": "Verbatim line, reason, and counsel's response."
+        }
+      ]
+    }
+  ],
+  "thumbnail_plan": [
+    {
+      "concept": "A",
+      "hypothesis": "court_of_justice_control",
+      "layout": "Defendant-led documentary crop from the authentic 00:53:42 frame. Retain enough of the right courtroom tile to show counsel and the microphone; omit a separate Boyd cutout and avoid any collage.",
+      "subjects_and_expression": "The defendant is speaking naturally as she begins answering. Her expression is calm and serious, not exaggerated. Counsel remains secondary context.",
+      "background": "Authentic courtroom tile with a restrained documentary grade and subtle edge falloff. No replaced background or added props.",
+      "text": "",
+      "typography": "No headline text. This is the credibility control.",
+      "lighting": "Minimal tonal correction only. Do not add dramatic rim light, face smoothing, or artificial contrast.",
+      "arrow": "None.",
+      "defendant_frame_id": "two-shot-diagnosis-answer-3222",
+      "boyd_frame_id": "",
+      "quote_sources": [],
+      "reason_to_click": "The real courtroom setting and first-person answer support a sober title without turning a health issue into spectacle.",
+      "curiosity_gap": "The title must carry why this routine plea kept going; the image promises an unfiltered answer from court.",
+      "title_pairing": "Best with the report title, which supplies the narrative turn that this deliberately quiet image does not state.",
+      "credibility_risks": "Highly credible but visually ordinary. The existing split-screen frame requires a right-tile crop, and mobile hierarchy may remain weak even after careful framing.",
+      "scores": {
+        "story_clarity": 13,
+        "scroll_stop": 9,
+        "curiosity": 10,
+        "realism": 15,
+        "mobile_readability": 14,
+        "title_pairing": 8,
+        "emotion": 2,
+        "distinctiveness": 3
+      },
+      "total_score": 74,
+      "hard_fail": false
+    },
+    {
+      "concept": "B",
+      "hypothesis": "confrontation",
+      "layout": "Use the authentic 00:53:38 split-screen. Keep Boyd large on the left while speaking and the defendant on the right facing the bench. Tighten both tiles for mobile, but preserve the real left-right relationship and a narrow courtroom strip.",
+      "subjects_and_expression": "Boyd is visibly mid-question with an intent expression. The defendant is serious and attentive in the simultaneous frame; do not replace her expression with a later response.",
+      "background": "Real Zoom courtroom feed from the inspected same-hearing frame. Clean only for legibility; no synthetic courtroom, medical symbols, or diagnostic imagery.",
+      "text": "HEARING VOICES?",
+      "typography": "Two short words in a restrained condensed face, high contrast, placed in the lower center without covering either face. Keep the question mark to reflect Boyd's inquiry, not a diagnosis claim.",
+      "lighting": "Conservative exposure match between tiles. Preserve skin texture and the source's courtroom lighting.",
+      "arrow": "None. The simultaneous two-shot already shows who is asking and answering.",
+      "defendant_frame_id": "two-shot-report-question-3218",
+      "boyd_frame_id": "two-shot-report-question-3218",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3216.08,
+          "end_s": 3217.2,
+          "quote": "hearing voices",
+          "note": "Verbatim report phrase spoken by Boyd."
+        }
+      ],
+      "reason_to_click": "The question reveals the moment the routine plea becomes something more personal and consequential.",
+      "curiosity_gap": "What answer did Boyd hear, and what could she still change after the plea?",
+      "title_pairing": "Best with 'The Sentence Was Set.' The title supplies the late procedural turn; the image supplies the earlier question that caused Boyd's concern.",
+      "credibility_risks": "Mental-health language can become exploitative fast. Keep question framing, avoid red circles or medical graphics, and never present the phrase as a narrator diagnosis. Both faces must remain from the exact 3218 frame.",
+      "scores": {
+        "story_clarity": 17,
+        "scroll_stop": 12,
+        "curiosity": 13,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 9,
+        "emotion": 3,
+        "distinctiveness": 4
+      },
+      "total_score": 86,
+      "hard_fail": false
+    },
+    {
+      "concept": "C",
+      "hypothesis": "reaction_story_moment",
+      "layout": "Use the inspected 00:59:02 simultaneous split-screen. Make Boyd the authority anchor on the left while delivering the line; keep the defendant listening on the right. One exchange, one quote, no evidence collage.",
+      "subjects_and_expression": "Boyd speaks with a measured, slightly encouraging expression. The defendant's neutral listening expression comes from the exact same instant, so no false reaction is created.",
+      "background": "Same-hearing Zoom feed with modest contrast and the actual courtroom visible behind the defendant.",
+      "text": "NOTHING HURTS A FAILURE BUT A TRY",
+      "typography": "Seven-word verbatim line in two compact lines, sentence case or restrained capitals, placed across open lower space and clear of both faces.",
+      "lighting": "Keep both source tiles natural. Match luminance gently without making either subject look composited.",
+      "arrow": "None. An arrow would add clutter and falsely heighten confrontation.",
+      "defendant_frame_id": "two-shot-try-3542",
+      "boyd_frame_id": "two-shot-try-3542",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3541.08,
+          "end_s": 3542.32,
+          "quote": "nothing hurts a failure but a try",
+          "note": "Verbatim Boyd line at the cited frame."
+        }
+      ],
+      "reason_to_click": "The unusual line has warmth and resolve, while the simultaneous frame keeps the promise grounded in the real exchange.",
+      "curiosity_gap": "What had supposedly failed, what is Boyd willing to try, and will it change the defendant's path?",
+      "title_pairing": "Best with the report title. The title explains why the hearing changed; the quote shows Boyd's decision to pursue another option.",
+      "credibility_risks": "Seven words approach the mobile readability limit, and 'failure' can sound punitive without context. Preserve the full sentence, never isolate 'failure,' and do not intensify either expression.",
+      "scores": {
+        "story_clarity": 18,
+        "scroll_stop": 13,
+        "curiosity": 14,
+        "realism": 15,
+        "mobile_readability": 12,
+        "title_pairing": 9,
+        "emotion": 4,
+        "distinctiveness": 4
+      },
+      "total_score": 89,
+      "hard_fail": false
+    }
+  ],
+  "short_plan": {
+    "ruleset": "SHORTS_BRAIN_V1",
+    "decision": "MAKE",
+    "watchability": "A routine plea changes when Boyd asks about diagnosis, medication, and whether ordinary probation can provide enough structure.",
+    "limitation": "Medical details remain self-reported and the specialty-court interview is conditional, so the Short cannot imply diagnosis, admission, or treatment success.",
+    "hook": "What I read in the report said that she was hearing voices. Have you ever had a mental health diagnosis?",
+    "hook_start_s": 3213.56,
+    "hook_end_s": 3220.36,
+    "sequence": [
+      {
+        "edit_order": 1,
+        "source_order": 1,
+        "role": "hook",
+        "start_s": 3213.56,
+        "end_s": 3220.36,
+        "quote": "So let's talk about the—what I read in the report said that she was hearing voices. Have you ever had a mental health diagnosis?",
+        "description": "Open on Boyd's report question and cut before the answer long enough for the curiosity to register.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3213.56,
+            "end_s": 3220.36,
+            "quote": "so let's talk about the what I read in the report said that she was hearing voices have you ever had a mental health diagnosis",
+            "note": "The question."
+          }
+        ]
+      },
+      {
+        "edit_order": 2,
+        "source_order": 2,
+        "role": "answer",
+        "start_s": 3221.36,
+        "end_s": 3224.72,
+        "quote": "Yes. I'm diagnosed from a judge that I was schizophrenic.",
+        "description": "Use the defendant's own answer without adding a narrator's medical claim.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3221.36,
+            "end_s": 3224.72,
+            "quote": "yes I'm diagnosed from a judge that I was schizophrenic",
+            "note": "Self-reported diagnosis."
+          }
+        ]
+      },
+      {
+        "edit_order": 3,
+        "source_order": 3,
+        "role": "reason_for_questions",
+        "start_s": 3286.08,
+        "end_s": 3295.0,
+        "quote": "The reason why I ask these questions is because I'm trying to make sure that you have a stable placement. I don't want to just send you out in the world without a stable placement.",
+        "description": "Boyd states the practical purpose behind the personal questions.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3286.08,
+            "end_s": 3295.0,
+            "quote": "the reason why I ask these questions is because I'm trying to make sure that you have a stable placement I don't want to just send you out in the world without a stable placement",
+            "note": "Boyd's purpose."
+          }
+        ]
+      },
+      {
+        "edit_order": 4,
+        "source_order": 4,
+        "role": "sentence",
+        "start_s": 3375.56,
+        "end_s": 3380.6,
+        "quote": "Six years in the prison, suspended and probated for four years.",
+        "description": "State the real sentence before moving to the later specialty-court discussion.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3375.56,
+            "end_s": 3380.6,
+            "quote": "six years in the prison suspended and probated for four years",
+            "note": "The prison term and probation period."
+          }
+        ]
+      },
+      {
+        "edit_order": 5,
+        "source_order": 5,
+        "role": "new_option",
+        "start_s": 3541.08,
+        "end_s": 3550.48,
+        "quote": "Nothing hurts a failure but a try. So if y'all would like to, and if the State is in agreement, if y all can see if mental health court would accept her.",
+        "description": "After sentencing, Boyd asks the lawyers to test a more structured option without claiming it will accept her.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3541.08,
+            "end_s": 3550.48,
+            "quote": "nothing hurts a failure but a try so if y'all would like to and if the state is in agreement if y all can see if mental health court would accept her",
+            "note": "Boyd's instruction."
+          }
+        ]
+      },
+      {
+        "edit_order": 6,
+        "source_order": 6,
+        "role": "stakes",
+        "start_s": 3558.2,
+        "end_s": 3568.76,
+        "quote": "It's going to put a lot on probation to make sure that she takes her medications, because she really needs a case manager for that. And I don't want her to end up coming back here because she's not taking her medication.",
+        "description": "Boyd names the supervision problem and the consequence she is trying to prevent.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3558.2,
+            "end_s": 3568.76,
+            "quote": "it's going to put a lot on probation to make sure that she takes her medications because she really needs a case manager for that and I don't want her to end up coming back here because she's not taking her medication",
+            "note": "Boyd's stated concern."
+          }
+        ]
+      },
+      {
+        "edit_order": 7,
+        "source_order": 7,
+        "role": "conditional_payoff",
+        "start_s": 3617.12,
+        "end_s": 3630.04,
+        "quote": "They are going to interview you for the mental health court. If the mental health court ends up accepting you, then attorney's going to come back and we'll do a motion for new trial, and they will end up supervising you.",
+        "description": "End on the actual next step and preserve the acceptance condition in the same sentence.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 3617.12,
+            "end_s": 3630.04,
+            "quote": "they are going to interview you for the mental health court if the mental health court ends up accepting you then attorney's going to come back and we'll do a motion for new trial and they will end up supervising you",
+            "note": "Interview and conditional supervision."
+          }
+        ]
+      }
+    ],
+    "payoff": "The defendant receives a mental-health-court interview, not guaranteed admission. If accepted, counsel can return with a motion for new trial and that court can supervise her; the Short must keep every conditional word.",
+    "longform_connection": "The Short uses the same report-question, support concern, imposed sentence, and conditional next step as the long-form. The long-form earns the fuller housing, medication, and case-management discussion.",
+    "chronology_strategy": "chronological",
+    "truthfulness_guard": "All speech remains in source order. The edit may remove routine plea procedure and pauses, but it must not present the self-reported diagnosis as verified medical evidence, move Boyd's post-sentence remarks before the sentence, imply mental health court accepted the defendant, or manufacture a reaction from another timestamp.",
+    "title": "One Report Detail Stopped This Plea Before Sentencing"
+  },
+  "package_coherence_check": "The cold open asks the question that changes Boyd's focus but withholds the answer. The intro gives only the plea and suspended-sentence stakes, then frames the support problem in plain language. The chronological body shows Boyd ask about diagnosis, housing, and medication, impose sentence, then pursue a conditional mental-health-court interview. Title direction one and thumbnail C both promise that Boyd kept working after the formal sentence. The Short preserves the same order and ends on an interview, not an invented acceptance. Every surface therefore tells the same story: a routine plea becomes an effort to build supervision that might work.",
+  "longform_end_cta": {
+    "decision": "USE",
+    "placement": "after_payoff_tail",
+    "payoff_end_s": 3657.48,
+    "breathing_room_s": 0.75,
+    "end_screen_duration_s": 7.0,
+    "spoken_line": "For another Judge Boyd hearing, watch the next case on screen.",
+    "on_screen_text": "WATCH THE NEXT CASE",
+    "youtube_elements": [
+      "related_video",
+      "subscribe"
+    ],
+    "next_video_strategy": "Choose a published hearing with a similarly complete decision about supervision or treatment, without using a person's mental-health crisis as the tease.",
+    "visual_direction": "Let Boyd's final explanation and the courtroom reaction finish, then reserve a restrained case-file tail with room for one related-video element and Subscribe.",
+    "reason": "The hearing resolves the sentence and ends on a clear conditional next step, leaving a clean point for a brief next-case invitation.",
+    "fallback": "If the final courtroom beat cannot be preserved cleanly, omit the CTA until a separate static end-screen slate is explicitly approved; never cover the treatment discussion."
+  },
+  "producer_confidence": {
+    "story_selection": {
+      "score": 93,
+      "uncertain": false,
+      "reason": "The full cached hearing contains a clear turn, an imposed sentence, Boyd's stated concern, an immediate action by counsel, and a conditional interview process. The selector's 84/100 score supports but did not determine the independent MAKE decision."
+    },
+    "cold_open": {
+      "score": 92,
+      "uncertain": true,
+      "reason": "The 6.8-second word-timed question creates curiosity and stops before the answer. The exact audio boundary still needs an ear check before editing."
+    },
+    "factual_context": {
+      "score": 88,
+      "uncertain": true,
+      "reason": "All factual claims come from the cached hearing and exact word ranges. No public record or medical record was used, so the diagnosis remains explicitly self-reported and formal program wording deserves audio review."
+    },
+    "title_package": {
+      "score": 84,
+      "uncertain": true,
+      "reason": "Three distinct truthful directions exist, but mental-health framing demands restraint and none of the concepts has been rendered or tested on mobile. Concept B intentionally scores below 80 as a credibility control."
+    }
+  },
+  "alternative_story_angle": {
+    "angle": "Boyd explains why people sometimes stop medication, and the defendant proposes discussing a monthly injection with her doctor.",
+    "why_legitimate": "The exchange is unusually direct and humane: Boyd grounds her concern in prior representation and research, describes feeling better and side effects as two reasons medication may stop, and the defendant responds with a specific idea.",
+    "why_ranked_lower": "it is a valuable late beat but not the whole hearing's engine. Packaging it as the primary story risks turning general medication discussion into medical advice, while the defendant's future treatment choice and specialty-court acceptance both remain unresolved."
+  }
+}

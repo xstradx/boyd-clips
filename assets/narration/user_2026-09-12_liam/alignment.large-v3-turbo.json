@@ -1,0 +1,80 @@
+{
+  "source_file": "perry_reads_the_evidence.mp3",
+  "source_sha256": "64bed094e04da3ac27c39afd9d7758b02f1cf89b485849f3326edcacbb8161ef",
+  "recognizer": {
+    "package": "faster-whisper",
+    "package_version": "1.2.1",
+    "model": "large-v3-turbo",
+    "device": "cpu",
+    "compute_type": "int8",
+    "local_files_only": true,
+    "language": "en",
+    "language_probability": 1.0,
+    "beam_size": 5,
+    "vad_filter": false,
+    "word_timestamps": true
+  },
+  "media_duration_seconds": 4.5975,
+  "recognizer_duration_seconds": 4.5975625,
+  "requested_script": "This woman thought two years would make Judge Boyd go easy on her—then Boyd reads the evidence.",
+  "recognized_text": "This woman thought two years would make Judge Boyd go easy on her. Then Boyd reads the evidence.",
+  "comparison": {
+    "words_match": true,
+    "punctuation_difference_only": "The requested em dash was recognized as a sentence boundary. All 18 spoken words match in order."
+  },
+  "phrase_cuts": [
+    {
+      "text": "This woman thought two years",
+      "start": 0.0,
+      "end": 1.1
+    },
+    {
+      "text": "would make Judge Boyd go easy on her",
+      "start": 1.1,
+      "end": 2.66
+    },
+    {
+      "text": "then Boyd reads the evidence",
+      "start": 2.84,
+      "end": 4.18
+    }
+  ],
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 2.66,
+      "text": " This woman thought two years would make Judge Boyd go easy on her.",
+      "avg_logprob": -0.14871753255526224,
+      "no_speech_prob": 6.781742593713058e-13,
+      "words": [
+        {"start": 0.0, "end": 0.24, "word": " This", "probability": 0.8305512070655823},
+        {"start": 0.24, "end": 0.46, "word": " woman", "probability": 0.9941794872283936},
+        {"start": 0.46, "end": 0.66, "word": " thought", "probability": 0.9933279752731323},
+        {"start": 0.66, "end": 0.88, "word": " two", "probability": 0.9220898151397705},
+        {"start": 0.88, "end": 1.1, "word": " years", "probability": 0.9992493987083435},
+        {"start": 1.1, "end": 1.26, "word": " would", "probability": 0.996344268321991},
+        {"start": 1.26, "end": 1.4, "word": " make", "probability": 0.9961165189743042},
+        {"start": 1.4, "end": 1.58, "word": " Judge", "probability": 0.917238175868988},
+        {"start": 1.58, "end": 1.88, "word": " Boyd", "probability": 0.9963686168193817},
+        {"start": 1.88, "end": 2.02, "word": " go", "probability": 0.9964005947113037},
+        {"start": 2.02, "end": 2.36, "word": " easy", "probability": 0.9893067479133606},
+        {"start": 2.36, "end": 2.56, "word": " on", "probability": 0.9990296363830566},
+        {"start": 2.56, "end": 2.66, "word": " her.", "probability": 0.9988577365875244}
+      ]
+    },
+    {
+      "start": 2.84,
+      "end": 4.18,
+      "text": " Then Boyd reads the evidence.",
+      "avg_logprob": -0.14871753255526224,
+      "no_speech_prob": 6.781742593713058e-13,
+      "words": [
+        {"start": 2.84, "end": 3.18, "word": " Then", "probability": 0.9941955208778381},
+        {"start": 3.18, "end": 3.5, "word": " Boyd", "probability": 0.9213490188121796},
+        {"start": 3.5, "end": 3.7, "word": " reads", "probability": 0.9955739974975586},
+        {"start": 3.7, "end": 3.82, "word": " the", "probability": 0.9971582889556885},
+        {"start": 3.82, "end": 4.18, "word": " evidence.", "probability": 0.9970510005950928}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,672 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "dAKO7myCd-g:8320",
+    "video_id": "dAKO7myCd-g",
+    "source_url": "https://www.youtube.com/watch?v=dAKO7myCd-g",
+    "docket_date": "2024-03-07",
+    "hearing_start_s": 8320.0,
+    "hearing_end_s": 8999.0,
+    "defendant_name_internal": "Andrew Garcia",
+    "cause_number_internal": "2023 CR 10327",
+    "proceeding_type": "sentencing",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/dAKO7myCd-g/dAKO7myCd-g.transcript.json",
+    "transcript_sha256": "3becf020a4e515d2655b8560905d15608a590c4e0af6b8042668596968dfbbbe",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@8312-9473"
+  },
+  "story_summary": "A jail deputy asks Judge Boyd for deferred adjudication after pleading guilty to tampering with a government record. Prosecutors say at least five people accused him of tasing cadets he supervised without consent; he asks for mercy because this is his first case, he has a new baby, and he plans to marry. Boyd gives him a stark choice—four years of deferred adjudication with 30 days in the same county jail, or a conviction—and then tests his family-support reason against the families of the people he allegedly tased. The supplied hearing window ends as he begins answering Boyd's follow-up, before a final choice and sentence appear.",
+  "video_decision": {
+    "decision": "HOLD",
+    "watchability": "The human story is strong: an authority figure accused of abusing trainees asks to avoid a conviction, receives a concrete jail-or-record choice, and gives Boyd a reason she can turn back on him. The allegations, mitigation, ultimatum, and moral contradiction are easy to follow without legal expertise.",
+    "limitation": "The selected 8320–8999 window is not a complete hearing. It cuts off mid-answer after Boyd asks why he was tasing cadets and contains neither his completed answer nor the final judgment. Do not build a long-form edit until the same-hearing boundary is extended and the actual ruling can be cited inside the case source. This is a source-completeness HOLD, not a weak-story HOLD."
+  },
+  "story_arc": {
+    "setup": {
+      "summary": "Boyd confirms the guilty plea to tampering with a government record. The plea agreement recommends one year in state jail, with the State supporting community supervision but opposing deferred adjudication.",
+      "start_s": 8356.96,
+      "end_s": 8405.64,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8378.14,
+          "end_s": 8405.64,
+          "quote": "you entered a plea to account for tampering with the government record you entered a plea of guilty ... punishment is to be assessed at one year ... in the state jail facility the state recommends community supervision they're opposing your application for deferred adjudication",
+          "note": "Plea posture and disputed sentencing issue as stated on the record."
+        }
+      ]
+    },
+    "escalation": {
+      "summary": "The prosecutor describes repeated allegations involving cadets the defendant supervised, including nonconsensual tasing and a claimed clippers-for-tasing exchange. The defendant asks for deferred adjudication, citing a new baby, a coming wedding, and a first offense, then agrees under cross-examination that the conduct was criminal rather than ordinary workplace harassment.",
+      "start_s": 8464.84,
+      "end_s": 8835.2,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8464.84,
+          "end_s": 8497.56,
+          "quote": "this defendant took advantage of people who he was supposed to be supervising and training in the Bexar County Jail ... At least five individuals claim that this defendant tased them when they were not consenting to it",
+          "note": "Prosecutor's allegation, preserved as a claim rather than narrator fact."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8775.0,
+          "end_s": 8806.1,
+          "quote": "you're asking the judge to give you deferred education on this your first offense yes i am ... i have a new one baby ... i'm gonna get married here in the next couple of weeks ... i asked for if you put on deferred i would greatly appreciate it",
+          "note": "Defense request and defendant's mitigation."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8818.76,
+          "end_s": 8835.2,
+          "quote": "you understand this is more than just some type of workplace harassment, that was criminal conduct you were doing. Yes. ... Correct.",
+          "note": "The defendant's on-record answers to the prosecutor."
+        }
+      ]
+    },
+    "payoff": {
+      "summary": "Boyd offers four years of deferred adjudication with 30 days in the Bexar County Jail, or a conviction. After the defendant says he has a family to support and does not want jail, Boyd answers that the people he allegedly tased were there to support their families too. She asks why he was tasing cadets; the supplied window ends as his answer begins, leaving the actual sentencing endpoint unavailable.",
+      "start_s": 8891.62,
+      "end_s": 8999.0,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8919.08,
+          "end_s": 8932.82,
+          "quote": "I will give you four years deferred adjudication. With four years deferred adjudication as part of your punishment, you're going to the Bexar County Jail today in handcuffs for 30 days, or you will have a guilty conviction on your record. Which do you choose?",
+          "note": "Boyd's repeated statement of the two options."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8935.5,
+          "end_s": 8962.96,
+          "quote": "why don't you want to go to the Bexar County Jail? I have a family to support ... I don't want to be in jail, Your Honor. Well, the people you tased ... they were there to support their families as well. So why were you tasing people?",
+          "note": "Question, family-support answer, and Boyd's immediate comparison."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8990.32,
+          "end_s": 8999.0,
+          "quote": "So why were you tasing cadets? Your Honor, it was, it doesn't make it",
+          "note": "The selected source ends in the middle of the defendant's answer."
+        }
+      ]
+    }
+  },
+  "big_moments": [
+    {
+      "start_s": 8487.08,
+      "end_s": 8526.7,
+      "description": "The prosecutor says at least five people claimed the deputy tased them without consent, sometimes when they were not looking, and says witnesses described him smiling afterward.",
+      "why_it_matters": "This establishes repeated alleged conduct and an abuse-of-authority frame, but the edit must keep every detail attributed to the State.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8487.08,
+          "end_s": 8526.7,
+          "quote": "At least five individuals claim that this defendant tased them when they were not consenting to it, when they were not looking ... the victims would ask them, why did you do that? He would look at them and smile.",
+          "note": "State's summary of witness claims."
+        }
+      ]
+    },
+    {
+      "start_s": 8535.4,
+      "end_s": 8545.26,
+      "description": "The prosecutor says one person asked for clippers and was told, 'I'll give him to you if you let me tase him.'",
+      "why_it_matters": "It is a concrete, memorable allegation that makes the claimed workplace dynamic understandable in one exchange.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8535.4,
+          "end_s": 8545.26,
+          "quote": "one of the victims went to him asking for clippers ... And he said, I'll give him to you if you let me tase him.",
+          "note": "Prosecutor's example, not an independent finding."
+        }
+      ]
+    },
+    {
+      "start_s": 8775.0,
+      "end_s": 8806.1,
+      "description": "The defendant asks for deferred adjudication and points to his first offense, new baby, and coming wedding.",
+      "why_it_matters": "His family-centered request supplies the personal stakes and sets up Boyd's later response.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8775.0,
+          "end_s": 8806.1,
+          "quote": "you're asking the judge to give you deferred education on this your first offense yes i am ... i have a new one baby ... i'm gonna get married here in the next couple of weeks ... if you put on deferred i would greatly appreciate it",
+          "note": "Request and mitigation as spoken."
+        }
+      ]
+    },
+    {
+      "start_s": 8818.76,
+      "end_s": 8835.2,
+      "description": "The prosecutor distinguishes criminal conduct from workplace harassment, and the defendant answers yes and correct.",
+      "why_it_matters": "This keeps the story from becoming a vague workplace-discipline dispute and grounds the guilty posture in his own on-record answers.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8818.76,
+          "end_s": 8835.2,
+          "quote": "this is more than just some type of workplace harassment, that was criminal conduct you were doing. Yes. ... you were committing crimes in the jail. Correct.",
+          "note": "Cross-examination and answers."
+        }
+      ]
+    },
+    {
+      "start_s": 8919.08,
+      "end_s": 8932.82,
+      "description": "Boyd states the choice again: four years of deferred adjudication with 30 days in jail that day, or a guilty conviction.",
+      "why_it_matters": "The legal question becomes a concrete trade a cold viewer can understand immediately.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8919.08,
+          "end_s": 8932.82,
+          "quote": "four years deferred adjudication as part of your punishment, you're going to the Bexar County Jail today in handcuffs for 30 days, or you will have a guilty conviction on your record. Which do you choose?",
+          "note": "The two options exactly as Boyd states them."
+        }
+      ]
+    },
+    {
+      "start_s": 8935.5,
+      "end_s": 8962.96,
+      "description": "Under oath, the defendant says he does not want jail because he supports his family. Boyd answers that the people he allegedly tased were supporting families too.",
+      "why_it_matters": "This is the strongest moral turn: his plea for mercy is tested against the harm described by the State.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8935.5,
+          "end_s": 8962.96,
+          "quote": "why don't you want to go to the Bexar County Jail? I have a family to support ... I don't want to be in jail, Your Honor. Well, the people you tased ... they were there to support their families as well. So why were you tasing people?",
+          "note": "Continuous question, answer, and reply."
+        }
+      ]
+    },
+    {
+      "start_s": 8990.32,
+      "end_s": 8999.0,
+      "description": "Boyd asks why he was tasing cadets; the selected window captures only the beginning of his answer.",
+      "why_it_matters": "This is decisive negative evidence for production readiness: the long-form source stops before the exchange or sentence finishes.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8990.32,
+          "end_s": 8999.0,
+          "quote": "So why were you tasing cadets? Your Honor, it was, it doesn't make it",
+          "note": "Abrupt selected-window endpoint."
+        }
+      ]
+    }
+  ],
+  "cold_open": {
+    "start_s": 8935.5,
+    "end_s": 8943.14,
+    "exact_audio": "And let me ask you this, since you're under oath, why don't you want to go to the Bexar County Jail? I have a family to support.",
+    "why_it_teases": "The question is immediate and personal, and the answer sounds sympathetic before the viewer knows why Boyd asked it. That creates curiosity about both the underlying conduct and Boyd's response.",
+    "spoiler_guard": "Cut after 'support.' Do not include the rest of his explanation, Boyd's comparison to the cadets' families, his later answer, or any sentencing result.",
+    "sources": [
+      {
+        "source_type": "hearing_transcript",
+        "source_id": "hearing-transcript",
+        "start_s": 8935.5,
+        "end_s": 8943.14,
+        "quote": "And let me ask you this, since you're under oath, why don't you want to go to the Bexar County Jail? I have a family to support.",
+        "note": "Exact 7.64-second curiosity exchange."
+      }
+    ]
+  },
+  "intro_angle": "Open on the power reversal, not the case caption: a man who supervised cadets inside the jail is now asking to avoid a conviction. Attribute the tasing claims to prosecutors, give only the guilty plea and family mitigation needed to follow the conflict, and end on the collision between his reason for avoiding jail and the State's account of what happened to the cadets. Do not reveal Boyd's two-option sentence or her family-support reply.",
+  "intro_facts": [
+    {
+      "id": "F1",
+      "fact": "The defendant pleaded guilty to tampering with a government record; the State recommended community supervision but opposed his request for deferred adjudication.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8378.14,
+          "end_s": 8405.64,
+          "quote": "tampering with the government record you entered a plea of guilty ... the state recommends community supervision they're opposing your application for deferred adjudication",
+          "note": "Plea and disputed request."
+        }
+      ],
+      "why_it_matters": "It explains why the hearing is about whether he leaves with deferred adjudication or a conviction, without reciting every waived count or punishment detail.",
+      "relevance": {
+        "why_here": "Boyd is sentencing him after the guilty plea.",
+        "payoff_connection": "The later choice directly contrasts deferred adjudication with a conviction.",
+        "story_stakes": "He is asking the court to avoid an immediate conviction.",
+        "mentioned_by": "Boyd states the plea and sentencing positions on the record."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "fact": "The prosecutor said the defendant supervised and trained cadets in the Bexar County Jail and that at least five people claimed he tased them without consent.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8464.84,
+          "end_s": 8494.76,
+          "quote": "this defendant took advantage of people who he was supposed to be supervising and training in the Bexar County Jail ... At least five individuals claim that this defendant tased them when they were not consenting to it",
+          "note": "State allegation, attributed in narration."
+        }
+      ],
+      "why_it_matters": "It gives the audience the human conflict and power imbalance that make his sentencing request meaningful.",
+      "relevance": {
+        "why_here": "The State uses these allegations to argue against deferred adjudication.",
+        "payoff_connection": "Boyd later tests his family-support reason against the people he allegedly tased.",
+        "story_stakes": "The alleged conduct involved people under his supervision inside a jail.",
+        "mentioned_by": "The prosecutor summarizes the investigator's stipulation and witness claims."
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "F3",
+      "fact": "The defendant asked for deferred adjudication and said he had a new baby, was a first-time offender, and planned to marry within weeks.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8775.0,
+          "end_s": 8806.1,
+          "quote": "you're asking the judge to give you deferred education on this your first offense yes i am ... i have a new one baby i'm a first time offender ... i'm gonna get married here in the next couple of weeks ... if you put on deferred i would greatly appreciate it",
+          "note": "Request and personal mitigation."
+        }
+      ],
+      "why_it_matters": "It humanizes the request without deciding its merit and sets up why his later family-support answer carries weight.",
+      "relevance": {
+        "why_here": "He offers these facts while asking Boyd for deferred adjudication.",
+        "payoff_connection": "Family responsibility becomes the premise Boyd challenges near the end of the selected window.",
+        "story_stakes": "Custody or conviction would affect a new parent preparing to marry.",
+        "mentioned_by": "The defendant states these facts under oath."
+      },
+      "confidence": "high"
+    }
+  ],
+  "excluded_facts": [
+    {
+      "fact": "The prosecutor listed body areas where people said they were tased and described one alleged victim's height and weight.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8513.78,
+          "end_s": 8520.32,
+          "quote": "Some of them were tased on the arms, legs, back, stomach. Multiple people said they did not want to be tased. He did it anyways.",
+          "note": "One portion of the detailed allegation inventory."
+        }
+      ],
+      "reason": "These details may belong in the chronological hearing body, with attribution, but stacking them into the intro would feel prosecutorial and delay the central choice."
+    },
+    {
+      "fact": "The prosecutor said one person was offered clippers if he agreed to be tased.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8535.4,
+          "end_s": 8545.26,
+          "quote": "one of the victims went to him asking for clippers ... I'll give him to you if you let me tase him",
+          "note": "Specific allegation used as a later story beat."
+        }
+      ],
+      "reason": "It is a strong later detail, but using it in the intro would crowd out the cleaner authority, request, and family-pressure setup."
+    },
+    {
+      "fact": "Boyd said punishment would be more than permanent surrender of the defendant's TCO license.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8883.86,
+          "end_s": 8892.94,
+          "quote": "you do need to be punished. And punished is not just permanent surrender of your TCO license. so I'm going to give you a choice",
+          "note": "Boyd's transition into the ultimatum."
+        }
+      ],
+      "reason": "The exact licensing consequence is not needed before the hearing. It belongs with the late sentencing stakes and should not compete with the simpler jail-or-conviction choice."
+    }
+  ],
+  "sample_intro_narration": {
+    "text": "He had supervised cadets inside the Bexar County Jail. Now he was asking Judge Boyd to spare him a conviction after pleading guilty to tampering with a government record. Prosecutors said at least five people accused him of tasing them without consent. With a new baby at home and a wedding ahead, his reason for staying out of jail was about to collide with what prosecutors said happened to those cadets.",
+    "fact_ids": [
+      "F1",
+      "F2",
+      "F3"
+    ]
+  },
+  "mid_video_context_breaks": [
+    {
+      "timestamp_s": 8405.64,
+      "what_needs_explaining": "The opening uses deferred adjudication and community supervision in the same exchange, which can sound like the State is both supporting and opposing leniency.",
+      "proposed_narration": "The State supported community supervision, but opposed the request for deferred adjudication. It wanted the case to end with a conviction.",
+      "why_it_improves": "This separates the supervision recommendation from the fight over conviction status before the prosecutor describes the alleged conduct. It adds no outside legal definition.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8393.68,
+          "end_s": 8405.64,
+          "quote": "punishment is to be assessed at one year ... in the state jail facility the state recommends community supervision they're opposing your application for deferred adjudication",
+          "note": "The two State positions as stated by Boyd."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8605.0,
+          "end_s": 8613.4,
+          "quote": "It's a state's position that he needs to carry this conviction.",
+          "note": "The prosecutor states the requested conviction plainly."
+        }
+      ]
+    }
+  ],
+  "title_angles": [
+    {
+      "direction": "The family contradiction",
+      "title": "He Said His Family Needed Him. Boyd Asked About the Cadets.",
+      "story_promise": "The package promises the defendant's personal reason and Boyd's morally pointed response without converting the tasing allegations into an adjudicated fact or spoiling sentence.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8937.98,
+          "end_s": 8962.96,
+          "quote": "why don't you want to go to the Bexar County Jail? I have a family to support ... the people you tased ... they were there to support their families as well. So why were you tasing people?",
+          "note": "Family answer and Boyd's comparison."
+        }
+      ]
+    },
+    {
+      "direction": "The ultimatum",
+      "title": "Judge Boyd Offered 30 Days in Jail—or a Conviction",
+      "story_promise": "The viewer gets the unusual two-option decision and the reason each option matters, without learning which outcome the defendant ultimately receives.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8919.08,
+          "end_s": 8932.82,
+          "quote": "four years deferred adjudication ... going to the Bexar County Jail today in handcuffs for 30 days, or you will have a guilty conviction on your record. Which do you choose?",
+          "note": "Boyd's stated alternatives."
+        }
+      ]
+    },
+    {
+      "direction": "The alleged conduct",
+      "title": "Prosecutors Said a Jail Deputy Tased Cadets He Supervised",
+      "story_promise": "The title leads with the power imbalance and explicitly attributes the claim, while the hearing answers why the State opposed deferred adjudication.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8464.84,
+          "end_s": 8494.76,
+          "quote": "people who he was supposed to be supervising and training in the Bexar County Jail ... At least five individuals claim that this defendant tased them when they were not consenting to it",
+          "note": "Prosecutor's description and attribution."
+        }
+      ]
+    }
+  ],
+  "thumbnail_plan": [
+    {
+      "concept": "A",
+      "hypothesis": "court_of_justice_control",
+      "layout": "Defendant-led crop from the authentic 02:22:22 split-screen while the prosecutor describes the clippers allegation. Keep Boyd smaller at left and the defendant with both attorneys at right; no cutouts, collage, or synthetic evidence.",
+      "subjects_and_expression": "The defendant looks down while the prosecutor speaks. Boyd listens without an exaggerated reaction. Counsel remain visible as courtroom context rather than extra emotional subjects.",
+      "background": "Original Zoom courtroom feed with restrained contrast and a slight crop of unused black space. Preserve court labels when readable.",
+      "text": "",
+      "typography": "No headline text; this is the documentary credibility control.",
+      "lighting": "Minimal exposure and color balance only. No invented rim light, HDR effect, or face smoothing.",
+      "arrow": "None.",
+      "defendant_frame_id": "two-shot-clippers-8542.0",
+      "boyd_frame_id": "",
+      "quote_sources": [],
+      "reason_to_click": "The image promises a real courtroom account and lets the allegation-led title carry the story.",
+      "curiosity_gap": "What did prosecutors say happened inside the jail, and how will Boyd weigh it?",
+      "title_pairing": "Best with the alleged-conduct title; the quiet image supports credibility while the title supplies specificity.",
+      "credibility_risks": "The frame is honest but visually ordinary, the defendant is not speaking, and three people share the right tile. Mobile hierarchy may be too weak without a careful crop.",
+      "scores": {
+        "story_clarity": 14,
+        "scroll_stop": 9,
+        "curiosity": 10,
+        "realism": 15,
+        "mobile_readability": 12,
+        "title_pairing": 8,
+        "emotion": 3,
+        "distinctiveness": 3
+      },
+      "total_score": 74,
+      "hard_fail": false
+    },
+    {
+      "concept": "B",
+      "hypothesis": "confrontation",
+      "layout": "Use the authentic 02:29:21 split-screen. Make Boyd the larger left-side anchor while keeping the defendant's simultaneous reaction visible on the right. Preserve the real courtroom geometry and one clean text lane below the faces.",
+      "subjects_and_expression": "Boyd is speaking during her immediate family-support reply. The defendant stands at the podium with a restrained, serious expression from the same moment; no reaction is borrowed from later testimony.",
+      "background": "Same-hearing Zoom courtroom feed, cropped and graded conservatively. Keep enough of the bench and podium to prove the exchange is real.",
+      "text": "I DON'T WANT TO BE IN JAIL",
+      "typography": "Six-word verbatim line in condensed uppercase, split across two short lines, placed in the lower black field without covering either face.",
+      "lighting": "Match exposure between the two real tiles only. Retain natural courtroom color and skin texture.",
+      "arrow": "None. Boyd's speaking posture and the defendant's visible response already direct the eye.",
+      "defendant_frame_id": "two-shot-family-retort-8961.0",
+      "boyd_frame_id": "two-shot-family-retort-8961.0",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8951.22,
+          "end_s": 8955.02,
+          "quote": "I don't want to be in jail, Your Honor.",
+          "note": "Defendant's verbatim line immediately before Boyd's response."
+        }
+      ],
+      "reason_to_click": "A former jail deputy saying he does not want jail is an immediate, comprehensible reversal, and Boyd's live response signals scrutiny.",
+      "curiosity_gap": "Why is he facing jail, and what does Boyd say to that reason?",
+      "title_pairing": "Best with the family-contradiction title. The title supplies the cadets; the thumbnail supplies his own reason in his own words.",
+      "credibility_risks": "Use only the 8961.0 same-exchange frame. Do not intensify either expression, isolate counsel as a reaction, or imply the line itself was spoken at the exact captured frame.",
+      "scores": {
+        "story_clarity": 18,
+        "scroll_stop": 12,
+        "curiosity": 13,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 9,
+        "emotion": 4,
+        "distinctiveness": 3
+      },
+      "total_score": 87,
+      "hard_fail": false
+    },
+    {
+      "concept": "C",
+      "hypothesis": "reaction_story_moment",
+      "layout": "Use the authentic 02:28:52 frame at the end of Boyd's repeated ultimatum. Keep Boyd on the left and the defendant centered in the right tile. Crop the two panels as one continuous courtroom exchange, not separate reaction shots.",
+      "subjects_and_expression": "Boyd is speaking and looking toward the record; the defendant looks down while waiting to answer. Both expressions belong to the exact choice moment.",
+      "background": "Same-hearing split-screen with the real bench, seal, podium, and counsel. Remove no people and add no props.",
+      "text": "WHICH DO YOU CHOOSE?",
+      "typography": "Four-word verbatim question in bold sentence-width uppercase, centered in lower black space and clear of all faces.",
+      "lighting": "Gently balance luminance between tiles while preserving natural fluorescent courtroom color.",
+      "arrow": "None. The question and two-panel composition are sufficient.",
+      "defendant_frame_id": "two-shot-choice-8932.5",
+      "boyd_frame_id": "two-shot-choice-8932.5",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 8932.16,
+          "end_s": 8932.82,
+          "quote": "Which do you choose?",
+          "note": "Boyd's verbatim question at the cited frame."
+        }
+      ],
+      "reason_to_click": "The question makes the viewer participate in the sentencing choice without revealing the answer.",
+      "curiosity_gap": "What are the two options, and which one will he accept?",
+      "title_pairing": "Best with the ultimatum title, which names the options while the thumbnail withholds his answer.",
+      "credibility_risks": "Expressions are restrained rather than explosive. Do not replace the defendant's exact choice-moment frame with a later, stronger reaction.",
+      "scores": {
+        "story_clarity": 17,
+        "scroll_stop": 11,
+        "curiosity": 13,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 8,
+        "emotion": 4,
+        "distinctiveness": 3
+      },
+      "total_score": 84,
+      "hard_fail": false
+    }
+  ],
+  "short_plan": {
+    "ruleset": "SHORTS_BRAIN_V1",
+    "decision": "HOLD",
+    "watchability": "The 30-days-or-conviction choice and Boyd's response to the family-support argument create a strong, compact confrontation.",
+    "limitation": "The authorized source ends as the defendant begins answering why he allegedly tased cadets, before the final sentencing result; hold rather than repeat the earlier question-without-answer failure.",
+    "hook": "With four years deferred adjudication as part of your punishment, you're going to the Bexar County Jail today in handcuffs for 30 days, or you will have a guilty conviction on your record. Which do you choose?",
+    "hook_start_s": 8921.6,
+    "hook_end_s": 8932.82,
+    "sequence": [
+      {
+        "edit_order": 1,
+        "source_order": 1,
+        "role": "ultimatum_hook",
+        "start_s": 8921.6,
+        "end_s": 8932.82,
+        "quote": "With four years deferred adjudication as part of your punishment, you're going to the Bexar County Jail today in handcuffs for 30 days, or you will have a guilty conviction on your record. Which do you choose?",
+        "description": "Open on Boyd's complete repeated choice so neither consequence is hidden.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 8921.6,
+            "end_s": 8932.82,
+            "quote": "With four years deferred adjudication as part of your punishment, you're going to the Bexar County Jail today in handcuffs for 30 days, or you will have a guilty conviction on your record. Which do you choose?",
+            "note": "Complete two-option hook."
+          }
+        ]
+      },
+      {
+        "edit_order": 2,
+        "source_order": 2,
+        "role": "question",
+        "start_s": 8935.5,
+        "end_s": 8940.16,
+        "quote": "And let me ask you this, since you're under oath, why don't you want to go to the Bexar County Jail?",
+        "description": "Keep Boyd's under-oath question after the choice.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 8935.5,
+            "end_s": 8940.16,
+            "quote": "And let me ask you this, since you're under oath, why don't you want to go to the Bexar County Jail?",
+            "note": "Question remains directly before its answer."
+          }
+        ]
+      },
+      {
+        "edit_order": 3,
+        "source_order": 3,
+        "role": "answer",
+        "start_s": 8941.62,
+        "end_s": 8955.02,
+        "quote": "I have a family to support. I am the only one that works with my family. My life is focused on degree, and it's, I don't want to be in jail, Your Honor.",
+        "description": "Let the defendant give his full family and jail reason before Boyd responds.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 8941.62,
+            "end_s": 8955.02,
+            "quote": "I have a family to support. I am the only one that works with my family. My life is focused on degree, and it's, I don't want to be in jail, Your Honor.",
+            "note": "Complete answer as transcribed."
+          }
+        ]
+      },
+      {
+        "edit_order": 4,
+        "source_order": 4,
+        "role": "moral_payoff",
+        "start_s": 8955.6,
+        "end_s": 8962.96,
+        "quote": "Well, the people you tased, they just wanted to, I'm assuming they were there to support their families as well. So why were you tasing people?",
+        "description": "End on Boyd's direct comparison and question, without implying it is the final sentence.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 8955.6,
+            "end_s": 8962.96,
+            "quote": "Well, the people you tased, they just wanted to, I'm assuming they were there to support their families as well. So why were you tasing people?",
+            "note": "Boyd's immediate response."
+          }
+        ]
+      }
+    ],
+    "payoff": "Boyd tests the defendant's family-support argument against the people the State says he tased. The Short ends on that moral question, not on an invented sentencing outcome.",
+    "longform_connection": "The Short expresses the same choice-and-accountability story as the proposed long-form package. It can be reviewed as a truthful excerpt, but it does not cure the missing final ruling that keeps the long-form on HOLD.",
+    "chronology_strategy": "chronological",
+    "truthfulness_guard": "Keep all four segments in source order. Do not move Boyd's reply ahead of the defendant's answer, borrow a later reaction, call the tasing allegations findings, or imply that either sentencing option became the final judgment inside this selected range.",
+    "title": "Thirty Days in Handcuffs or a Conviction: He Had to Choose"
+  },
+  "package_coherence_check": "Cold open gives the sympathetic family answer and cuts before Boyd's reply. Intro establishes the authority reversal, guilty plea, attributed tasing allegations, and family stakes. Chronological body then earns the clippers detail, mitigation, two-option sentence, and family comparison. Title direction two plus thumbnail A express the same contradiction; title direction one plus thumbnail C express the same choice. The Short preserves the live exchange. Package is coherent but not production-ready because the selected long-form source ends before the final judgment.",
+  "longform_end_cta": {
+    "decision": "NO_CTA",
+    "placement": "none",
+    "payoff_end_s": 8999,
+    "breathing_room_s": 0,
+    "end_screen_duration_s": 0,
+    "spoken_line": "",
+    "on_screen_text": "",
+    "youtube_elements": [],
+    "next_video_strategy": "",
+    "visual_direction": "",
+    "reason": "The authorized source ends mid-answer before the sentencing choice, so there is no complete video ending to protect or follow with a CTA.",
+    "fallback": "Extend and verify the same hearing through the final sentence first; only then decide whether a payoff-safe end-screen window exists."
+  },
+  "producer_confidence": {
+    "story_selection": {
+      "score": 92,
+      "uncertain": false,
+      "reason": "The selected transcript contains a clear authority reversal, repeated attributed conduct, personal mitigation, a concrete ultimatum, and a strong Boyd response. HOLD is based on missing endpoint, not story weakness."
+    },
+    "cold_open": {
+      "score": 88,
+      "uncertain": true,
+      "reason": "The 7.64-second question-and-answer creates curiosity and cuts before the reply. Word timing and inspected same-hearing frames support it, but an editor must still check the exact audio cut by ear."
+    },
+    "factual_context": {
+      "score": 84,
+      "uncertain": true,
+      "reason": "Plea and defendant statements are direct. Conduct details come through the prosecutor's account and remain attributed. No public record supports a final ruling inside the case package, and some transcript words are imperfect."
+    },
+    "title_package": {
+      "score": 78,
+      "uncertain": true,
+      "reason": "Three distinct grounded directions exist, but all inspected images use the same restrained split-screen and one concept scores below 80. More importantly, no title should ship before the final sentence is inside the selected source."
+    }
+  },
+  "alternative_story_angle": {
+    "angle": "A prosecutor says a jail supervisor made access to clippers conditional on letting him use a Taser.",
+    "why_legitimate": "The clippers allegation is concrete, unusual, easy to understand, and cited to the State's on-record account. It can anchor a later body beat or an allegation-led title with explicit attribution.",
+    "why_ranked_lower": "it is one prosecution allegation rather than the full hearing arc, gives Boyd less narrative agency, and risks sensationalizing a disputed detail when the choice-and-family contradiction provides a stronger, more complete story."
+  }
+}

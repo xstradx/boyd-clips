@@ -1,0 +1,97 @@
+{
+  "text": "This defendant says probation told him not to turn himself in. Judge Boyd challenges that explanation.",
+  "voice": "Microsoft David Desktop",
+  "provider": "Windows local SAPI",
+  "words": [
+    {
+      "text": "This",
+      "start_s": 0.09999999999999999,
+      "character": 0
+    },
+    {
+      "text": "defendant",
+      "start_s": 0.33999999999999997,
+      "character": 5
+    },
+    {
+      "text": "says",
+      "start_s": 0.815,
+      "character": 15
+    },
+    {
+      "text": "probation",
+      "start_s": 1.1099999999999999,
+      "character": 20
+    },
+    {
+      "text": "told",
+      "start_s": 1.72,
+      "character": 30
+    },
+    {
+      "text": "him",
+      "start_s": 2.04,
+      "character": 35
+    },
+    {
+      "text": "not",
+      "start_s": 2.25,
+      "character": 39
+    },
+    {
+      "text": "to",
+      "start_s": 2.475,
+      "character": 43
+    },
+    {
+      "text": "turn",
+      "start_s": 2.58,
+      "character": 46
+    },
+    {
+      "text": "himself",
+      "start_s": 2.875,
+      "character": 51
+    },
+    {
+      "text": "in",
+      "start_s": 3.38,
+      "character": 59
+    },
+    {
+      "text": "Judge",
+      "start_s": 4.05,
+      "character": 63
+    },
+    {
+      "text": "Boyd",
+      "start_s": 4.335,
+      "character": 69
+    },
+    {
+      "text": "challenges",
+      "start_s": 4.625,
+      "character": 74
+    },
+    {
+      "text": "that",
+      "start_s": 5.215,
+      "character": 85
+    },
+    {
+      "text": "explanation",
+      "start_s": 5.41,
+      "character": 90
+    }
+  ],
+  "removed_silence_ranges": [
+    [
+      3.75,
+      4.25
+    ],
+    [
+      6.78,
+      7.51
+    ]
+  ]
+}

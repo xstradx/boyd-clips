@@ -1,0 +1,76 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "bHAuH5U4NYI:742",
+    "video_id": "bHAuH5U4NYI",
+    "source_url": "https://www.youtube.com/watch?v=bHAuH5U4NYI",
+    "docket_date": "2024-03-25",
+    "hearing_start_s": 742.0,
+    "hearing_end_s": 927.0,
+    "defendant_name_internal": "Derek Reyes",
+    "cause_number_internal": "2023-CR-2568",
+    "proceeding_type": "sentencing",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/bHAuH5U4NYI/bHAuH5U4NYI.transcript.json",
+    "transcript_sha256": "23d39e0d83c8c2df6eed67a920594d87070c7a38ad83ec4ede049f1751e7c1f1",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@4375-5006"
+  },
+  "existing_editorial": {
+    "selection_score": 62.0,
+    "selection_decision": "SKIP",
+    "story_angle": "A man who has already pled guilty in a fatal drunk-driving case asks to delay his own prison sentence because the victim's family needs him as a witness against the bar, and Judge Boyd refuses to rule until somebody gives her an actual date.",
+    "money_moment": "After both sides support more time, Boyd asks twice for a specific deposition date. Counsel offers availability instead, so Boyd requires the date before she will rule.",
+    "money_moment_s": 902.48
+  },
+  "visual_evidence": [
+    {
+      "id": "two-shot-civil-explanation-806",
+      "timestamp_s": 806.0,
+      "source_path": "docs/producer_brain_v1/batch_2/reyes_continuance/frames/frame_806.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen during defense counsel's civil-case explanation. Boyd listens in the left tile; the defendant and counsel stand in the right courtroom tile.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-prison-question-853",
+      "timestamp_s": 853.0,
+      "source_path": "docs/producer_brain_v1/batch_2/reyes_continuance/frames/frame_853.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as Boyd raises the difficulty of conducting the deposition in prison; all subjects remain composed and the defendant faces forward.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-family-request-866",
+      "timestamp_s": 866.0,
+      "source_path": "docs/producer_brain_v1/batch_2/reyes_continuance/frames/frame_866.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen while counsel says the family requested the deposition. Boyd is looking down at documents; the defendant and counsel remain visible.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-state-support-900",
+      "timestamp_s": 900.0,
+      "source_path": "docs/producer_brain_v1/batch_2/reyes_continuance/frames/frame_900.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as the State supports giving time for the deposition. Expressions are neutral and procedural.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-specific-date-907",
+      "timestamp_s": 907.0,
+      "source_path": "docs/producer_brain_v1/batch_2/reyes_continuance/frames/frame_907.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen during Boyd's repeated request for a specific date. Boyd is visibly speaking; the defendant and counsel listen in the simultaneous right tile.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-no-ruling-918",
+      "timestamp_s": 918.0,
+      "source_path": "docs/producer_brain_v1/batch_2/reyes_continuance/frames/frame_918.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as Boyd says she needs the complainant's attorney to provide a date before she rules. Boyd is speaking while the other side listens.",
+      "same_hearing": true
+    }
+  ],
+  "public_records": []
+}

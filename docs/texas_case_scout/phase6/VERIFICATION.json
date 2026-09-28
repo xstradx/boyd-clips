@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-09-12T18:41:30.412277+00:00",
+  "database_integrity": "ok",
+  "stored_cases": 17,
+  "current_evaluations": 17,
+  "top_count": 10,
+  "additional_scored": 2,
+  "held_count": 5,
+  "new_discovery_observations": 10,
+  "new_after_deduplication": 9,
+  "original_cases_preserved": 8,
+  "youtube_videos_retained": 52,
+  "scout_tests_passed": 160,
+  "repository_tests_passed": 451,
+  "tests_failed": 0,
+  "phase6_youtube_searches": 30,
+  "phase6_watch_metadata_checks": 9,
+  "wrong_state_video_excluded": "i5oCXkyq5A0: WJLA Arlington VA, uploaded 2015-04-20",
+  "protected_files_changed_since_phase5": [
+    "config/boyd_reference.npy"
+  ],
+  "protected_file_note": "These files changed during the session outside Scout edits and were left untouched. This task did not edit Boyd source/config; the current complete tests directory was rerun.",
+  "no_requests_or_media_downloads": true,
+  "limits": [
+    "No official appeal clearance for the new cases.",
+    "Metadata and publisher statements are not visual playback.",
+    "No inference of footage release rights or free access.",
+    "Live research is agent-assisted; the package alone does not crawl/research automatically."
+  ]
+}

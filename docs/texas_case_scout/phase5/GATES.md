@@ -1,0 +1,9 @@
+# Phase 4 completion, Phase 5 and conditional Phase 6
+
+- [x] Review at most ten existing candidates for public footage and YouTube competition; preserve source attribution, exact dates when available, null unknown views, and bounded search limitations. Do not download or reuse news packages.
+- [x] Implement and test the requested footage classes, saturation score, six weighted opportunity components, request-readiness checks and human-review-only draft text. Preserve evidence and freshness across database imports.
+- [x] Persist JSON and a Top 10 Markdown report (fewer if fewer qualified candidates), with legal holds, source-backed stories, public interest, media, competition, readiness and three factual titles without defendant names.
+- [x] Run Scout and sufficient Boyd checks, verify the isolated database and protected files, and update STATE.md before proceeding to Phase 6. Evidence: 159 Scout tests, 449 full-suite tests, SQLite integrity and current evidence fingerprints; `VERIFICATION.json` brackets Phase 6 protected files.
+- [x] After those gates passed, completed a bounded live run: 17 legitimate cases retained, ten ranked entries, five holds and two additional scored cases. Final manual identity/event/media checks and persistence checks are recorded in `../phase6/RUN-NOTES.md` and `../phase6/VERIFICATION.json`. 160 Scout tests and 451 repository tests passed. No fees, requests, form submissions, messages, news-package downloads or Boyd source/config edits by Scout.
+
+The previous Phase 4 provided public-media evidence but intentionally omitted YouTube. This request now authorizes competition and scoring. Reuse the package's reviewed-evidence imports and metadata-only search pattern; no paid API or hidden provider calls. Source access failures and unfinished verification remain visible rather than becoming positive findings.

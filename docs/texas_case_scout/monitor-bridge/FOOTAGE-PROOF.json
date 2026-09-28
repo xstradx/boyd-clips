@@ -1,0 +1,701 @@
+[
+  {
+    "schema_version": 1,
+    "review_id": "9362426d-2d6b-4771-8a3f-44d90efbcf9d",
+    "checked_at": "2026-09-12T21:29:42.6422318Z",
+    "lead_ref": null,
+    "case_link": null,
+    "title": "Most promising Texas bundle in limited inventory review: HPD critical incident at 2400 Cavalcade, September 19, 2024",
+    "identity": {
+      "incident_key": "hpd|2024-09-19|2400-cavalcade",
+      "incident_number": "132977324",
+      "date": "2024-09-19",
+      "approximate_time": "19:20",
+      "location": "2400 Cavalcade Street, Houston, Texas",
+      "description": "HPD says officers answered a shooting-in-progress call involving a man firing a weapon, officers approached him, three named officers discharged their weapons after HPD says he raised a weapon and tried to fire, and the man fled before officers apprehended him. This is HPD's account, not an independent adjudication.",
+      "agencies": [
+        "Houston Police Department"
+      ],
+      "source_urls": [
+        "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm",
+        "https://www.houstontx.gov/police/ois/2024.htm"
+      ]
+    },
+    "sources": [
+      {
+        "url": "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm",
+        "title": "Suspect Charged in Shooting Incident at 2400 Cavalcade Street"
+      },
+      {
+        "url": "https://www.houstontx.gov/police/ois/2024.htm",
+        "title": "2024 HPD Officer Involved Shooting Incidents"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - King"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=B-68YQTl2D0",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Gray"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=GAnoPegMSqk",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Sosa"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Redd"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=fxRy34qOe5U",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Pierson"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Dashcam 1"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Dashcam 2"
+      },
+      {
+        "url": "https://www.youtube.com/watch?v=JfZv9uYFNUI",
+        "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade"
+      }
+    ],
+    "searches": [
+      {
+        "query": "site:houstontx.gov/police/nr/2024 sep 19 2024 2400 Cavalcade Houston officer involved shooting",
+        "outcome": "Found the official HPD news release, incident number, event narrative, and names of the three officers HPD says discharged weapons.",
+        "source_urls": [
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      },
+      {
+        "query": "site:youtube.com/@HPDCriticalIncidents 2024-09-19 2400 Cavalcade",
+        "outcome": "Search did not enumerate the component uploads reliably; exact URLs came from the existing HPD channel cache and were checked live in a browser.",
+        "source_urls": [
+          "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+          "https://www.youtube.com/watch?v=B-68YQTl2D0",
+          "https://www.youtube.com/watch?v=GAnoPegMSqk",
+          "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+          "https://www.youtube.com/watch?v=fxRy34qOe5U",
+          "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+          "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+          "https://www.youtube.com/watch?v=JfZv9uYFNUI"
+        ]
+      }
+    ],
+    "recordings": [
+      {
+        "recording_id": "king-bwc",
+        "url": "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+        "agency": "Houston Police Department",
+        "officer_id": "King",
+        "camera_id": null,
+        "recording_type": "BODYCAM",
+        "duration_seconds": 460,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT7M40S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Officer surname and perspective type come from the official channel title; raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      },
+      {
+        "recording_id": "gray-bwc",
+        "url": "https://www.youtube.com/watch?v=B-68YQTl2D0",
+        "agency": "Houston Police Department",
+        "officer_id": "Gray",
+        "camera_id": null,
+        "recording_type": "BODYCAM",
+        "duration_seconds": 403,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT6M43S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Officer surname and perspective type come from the official channel title; raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=B-68YQTl2D0",
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      },
+      {
+        "recording_id": "sosa-bwc",
+        "url": "https://www.youtube.com/watch?v=GAnoPegMSqk",
+        "agency": "Houston Police Department",
+        "officer_id": "Sosa",
+        "camera_id": null,
+        "recording_type": "BODYCAM",
+        "duration_seconds": 409,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT6M49S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Officer surname and perspective type come from the official channel title; raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=GAnoPegMSqk",
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      },
+      {
+        "recording_id": "redd-bwc",
+        "url": "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+        "agency": "Houston Police Department",
+        "officer_id": "Redd",
+        "camera_id": null,
+        "recording_type": "BODYCAM",
+        "duration_seconds": 394,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT6M34S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Redd is not among the three officers named in the news release as discharging a weapon; role is not established. Raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      },
+      {
+        "recording_id": "pierson-bwc",
+        "url": "https://www.youtube.com/watch?v=fxRy34qOe5U",
+        "agency": "Houston Police Department",
+        "officer_id": "Pierson",
+        "camera_id": null,
+        "recording_type": "BODYCAM",
+        "duration_seconds": 219,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT3M39S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Pierson is not among the three officers named in the news release as discharging a weapon; role is not established. Raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=fxRy34qOe5U",
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      },
+      {
+        "recording_id": "dashcam-1",
+        "url": "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+        "agency": "Houston Police Department",
+        "officer_id": null,
+        "camera_id": "Dashcam 1",
+        "recording_type": "DASHCAM",
+        "duration_seconds": 327,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT5M27S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. This is a police dashcam perspective, not another officer bodycam. Raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=vyH5QZQ2T-M"
+        ]
+      },
+      {
+        "recording_id": "dashcam-2",
+        "url": "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+        "agency": "Houston Police Department",
+        "officer_id": null,
+        "camera_id": "Dashcam 2",
+        "recording_type": "DASHCAM",
+        "duration_seconds": 312,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Live YouTube page exposed the canonical title, PT5M12S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. This is a police dashcam perspective, not another officer bodycam. Raw/full status was not inspectable."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=eN8fssRzNpQ"
+        ]
+      },
+      {
+        "recording_id": "hpd-combined-critical-incident",
+        "url": "https://www.youtube.com/watch?v=JfZv9uYFNUI",
+        "agency": "Houston Police Department",
+        "officer_id": null,
+        "camera_id": null,
+        "recording_type": "OTHER",
+        "duration_seconds": 1426,
+        "access": "ACCESS_BLOCKED",
+        "inspection": {
+          "method": "metadata_only",
+          "checked_at": "2026-09-12T21:29:42.6422318Z",
+          "event_match": "MATCHED",
+          "coverage": "UNKNOWN",
+          "observations": "Official HPD combined critical-incident upload. Live page exposed title, PT23M46S duration, and 2024-10-17 upload date but required age verification. It is a compilation/reference edit and does not count as an additional camera perspective."
+        },
+        "source_urls": [
+          "https://www.youtube.com/watch?v=JfZv9uYFNUI",
+          "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+        ]
+      }
+    ],
+    "inventory": {
+      "basis": "OFFICIAL_PARTIAL",
+      "source_urls": [
+        "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+        "https://www.youtube.com/watch?v=B-68YQTl2D0",
+        "https://www.youtube.com/watch?v=GAnoPegMSqk",
+        "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+        "https://www.youtube.com/watch?v=fxRy34qOe5U",
+        "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+        "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+        "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+      ],
+      "expected_cameras": [
+        {
+          "camera_key": "hpd:king:bwc",
+          "agency": "Houston Police Department",
+          "officer_id": "King",
+          "camera_id": null,
+          "recording_type": "BODYCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["king-bwc"]
+        },
+        {
+          "camera_key": "hpd:gray:bwc",
+          "agency": "Houston Police Department",
+          "officer_id": "Gray",
+          "camera_id": null,
+          "recording_type": "BODYCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["gray-bwc"]
+        },
+        {
+          "camera_key": "hpd:sosa:bwc",
+          "agency": "Houston Police Department",
+          "officer_id": "Sosa",
+          "camera_id": null,
+          "recording_type": "BODYCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["sosa-bwc"]
+        },
+        {
+          "camera_key": "hpd:redd:bwc",
+          "agency": "Houston Police Department",
+          "officer_id": "Redd",
+          "camera_id": null,
+          "recording_type": "BODYCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["redd-bwc"]
+        },
+        {
+          "camera_key": "hpd:pierson:bwc",
+          "agency": "Houston Police Department",
+          "officer_id": "Pierson",
+          "camera_id": null,
+          "recording_type": "BODYCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["pierson-bwc"]
+        },
+        {
+          "camera_key": "hpd:dashcam:1",
+          "agency": "Houston Police Department",
+          "officer_id": null,
+          "camera_id": "Dashcam 1",
+          "recording_type": "DASHCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["dashcam-1"]
+        },
+        {
+          "camera_key": "hpd:dashcam:2",
+          "agency": "Houston Police Department",
+          "officer_id": null,
+          "camera_id": "Dashcam 2",
+          "recording_type": "DASHCAM",
+          "publicly_obtainable": "UNKNOWN",
+          "recording_ids": ["dashcam-2"]
+        }
+      ],
+      "known_missing": [],
+      "notes": "Five named BWC uploads and two dashcam uploads are present on HPD's official channel. HPD's news release names King, Gray, and Sosa as the three officers who discharged weapons. It does not enumerate every responding officer or state that these five BWC uploads exhaust all responding cameras. Current playback requires YouTube age verification, so practical acquisition remains unproven."
+    },
+    "local_assets": [],
+    "sync": {
+      "status": "NOT_CHECKED",
+      "method": null,
+      "checked_at": null,
+      "recording_ids": [],
+      "evidence_path": null,
+      "notes": "No media was downloaded or synchronized. Unique incident timeline span is unknown; overlapping camera durations must not be summed."
+    },
+    "missing_information": [
+      "Official complete responding-officer and camera inventory is not established.",
+      "Current environment cannot play or acquire the HPD videos because YouTube requires age verification.",
+      "Whether each component upload is a raw/full recording or a curated excerpt is unknown.",
+      "Unique synchronized timeline span is unknown; the listed durations overlap.",
+      "The official event narrative covers setup, shooting, flight, apprehension, and medical transport, but current video access does not prove which of those beats appear in the component recordings.",
+      "HPD's news release and component video titles use 2400 Cavalcade, while HPD's OIS index lists the same incident number and date at 1700 Cavalcade."
+    ]
+  },
+  {
+    "schema_version": 1,
+    "review_id": "41129cc6-8a14-46f1-99c9-abe01200b4b3",
+    "checked_at": "2026-09-12T21:44:36.3022791Z",
+    "lead_ref": null,
+    "case_link": null,
+    "title": "Operational alternate: Denver Police traffic stop at 200 S Julian Street, August 23, 2025",
+    "identity": {
+      "incident_key": "denver|2025-08-23|200-s-julian-traffic-stop",
+      "incident_number": null,
+      "date": "2025-08-23",
+      "approximate_time": null,
+      "location": "200 S Julian Street, Denver, Colorado",
+      "description": "Denver's official recordings page identifies this event only as a traffic stop and links one public Google Drive folder containing twelve separately named MP4 files.",
+      "agencies": [
+        "Denver Police Department"
+      ],
+      "source_urls": [
+        "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+        "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+      ]
+    },
+    "sources": [
+      {
+        "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+        "title": "Publicly Released Recordings Pursuant to C.R.S. section 24-31-902"
+      },
+      {
+        "url": "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing",
+        "title": "08-23-2025 - 200 S Julian St - Traffic Stop"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1xCBqKftwD5Qy4EVqwBlpg5AzYbPJWkpD/view",
+        "title": "200 S Julian - Traffc Stop 12.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1BADvEQhWRXhWs2yDZ1j0ibdtB_QJHPwv/view",
+        "title": "200 S Julian St - Traffic Stop 1.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1FZiVmZg0v4OeRPX4Rx0rmtK8IdA87nUE/view",
+        "title": "200 S Julian St - Traffic Stop 2.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1dmdy74_nDEvUUeyD5yMzM_SrhBB0HP5X/view",
+        "title": "200 S Julian St - Traffic Stop 3.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1yT6KLrvAPxSfhwxBNAGKdnt6hjdH6s_3/view",
+        "title": "200 S Julian St - Traffic Stop 4.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1ixghQY3uP4TSPOjWAQf_9KDJFbbE6HyL/view",
+        "title": "200 S Julian St - Traffic Stop 5.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1gcvHf9q4tkXyjLKs-9gg1khjDgCPDSvY/view",
+        "title": "200 S Julian St - Traffic Stop 6.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1tWjAOGqkw21ZEonKy57RTlETZfhfXRVB/view",
+        "title": "200 S Julian St - Traffic Stop 7.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1bRWRccHx0eXC28Uj2vEWtIT2zCmAnRMt/view",
+        "title": "200 S Julian St - Traffic Stop 8.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1Pw4bkc7JQc1GhqQyyrxp_6MHpHWgfBvS/view",
+        "title": "200 S Julian St - Traffic Stop 9.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1bPONVm97Z2DRT7VMcbkWytpV4LyGmKSd/view",
+        "title": "200 S Julian St - Traffic Stop 10.mp4"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1OoHJg5349wezFJiiqQdgHvl4wLGwdJlD/view",
+        "title": "200 S Julian St - Traffic Stop 11.mp4"
+      }
+    ],
+    "searches": [
+      {
+        "query": "Denver Police publicly released recordings August 23 2025 200 S Julian",
+        "outcome": "Direct search did not surface the folder. The current official Denver recordings page lists the incident and links the public Drive folder.",
+        "source_urls": [
+          "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+          "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+        ]
+      }
+    ],
+    "recordings": [
+      {
+        "recording_id": "traffic-stop-12",
+        "url": "https://drive.google.com/file/d/1xCBqKftwD5Qy4EVqwBlpg5AzYbPJWkpD/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC570M",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 390.036,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 6:30. A sampled frame showed the Axon overlay 2025-08-23 22:06:25 -0600 and device AXON BODY 4 D01AC570M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1xCBqKftwD5Qy4EVqwBlpg5AzYbPJWkpD/view"]
+      },
+      {
+        "recording_id": "traffic-stop-1",
+        "url": "https://drive.google.com/file/d/1BADvEQhWRXhWs2yDZ1j0ibdtB_QJHPwv/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AA3995",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 329.236,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 5:29. A sampled frame showed the Axon overlay 2025-08-23 21:54:57 -0600 and device AXON BODY 4 D01AA3995. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1BADvEQhWRXhWs2yDZ1j0ibdtB_QJHPwv/view"]
+      },
+      {
+        "recording_id": "traffic-stop-2",
+        "url": "https://drive.google.com/file/d/1FZiVmZg0v4OeRPX4Rx0rmtK8IdA87nUE/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AA3995",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 262.336,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 4:22. A sampled frame showed the Axon overlay 2025-08-23 22:00:47 -0600 and device AXON BODY 4 D01AA3995. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1FZiVmZg0v4OeRPX4Rx0rmtK8IdA87nUE/view"]
+      },
+      {
+        "recording_id": "traffic-stop-3",
+        "url": "https://drive.google.com/file/d/1dmdy74_nDEvUUeyD5yMzM_SrhBB0HP5X/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC645M",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 320.404,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 5:20. A sampled frame showed the Axon overlay 2025-08-23 21:55:02 -0600 and device AXON BODY 4 D01AC645M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1dmdy74_nDEvUUeyD5yMzM_SrhBB0HP5X/view"]
+      },
+      {
+        "recording_id": "traffic-stop-4",
+        "url": "https://drive.google.com/file/d/1yT6KLrvAPxSfhwxBNAGKdnt6hjdH6s_3/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC645M",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 350.42,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 5:50. A sampled frame showed the Axon overlay 2025-08-23 22:02:36 -0600 and device AXON BODY 4 D01AC645M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1yT6KLrvAPxSfhwxBNAGKdnt6hjdH6s_3/view"]
+      },
+      {
+        "recording_id": "traffic-stop-5",
+        "url": "https://drive.google.com/file/d/1ixghQY3uP4TSPOjWAQf_9KDJFbbE6HyL/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC0487",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 194.496,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 3:14. A sampled frame showed the Axon overlay 2025-08-23 21:54:22 -0600 and device AXON BODY 4 D01AC0487. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1ixghQY3uP4TSPOjWAQf_9KDJFbbE6HyL/view"]
+      },
+      {
+        "recording_id": "traffic-stop-6",
+        "url": "https://drive.google.com/file/d/1gcvHf9q4tkXyjLKs-9gg1khjDgCPDSvY/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AA232Q",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 1023,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Google Drive reported public link access and browser playback succeeded. The player showed 17:03. The opening overlay showed 2025-08-23 21:55:50 -0600 and AXON BODY 4 D01AA232Q. Additional sampled frames at 8:20 and 15:52 showed the stopped-vehicle scene, officers, and later activity with a blurred subject and several officers. Sampling establishes a playable bodycam segment, not complete narrative coverage or officer identity."
+        },
+        "source_urls": [
+          "https://drive.google.com/file/d/1gcvHf9q4tkXyjLKs-9gg1khjDgCPDSvY/view",
+          "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+        ]
+      },
+      {
+        "recording_id": "traffic-stop-7",
+        "url": "https://drive.google.com/file/d/1tWjAOGqkw21ZEonKy57RTlETZfhfXRVB/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC570M",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 115.54,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 1:56. A sampled frame showed the Axon overlay 2025-08-23 21:55:38 -0600 and device AXON BODY 4 D01AC570M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1tWjAOGqkw21ZEonKy57RTlETZfhfXRVB/view"]
+      },
+      {
+        "recording_id": "traffic-stop-8",
+        "url": "https://drive.google.com/file/d/1bRWRccHx0eXC28Uj2vEWtIT2zCmAnRMt/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC570M",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 200.767,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 3:21. A sampled frame showed the Axon overlay 2025-08-23 22:01:50 -0600 and device AXON BODY 4 D01AC570M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1bRWRccHx0eXC28Uj2vEWtIT2zCmAnRMt/view"]
+      },
+      {
+        "recording_id": "traffic-stop-9",
+        "url": "https://drive.google.com/file/d/1Pw4bkc7JQc1GhqQyyrxp_6MHpHWgfBvS/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AA196M",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 395.049,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 6:35. A sampled frame showed the Axon overlay 2025-08-23 21:54:26 -0600 and device AXON BODY 4 D01AA196M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1Pw4bkc7JQc1GhqQyyrxp_6MHpHWgfBvS/view"]
+      },
+      {
+        "recording_id": "traffic-stop-10",
+        "url": "https://drive.google.com/file/d/1bPONVm97Z2DRT7VMcbkWytpV4LyGmKSd/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": null,
+        "recording_type": "BODYCAM",
+        "duration_seconds": 319.081,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 5:19. A sampled opening frame showed an Axon Body 4 overlay dated 2025-08-23 at 21:52:46 -0600, but glare/privacy masking obscured the device suffix after D01AC, so this file was not counted as a separate confirmed camera. Officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1bPONVm97Z2DRT7VMcbkWytpV4LyGmKSd/view"]
+      },
+      {
+        "recording_id": "traffic-stop-11",
+        "url": "https://drive.google.com/file/d/1OoHJg5349wezFJiiqQdgHvl4wLGwdJlD/view",
+        "agency": "Denver Police Department",
+        "officer_id": null,
+        "camera_id": "AXON BODY 4 D01AC148P",
+        "recording_type": "BODYCAM",
+        "duration_seconds": 525.481,
+        "access": "PUBLIC_DIRECT",
+        "inspection": {
+          "method": "playback",
+          "checked_at": "2026-09-12T21:44:36.3022791Z",
+          "event_match": "MATCHED",
+          "coverage": "EXCERPT",
+          "observations": "Live Google Drive preview and playback succeeded. The player showed 8:46. A sampled frame showed the Axon overlay 2025-08-23 22:04:11 -0600 and device AXON BODY 4 D01AC148P. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+        },
+        "source_urls": ["https://drive.google.com/file/d/1OoHJg5349wezFJiiqQdgHvl4wLGwdJlD/view"]
+      }
+    ],
+    "inventory": {
+      "basis": "OFFICIAL_PARTIAL",
+      "source_urls": [
+        "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+        "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+      ],
+      "expected_cameras": [
+        {"camera_key":"denver:axon-body-4-d01aa3995","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AA3995","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-1","traffic-stop-2"]},
+        {"camera_key":"denver:axon-body-4-d01ac645m","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AC645M","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-3","traffic-stop-4"]},
+        {"camera_key":"denver:axon-body-4-d01ac0487","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AC0487","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-5"]},
+        {"camera_key":"denver:axon-body-4-d01aa232q","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AA232Q","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-6"]},
+        {"camera_key":"denver:axon-body-4-d01ac570m","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AC570M","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-7","traffic-stop-8","traffic-stop-12"]},
+        {"camera_key":"denver:axon-body-4-d01aa196m","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AA196M","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-9"]},
+        {"camera_key":"denver:axon-body-4-d01ac148p","agency":"Denver Police Department","officer_id":null,"camera_id":"AXON BODY 4 D01AC148P","recording_type":"BODYCAM","publicly_obtainable":"YES","recording_ids":["traffic-stop-11"]}
+      ],
+      "known_missing": [],
+      "notes": "The official Denver page links a public folder containing twelve separately named MP4 files. Live preview/playback classified all twelve as Axon Body 4 recordings. Visible overlays prove at least seven distinct device IDs; files 1/2, 3/4, and 7/8/12 are repeated segments from the same respective devices. Traffic Stop 10 has a visually obscured device suffix and is not counted as an additional camera. The folder does not identify officers or state that it exhausts every responding-officer camera."
+    },
+    "local_assets": [],
+    "sync": {
+      "status": "NOT_CHECKED",
+      "method": null,
+      "checked_at": null,
+      "recording_ids": [],
+      "evidence_path": null,
+      "notes": "No MP4 files were downloaded or synchronized in this review. Visible Axon start clocks plus player durations indicate an approximately continuous 20:11 union from 21:52:46 to about 22:12:57 if device clocks are trusted. Existing local audio/offset artifacts are historical supporting evidence only, and current offsets.json has large bad-triangle inconsistencies, so no clean all-file audio sync or exact unique story duration is claimed."
+    },
+    "missing_information": [
+      "Officer names and a complete responding-officer inventory are not published on the folder page.",
+      "Traffic Stop 10 is visibly Axon Body 4, but its device suffix is obscured; it may duplicate one of the seven confirmed devices or represent another camera.",
+      "No MP4 files were downloaded in this review, so this bundle is not ready to edit.",
+      "A clean all-file audio sync is not verified; the approximately 20:11 clock-addressable union depends on trusting the visible device clocks and is not full story duration.",
+      "The official page labels the event only as a traffic stop. Sampled frames prove multiple police perspectives and show the stop scene, officers, a blurred subject, and later police activity, but full setup, action, arrest, and aftermath coverage remains unverified."
+    ]
+  }
+]

@@ -1,0 +1,792 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "jdzBCVXENUk:1157",
+    "video_id": "jdzBCVXENUk",
+    "source_url": "https://www.youtube.com/watch?v=jdzBCVXENUk",
+    "docket_date": "2024-07-30",
+    "hearing_start_s": 1157.0,
+    "hearing_end_s": 3095.0,
+    "defendant_name_internal": "Alexander Joseph Castro",
+    "cause_number_internal": "2022 CR 11862",
+    "proceeding_type": "motion_hearing",
+    "guilt_posture": "accused",
+    "transcript_path": "work/jdzBCVXENUk/jdzBCVXENUk.transcript.json",
+    "transcript_sha256": "25d675880c86256f92e6a61604b7ae52a0228b68c47f0f491bbd4cb7acd9c41c",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@3777-5473"
+  },
+  "story_summary": "A defense lawyer argues that a serious, evidence-heavy manslaughter trial cannot safely be rushed, then reveals a personal deadline: non-refundable tickets for a Saturday cruise. Judge Boyd says taxpayer-funded court can run on Saturday, turns the cruise excuse into a dry courtroom exchange, and keeps jury selection on schedule. The human conflict is not vacation versus work alone; it is counsel's travel plans colliding with his duty to protect an accused client's defense.",
+  "video_decision": {
+    "decision": "MAKE",
+    "watchability": "The hearing earns a video because dense pretrial arguments build a real time-pressure problem, then the cruise disclosure converts that pressure into a conflict any viewer understands. Boyd supplies a clean on-camera answer, counsel explains the client-centered risk of rushing, and the court gives a definite scheduling consequence.",
+    "limitation": "The strongest story begins late, after about twenty-five minutes of technical evidence argument. The body needs severe but chronological trimming, and the package must not reduce counsel's continuance request to a joke: he also put case preparation, fairness, and ineffective assistance on the record. The accused is largely a silent bystander, so this is judge-versus-lawyer rather than judge-versus-defendant."
+  },
+  "story_arc": {
+    "setup": {
+      "summary": "The parties dispute how jurors may hear alcohol-related evidence in a manslaughter case. Boyd bars an intoxication theory unless the state first approaches and requires a later evidentiary ruling on impairment or consumption evidence.",
+      "start_s": 1157.24,
+      "end_s": 1677.08,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1237.04,
+          "end_s": 1256.64,
+          "quote": "he's not charged with intoxication ... he's charged with man solder",
+          "note": "Cached ASR renders manslaughter as 'man solder'; counsel distinguishes the charged offense from intoxication."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1497.24,
+          "end_s": 1526.88,
+          "quote": "number one that's been granted ... number two you'll need to approach",
+          "note": "Boyd states the pretrial limits before the jury hears the evidence."
+        }
+      ]
+    },
+    "escalation": {
+      "summary": "The state asks to show jurors the damaged vehicles. Defense argues that years in storage may have changed them and that an in-person viewing would add shock rather than proof; Boyd defers the ruling until she sees the vehicles herself.",
+      "start_s": 1740.88,
+      "end_s": 2649.84,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1740.88,
+          "end_s": 1759.76,
+          "quote": "the state's motion and they want to have the jury view evidence outside the courtroom",
+          "note": "Boyd introduces the vehicle-viewing dispute."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2220.24,
+          "end_s": 2239.4,
+          "quote": "it would be done for the shock value ... that evidence can be put into the record fairly through videos or or or photographs",
+          "note": "Defense explains why the physical vehicles could prejudice jurors."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2350.84,
+          "end_s": 2379.16,
+          "quote": "I'll need to see the vehicles as well to make a ruling ... I will make my ruling once I see the vehicles",
+          "note": "Boyd leaves the motion unresolved pending her own inspection."
+        }
+      ]
+    },
+    "payoff": {
+      "summary": "Counsel returns to his continuance request, points to the size of the case and his Saturday trip, and warns that rushing could harm the defense. Boyd says she will hold court Saturday if needed, assures him he will make the cruise, denies the delay, and keeps jury selection and testimony on schedule.",
+      "start_s": 2650.32,
+      "end_s": 3009.8,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2680.12,
+          "end_s": 2729.44,
+          "quote": "got on vacation on Saturday ... this case is that whole box ... there's two buddy three buddy cams that are at least 6 hours",
+          "note": "Counsel ties the requested delay to both his trip and the amount of evidence."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2730.2,
+          "end_s": 2752.0,
+          "quote": "my salary is paid by the taxpayers ... I will be here on Saturday ... I have non-refundable tickets leaving on Saturday",
+          "note": "The core schedule collision appears in one continuous exchange."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2968.12,
+          "end_s": 2994.76,
+          "quote": "trying to rush this case through to its natural end ... motion for continuance is toied ... we're going to pick a jury this afternoon",
+          "note": "Cached ASR renders the final ruling word as 'toied'; the scored source and immediate scheduling identify the audible ruling as denial."
+        }
+      ]
+    }
+  },
+  "big_moments": [
+    {
+      "start_s": 1237.04,
+      "end_s": 1526.88,
+      "description": "Boyd separates intoxication from the charged manslaughter theory and sets approach-before-use limits on the disputed evidence.",
+      "why_it_matters": "This establishes a serious trial with contested proof, not a routine scheduling hearing.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1237.04,
+          "end_s": 1256.64,
+          "quote": "he's not charged with intoxication ... he's charged with man solder",
+          "note": "ASR error retained in quote; counsel identifies the manslaughter charge."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1497.24,
+          "end_s": 1526.88,
+          "quote": "number one that's been granted ... number two you'll need to approach",
+          "note": "Boyd gives the evidentiary limits."
+        }
+      ]
+    },
+    {
+      "start_s": 1740.88,
+      "end_s": 2374.0,
+      "description": "The parties fight over whether jurors should see the actual damaged vehicles, and Boyd says she must inspect them before deciding.",
+      "why_it_matters": "The dispute shows why counsel sees the trial as large and unpredictable, which makes his later timing concern credible.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1740.88,
+          "end_s": 1759.76,
+          "quote": "they want to have the jury view evidence outside the courtroom",
+          "note": "The state seeks an out-of-court jury view."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2350.84,
+          "end_s": 2374.0,
+          "quote": "I'll need to see the vehicles as well to make a ruling",
+          "note": "The motion remains open until Boyd sees the cars."
+        }
+      ]
+    },
+    {
+      "start_s": 2720.24,
+      "end_s": 2744.0,
+      "description": "After hearing about hours of body-camera footage, Boyd says taxpayers fund her salary and she will sit on Saturday if the trial needs it.",
+      "why_it_matters": "Boyd turns the abstract schedule problem into a clear public-duty answer before counsel reveals the cruise details.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2720.24,
+          "end_s": 2744.0,
+          "quote": "there's two buddy three buddy cams that are at least 6 hours ... my salary is paid by the taxpayers ... I will be here on Saturday",
+          "note": "Workload and Boyd's weekend response are adjacent in the source."
+        }
+      ]
+    },
+    {
+      "start_s": 2744.56,
+      "end_s": 2775.96,
+      "description": "Counsel discloses non-refundable Saturday tickets and a cruise; Boyd jokes that she may be saving his life, then puts his wife comment on the record.",
+      "why_it_matters": "This is the hearing's most memorable tonal turn and the strongest packaging moment.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2744.56,
+          "end_s": 2775.96,
+          "quote": "I have non-refundable tickets leaving on Saturday ... I've heard so many bad things about cruises I may be I may be saving your life ... my wife's making me go judge ... let's put that on the record",
+          "note": "All lines occur in order in one exchange."
+        }
+      ]
+    },
+    {
+      "start_s": 2800.28,
+      "end_s": 2994.76,
+      "description": "Counsel insists the request protects his client and warns against rushing; Boyd keeps the trial moving and schedules jury selection for that afternoon.",
+      "why_it_matters": "The final argument restores the serious client stakes before the court supplies a concrete consequence.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2800.28,
+          "end_s": 2828.88,
+          "quote": "I'm the only one who knows really anything about this case ... I don't want to bake into the case any ineffective claim",
+          "note": "Counsel states the client-centered basis for his concern."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2968.12,
+          "end_s": 2994.76,
+          "quote": "trying to rush this case through to its natural end ... motion for continuance is toied ... we're going to pick a jury this afternoon",
+          "note": "ASR ruling error retained; immediate schedule confirms no postponement."
+        }
+      ]
+    }
+  ],
+  "cold_open": {
+    "start_s": 2744.56,
+    "end_s": 2752.2,
+    "exact_audio": "Judge, if I may, I'm actually—I've got, um, vacation notes on file. I have non-refundable tickets leaving on Saturday.",
+    "why_it_teases": "A lawyer mentioning non-refundable Saturday tickets in the middle of a manslaughter trial creates immediate, understandable tension. The line makes viewers ask why this belongs in court and how Boyd will respond.",
+    "spoiler_guard": "Cut before Boyd asks where he is headed and before counsel says cruise. Do not include Boyd's weekend-court answer, joke, assurance, or ruling in the cold open.",
+    "sources": [
+      {
+        "source_type": "hearing_transcript",
+        "source_id": "hearing-transcript",
+        "start_s": 2744.56,
+        "end_s": 2752.2,
+        "quote": "judge if I may I'm actually I've got um vacation notes on file I have non-refundable tickets leaving on Saturday",
+        "note": "Exact cold-open words; punctuation added only for spoken readability."
+      }
+    ]
+  },
+  "intro_angle": "Open on two clocks: a serious trial that may run long and a lawyer's paid-for Saturday trip. Establish that counsel's concern includes protecting the accused from a rushed defense, then hand viewers back to the hearing with one question: does the trial move, or does court run into the weekend?",
+  "intro_facts": [
+    {
+      "id": "manslaughter-and-punishment-stakes",
+      "fact": "The lawyers describe Mr. Castro as accused of manslaughter, and defense counsel later says the punishment range under discussion is probation or two to twenty years if he is convicted.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1237.04,
+          "end_s": 1256.64,
+          "quote": "he's not charged with intoxication ... he's charged with man solder",
+          "note": "ASR splits manslaughter into 'man solder'; accused posture retained."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 3076.0,
+          "end_s": 3094.96,
+          "quote": "convicted it's jury for punishment ... pration eligible as well ... we're looking at probation or 2 to 20",
+          "note": "Boyd and counsel discuss possible punishment only in the event of conviction."
+        }
+      ],
+      "why_it_matters": "It tells viewers why rushing the trial could matter far beyond counsel's travel plans.",
+      "relevance": {
+        "why_here": "The hearing concerns motions immediately before jury selection in the manslaughter case.",
+        "payoff_connection": "Counsel's ineffective-assistance warning lands because the accused faces a meaningful punishment range.",
+        "story_stakes": "The accused's liberty, not the cruise, is the central legal stake.",
+        "mentioned_by": "Defense counsel and Judge Boyd on the hearing record."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "evidence-volume-and-time-pressure",
+      "fact": "Counsel describes multiple body-camera recordings, some at least six hours long, and says he expected a five-day trial.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2720.24,
+          "end_s": 2729.44,
+          "quote": "there's two buddy three buddy cams that are at least 6 hours",
+          "note": "ASR renders body cams as 'buddy' cams; the quantity and six-hour duration are audible in context."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2939.0,
+          "end_s": 2950.2,
+          "quote": "State said it' be three or four days and I and I've said from the beginning it's going to be a 5day trial",
+          "note": "Counsel contrasts the state's estimate with his own."
+        }
+      ],
+      "why_it_matters": "It proves the timing dispute did not arise from a bare vacation excuse; counsel was dealing with a large trial record.",
+      "relevance": {
+        "why_here": "The evidence volume explains why finishing before Saturday was contested.",
+        "payoff_connection": "Boyd's promise to sit Saturday answers the stated workload problem directly.",
+        "story_stakes": "A rushed presentation could affect the quality of the defense.",
+        "mentioned_by": "Defense counsel during the continuance argument."
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "continuance-cruise-and-defense-risk",
+      "fact": "Defense counsel says he has a vacation letter on file and non-refundable tickets leaving Saturday, while also warning that rushing could create an ineffective-assistance issue for his client.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2744.56,
+          "end_s": 2752.2,
+          "quote": "vacation notes on file I have non-refundable tickets leaving on Saturday",
+          "note": "Counsel states the personal schedule conflict."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2800.28,
+          "end_s": 2828.88,
+          "quote": "I'm the only one who knows really anything about this case ... I don't want to bake into the case any ineffective claim",
+          "note": "Counsel states the legal concern behind the request."
+        }
+      ],
+      "why_it_matters": "This is the central contradiction: a relatable personal deadline inside a request that counsel frames as necessary for a fair defense.",
+      "relevance": {
+        "why_here": "It is the subject of the motion Boyd must resolve.",
+        "payoff_connection": "Boyd answers both parts by keeping the trial on schedule and saying court can run Saturday.",
+        "story_stakes": "The request affects both counsel's trip and the accused's representation.",
+        "mentioned_by": "Defense counsel, with Boyd responding on the record."
+      },
+      "confidence": "high"
+    }
+  ],
+  "excluded_facts": [
+    {
+      "fact": "Detailed distinctions among intoxication, impairment, alcohol consumption, and Rule 403 balancing.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1237.04,
+          "end_s": 1476.56,
+          "quote": "we're not trying to say intoxication ... impaired that's something that again that word may not come up",
+          "note": "The body can retain a short version of the dispute."
+        }
+      ],
+      "reason": "The distinctions matter to the legal motion but overload the intro and delay the human schedule conflict."
+    },
+    {
+      "fact": "The full argument over deterioration, photographs, experts, and whether jurors should inspect the vehicles outside.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1840.08,
+          "end_s": 2374.0,
+          "quote": "the condition that they are in today is not the condition that they were in two years ago ... I'll need to see the vehicles as well to make a ruling",
+          "note": "Useful body context, not opening narration."
+        }
+      ],
+      "reason": "It supports trial complexity but is too procedural for the intro; one plain sentence about a large evidence record does the job."
+    },
+    {
+      "fact": "The state alleges that the accused used his truck as a deadly weapon and drove at excessive speed.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2410.16,
+          "end_s": 2448.08,
+          "quote": "indictment it says deadly weapon ... used his truck as a deadly weapon ... we've alleged excessive speed",
+          "note": "These are prosecution allegations from a pretrial motion, not findings."
+        }
+      ],
+      "reason": "These disputed allegations are not needed to understand the continuance conflict and could overstate guilt in an accused case."
+    }
+  ],
+  "sample_intro_narration": {
+    "text": "One lawyer had two clocks running: a manslaughter trial and a Saturday cruise he'd already paid for. A man's future was on the line, and the lawyer said the case was too big to rush. Judge Boyd had already heard about the vacation. The question was simple: would the trial move, or would everyone be back in court on Saturday?",
+    "fact_ids": [
+      "manslaughter-and-punishment-stakes",
+      "evidence-volume-and-time-pressure",
+      "continuance-cruise-and-defense-risk"
+    ]
+  },
+  "mid_video_context_breaks": [
+    {
+      "timestamp_s": 2650.32,
+      "what_needs_explaining": "Why the upcoming cruise is not the only reason counsel seeks more time.",
+      "proposed_narration": "After the evidence fights, counsel returns to a request he filed earlier. He says this case is too large to rush—and his vacation starts Saturday.",
+      "why_it_improves": "The bridge preserves counsel's client-centered argument before the funny exchange, preventing the edit from portraying the motion as only a personal favor request.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2650.32,
+          "end_s": 2729.44,
+          "quote": "had a a motion on our motion for continuance two weeks ago ... got on vacation on Saturday ... this case is that whole box",
+          "note": "Counsel links the earlier filing, vacation, and case size."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2800.28,
+          "end_s": 2828.88,
+          "quote": "I don't want to bake into the case any ineffective claim",
+          "note": "Later line confirms the defense-quality concern."
+        }
+      ]
+    }
+  ],
+  "title_angles": [
+    {
+      "direction": "Public Duty",
+      "title": "Judge Boyd Was Ready to Hold Court Through Saturday",
+      "story_promise": "Boyd answers a lawyer's time pressure with a taxpayer-duty line and a willingness to keep working through the weekend.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2730.2,
+          "end_s": 2744.0,
+          "quote": "my salary is paid by the taxpayers ... I will be here on Saturday so we're gonna get it done",
+          "note": "Title paraphrases Boyd's exact response without revealing the formal ruling."
+        }
+      ]
+    },
+    {
+      "direction": "Schedule Collision",
+      "title": "A Lawyer's Saturday Cruise Collided With a Manslaughter Trial",
+      "story_promise": "A paid-for trip meets an unpredictable criminal-trial schedule, with neither side willing to give up its deadline.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2744.56,
+          "end_s": 2757.96,
+          "quote": "I have non-refundable tickets leaving on Saturday ... I'm going to Florida and going on the cruise",
+          "note": "Counsel identifies the trip."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 1237.04,
+          "end_s": 1256.64,
+          "quote": "he's charged with man solder",
+          "note": "ASR split of manslaughter retained."
+        }
+      ]
+    },
+    {
+      "direction": "On-the-Record Irony",
+      "title": "\"My Wife's Making Me Go\"—Then It Went on the Record",
+      "story_promise": "A lawyer's offhand explanation becomes the line Boyd insists the courtroom preserve.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2765.84,
+          "end_s": 2775.96,
+          "quote": "my wife's making me go judge ... let's put that on the record",
+          "note": "The title's quoted words are verbatim in the cached transcript."
+        }
+      ]
+    }
+  ],
+  "thumbnail_plan": [
+    {
+      "concept": "A",
+      "hypothesis": "court_of_justice_control",
+      "layout": "Use the intact 45:32 split-screen as a restrained documentary frame: Boyd left, accused and counsel right, courthouse audience behind them. Add a narrow header in the existing black band; do not create a confrontation composite.",
+      "subjects_and_expression": "Boyd is neutral and attentive while counsel addresses the bench. No reaction is amplified or borrowed from another moment.",
+      "background": "Unaltered courtroom feed with the real Bexar County seal, bench, lectern, and audience.",
+      "text": "COURT ON SATURDAY",
+      "typography": "Small editorial sans serif, white on black, one line with wide tracking.",
+      "lighting": "Natural courtroom exposure with only light sharpening and matched white balance.",
+      "arrow": "None.",
+      "defendant_frame_id": "two-shot-case-volume-2726.0",
+      "boyd_frame_id": "two-shot-case-volume-2726.0",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2735.72,
+          "end_s": 2744.0,
+          "quote": "if we need to be here on Saturday ... I will be here on Saturday",
+          "note": "Unquoted display phrase accurately condenses Boyd's verbatim line."
+        }
+      ],
+      "reason_to_click": "The formal courtroom image gives the unusual weekend phrase credibility.",
+      "curiosity_gap": "What forced a criminal trial into a possible Saturday session?",
+      "title_pairing": "Best with On-the-Record Irony, because the title provides personality while the thumbnail keeps documentary seriousness.",
+      "credibility_risks": "The source frame is visually flat and the lawyer is not dominant, so scroll-stop power is limited even with clean text.",
+      "scores": {
+        "story_clarity": 15,
+        "scroll_stop": 9,
+        "curiosity": 10,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 8,
+        "emotion": 2,
+        "distinctiveness": 3
+      },
+      "total_score": 75,
+      "hard_fail": false
+    },
+    {
+      "concept": "B",
+      "hypothesis": "confrontation",
+      "layout": "Use the single same-hearing split-screen frame at 45:45. Keep Boyd large on the left and crop the right panel so counsel remains visible at the lectern with the accused still present but secondary. Put three-word text in unused black space above, never over a face.",
+      "subjects_and_expression": "Boyd looks toward the courtroom; counsel is actively addressing her. The accused remains neutral and smaller, avoiding any invented reaction.",
+      "background": "Real Zoom courtroom split-screen only; no ship, vacation stock, or composited travel imagery.",
+      "text": "NON-REFUNDABLE TICKETS",
+      "typography": "Large condensed white capitals with one muted yellow emphasis on TICKETS; maximum three lines.",
+      "lighting": "Keep credible courtroom color and contrast; lift faces modestly without cinematic recoloring.",
+      "arrow": "None.",
+      "defendant_frame_id": "two-shot-tickets-2745.0",
+      "boyd_frame_id": "two-shot-tickets-2745.0",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2750.12,
+          "end_s": 2752.2,
+          "quote": "I have non-refundable tickets leaving on Saturday",
+          "note": "Thumbnail text is a verbatim phrase from counsel."
+        }
+      ],
+      "reason_to_click": "The phrase is strange inside a courtroom and makes the scheduling collision clear before viewers know how Boyd answers.",
+      "curiosity_gap": "Why is a lawyer discussing non-refundable tickets during a manslaughter trial?",
+      "title_pairing": "Best with Schedule Collision; thumbnail supplies the concrete object while the title supplies the trial context.",
+      "credibility_risks": "Counsel stands at the far right of the source frame, so the crop must keep him recognizable and must not make the neutral accused look like the speaker.",
+      "scores": {
+        "story_clarity": 17,
+        "scroll_stop": 11,
+        "curiosity": 13,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 8,
+        "emotion": 3,
+        "distinctiveness": 4
+      },
+      "total_score": 84,
+      "hard_fail": false
+    },
+    {
+      "concept": "C",
+      "hypothesis": "reaction_story_moment",
+      "layout": "Use only the same 46:14 source frame. Crop Boyd's forward-facing response on the left and keep counsel visible on the right edge; preserve the accused between them at smaller scale. Place quote text in the upper black band and a subtle pointer toward counsel, not the accused.",
+      "subjects_and_expression": "Boyd is visibly responding; counsel is the quoted speaker; the accused stays neutral. No face comes from a different time.",
+      "background": "Same-hearing Zoom split-screen with no travel props or synthetic background.",
+      "text": "MY WIFE'S MAKING ME GO",
+      "typography": "Bold white capitals in two short lines; smaller than Concept A to fit without covering faces.",
+      "lighting": "Preserve source lighting; slightly raise local contrast around Boyd and counsel only.",
+      "arrow": "One thin neutral pointer from text toward counsel at the right edge so the quote is not attributed to the accused.",
+      "defendant_frame_id": "two-shot-wife-record-2774.0",
+      "boyd_frame_id": "two-shot-wife-record-2774.0",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 2765.84,
+          "end_s": 2767.88,
+          "quote": "my wife's making me go judge she'll kill me",
+          "note": "Displayed portion is verbatim; the thumbnail omits the trailing hyperbole."
+        }
+      ],
+      "reason_to_click": "The personal excuse and Boyd's visible response promise a human courtroom exchange rather than a legal lecture.",
+      "curiosity_gap": "Why did a lawyer say this in court, and why did Boyd put it on the record?",
+      "title_pairing": "Best with Public Duty; title gives Boyd's boundary while thumbnail gives counsel's explanation.",
+      "credibility_risks": "At mobile size the central accused may look like the speaker. Pointer placement and counsel crop must solve that; otherwise reject this concept.",
+      "scores": {
+        "story_clarity": 15,
+        "scroll_stop": 11,
+        "curiosity": 13,
+        "realism": 14,
+        "mobile_readability": 12,
+        "title_pairing": 8,
+        "emotion": 2,
+        "distinctiveness": 3
+      },
+      "total_score": 78,
+      "hard_fail": false
+    }
+  ],
+  "short_plan": {
+    "ruleset": "SHORTS_BRAIN_V1",
+    "decision": "HOLD",
+    "watchability": "The Saturday-court boundary, cruise reveal, client-centered concern, and denied delay contain a strong Short once a tighter honest cut is selected.",
+    "limitation": "The current eight-range outline totals 130 seconds, more than twice the 59-second ceiling; hold it for a transcript-and-audio compression pass that preserves source order and counsel's defense concern.",
+    "hook": "there's two buddy three buddy cams that are at least 6 hours",
+    "hook_start_s": 2720.24,
+    "hook_end_s": 2729.44,
+    "sequence": [
+      {
+        "edit_order": 1,
+        "source_order": 1,
+        "role": "Workload",
+        "start_s": 2720.24,
+        "end_s": 2729.44,
+        "quote": "there's two buddy three buddy cams that are at least 6 hours",
+        "description": "Counsel establishes that the case contains hours of body-camera footage.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2720.24,
+            "end_s": 2729.44,
+            "quote": "there's two buddy three buddy cams that are at least 6 hours",
+            "note": "ASR renders body cams as buddy cams."
+          }
+        ]
+      },
+      {
+        "edit_order": 2,
+        "source_order": 2,
+        "role": "Boundary",
+        "start_s": 2730.2,
+        "end_s": 2744.0,
+        "quote": "my salary is paid by the taxpayers and guess what if we need to be here on Saturday ... I will be here on Saturday so we're gonna get it done",
+        "description": "Boyd says public duty, not the weekend, controls the schedule.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2730.2,
+            "end_s": 2744.0,
+            "quote": "my salary is paid by the taxpayers ... I will be here on Saturday so we're gonna get it done",
+            "note": "Hook line remains in its original source position."
+          }
+        ]
+      },
+      {
+        "edit_order": 3,
+        "source_order": 3,
+        "role": "Reveal",
+        "start_s": 2744.56,
+        "end_s": 2757.96,
+        "quote": "I've got um vacation notes on file I have non-refundable tickets leaving on Saturday ... I'm going to Florida and going on the cruise",
+        "description": "Counsel reveals the non-refundable tickets and cruise.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2744.56,
+            "end_s": 2757.96,
+            "quote": "vacation notes on file I have non-refundable tickets leaving on Saturday ... going on the cruise",
+            "note": "The trip details follow Boyd's Saturday line without reordering."
+          }
+        ]
+      },
+      {
+        "edit_order": 4,
+        "source_order": 4,
+        "role": "Dry turn",
+        "start_s": 2759.52,
+        "end_s": 2765.44,
+        "quote": "I've heard so many bad things about cruises I may be I may be saving your life",
+        "description": "Boyd answers the cruise with a dry joke.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2759.52,
+            "end_s": 2765.44,
+            "quote": "I've heard so many bad things about cruises I may be I may be saving your life",
+            "note": "Verbatim same-exchange line."
+          }
+        ]
+      },
+      {
+        "edit_order": 5,
+        "source_order": 5,
+        "role": "Record moment",
+        "start_s": 2765.84,
+        "end_s": 2775.96,
+        "quote": "my wife's making me go judge she'll kill me ... let's put that on the record",
+        "description": "Counsel blames the trip on his wife; Boyd immediately says to put it on the record.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2765.84,
+            "end_s": 2775.96,
+            "quote": "my wife's making me go judge she'll kill me ... let's put that on the record",
+            "note": "No reaction is borrowed from another moment."
+          }
+        ]
+      },
+      {
+        "edit_order": 6,
+        "source_order": 6,
+        "role": "Assurance",
+        "start_s": 2776.96,
+        "end_s": 2799.28,
+        "quote": "this is going to be done ... you will get on your cruise ... oh well you you'll make it",
+        "description": "Boyd says the case will finish and assures counsel he will make the trip.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2776.96,
+            "end_s": 2799.28,
+            "quote": "this is going to be done ... you will get on your cruise ... you'll make it",
+            "note": "Ordered omissions preserve the exchange without inventing dialogue."
+          }
+        ]
+      },
+      {
+        "edit_order": 7,
+        "source_order": 7,
+        "role": "Client stakes",
+        "start_s": 2800.28,
+        "end_s": 2828.88,
+        "quote": "I'm the only one who knows really anything about this case ... I don't want to bake into the case any ineffective claim",
+        "description": "Counsel says his concern is also the quality of the accused's defense.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2800.28,
+            "end_s": 2828.88,
+            "quote": "I'm the only one who knows really anything about this case ... I don't want to bake into the case any ineffective claim",
+            "note": "This prevents the Short from framing the request as pure vacation comedy."
+          }
+        ]
+      },
+      {
+        "edit_order": 8,
+        "source_order": 8,
+        "role": "Ruling and schedule",
+        "start_s": 2968.12,
+        "end_s": 2994.76,
+        "quote": "we're going to pick a jury this afternoon",
+        "description": "After counsel's final warning about rushing, Boyd rules on the continuance and says jury selection will happen that afternoon.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 2968.12,
+            "end_s": 2994.76,
+            "quote": "trying to rush this case through to its natural end ... motion for continuance is toied ... we're going to pick a jury this afternoon",
+            "note": "ASR renders the denial word as 'toied'; immediate scheduling preserves the actual outcome."
+          }
+        ]
+      }
+    ],
+    "payoff": "The delay is refused, jury selection remains that afternoon, and Boyd's promise to keep court moving becomes the consequence rather than a punch line.",
+    "longform_connection": "The Short sells the same conflict as the long-form: trial workload and client duty collide with the Saturday cruise, then Boyd keeps the case on schedule.",
+    "chronology_strategy": "chronological",
+    "truthfulness_guard": "Keep every beat in source order. Do not make Boyd's taxpayer line appear to answer the cruise disclosure, because she says it just before counsel states the ticket details. Retain counsel's ineffective-assistance concern before the ruling so the edit does not mock or distort his motion.",
+    "title": "Judge Boyd Said This Trial Could Continue Through Saturday"
+  },
+  "package_coherence_check": "Cold open, intro, titles, thumbnails, long-form arc, and Short all promise the same story: a lawyer's Saturday cruise collides with the time demands of defending an accused man in a manslaughter trial. None names the accused publicly, asserts guilt, or claims the cruise was counsel's only basis for seeking a continuance. Title direction 1 plus thumbnail A is the clearest package. Thumbnail C needs special care because the neutral accused stands between Boyd and the speaking lawyer.",
+  "longform_end_cta": {
+    "decision": "USE",
+    "placement": "after_payoff_tail",
+    "payoff_end_s": 3009.8,
+    "breathing_room_s": 0.75,
+    "end_screen_duration_s": 7.0,
+    "spoken_line": "For another Judge Boyd hearing, watch the next case on screen.",
+    "on_screen_text": "WATCH THE NEXT CASE",
+    "youtube_elements": [
+      "related_video",
+      "subscribe"
+    ],
+    "next_video_strategy": "Choose a published hearing where an unusual personal request collides with serious courtroom stakes; verify the comparison before naming the next case.",
+    "visual_direction": "Keep the denial and final schedule intact, allow the courtroom beat to land, then reserve a restrained case-file tail with space for the related-video and Subscribe elements.",
+    "reason": "Boyd gives a complete answer and the scheduling conflict resolves on camera, so a short next-case invitation can follow without interrupting the decision.",
+    "fallback": "If the source ends too tightly after the denial, omit the CTA until a separate static end-screen slate is explicitly approved; do not freeze or cover the ruling."
+  },
+  "producer_confidence": {
+    "story_selection": {
+      "score": 93,
+      "uncertain": false,
+      "reason": "The cruise conflict, client-centered objection, Boyd response, and scheduling consequence all occur on camera in one hearing."
+    },
+    "cold_open": {
+      "score": 96,
+      "uncertain": false,
+      "reason": "The 7.6-second line is unusual, self-contained, and cuts before the destination, joke, or ruling."
+    },
+    "factual_context": {
+      "score": 86,
+      "uncertain": true,
+      "reason": "The hearing supports all selected facts, but cached ASR mangles manslaughter, body cam, and the denial word. No local public-record excerpt independently confirms the charge language or cause metadata."
+    },
+    "title_package": {
+      "score": 83,
+      "uncertain": true,
+      "reason": "The story has strong words but only moderate still imagery: counsel is near the frame edge and the silent accused is more visually central than the speaking lawyer."
+    }
+  },
+  "alternative_story_angle": {
+    "angle": "Should jurors see the wrecked vehicles in person?",
+    "why_legitimate": "The state argues that photographs cannot convey size, damage, power, or speed; defense says an in-person viewing risks shock, changed conditions, and lay speculation. Boyd hears both sides and says she must inspect the vehicles before ruling.",
+    "why_ranked_lower": "the motion ends without a decision in this hearing, depends on technical evidentiary context, and lacks the clean human payoff of the cruise-versus-Saturday-court conflict."
+  }
+}

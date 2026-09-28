@@ -1,0 +1,60 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "bHAuH5U4NYI:4383",
+    "video_id": "bHAuH5U4NYI",
+    "source_url": "https://www.youtube.com/watch?v=bHAuH5U4NYI",
+    "docket_date": "2024-03-25",
+    "hearing_start_s": 4383.0,
+    "hearing_end_s": 4998.0,
+    "defendant_name_internal": "Jules Regine Alonzo",
+    "cause_number_internal": "2022-CR-7775",
+    "proceeding_type": "probation_revocation",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/bHAuH5U4NYI/bHAuH5U4NYI.transcript.json",
+    "transcript_sha256": "23d39e0d83c8c2df6eed67a920594d87070c7a38ad83ec4ede049f1751e7c1f1",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@4375-5006"
+  },
+  "existing_editorial": {
+    "selection_score": 91.0,
+    "selection_decision": "MAKE",
+    "story_angle": "Asked what she has done in a year on probation, a woman answers 'nothing' and blames the court for releasing her; Judge Boyd traces the excuse through the conditions she did not complete and changes the terms of supervision.",
+    "money_moment": "The defendant says she was supposed to be in custody and the court let her out; Boyd asks why she is acting as though that makes the missed reporting the court's fault.",
+    "money_moment_s": 4610.58
+  },
+  "visual_evidence": [
+    {
+      "id": "defendant-excuse-4610.6",
+      "timestamp_s": 4610.6,
+      "source_path": "work/bHAuH5U4NYI/bHAuH5U4NYI_4383_4359-5021.mp4",
+      "subject": "defendant",
+      "description": "Same-hearing courtroom frame while the defendant begins her explanation; she is centered in the right tile, looking toward the bench with her mouth open mid-sentence.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-reply-4624.0",
+      "timestamp_s": 4624.0,
+      "source_path": "work/bHAuH5U4NYI/bHAuH5U4NYI_4383_4359-5021.mp4",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame during Boyd's immediate reply; Boyd is visibly speaking in the left tile while the defendant faces forward in the right tile.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-inventory-4691.4",
+      "timestamp_s": 4691.4,
+      "source_path": "work/bHAuH5U4NYI/bHAuH5U4NYI_4383_4359-5021.mp4",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame as Boyd begins 'So you've done nothing'; the defendant's reaction is visible in the opposite tile.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-silence-4701.0",
+      "timestamp_s": 4701.0,
+      "source_path": "work/bHAuH5U4NYI/bHAuH5U4NYI_4383_4359-5021.mp4",
+      "subject": "two_shot",
+      "description": "Same-hearing held-pause frame after Boyd asks what the defendant has done; both faces remain visible and the defendant looks down before answering.",
+      "same_hearing": true
+    }
+  ],
+  "public_records": []
+}

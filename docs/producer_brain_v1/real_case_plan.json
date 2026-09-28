@@ -1,0 +1,742 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "bHAuH5U4NYI:4383",
+    "video_id": "bHAuH5U4NYI",
+    "source_url": "https://www.youtube.com/watch?v=bHAuH5U4NYI",
+    "docket_date": "2024-03-25",
+    "hearing_start_s": 4383.0,
+    "hearing_end_s": 4998.0,
+    "defendant_name_internal": "Jules Regine Alonzo",
+    "cause_number_internal": "2022-CR-7775",
+    "proceeding_type": "probation_revocation",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/bHAuH5U4NYI/bHAuH5U4NYI.transcript.json",
+    "transcript_sha256": "23d39e0d83c8c2df6eed67a920594d87070c7a38ad83ec4ede049f1751e7c1f1",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@4375-5006"
+  },
+  "story_summary": "The parties arrive with an agreement that would keep the defendant on community supervision and change her conditions. Boyd does not accept the premise at face value: she asks what the defendant has done with the chance she already received. The defendant says the court let her out when she expected to remain in custody, but that explanation collapses as Boyd checks missed reporting, parenting classes, drug-testing calls, and employment one by one. What begins as a treatment proposal becomes a broader decision about custody, where she may live, and contact with minors.",
+  "video_decision": {
+    "decision": "MAKE",
+    "watchability": "This is a complete excuse-to-receipt story, not merely a revocation hearing. A simple claim creates immediate tension, Boyd tests it against a series of concrete obligations, the defendant repeatedly answers no, and the consequences expand in a way the viewer can follow without understanding Texas procedure.",
+    "limitation": "The strongest final material involves the defendant's child and CPS. It is consequential but more sensitive and context-heavy than the clean primary premise, so the package should lead with the failed explanation rather than family details."
+  },
+  "story_arc": {
+    "setup": {
+      "summary": "The defendant pleads true to two months of missed reporting, and the parties present an agreement asking Boyd to deny revocation, continue supervision, add treatment conditions, and keep her in custody while she waits for a program spot.",
+      "start_s": 4427.94,
+      "end_s": 4515.28,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4446.92,
+          "end_s": 4466.2,
+          "quote": "fail to report to the supervision officer as directed for the months of April and May of 2023 ... How do you plead to that? True or not true? It's true.",
+          "note": "The allegation and on-record plea."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4489.44,
+          "end_s": 4508.02,
+          "quote": "Is there a proposed agreement? There is, Your Honor. We're asking that you deny the motion, continue the defendant, and alter and amend her conditions ... and that she stay in custody, waiting for a spot in SATIP, Judge.",
+          "note": "The parties' proposed disposition."
+        }
+      ]
+    },
+    "escalation": {
+      "summary": "Boyd first corrects the apparent punishment range from the judgment, then asks why help is being requested only now. The defendant answers that she expected to be in custody and the court let her out. Boyd repeats the logic back, and the defendant concedes the missed reporting was her own fault. Boyd then checks three basic supervision obligations and receives three no answers.",
+      "start_s": 4543.2,
+      "end_s": 4702.84,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4543.2,
+          "end_s": 4585.26,
+          "quote": "according to the judgment the terms of the plea bargain was two years in the state jail facility suspended and probated for four years ... her underlying is two years in the state jail facility and not six months",
+          "note": "Boyd checks the paperwork against the judgment."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4604.22,
+          "end_s": 4630.14,
+          "quote": "So why are you just now saying that you need help when I've offered you help? Um, because I was supposed to be in custody and y'all let me out. So we, we let her out of custody ... Well, you didn't report. so it's our fault no not at all my fault right so why are you acting as though it's our fault",
+          "note": "The explanation and immediate challenge."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4671.56,
+          "end_s": 4692.44,
+          "quote": "Have you started parenting classes? No. I ordered felony drug court. I ordered Esperanza court. Have you reported to the UA hotline? No. Did you have employment? No. So you've done nothing.",
+          "note": "The condition-by-condition check."
+        }
+      ]
+    },
+    "payoff": {
+      "summary": "When Boyd asks who has custody of the child and learns the defendant is living in that same home, the scope changes. Boyd denies revocation but orders an in-custody drug-court referral with a treatment fallback, bars residence with the mother, and orders no contact with minors until further notice. She closes by explaining why completing the parenting and testing requirements now matters.",
+      "start_s": 4796.98,
+      "end_s": 4969.2,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4819.84,
+          "end_s": 4826.34,
+          "quote": "who is the person who has custody of your child your mom yes and your mom is allowing you to live with her yes",
+          "note": "The answer that changes the practical stakes."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4841.02,
+          "end_s": 4885.08,
+          "quote": "I'll deny the motion ... referral to felony drug court in custody. And if she's not accepted, then she's going to safety. And that's in custody. And she is not allowed to reside with Viola Vidal. and there's to be no contact with the minors until further notice.",
+          "note": "The ruling and amended conditions; 'safety' is the transcript's rendering and is not expanded in narration."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4945.16,
+          "end_s": 4969.2,
+          "quote": "if you want to end up having contact with minors, you better start doing your parenting classes ... sounds to me, you took the easy way out ... And guess what? I don't have to do your parenting classes. I don't have to worry about drug testing. And my mom is going to let me have my children back. Not here, not today.",
+          "note": "Boyd's closing explanation of the new conditions."
+        }
+      ]
+    }
+  },
+  "big_moments": [
+    {
+      "start_s": 4489.44,
+      "end_s": 4515.28,
+      "description": "The proposed agreement sounds settled until Boyd asks, 'So what has she done while on probation?' Counsel answers, 'Not a lot,' and the defendant answers no.",
+      "why_it_matters": "This is the setup and the first sign that the agreement may not survive scrutiny.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4489.44,
+          "end_s": 4515.28,
+          "quote": "Is there a proposed agreement? There is, Your Honor ... So what has she done while on probation? Not a lot, Judge. Have you done anything? No, ma'am.",
+          "note": "Agreement followed by Boyd's first check."
+        }
+      ]
+    },
+    {
+      "start_s": 4543.2,
+      "end_s": 4585.26,
+      "description": "Boyd says the paperwork shows six months but the judgment shows a two-year state-jail term suspended for four years of supervision.",
+      "why_it_matters": "A document check raises the stakes and establishes Boyd as the person testing every assumption rather than rubber-stamping the proposal.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4543.2,
+          "end_s": 4585.26,
+          "quote": "this paperwork, it says the punishment is to be assessed at six months ... according to the judgment the terms of the plea bargain was two years ... her underlying is two years ... and not six months",
+          "note": "The on-record correction."
+        }
+      ]
+    },
+    {
+      "start_s": 4609.6,
+      "end_s": 4630.14,
+      "description": "The defendant says, 'I was supposed to be in custody and y'all let me out.' Boyd asks whether the missed reporting is therefore the court's fault, and the defendant says it is her own fault.",
+      "why_it_matters": "This is the cleanest human conflict and the moment the explanation collapses in real time.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4609.6,
+          "end_s": 4630.14,
+          "quote": "because I was supposed to be in custody and y'all let me out ... Well, you didn't report. so it's our fault no not at all my fault right so why are you acting as though it's our fault",
+          "note": "Excuse, rebuttal, and concession."
+        }
+      ]
+    },
+    {
+      "start_s": 4671.56,
+      "end_s": 4702.84,
+      "description": "Boyd asks about parenting classes, the UA hotline, and employment. Each answer is no. She says, 'So you've done nothing,' asks again, and the held silence ends with 'Nothing.'",
+      "why_it_matters": "The abstract claim becomes a simple three-item receipt, followed by a pause that lets the conclusion land.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4671.56,
+          "end_s": 4702.84,
+          "quote": "Have you started parenting classes? No. ... Have you reported to the UA hotline? No. Did you have employment? No. So you've done nothing. ... So what have you done? Nothing.",
+          "note": "Three answers and the held payoff."
+        }
+      ]
+    },
+    {
+      "start_s": 4819.84,
+      "end_s": 4842.18,
+      "description": "Boyd learns that the defendant's mother has custody of the child and that the defendant is living with her; immediately afterward, Boyd announces that she will deny the revocation motion and alter the conditions.",
+      "why_it_matters": "One answer changes the practical focus from missed appointments to the safety and structure of the home.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4819.84,
+          "end_s": 4842.18,
+          "quote": "who is the person who has custody of your child your mom yes and your mom is allowing you to live with her yes ... all right I'll deny the motion",
+          "note": "The answer and immediate ruling transition."
+        }
+      ]
+    },
+    {
+      "start_s": 4854.44,
+      "end_s": 4885.08,
+      "description": "The amended conditions arrive: screening for felony drug court in custody, an in-custody fallback if she is not accepted, no residence with her mother, and no contact with minors until further notice.",
+      "why_it_matters": "This is the concrete consequence promised by the story and prevents the edit from presenting a warning as the outcome.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4854.44,
+          "end_s": 4885.08,
+          "quote": "referral to felony drug court in custody ... if she's not accepted, then she's going to safety. And that's in custody ... not allowed to reside with Viola Vidal ... no contact with the minors until further notice",
+          "note": "The ordered conditions as spoken."
+        }
+      ]
+    },
+    {
+      "start_s": 4917.48,
+      "end_s": 4969.2,
+      "description": "Boyd explains the pattern she believes the conditions must interrupt and ends, 'Not here, not today.'",
+      "why_it_matters": "This is the rhetorical ending: the earlier missed obligations and the new family-related conditions finally become one story.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4945.16,
+          "end_s": 4969.2,
+          "quote": "you better start doing your parenting classes ... you took the easy way out ... I don't have to do your parenting classes. I don't have to worry about drug testing. And my mom is going to let me have my children back. Not here, not today.",
+          "note": "The closing explanation and line."
+        }
+      ]
+    }
+  ],
+  "cold_open": {
+    "start_s": 4609.6,
+    "end_s": 4616.68,
+    "exact_audio": "Um, because I was supposed to be in custody and y'all let me out. So we, we let her out of custody—",
+    "why_it_teases": "A defendant appears to blame the court for the very freedom she received, then Boyd repeats the premise back. A cold viewer immediately wants to know why she expected custody and what Boyd is about to do with that explanation.",
+    "spoiler_guard": "Cut on 'custody' before Boyd names the missed reporting, before the defendant concedes fault, and long before the ruling or family-related conditions.",
+    "sources": [
+      {
+        "source_type": "hearing_transcript",
+        "source_id": "hearing-transcript",
+        "start_s": 4609.6,
+        "end_s": 4616.68,
+        "quote": "Um, because I was supposed to be in custody and y'all let me out. So we, we let her out of custody",
+        "note": "The exact 7.1-second teaser range."
+      }
+    ]
+  },
+  "intro_angle": "Give the viewer only the legal minimum needed to understand why Boyd is testing the agreement: the existing four-year supervision term, the two missed reports admitted at this hearing, and the parties' request to continue supervision with treatment in custody. End on Boyd's plain-English question—what did the defendant actually do with the chance she had? Do not preview the two-year paperwork correction, custody answer, or no-contact condition.",
+  "intro_facts": [
+    {
+      "id": "F1",
+      "fact": "The defendant had been placed on four years of community supervision in March 2023 in a theft-under-$2,500-enhanced case.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4427.94,
+          "end_s": 4445.56,
+          "quote": "placed on community supervision ... for the offense of theft under $2,500 enhanced on March 27, 2023 for a term of four years ... Yes, Your Honor.",
+          "note": "Boyd identifies the case and the defendant confirms identity."
+        }
+      ],
+      "why_it_matters": "It explains that this is not a first appearance and frames the central question as what she did with a prior opportunity.",
+      "relevance": {
+        "why_here": "It establishes the supervision that the motion concerns.",
+        "payoff_connection": "Boyd later checks the conditions attached to that supervision.",
+        "story_stakes": "Continuation or revocation of a four-year supervision term is at issue.",
+        "mentioned_by": "Boyd reads it on the record and the defendant confirms."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "fact": "The State alleged that she failed to report as directed in April and May 2023, and she pleaded true to that allegation at this hearing.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4446.92,
+          "end_s": 4466.2,
+          "quote": "fail to report to the supervision officer as directed for the months of April and May of 2023 ... How do you plead to that? True or not true? It's true.",
+          "note": "Allegation wording plus the defendant's plea."
+        }
+      ],
+      "why_it_matters": "It states why she is before Boyd without converting a filed motion into an inferred violation; the stronger wording is supported by the on-record plea.",
+      "relevance": {
+        "why_here": "The missed reporting is the allegation pursued in the motion hearing.",
+        "payoff_connection": "Boyd later returns to the missed reporting when challenging the explanation.",
+        "story_stakes": "A true plea permits the court to act on the revocation motion.",
+        "mentioned_by": "The State reads the allegation; Boyd takes the plea; the defendant answers true."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "F3",
+      "fact": "The parties proposed that Boyd deny the motion, continue supervision, amend the conditions for treatment, and keep the defendant in custody while she waited for a program spot.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4489.44,
+          "end_s": 4508.02,
+          "quote": "Is there a proposed agreement? There is, Your Honor. We're asking that you deny the motion, continue the defendant, and alter and amend her conditions for SATIP ... and that she stay in custody, waiting for a spot in SATIP, Judge.",
+          "note": "The proposed agreement as presented."
+        }
+      ],
+      "why_it_matters": "It tells the viewer what Boyd is being asked to approve and makes her questions about prior compliance meaningful.",
+      "relevance": {
+        "why_here": "It is the decision placed before Boyd today.",
+        "payoff_connection": "Boyd does not simply accept it; her questions lead to additional conditions.",
+        "story_stakes": "The proposal would preserve supervision while adding in-custody treatment.",
+        "mentioned_by": "Boyd asks whether there is an agreement and counsel states it on the record."
+      },
+      "confidence": "high"
+    }
+  ],
+  "excluded_facts": [
+    {
+      "fact": "The paperwork initially described six months of exposure while the judgment showed a two-year state-jail term suspended for four years.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4543.2,
+          "end_s": 4585.26,
+          "quote": "this paperwork ... six months ... according to the judgment ... two years in the state jail facility suspended and probated for four years",
+          "note": "Boyd's document correction."
+        }
+      ],
+      "reason": "It is a strong in-hearing reveal, but putting it in the intro would front-load a paperwork conflict and spend one of Boyd's first receipts before the audience sees it happen."
+    },
+    {
+      "fact": "The defendant's mother had custody of the child, and Boyd ultimately imposed residence and no-contact conditions involving that household.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4819.84,
+          "end_s": 4885.08,
+          "quote": "your mom ... has custody of your child ... your mom is allowing you to live with her ... not allowed to reside with Viola Vidal ... no contact with the minors until further notice",
+          "note": "Custody answer and later conditions."
+        }
+      ],
+      "reason": "This is the late payoff. Revealing it before the hearing would spoil the turn, overcomplicate the premise, and lead the package with sensitive family detail rather than the cleaner supervision story."
+    },
+    {
+      "fact": "Boyd expressed doubt about the defendant's account of drug use while she was missing from supervision.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4796.98,
+          "end_s": 4806.72,
+          "quote": "she's trying to tell me that she hasn't been using drugs since she's been missing I don't think that's true",
+          "note": "Boyd's stated doubt, not an adjudicated factual finding."
+        }
+      ],
+      "reason": "It may look dramatic, but the available evidence supports only that Boyd voiced doubt. It should not be upgraded into narrator fact or title accusation."
+    }
+  ],
+  "sample_intro_narration": {
+    "text": "She had already been given four years on community supervision. Then she stopped reporting for two months, and now both sides were asking Judge Boyd to keep that chance alive by sending her to treatment in custody. But before Boyd would sign off, she wanted one answer: what had the defendant actually done with the year she was free?",
+    "fact_ids": [
+      "F1",
+      "F2",
+      "F3"
+    ]
+  },
+  "mid_video_context_breaks": [],
+  "title_angles": [
+    {
+      "direction": "The empty record",
+      "title": "Judge Boyd Asked What She Did on Probation. The Answer: Nothing.",
+      "story_promise": "The package promises the simple no-no-no inventory and held answer that make the hearing understandable to a cold viewer.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4671.56,
+          "end_s": 4702.84,
+          "quote": "Have you started parenting classes? No ... Have you reported to the UA hotline? No. Did you have employment? No. So you've done nothing ... Nothing.",
+          "note": "The condition inventory and answer."
+        }
+      ]
+    },
+    {
+      "direction": "The explanation",
+      "title": "She Said the Court Let Her Out. Judge Boyd Asked What Came Next.",
+      "story_promise": "The viewer gets a surprising explanation, Boyd's immediate test of it, and the consequences without the title claiming deception or revealing the final ruling.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4609.6,
+          "end_s": 4630.14,
+          "quote": "I was supposed to be in custody and y'all let me out ... why are you acting as though it's our fault",
+          "note": "The explanation and Boyd's follow-up."
+        }
+      ]
+    },
+    {
+      "direction": "The proposed deal changes",
+      "title": "The Parties Brought an Agreement. Judge Boyd Checked the Record.",
+      "story_promise": "The viewer expects a routine agreement, then sees document and compliance checks change what Boyd is willing to order.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4489.44,
+          "end_s": 4513.38,
+          "quote": "Is there a proposed agreement? There is, Your Honor. We're asking that you deny the motion ... So what has she done while on probation? Not a lot, Judge.",
+          "note": "The proposed agreement and first challenge."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4543.2,
+          "end_s": 4558.42,
+          "quote": "this paperwork ... according to the judgment the terms of the plea bargain was two years in the state jail facility suspended and probated for four years",
+          "note": "Boyd checks the record."
+        }
+      ]
+    }
+  ],
+  "thumbnail_plan": [
+    {
+      "concept": "A",
+      "hypothesis": "court_of_justice_control",
+      "layout": "Defendant-only crop from 01:16:50 as she begins the explanation, held inside the real right-side courtroom tile with the two attorneys still lightly visible as context. No Judge Boyd cutout and no collage.",
+      "subjects_and_expression": "The defendant is centered, looking toward the bench and speaking. The expression is natural rather than exaggerated; the attorneys establish that this is a live hearing.",
+      "background": "Authentic courtroom tile with a restrained case-file grade and subtle edge falloff. Preserve the court label if it remains readable and unobtrusive.",
+      "text": "",
+      "typography": "No headline text; this is the credibility control.",
+      "lighting": "Minimal exposure and color correction only. Do not smooth skin, invent rim light, or replace the courtroom.",
+      "arrow": "None.",
+      "defendant_frame_id": "defendant-excuse-4610.6",
+      "boyd_frame_id": "",
+      "quote_sources": [],
+      "reason_to_click": "It tests whether the unusual title and an unmistakably real courtroom image outperform heavier reaction packaging.",
+      "curiosity_gap": "The title carries the question; the image promises a credible first-person explanation rather than tabloid conflict.",
+      "title_pairing": "Best with the explanation title, which supplies the conflict the deliberately quiet image does not spell out.",
+      "credibility_risks": "The frame is highly credible but visually ordinary and includes background attorneys; careful crop hierarchy is essential on mobile.",
+      "scores": {
+        "story_clarity": 14,
+        "scroll_stop": 10,
+        "curiosity": 11,
+        "realism": 15,
+        "mobile_readability": 14,
+        "title_pairing": 8,
+        "emotion": 3,
+        "distinctiveness": 4
+      },
+      "total_score": 79,
+      "hard_fail": false
+    },
+    {
+      "concept": "B",
+      "hypothesis": "confrontation",
+      "layout": "Use the authentic split-screen moment at 01:17:04. Crop Boyd from the left tile and the defendant from the right without changing their side-to-side relationship; enlarge both enough for mobile while retaining a narrow strip of the real courtroom between them.",
+      "subjects_and_expression": "Boyd is visibly speaking mid-question; the defendant faces forward with a tight, concerned expression. Both expressions are from Boyd's immediate response to the defendant's explanation.",
+      "background": "The real courtroom/Zoom feed from the cited same-hearing frame, cleaned only for legibility; no synthetic courtroom and no unrelated reaction library.",
+      "text": "Y'all let me out.",
+      "typography": "Four-word sentence-case quote, heavy condensed face, high contrast, placed in open lower-center space without covering either face.",
+      "lighting": "Match the two real camera feeds conservatively; retain natural skin texture and the fluorescent courtroom look.",
+      "arrow": "None. The two faces and quote already establish the conflict.",
+      "defendant_frame_id": "two-shot-reply-4624.0",
+      "boyd_frame_id": "two-shot-reply-4624.0",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4611.68,
+          "end_s": 4612.02,
+          "quote": "y'all let me out",
+          "note": "Verbatim defendant line."
+        }
+      ],
+      "reason_to_click": "The quote is unusual on its face and Boyd's speaking reaction shows that the premise is being challenged now.",
+      "curiosity_gap": "Why did being released become her explanation, and how will Boyd answer it?",
+      "title_pairing": "Best with the empty-record title: the title gives Boyd's audit while the thumbnail supplies the defendant's explanation.",
+      "credibility_risks": "Keep both crops tied to the same 4624.0 frame; borrowing a stronger Boyd expression from the later CPS discussion would falsely imply a reaction.",
+      "scores": {
+        "story_clarity": 18,
+        "scroll_stop": 13,
+        "curiosity": 14,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 10,
+        "emotion": 4,
+        "distinctiveness": 4
+      },
+      "total_score": 91,
+      "hard_fail": false
+    },
+    {
+      "concept": "C",
+      "hypothesis": "reaction_story_moment",
+      "layout": "Use the authentic 01:18:11 two-shot but make Boyd the larger authority anchor on the left and retain the defendant's simultaneous reaction on the right. Keep the composition simple: one exchange, one line, no extra evidence collage.",
+      "subjects_and_expression": "Boyd looks down at the record as she begins the conclusion; the defendant is visible at the exact same moment after three no answers. The tension comes from the held reaction, not an invented shocked face.",
+      "background": "The same-hearing split-screen courtroom frame with modest cinematic contrast and no synthetic props.",
+      "text": "So you've done nothing.",
+      "typography": "Five-word verbatim Boyd line in a compact lower band, sentence case, clear of faces and the court labels.",
+      "lighting": "Preserve the different real camera temperatures while gently matching luminance; no HDR or plastic treatment.",
+      "arrow": "None. An arrow would add no information.",
+      "defendant_frame_id": "two-shot-inventory-4691.4",
+      "boyd_frame_id": "two-shot-inventory-4691.4",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 4691.4,
+          "end_s": 4692.44,
+          "quote": "So you've done nothing",
+          "note": "Verbatim Boyd line at the cited frame."
+        }
+      ],
+      "reason_to_click": "The image captures the moment a list of missed obligations becomes a blunt conclusion.",
+      "curiosity_gap": "What did Boyd check to reach that conclusion, and what does it change?",
+      "title_pairing": "Best with the proposed-agreement title: the title sets up a deal, and the thumbnail shows the problem Boyd found.",
+      "credibility_risks": "Boyd is looking down rather than directly at the defendant, so the crop must feel like a document check—not be manipulated into a face-to-face confrontation.",
+      "scores": {
+        "story_clarity": 18,
+        "scroll_stop": 12,
+        "curiosity": 14,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 9,
+        "emotion": 4,
+        "distinctiveness": 4
+      },
+      "total_score": 89,
+      "hard_fail": false
+    }
+  ],
+  "short_plan": {
+    "ruleset": "SHORTS_BRAIN_V1",
+    "decision": "MAKE",
+    "watchability": "The defendant's explanation, Boyd's three-part compliance audit, and the changed conditions form a complete excuse-to-consequence mini-story.",
+    "limitation": "The Short must preserve the denied-revocation distinction and avoid using the later family and custody conditions as sensational packaging.",
+    "hook": "I was supposed to be in custody and y'all let me out.",
+    "hook_start_s": 4610.58,
+    "hook_end_s": 4612.4,
+    "sequence": [
+      {
+        "edit_order": 1,
+        "source_order": 1,
+        "role": "hook",
+        "start_s": 4610.58,
+        "end_s": 4612.4,
+        "quote": "I was supposed to be in custody and y'all let me out.",
+        "description": "Open on the defendant's own explanation with no narrator.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4610.58,
+            "end_s": 4612.4,
+            "quote": "I was supposed to be in custody and y'all let me out.",
+            "note": "Immediate first-person hook."
+          }
+        ]
+      },
+      {
+        "edit_order": 2,
+        "source_order": 2,
+        "role": "conflict",
+        "start_s": 4614.9,
+        "end_s": 4630.14,
+        "quote": "Well, you didn't report. So it's our fault? No, not at all. My fault. Right, so why are you acting as though it's our fault?",
+        "description": "Keep Boyd's skeptical repeat, the missed-reporting point, the concession, and Boyd's follow-up as one truthful exchange.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4622.02,
+            "end_s": 4630.14,
+            "quote": "Well, you didn't report. so it's our fault no not at all my fault right so why are you acting as though it's our fault",
+            "note": "The challenge and concession."
+          }
+        ]
+      },
+      {
+        "edit_order": 3,
+        "source_order": 3,
+        "role": "receipt_one",
+        "start_s": 4671.56,
+        "end_s": 4674.7,
+        "quote": "Have you started parenting classes? No.",
+        "description": "First concrete obligation and answer.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4671.56,
+            "end_s": 4674.7,
+            "quote": "Have you started parenting classes? No.",
+            "note": "First item."
+          }
+        ]
+      },
+      {
+        "edit_order": 4,
+        "source_order": 4,
+        "role": "receipt_two",
+        "start_s": 4681.14,
+        "end_s": 4684.66,
+        "quote": "Have you reported to the UA hotline? No.",
+        "description": "Second concrete obligation and answer.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4681.14,
+            "end_s": 4684.66,
+            "quote": "Have you reported to the UA hotline? No.",
+            "note": "Second item."
+          }
+        ]
+      },
+      {
+        "edit_order": 5,
+        "source_order": 5,
+        "role": "receipt_three",
+        "start_s": 4686.14,
+        "end_s": 4689.3,
+        "quote": "Did you have employment? No.",
+        "description": "Third concrete obligation and answer.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4686.14,
+            "end_s": 4689.3,
+            "quote": "Did you have employment? No.",
+            "note": "Third item."
+          }
+        ]
+      },
+      {
+        "edit_order": 6,
+        "source_order": 6,
+        "role": "turn",
+        "start_s": 4691.4,
+        "end_s": 4702.84,
+        "quote": "So you've done nothing. ... So what have you done? Nothing.",
+        "description": "Let Boyd's conclusion, repeat question, and three-second pause land before the final answer.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4691.4,
+            "end_s": 4702.84,
+            "quote": "So you've done nothing ... So what have you done? Nothing.",
+            "note": "The held turn."
+          }
+        ]
+      },
+      {
+        "edit_order": 7,
+        "source_order": 7,
+        "role": "decision",
+        "start_s": 4841.02,
+        "end_s": 4842.18,
+        "quote": "I'll deny the motion.",
+        "description": "State the actual ruling before the amended condition so the Short cannot invert the outcome.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4841.02,
+            "end_s": 4842.18,
+            "quote": "I'll deny the motion",
+            "note": "The court's ruling."
+          }
+        ]
+      },
+      {
+        "edit_order": 8,
+        "source_order": 8,
+        "role": "payoff",
+        "start_s": 4854.44,
+        "end_s": 4860.08,
+        "quote": "It's going to be to a referral to felony drug court in custody.",
+        "description": "End on the immediate in-custody treatment consequence; do not add a fake reaction after it.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 4854.44,
+            "end_s": 4860.08,
+            "quote": "It's going to be to a referral to felony drug court in custody.",
+            "note": "The consequence button."
+          }
+        ]
+      }
+    ],
+    "payoff": "Boyd denies revocation but changes the conditions to an in-custody felony-drug-court referral. The Short should state both parts so a viewer does not mistake the treatment order for a granted revocation.",
+    "longform_connection": "The Short contains the same explanation, receipt, and immediate consequence as the long-form, while the long-form earns the broader family-related turn and Boyd's 'Not here, not today' ending.",
+    "chronology_strategy": "chronological",
+    "truthfulness_guard": "All selected speech remains in source order. Interior pauses and counsel material may be removed, but no answer moves ahead of its question, no later expression is presented as an earlier reaction, and the denial of the motion stays before the amended condition.",
+    "title": "She Blamed the Court. Judge Boyd Asked What She Had Done."
+  },
+  "package_coherence_check": "The cold open presents the unusual explanation without resolving it. The intro explains the prior chance, the admitted reporting problem, and the proposed agreement, then returns to the hearing from the beginning. The chronological long-form shows Boyd test the explanation, build the three-item receipt, and reach the expanded conditions. Title direction two states the audit; thumbnail A supplies the defendant's own words; the Short compresses the same excuse-to-receipt path and lands on the real in-custody condition. Every surface therefore promises the same story instead of packaging an isolated dramatic line.",
+  "longform_end_cta": {
+    "decision": "USE",
+    "placement": "after_payoff_tail",
+    "payoff_end_s": 4969.2,
+    "breathing_room_s": 0.75,
+    "end_screen_duration_s": 7.0,
+    "spoken_line": "For another Judge Boyd hearing, watch the next case on screen.",
+    "on_screen_text": "WATCH THE NEXT CASE",
+    "youtube_elements": [
+      "related_video",
+      "subscribe"
+    ],
+    "next_video_strategy": "Choose a published hearing where Boyd tests an explanation against supervision requirements; verify that relationship before naming the next case.",
+    "visual_direction": "Preserve the final reaction and room tone, then reserve a restrained case-file tail with clear space for one related-video element and one Subscribe element.",
+    "reason": "The hearing reaches a complete consequence and a natural stopping point, so the next-case invitation can follow without stealing the payoff.",
+    "fallback": "If the source has no clean tail after the final line, omit the CTA until a separate static end-screen slate is explicitly approved; never cover the ruling."
+  },
+  "producer_confidence": {
+    "story_selection": {
+      "score": 94,
+      "uncertain": false,
+      "reason": "The existing selector scored the case 91/100, and the cached full-hearing transcript contains a clean setup, repeated checks, concession, decision, and rhetorical ending."
+    },
+    "cold_open": {
+      "score": 91,
+      "uncertain": true,
+      "reason": "The 7.1-second word-timed range is unusually clear and stops before the rebuttal, but the final frame/audio cut should be checked by ear before any edit is approved."
+    },
+    "factual_context": {
+      "score": 89,
+      "uncertain": true,
+      "reason": "Every included fact is spoken on the public hearing record and tied to exact word timings. No outside docket record was used, and the transcript combines auto-captions with a local Whisper splice, so formal charge/program wording still deserves human audio review."
+    },
+    "title_package": {
+      "score": 87,
+      "uncertain": true,
+      "reason": "Three distinct, evidence-backed directions exist and the primary title/thumbnail relationship is clear. The scores are editorial judgments, not CTR evidence, and no finished mobile thumbnail has been rendered or reviewed."
+    }
+  },
+  "alternative_story_angle": {
+    "angle": "A proposed treatment agreement turns into a hearing about who really has custody and where the defendant may live.",
+    "why_legitimate": "The custody answer immediately precedes the ruling, and the later no-residence/no-contact conditions plus Boyd's 'Not here, not today' explanation form a genuine escalation with substantial personal stakes.",
+    "why_ranked_lower": "it needs more family/CPS context, is harder to title without sounding exploitative or spoiling the ruling, and depends on sensitive claims that should not be used as the first click promise when the simpler failed-explanation arc is already strong."
+  }
+}

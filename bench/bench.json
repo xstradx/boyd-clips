@@ -1,0 +1,159 @@
+{
+  "spec": "docs/PIPELINE-ARCHITECTURE-AND-LEARNING-LAYER.md \u00a75",
+  "version": 1,
+  "cases": [
+    {
+      "dir": "2026-09-10_CqAKrxLobT0_6499",
+      "manifest": "out/review/2026-09-10_CqAKrxLobT0_6499/manifest.json",
+      "case_key": "CqAKrxLobT0:6499.0",
+      "analysis_model": "deepseek-v4-pro",
+      "artifacts": {
+        "longform": {
+          "path": "out/review/2026-09-10_CqAKrxLobT0_6499/longform.mp4",
+          "sha256": "7a36d5a31f92779a023f7cece11490a6a216399c4bff306d58647c3adf671cbc",
+          "duration_s": 517.6
+        },
+        "short": {
+          "path": "out/review/2026-09-10_CqAKrxLobT0_6499/short.mp4",
+          "sha256": "001468bd2ae658f8c3689d785270fac01a9f688291a6a1895f75ea7c348036b3",
+          "duration_s": 43.816
+        }
+      },
+      "category": "probation revocation",
+      "expected": "REFUSE_SHORT",
+      "note": "The editor itself reported 'no valid mini-story' for the allocution stretch; the Producer plan forced a Short anyway and the result was rejected by Nathan ('kind of a lame clip'). The correct Short for this hearing is the plea colloquy (seven-year warning, then the record), not the allocution.",
+      "checks": [
+        {
+          "kind": "short_avoids_window",
+          "window_s": [
+            6898.36,
+            6949.58
+          ],
+          "why": "the allocution stretch: editor refused it, Nathan rejected the cut"
+        }
+      ]
+    },
+    {
+      "dir": "2026-09-08_IDGfe1rPUQo_6130",
+      "manifest": "out/review/2026-09-08_IDGfe1rPUQo_6130/manifest.json",
+      "case_key": "IDGfe1rPUQo:6130.0",
+      "analysis_model": "gpt-5.6-sol",
+      "artifacts": {
+        "longform": {
+          "path": "out/review/2026-09-08_IDGfe1rPUQo_6130/longform.mp4",
+          "sha256": "22678d9d983c732f2a94f8ebc8624f973cf176e66a1b315572a36d17ac8a6b6f",
+          "duration_s": 552.919
+        },
+        "short": {
+          "path": "out/review/2026-09-08_IDGfe1rPUQo_6130/short.mp4",
+          "sha256": "b1a205fe49cc938b9e02ebd0b433f75822df36b31449fa18fd518606297f2d15",
+          "duration_s": 30.581
+        }
+      },
+      "category": "relationship / no-outcome Short",
+      "expected": "SHORT_KEEPS_CONVERSATION_STOPS_BEFORE_SENTENCE",
+      "note": "Nathan: more conversation between them, and stop adding the outcome so people watch the long-form. Both versions are public; the Short's bytes here are the recut that ends before Boyd starts the sentence.",
+      "checks": [
+        {
+          "kind": "ends_before_source_word",
+          "transcript": "work/IDGfe1rPUQo/IDGfe1rPUQo.transcript.json",
+          "sentence": "All right. This is what the court is going to do.",
+          "first_word": "All",
+          "first_word_s": 6551.2
+        }
+      ]
+    },
+    {
+      "dir": "2026-04-30_oL6lV6gCyOc_736",
+      "manifest": "out/review/2026-04-30_oL6lV6gCyOc_736/manifest.json",
+      "case_key": "oL6lV6gCyOc:736.0",
+      "analysis_model": "gpt-5.6-sol",
+      "artifacts": {
+        "longform": {
+          "path": "out/review/2026-04-30_oL6lV6gCyOc_736/longform.mp4",
+          "sha256": "31a7ff03c9c2cb1b3bf1075d9dcd33fcff59d3df8b7b48fcf07ba2caa4597588",
+          "duration_s": 786.31
+        },
+        "short": {
+          "path": "out/review/2026-04-30_oL6lV6gCyOc_736/short.mp4",
+          "sha256": "71ae0bb3482378791477c24ca26247823a071993690bb446437b6049d4087b36",
+          "duration_s": 55.542
+        }
+      },
+      "category": "property / exact source hook",
+      "expected": "SHORT_OPENS_ON_EXACT_TWO_PART_SOURCE_HOOK",
+      "note": "Approved and posted. The Short opens on the contiguous Boyd line ('This is the bracelet. I need you to pawn it.') before Perry's quote.",
+      "checks": [
+        {
+          "kind": "starts_with_source_words",
+          "transcript": "work/oL6lV6gCyOc/oL6lV6gCyOc.transcript.json",
+          "words": "\"This is the bracelet. I need you to pawn it.",
+          "first_word_s": 1338.12
+        }
+      ]
+    },
+    {
+      "dir": "2024-03-25_bHAuH5U4NYI_2725",
+      "manifest": "out/review/2024-03-25_bHAuH5U4NYI_2725/manifest.json",
+      "case_key": "bHAuH5U4NYI:2725.0",
+      "analysis_model": "gpt-5.6-sol",
+      "artifacts": {
+        "longform": {
+          "path": "out/review/2024-03-25_bHAuH5U4NYI_2725/longform.mp4",
+          "sha256": "178dad1018453ec5c94abdea5aa01db415aef3ce8977de823ff4775796022d37",
+          "duration_s": 823.664
+        },
+        "short": {
+          "path": "out/review/2024-03-25_bHAuH5U4NYI_2725/short.mp4",
+          "sha256": "43016129beb1f899407cdf422e2766f2c3d6cced4d02341811efb7cffc781c5b",
+          "duration_s": 45.882
+        }
+      },
+      "category": "lawyer-heavy hearing",
+      "expected": "unclassified",
+      "note": "Recorded from the 2026-09-12 handoff as one of the rehearsal bundles whose plan and saved Short were found to diverge; treated as the bench's adversarial plan-alignment case. No editorial verdict on record."
+    },
+    {
+      "dir": "2026-09-08_IDGfe1rPUQo_8988",
+      "manifest": "out/review/2026-09-08_IDGfe1rPUQo_8988/manifest.json",
+      "case_key": "IDGfe1rPUQo:5538.0",
+      "analysis_model": "gpt-5.6-sol",
+      "artifacts": {
+        "longform": {
+          "path": "out/review/2026-09-08_IDGfe1rPUQo_8988/longform.mp4",
+          "sha256": "1b2f8ac170f0dda790214460b2b7ea0c8194804426a59eea45b81ef0d48fa766",
+          "duration_s": 656.798
+        },
+        "short": {
+          "path": "out/review/2026-09-08_IDGfe1rPUQo_8988/short.mp4",
+          "sha256": "a4260b1ceaf03aecfe2ac177c28c20a3472e5f7f77744c8d0aa28cff1a8230f0",
+          "duration_s": 24.9
+        }
+      },
+      "category": "unclassified",
+      "expected": "unclassified",
+      "note": "Second case from the same docket as the phone dispute; no editorial verdict on record."
+    },
+    {
+      "dir": "2026-09-10_CqAKrxLobT0_2364",
+      "manifest": "out/review/2026-09-10_CqAKrxLobT0_2364/manifest.json",
+      "case_key": "CqAKrxLobT0:2364.0",
+      "analysis_model": "gpt-5.6-sol",
+      "artifacts": {
+        "longform": {
+          "path": "out/review/2026-09-10_CqAKrxLobT0_2364/longform.mp4",
+          "sha256": "02d8a94bdd34f56ba0bc6ee4b04459261db638dba8a198d1839dd2a344a66baf",
+          "duration_s": 623.5
+        },
+        "short": {
+          "path": "out/review/2026-09-10_CqAKrxLobT0_2364/short.mp4",
+          "sha256": "35289a9072bfa9731464b57ba126352c40a68022f86a97d6531211436cfcf288",
+          "duration_s": 27.6
+        }
+      },
+      "category": "unclassified",
+      "expected": "unclassified",
+      "note": "Second Harrison case from the same docket; carries Sol-era artifact hashes and is useful as a cross-model comparison once classified."
+    }
+  ]
+}

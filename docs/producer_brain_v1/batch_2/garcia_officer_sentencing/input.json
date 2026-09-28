@@ -1,0 +1,60 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "dAKO7myCd-g:8320",
+    "video_id": "dAKO7myCd-g",
+    "source_url": "https://www.youtube.com/watch?v=dAKO7myCd-g",
+    "docket_date": "2024-03-07",
+    "hearing_start_s": 8320.0,
+    "hearing_end_s": 8999.0,
+    "defendant_name_internal": "Andrew Garcia",
+    "cause_number_internal": "2023 CR 10327",
+    "proceeding_type": "sentencing",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/dAKO7myCd-g/dAKO7myCd-g.transcript.json",
+    "transcript_sha256": "3becf020a4e515d2655b8560905d15608a590c4e0af6b8042668596968dfbbbe",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@8312-9473"
+  },
+  "existing_editorial": {
+    "selection_score": 88.0,
+    "selection_decision": "MAKE",
+    "story_angle": "A jail deputy who pled guilty to tasing the cadets he was training asks for a record he can wipe clean, and Judge Boyd answers by making him choose his own punishment out loud — 30 days in the jail he used to run, or a conviction for life — then asks under oath why the man who tased people who were supporting their families now says he can't go to jail because he has one.",
+    "money_moment": "Boyd, after he says 'U I have a family to support I am the uh only one that works with my family ... I don't want to be in jail yall,' replies: 'well the people you tased they just wanted to I'm assuming they were there to support their families as well so why were you tasing people.'",
+    "money_moment_s": 8960.0
+  },
+  "visual_evidence": [
+    {
+      "id": "two-shot-clippers-8542.0",
+      "timestamp_s": 8542.0,
+      "source_path": "docs/producer_brain_v1/batch_2/garcia_officer_sentencing/frames/frame_8542.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen while the prosecutor describes the clippers allegation. Boyd listens in the left tile; the defendant stands with counsel in the right tile.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-choice-8932.5",
+      "timestamp_s": 8932.5,
+      "source_path": "docs/producer_brain_v1/batch_2/garcia_officer_sentencing/frames/frame_8932_5.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen at Boyd's repeated 'Which do you choose?' The defendant and counsel are visible at the podium while Boyd speaks from the bench.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-family-answer-8942.5",
+      "timestamp_s": 8942.5,
+      "source_path": "docs/producer_brain_v1/batch_2/garcia_officer_sentencing/frames/frame_8942_5.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen as the defendant begins saying he has a family to support. Boyd watches from the left tile.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-family-retort-8961.0",
+      "timestamp_s": 8961.0,
+      "source_path": "docs/producer_brain_v1/batch_2/garcia_officer_sentencing/frames/frame_8961.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen during Boyd's immediate answer that the people allegedly tased were also supporting families. Boyd is speaking and the defendant's simultaneous reaction remains visible.",
+      "same_hearing": true
+    }
+  ],
+  "public_records": []
+}

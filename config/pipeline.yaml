@@ -129,8 +129,11 @@ output:
     #
     # CONTENT_SPEC §2 asks for a cold open with "no intro, no branding".
     # Nathan's 2026-08-17 instruction governs; the spec should be amended.
-    intro_enabled: false
+    # Re-enabled 2026-09-28 (handback audit): Nathan asked for "the intro that
+    # fades in" on the long-form and the flag had been left false.
+    intro_enabled: true
     intro_path:              # blank = search the known brand folders
+    intro_fade_in_s: 0.5     # sting fades up from black; 0 = hard start
 
     # R49 (Nathan, 2026-09-02): "add a 5 second or so clip of the hook or drama
     # later in the vid in the beginning of long form and put 'Coming up...'".
@@ -671,6 +674,17 @@ analysis:
   # is mostly status conferences and resets, and the rubric reserves its top
   # band for liberty decided on camera. 50 is set from that distribution.
   # Re-measure before moving it again — `boyd bank` shows the current spread.
+  # spec/SPEC.md §3 (2026-09-28): the picker. The brain reads the stream's
+  # captions in 5-min windows against Nathan's banger test; a hearing is
+  # eligible only if it passes safety and contains a banger >= min_score.
+  # Proof: python tools/prove_banger_finder.py (12 known bangers + 2 duds).
+  # The rubric below still runs for SAFETY; its editorial gate and score tiers
+  # no longer decide eligibility (they rewarded "story" over the fight).
+  banger_finder:
+    enabled: true
+    min_score: 6
+    workers: 4
+
   gates:
     # BOYD_EDITORIAL_V2 (2026-09-06). Order in analyze._check_gates: safety,
     # then the editorial eligibility gate, then the score tier, then audio,

@@ -1,0 +1,385 @@
+"""Source-grounded A/B/C copy for the three existing thumbnail layouts.
+
+The September 22 template receipts remain verifiable, but new packages use
+distinct case concepts and an editorial recommendation rather than fixed labels.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+from .censor import censor
+
+VERSION = "locked-abc-2026-09-22-v2"
+# Keep the renderer mode stable so existing approved receipts remain readable.
+# New copy carries its own revision; receipts without it use the old templates.
+COPY_VERSION = "source-concepts-2026-09-23-v1"
+LAYOUTS = {"A": "audit_closeups_arrow", "B": "sentence_quote_defendant_arrow", "C": "roast_top_banner_defendant"}
+FIELD_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {key: {"type": "string"} for key in ("violation", "outcome", "hook_line")},
+    "required": ["violation", "outcome", "hook_line"],
+}
+FIELD_PROMPT = """Extract exactly three grounded copy ingredients, not finished titles.
+violation: a clear 2-4 word noun/gerund phrase for the issue Boyd addresses,
+such as 'protective order violation' or 'probation reporting'. Prefer the source's
+own words. Preserve negation and alleged/contested posture; do not claim guilt.
+outcome: a literal 2-6 word excerpt of Boyd's actual court decision. Include the
+full sentence duration and unit when stated. A grant, denial, dismissal or other
+decision can be the outcome; do not force a jail or sentence angle. Never use an
+offer, exposure, request, hypothetical, old sentence or rejected disposition.
+hook_line: a literal, complete short Boyd question or clause (2-5 words).
+Use only the supplied transcript. No titles, styles, layout advice, puns, movie
+jokes, State v., essays or commentary. If a field is unsupported return an
+empty string for that field; do not invent a fact to fill the template.
+"""
+
+
+def punch_words(text: str) -> list[str]:
+    words = text.split()
+    stop = set("a an the i you he she it we they me him her us them my your his its "
+               "our their is am are was were be been do did does to of in on at for "
+               "and or but so that this why how when what with would could should".split())
+    chosen = [i for i, word in enumerate(words) if _normal(word) not in stop][-2:]
+    for i in reversed(range(len(words))):
+        if len(chosen) == 2:
+            break
+        if i not in chosen:
+            chosen.append(i)
+    return [words[i] for i in sorted(chosen)]
+
+
+def _normal(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9*]+", censor(text).lower().replace("’", "'")))
+
+
+def thumbnail_texts(violation: str, outcome: str, hook: str, transcript: str) -> list[str]:
+    """Short visible copy; titles retain the complete transcript-backed fields."""
+    outcome_match = re.search(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+        r"eleven|twelve|eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+(?:days?|months?|years?)\b", outcome, re.I)
+    duration = outcome_match.group(0) if outcome_match else outcome
+    dispositions=' '.join(s for s in _dispositions(transcript) if _normal(outcome) in _normal(s))
+    quote=re.search(r"\bnow you(?:'|’)re going to (?:prison|jail)\b",transcript,re.I)
+    if quote and quote.group(0).split()[-1].lower() not in dispositions.lower():quote=None
+    if quote:
+        sentence=quote.group(0)
+    elif re.search(r'\bprison\b',outcome,re.I):
+        sentence=outcome
+    elif re.search(r'\bjail\b',outcome,re.I):
+        sentence=outcome
+    elif re.search(r'\bprison\b',dispositions,re.I):
+        sentence=duration+' in prison'
+    elif re.search(r'\bjail\b',dispositions,re.I):
+        sentence=duration+' in jail'
+    else:
+        sentence='PROBATION REVOKED'
+    # Prefer the violation verb/object already spoken in the hook. This extracts
+    # 'texting her' without inventing a new model-generated style or claim.
+    action = re.search(r"\b([a-z*]+ing)\s+(her|him|them|me|us|you)\b", hook, re.I)
+    roast = action.group(0) if action else re.sub(r"^(?:you|he|she|they)\s+", "", violation, flags=re.I)
+    if re.search(r'\b(?:contact|contacting|texting)\b',violation+' '+hook,re.I) and re.search(r'\bprotective order\b|\bno.contact order\b',transcript,re.I):
+        roast='VIOLATED NO-CONTACT ORDER'
+    if not 2 <= len(roast.split()) <= 3:
+        raise ValueError("Roast banner requires a transcript-backed 2-3 word violation")
+    if not 2 <= len(sentence.split()) <= 6:
+        raise ValueError("Sentence thumbnail requires a 2-6 word disposition with context")
+    return [hook.upper(), sentence.upper(), roast.upper()]
+
+
+def source_text(transcript, case: dict) -> str:
+    windows = case.get("story_windows") or [[case["start_s"], case["end_s"]]]
+    return " ".join(w.w for w in transcript.words
+                    if any(float(a) <= w.t <= float(b) for a, b in windows))
+
+
+def _dispositions(text: str) -> list[str]:
+    # Require an affirmative court act, not merely a number or 'motion to revoke'.
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    affirmative = re.compile(
+        r"\b(?:(?:i|the court|court)\s+(?:(?:am|m|is)\s+going\s+to\s+|will\s+|"
+        r"hereby\s+)?(?:sentence|sentences|send|sends|revoke|revokes)|"
+        r"(?:your probation|probation)\s+(?:is|will be)\s+revoked|"
+        r"you\s+(?:will|shall)\s+serve)\b", re.I)
+    hypothetical = re.compile(r"\b(?:if|could|would|might|maximum|minimum|up to|"
+                              r"facing|previously|last time|was sentenced|were sentenced)\b", re.I)
+    return [s for s in sentences if affirmative.search(_normal(s)) and not hypothetical.search(s)]
+
+
+def _legacy_build(fields: dict, transcript_text: str) -> dict:
+    """Reconstruct September 22 receipts without changing accepted case assets."""
+    if set(fields) != set(FIELD_SCHEMA["required"]):
+        raise ValueError("locked packaging accepts only violation, outcome and hook_line")
+    clean = {k: censor(" ".join(str(v).split())).strip(' "“”') for k, v in fields.items()}
+    for key, lo, hi in (("violation", 2, 4), ("outcome", 2, 4), ("hook_line", 2, 5)):
+        if not lo <= len(clean[key].split()) <= hi:
+            raise ValueError(f"locked packaging: {key} must contain {lo}-{hi} transcript words")
+        if key != "violation" and f" {_normal(clean[key])} " not in f" {_normal(transcript_text)} ":
+            raise ValueError(f"locked packaging: {key} is not a transcript excerpt")
+    acts = _dispositions(transcript_text)
+    outcome = clean["outcome"].rstrip(".!?,;")
+    supporting = [s for s in acts if f" {_normal(outcome)} " in f" {_normal(s)} "]
+    if not supporting:
+        raise ValueError("locked packaging: outcome is not an affirmative court disposition")
+    durations = re.findall(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+                           r"eleven|twelve|eighteen|twenty|thirty|forty|fifty|sixty|ninety)"
+                           r"(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))? "
+                           r"(?:days?|months?|years?)\b", supporting[-1], re.I)
+    if durations and not any(_normal(d) in _normal(outcome) for d in durations):
+        raise ValueError("locked packaging: outcome dropped the court's sentence duration")
+    revoked = any(re.search(r"\b(?:revoke|revokes|revoked)\b", s, re.I) for s in acts)
+    custody = any(re.search(r"\b(?:jail|prison|tdcj|confinement|incarceration)\b", s, re.I)
+                  for s in supporting)
+    if not revoked and not custody:
+        raise ValueError("locked packaging: transcript does not establish revocation or jail")
+    violation = clean["violation"].rstrip(".!?,;")
+    hook = clean["hook_line"]
+    action = "Revokes Probation" if revoked else "Sends to Jail"
+    titles = [f"When Boyd finds out {violation}",
+              f"Judge Boyd {action} — {outcome}",
+              f'"{hook}" Judge Boyd — {outcome}']
+    if any(len(t) > 100 for t in titles):
+        raise ValueError("locked packaging title exceeds YouTube's 100 character limit")
+    texts = thumbnail_texts(violation, outcome, hook, transcript_text)
+    styles = ["Audit", "Sentence", "Roast"]
+    pairs = [
+        {"label": label, "style": style, "layout": LAYOUTS[label], "title": title,
+         "thumbnail_text": text, "thumbnail_yellow": " ".join(punch_words(text) if label=='A' else text.split()[-1:] if label=='B' else []),
+         "thumbnail_yellow_words": punch_words(text) if label=='A' else text.split()[-1:] if label=='B' else [],
+         "reason": f"{style}: {title} paired with {text}."}
+        for label, style, title, text in zip("ABC", styles, titles, texts)
+    ]
+    return {
+        "packaging_mode": VERSION, "recommended_pair": "B", "fields": clean,
+        "source_transcript": censor(transcript_text),
+        "packaging_pairs": pairs, "longform_title": titles[1], "short_title": titles[1],
+        "thumbnail_quote": texts[1], "thumbnail_quote_yellow": pairs[1]["thumbnail_yellow"],
+        "short_cover_text": (durations[-1] if durations else outcome).upper(),
+        "hook_line": hook, "hook_verified": True,
+        "summary": f'The court states: "{censor(supporting[-1]).strip()}"',
+        "upload_policy": {"video_count": 1, "test_and_compare": True,
+                          "matched_title_thumbnail_test": True, "fallback_pair": "B",
+                          "fallback_files": ["A.png", "C.png"]},
+    }
+
+
+def _root(word: str) -> str:
+    word = word.lower()
+    for suffix in ("ion", "ing", "ied", "ed", "es", "s"):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 4:
+            return word[:-len(suffix)]
+    return word
+
+
+def _issue_excerpt(issue: str, transcript_text: str) -> str:
+    """Require every meaningful issue term near the others in the source."""
+    skip = {"a", "an", "the", "you", "he", "she", "they", "him", "her", "his",
+            "their", "to", "of", "in", "on", "at", "for", "under", "despite"}
+    terms = [_root(word) for word in re.findall(r"[a-z0-9]+", _normal(issue))
+             if word not in skip]
+    if not terms:
+        raise ValueError("packaging issue has no verifiable source terms")
+    if re.search(r"\bviolation\b", issue, re.I) and not re.search(r"\balleged\b", issue, re.I):
+        asserted = [sentence for sentence in re.split(r"(?<=[.!?])\s+", transcript_text)
+                    if re.search(r"\bviolat(?:e|es|ed|ion|ions|ing)\b", sentence, re.I)
+                    and not re.search(r"\b(?:no|not|never|alleged|accused)\b.{0,50}"
+                                      r"\bviolat", sentence, re.I)]
+        if not asserted:
+            raise ValueError("packaging issue states an unproven violation")
+    words = transcript_text.split()
+    roots = [set(_root(word) for word in re.findall(r"[a-z0-9]+", _normal(raw)))
+             for raw in words]
+    for start in range(len(words)):
+        seen = set().union(*roots[start:start + 40])
+        if all(term in seen for term in terms):
+            return " ".join(words[max(0, start - 3):min(len(words), start + 40)])
+    raise ValueError("packaging issue contains a claim unsupported by the transcript")
+
+
+def _court_actions(text: str) -> list[str]:
+    decisions = re.compile(
+        r"\b(?:i|the court|court)\s+(?:(?:will|hereby)\s+)?"
+        r"(?:grant|deny|dismiss|continue|order|find|rule)\b", re.I)
+    hypothetical = re.compile(
+        r"\b(?:if|could|would|might|may|up to|asking for|ask for|"
+        r"previously|last time|was sentenced|were sentenced)\b", re.I)
+    return list(dict.fromkeys(
+        _dispositions(text) + [sentence for sentence in re.split(r"(?<=[.!?])\s+", text)
+                               if decisions.search(sentence) and not hypothetical.search(sentence)]
+    ))
+
+
+def _action_label(court_line: str) -> str:
+    line = court_line.lower()
+    if re.search(r"\brevok(?:e|es|ed|ing)\b", line):
+        return "Revokes Probation"
+    if "prison" in line:
+        return "Orders Prison Time"
+    if "jail" in line or "confinement" in line:
+        return "Orders Jail Time"
+    for verb, label in (("deny", "Denies the Motion"), ("grant", "Grants the Motion"),
+                        ("dismiss", "Dismisses the Matter"),
+                        ("continue", "Continues the Hearing")):
+        if re.search(rf"\b{verb}(?:s|ed)?\b", line):
+            return label
+    return "Issues a Ruling"
+
+
+def _outcome_copy(outcome: str, court_line: str, transcript_text: str) -> str:
+    duration = re.search(
+        r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
+        r"twelve|eighteen|twenty|thirty|forty|fifty|sixty|ninety)"
+        r"(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+"
+        r"(?:days?|months?|years?)\b", outcome, re.I)
+    custody = "prison" if "prison" in court_line.lower() else "jail" if "jail" in court_line.lower() else ""
+    quote = re.search(r"\bnow you(?:'|’)re going to (?:prison|jail)\b", transcript_text, re.I)
+    if quote and custody and custody in quote.group(0).lower():
+        return quote.group(0).upper()
+    if duration and custody:
+        return f"{duration.group(0)} in {custody}".upper()
+    if re.search(r"\brevok(?:e|es|ed|ing)\b", court_line, re.I):
+        return "PROBATION REVOKED"
+    return outcome.upper()
+
+
+def _issue_context(issue: str) -> str:
+    """Make the checked issue read naturally without adding a new case claim."""
+    if issue.lower() == "never reporting":
+        return "a failure to report"
+    if issue.lower() == "protective order contact":
+        return "contact involving a protective order"
+    if issue.lower().endswith(" violation"):
+        return f"a {issue}"
+    return issue
+
+
+def _outcome_title(message: str) -> str:
+    small = {"a", "an", "and", "in", "of", "the", "to"}
+    return " ".join(word if index and word in small else word.capitalize()
+                    for index, word in enumerate(message.lower().split()))
+
+
+def build(fields: dict, transcript_text: str) -> dict:
+    """Derive three different case concepts from verified transcript ingredients."""
+    if set(fields) != set(FIELD_SCHEMA["required"]):
+        raise ValueError("packaging accepts only violation, outcome and hook_line")
+    clean = {key: censor(" ".join(str(value).split())).strip(' "“”')
+             for key, value in fields.items()}
+    for key, lo, hi in (("violation", 2, 4), ("outcome", 2, 6), ("hook_line", 2, 5)):
+        if not lo <= len(clean[key].split()) <= hi:
+            raise ValueError(f"packaging: {key} must contain {lo}-{hi} words")
+    issue, outcome, hook = (clean[key] for key in FIELD_SCHEMA["required"])
+    issue_excerpt = _issue_excerpt(issue, transcript_text)
+    for key, value in (("outcome", outcome), ("hook_line", hook)):
+        if f" {_normal(value)} " not in f" {_normal(transcript_text)} ":
+            raise ValueError(f"packaging: {key} is not a transcript excerpt")
+    actions = _court_actions(transcript_text)
+    supporting = [line for line in actions
+                  if f" {_normal(outcome.rstrip('.!?,;'))} " in f" {_normal(line)} "]
+    if not supporting:
+        raise ValueError("packaging: outcome is not an actual court decision")
+    court_line = supporting[-1]
+    durations = re.findall(
+        r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|"
+        r"twelve|eighteen|twenty|thirty|forty|fifty|sixty|ninety)"
+        r"(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))? "
+        r"(?:days?|months?|years?)\b", court_line, re.I)
+    if durations and not any(_normal(duration) in _normal(outcome) for duration in durations):
+        raise ValueError("packaging: outcome dropped the court's sentence duration")
+    action = _action_label(court_line)
+    visible = [hook.upper(), _outcome_copy(outcome, court_line, transcript_text), issue.upper()]
+    if len({_normal(item) for item in visible}) != 3:
+        raise ValueError("packaging requires three distinct thumbnail messages")
+    issue_context = _issue_context(issue)
+    question = hook.endswith("?")
+    first = (f"Judge Boyd Wants Answers About {issue_context}" if question
+             else f"Judge Boyd Confronts {issue_context}")
+    second = f"Judge Boyd {action} After {issue_context}"
+    if len(second) > 70:
+        second = f"Judge Boyd {action}"
+    consequence = (_outcome_title(visible[1]) if re.search(r"\b(?:jail|prison)\b", visible[1], re.I)
+                   else f"Judge Boyd {action}")
+    third = f'"{hook}" — {consequence}'
+    titles = [first, second, third]
+    if len({_normal(title) for title in titles}) != 3 or any(len(title) > 70 for title in titles):
+        raise ValueError("packaging requires three distinct titles under 70 characters")
+    strong_custody = bool(durations and ("jail" in court_line.lower() or "prison" in court_line.lower()))
+    spoken_consequence = bool(re.match(r"NOW YOU'RE GOING TO (?:JAIL|PRISON)$", visible[1]))
+    if question and spoken_consequence:
+        recommended = "C"
+        recommendation_reason = "The sourced question and Boyd's spoken consequence form the clearest exchange."
+    elif strong_custody:
+        recommended = "B"
+        recommendation_reason = "The court states a concrete custody duration and the image carries that decision."
+    elif question:
+        recommended = "A"
+        recommendation_reason = "Boyd's sourced question makes the conflict clearest without overstating the ruling."
+    else:
+        recommended = "C"
+        recommendation_reason = "The sourced Boyd line and verified court action make the clearest complete idea."
+    styles = ["Question and conflict", "Court decision", "Exchange and consequence"]
+    sources = [hook, court_line, issue_excerpt]
+    pairs = []
+    for label, style, title, message, source in zip("ABC", styles, titles, visible, sources):
+        yellow_words = punch_words(message) if label == "A" else message.split()[-1:] if label == "B" else []
+        pairs.append({
+            "label": label, "style": style, "layout": LAYOUTS[label],
+            "title": title, "thumbnail_text": message,
+            "thumbnail_yellow": " ".join(yellow_words),
+            "thumbnail_yellow_words": yellow_words,
+            "reason": f"{style}: the title supplies context; the image shows {message}.",
+            "source_excerpt": censor(source),
+        })
+    return {
+        "packaging_mode": VERSION, "copy_version": COPY_VERSION,
+        "recommended_pair": recommended, "recommendation_reason": recommendation_reason,
+        "fields": clean,
+        "source_transcript": censor(transcript_text), "packaging_pairs": pairs,
+        "longform_title": titles["ABC".index(recommended)],
+        "short_title": titles["ABC".index(recommended)],
+        "thumbnail_quote": visible["ABC".index(recommended)],
+        "thumbnail_quote_yellow": pairs["ABC".index(recommended)]["thumbnail_yellow"],
+        "short_cover_text": (durations[-1] if durations else outcome).upper(),
+        "hook_line": hook, "hook_verified": True,
+        "summary": f'The court states: "{censor(court_line).strip()}"',
+        "claim_evidence": {"issue_source_excerpt": censor(issue_excerpt),
+                           "hook_quote": hook, "court_action_quote": censor(court_line)},
+        "upload_policy": {"video_count": 1, "test_and_compare": True,
+                          "matched_title_thumbnail_test": True,
+                          "fallback_pair": recommended,
+                          "fallback_files": [f"{label}.png" for label in "ABC" if label != recommended]},
+    }
+
+
+def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -> dict:
+    text = source_text(transcript, case)
+    signature = hashlib.sha256((VERSION + COPY_VERSION + case_key + text).encode()).hexdigest()
+    path = review_dir / "packaging_fields.json"
+    saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    fields = saved.get("fields") if saved.get("signature") == signature else None
+    if fields is None:
+        fields = analyzer.packaging_fields(text, str(case.get("hook_quote") or ""))
+    pkg = build(fields, text)
+    path.write_text(json.dumps({"signature": signature, "fields": pkg["fields"]},
+                               ensure_ascii=False, indent=2), encoding="utf-8")
+    return pkg
+
+
+def validate(pkg: dict) -> dict[str, dict]:
+    if pkg.get("packaging_mode") != VERSION:
+        raise ValueError("A/B/C package mode does not match its thumbnail renderer")
+    current = pkg.get("copy_version") == COPY_VERSION
+    if pkg.get("copy_version") not in (None, COPY_VERSION):
+        raise ValueError("unknown A/B/C copy version")
+    builder = build if current else _legacy_build
+    expected = builder(pkg.get("fields") or {}, pkg.get("source_transcript") or "")
+    checked = ["packaging_pairs", "recommended_pair", "upload_policy", "short_title", "short_cover_text"]
+    if current:
+        checked.append("recommendation_reason")
+    for key in checked:
+        if pkg.get(key) != expected[key]:
+            raise ValueError(f"packaging was changed: {key}")
+    if current and pkg.get("claim_evidence") != expected["claim_evidence"]:
+        raise ValueError("packaging claim evidence was changed")
+    return {p["label"]: p for p in expected["packaging_pairs"]}

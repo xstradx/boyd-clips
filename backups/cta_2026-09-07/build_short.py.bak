@@ -1,0 +1,397 @@
+"""Render ONE Short from an operator-authored cut sheet.
+
+Why this exists
+---------------
+SHORTS_EDITOR_V2 picks its own window: it anchors on a receipt/tell/money
+moment and then takes a CONTIGUOUS run of sentences around it, compressing only
+procedural and acknowledgement lines inside that run. That is a good automatic
+editor, and it is exactly why the five 2026-09-06 shorts stop where they do —
+Garcia's ends on the question "So why were you tasing cadets?" because the
+answer, the demand for a name, the son and the conviction all sit outside the
+contiguous window the anchor could reach.
+
+Nathan asked for the shorts to be REBUILT from the full source rather than
+tweaked. That needs an editorial decision the planner cannot express: a small
+number of widely separated beats. So the cut is authored as a sheet of source
+ranges and this driver renders it.
+
+It deliberately reuses the V2 stack rather than reimplementing it, so the look,
+the caption grammar and the measured gates are identical to the approved
+shorts:
+
+    render.detect_tile_crops      the two Zoom tiles
+    Pipeline._subject_anchors     measured faces, re-measured over THESE beats
+    layout.compose/overlay        the fixed 50/50 stack and the caption rail
+    captions.plan_captions        speaker-pure kinetic phrases
+    render.calibrate_caption_positions / render_short
+    Pipeline._master_short_audio  -14 LUFS / -1.5 dBTP
+    Pipeline._short_render_qc + render.visual_qc
+
+What it does NOT do is invent words. Every caption comes from the transcript
+words that survive the cut, and every boundary is snapped into the silence
+between two words.
+
+    python out/editorial_2026-09-06/tools/build_short.py out/editorial_2026-09-06/cuts/garcia.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "src"))
+
+from boydclips import captions, diarize, layout, render, shorts_editor   # noqa: E402
+from boydclips.config import load_config                                 # noqa: E402
+from boydclips.pipeline import Pipeline                                  # noqa: E402
+from boydclips.state import Store                                        # noqa: E402
+from boydclips.transcribe import Transcript                              # noqa: E402
+
+log = logging.getLogger("build_short")
+
+
+# ------------------------------------------------------------------ the plan
+
+
+@dataclass
+class CutPlan:
+    """The minimum surface the V2 helpers read off a plan."""
+    case_key: str
+    video_id: str
+    segments: list[render.Segment]
+    segment_focus: list[str]
+    segment_punch: list[bool]
+    beats: list[dict[str, Any]]
+    tile_map: dict[str, Any]
+    captions: list[dict[str, Any]] = field(default_factory=list)
+    word_stream: list[dict[str, Any]] = field(default_factory=list)
+
+    @property
+    def duration_s(self) -> float:
+        return sum(s.duration for s in self.segments)
+
+    @property
+    def focus_plan(self) -> list[str]:
+        return list(self.segment_focus)
+
+    @property
+    def punch_plan(self) -> list[bool]:
+        return list(self.segment_punch)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "ruleset": "OPERATOR_CUT_2026-09-06",
+            "case_key": self.case_key,
+            "source_case_key": self.case_key,
+            "video_id": self.video_id,
+            "duration_s": round(self.duration_s, 3),
+            "segments": [[round(s.start_s, 3), round(s.end_s, 3)] for s in self.segments],
+            "segment_focus": list(self.segment_focus),
+            "segment_punch": list(self.segment_punch),
+            "beats": self.beats,
+            "tile_map": dict(self.tile_map),
+            "captions": self.captions,
+            "word_stream": self.word_stream,
+        }
+
+
+# ------------------------------------------------------------------ helpers
+
+
+def snap(words: list[Any], t: float, edge: str, pad: float = 0.10) -> float:
+    """Move a cut boundary out of the middle of a word.
+
+    TWord carries a real end (`.e`), so "inside a word" is measurable rather
+    than guessed. A boundary already sitting in silence is left alone — the
+    authored time is the editorial decision and is only overridden when it
+    would clip speech.
+
+    `edge="in"`  -> if t lands inside a word, back up to just before it starts.
+    `edge="out"` -> if t lands inside a word, extend to just after it ends,
+                    without reaching the next word.
+    """
+    if not words:
+        return t
+    if edge == "in":
+        for w in words:
+            if w.t < t < w.e:                       # t would clip this word
+                return max(0.0, w.t - pad)
+        return t
+    for k, w in enumerate(words):
+        if w.t < t < w.e:                           # t would clip this word
+            nxt = words[k + 1].t if k + 1 < len(words) else None
+            end = w.e + pad
+            return min(end, nxt - 0.05) if nxt is not None else end
+    return t
+
+
+def per_word_speaker(case: dict[str, Any], words: list[Any],
+                     diar: list[tuple[float, str]] | None) -> dict[int, str]:
+    """Speaker for every word index in the case, from the SAME turn/label
+    machinery SHORTS_EDITOR_V2 uses (transcript read, diarisation overriding
+    Boyd / not-Boyd where it exists)."""
+    lo, hi = float(case["start_s"]), float(case["end_s"])
+    tw = shorts_editor.timed_words(words, lo, hi, 0.6)
+    turns = shorts_editor.label_speakers(shorts_editor.split_turns(tw, 0.6, diar=diar), diar)
+    out: dict[int, str] = {}
+    for tr in turns:
+        for w in tr.words:
+            out[w.i] = tr.speaker
+    return out
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("sheet")
+    ap.add_argument("--skip-diar", action="store_true",
+                    help="use transcript speaker labels only (diarisation is slow)")
+    args = ap.parse_args()
+
+    sheet = json.loads(Path(args.sheet).read_text(encoding="utf-8"))
+    case_key = sheet["case_key"]
+    vid = case_key.split(":")[0]
+    source = ROOT / sheet["source"]
+    offset = float(sheet["offset"])
+    out_dir = ROOT / sheet["out_dir"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    cfg = load_config()
+    pipe = Pipeline(cfg)
+    store = Store(ROOT / "state" / "pipeline.db")
+    case = store.get_case(case_key)
+    if case is None:
+        raise SystemExit(f"no case row for {case_key!r}")
+
+    transcript = Transcript.from_json(
+        (ROOT / "work" / vid / f"{vid}.transcript.json").read_text(encoding="utf-8"))
+    words = transcript.words
+
+    sh_cfg = dict(cfg.get("output.short") or {})
+    sh_cfg["vertical_mode"] = "duo_fill"
+    cap_cfg = dict(sh_cfg.get("captions", {}))
+    cap_cfg.update(dict(cap_cfg.pop("rail", {}) or {}))
+    w_px, h_px = sh_cfg.get("resolution", [1080, 1920])
+
+    # ---------------------------------------------------------- speakers
+    diar = None
+    if not args.skip_diar:
+        try:
+            raw = diarize.diarize(source)
+            if raw:
+                diar = [(t + offset, who) for t, who in raw]
+                log.info("speakers: %d diarised turns", len(diar))
+        except Exception as exc:
+            log.warning("speakers: diarisation unavailable (%s) — transcript labels only", exc)
+    spk = per_word_speaker(case, words, diar)
+
+    # ---------------------------------------------------------- segments
+    lo, hi = float(case["start_s"]), float(case["end_s"])
+    # TWords: the case's own words, carrying the index and the measured end
+    # that the caption stream and the boundary snapping both need.
+    case_words = shorts_editor.timed_words(words, lo, hi, 0.6)
+
+    # Operator speaker overrides. SUPERVISOR-QA.md: the transcript speaker
+    # labels are demonstrably unreliable on the 2024 dockets and diarisation is
+    # not truth either. Each entry is [start_s, end_s, "boyd"|"defendant"|
+    # "counsel"], read off the source by a person. A label never appears on
+    # screen; it only decides where the caption engine may break a phrase and
+    # when the rail resets, which is exactly where the wrong labels were
+    # producing cross-speaker cards ("...YOU DID YES MA'AM").
+    overrides = [(float(a_), float(z_), str(who)) for a_, z_, who in (sheet.get("speakers") or [])]
+    n_changed = 0
+    for a_, z_, who in overrides:
+        for w in case_words:
+            if a_ - 1e-6 <= w.t < z_:
+                if spk.get(w.i) != who:
+                    n_changed += 1
+                spk[w.i] = who
+    if overrides:
+        log.info("speakers: %d override range(s), %d word label(s) changed", len(overrides), n_changed)
+
+    segments: list[render.Segment] = []
+    focus: list[str] = []
+    punch: list[bool] = []
+    beats: list[dict[str, Any]] = []
+    for b in sheet["beats"]:
+        a = snap(case_words, float(b["start_s"]), "in")
+        z = snap(case_words, float(b["end_s"]), "out")
+        if z - a <= 0.2:
+            raise SystemExit(f"beat {b} collapsed to {z - a:.2f}s after snapping")
+        if not (lo - 1e-6 <= a and z <= hi + 1e-6):
+            raise SystemExit(f"beat {b} leaves the case span {lo}-{hi}")
+        segments.append(render.Segment(a, z))
+        focus.append(b.get("focus", "duo"))
+        punch.append(bool(b.get("punch", False)))
+        txt = " ".join(w.w for w in case_words if a - 1e-6 <= w.t < z)
+        beats.append({"role": b.get("role", "beat"), "speaker": b.get("focus", "duo"),
+                      "start_s": round(a, 3), "end_s": round(z, 3),
+                      "ranges": [[round(a, 3), round(z, 3)]], "text": txt,
+                      "focus": b.get("focus", "duo"), "punch_in": bool(b.get("punch", False)),
+                      "note": b.get("note", "")})
+
+    # chronology is a property of the sheet, not an assumption: record it
+    nonlinear = any(segments[i].start_s < segments[i - 1].start_s for i in range(1, len(segments)))
+    log.info("plan: %d segments, %.2fs, %s", len(segments), sum(s.duration for s in segments),
+             "NONLINEAR (declared)" if nonlinear else "chronological")
+    for s, f, p, b in zip(segments, focus, punch, beats):
+        log.info("  %-10s %-9s %8.2f-%8.2f (%5.2fs)%s  %s", b["role"], f, s.start_s, s.end_s,
+                 s.duration, " PUNCH" if p else "      ", b["text"][:72])
+
+    dur_plan = sum(s.duration for s in segments)
+    ceiling = float(sh_cfg.get("max_duration_s", 59))
+    if dur_plan > ceiling:
+        raise SystemExit(f"cut is {dur_plan:.2f}s, over the {ceiling:.0f}s ceiling")
+
+    # ---------------------------------------------------------- word stream
+    offsets: list[float] = []
+    acc = 0.0
+    for s in segments:
+        offsets.append(acc)
+        acc += s.duration
+    stream: list[dict[str, Any]] = []
+    for s, off in zip(segments, offsets):
+        for w in case_words:
+            if s.start_s - 1e-6 <= w.t < s.end_s:
+                stream.append({"i": w.i, "src_t": round(w.t, 3),
+                               "t": round(off + (w.t - s.start_s), 3),
+                               "w": w.w, "speaker": spk.get(w.i, "unknown")})
+    stream.sort(key=lambda x: (x["t"], x["i"]))
+    if not stream:
+        raise SystemExit("no transcript words inside the chosen ranges")
+
+    # ---------------------------------------------------------- tiles + map
+    tiles = render.detect_tile_crops(source)
+    if not tiles:
+        raise SystemExit("the two Zoom tiles could not be measured on this source")
+    tile_map = dict(sheet.get("tile_map") or {})
+    if not tile_map.get("boyd"):
+        tile_map = pipe._judge_tile_map(source, offset, case, tiles, sh_cfg, out_dir)
+    log.info("framing: top %s | bottom %s; Boyd tile=%s (%s)",
+             tiles[0], tiles[1], tile_map.get("boyd"), tile_map.get("source"))
+
+    plan = CutPlan(case_key, vid, segments, focus, punch, beats, tile_map)
+
+    # ---------------------------------------------------------- captions
+    # caption_hard_breaks returns POSITIONS in the stream; plan_captions maps
+    # hard breaks through the audit by SOURCE index (a["i"] >= h). Passing
+    # positions straight through - as the daily route does - lands every break
+    # on display index 0, so a picture cut never forced a caption break and a
+    # card could span two shots ("AND SHE TOOK | HIS PHONE"). Translate first.
+    hard_pos = shorts_editor.caption_hard_breaks(plan, stream)
+    hard = sorted(int(stream[k]["i"]) for k in hard_pos if 0 <= k < len(stream))
+    cres = captions.plan_captions(stream, cap_cfg, hard, pipe._caption_provider(cap_cfg))
+    cards = cres["cards"]
+    # A card's hold may still outlive its shot by a few frames (hold_s past the
+    # last word). Clamp every card's clear time, and its reveal events, to the
+    # next picture cut after the card starts, so nothing straddles a cut.
+    cut_times = [round(o, 3) for o in offsets[1:]]
+    clamped = 0
+    for c in cards:
+        nxt = next((ct for ct in cut_times if ct > float(c["start_s"]) + 1e-6), None)
+        if nxt is None or float(c["clear_s"]) <= nxt + 1e-6:
+            continue
+        c["clear_s"] = round(nxt, 3)
+        for ev in c.get("events", []):
+            if float(ev["end"]) > nxt:
+                ev["end"] = round(max(nxt, float(ev["t"]) + 0.05), 3)
+        clamped += 1
+    if clamped:
+        log.info("captions: %d card hold(s) clamped to the next picture cut", clamped)
+    cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
+    bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
+    log.info("captions: %d words, %d phrases (%s), %.2f changes/s, QC %s",
+             len(stream), len(cards), cres["planner_used"], cres["density"]["per_second"],
+             "PASS" if not bad_caps else "FAIL " + ",".join(bad_caps))
+    if bad_caps:
+        for g in cap_qc:
+            if not g["ok"]:
+                log.error("  caption gate %s: %s", g["gate"], g["detail"])
+        raise SystemExit("caption QC failed")
+    plan.captions = cards
+    plan.word_stream = stream
+
+    # ---------------------------------------------------------- layout
+    anchors = pipe._subject_anchors(source, offset, plan, tiles, out_dir, tile_map)
+    comp = layout.compose(plan.focus_plan, plan.punch_plan, tiles, tile_map, anchors, sh_cfg)
+    overlay = layout.overlay_layout(cap_cfg, sh_cfg, pipe._watermark_size(sh_cfg, w_px))
+    checks = layout.composition_checks(comp, overlay)
+    bad_layout = [c for c in checks if not c["ok"]]
+    if not overlay["ok"] or bad_layout:
+        for c in bad_layout:
+            log.error("  layout check %s: %s", c["check"], c.get("detail"))
+        raise SystemExit(f"layout QC failed: overlay_ok={overlay['ok']} bad={[c['check'] for c in bad_layout]}")
+    log.info("layout: divider y=%d; punch on %s",
+             comp["divider_y"], [s["punch"] for s in comp["segments"] if s["punch"]])
+
+    # ---------------------------------------------------------- ass
+    ass_path = out_dir / "captions.ass"
+    centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
+    log.info("captions: visual centre error max %.1f px over %d phrases",
+             centering["max_error_px"], centering["measured_phrases"])
+
+    # ---------------------------------------------------------- render
+    windows = [(seg.top.crop, seg.bottom.crop) for seg in comp["_segments"]]
+    color_cfg = dict(sh_cfg.get("color") or {})
+    role_top = "defendant" if tile_map.get("defendant") == "top" else "boyd"
+    role_bottom = "boyd" if role_top == "defendant" else "defendant"
+    tile_filters = (render.camera_grade_filter(color_cfg, role_top),
+                    render.camera_grade_filter(color_cfg, role_bottom))
+    clarity_cfg = dict(sh_cfg.get("clarity") or {})
+    tile_post = (render.camera_clarity_filter(clarity_cfg, role_top),
+                 render.camera_clarity_filter(clarity_cfg, role_bottom))
+
+    sh_path = out_dir / "short.mp4"
+    log.info("render: %s", sh_path)
+    sh_duration = render.render_short(
+        source, offset, plan.segments, sh_cfg, ass_path, sh_path,
+        crop=None, bg_crop=None, tile_crops=windows[0] if windows else None,
+        duo_punch=windows, duo_punch_filters=tile_filters, duo_punch_post=tile_post,
+    )
+
+    loud = pipe._master_short_audio(sh_path, sh_cfg)
+    if loud and loud.get("duration_s"):
+        sh_duration = float(loud["duration_s"])
+
+    qc = pipe._short_render_qc(sh_path, sh_duration, plan, sh_cfg)
+    vqc = render.visual_qc(sh_path, plan.as_dict(), comp, overlay, checks, out_dir)
+    failed = [g["gate"] for g in qc if not g["ok"]] + \
+             [c["check"] for c in vqc.get("checks", []) if not c["ok"]]
+
+    record = {
+        "case_key": case_key, "sheet": str(Path(args.sheet)),
+        "source": str(source), "offset": offset,
+        "plan": plan.as_dict(), "tile_map": tile_map,
+        "anchors": {k: v.as_dict() for k, v in anchors.items()},
+        "composition": {k: v for k, v in comp.items() if not k.startswith("_")},
+        "overlay": overlay, "composition_checks": checks,
+        "captions": {"planner": cres["planner_used"], "phrases": len(cards),
+                     "words": len(stream), "density": cres["density"],
+                     "qc": cap_qc, "visual_center": centering["max_error_px"],
+                     "audit": cres["audit"]},
+        "render_qc": qc, "loudness": loud,
+        "visual_qc": {"ok": vqc.get("ok"), "checks": vqc.get("checks")},
+        "duration_s": sh_duration, "failed": failed, "nonlinear": nonlinear,
+        "speaker_overrides": [[a_, z_, who] for a_, z_, who in overrides],
+        "speaker_labels_changed": n_changed,
+    }
+    (out_dir / "build.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    (out_dir / "cut.txt").write_text(
+        "\n".join(f"{b['role']:<10} {b['focus']:<9} {b['start_s']:.2f}-{b['end_s']:.2f}  {b['text']}"
+                  for b in beats), encoding="utf-8")
+
+    log.info("audio: %s", loud)
+    log.info("QC: %s", "PASS" if not failed else "FAIL " + ", ".join(failed))
+    log.info("done: %s  %.2fs", sh_path, sh_duration)
+    if failed:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

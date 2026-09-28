@@ -2015,6 +2015,7 @@ def _watermark_chain(
 COLDOPEN_LABEL = "COMING UP..."
 COLDOPEN_LABEL_FONT = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "Anton-Regular.ttf"
 COLDOPEN_FADE_S = 0.35          # video + audio fade to black at the cold open's end
+INTRO_FADE_IN_S = 0.5           # sting fades up from black (longform.intro_fade_in_s)
 COLDOPEN_MIN_S, COLDOPEN_MAX_S = 3.0, 9.0   # "5 second or so"
 # "later in the vid": the hook must come from at least this far into the body,
 # or it is the opening shown twice, not a tease.
@@ -2223,14 +2224,20 @@ def render_longform(
         # Both branches must agree on pixel format, SAR, frame rate, sample
         # rate and channel layout or concat refuses to join them.
         parts.append("[vwm]format=yuv420p,setsar=1[vbody]")
+        # Nathan, 2026-09-2x: "add the intro that fades in to the long form".
+        # sting_v2 opens at luma ~36, not black, so without this the video
+        # starts on a hard first frame. 0 disables it.
+        fade_in = float(cfg.get("intro_fade_in_s", INTRO_FADE_IN_S))
+        vfade = f"fade=t=in:st=0:d={fade_in:.3f}," if fade_in > 0 else ""
+        afade = f"afade=t=in:st=0:d={fade_in:.3f}," if fade_in > 0 else ""
         parts.append(
             f"[{intro_idx}:v]scale={w}:{h}:force_original_aspect_ratio=decrease,"
             f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black,"
-            f"fps={fps},format=yuv420p,setsar=1[iv]"
+            f"fps={fps},{vfade}format=yuv420p,setsar=1[iv]"
         )
         norm = "aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo"
         if _has_audio(Path(intro)):
-            parts.append(f"[{intro_idx}:a]{norm}[ia]")
+            parts.append(f"[{intro_idx}:a]{afade}{norm}[ia]")
         else:
             # A silent intro still needs an audio stream, or concat drops it.
             parts.append(

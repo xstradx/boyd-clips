@@ -1,0 +1,2328 @@
+{
+  "generated_at": "2026-09-27T15:07:53.521152+00:00",
+  "objective": "Prioritize source-backed incidents with enough distinct police-camera footage for one multi-angle video.",
+  "source_thread_id": "6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+  "counts": {
+    "INCOMPLETE": 0,
+    "LOCATED_MULTI_ANGLE": 4,
+    "ACCESS_BLOCKED_MULTI_ANGLE": 1,
+    "LOCATED_SINGLE_ANGLE": 1,
+    "METADATA_ONLY": 1,
+    "SEARCHED_NOT_LOCATED": 0,
+    "WRONG_EVENT": 0,
+    "STALE_REVIEW": 0
+  },
+  "bundles": [
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "008c849f-c195-4498-b268-e0d90f079782",
+        "checked_at": "2026-09-20T15:07:44+00:00",
+        "lead_ref": {
+          "lead_id": "20eb7555ad37486e4a4aad74107e730dee66741d3522d39ec7228ec03510d9e5",
+          "lead_sha256": "27c9805d2ca0414ca1a3e352ce7acf1e2438725d9583611c840230b0c801bdea"
+        },
+        "case_link": null,
+        "title": "Austin Police June 6, 2026 in-custody death at 7600 block Grover Avenue",
+        "identity": {
+          "incident_key": "austin-pd:2026-06-06:7600-grover-ave",
+          "incident_number": null,
+          "date": "2026-06-06",
+          "approximate_time": "18:31",
+          "location": "7600 block Grover Avenue, Austin, Texas",
+          "description": "Austin Police Department release dated June 10, 2026, says APD was continuing to investigate a death that it described as occurring after the subject was detained during a call initiated June 6, 2026, at 6:31 p.m. in the 7600 block of Grover Avenue. APD attributed the event chronology to preliminary information and said criminal and administrative investigations were continuing as of that release. This review records the source-attributed release status only; it does not assert an adjudication. No incident number was published in the reviewed release.",
+          "agencies": [
+            "Austin Police Department"
+          ],
+          "source_urls": [
+            "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026",
+            "title": "APD Continues to Investigate In-Custody Death on June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq",
+            "title": "June 6, 2026 - Critical Incident - APD YouTube playlist"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=x2n7zktYVvc",
+            "title": "Body-worn Camera Officer Wright - June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=qf0o_2LWrU4",
+            "title": "Body-worn Camera Officer Santos - June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=pIKL7hW6aVw",
+            "title": "Police Radio Traffic Audio - June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=MTpWAaPwxZ0",
+            "title": "9-1-1 Call Audio 3 - June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=_n25ZIM03qo",
+            "title": "9-1-1 Call Audio 2 - June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=BG2iJcrCCFU",
+            "title": "9-1-1 Call Audio 1 - June 6, 2026"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=j2s7Bt99U8o",
+            "title": "Ring Camera Video - June 6, 2026"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Direct retrieval of https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026",
+            "outcome": "The reviewed evidence contains the APD release page dated June 10, 2026. APD's stated chronology says the call was initiated at 6:31 p.m.; officers arrived at 6:35 p.m.; while officers contacted the subject, a separate burglary call was received; officers reported detaining him at 6:37 p.m.; APD described TASER deployment at 6:37 p.m. and a radio report of handcuffing at 6:38 p.m.; officers reported a change in condition and began CPR; and APD reported that he was pronounced deceased at the scene at 7:18 p.m. APD described the chronology as preliminary and said criminal and administrative investigations were continuing as of the June 10 release. These are APD-attributed release statements, not adjudicated findings.",
+            "source_urls": [
+              "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+            ]
+          },
+          {
+            "query": "Direct browser inspection of the official APD playlist and its named camera links",
+            "outcome": "The APD release links an Austin Police YouTube playlist. The reviewed evidence states that the signed-in IAB page listed seven items and that canonical watch URLs were taken from DOM links: two body-worn-camera items, one Ring item, one police-radio item, and three 9-1-1 audio items. The release's seven items do not establish a complete inventory of all responding-camera recordings.",
+            "source_urls": [
+              "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "bwc-justin-wright",
+            "url": "https://www.youtube.com/watch?v=x2n7zktYVvc",
+            "agency": "Austin Police Department",
+            "officer_id": "Justin Wright",
+            "camera_id": "D01AH668F",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 79,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Evidence records actual playback and sampled frames: an officer approaches a lawn with the subject seated against a yellow house; a mid sample shows a yellow conducted-energy weapon held in gloved hands; a late sample shows officers around the subject on the ground. The overlay date is 2026-06-06, with sampled clocks at 18:36:38 and 18:37:42. The player showed 1:19 and the playlist rounded the item to 1:20. Only excerpts were inspected; no full-file review was completed, and no medical-outcome footage was verified in this clip."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=x2n7zktYVvc",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          },
+          {
+            "recording_id": "bwc-jeremmy-santos-beltre",
+            "url": "https://www.youtube.com/watch?v=qf0o_2LWrU4",
+            "agency": "Austin Police Department",
+            "officer_id": "Jeremmy Santos Beltre",
+            "camera_id": "D01AH675F",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 263,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Evidence records that actual play control advanced to 0:02 and that sampled frames show an approach at 18:36:02, the subject handcuffed on his side with gloved officers at 18:38:08, and officers beside the subject at 18:39:52, with a 2026-06-06 date overlay. The release title says Santos; the APD release identifies Jeremmy Santos Beltre. An initial thumbnail or promotional frame precedes observed playback, so its clock is not treated as the recording start. Only excerpts were inspected, and CPR movement was not confirmed by the sampled stills."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=qf0o_2LWrU4",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          },
+          {
+            "recording_id": "ring-front-door-camera",
+            "url": "https://www.youtube.com/watch?v=j2s7Bt99U8o",
+            "agency": "Austin Police Department",
+            "officer_id": null,
+            "camera_id": "Ring front-door camera",
+            "recording_type": "SURVEILLANCE_VIDEO",
+            "duration_seconds": 14,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "sampled_frames",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Evidence records that the player loaded an actual frame of the subject at the front door and that the Ring overlay date is 06/06/2026. Play was initiated, but coverage remained pending. This is a private community member's Ring sample publicly released by APD, not a police body camera. Subsequent player inspection reached 0:14 of 0:14; this confirms playback availability, but the middle of the clip was not visually reviewed."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=j2s7Bt99U8o",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          },
+          {
+            "recording_id": "police-radio-traffic-audio",
+            "url": "https://www.youtube.com/watch?v=pIKL7hW6aVw",
+            "agency": "Austin Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 321,
+            "access": "UNKNOWN",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "AMBIGUOUS",
+              "coverage": "UNKNOWN",
+              "observations": "Evidence contains the playlist link and a duration of 321 seconds only. The audio was not played or listened to, so access, content, and event match remain unverified."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=pIKL7hW6aVw",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          },
+          {
+            "recording_id": "911-call-audio-3",
+            "url": "https://www.youtube.com/watch?v=MTpWAaPwxZ0",
+            "agency": "Austin Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 246,
+            "access": "UNKNOWN",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "AMBIGUOUS",
+              "coverage": "UNKNOWN",
+              "observations": "Evidence contains the playlist link and a duration of 246 seconds only. The audio was not played or listened to, so access, content, and event match remain unverified."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=MTpWAaPwxZ0",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          },
+          {
+            "recording_id": "911-call-audio-2",
+            "url": "https://www.youtube.com/watch?v=_n25ZIM03qo",
+            "agency": "Austin Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 184,
+            "access": "UNKNOWN",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "AMBIGUOUS",
+              "coverage": "UNKNOWN",
+              "observations": "Evidence contains the playlist link and a duration of 184 seconds only. The audio was not played or listened to, so access, content, and event match remain unverified."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=_n25ZIM03qo",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          },
+          {
+            "recording_id": "911-call-audio-1",
+            "url": "https://www.youtube.com/watch?v=BG2iJcrCCFU",
+            "agency": "Austin Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 104,
+            "access": "UNKNOWN",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-20T15:07:44Z",
+              "event_match": "AMBIGUOUS",
+              "coverage": "UNKNOWN",
+              "observations": "Evidence contains the playlist link and a duration of 104 seconds only. The audio was not played or listened to, so access, content, and event match remain unverified."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=BG2iJcrCCFU",
+              "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026",
+            "https://www.youtube.com/playlist?list=PLWWvThNj7FR2dsr_Ee1fr2J_cS-LLikVq"
+          ],
+          "expected_cameras": [
+            {
+              "camera_key": "apd:justin-wright:bwc",
+              "agency": "Austin Police Department",
+              "officer_id": "Justin Wright",
+              "camera_id": "D01AH668F",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-justin-wright"
+              ]
+            },
+            {
+              "camera_key": "apd:jeremmy-santos-beltre:bwc",
+              "agency": "Austin Police Department",
+              "officer_id": "Jeremmy Santos Beltre",
+              "camera_id": "D01AH675F",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-jeremmy-santos-beltre"
+              ]
+            },
+            {
+              "camera_key": "apd:ring-front-door-camera",
+              "agency": "Austin Police Department",
+              "officer_id": null,
+              "camera_id": "Ring front-door camera",
+              "recording_type": "SURVEILLANCE_VIDEO",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "ring-front-door-camera"
+              ]
+            }
+          ],
+          "known_missing": [
+            {
+              "camera_key": "apd:kate-hagemeier:bwc",
+              "reason": "Kate Hagemeier is named as a subject officer in the APD release, but no body-worn-camera recording is among the seven released materials. Whether a camera was activated or an additional recording exists is unknown.",
+              "publicly_obtainable": "UNKNOWN",
+              "source_urls": [
+                "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+              ]
+            },
+            {
+              "camera_key": "apd:carl-chester:bwc",
+              "reason": "Carl Chester is named as a subject officer in the APD release, but no body-worn-camera recording is among the seven released materials. Whether a camera was activated or an additional recording exists is unknown.",
+              "publicly_obtainable": "UNKNOWN",
+              "source_urls": [
+                "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+              ]
+            },
+            {
+              "camera_key": "apd:calvin-fusilier:bwc",
+              "reason": "Calvin Fusilier is named as a subject officer in the APD release, but no body-worn-camera recording is among the seven released materials. Whether a camera was activated or an additional recording exists is unknown.",
+              "publicly_obtainable": "UNKNOWN",
+              "source_urls": [
+                "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+              ]
+            },
+            {
+              "camera_key": "apd:gabriella-fekete:bwc",
+              "reason": "Gabriella Fekete is named as a subject officer in the APD release, but no body-worn-camera recording is among the seven released materials. Whether a camera was activated or an additional recording exists is unknown.",
+              "publicly_obtainable": "UNKNOWN",
+              "source_urls": [
+                "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+              ]
+            },
+            {
+              "camera_key": "apd:benjamin-ye:bwc",
+              "reason": "Benjamin Ye is named as a subject officer in the APD release, but no body-worn-camera recording is among the seven released materials. Whether a camera was activated or an additional recording exists is unknown.",
+              "publicly_obtainable": "UNKNOWN",
+              "source_urls": [
+                "https://www.austintexas.gov/police/news/apd-continues-investigate-custody-death-june-6-2026"
+              ]
+            }
+          ],
+          "notes": "The APD release identifies three visual camera sources in the reviewed inventory: body-worn-camera Officer Justin Wright, body-worn-camera Officer Jeremmy Santos Beltre, and a private community member's Ring front-door camera. Audio items are not camera angles. APD names seven subject officers, but only two body-worn-camera recordings were released, so the complete responding-camera inventory remains unknown."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No media was downloaded or synchronized. The review contains URL, playlist, playback, sampled-frame, and metadata evidence only."
+        },
+        "missing_information": [
+          "The incident number was not published in the reviewed APD release.",
+          "Complete responding-camera inventory is unknown; APD names seven subject officers but released only two body-worn-camera recordings.",
+          "Five named officers have no released body-worn-camera item, and whether each had an activated camera or additional recordings exist is unknown.",
+          "Only excerpts of the two released body-worn-camera videos and one Ring sample were inspected; complete-file coverage and event match remain unverified.",
+          "Four released audio items were metadata only and were not played; access, audio content, and event match remain unknown.",
+          "Durations are recorded in evidence units of seconds and must not be summed or treated as a continuous or edit-ready story span.",
+          "No local assets were downloaded or synchronized, so media usability and edit readiness are unverified.",
+          "The release chronology and investigation status are APD statements dated June 10, 2026; they are not adjudication facts, and later investigation or adjudication status was not reviewed.",
+          "Audio items were not counted as camera angles, and the Ring sample does not supply a police-camera angle."
+        ]
+      },
+      "review_current": true,
+      "production_status": "LOCATED_MULTI_ANGLE"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "8d3c4347-2338-4914-82a9-79cb89d6155b",
+        "checked_at": "2026-09-21T15:08:45+00:00",
+        "lead_ref": {
+          "lead_id": "83408839257efe8be3eff597283d92b32650ee915242343e7b6a8e42d0eb72af",
+          "lead_sha256": "ab899892949bb021fdd2168de23540149754926a1a303829720ea9aae58efc5a"
+        },
+        "case_link": null,
+        "title": "Houston Police August 8, 2026 fatal shooting at 8820 Westheimer Road",
+        "identity": {
+          "incident_key": "houston-pd:100561026",
+          "incident_number": "100561026",
+          "date": "2026-08-08",
+          "approximate_time": "23:45",
+          "location": "8820 Westheimer Road, Houston, Texas",
+          "description": "Source-attributed HPD account of a person-down response on August 8, 2026 in which an armed suspect above an unresponsive complainant refused commands, pointed a weapon toward officers, and officers fired; both died. Legal disposition and complete responding-officer and camera inventory remain unknown; no adjudication is recorded here.",
+          "agencies": [
+            "Houston Police Department"
+          ],
+          "source_urls": [
+            "https://houstontx.gov/police/ois/inc_no/100561026.htm",
+            "https://cityofhouston.news/investigation-into-fatal-shooting-incident-at-8820-westheimer-road/"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://houstontx.gov/police/ois/inc_no/100561026.htm",
+            "title": "HPD official incident 100561026"
+          },
+          {
+            "url": "https://cityofhouston.news/investigation-into-fatal-shooting-incident-at-8820-westheimer-road/",
+            "title": "City of Houston investigation release, August 10, 2026"
+          },
+          {
+            "url": "https://www.houstontx.gov/police/youtube.html",
+            "title": "HPD official YouTube page"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=BJ3gu5f6vUg",
+            "title": "HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Luu"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=qZBAbOEvxpo",
+            "title": "HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Sanchez"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=W_v3MLw-zBc",
+            "title": "HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Maldonado"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=w_Y-lQOu8GY",
+            "title": "HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Zhang"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=l-uC2dgO5cQ",
+            "title": "HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Leon"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=SAuKc1iV3p8",
+            "title": "HPD Critical Incident - 2026-08-08 at 8820 Westheimer"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Direct retrieval of the official Houston Police incident page and the City of Houston release for incident 100561026",
+            "outcome": "The two official URLs returned the HPD account and the August 10, 2026 city release naming Sgt T. Zhang and officers J. Maldonado, J. Sanchez, P. Luu and N. Leon of Midwest Patrol. Investigations by HPD SIU, Internal Affairs and the Harris County District Attorney were pending as of that dated release. This entry records direct retrieval, not the preceding source-discovery searches.",
+            "source_urls": [
+              "https://houstontx.gov/police/ois/inc_no/100561026.htm",
+              "https://cityofhouston.news/investigation-into-fatal-shooting-incident-at-8820-westheimer-road/"
+            ]
+          },
+          {
+            "query": "Direct URL retrieval of the HPD police YouTube page, without any public search-engine query",
+            "outcome": "The live scrape redirected to youtube.com/houstonpolicedept and exposed an embedded 401 error alongside the readable official channel page and a Featured Channels link to youtube.com/@HPDCriticalIncidents. Individual videos were reached by direct URL, not by a search query.",
+            "source_urls": [
+              "https://www.houstontx.gov/police/youtube.html"
+            ]
+          },
+          {
+            "query": "Direct playback checks of five HPD body-camera video URLs from the official channel, without any public search-engine query",
+            "outcome": "Five distinct device URLs played in the current browser session despite an uploader age-restricted notice; no login or age-verification action was taken. Only excerpts were observed and the sixth channel URL was metadata only. No all-camera or full-story claim is made.",
+            "source_urls": [
+              "https://www.youtube.com/watch?v=BJ3gu5f6vUg",
+              "https://www.youtube.com/watch?v=qZBAbOEvxpo",
+              "https://www.youtube.com/watch?v=W_v3MLw-zBc",
+              "https://www.youtube.com/watch?v=w_Y-lQOu8GY",
+              "https://www.youtube.com/watch?v=l-uC2dgO5cQ",
+              "https://www.youtube.com/watch?v=SAuKc1iV3p8"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "bwc-p-luu-bwl7-113797",
+            "url": "https://www.youtube.com/watch?v=BJ3gu5f6vUg",
+            "agency": "Houston Police Department",
+            "officer_id": "P. Luu",
+            "camera_id": "BWL7-113797",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 565,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-21T15:08:45Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback of this device URL was observed in the current browser session despite the age-restricted notice, with no login or age-verification action taken. Observed: early outside and entry area at 08/08/2026 23:52:33, midpoint parking garage with drawn weapon at 23:57:14, late garage at 08/09 00:00:59. Only these excerpts were seen; setup, action and resolution completeness are not established."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=BJ3gu5f6vUg"
+            ]
+          },
+          {
+            "recording_id": "bwc-j-sanchez-bwl7-113720",
+            "url": "https://www.youtube.com/watch?v=qZBAbOEvxpo",
+            "agency": "Houston Police Department",
+            "officer_id": "J. Sanchez",
+            "camera_id": "BWL7-113720",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 577,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-21T15:08:45Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback of this device URL was observed in the current browser session despite the age-restricted notice, with no login or age-verification action taken. Midpoint playback showed the garage with a weapon in the foreground, parked cars and people across the garage, source clock 08/08/2026 23:57:22. Only this excerpt was seen; setup, action and resolution completeness are not established."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=qZBAbOEvxpo"
+            ]
+          },
+          {
+            "recording_id": "bwc-j-maldonado-bwl7-114353",
+            "url": "https://www.youtube.com/watch?v=W_v3MLw-zBc",
+            "agency": "Houston Police Department",
+            "officer_id": "J. Maldonado",
+            "camera_id": "BWL7-114353",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 382,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-21T15:08:45Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback of this device URL was observed in the current browser session despite the age-restricted notice, with no login or age-verification action taken. Midpoint playback showed the view alongside a red vehicle and garage wall with a rifle visible, source clock 08/08/2026 23:56:56. Only this excerpt was seen; setup, action and resolution completeness are not established."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=W_v3MLw-zBc"
+            ]
+          },
+          {
+            "recording_id": "bwc-t-zhang-bwl7-114480",
+            "url": "https://www.youtube.com/watch?v=w_Y-lQOu8GY",
+            "agency": "Houston Police Department",
+            "officer_id": "T. Zhang",
+            "camera_id": "BWL7-114480",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 157,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-21T15:08:45Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback of this device URL was observed in the current browser session despite the age-restricted notice, with no login or age-verification action taken. Midpoint playback showed a wider garage view from near the red vehicle with officers across the garage, source clock 08/08/2026 23:58:46. Only this excerpt was seen; setup, action and resolution completeness are not established."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=w_Y-lQOu8GY"
+            ]
+          },
+          {
+            "recording_id": "bwc-n-leon-bwl7-114494",
+            "url": "https://www.youtube.com/watch?v=l-uC2dgO5cQ",
+            "agency": "Houston Police Department",
+            "officer_id": "N. Leon",
+            "camera_id": "BWL7-114494",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 414,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-21T15:08:45Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback of this device URL was observed in the current browser session despite the age-restricted notice, with no login or age-verification action taken. Midpoint playback showed a close view behind the red vehicle taillight with the garage visible to the left, source clock 08/08/2026 23:57:46. Only this excerpt was seen; setup, action and resolution completeness are not established."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=l-uC2dgO5cQ"
+            ]
+          },
+          {
+            "recording_id": "summary-hpd-critical-incident",
+            "url": "https://www.youtube.com/watch?v=SAuKc1iV3p8",
+            "agency": "Houston Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 681,
+            "access": "UNKNOWN",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-21T15:08:45Z",
+              "event_match": "AMBIGUOUS",
+              "coverage": "UNKNOWN",
+              "observations": "Metadata only from the official channel: title HPD Critical Incident - 2026-08-08 at 8820 Westheimer, duration 681 seconds. Playback was not tested, so access remains unknown and no extra camera angle is asserted; this item is not counted as one of the five device angles."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=SAuKc1iV3p8"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://houstontx.gov/police/ois/inc_no/100561026.htm",
+            "https://cityofhouston.news/investigation-into-fatal-shooting-incident-at-8820-westheimer-road/",
+            "https://www.houstontx.gov/police/youtube.html"
+          ],
+          "expected_cameras": [
+            {
+              "camera_key": "houston-pd:p-luu:bwl7-113797",
+              "agency": "Houston Police Department",
+              "officer_id": "P. Luu",
+              "camera_id": "BWL7-113797",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-p-luu-bwl7-113797"
+              ]
+            },
+            {
+              "camera_key": "houston-pd:j-sanchez:bwl7-113720",
+              "agency": "Houston Police Department",
+              "officer_id": "J. Sanchez",
+              "camera_id": "BWL7-113720",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-j-sanchez-bwl7-113720"
+              ]
+            },
+            {
+              "camera_key": "houston-pd:j-maldonado:bwl7-114353",
+              "agency": "Houston Police Department",
+              "officer_id": "J. Maldonado",
+              "camera_id": "BWL7-114353",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-j-maldonado-bwl7-114353"
+              ]
+            },
+            {
+              "camera_key": "houston-pd:t-zhang:bwl7-114480",
+              "agency": "Houston Police Department",
+              "officer_id": "T. Zhang",
+              "camera_id": "BWL7-114480",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-t-zhang-bwl7-114480"
+              ]
+            },
+            {
+              "camera_key": "houston-pd:n-leon:bwl7-114494",
+              "agency": "Houston Police Department",
+              "officer_id": "N. Leon",
+              "camera_id": "BWL7-114494",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "bwc-n-leon-bwl7-114494"
+              ]
+            }
+          ],
+          "known_missing": [],
+          "notes": "Inventory is OFFICIAL_PARTIAL. The city release names five officers who fired and the official channel yielded five distinct body-worn camera device IDs; the complete responding-camera inventory is unknown and the abbreviated monitor playlist was unverified and excluded, so this is not an all-camera or full-story inventory."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No media was downloaded or synchronized. The review contains direct URL retrieval, playback and metadata evidence only."
+        },
+        "missing_information": [
+          "Five distinct device IDs visible, not five filenames. All five videos played in the current browser session despite an uploader age-restricted notice; no login or age-verification actions were taken, so access may depend on the existing session.",
+          "Durations are displayed player durations; monitor values each one second longer. Overlapping durations must never be summed into story length.",
+          "Only excerpts were reviewed: setup, shooting/action and resolution/full-story continuity remain unverified. No usable local files or synchronization were tested.",
+          "Complete responding-officer inventory is unknown; do not assert all cameras were found.",
+          "Monitor abbreviated playlist PLOvTEbg_89To was unverified and excluded; release date September 2, competition 550k, 35-minute unique span and 8-15 minute ready claims remain unverified and must not be promoted.",
+          "No canonical case link was established; current legal disposition is unknown independently of access."
+        ]
+      },
+      "review_current": true,
+      "production_status": "LOCATED_MULTI_ANGLE"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "be5528f8-118e-417c-b5d3-1b3ff4945edc",
+        "checked_at": "2026-09-26T21:08:11+00:00",
+        "lead_ref": {
+          "lead_id": "ad0fa0d5c7560b7132ce0decc08277d7dceef496033b5a20cc991bfd6183c85a",
+          "lead_sha256": "9337fe0016611f303d928502e8cfa63745538b2a8bab6c5fad55a3e851f81829"
+        },
+        "case_link": null,
+        "title": "Houston Police Department April 25, 2026 officer-involved shooting at 13600 East Freeway (incident 053151926)",
+        "identity": {
+          "incident_key": "houston-pd:053151926",
+          "incident_number": "053151926",
+          "date": "2026-04-25",
+          "approximate_time": "23:10",
+          "location": "13600 East Freeway, Houston, Texas",
+          "description": "Source-attributed account from the April 27, 2026 Houston Police Department news release for incident 053151926: officers responded to multiple 911 calls reporting an individual shooting at employees behind a business, encountered an armed male suspect in body armor inside the building, and three HPD officers discharged their duty weapons; the suspect was struck, given first aid and later pronounced deceased. Incident date is April 25, 2026 at about 11:10 p.m. This is the official narrative plus sampled playback of three published officer body-camera pages, not a verified reconstruction; the complete responding-camera inventory and the current legal outcome are unknown.",
+          "agencies": [
+            "Houston Police Department"
+          ],
+          "source_urls": [
+            "https://houstontx.gov/police/nr/2026/apr/nr260427-2.htm",
+            "https://www.youtube.com/watch?v=az3VE-X-QNs",
+            "https://www.youtube.com/watch?v=hXRkj09rc8o",
+            "https://www.youtube.com/watch?v=3lhbpDUKdZU"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://houstontx.gov/police/nr/2026/apr/nr260427-2.htm",
+            "title": "HPD news release - Investigation into Fatal Shooting Incident at 13600 East Freeway (Inc. 053151926)"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=az3VE-X-QNs",
+            "title": "HPD Critical Incidents - L. Houston body-worn camera (BWL7-010316)"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=hXRkj09rc8o",
+            "title": "HPD Critical Incidents - J. Cruz body-worn camera (BWC2-128310)"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=3lhbpDUKdZU",
+            "title": "HPD Critical Incidents - K. Muldrow body-worn camera (BWL7-010351)"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Direct URL retrieval of the official HPD news release URL from the evidence metadata, without any public search-engine query",
+            "outcome": "The official HPD news release page for incident 053151926 loaded. It names Sergeant J. Cruz and Officers K. Muldrow and L. Houston as the three officers who discharged their duty weapons, and states the incident occurred at 13600 East Freeway about 11:10 p.m. on Saturday, April 25, 2026. The release is dated April 27, 2026. It does not enumerate every responding camera.",
+            "source_urls": [
+              "https://houstontx.gov/police/nr/2026/apr/nr260427-2.htm"
+            ]
+          },
+          {
+            "query": "Direct retrieval and playback of the three published body-camera URLs from the evidence, without any public search-engine query",
+            "outcome": "Each of the three YouTube pages loaded and played directly. Player durations and midpoints were observed: 298 seconds for L. Houston / BWL7-010316, 148 seconds for J. Cruz / BWC2-128310 and 247 seconds for K. Muldrow / BWL7-010351. On-page overlays carry April 25, 2026 timestamps. Only excerpts were viewed; no per-camera full timeline or complete roster of responding cameras is established by these samples.",
+            "source_urls": [
+              "https://www.youtube.com/watch?v=az3VE-X-QNs",
+              "https://www.youtube.com/watch?v=hXRkj09rc8o",
+              "https://www.youtube.com/watch?v=3lhbpDUKdZU"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "hpd-053151926-bwc-l-houston-bwl7-010316",
+            "url": "https://www.youtube.com/watch?v=az3VE-X-QNs",
+            "agency": "Houston Police Department",
+            "officer_id": "L. Houston",
+            "camera_id": "BWL7-010316",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 298,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-26T21:08:11Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Historical midpoint evidence (2026-09-25T15:03:13Z): Direct playback worked in the current session; only a midpoint excerpt at 2:30/4:58 was viewed. The excerpt shows a broken office window and an adjacent warehouse store aisle, with an on-screen overlay reading 04/25/2026 23:20:40. New September 26 playback samples (2026-09-26T21:08:11Z): 0:02/4:58 shows officers outside a rear service door, overlay 04/25/2026 23:18:12 BWL7-010316; 4:30/4:58 shows an open office door and the wearer handling a dark bag in the foreground with another officer nearby, overlay 23:22:40 same device. Access plays in the existing session; an uploader age notice was present but no verification was performed. These samples establish a pre-entry scene and a late office-area scene only; they do not verify medical treatment, shooting sequence, seamless continuity or complete story. The published page title uses 2026-04-26 and L. Houston, and the channel is HPD Critical Incidents. Device BWL7-010316 is the camera identity, not a filename inference."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=az3VE-X-QNs"
+            ]
+          },
+          {
+            "recording_id": "hpd-053151926-bwc-j-cruz-bwc2-128310",
+            "url": "https://www.youtube.com/watch?v=hXRkj09rc8o",
+            "agency": "Houston Police Department",
+            "officer_id": "J. Cruz",
+            "camera_id": "BWC2-128310",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 148,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-25T15:03:13Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback worked in the current session; only a midpoint excerpt was viewed. The excerpt shows a different position alongside the same broken office window, looking down the store aisle, with an on-screen overlay reading 04/25/2026 23:21:32. The published page title uses 2026-04-26 and J. Cruz, and the channel is HPD Critical Incidents. Device BWC2-128310 is the camera identity, not a filename inference. Setup, gunfire sequence and aid/resolution were not verified in this sample."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=hXRkj09rc8o"
+            ]
+          },
+          {
+            "recording_id": "hpd-053151926-bwc-k-muldrow-bwl7-010351",
+            "url": "https://www.youtube.com/watch?v=3lhbpDUKdZU",
+            "agency": "Houston Police Department",
+            "officer_id": "K. Muldrow",
+            "camera_id": "BWL7-010351",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 247,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-25T15:03:13Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback worked in the current session; only a midpoint excerpt at 2:03/4:07 was viewed. The excerpt shows other officers aiming weapons near the office and store aisle, with an on-screen overlay reading 04/25/2026 23:21:10. The published page title uses 2026-04-26 and K. Muldrow, and the channel is HPD Critical Incidents. Device BWL7-010351 is the camera identity, not a filename inference. Setup, gunfire sequence and aid/resolution were not verified in this sample."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=3lhbpDUKdZU"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://houstontx.gov/police/nr/2026/apr/nr260427-2.htm",
+            "https://www.youtube.com/watch?v=az3VE-X-QNs",
+            "https://www.youtube.com/watch?v=hXRkj09rc8o",
+            "https://www.youtube.com/watch?v=3lhbpDUKdZU"
+          ],
+          "expected_cameras": [
+            {
+              "camera_key": "houston-pd:l-houston:bwl7-010316",
+              "agency": "Houston Police Department",
+              "officer_id": "L. Houston",
+              "camera_id": "BWL7-010316",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "hpd-053151926-bwc-l-houston-bwl7-010316"
+              ]
+            },
+            {
+              "camera_key": "houston-pd:j-cruz:bwc2-128310",
+              "agency": "Houston Police Department",
+              "officer_id": "J. Cruz",
+              "camera_id": "BWC2-128310",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "hpd-053151926-bwc-j-cruz-bwc2-128310"
+              ]
+            },
+            {
+              "camera_key": "houston-pd:k-muldrow:bwl7-010351",
+              "agency": "Houston Police Department",
+              "officer_id": "K. Muldrow",
+              "camera_id": "BWL7-010351",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "hpd-053151926-bwc-k-muldrow-bwl7-010351"
+              ]
+            }
+          ],
+          "known_missing": [],
+          "notes": "OFFICIAL_PARTIAL. The April 27, 2026 HPD release names three officers who discharged their duty weapons (Sergeant J. Cruz, Officers K. Muldrow and L. Houston) but does not enumerate every responder, so the complete responding-camera inventory is unknown. The three expected_cameras entries correspond one-to-one with the three distinct published body-camera pages and their device identifiers; all three were publicly obtainable and playback-verified. known_missing is empty because no specific missing camera is named by the available evidence; the completeness limit is recorded here and in missing_information instead."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No media was downloaded or synchronized. Evidence is limited to direct URL retrieval and excerpt playback of three published pages plus the official release; no local files, byte counts or hashes exist for this review, and runtimes must not be summed as a full timeline span."
+        },
+        "missing_information": [
+          "Complete responding-camera inventory is unknown: the official release names three firing officers but does not enumerate every responding camera, and the monitor summary and playlist were not verified this run.",
+          "The L. Houston recording now includes the historical September 25 midpoint excerpt at 2:30/4:58 plus September 26 opening and late samples at 0:02/4:58 and 4:30/4:58. These samples establish only a pre-entry scene and a late office-area scene; setup, medical treatment or aid, shooting or gunfire sequence, seamless continuity and complete-story coverage remain unverified.",
+          "The J. Cruz and K. Muldrow recordings retain only their September 25 midpoint-only inspections. No opening, late, full-timeline or complete-story coverage is established for either record.",
+          "The published page titles use 2026-04-26 while the official release and the sampled on-screen overlays use 2026-04-25; the date discrepancy is preserved and not resolved.",
+          "Runtimes are separate player durations (298, 148 and 247 seconds) and were not summed; no complete unique timeline span is asserted.",
+          "Current legal status or outcome is unknown. case_link is null: no canonical Scout case was matched on a source-backed identity basis.",
+          "No local usable media or synchronization evidence exists. No media was downloaded; evidence remains direct URL retrieval and browser playback only."
+        ]
+      },
+      "review_current": true,
+      "production_status": "LOCATED_MULTI_ANGLE"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "41129cc6-8a14-46f1-99c9-abe01200b4b3",
+        "checked_at": "2026-09-12T21:44:36.302279+00:00",
+        "lead_ref": null,
+        "case_link": null,
+        "title": "Operational alternate: Denver Police traffic stop at 200 S Julian Street, August 23, 2025",
+        "identity": {
+          "incident_key": "denver|2025-08-23|200-s-julian-traffic-stop",
+          "incident_number": null,
+          "date": "2025-08-23",
+          "approximate_time": null,
+          "location": "200 S Julian Street, Denver, Colorado",
+          "description": "Denver's official recordings page identifies this event only as a traffic stop and links one public Google Drive folder containing twelve separately named MP4 files.",
+          "agencies": [
+            "Denver Police Department"
+          ],
+          "source_urls": [
+            "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+            "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+            "title": "Publicly Released Recordings Pursuant to C.R.S. section 24-31-902"
+          },
+          {
+            "url": "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing",
+            "title": "08-23-2025 - 200 S Julian St - Traffic Stop"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1xCBqKftwD5Qy4EVqwBlpg5AzYbPJWkpD/view",
+            "title": "200 S Julian - Traffc Stop 12.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1BADvEQhWRXhWs2yDZ1j0ibdtB_QJHPwv/view",
+            "title": "200 S Julian St - Traffic Stop 1.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1FZiVmZg0v4OeRPX4Rx0rmtK8IdA87nUE/view",
+            "title": "200 S Julian St - Traffic Stop 2.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1dmdy74_nDEvUUeyD5yMzM_SrhBB0HP5X/view",
+            "title": "200 S Julian St - Traffic Stop 3.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1yT6KLrvAPxSfhwxBNAGKdnt6hjdH6s_3/view",
+            "title": "200 S Julian St - Traffic Stop 4.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1ixghQY3uP4TSPOjWAQf_9KDJFbbE6HyL/view",
+            "title": "200 S Julian St - Traffic Stop 5.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1gcvHf9q4tkXyjLKs-9gg1khjDgCPDSvY/view",
+            "title": "200 S Julian St - Traffic Stop 6.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1tWjAOGqkw21ZEonKy57RTlETZfhfXRVB/view",
+            "title": "200 S Julian St - Traffic Stop 7.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1bRWRccHx0eXC28Uj2vEWtIT2zCmAnRMt/view",
+            "title": "200 S Julian St - Traffic Stop 8.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1Pw4bkc7JQc1GhqQyyrxp_6MHpHWgfBvS/view",
+            "title": "200 S Julian St - Traffic Stop 9.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1bPONVm97Z2DRT7VMcbkWytpV4LyGmKSd/view",
+            "title": "200 S Julian St - Traffic Stop 10.mp4"
+          },
+          {
+            "url": "https://drive.google.com/file/d/1OoHJg5349wezFJiiqQdgHvl4wLGwdJlD/view",
+            "title": "200 S Julian St - Traffic Stop 11.mp4"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Denver Police publicly released recordings August 23 2025 200 S Julian",
+            "outcome": "Direct search did not surface the folder. The current official Denver recordings page lists the incident and links the public Drive folder.",
+            "source_urls": [
+              "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+              "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "traffic-stop-12",
+            "url": "https://drive.google.com/file/d/1xCBqKftwD5Qy4EVqwBlpg5AzYbPJWkpD/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC570M",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 390.036,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 6:30. A sampled frame showed the Axon overlay 2025-08-23 22:06:25 -0600 and device AXON BODY 4 D01AC570M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1xCBqKftwD5Qy4EVqwBlpg5AzYbPJWkpD/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-1",
+            "url": "https://drive.google.com/file/d/1BADvEQhWRXhWs2yDZ1j0ibdtB_QJHPwv/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AA3995",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 329.236,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 5:29. A sampled frame showed the Axon overlay 2025-08-23 21:54:57 -0600 and device AXON BODY 4 D01AA3995. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1BADvEQhWRXhWs2yDZ1j0ibdtB_QJHPwv/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-2",
+            "url": "https://drive.google.com/file/d/1FZiVmZg0v4OeRPX4Rx0rmtK8IdA87nUE/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AA3995",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 262.336,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 4:22. A sampled frame showed the Axon overlay 2025-08-23 22:00:47 -0600 and device AXON BODY 4 D01AA3995. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1FZiVmZg0v4OeRPX4Rx0rmtK8IdA87nUE/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-3",
+            "url": "https://drive.google.com/file/d/1dmdy74_nDEvUUeyD5yMzM_SrhBB0HP5X/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC645M",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 320.404,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 5:20. A sampled frame showed the Axon overlay 2025-08-23 21:55:02 -0600 and device AXON BODY 4 D01AC645M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1dmdy74_nDEvUUeyD5yMzM_SrhBB0HP5X/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-4",
+            "url": "https://drive.google.com/file/d/1yT6KLrvAPxSfhwxBNAGKdnt6hjdH6s_3/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC645M",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 350.42,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 5:50. A sampled frame showed the Axon overlay 2025-08-23 22:02:36 -0600 and device AXON BODY 4 D01AC645M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1yT6KLrvAPxSfhwxBNAGKdnt6hjdH6s_3/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-5",
+            "url": "https://drive.google.com/file/d/1ixghQY3uP4TSPOjWAQf_9KDJFbbE6HyL/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC0487",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 194.496,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 3:14. A sampled frame showed the Axon overlay 2025-08-23 21:54:22 -0600 and device AXON BODY 4 D01AC0487. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1ixghQY3uP4TSPOjWAQf_9KDJFbbE6HyL/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-6",
+            "url": "https://drive.google.com/file/d/1gcvHf9q4tkXyjLKs-9gg1khjDgCPDSvY/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AA232Q",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 1023,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Google Drive reported public link access and browser playback succeeded. The player showed 17:03. The opening overlay showed 2025-08-23 21:55:50 -0600 and AXON BODY 4 D01AA232Q. Additional sampled frames at 8:20 and 15:52 showed the stopped-vehicle scene, officers, and later activity with a blurred subject and several officers. Sampling establishes a playable bodycam segment, not complete narrative coverage or officer identity."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1gcvHf9q4tkXyjLKs-9gg1khjDgCPDSvY/view",
+              "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-7",
+            "url": "https://drive.google.com/file/d/1tWjAOGqkw21ZEonKy57RTlETZfhfXRVB/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC570M",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 115.54,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 1:56. A sampled frame showed the Axon overlay 2025-08-23 21:55:38 -0600 and device AXON BODY 4 D01AC570M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1tWjAOGqkw21ZEonKy57RTlETZfhfXRVB/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-8",
+            "url": "https://drive.google.com/file/d/1bRWRccHx0eXC28Uj2vEWtIT2zCmAnRMt/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC570M",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 200.767,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 3:21. A sampled frame showed the Axon overlay 2025-08-23 22:01:50 -0600 and device AXON BODY 4 D01AC570M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1bRWRccHx0eXC28Uj2vEWtIT2zCmAnRMt/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-9",
+            "url": "https://drive.google.com/file/d/1Pw4bkc7JQc1GhqQyyrxp_6MHpHWgfBvS/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AA196M",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 395.049,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 6:35. A sampled frame showed the Axon overlay 2025-08-23 21:54:26 -0600 and device AXON BODY 4 D01AA196M. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1Pw4bkc7JQc1GhqQyyrxp_6MHpHWgfBvS/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-10",
+            "url": "https://drive.google.com/file/d/1bPONVm97Z2DRT7VMcbkWytpV4LyGmKSd/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "BODYCAM",
+            "duration_seconds": 319.081,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 5:19. A sampled opening frame showed an Axon Body 4 overlay dated 2025-08-23 at 21:52:46 -0600, but glare/privacy masking obscured the device suffix after D01AC, so this file was not counted as a separate confirmed camera. Officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1bPONVm97Z2DRT7VMcbkWytpV4LyGmKSd/view"
+            ]
+          },
+          {
+            "recording_id": "traffic-stop-11",
+            "url": "https://drive.google.com/file/d/1OoHJg5349wezFJiiqQdgHvl4wLGwdJlD/view",
+            "agency": "Denver Police Department",
+            "officer_id": null,
+            "camera_id": "AXON BODY 4 D01AC148P",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 525.481,
+            "access": "PUBLIC_DIRECT",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-12T21:44:36.3022791Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live Google Drive preview and playback succeeded. The player showed 8:46. A sampled frame showed the Axon overlay 2025-08-23 22:04:11 -0600 and device AXON BODY 4 D01AC148P. This proves a playable bodycam segment and device identity; officer identity and complete narrative coverage were not established."
+            },
+            "source_urls": [
+              "https://drive.google.com/file/d/1OoHJg5349wezFJiiqQdgHvl4wLGwdJlD/view"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+            "https://drive.google.com/drive/folders/12nglva7Pn3zkRv-wQeqMNI58k_62hc73?usp=sharing"
+          ],
+          "expected_cameras": [
+            {
+              "camera_key": "denver:axon-body-4-d01aa3995",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AA3995",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-1",
+                "traffic-stop-2"
+              ]
+            },
+            {
+              "camera_key": "denver:axon-body-4-d01ac645m",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AC645M",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-3",
+                "traffic-stop-4"
+              ]
+            },
+            {
+              "camera_key": "denver:axon-body-4-d01ac0487",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AC0487",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-5"
+              ]
+            },
+            {
+              "camera_key": "denver:axon-body-4-d01aa232q",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AA232Q",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-6"
+              ]
+            },
+            {
+              "camera_key": "denver:axon-body-4-d01ac570m",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AC570M",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-7",
+                "traffic-stop-8",
+                "traffic-stop-12"
+              ]
+            },
+            {
+              "camera_key": "denver:axon-body-4-d01aa196m",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AA196M",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-9"
+              ]
+            },
+            {
+              "camera_key": "denver:axon-body-4-d01ac148p",
+              "agency": "Denver Police Department",
+              "officer_id": null,
+              "camera_id": "AXON BODY 4 D01AC148P",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "traffic-stop-11"
+              ]
+            }
+          ],
+          "known_missing": [],
+          "notes": "The official Denver page links a public folder containing twelve separately named MP4 files. Live preview/playback classified all twelve as Axon Body 4 recordings. Visible overlays prove at least seven distinct device IDs; files 1/2, 3/4, and 7/8/12 are repeated segments from the same respective devices. Traffic Stop 10 has a visually obscured device suffix and is not counted as an additional camera. The folder does not identify officers or state that it exhausts every responding-officer camera."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No MP4 files were downloaded or synchronized in this review. Visible Axon start clocks plus player durations indicate an approximately continuous 20:11 union from 21:52:46 to about 22:12:57 if device clocks are trusted. Existing local audio/offset artifacts are historical supporting evidence only, and current offsets.json has large bad-triangle inconsistencies, so no clean all-file audio sync or exact unique story duration is claimed."
+        },
+        "missing_information": [
+          "Officer names and a complete responding-officer inventory are not published on the folder page.",
+          "Traffic Stop 10 is visibly Axon Body 4, but its device suffix is obscured; it may duplicate one of the seven confirmed devices or represent another camera.",
+          "No MP4 files were downloaded in this review, so this bundle is not ready to edit.",
+          "A clean all-file audio sync is not verified; the approximately 20:11 clock-addressable union depends on trusting the visible device clocks and is not full story duration.",
+          "The official page labels the event only as a traffic stop. Sampled frames prove multiple police perspectives and show the stop scene, officers, a blurred subject, and later police activity, but full setup, action, arrest, and aftermath coverage remains unverified."
+        ]
+      },
+      "review_current": true,
+      "production_status": "LOCATED_MULTI_ANGLE"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "9362426d-2d6b-4771-8a3f-44d90efbcf9d",
+        "checked_at": "2026-09-12T21:29:42.642231+00:00",
+        "lead_ref": null,
+        "case_link": null,
+        "title": "Most promising Texas bundle in limited inventory review: HPD critical incident at 2400 Cavalcade, September 19, 2024",
+        "identity": {
+          "incident_key": "hpd|2024-09-19|2400-cavalcade",
+          "incident_number": "132977324",
+          "date": "2024-09-19",
+          "approximate_time": "19:20",
+          "location": "2400 Cavalcade Street, Houston, Texas",
+          "description": "HPD says officers answered a shooting-in-progress call involving a man firing a weapon, officers approached him, three named officers discharged their weapons after HPD says he raised a weapon and tried to fire, and the man fled before officers apprehended him. This is HPD's account, not an independent adjudication.",
+          "agencies": [
+            "Houston Police Department"
+          ],
+          "source_urls": [
+            "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm",
+            "https://www.houstontx.gov/police/ois/2024.htm"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm",
+            "title": "Suspect Charged in Shooting Incident at 2400 Cavalcade Street"
+          },
+          {
+            "url": "https://www.houstontx.gov/police/ois/2024.htm",
+            "title": "2024 HPD Officer Involved Shooting Incidents"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - King"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=B-68YQTl2D0",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Gray"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=GAnoPegMSqk",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Sosa"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Redd"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=fxRy34qOe5U",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Pierson"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Dashcam 1"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade - Dashcam 2"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=JfZv9uYFNUI",
+            "title": "HPD Critical Incident - 2024-09-19 at 2400 Cavalcade"
+          }
+        ],
+        "searches": [
+          {
+            "query": "site:houstontx.gov/police/nr/2024 sep 19 2024 2400 Cavalcade Houston officer involved shooting",
+            "outcome": "Found the official HPD news release, incident number, event narrative, and names of the three officers HPD says discharged weapons.",
+            "source_urls": [
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          },
+          {
+            "query": "site:youtube.com/@HPDCriticalIncidents 2024-09-19 2400 Cavalcade",
+            "outcome": "Search did not enumerate the component uploads reliably; exact URLs came from the existing HPD channel cache and were checked live in a browser.",
+            "source_urls": [
+              "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+              "https://www.youtube.com/watch?v=B-68YQTl2D0",
+              "https://www.youtube.com/watch?v=GAnoPegMSqk",
+              "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+              "https://www.youtube.com/watch?v=fxRy34qOe5U",
+              "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+              "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+              "https://www.youtube.com/watch?v=JfZv9uYFNUI"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "king-bwc",
+            "url": "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+            "agency": "Houston Police Department",
+            "officer_id": "King",
+            "camera_id": null,
+            "recording_type": "BODYCAM",
+            "duration_seconds": 460,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT7M40S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Officer surname and perspective type come from the official channel title; raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          },
+          {
+            "recording_id": "gray-bwc",
+            "url": "https://www.youtube.com/watch?v=B-68YQTl2D0",
+            "agency": "Houston Police Department",
+            "officer_id": "Gray",
+            "camera_id": null,
+            "recording_type": "BODYCAM",
+            "duration_seconds": 403,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT6M43S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Officer surname and perspective type come from the official channel title; raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=B-68YQTl2D0",
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          },
+          {
+            "recording_id": "sosa-bwc",
+            "url": "https://www.youtube.com/watch?v=GAnoPegMSqk",
+            "agency": "Houston Police Department",
+            "officer_id": "Sosa",
+            "camera_id": null,
+            "recording_type": "BODYCAM",
+            "duration_seconds": 409,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT6M49S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Officer surname and perspective type come from the official channel title; raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=GAnoPegMSqk",
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          },
+          {
+            "recording_id": "redd-bwc",
+            "url": "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+            "agency": "Houston Police Department",
+            "officer_id": "Redd",
+            "camera_id": null,
+            "recording_type": "BODYCAM",
+            "duration_seconds": 394,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT6M34S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Redd is not among the three officers named in the news release as discharging a weapon; role is not established. Raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          },
+          {
+            "recording_id": "pierson-bwc",
+            "url": "https://www.youtube.com/watch?v=fxRy34qOe5U",
+            "agency": "Houston Police Department",
+            "officer_id": "Pierson",
+            "camera_id": null,
+            "recording_type": "BODYCAM",
+            "duration_seconds": 219,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT3M39S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. Pierson is not among the three officers named in the news release as discharging a weapon; role is not established. Raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=fxRy34qOe5U",
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          },
+          {
+            "recording_id": "dashcam-1",
+            "url": "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+            "agency": "Houston Police Department",
+            "officer_id": null,
+            "camera_id": "Dashcam 1",
+            "recording_type": "DASHCAM",
+            "duration_seconds": 327,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT5M27S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. This is a police dashcam perspective, not another officer bodycam. Raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=vyH5QZQ2T-M"
+            ]
+          },
+          {
+            "recording_id": "dashcam-2",
+            "url": "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+            "agency": "Houston Police Department",
+            "officer_id": null,
+            "camera_id": "Dashcam 2",
+            "recording_type": "DASHCAM",
+            "duration_seconds": 312,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Live YouTube page exposed the canonical title, PT5M12S duration, and 2024-10-17 upload date. Playback showed a Verify your age barrier. This is a police dashcam perspective, not another officer bodycam. Raw/full status was not inspectable."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=eN8fssRzNpQ"
+            ]
+          },
+          {
+            "recording_id": "hpd-combined-critical-incident",
+            "url": "https://www.youtube.com/watch?v=JfZv9uYFNUI",
+            "agency": "Houston Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 1426,
+            "access": "ACCESS_BLOCKED",
+            "inspection": {
+              "method": "metadata_only",
+              "checked_at": "2026-09-12T21:29:42.6422318Z",
+              "event_match": "MATCHED",
+              "coverage": "UNKNOWN",
+              "observations": "Official HPD combined critical-incident upload. Live page exposed title, PT23M46S duration, and 2024-10-17 upload date but required age verification. It is a compilation/reference edit and does not count as an additional camera perspective."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=JfZv9uYFNUI",
+              "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://www.youtube.com/watch?v=nZlDuo_R1-o",
+            "https://www.youtube.com/watch?v=B-68YQTl2D0",
+            "https://www.youtube.com/watch?v=GAnoPegMSqk",
+            "https://www.youtube.com/watch?v=HU0cSUPTvcs",
+            "https://www.youtube.com/watch?v=fxRy34qOe5U",
+            "https://www.youtube.com/watch?v=vyH5QZQ2T-M",
+            "https://www.youtube.com/watch?v=eN8fssRzNpQ",
+            "https://www.houstontx.gov/police/nr/2024/sep/nr092024-3.htm"
+          ],
+          "expected_cameras": [
+            {
+              "camera_key": "hpd:king:bwc",
+              "agency": "Houston Police Department",
+              "officer_id": "King",
+              "camera_id": null,
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "king-bwc"
+              ]
+            },
+            {
+              "camera_key": "hpd:gray:bwc",
+              "agency": "Houston Police Department",
+              "officer_id": "Gray",
+              "camera_id": null,
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "gray-bwc"
+              ]
+            },
+            {
+              "camera_key": "hpd:sosa:bwc",
+              "agency": "Houston Police Department",
+              "officer_id": "Sosa",
+              "camera_id": null,
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "sosa-bwc"
+              ]
+            },
+            {
+              "camera_key": "hpd:redd:bwc",
+              "agency": "Houston Police Department",
+              "officer_id": "Redd",
+              "camera_id": null,
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "redd-bwc"
+              ]
+            },
+            {
+              "camera_key": "hpd:pierson:bwc",
+              "agency": "Houston Police Department",
+              "officer_id": "Pierson",
+              "camera_id": null,
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "pierson-bwc"
+              ]
+            },
+            {
+              "camera_key": "hpd:dashcam:1",
+              "agency": "Houston Police Department",
+              "officer_id": null,
+              "camera_id": "Dashcam 1",
+              "recording_type": "DASHCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "dashcam-1"
+              ]
+            },
+            {
+              "camera_key": "hpd:dashcam:2",
+              "agency": "Houston Police Department",
+              "officer_id": null,
+              "camera_id": "Dashcam 2",
+              "recording_type": "DASHCAM",
+              "publicly_obtainable": "UNKNOWN",
+              "recording_ids": [
+                "dashcam-2"
+              ]
+            }
+          ],
+          "known_missing": [],
+          "notes": "Five named BWC uploads and two dashcam uploads are present on HPD's official channel. HPD's news release names King, Gray, and Sosa as the three officers who discharged weapons. It does not enumerate every responding officer or state that these five BWC uploads exhaust all responding cameras. Current playback requires YouTube age verification, so practical acquisition remains unproven."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No media was downloaded or synchronized. Unique incident timeline span is unknown; overlapping camera durations must not be summed."
+        },
+        "missing_information": [
+          "Official complete responding-officer and camera inventory is not established.",
+          "Current environment cannot play or acquire the HPD videos because YouTube requires age verification.",
+          "Whether each component upload is a raw/full recording or a curated excerpt is unknown.",
+          "Unique synchronized timeline span is unknown; the listed durations overlap.",
+          "The official event narrative covers setup, shooting, flight, apprehension, and medical transport, but current video access does not prove which of those beats appear in the component recordings.",
+          "HPD's news release and component video titles use 2400 Cavalcade, while HPD's OIS index lists the same incident number and date at 1700 Cavalcade."
+        ]
+      },
+      "review_current": true,
+      "production_status": "ACCESS_BLOCKED_MULTI_ANGLE"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "eef06a99-e67f-439e-9a96-09236acf5ad5",
+        "checked_at": "2026-09-22T15:04:52+00:00",
+        "lead_ref": {
+          "lead_id": "78001ee2173b8eed055779278fb78be68d731108e9b9a832870104b993b1a0f6",
+          "lead_sha256": "b0919e3ce761d3cb810c2c7f9b85fe810747bc14a18b763be0f7ea5cf925fb2e"
+        },
+        "case_link": null,
+        "title": "Fort Worth Police April 28, 2026 officer-involved shooting at 3500 block North Juliet Lane",
+        "identity": {
+          "incident_key": "fort-worth-pd:2026-04-28:3500-north-juliet-lane",
+          "incident_number": "260031379",
+          "date": "2026-04-28",
+          "approximate_time": "11:40",
+          "location": "3500 block North Juliet Lane, Fort Worth, Texas",
+          "description": "Source-attributed account from CBS News Texas coverage of the May 4, 2026 Fort Worth police briefing: during a vehicle burglary report on April 28, 2026 a civilian response unit (CRU) employee was injured and a suspect identified in the briefing as Angel Cantu was later taken into custody; the department presented several video angles of the incident. Department report number 260031379. This is attributed reporting plus first-party playback of one released compilation, not a verified reconstruction; the current legal outcome and the complete responding-camera inventory are unknown.",
+          "agencies": [
+            "Fort Worth Police Department"
+          ],
+          "source_urls": [
+            "https://www.youtube.com/watch?v=pO1uicc0-wg",
+            "https://www.cbsnews.com/texas/news/fort-worth-police-civilian-response-involved-shooting-discussion-texas-5-4-2026/"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://www.youtube.com/watch?v=pO1uicc0-wg",
+            "title": "InsideFWPD - Officer Involved Shooting video, 3500 block Juliet Ln (report 260031379)"
+          },
+          {
+            "url": "https://www.cbsnews.com/texas/news/fort-worth-police-civilian-response-involved-shooting-discussion-texas-5-4-2026/",
+            "title": "CBS News Texas - Fort Worth police briefing coverage, May 4, 2026 (attributed reporting)"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Angel Cantu May 4 2026 body camera Fort Worth",
+            "outcome": "The public search returned the CBS News Texas account of the May 4, 2026 Fort Worth police briefing. The compilation URL came from the monitor lead and was independently opened and played. No separate raw camera files were verified. The CBS chronology is attributed reporting and is not treated as direct playback evidence.",
+            "source_urls": [
+              "https://www.cbsnews.com/texas/news/fort-worth-police-civilian-response-involved-shooting-discussion-texas-5-4-2026/",
+              "https://www.youtube.com/watch?v=pO1uicc0-wg"
+            ]
+          },
+          {
+            "query": "Direct retrieval and playback of the InsideFWPD compilation URL, without any public search-engine query",
+            "outcome": "The single compilation page loaded and reported an 835-second (13:55) player duration, and playback worked in the current session. Playback samples captured three distinct AXON BODY4 device overlays inside that one edited compilation. Only excerpts were observed; no per-camera URL, per-camera duration or full timeline exists in this evidence.",
+            "source_urls": [
+              "https://www.youtube.com/watch?v=pO1uicc0-wg"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "fwpd-ois-260031379-released-compilation",
+            "url": "https://www.youtube.com/watch?v=pO1uicc0-wg",
+            "agency": "Fort Worth Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 835,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "playback",
+              "checked_at": "2026-09-22T15:03:51Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Direct playback of this one publicly accessible compilation worked in the current session; only sampled excerpts were viewed. Three AXON BODY4 device overlays were observed inside that single edited compilation: CRU 1/BODY4 D01AP3808 at April 28 12:01:10 -0500 with a close, obstructed view; OFFICER1/BODY4 D01A76894 at 12:03:55 walking near a police pickup on a residential street; OFFICER2/BODY4 D01AB659Q at 12:09:36 then 12:10:10 entering and then driving a vehicle. All three sit inside ONE media identity: no separate raw per-camera files, standalone camera records, per-camera URLs or per-camera durations exist in this evidence. The CRU 1 wearer is a civilian response unit employee, not a sworn officer. Officer labels alone are not identity; only the device identifiers support distinct devices. Setup, shooting, arrest and full-story continuity were not verified by these samples."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=pO1uicc0-wg"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://www.youtube.com/watch?v=pO1uicc0-wg",
+            "https://www.cbsnews.com/texas/news/fort-worth-police-civilian-response-involved-shooting-discussion-texas-5-4-2026/"
+          ],
+          "expected_cameras": [],
+          "known_missing": [],
+          "notes": "OFFICIAL_PARTIAL. Three distinct AXON BODY4 device overlays (CRU 1 D01AP3808, OFFICER1 D01A76894, OFFICER2 D01AB659Q) were observed, but they arrive inside one edited compilation and no standalone camera record exists for any of them: there is no per-camera URL, file or duration, so no expected_cameras entries were created and no URL was duplicated into artificial raw records. known_missing is empty because the exact missing devices cannot be enumerated from the available evidence. The complete responding-camera inventory is unknown. The bridge derives its acquisition state from playable matched media identities, and with expected_cameras intentionally empty the derived status (LOCATED_SINGLE_ANGLE for this manifest) reflects one released compilation, not one verified police camera angle, edit readiness or full-story coverage."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No media was downloaded or synchronized. Evidence is limited to direct URL retrieval, excerpt playback and attributed reporting; no local files, byte counts or hashes exist for this review."
+        },
+        "missing_information": [
+          "Three device overlays observed, zero standalone camera records: no per-camera URL, file, duration or separate media identity exists, so no raw camera records were invented and no URL was duplicated.",
+          "Complete responding-camera inventory is unknown; expected_cameras and known_missing are intentionally empty because the exact missing devices cannot be enumerated from this evidence.",
+          "Only excerpts of the 835-second compilation were reviewed. Setup, shooting, arrest and full-story continuity remain unverified, and no full-story readiness is claimed.",
+          "CBS News Texas reporting (civilian CRU employee injured, suspect identified in the briefing as Angel Cantu, several video angles presented, later custody) is attributed coverage kept separate from the sample observations above; it is not direct playback verification.",
+          "Current legal status or outcome is unknown and is not asserted here. case_link is null: no canonical Scout case was matched on a source-backed identity basis.",
+          "No local usable media or synchronization evidence exists. No media was downloaded."
+        ]
+      },
+      "review_current": true,
+      "production_status": "LOCATED_SINGLE_ANGLE"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "01cf7074-9fba-4423-90a1-eed658e33d54",
+        "checked_at": "2026-09-27T15:05:10+00:00",
+        "lead_ref": {
+          "lead_id": "c0478eaafc51a7e5add05a701aebf294a8e843f83f56dffc64be1b776eb30b9e",
+          "lead_sha256": "9587e3626ef031b016d5ce84466f356d2a0aa63deb023824f1e23e44b321e517"
+        },
+        "case_link": null,
+        "title": "Fort Worth Police Department report 230092516 - November 27, 2023 TCSO deputy shooting response (single compiled page)",
+        "identity": {
+          "incident_key": "fort-worth-pd:230092516",
+          "incident_number": "230092516",
+          "date": "2023-11-27",
+          "approximate_time": "15:42",
+          "location": "6500 block Brentwood Stair Road, Fort Worth, Texas",
+          "description": "Source-attributed account from the May 24, 2024 Fort Worth Police Department newsroom media update: on November 27, 2023 at 3:42 p.m. FWPD responded to a Fort Worth Community Credit Union in the 6500 block of Brentwood Stair Road, where a Tarrant County Sheriff's Office deputy was injured; FWPD arrived at 3:43 p.m. and rendered aid, and a SWAT team later apprehended the suspect at the 1800 block of Lynnwood Hills Drive after a brief standoff, per report 230092516. The official release states the media update includes relevant portions of officer body-worn camera and surveillance footage. Sampled frames of the single compiled YouTube page show one credit-union surveillance view, one body-worn camera view and one aerial neighborhood view; three visually distinct recording types do not prove multiple officer angles, and only one body-worn camera device overlay was observed. This is a partial acquisition record built from sampled frames, not a full playback review; no gunfire, aid or surrender sequence was independently verified, and no current legal status is asserted. The official release identifies suspect Leland Williams and injured Deputy Brent Brown.",
+          "agencies": [
+            "Fort Worth Police Department"
+          ],
+          "source_urls": [
+            "https://police.fortworthtexas.gov/files/assets/police/v/1/news/documents/newsroom/2024/05/05242024-news-release-media-update-on-tcso-deputy-shooting-002.pdf"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://police.fortworthtexas.gov/files/assets/police/v/1/news/documents/newsroom/2024/05/05242024-news-release-media-update-on-tcso-deputy-shooting-002.pdf",
+            "title": "Fort Worth Police Department newsroom media update, May 24, 2024 - TCSO deputy shooting (report 230092516)"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=rUcwgWuh_7g",
+            "title": "InsideFWPD compiled page - November 27, 2023 TCSO deputy shooting response (unlisted, age-restricted notice)"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Direct URL retrieval of the official FWPD newsroom PDF named in the monitor evidence, without any public search-engine query",
+            "outcome": "The official two-page release loaded live (HTTP 200). It states that on November 27, 2023 at 3:42 p.m. FWPD responded to a Fort Worth Community Credit Union in the 6500 block of Brentwood Stair Road where a Tarrant County Sheriff's Office deputy was injured; FWPD arrived at 3:43 p.m. and rendered aid, and SWAT later apprehended the suspect at the 1800 block of Lynnwood Hills Drive after a brief standoff. It identifies report 230092516 and states the media update includes relevant portions of officer body-worn camera and surveillance footage. It does not enumerate every responding camera. Its ongoing-investigation and jail status is historical and was not verified as current.",
+            "source_urls": [
+              "https://police.fortworthtexas.gov/files/assets/police/v/1/news/documents/newsroom/2024/05/05242024-news-release-media-update-on-tcso-deputy-shooting-002.pdf"
+            ]
+          },
+          {
+            "query": "Direct URL retrieval of the compiled InsideFWPD YouTube page named in the monitor evidence, without any public search-engine query",
+            "outcome": "The page loaded in the existing session with a matching title and report reference, marked Unlisted with an age-restricted notice. Player runtime was 2:08 = 128 seconds. Sampled frames at 0:25 (credit-union surveillance), 1:06 (body-worn camera at a glass entrance) and 1:42 (aerial neighborhood view) matched the incident. No full playback was performed, and the three visually distinct recording types do not prove multiple officer angles.",
+            "source_urls": [
+              "https://www.youtube.com/watch?v=rUcwgWuh_7g"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "fwpd-230092516-insidefwpd-compilation-rucwgwuh-7g",
+            "url": "https://www.youtube.com/watch?v=rUcwgWuh_7g",
+            "agency": "Fort Worth Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 128,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "sampled_frames",
+              "checked_at": "2026-09-27T15:05:10Z",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Checked 2026-09-27 by direct retrieval of the single compiled page, with no search-engine queries and no download. Sampled frames only, not full playback. Sample 0:25/2:08: stationary interior credit-union surveillance view. Sample 1:06/2:08: body-worn camera view of officers at a glass entrance, with an on-screen overlay reading AXON BODY3 X6032290H 2023-11-27 15:45:47 -0600. Sample 1:42/2:08: aerial neighborhood view showing vehicles and people, with no aerial device ID or operator identified. The observed AXON device identifier is recorded here in prose only; it is not entered as a camera_id or as an expected_cameras entry. The compilation is one media identity, so the three visually distinct recording types (surveillance, body-worn camera, aerial) do not prove multiple officer angles; only one body-worn camera device was observed. No gunfire, aid, surrender or standoff action sequence was independently verified from these samples. Player duration 2:08 = 128 seconds; the page carries an age-restricted notice but plays in the existing session without additional authentication."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=rUcwgWuh_7g"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://police.fortworthtexas.gov/files/assets/police/v/1/news/documents/newsroom/2024/05/05242024-news-release-media-update-on-tcso-deputy-shooting-002.pdf",
+            "https://www.youtube.com/watch?v=rUcwgWuh_7g"
+          ],
+          "expected_cameras": [],
+          "known_missing": [],
+          "notes": "OFFICIAL_PARTIAL. The May 24, 2024 FWPD release says the media update includes relevant portions of officer body-worn camera and surveillance footage but does not enumerate the responding cameras, so the complete inventory is unknown. expected_cameras is empty deliberately: the single compiled page is one media identity with no single officer or camera identity for the whole compilation; one constituent BWC device overlay was observed, and its three visually distinct recording types do not prove multiple officer angles. known_missing is empty because no specific missing camera is named by the available evidence; the completeness limit is recorded here and in missing_information instead."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No media was downloaded or synchronized. Evidence is limited to direct URL retrieval and sampled frames of one compiled page plus the official release; no local files, byte counts or hashes exist for this review."
+        },
+        "missing_information": [
+          "Complete responding-camera inventory is unknown: the official release references relevant portions of officer body-worn camera and surveillance footage but does not enumerate every responding camera.",
+          "Multiple distinct officer perspectives are not verified. The single compiled page mixes three visually distinct recording types (credit-union surveillance, one body-worn camera view, one aerial view), and only one body-worn camera device overlay was observed; distinct recording types do not prove multiple officer angles.",
+          "Sampled frames only, with no full playback. Gunfire, aid, surrender and standoff action sequences remain unverified, and no full-story readiness is claimed.",
+          "No raw file, runtime manifest or camera inventory was retrieved for the compilation. The 128-second runtime is one player duration; it is not a sum and does not establish a unique timeline span across independent recordings.",
+          "Current legal status is unknown. No sentence, appeal or jail status is verified; the official release's ongoing-investigation and jail status is historical, and case_link is null because no canonical Scout case was matched on a source-backed identity basis.",
+          "The observed AXON device identifier is recorded in prose only. It is not entered as a camera_id or an expected_cameras entry and does not establish a separately identified officer angle.",
+          "The compiled page carries an age-restricted notice and is Unlisted. It played in the existing session without additional authentication, but no media-tool verification of an underlying file was performed.",
+          "No local usable media or synchronization evidence exists. No media was downloaded, and sync is NOT_CHECKED."
+        ]
+      },
+      "review_current": true,
+      "production_status": "METADATA_ONLY"
+    }
+  ],
+  "unreviewed_leads": [
+    {
+      "lead_id": "23195e8f723f416d930f4c6a505695c9a5c7b8c19e923db53b08d88736c801b5",
+      "message_id": "06f3e0c1-0e78-44d1-8d4f-a024a7550966",
+      "message_sha": "ba27475dd1c244ff523e73cfa5d6180d142b91db14cd61a29df51874427ac761",
+      "incident_key": "legacy:3:44414e08d85e",
+      "title": "Clayton Stotts — Richardson SWAT shed standoff",
+      "text": "**3. Clayton Stotts — Richardson SWAT shed standoff — 91/100**  \nThis one is extremely fresh. At around **11 p.m. September 8**, Richardson police tried stopping **45-year-old Clayton Stotts** in connection with a narcotics investigation. Police say he refused to stop, led them on a brief chase, ran into the **100 block of West Shore Place**, and barricaded himself inside a backyard shed. SWAT eventually arrested him around 1 a.m.; police reported finding narcotics on Stotts and in his vehicle. :chatgpt-content-reference{index=\"4\"}\n\nThe news already has cellphone footage of the massive police response, but I found no indication that the actual police BWC/pursuit footage is circulating yet. The bodycam package potentially contains the traffic-stop attempt, short pursuit, foot chase, perimeter/SWAT confrontation and arrest.\n\nRequest:\n**Clayton Stotts, September 8–9, 2026, approximately 11 p.m.–1 a.m., 100 block West Shore Place, Richardson, TX.**\n\nAsk Richardson PD for **the initiating officer’s BWC/dashcam from attempted stop through foot pursuit, BWCs from officers pursuing Stotts, and the SWAT officers involved in the final arrest**. I would *not* request two full hours from every SWAT officer—that could get expensive fast.\n\nOne correction that matters for our strategy: Texas has a specific statewide BWC fee rule. It allows **$10 per responsive recording + $1 per full minute**, if the same footage hasn’t already been supplied to another member of the public. Agencies can waive or reduce it in the public interest. :chatgpt-content-reference{index=\"5\"} That means requesting **only the officers/moments that contain the actual action** can save a lot of money.\n\n### My order today\n\n**#1 Barry Duncan → #2 Toya Robinson/Waugh → #3 Clayton Stotts.**\n\nThe **Toya Robinson case may actually have the best standalone viral moment**, but Duncan has the best complete Code Blue Cam-style narrative: threat → locate suspect → flee → high-speed chase → spikes → **DPS PIT** → resisting/DWI arrest.\n\nAnd because Texas BWC requests need the **date/approximate time + specific location + name of a subject**, these three now have enough identifying information to make properly targeted requests. :chatgpt-content-reference{index=\"6\"}",
+      "score": 91,
+      "sha": "d24ec56a0b56d9317211debdc743ef1e45446e1e26e7b7dfc6a7139ffdae1341",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Clayton Stotts — Richardson SWAT shed standoff\" (bodycam OR dashcam OR \"police video\")",
+        "\"Clayton Stotts — Richardson SWAT shed standoff\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Clayton Stotts — Richardson SWAT shed standoff\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "5043be3a7de54a33ddc529acb9f0c5628c25858676cdcc82e2d99ae5729bd8ad",
+      "message_id": "366f79bc-15a7-48a4-bd42-cad2bd4e3045",
+      "message_sha": "9d618d12f39a5f0aa36667fff9543eee61c83b963fbc1c1dc018a22e991ec5ab",
+      "incident_key": "legacy:2:8241b255ef85",
+      "title": "Kevin Khalaf Benreshid — Irving",
+      "text": "2. **Kevin Khalaf Benreshid — Irving — 94/100**\n   \n   On **August 27 at about 12:21 p.m.**, Irving PD stopped Benreshid's 2026 Ram 1500 near the **1300 block of N. Belt Line Road** because it allegedly had no plate. Police say he repeatedly refused commands to leave the truck and argued that he didn't have to exit. More officers arrived, they eventually physically removed him, and police say he **continued resisting on the ground and again while being taken to the patrol vehicle**. A search allegedly produced marijuana, promethazine and a loaded HK VP9; police also identified prior felony convictions. :chatgpt-content-reference{index=\"3\"}\n\n   **Why I want it:** This is nearly ideal bodycam material. It has a normal traffic stop → verbal refusal → escalating commands → multiple officers → forced extraction → resistance → vehicle search → gun/drug discovery. The viewer gets several escalating payoffs instead of one moment.\n\n   **Request:** Irving Police Department. Irving has a dedicated **Police Department Open Records Request** process through the city's records system. :chatgpt-content-reference{index=\"4\"}\n\n   Request identifiers:\n   **Kevin Khalaf Benreshid, August 27, 2026, approximately 12:21 p.m., 1300 block N. Belt Line Road, Irving, TX; dark gray 2026 Ram 1500.**\n\n   Ask for **all officer BWC from first contact through transport, patrol dashcam, arrest/offense report and CAD/audio**. This is the one I'd request immediately.",
+      "score": 94,
+      "sha": "49dee5143b836578101e2d71ef89bd8716f75de8dd5c280dbbcca8388d22d7ae",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Kevin Khalaf Benreshid — Irving\" (bodycam OR dashcam OR \"police video\")",
+        "\"Kevin Khalaf Benreshid — Irving\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Kevin Khalaf Benreshid — Irving\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "6339b0a2bfbebd3b5b58e3952c1736ff59a7b7ed77f448cf4c63d5a0b9966ab6",
+      "message_id": "06f3e0c1-0e78-44d1-8d4f-a024a7550966",
+      "message_sha": "ba27475dd1c244ff523e73cfa5d6180d142b91db14cd61a29df51874427ac761",
+      "incident_key": "legacy:2:9e0b5426451a",
+      "title": "Toya Robinson + James Sterling Waugh — Guadalupe County",
+      "text": "**2. Toya Robinson + James Sterling Waugh — Guadalupe County — 96/100**  \nThis one may produce absolutely wild bodycam. On **August 30**, deputies responded to the **700 block of Ridge Road** over an alleged landlord break-in. Authorities say James Sterling Waugh ran back inside when confronted. During the attempted arrest, **Toya Antinetta Robinson allegedly assaulted the deputy and used the deputy’s own radio cord to choke him while Waugh allegedly tried taking the deputy’s Taser**. The deputy was hospitalized and released. Waugh escaped and was arrested the following morning. :chatgpt-content-reference{index=\"2\"}\n\nThis has an unusually strong advantage: the main crazy event allegedly happened **directly to the deputy**, meaning if his BWC was recording, the critical moment should be on the requested footage rather than happening before police arrived.\n\nIdentifiers:\n**Toya Antinetta Robinson, 55; James Sterling Waugh, 64; August 30, 2026; 700 block Ridge Road, Guadalupe County, TX.**\n\nRequest from **Guadalupe County Sheriff’s Office**:\n“Complete body-worn camera recording from the deputy who initially contacted James Sterling Waugh, beginning before initial contact and continuing until Toya Robinson was detained and the scene secured; plus BWCs of subsequently arriving deputies, CAD and incident/offense report.”\n\nTheir official records page says recordings can be requested in writing and currently lists **copies of recordings at $5**, although additional research/assembly charges can apply. That makes this especially attractive to test. :chatgpt-content-reference{index=\"3\"}",
+      "score": 96,
+      "sha": "03221abb2787b7c5e1314b61ed4ce0e2de84e684d8d346fbe91157f6964c7e46",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Toya Robinson + James Sterling Waugh — Guadalupe County\" (bodycam OR dashcam OR \"police video\")",
+        "\"Toya Robinson + James Sterling Waugh — Guadalupe County\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Toya Robinson + James Sterling Waugh — Guadalupe County\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "907b518e6543130780f38f12fb0b26f6ea1c0705761790197a88342e7b01b154",
+      "message_id": "366f79bc-15a7-48a4-bd42-cad2bd4e3045",
+      "message_sha": "9d618d12f39a5f0aa36667fff9543eee61c83b963fbc1c1dc018a22e991ec5ab",
+      "incident_key": "legacy:4:f3994d55256d",
+      "title": "Brenda Lee Sanchez — Laredo",
+      "text": "4. **Brenda Lee Sanchez — Laredo — 89/100**\n   \n   On **September 3 around 10 a.m.**, Laredo officers responded to the **2800 block of Main Avenue** for a domestic disturbance. Police say Sanchez assaulted a family member and then resisted officers. The interesting part: she was ultimately charged with **two counts of assault on a public servant**, plus assault-family violence and resisting arrest. The family member was also arrested for interfering with public duties. :chatgpt-content-reference{index=\"7\"}\n\n   **Why I want it:** Two alleged assaults on officers + resisting + another person interfering suggests the bodycam may be substantially more chaotic than the short news report makes it sound. This is exactly the type of mundane-looking police brief that can turn into a much better bodycam video than the headline suggests.\n\n   **Request:** Same Laredo route as above. LPD confirms its records operation handles body-camera footage. :chatgpt-content-reference{index=\"8\"}\n\n   Identifiers:\n   **Brenda Lee Sanchez, September 3, 2026, approximately 10 a.m., 2800 block Main Avenue, Laredo, TX.**\n\n   Request **all responding BWCs beginning before contact with Sanchez through her placement in a transport vehicle**, plus the report and CAD.\n\n### What I'd send first\n\nI would file **McGhee + Benreshid + Pequeno immediately**. Those three have the strongest combination of story, likely BWC coverage and currently tiny YouTube footprint.\n\nThere is one important Texas-specific wrinkle: a BWC request should contain **date/approximate time + specific location + the name of a subject**. Texas law also says footage that is or could be evidence in a criminal prosecution remains subject to the normal public-information framework, although agencies can still invoke exemptions/redactions. :chatgpt-content-reference{index=\"9\"}\n\nFor each request, I'd use wording like:\n\n> Please provide electronically all body-worn camera footage depicting or concerning **[NAME]** during the incident occurring **[DATE/TIME]** at **[LOCATION]**, beginning with the first responding officer's arrival/contact and continuing through arrest and placement into a transport vehicle. Please include footage from each officer who materially interacted with the subject.  \n>\n> I also request any associated patrol dash-camera footage, CAD/event chronology and the arrest/offense report.  \n>\n> If any fees will exceed **$20**, please provide a written estimate before processing. If narrowing the request would substantially reduce the fee, please advise what portion creates the additional cost. Electronic delivery is preferred.\n\nThat **$20 stop** is important—we don't want a department doing hours of redaction and then dropping a large bill on you.\n\n**The two I'd chase hardest are McGhee and Benreshid.** Benreshid in particular reads almost exactly like a Code Blue Cam episode before anyone has turned it into one.",
+      "score": 89,
+      "sha": "6d6cd5e67dd01dcbe46c75da4b4493eae6414ac73ce4f34283fd632c1d9a7469",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Brenda Lee Sanchez — Laredo\" (bodycam OR dashcam OR \"police video\")",
+        "\"Brenda Lee Sanchez — Laredo\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Brenda Lee Sanchez — Laredo\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "9110cf86d4344d76b3829f58b5c29fc7e409690e851a5266039f225d6f9d40e2",
+      "message_id": "6bd6a829-c874-4597-b308-eecb4fe51ddd",
+      "message_sha": "7c0559013da6300c54a9cd3c0ba751e352d0effd90764fb231c755c42debb2de",
+      "incident_key": "legacy:2:faa07c5922e0",
+      "title": "Randy Flores-Morales — Lubbock",
+      "text": "**2. Randy Flores-Morales — Lubbock — 96/100**\n\nAt **6:39 p.m. September 8**, a Lubbock officer attempted to stop an SUV driven by **36-year-old Randy Flores-Morales near 40th Street and Avenue U**. Police say he fled, initiating a pursuit. Traveling west through the 2000 block of 47th Street, the SUV went through the intersection at **47th and Avenue U and crashed into another car**. The other driver suffered minor injuries. Flores-Morales was arrested and faces charges including aggravated assault with a deadly weapon, evading arrest, reckless driving and possession of drug paraphernalia. :chatgpt-content-reference{index=\"3\"}\n\nThis one is almost tailor-made for obtaining footage because we know **the starting point, exact approximate time and ending point**. The initiating officer should have both bodycam and vehicle-camera footage. Lubbock documentation also confirms LPD uses **Axon body cameras and vehicle cameras**. :chatgpt-content-reference{index=\"4\"}\n\n**Saturation:** Exact-name YouTube search returned **no indexed results**.\n\nRequest:\n\n**Randy Flores-Morales — September 8, 2026, approximately 6:39 p.m. — traffic stop near 40th St. & Ave. U continuing through pursuit/crash at 47th St. & Ave. U, Lubbock.**\n\nAsk specifically for the initiating officer's complete BWC + Axon vehicle camera from activation through arrest, BWCs of officers directly involved in the arrest, pursuit/CAD chronology, offense report and crash report.\n\nThe City of Lubbock currently accepts public-records requests online or at `orr@mylubbock.us`. :chatgpt-content-reference{index=\"5\"}\n\n**Case number:** not present in the published reports I found.\n\n---",
+      "score": 96,
+      "sha": "68e1af80f249807f3076b7d2a950b82580daac83520602570cc04f9213adf8e7",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Randy Flores-Morales — Lubbock\" (bodycam OR dashcam OR \"police video\")",
+        "\"Randy Flores-Morales — Lubbock\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Randy Flores-Morales — Lubbock\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "aa0b9427f972068338fb7d4f5fd8b97cb2d1272de3e67404d23ee648c0ae0964",
+      "message_id": "366f79bc-15a7-48a4-bd42-cad2bd4e3045",
+      "message_sha": "9d618d12f39a5f0aa36667fff9543eee61c83b963fbc1c1dc018a22e991ec5ab",
+      "incident_key": "legacy:3:8f3b970959fd",
+      "title": "Diego Pequeno — Laredo",
+      "text": "3. **Diego Pequeno — Laredo — 91/100**\n   \n   This happened **September 8 at approximately 10:23 p.m.** A Laredo PD sergeant stopped a red 2021 Chevrolet Silverado in the **2200 block of South U.S. 83**. Police say Pequeno refused to get out, and during the confrontation told the sergeant he'd **“see him on the street.”** He was subsequently arrested for retaliation—a third-degree felony—and resisting arrest. :chatgpt-content-reference{index=\"5\"}\n\n   **Why I want it:** Extremely fresh and almost certainly captured directly on the initiating sergeant's BWC. More importantly, the alleged threat and refusal happen **during the police interaction itself**, so the bodycam potentially contains the entire reason this story became news.\n\n   **Request:** Laredo PD maintains and processes its bodycam footage through its Support Division, while Laredo public-record requests are handled through the city's Open Records process. :chatgpt-content-reference{index=\"6\"}\n\n   Identifiers:\n   **Diego Pequeno, September 8, 2026, approximately 10:23 p.m., 2200 block South U.S. 83, Laredo, Texas; red 2021 Chevrolet Silverado.**\n\n   Ask for **initiating sergeant's complete BWC plus every responding officer's BWC, dashcam, arrest report and CAD/dispatch**.",
+      "score": 91,
+      "sha": "c0b12d6042c25e01bd199045cd9a3a052ad716c11e0542b690fe7b5294120ef0",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Diego Pequeno — Laredo\" (bodycam OR dashcam OR \"police video\")",
+        "\"Diego Pequeno — Laredo\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Diego Pequeno — Laredo\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "ab5830156f13c9d1e724df033fe820aa0e801d3da9d344d10eac0e6e0780e3fb",
+      "message_id": "366f79bc-15a7-48a4-bd42-cad2bd4e3045",
+      "message_sha": "9d618d12f39a5f0aa36667fff9543eee61c83b963fbc1c1dc018a22e991ec5ab",
+      "incident_key": "legacy:1:e8c8156f44f1",
+      "title": "Mary McGhee — College Station",
+      "text": "1. **Mary McGhee — College Station — 96/100**\n   \n   This is the strongest one. On **September 1, 2026**, College Station police say 64-year-old Mary McGhee drove the wrong way through a Highway 6 construction zone at more than 60 mph, was stopped by workers, then allegedly reversed while a foreman was reaching for her keys and **dragged him about 70 feet**. Workers reportedly trapped her vehicle with a street sweeper while an off-duty officer blocked her from the front. Police say she admitted drinking a wine cooler. She was charged with DWI 3rd-or-more and aggravated assault with a deadly weapon. :chatgpt-content-reference{index=\"0\"}\n\n   **Why I want it:** The bodycam should begin after an already-insane incident, with workers, an injured victim, a trapped vehicle, suspected intoxication, field investigation/arrest and potentially McGhee explaining what happened. That's a complete story rather than just a routine traffic stop.\n\n   **Request:** College Station PD. The city specifically provides a route for **body-worn-camera requests** and also accepts public-information requests through its Public Records Center or at `pubrequest@cstx.gov`. :chatgpt-content-reference{index=\"1\"}\n\n   Use these identifiers:\n   **Mary McGhee, September 1, 2026, late evening, Highway 6 at/near Southwest Parkway overpass, College Station, Texas.** Ask for bodycam from **all CSPD officers responding from arrival through transport**, plus dashcam if available, CAD/dispatch and arrest/offense report. I haven't found the incident number yet, but Texas law allows us to identify BWC footage using the date/time, specific location and subject's name. :chatgpt-content-reference{index=\"2\"}",
+      "score": 96,
+      "sha": "884fcb4ffb08ca40bdc3dfdefcd10d191954c241a2b3b86973b572447bd46cc8",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Mary McGhee — College Station\" (bodycam OR dashcam OR \"police video\")",
+        "\"Mary McGhee — College Station\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Mary McGhee — College Station\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "cfcf7c304cb6319c517002e0c633eb3a78d707d5e98e64f79352730d4cbdb8e7",
+      "message_id": "6bd6a829-c874-4597-b308-eecb4fe51ddd",
+      "message_sha": "7c0559013da6300c54a9cd3c0ba751e352d0effd90764fb231c755c42debb2de",
+      "incident_key": "legacy:4:fafb6f554735",
+      "title": "Kaity Darline Rivera / Lisbeht Anali Rivera — Irving",
+      "text": "**4. Kaity Darline Rivera / Lisbeht Anali Rivera — Irving — 92/100**\n\nThis started as an actual **police surveillance operation**, which makes it different from the usual traffic-stop video. Around lunchtime **September 1**, Irving investigators were watching a residence in the **1900 block of Dana Court** for 25-year-old **Kaity Darline Rivera**, who police say had eight outstanding drug-related warrants. Investigators saw her get into a silver Prius driven by **23-year-old Lisbeht Anali Rivera**. :chatgpt-content-reference{index=\"11\"}\n\nPolice stopped the Prius near **Oakdale Road and Robinson Street**. While officers were taking Kaity into custody, police say Lisbeht began driving forward. Officers ordered her to stop and shut the car off, but she allegedly **drove away instead, triggering a pursuit**. Police later recovered roughly **919 grams of marijuana and 77 grams of THC products** from the Prius. :chatgpt-content-reference{index=\"12\"}\n\nThis potentially gives us surveillance-team footage, the traffic stop, Kaity's arrest occurring while the car starts moving, the pursuit, Lisbeht's arrest and the vehicle search.\n\n**Saturation:** Exact-name YouTube searches found **no indexed results for either woman**.\n\nFor Irving, use **September 1, 2026, approximately lunchtime; Kaity Darline Rivera and Lisbeht Anali Rivera; 1900 block Dana Ct.; traffic stop near Oakdale Rd. and Robinson St.** Request BWC and dash/vehicle video from the stop through the end of the pursuit and vehicle search, plus CAD and the offense report. The Irving police-records route is here. :chatgpt-content-reference{index=\"13\"}\n\nNo incident number appeared in the indexed material.\n\n### What I'd spend money on\n\nI'd submit **Bryan Ochoa-Martinez and Randy Flores-Morales today**. Those two have the highest probability of becoming full, coherent bodycam episodes instead of just having one interesting clip.\n\nThen I'd submit the **free/cheap CAD-report request for Enisha Hunnicutt** to get her exact incident time. If her report confirms several officers were involved for a meaningful period, I'd put her third.\n\nOne useful cost safeguard applies to all of these: the Texas BWC-copy schedule is generally **$10 per responsive recording + $1 per full minute**, unless identical footage has already been provided to another member of the public; agencies can also waive or reduce the fee when they determine that's in the public interest. :chatgpt-content-reference{index=\"14\"} I'd keep every request tightly limited to the officers actually involved in the action rather than saying “all footage from everyone.”\n\nBecause these are active/recent criminal cases, **release isn't guaranteed immediately**. Current Texas law allows an agency to seek withholding of BWC information that could be evidence in a prosecution through the Public Information Act process. :chatgpt-content-reference{index=\"15\"}\n\n**Today's priority: Ochoa-Martinez → Flores-Morales → Hunnicutt → Rivera/Rivera.**",
+      "score": 92,
+      "sha": "4e2ddce79f2990d41e48b1150d926d7456d830850638791b7fbf1d89fdd00522",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Kaity Darline Rivera / Lisbeht Anali Rivera — Irving\" (bodycam OR dashcam OR \"police video\")",
+        "\"Kaity Darline Rivera / Lisbeht Anali Rivera — Irving\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Kaity Darline Rivera / Lisbeht Anali Rivera — Irving\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "e48b78f54161997d565ae773df935041f621bcbc90507a74c8843a130ba2d38c",
+      "message_id": "06f3e0c1-0e78-44d1-8d4f-a024a7550966",
+      "message_sha": "ba27475dd1c244ff523e73cfa5d6180d142b91db14cd61a29df51874427ac761",
+      "incident_key": "legacy:1:825cb230dfd3",
+      "title": "Barry Duncan — Smith County/DPS pursuit",
+      "text": "**1. Barry Duncan — Smith County/DPS pursuit — 97/100**  \nOn **September 8, 2026**, Smith County deputies responded after a reported death threat on County Road 2298. Police later located **48-year-old Barry Duncan**, who allegedly fled on Highway 64. The pursuit involved both the Smith County Sheriff’s Office and Texas DPS; officers deployed spike strips twice, and DPS ultimately ended it with a **PIT maneuver** near County Road 220. Duncan was charged with evading in a vehicle with a prior conviction, **DWI 3rd+**, resisting arrest and terroristic threat. :chatgpt-content-reference{index=\"0\"}\n\nThis is the one I’d request first. It potentially gives you **two camera systems**: Smith County deputy bodycam/dashcam plus DPS trooper bodycam/dashcam from the PIT and arrest. I found no meaningful indexed YouTube/bodycam-channel coverage under Duncan’s name during my search, so saturation still looks low.\n\nRequest from **both agencies**:\n- Smith County Sheriff’s Office\n- Texas Department of Public Safety\n\nUse: **Barry Duncan, September 8, 2026, evening; Highway 64 / County Road 220 / originating incident on County Road 2298, Smith County, TX.** Ask for all BWC and dashcam from pursuit involvement through arrest, plus CAD/pursuit report. Smith County accepts electronic public-information requests, and DPS has its own Public Information Center plus `publicrecords@dps.texas.gov`. :chatgpt-content-reference{index=\"1\"}",
+      "score": 97,
+      "sha": "cf5d402a0491ce6ef77be20108a2314a25b50b5994035284afb7193b82c1ae61",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Barry Duncan — Smith County/DPS pursuit\" (bodycam OR dashcam OR \"police video\")",
+        "\"Barry Duncan — Smith County/DPS pursuit\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Barry Duncan — Smith County/DPS pursuit\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "e4e05b98996fbde442799785abcda5ab2678498ca13f3b6f7c609acdc034ac35",
+      "message_id": "6bd6a829-c874-4597-b308-eecb4fe51ddd",
+      "message_sha": "7c0559013da6300c54a9cd3c0ba751e352d0effd90764fb231c755c42debb2de",
+      "incident_key": "legacy:3:0ab09982fda5",
+      "title": "Enisha Hunnicutt — Irving",
+      "text": "**3. Enisha Hunnicutt — Irving — 95/100**\n\nThis could be the most chaotic actual bodycam of today's group. Irving officers responded on **September 1** to Tierra Del Sol Apartments in the **1100 block of N. O'Connor Road** after a caller said his cousin, **32-year-old Enisha Hunnicutt**, was behaving abnormally. Police reported finding her extremely agitated, sweating, yelling and struggling to communicate coherently; officers suspected possible PCP intoxication. :chatgpt-content-reference{index=\"6\"}\n\nPolice say she resisted while being taken to the patrol car by **dropping to the ground, twisting, squirming and kicking the patrol-car door open**. After being placed inside, she allegedly repeatedly struck her head against the rear seat, leading officers to use protective headgear and leg restraints. At Irving Jail, she's accused of **biting one detention officer, kicking another and scratching a third**. She ultimately received three assault-on-a-public-servant charges plus resisting arrest. :chatgpt-content-reference{index=\"7\"}\n\nHer Dallas County booking ID is **26041882**, which gives us another useful identifier. :chatgpt-content-reference{index=\"8\"}\n\n**Saturation:** Exact-name YouTube search returned **no indexed results**.\n\nThere's one problem: the published story gives the date and location but **not the approximate time**, and Texas' current BWC-request statute asks the requester to provide date/approximate time, specific location and a named subject. :chatgpt-content-reference{index=\"9\"}\n\nSo I'd make a tiny first request to Irving for the **CAD/event chronology and arrest/offense report for Enisha Hunnicutt, September 1, 2026, 1100 block N. O'Connor Road / Tierra Del Sol Apartments**. That will give us the time and probably incident number. Then immediately request the BWC.\n\nIrving has a dedicated **Police Department Open Records Request** procedure. :chatgpt-content-reference{index=\"10\"}\n\n---",
+      "score": 95,
+      "sha": "94d1e9252330a43a802b6a9ba5615d671bf48931491e6261994a6d50ff486588",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Enisha Hunnicutt — Irving\" (bodycam OR dashcam OR \"police video\")",
+        "\"Enisha Hunnicutt — Irving\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Enisha Hunnicutt — Irving\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "e57acff3cdc33aa020805cf9fd738e9f9bd3ad6ba20215045bf0665bed57759e",
+      "message_id": "6bd6a829-c874-4597-b308-eecb4fe51ddd",
+      "message_sha": "7c0559013da6300c54a9cd3c0ba751e352d0effd90764fb231c755c42debb2de",
+      "incident_key": "legacy:1:4c6ce42d7427",
+      "title": "Bryan Alexis Ochoa-Martinez — Laredo",
+      "text": "**1. Bryan Alexis Ochoa-Martinez — Laredo — 98/100**\n\nThis is the best new one. At about **3:00 a.m. on September 11, 2026**, Laredo PD received a Flock alert for a vehicle reported stolen from San Antonio. Officers located it within minutes; police say the driver fled from the attempted stop, **crashed, abandoned the vehicle, and ran on foot**. Laredo PD and Texas DPS searched for him and arrested 21-year-old Bryan Alexis Ochoa-Martinez shortly before 4 a.m. in the **1700 block of Vidaurri Avenue**. Charges include unauthorized use of a vehicle, evading in a vehicle, evading on foot, reckless driving and accident involving property damage. :chatgpt-content-reference{index=\"0\"}\n\nThis potentially gives us **traffic stop → vehicle pursuit → crash → foot pursuit/manhunt → arrest**, across both LPD and DPS cameras. That is about as complete a bodycam story as we can ask for.\n\n**Saturation:** My exact-name YouTube searches found **no indexed YouTube result** for him. Because the arrest occurred yesterday, this looks exceptionally early.\n\n**Request Laredo PD:** September 11, 2026, approximately **3:00–4:00 a.m.**, Bryan Alexis Ochoa-Martinez, ending at **1700 block Vidaurri Ave., Laredo**, and identify it as the stolen-vehicle/Flock pursuit. Request all LPD BWC and in-car video from the attempted stop through arrest, plus CAD/event chronology and offense/arrest report. LPD says its Support Division manages body-camera evidence, and the City accepts written requests through its online Open Records Center. :chatgpt-content-reference{index=\"1\"}\n\nI would **also submit the same request to Texas DPS**, because DPS assisted with locating/apprehending him. DPS accepts requests through its Public Information Center or `publicrecords@dps.texas.gov`. :chatgpt-content-reference{index=\"2\"}\n\n**Incident/case number:** not published yet. The CAD/report request should reveal it.\n\n---",
+      "score": 98,
+      "sha": "0eae806603ad403d142c2b72ed28a9b65c207dcd875e5548b0a64dd8c8854d9b",
+      "first_seen": "2026-09-12T21:41:08.561951+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Bryan Alexis Ochoa-Martinez — Laredo\" (bodycam OR dashcam OR \"police video\")",
+        "\"Bryan Alexis Ochoa-Martinez — Laredo\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Bryan Alexis Ochoa-Martinez — Laredo\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "6f31cef85ab6bfc2035ed1340b2d8e2296b573e1ecf5abd59b17d00b1b42d385",
+      "message_id": "600488ea-07cc-4dd0-9a85-fdf3a4de8835",
+      "message_sha": "dd485defa06113c515cc1e3262d9f800f450fd8af2b1dc6f8b2dc0e39587c915",
+      "incident_key": "austin-pd:2022-10-23:9200-n-lamar-blvd",
+      "title": "Emeka Onyeabo Williams — North Lamar restaurant shootout",
+      "text": "Official Austin Police bundle is publicly accessible now: three distinct officer bodycams totaling 37:48, one 1:52 restaurant patio camera, and 15:53 of 911 audio. Publicly located angles; completeness unverified because five officers reportedly fired but only three officer cameras were located in the official public bundle.",
+      "score": null,
+      "sha": "a7e656c1db59609d841be9e59a16b9d258a192cd3d153d45dad51931d750d788",
+      "first_seen": "2026-09-14T02:57:35.117327+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Emeka Onyeabo Williams — North Lamar restaurant shootout\" (bodycam OR dashcam OR \"police video\")",
+        "\"Emeka Onyeabo Williams — North Lamar restaurant shootout\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Emeka Onyeabo Williams — North Lamar restaurant shootout\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "4a86a0fe298ffe4966dc2ed0f61509174121a7dcabdb9b46877eecfb256a9652",
+      "message_id": "cbcbffb1-16db-44b3-bc8f-26710ed17ca8",
+      "message_sha": "4072e33b6d66037be8ba682dc2615ed48400ffe8b2780d27abd239405087d6ec",
+      "incident_key": "austin-pd:2024-09-10:1724-west-anderson-lane",
+      "title": "Franklin Earl Miller — North Austin burglary-call standoff",
+      "text": "Official Austin Police bundle is publicly accessible now: four distinct files totaling 21:21, consisting of a 12:53 Daniel Jauregui BWC, 0:24 Joseph Browne dashcam, 3:28 911 call, and 4:36 police radio. The sustained BWC provides enough material for a full-length edit, but only two visual police perspectives were publicly released despite five officers firing and another deploying PepperBall. News/social compilations are repackages rather than additional angles. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "35668141bece078cee13692132d375b711e8cda91ac96e19a867d64d787a8f36",
+      "first_seen": "2026-09-20T01:11:29.847539+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Franklin Earl Miller — North Austin burglary-call standoff\" (bodycam OR dashcam OR \"police video\")",
+        "\"Franklin Earl Miller — North Austin burglary-call standoff\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Franklin Earl Miller — North Austin burglary-call standoff\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "4cce778db595db5ecc11f48891d84727ba215a08fa10f6e4855b052c5cf3bfc6",
+      "message_id": "27054f4a-e362-41f5-a827-ebadc5bbdd71",
+      "message_sha": "4f33069922a1f1212d6f9adf312153ff662cdd68b0cc3112b4eaec53522fa9a8",
+      "incident_key": "dallas-pd:2026-03-11:1900-medical-district-drive",
+      "title": "Diamon-Maziarre Robinson — Dallas hospital-garage standoff",
+      "text": "Official Dallas Police 9:49 critical-incident video is publicly accessible and contains dash/vehicle footage plus several body-worn-camera perspectives; verified lower bound is at least four distinct recorded viewpoints. The release covers the lead-in, standoff and fatal SWAT confrontation, but omits most of the hour-plus negotiation and does not publish a complete camera inventory, officer-camera mapping, or separate raw files. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "243724303f6ee804611837cfa90458e2fd23564249f31622b99dcd91aeb45a43",
+      "first_seen": "2026-09-20T01:11:29.847539+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Diamon-Maziarre Robinson — Dallas hospital-garage standoff\" (bodycam OR dashcam OR \"police video\")",
+        "\"Diamon-Maziarre Robinson — Dallas hospital-garage standoff\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Diamon-Maziarre Robinson — Dallas hospital-garage standoff\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "7742a62b41ead999be7ee6144fcf35a8200067690eea6ad4d1136ce2fccabf5d",
+      "message_id": "b23faf41-1846-41c0-96fe-08fa2e02895d",
+      "message_sha": "3b13547733b855a1c2900a22aee90dc8e4d168da138278ab40767ccf801a5cdc",
+      "incident_key": "fort-worth-pd:250007607",
+      "title": "Nicholas Sides — Lake Worth pursuit and Fort Worth SWAT standoff",
+      "text": "Official InsideFWPD 9:15 government compilation is publicly accessible and combines 911 audio with at least five identifiable visual perspectives: Lake Worth dashcam, Lake Worth bodycam, a separate backyard angle, and two Fort Worth officer bodycams. It covers the initial stop, two pursuits, first shootout, standoff/911 call and final SWAT confrontation. Underlying raw files, individual camera durations and a complete camera inventory are not public, so publicly located angles; completeness unverified. Major saturation caveat: PoliceActivity has already republished substantially the same footage to a large audience.",
+      "score": null,
+      "sha": "1ca5cba8f0b6379500286aafcf9f9e50df57e9050a97890fcf4eda0061cdb368",
+      "first_seen": "2026-09-20T01:11:29.847539+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Nicholas Sides — Lake Worth pursuit and Fort Worth SWAT standoff\" (bodycam OR dashcam OR \"police video\")",
+        "\"Nicholas Sides — Lake Worth pursuit and Fort Worth SWAT standoff\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Nicholas Sides — Lake Worth pursuit and Fort Worth SWAT standoff\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "f3df7d598650ba72a714ca8d17e4373ef513a2080784da50aaeb5d6add82d617",
+      "message_id": "b8cad02f-dba7-4f37-97b7-7c6b9a53e58b",
+      "message_sha": "49ee1e7152a1ebc32f8566f4ebaf03be4fc3132a178f1a16cc7550f103016e4f",
+      "incident_key": "san-antonio-pd:2026-06-16:12300-jones-maltsberger-road",
+      "title": "Roman Peña — San Antonio SWAT warrant-service shootout",
+      "text": "Official SAPD narrated and non-narrated critical-incident videos published July 18, 2026 are publicly accessible for the June 16 Jones Maltsberger shootout. At least two distinct officer BWC perspectives are verified in the edited release, showing the SWAT approach, exchange of gunfire and immediate aid to a wounded officer. Four SWAT officers fired, but separate full recordings, exact per-camera runtimes, dispatch/911 and a complete camera inventory were not verified. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "98e7f0ec3431e5dc50edd9c2050e53570a95727f477c3b7823e16475a4b856af",
+      "first_seen": "2026-09-20T01:11:29.847539+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Roman Peña — San Antonio SWAT warrant-service shootout\" (bodycam OR dashcam OR \"police video\")",
+        "\"Roman Peña — San Antonio SWAT warrant-service shootout\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Roman Peña — San Antonio SWAT warrant-service shootout\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "f96332d97853192947ea02b11b1b5f819ae408fa514edcb741e962e499928b28",
+      "message_id": "e3763ca2-6384-4726-bee9-c60ee297e877",
+      "message_sha": "7f8dfda1569f5643da49e2aff515f550112987913c85e65fd74d96d18ae9685c",
+      "incident_key": "houston-pd:102878926",
+      "title": "Demetri O’Neal Thomas — North Wayside active-shooter response",
+      "text": "HPD publicly released an official summary and an 'all videos' package for the August 14, 2026 North Wayside/St. Louis incident. A duplicate/repackage audit identifies seven distinct public camera perspectives: two dashcams and five officer BWCs, covering response, confrontation, gunfire and immediate aid. Original per-file runtimes and the final HPD-host inventory remain unresolved; HPD names three HPD shooters plus a DPS trooper, while the visible repackaged camera inventory does not establish footage from every shooter. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "b7aded5445e1b5026ef6aee0b69c34857c5c7a304ee00a16e91e28ae420891db",
+      "first_seen": "2026-09-20T01:11:29.847539+00:00",
+      "last_seen": "2026-09-20T01:11:29.847539+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Demetri O’Neal Thomas — North Wayside active-shooter response\" (bodycam OR dashcam OR \"police video\")",
+        "\"Demetri O’Neal Thomas — North Wayside active-shooter response\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Demetri O’Neal Thomas — North Wayside active-shooter response\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "ac1412cc87aaa3824f2b8dcbe60b7e39a206efadc00490dbc15e552b0d5f8837",
+      "message_id": "de565963-693a-4314-bb16-b8f5cf4ba105",
+      "message_sha": "6e6d7af251576dda4eca4cbb518f19ce8e829f65c0df94798a46c4748c9dde81",
+      "incident_key": "dallas-pd:critical-incident-2026-006",
+      "title": "West Jefferson Boulevard gunfire exchange — Dallas",
+      "text": "Official Dallas Police critical-incident video published March 27, 2026 is publicly accessible and combines body-worn camera footage with surveillance from the March 22 West Jefferson gunfire exchange. At least two visual source types are verified, but the indexed release does not establish the exact BWC count, per-camera runtimes, raw-file inventory, dispatch/911, or later arrest footage. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "2683650902d5ac7542c77c51f3c8bf941a89353f4242208140449a27faa7e387",
+      "first_seen": "2026-09-20T15:02:21.786854+00:00",
+      "last_seen": "2026-09-20T15:02:21.786854+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"West Jefferson Boulevard gunfire exchange — Dallas\" (bodycam OR dashcam OR \"police video\")",
+        "\"West Jefferson Boulevard gunfire exchange — Dallas\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"West Jefferson Boulevard gunfire exchange — Dallas\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "06cc1dc374a798703989f5a2e134cd127f131a7613eb52fe818615a3fd09a542",
+      "message_id": "d826c3d8-64a3-4e3f-9447-ee61b7ba3bdd",
+      "message_sha": "965d3c628f258b0053ec6c4e02feb91c06cc36d7a19d34f33460eeba1fcfcc11",
+      "incident_key": "dallas-pd:168860-2025",
+      "title": "Kedric McDonald — downtown Dallas mass shooting / officer confrontation",
+      "text": "Dallas Police's official November 26, 2025 critical-incident video is publicly accessible for case 168860-2025 and combines surveillance of Kedric McDonald shooting multiple people with officer bodycam of the armed confrontation, police gunfire, and immediate medical response. One official compiled file is verified; at least surveillance and BWC source types are confirmed, but separate raw cameras, exact camera count, camera IDs, per-recording runtimes, 911/dispatch, and complete evidence inventory were not publicly verified. Publicly located angles; completeness unverified. Newly discovered by this scout, not newly released.",
+      "score": null,
+      "sha": "0719e906e025152cf7f68b022130cdd3347830bb6e582cdd5619b9f0d9d657c7",
+      "first_seen": "2026-09-24T15:01:22.936761+00:00",
+      "last_seen": "2026-09-24T15:01:22.936761+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Kedric McDonald — downtown Dallas mass shooting / officer confrontation\" (bodycam OR dashcam OR \"police video\")",
+        "\"Kedric McDonald — downtown Dallas mass shooting / officer confrontation\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Kedric McDonald — downtown Dallas mass shooting / officer confrontation\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "16d2d086bd25a6dd29f8c6151392a481c2f84271d2be5f9f27339bddcdd9c36a",
+      "message_id": "c6670ac3-9802-489e-8c9c-7f941de34e24",
+      "message_sha": "e10bed865ae20e17b30bc498d846e975e776b1b35620583010b98137201b5d7d",
+      "incident_key": "san-antonio-pd:2025-01-22:18700-stone-oak-parkway",
+      "title": "Stone Oak ambush — seven SAPD officers shot",
+      "text": "Official SAPD footage is publicly accessible for the January 22, 2025 Stone Oak ambush. SAPD released narrated and non-narrated critical-incident versions on February 25, 2025, and later released additional bodycam footage in March 2026. At least four distinct visual perspectives are verified across the public material: Jesus Hilario-Marquez BWC, Matthew Medina BWC, a separate SWAT-officer BWC perspective, and SAPD Eagle helicopter imagery; at least two distinct 911 calls are also included. The footage covers the initial ambush, multiple wounded-officer extractions, aerial tracking, continued suspect gunfire, SWAT response, and a later rescue/hospital sequence. The actual fatal SWAT shot was not captured by SWAT BWC according to SAPD, and exact per-camera runtimes/full master camera inventory are not public. Publicly located angles; completeness unverified. Newly discovered by this scout, not newly released today.",
+      "score": null,
+      "sha": "c1b2cea13494e5ac77847c25dd2dde1e2a7409d74d8a62b592f0a103eddc2892",
+      "first_seen": "2026-09-25T15:01:15.449979+00:00",
+      "last_seen": "2026-09-25T15:01:15.449979+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Stone Oak ambush — seven SAPD officers shot\" (bodycam OR dashcam OR \"police video\")",
+        "\"Stone Oak ambush — seven SAPD officers shot\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Stone Oak ambush — seven SAPD officers shot\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "8439cad46aafd51b025e88584a4a22314d7d8b53eb3726e1e1d7790159cf09da",
+      "message_id": "3876e009-e3ab-4223-be20-ccb7686d9061",
+      "message_sha": "ca43af6aceb0dab053f9a7305ca72157b881297deea74971d473f82df2b59115",
+      "incident_key": "houston-pd:020731024",
+      "title": "Lakewood Church active-shooter response — Houston",
+      "text": "HPD's February 26, 2024 public release for the February 11 Lakewood Church shooting is newly discovered by this monitor. HPD released four video items; the directly resolved official critical-incident compilation runs approximately 24–26 minutes and contains three distinct law-enforcement BWCs (two HPD and one HCSO) plus at least three distinct church surveillance views, giving a minimum of six public visual perspectives. The package covers pre-shooting arrival, the armed confrontation and exchange of gunfire, and the immediate response/aftermath. TABC Agent Adrian Herrera, one of the firing officers, had no BWC; HPD also said one department camera activated late and another was not activated. Individual raw-camera runtimes and a complete camera inventory remain unverified. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "10273b7e2d17103c86ff4c5c24929c7d79753447b1e0d3f6060c367a8c7bb7ad",
+      "first_seen": "2026-09-26T21:07:08.786738+00:00",
+      "last_seen": "2026-09-26T21:07:08.786738+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Lakewood Church active-shooter response — Houston\" (bodycam OR dashcam OR \"police video\")",
+        "\"Lakewood Church active-shooter response — Houston\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Lakewood Church active-shooter response — Houston\" (bodycam OR police)"
+      ]
+    }
+  ],
+  "unparsed_messages": [],
+  "message_revision_count": 35,
+  "nonlead_message_count": 13,
+  "acknowledged_nonlead_count": 13
+}

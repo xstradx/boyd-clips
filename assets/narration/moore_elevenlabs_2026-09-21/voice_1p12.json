@@ -1,0 +1,8 @@
+{
+  "source": "voice.mp3",
+  "derived": "voice_1p12.wav",
+  "playback_speed": 1.12,
+  "pitch_preserved": true,
+  "defendant_s": 0.257143,
+  "boyd_s": 3.728571
+}

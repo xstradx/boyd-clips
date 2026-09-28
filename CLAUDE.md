@@ -139,10 +139,10 @@ everywhere — read it when starting substantial work here.
 
 ## Handback note — 2026-09-28 (Codex -> Claude Code)
 
-Codex/Astra ran this repo 2026-09-05 -> 09-27 with DeepSeek Flash as the production brain. That era's docs (AGENTS.md, PROJECT_SOURCE_OF_TRUTH.md, docs/SOL-*.md, .unlazy/) are **history, not instructions** — read them for context, don't let them overrule this file or Nathan's current words. Its rewrite of this file is saved at ackups/codex-handback-20260928/CLAUDE.md.
+Codex/Astra ran this repo 2026-09-05 -> 09-27 with DeepSeek Flash as the production brain. That era's docs (AGENTS.md, docs/archive/codex-era/PROJECT_SOURCE_OF_TRUTH.md, docs/SOL-*.md, .unlazy/) are **history, not instructions** — read them for context, don't let them overrule this file or Nathan's current words. Its rewrite of this file is saved at `backups/codex-handback-20260928/CLAUDE.md`.
 
-- Brain: nalysis.backend: claude_cli, model in config/pipeline.yaml. Rollback file is in the same backup folder.
+- Brain: `analysis.backend: claude_cli`, model in config/pipeline.yaml. Rollback file is in the same backup folder.
 - Codex automations (daily production, local prep, bodycam bridge) are PAUSED in ~/.codex/automations. Don't re-enable them.
 - Local prep/review (D:\AI-Tools\local-ai\boyd-daily.py scheduled) now runs from Windows Task Scheduler as **Boyd Local Daily Jobs** at 19:10 / 22:10.
-- Standing rules carried over: utonomy.mode=manual — no upload/publish/schedule/A-B-C pick without Nathan saying so. No defendant names in titles. Keep profanity in audio, censor it in channel text. Use precise states: Candidate / Ready locally / Uploaded-private / Published.
+- Standing rules carried over: `autonomy.mode=manual` — no upload/publish/schedule/A-B-C pick without Nathan saying so. No defendant names in titles. Keep profanity in audio, censor it in channel text. Use precise states: Candidate / Ready locally / Uploaded-private / Published.
 - Nathan reviews on his phone. A Windows path or localhost link is not delivery.

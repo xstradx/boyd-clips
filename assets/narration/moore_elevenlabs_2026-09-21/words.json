@@ -1,0 +1,82 @@
+[
+  {
+    "word": "This",
+    "start": 0.0,
+    "end": 0.24
+  },
+  {
+    "word": "defendant",
+    "start": 0.288,
+    "end": 0.72
+  },
+  {
+    "word": "says",
+    "start": 0.768,
+    "end": 0.96
+  },
+  {
+    "word": "probation",
+    "start": 1.024,
+    "end": 1.6
+  },
+  {
+    "word": "told",
+    "start": 1.648,
+    "end": 1.84
+  },
+  {
+    "word": "him",
+    "start": 1.9,
+    "end": 2.08
+  },
+  {
+    "word": "not",
+    "start": 2.14,
+    "end": 2.32
+  },
+  {
+    "word": "to",
+    "start": 2.347,
+    "end": 2.4
+  },
+  {
+    "word": "turn",
+    "start": 2.432,
+    "end": 2.56
+  },
+  {
+    "word": "himself",
+    "start": 2.62,
+    "end": 3.04
+  },
+  {
+    "word": "in.",
+    "start": 3.12,
+    "end": 3.84
+  },
+  {
+    "word": "Judge",
+    "start": 3.88,
+    "end": 4.08
+  },
+  {
+    "word": "Boyd",
+    "start": 4.176,
+    "end": 4.56
+  },
+  {
+    "word": "challenges",
+    "start": 4.611,
+    "end": 5.12
+  },
+  {
+    "word": "that",
+    "start": 5.152,
+    "end": 5.28
+  },
+  {
+    "word": "explanation.",
+    "start": 5.34,
+    "end": 6.08
+  }
+]

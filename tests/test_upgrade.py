@@ -90,7 +90,19 @@ def _production(tmp_path, monkeypatch):
     pipe._analyzer.package.return_value = {
         'hook_verified': True, 'summary': 'summary', 'longform_title': 'title',
         'thumbnail_quote': 'REAL WORDS', 'thumbnail_quote_yellow': 'WORDS'}
-    monkeypatch.setattr(pipeline, 'get_transcript', lambda *a, **kw: Transcript('test'))
+    # Locked packaging reads real words (2026-09-28: the empty transcript left
+    # packaging_fields as a bare Mock and all three tests died before their seam).
+    pipe._analyzer.packaging_fields.return_value = {
+        'violation': 'you never report', 'outcome': 'eight months',
+        'hook_line': 'Why did you never report?'}
+    pipe._analyzer.packaging_titles.return_value = {
+        'A': 'Judge Boyd Grills Man Who Never Reported to Probation',
+        'B': 'Judge Boyd Sends Him to State Jail for EIGHT MONTHS',
+        'C': 'Judge Boyd SNAPS at Probationer Who Skipped Every Check-In'}
+    from boydclips.transcribe import Word
+    text = 'Why did you never report? I sentence you to eight months in state jail.'
+    transcript = Transcript('test', [Word(20 + i * .3, w) for i, w in enumerate(text.split())])
+    monkeypatch.setattr(pipeline, 'get_transcript', lambda *a, **kw: transcript)
     monkeypatch.setattr(render, 'download_section', lambda *a, **kw: (tmp_path/'source.mp4', 0))
     monkeypatch.setattr(render, 'render_longform', lambda *a, **kw: 600)
     monkeypatch.setattr(render, 'plan_short_segments', lambda *a, **kw: None)

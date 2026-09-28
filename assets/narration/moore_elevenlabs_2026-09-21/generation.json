@@ -1,0 +1,194 @@
+{
+  "provider": "elevenlabs",
+  "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+  "voice": {
+    "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+    "name": "Liam - Energetic, Social Media Creator",
+    "samples": null,
+    "category": "premade",
+    "fine_tuning": {
+      "is_allowed_to_fine_tune": true,
+      "state": {
+        "eleven_v2_5_flash": "fine_tuned",
+        "eleven_v2_flash": "fine_tuned",
+        "eleven_turbo_v2": "fine_tuned"
+      },
+      "verification_failures": [],
+      "verification_attempts_count": 0,
+      "manual_verification_requested": false,
+      "language": "en",
+      "progress": {
+        "eleven_v2_5_flash": 1.0,
+        "eleven_v2_flash": 1.0
+      },
+      "message": {
+        "eleven_v2_5_flash": "Done!",
+        "eleven_v2_flash": "Done!",
+        "eleven_turbo_v2": ""
+      },
+      "dataset_duration_seconds": null,
+      "verification_attempts": null,
+      "slice_ids": null,
+      "manual_verification": null,
+      "max_verification_attempts": 5,
+      "next_max_verification_attempts_reset_unix_ms": 1700000000000
+    },
+    "labels": {
+      "accent": "american",
+      "language": "en",
+      "descriptive": "confident",
+      "age": "young",
+      "gender": "male",
+      "use_case": "social_media"
+    },
+    "description": "A young adult with energy and warmth - suitable for reels and shorts.",
+    "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3",
+    "available_for_tiers": [],
+    "settings": {
+      "stability": 0.5,
+      "use_speaker_boost": true,
+      "similarity_boost": 0.75,
+      "style": 0.0,
+      "speed": 1.0
+    },
+    "sharing": null,
+    "high_quality_base_model_ids": [
+      "eleven_v2_flash",
+      "eleven_flash_v2",
+      "eleven_turbo_v2_5",
+      "eleven_multilingual_v2",
+      "eleven_multilingual_v1",
+      "eleven_v2_5_flash",
+      "eleven_flash_v2_5",
+      "eleven_turbo_v2"
+    ],
+    "verified_languages": [
+      {
+        "language": "en",
+        "model_id": "eleven_v2_flash",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "eleven_flash_v2",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "eleven_turbo_v2_5",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "promade_v1",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "eleven_v2_5_flash",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "eleven_flash_v2_5",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "en",
+        "model_id": "eleven_turbo_v2",
+        "accent": "american",
+        "locale": "en-US",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/63148076-6363-42db-aea8-31424308b92c.mp3"
+      },
+      {
+        "language": "de",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "standard",
+        "locale": "de-DE",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/9d63d255-b011-4231-a945-fd5a64d94bfc.mp3"
+      },
+      {
+        "language": "pt",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "standard",
+        "locale": "pt-BR",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/56d7e6ac-b450-48e0-ba68-ff47921b7241.mp3"
+      },
+      {
+        "language": "cs",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "standard",
+        "locale": "cs-CZ",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/e87b9bfb-9aee-4106-ad72-81b6982dea22.mp3"
+      },
+      {
+        "language": "pl",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "standard",
+        "locale": "pl-PL",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/0100273d-0f0e-4560-9803-84af8f7e8809.mp3"
+      },
+      {
+        "language": "tr",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "standard",
+        "locale": "tr-TR",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/172d9bf5-8094-4438-b06f-b382ead09a2f.mp3"
+      },
+      {
+        "language": "hi",
+        "model_id": "eleven_multilingual_v2",
+        "accent": "standard",
+        "locale": "hi-IN",
+        "preview_url": "https://storage.googleapis.com/eleven-public-prod/premade/voices/TX3LPaxmHKxFdv7VOQHJ/437fbcd7-782a-42c0-b813-307a2e5089d6.mp3"
+      }
+    ],
+    "collection_ids": null,
+    "safety_control": null,
+    "voice_verification": {
+      "requires_verification": false,
+      "is_verified": false,
+      "verification_failures": [],
+      "verification_attempts_count": 0,
+      "language": null,
+      "verification_attempts": null
+    },
+    "permission_on_resource": null,
+    "is_owner": null,
+    "is_legacy": false,
+    "is_mixed": false,
+    "favorited_at_unix": null,
+    "created_at_unix": null,
+    "is_bookmarked": null,
+    "recording_quality": null,
+    "labelling_status": null,
+    "recording_quality_reason": null,
+    "orb_thumbnail_signed_urls": null
+  },
+  "model_id": "eleven_v3",
+  "voice_settings": {
+    "stability": 0.5
+  },
+  "case_key": "Y3UGSc7Cx3Q:7723",
+  "text": "This defendant says probation told him not to turn himself in. Judge Boyd challenges that explanation.",
+  "audio_bytes": 98264
+}

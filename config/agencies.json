@@ -1,0 +1,162 @@
+{
+ "_readme": [
+  "Police agencies that publish their own body-worn-camera footage on YouTube.",
+  "Discovered and verified 2026-09-03 by yt-dlp search; each `url` was fetched.",
+  "",
+  "`patterns` are ordered regexes tried in order by tools/incidents.py::parse_title.",
+  "Named groups: date, loc, officer. A title that matches none is REPORTED as",
+  "unparsed, never silently dropped - see check_unparsed(). Adding an agency means",
+  "looking at its real titles first and writing the pattern that fits them; a",
+  "guessed pattern shows up immediately as a high unparsed fraction.",
+  "",
+  "`per_officer: true` means the agency publishes one video PER OFFICER for an",
+  "incident, which is the whole reason this pipeline works. Agencies that only",
+  "post one combined edit still get harvested - they are single-angle material.",
+  "`expect_unparsed` is the per-agency ceiling on titles that fail to parse. It is a MEASURED property of the channel, not a tolerance: a dedicated critical-incident channel (hpd 10%) must be near zero, while a whole-city channel (austin 99.5%) is mostly council meetings and is correctly unparsed. A global cap would let an hpd regression hide inside austin's noise."
+ ],
+ "agencies": {
+  "hpd": {
+   "name": "HPD Critical Incidents (Houston PD)",
+   "url": "https://www.youtube.com/@HPDCriticalIncidents/videos",
+   "per_officer": true,
+   "enabled": true,
+   "note": "255 videos, 243 relevant. 'HPD Critical Incident - <date> at <address> - <officer>'. THE ONLY confirmed per-officer agency: 2026-07-06 at 4100 Westheimer carries 10 officer angles.",
+   "patterns": [
+    "(?P<date>\\d{4}[-\\s]\\d{1,2}[-\\s]\\d{1,2})\\s+at\\s+(?P<loc>.+?)(?:\\s+-\\s+(?P<officer>[^-]+))?$"
+   ],
+   "expect_unparsed": 0.1
+  },
+  "sapd": {
+   "name": "San Antonio Police Department",
+   "url": "https://www.youtube.com/channel/UC3-Sd7y6-2eKzSLfS3e-Xdw/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "92 relevant of 278. Convention: '[RAW ]San Antonio Police Critical Incident Video Release: <address>'. Posts a PAIR per incident - a RAW cut and an edited cut of the SAME footage, NOT two officer angles. variant_prefix collapses them so they are never counted as multi-angle.",
+   "patterns": [
+    "critical incident video release[:\\s]+(?P<loc>.+?)$"
+   ],
+   "channel_id": "UC3-Sd7y6-2eKzSLfS3e-Xdw",
+   "variant_prefix": "^\\s*RAW\\s+",
+   "expect_unparsed": 0.7
+  },
+  "phoenix": {
+   "name": "Phoenix Police Department",
+   "url": "https://www.youtube.com/channel/UCouwSYMDvyp3FhxEElGpjPQ/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "156 relevant of 978. 'Critical Incident Briefing - <Month DD, YYYY> - <address>'. Uses BOTH hyphen and em-dash as separators. One combined briefing per incident - single angle.",
+   "patterns": [
+    "critical incident briefing\\s*[-–—]\\s*(?P<date>[A-Z][a-z]+ \\d{1,2},? \\d{4})\\s*[-–—]\\s*(?P<loc>.+?)$"
+   ],
+   "channel_id": "UCouwSYMDvyp3FhxEElGpjPQ",
+   "expect_unparsed": 0.9
+  },
+  "reno": {
+   "name": "Reno Police Department",
+   "url": "https://www.youtube.com/channel/UCYnpt7m1D7RVGX3xS9lJrmA/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "21 relevant of 53. TWO shapes, both present: 'Critical Incident[ Summary]: <place>' and '<place>: Critical Incident'. Both patterns needed.",
+   "patterns": [
+    "critical incident(?: summary)?\\s*[:\\-]\\s*(?P<loc>.+?)$",
+    "critical incident summary\\s+(?P<loc>.+?)$",
+    "^(?P<loc>[^:]+?)\\s*:\\s*critical incident\\s*$"
+   ],
+   "channel_id": "UCYnpt7m1D7RVGX3xS9lJrmA",
+   "expect_unparsed": 0.65
+  },
+  "tempe": {
+   "name": "Tempe Police",
+   "url": "https://www.youtube.com/channel/UCUtiJTOrhvDODfT542vQyNw/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "8 relevant of 174. Same shape as Phoenix. One combined per incident.",
+   "patterns": [
+    "critical incident brief(?:ing)?[:\\s]*(?:from\\s+\\w+day,\\s*)?[-–—]?\\s*(?P<date>[A-Z][a-z]+ \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})[,\\s]*[-–—]?\\s*(?P<loc>.+?)$",
+    "^(?P<loc>[A-Z][\\w.'-]+)\\s+critical incident\\b.*$",
+    "critical incident brief(?:ing)?[:\\s-]+(?P<loc>.+?)$"
+   ],
+   "channel_id": "UCUtiJTOrhvDODfT542vQyNw",
+   "expect_unparsed": 0.96
+  },
+  "stlcounty": {
+   "name": "St. Louis County Police Department",
+   "url": "https://www.youtube.com/channel/UCedDHcqSgiaOk4J0vkAC5LQ/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "29 relevant of 650. 'Critical Incident Briefing: Officer-Involved Shooting: <block/address>'. One combined per incident, all shootings - flagged GRAPHIC.",
+   "patterns": [
+    "critical incident briefing:\\s*(?:officer[- ]involved shooting|use of force)[,:\\s-]*(?P<loc>.+?)$",
+    "critical incident briefing:\\s*(?P<loc>.+?officer[- ]involved.*?)$",
+    "critical incident briefing:\\s*(?P<loc>.+?)$"
+   ],
+   "channel_id": "UCedDHcqSgiaOk4J0vkAC5LQ",
+   "expect_unparsed": 0.97
+  },
+  "slcpd": {
+   "name": "Salt Lake City Police Department",
+   "url": "https://www.youtube.com/@slcpd/videos",
+   "per_officer": true,
+   "enabled": true,
+   "note": "106 relevant of 294. 'SLCPD Releases Body-Worn Camera Footage from <Month DD, YYYY>, OICI...' repeated IDENTICALLY up to 5x per incident - these ARE separate officer angles, but the officer is not named in the title. Second confirmed multi-angle source after HPD. Angle identity must come from the video, not the title. Widened 2026-09-03: accepts 'from' OR 'in' before the date and 'OICI' OR spelled-out 'Officer Involved Shooting'. 911-call releases are intentionally NOT parsed - a 911 call is a different medium, not a camera angle.",
+   "patterns": [
+    "body[- ]worn[- ]?camera footage (?:from|in) (?P<date>[A-Z][a-z]+ \\d{1,2},? \\d{4})[,\\s]*(?P<loc>(?:oici|officer[- ]involved).*?)$",
+    "body[- ]worn[- ]?camera (?:footage )?.*?(?P<date>[A-Z][a-z]+ \\d{1,2},? \\d{4})[,\\s]*(?P<loc>(?:oici|officer[- ]involved).*?)$"
+   ],
+   "angles_share_title": true,
+   "expect_unparsed": 0.7
+  },
+  "lvmpd": {
+   "name": "Las Vegas Metropolitan Police",
+   "url": "https://www.youtube.com/channel/UC_x5qmiVMZYVkQpsrFpujfw/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "344 relevant of 1553. 'LVMPD Investigates <n>th OIS of <year>' - numbered, which is a clean key, but these are media BRIEFINGS about the incident rather than raw per-officer footage. Verify content before using.",
+   "patterns": [
+    "ois\\s*#\\s*(?P<loc>\\d+)\\s+of\\s+(?P<date>\\d{4})",
+    "investigates (?P<loc>\\d+)(?:st|nd|rd|th) (?:officer[- ]involved shooting|ois) of (?P<date>\\d{4})",
+    "ois\\s*#?\\s*(?P<loc>\\d+)\\s+for\\s+(?P<date>\\d{4})"
+   ],
+   "channel_id": "UC_x5qmiVMZYVkQpsrFpujfw",
+   "expect_unparsed": 0.8
+  },
+  "fullerton": {
+   "name": "Fullerton PD",
+   "url": "https://www.youtube.com/@Fullerton_PD/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "11 relevant of 17. Keyed by CASE NUMBER not address: 'Fullerton PD: Critical Incident Community Briefing 25-66965'. The case number is a clean incident key.",
+   "patterns": [
+    "critical incident community briefing:?\\s*(?P<loc>[\\d\\s-]+)$"
+   ],
+   "expect_unparsed": 0.45
+  },
+  "oakland": {
+   "name": "Oakland Police Department",
+   "url": "https://www.youtube.com/channel/UCpCZUTVGAYoCBkb9t_SLXWw/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "7 relevant of 318. Loose conventions - four different shapes seen. Low yield; kept for completeness.",
+   "patterns": [
+    "officer[- ]involved shooting(?:\\s+investigation)?\\s+in the (?:area of|\\d+ block of)\\s*(?P<loc>.+?)$",
+    "(?P<loc>\\d+\\w*\\s+street)\\s+officer[- ]involved shooting",
+    "critical incident video[,/ ]+.*?(?P<loc>.+?)$",
+    "(?P<loc>officer[- ]involved shooting(?:\\s+investigation)?)\\s*$"
+   ],
+   "channel_id": "UCpCZUTVGAYoCBkb9t_SLXWw",
+   "expect_unparsed": 0.99
+  },
+  "austin": {
+   "name": "ATXN | City of Austin",
+   "url": "https://www.youtube.com/@ATXNTV/videos",
+   "per_officer": false,
+   "enabled": true,
+   "note": "20 relevant of 2986 - ATXN is the whole city channel so a huge unparsed fraction is EXPECTED here and is not a registry error. Also posts a Spanish ('- Espanol') duplicate of each briefing.",
+   "patterns": [
+    "critical incident (?:community )?briefing[:\\s]*[-–—]?\\s*(?P<date>[A-Z][a-z]+ \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})\\s*[-–—]\\s*(?P<loc>.+?)$"
+   ],
+   "variant_suffix": "\\s*-\\s*Espa(?:n|\\u00f1)ol\\s*$",
+   "expect_unparsed": 0.995
+  }
+ }
+}

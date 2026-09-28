@@ -276,6 +276,7 @@ class Analyzer:
         user_text: str,
         schema: dict[str, Any],
         stage_context: stage_rules.StageContext | None = None,
+        reserve: bool = True,
     ) -> dict[str, Any]:
         # The current production rules are not in the prompt files; they are
         # rendered from the canonical sources here, fresh on every call, so an
@@ -289,7 +290,12 @@ class Analyzer:
                 stage_context = stage_rules.load_context()
         block = stage_context.blocks_for(label) if stage_context is not None else ""
         request_text = f"{block}\n\n{user_text}" if block else user_text
-        self._reserve_call(label)
+        if reserve:
+            self._reserve_call(label)
+        else:
+            # Finder windows: many small reads, budgeted by
+            # analysis.banger_finder instead of the per-run call ceiling.
+            self.finder_calls = int(getattr(self, "finder_calls", 0)) + 1
         event = {
             "kind": "model_call",
             "stage": label,
@@ -511,14 +517,37 @@ class Analyzer:
 
     # ---------------------------------------------------------------- stage 3
 
-    def packaging_fields(self, transcript_text: str, hook_hint: str = "") -> dict[str, str]:
-        """One bounded extraction call; titles and layouts are never model output."""
+    def packaging_fields(self, transcript_text: str, hook_hint: str = "",
+                         previous_error: str = "") -> dict[str, str]:
+        """One bounded extraction call; layouts are never model output (titles: packaging_titles)."""
         from . import locked_packaging
         self.prompt_versions["packaging_fields"] = locked_packaging.VERSION
+        payload = {"transcript": transcript_text, "hook_hint": hook_hint}
+        if previous_error:
+            payload["previous_attempt_rejected_because"] = (
+                previous_error + " — use only words that literally appear in the transcript")
         return self._complete(
             "packaging_fields", locked_packaging.VERSION, locked_packaging.FIELD_PROMPT,
-            json.dumps({"transcript": transcript_text, "hook_hint": hook_hint}, ensure_ascii=False),
-            locked_packaging.FIELD_SCHEMA,
+            json.dumps(payload, ensure_ascii=False), locked_packaging.FIELD_SCHEMA,
+        )
+
+    def find_bangers(self, window_text: str) -> dict[str, Any]:
+        """One caption window -> banger picks (banger_finder grounds them)."""
+        from . import banger_finder
+        self.prompt_versions["find_bangers"] = banger_finder.VERSION
+        return self._complete("find_bangers", banger_finder.VERSION, banger_finder.PROMPT,
+                              window_text, banger_finder.SCHEMA, reserve=False)
+
+    def packaging_titles(self, context: dict[str, Any], previous_error: str = "") -> dict[str, str]:
+        """The brain writes the A/B/C titles; locked_packaging.check_titles gates them."""
+        from . import locked_packaging
+        self.prompt_versions["packaging_titles"] = locked_packaging.TITLE_VERSION
+        payload = dict(context)
+        if previous_error:
+            payload["previous_attempt_rejected_because"] = previous_error
+        return self._complete(
+            "packaging_titles", locked_packaging.TITLE_VERSION, locked_packaging.TITLE_PROMPT,
+            json.dumps(payload, ensure_ascii=False), locked_packaging.TITLE_SCHEMA,
         )
 
     def package(

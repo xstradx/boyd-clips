@@ -1,15 +1,45 @@
+## 2026-09-28 — OPEN CHECKLIST (every ask from Nathan today, in order)
+
+Nathan: *"please make sure you dont miss any of the steps i know i just kept saying more and more things added"*. Tick with evidence, never delete a line.
+
+- [x] Log the pipeline CLI back in + smoke call — `claude auth login` done by Nathan, `claude -p` answers OK.
+- [x] Intro on + fades in (verified by measurement; see entry below).
+- [x] Titles written by the brain, rule-checked (live on Moore: 2 calls, validates).
+- [x] Stop the pushy skills auto-loading — task-observer, recompile, unlazy, cavecrew now `disable-model-invocation: true` (backup `~/.claude/backups/skills-autoload-20260928/`).
+- [x] Parallel agents tested titles on 12 real cases — 4 ok / 1 correct reject / 4 false rejects / 4 no manifest.
+- [ ] Fix what that test found: replace the regex fact gates with quote-grounding; honest error when a clip has no ruling; titles lead with the most dramatic moment; kill dead thumbnail text (raw charge labels).
+- [x] Spec rewritten, old AI slop archived (`docs/archive/codex-era/SPEC-before-2026-09-28-rewrite.md`); banger definition from Nathan + his Grok session is §2.
+- [ ] Banger finder (`src/boydclips/banger_finder.py`) — prove on the 12 known bangers + reject the known duds.
+- [ ] Wire the finder in as the picker; retire the case-ranking scorer (`prompts/score_cases.md`).
+- [ ] Viral-seeded sourcing: already-viral Boyd moments -> original stream -> re-clip ourselves.
+- [ ] Auditor team (sourcing, Short editor, captions, long-form, thumbnails, orchestration) -> fix confirmed defects so it works consistently.
+- [ ] Thumbnail generator from real frames + Moore recipe as the one default path (code only; generating needs Nathan's OK for credits).
+- [ ] One full case end to end, shown to Nathan before anything is automated.
+- [ ] Nathan's call pending: commit the untracked production code to git (locked_packaging.py etc. have no git history).
+
+## 2026-09-28 (later) — handback steps 2, 4, 6 (Claude)
+
+Local work only. Nothing rendered for a real case, generated, or uploaded.
+
+- **Intro on + fades in.** `output.longform.intro_enabled: true`, new `intro_fade_in_s: 0.5` (render.py `INTRO_FADE_IN_S`; video `fade=t=in` + audio `afade` on the sting branch). Sting resolves to `D:\Boyd Clips\boyd-brand\sting_v2.mp4`, byte-identical (MD5 D341E644...) to `research/blender/renders/sting_v2.mp4`. Measured on a synthetic render: frame 0 luma 16 (black) -> 40.4 by 0.5 s; control with fade 0 starts at 36. Body duration 6.6 s = 2.6 sting + 4.0 body.
+- **Titles are brain-written.** `locked_packaging.produce` asks `Analyzer.packaging_titles` (prompt `TITLE_PROMPT`, version `brain-titles-2026-09-28-v1`) for A/B/C after the grounded fields pass; `check_titles()` gates length 15-70, no defendant-name terms, max 3 ALL-CAPS words, no hashtag/emoji/State v., distinct, and B must state the sentence duration (words or digits). One retry with the rejection reason, then the case fails loudly (no silent fallback to templates). Accepted titles are saved in the package (`brain_titles`, `title_guard`) and cached in `packaging_fields.json`, so `validate()` re-derives deterministically. Not automated: puns, guilt overreach, "good title" itself. **Never exercised against the live brain** — claude CLI login still expired.
+- **Tests:** 914 passed, 2 failed (producer_brain seam, short_upgrades bare-run — both pre-date the handback). The 3 test_upgrade failures were a stale fixture (empty transcript, bare Mock packaging_fields); fixed, incl. `test_missing_enabled_intro_fails`.
+- **Spec:** `spec/SPEC.md` §0 "Current decisions 2026-09-28" — the handoff list with Nathan's quotes; wins over §1-§5. `PROJECT_SOURCE_OF_TRUTH.md` -> `docs/archive/codex-era/`. `docs/SOL-PRODUCTION-CONTRACT.md` NOT archived: `stage_context.py` loads its §4/§5 into prompts at runtime. `AGENTS.md`, `SOL-CLOSEOUT-QUEUE.md` stay (required by check_recovery_structure).
+- Repaired PowerShell-escape damage (`a`/`b`/`t`/`r` eaten) in CLAUDE.md's handback note and the entry below.
+- **Next:** Nathan logs in -> `claude -p` smoke -> one real case end to end (titles from the live brain). Thumbnail generator (real frames + Moore recipe) waits on his OK to spend image credits.
+
 ## 2026-09-28 — Handback: Codex -> Claude Code
 
 Nathan: "codex took over the pipeline, move it back." Done locally, nothing produced or uploaded.
 
-- **Brain:** nalysis.backend codex_cli -> **claude_cli**; nalysis.model deepseek-flash -> **claude-opus-5-5**; packaging.thumbnail.direct.model matched. DeepSeek provider block left in place (inert under claude_cli) for rollback.
-- **Code:** historical_review.py no longer hardcodes DeepSeek — reviewer/provider follow the configured brain (_provider_for). un_daily.ps1 structure check now warns instead of aborting (its Codex-automation checks are meaningless post-handback).
-- **Schedules:** Codex automations oyd-daily-production, oyd-local-prep, 	x-bodycam-scout-bridge all PAUSED. Local prep/review moved to Windows Task Scheduler (**Boyd Local Daily Jobs**, 19:10/22:10). Ollama was down since 09-13 — restarted (gpt-oss:20b up) + logon task **Ollama Serve (Boyd)**.
+- **Brain:** analysis.backend codex_cli -> **claude_cli**; analysis.model deepseek-flash -> **claude-opus-5-5**; packaging.thumbnail.direct.model matched. DeepSeek provider block left in place (inert under claude_cli) for rollback.
+- **Code:** historical_review.py no longer hardcodes DeepSeek — reviewer/provider follow the configured brain (_provider_for). run_daily.ps1 structure check now warns instead of aborting (its Codex-automation checks are meaningless post-handback).
+- **Schedules:** Codex automations boyd-daily-production, boyd-local-prep, tx-bodycam-scout-bridge all PAUSED. Local prep/review moved to Windows Task Scheduler (**Boyd Local Daily Jobs**, 19:10/22:10). Ollama was down since 09-13 — restarted (gpt-oss:20b up) + logon task **Ollama Serve (Boyd)**.
 - **Docs:** CLAUDE.md restored to the Claude-era version + handback section; Codex-era AGENTS/SOL docs = history.
 - **Tests:** 889 passed. 5 failures pre-date the handback (test_upgrade x3, test_short_upgrades bare-run, producer_brain seam) — not touched.
-- **Blocked:** claude -p -> "OAuth session expired". Nathan must re-login (claude -> /login). Earlier (09-16) it returned an org 403 "subscription access disabled" — recheck after login; if that returns, fall back to ackend: sdk with an API key.
-- **Not moved:** TX bodycam bridge reads a ChatGPT thread via Codex ead_thread; no Claude equivalent, left paused.
-- Rollback: ackups/codex-handback-20260928/ (pipeline.yaml, CLAUDE.md, run_daily.ps1, patched .py, Codex automations + config).
+- **Blocked:** claude -p -> "OAuth session expired". Nathan must re-login (claude -> /login). Earlier (09-16) it returned an org 403 "subscription access disabled" — recheck after login; if that returns, fall back to backend: sdk with an API key.
+- **Not moved:** TX bodycam bridge reads a ChatGPT thread via Codex read_thread; no Claude equivalent, left paused.
+- Rollback: backups/codex-handback-20260928/ (pipeline.yaml, CLAUDE.md, run_daily.ps1, patched .py, Codex automations + config).
 ## 2026-09-24 — Valdez five-year teaser scheduled for 9 a.m.
 
 Nathan explicitly requested the latest Valdez Short at 9 a.m. with a strong title. YouTube Studio on Texas Trial Tracker confirmed `NL19OJ3YhTk` scheduled public for September 24, 2026 at 9:00 a.m. local (America/Chicago, GMT-0500); the Shorts list showed Scheduled. Title: “He Says He Found Another Man in Her Bedroom. Judge Boyd Asks How She Got Beat Up.” Description identifies the bedroom account as his claim and states the full ruling was five years deferred adjudication, not jail. Uploaded the exact v5 file (SHA-256 `ffe9114cc1b6cd4c2de5df496ad86241ffdf63e6dc7b7bf976e0f48b32ab30de`) and selected the inspected final video frame as custom thumbnail rather than the rejected old cover. Editor showed Uploaded thumbnail and Not made for kids. Copyright and Community Guidelines initial checks showed no issues; ad suitability was still running at schedule time. `out/review/2026-09-24_Valdez-end-on-five-years_v5/UPLOAD-RESULT.json` holds the URL, hashes, metadata and schedule receipt. This is a scheduled platform state, not proof of a completed public release or phone playback.

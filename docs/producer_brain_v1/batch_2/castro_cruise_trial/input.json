@@ -1,0 +1,76 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "jdzBCVXENUk:1157",
+    "video_id": "jdzBCVXENUk",
+    "source_url": "https://www.youtube.com/watch?v=jdzBCVXENUk",
+    "docket_date": "2024-07-30",
+    "hearing_start_s": 1157.0,
+    "hearing_end_s": 3095.0,
+    "defendant_name_internal": "Alexander Joseph Castro",
+    "cause_number_internal": "2022 CR 11862",
+    "proceeding_type": "motion_hearing",
+    "guilt_posture": "accused",
+    "transcript_path": "work/jdzBCVXENUk/jdzBCVXENUk.transcript.json",
+    "transcript_sha256": "25d675880c86256f92e6a61604b7ae52a0228b68c47f0f491bbd4cb7acd9c41c",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@3777-5473"
+  },
+  "existing_editorial": {
+    "selection_score": 79.0,
+    "selection_decision": "MAKE",
+    "story_angle": "A defense lawyer tries to push a fatal-crash trial past his non-refundable Saturday cruise, and Judge Boyd answers that she will sit on Saturday if that is what it takes, turning a scheduling request into a public promise that the trial finishes on time.",
+    "money_moment": "Boyd says her salary is paid by taxpayers and she will hold court Saturday if needed; counsel then discloses non-refundable cruise tickets, and Boyd jokes that she may be saving his life.",
+    "money_moment_s": 2726.0
+  },
+  "visual_evidence": [
+    {
+      "id": "two-shot-case-volume-2726.0",
+      "timestamp_s": 2726.0,
+      "source_path": "docs/producer_brain_v1/batch_2/castro_cruise_trial/frames/boyd-taxpayer-2726.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame during counsel's discussion of the body-camera volume; Boyd is fully visible at left, and the accused and speaking lawyer are visible at right.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-tickets-2745.0",
+      "timestamp_s": 2745.0,
+      "source_path": "docs/producer_brain_v1/batch_2/castro_cruise_trial/frames/counsel-tickets-2745.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame as counsel begins explaining his vacation filing; Boyd looks toward the courtroom while the accused stands centered and counsel speaks at the right edge.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-cruise-joke-2765.0",
+      "timestamp_s": 2765.0,
+      "source_path": "docs/producer_brain_v1/batch_2/castro_cruise_trial/frames/boyd-cruise-joke-2765.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame at the cruise-joke exchange; Boyd is visibly animated at left while the accused and lawyer remain visible at right.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-wife-record-2774.0",
+      "timestamp_s": 2774.0,
+      "source_path": "docs/producer_brain_v1/batch_2/castro_cruise_trial/frames/counsel-wife-2774.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame while Boyd responds to counsel's wife comment; Boyd faces forward, the accused is centered, and counsel remains visible at the right edge.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-cruise-assurance-2793.0",
+      "timestamp_s": 2793.0,
+      "source_path": "docs/producer_brain_v1/batch_2/castro_cruise_trial/frames/boyd-youll-make-it-2793.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame as Boyd asks about the flight and says counsel will make it; both sides of the courtroom view remain visible.",
+      "same_hearing": true
+    },
+    {
+      "id": "two-shot-ruling-2993.0",
+      "timestamp_s": 2993.0,
+      "source_path": "docs/producer_brain_v1/batch_2/castro_cruise_trial/frames/boyd-denial-2993.jpg",
+      "subject": "two_shot",
+      "description": "Same-hearing split-screen frame immediately after the continuance ruling as Boyd schedules jury selection; Boyd is speaking at left and the accused remains visible at right.",
+      "same_hearing": true
+    }
+  ],
+  "public_records": []
+}

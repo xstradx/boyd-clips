@@ -279,6 +279,11 @@ class Pipeline:
                          len(scored) - len(existing))
             else:
                 log.info("  analysis: reusing cached result")
+            if self.cfg.get("analysis.banger_finder.enabled", True):
+                transcript = get_transcript(docket.video_id, work)
+                scored = self._apply_bangers(docket, transcript, scored)
+                for case in scored:
+                    self.store.save_case(docket.video_id, case, case.get("rank"))
             return scored
 
         log.info("  transcript: fetching")
@@ -306,6 +311,8 @@ class Pipeline:
 
         log.info("  score: applying safety gate and rubric")
         scored = self.analyzer.score(transcript, cases, meta)
+        if self.cfg.get("analysis.banger_finder.enabled", True):
+            scored = self._apply_bangers(docket, transcript, scored)
 
         passed = [c for c in scored if c["eligible"]]
         rejected = [c for c in scored if not c["eligible"]]
@@ -342,6 +349,72 @@ class Pipeline:
         self.store.mark_docket(docket.video_id, "analyzed", analyzed_at=_now())
         for case in scored:
             self.store.save_case(docket.video_id, case, case.get("rank"))
+        return scored
+
+    def _apply_bangers(self, docket: discover.Docket, transcript,
+                       scored: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """spec/SPEC.md §3: a hearing is picked for its banger, not its "story".
+
+        The finder reads the whole stream's captions (cached in bangers.json per
+        finder version). Eligibility becomes: safety passes, audio is usable,
+        and a banger sits inside the hearing. The old editorial gate and score
+        tiers are kept on the case for the record (`rubric_total`) but no longer
+        decide - they rewarded "story" and retired the pushback gate.
+        """
+        from . import banger_finder
+        work = self.work / docket.video_id
+        cache = work / "bangers.json"
+        found = None
+        if cache.is_file():
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            if saved.get("version") == banger_finder.VERSION:
+                found = saved
+        if found is None:
+            log.info("  bangers: reading %s of captions", hhmmss(transcript.duration_s))
+            found = banger_finder.find(
+                self.analyzer, transcript,
+                workers=int(self.cfg.get("analysis.banger_finder.workers", 4)),
+                min_score=1)
+            if found["errors"]:
+                # A window the brain never read is a hole in the pick, not a
+                # "no banger". Fail loudly rather than rank a half-read stream.
+                raise RuntimeError(f"banger finder: {len(found['errors'])} window(s) failed: "
+                                   f"{found['errors'][0]['error']}")
+            cache.write_text(json.dumps(found, ensure_ascii=False, indent=2), encoding="utf-8")
+        min_score = int(self.cfg.get("analysis.banger_finder.min_score", 6))
+        bangers = [b for b in found["bangers"] if b["score"] >= min_score]
+        min_audio = self.cfg.get("analysis.gates.min_audio_quality", 0)
+        for case in scored:
+            inside = [b for b in bangers
+                      if min(b["end_s"], case["end_s"]) - max(b["start_s"], case["start_s"]) > 0]
+            best = max(inside, key=lambda b: b["score"], default=None)
+            case.setdefault("rubric_total", case.get("total_score"))
+            case["banger"] = best
+            case["banger_version"] = banger_finder.VERSION
+            if not case["safety"]["safety_pass"]:
+                case["eligible"] = False                  # never picked, whatever the banger
+                if not case.get("ineligible_reason"):
+                    rules = ", ".join(case["safety"].get("safety_rule_violations") or []) or "unspecified"
+                    case["ineligible_reason"] = f"safety gate failed ({rules})"
+                continue
+            if case.get("audio_quality", 5) < min_audio:
+                case["eligible"] = False
+                case["ineligible_reason"] = f"audio quality {case['audio_quality']} below minimum"
+            elif best is None:
+                case["eligible"] = False
+                case["ineligible_reason"] = "no banger in this hearing (finder)"
+                case["total_score"] = 0.0
+            else:
+                case["eligible"] = True
+                case["ineligible_reason"] = ""
+                case["total_score"] = float(best["score"]) * 10.0
+                case["hook_start_s"] = best["start_s"]
+                case["hook_quote"] = best["start_quote"]
+        scored.sort(key=lambda c: (c["eligible"], c["total_score"]), reverse=True)
+        for i, case in enumerate(scored, start=1):
+            case["rank"] = i if case["eligible"] else None
+        log.info("  bangers: %d found, %d hearing(s) eligible",
+                 len(bangers), sum(1 for c in scored if c["eligible"]))
         return scored
 
     def produce(self, docket: discover.Docket, case: dict[str, Any], *,

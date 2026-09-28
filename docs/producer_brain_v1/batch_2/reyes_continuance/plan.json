@@ -1,0 +1,682 @@
+{
+  "ruleset": "PRODUCER_BRAIN_V1",
+  "case_source": {
+    "internal_case_id": "bHAuH5U4NYI:742",
+    "video_id": "bHAuH5U4NYI",
+    "source_url": "https://www.youtube.com/watch?v=bHAuH5U4NYI",
+    "docket_date": "2024-03-25",
+    "hearing_start_s": 742.0,
+    "hearing_end_s": 927.0,
+    "defendant_name_internal": "Derek Reyes",
+    "cause_number_internal": "2023-CR-2568",
+    "proceeding_type": "sentencing",
+    "guilt_posture": "pled_guilty",
+    "transcript_path": "work/bHAuH5U4NYI/bHAuH5U4NYI.transcript.json",
+    "transcript_sha256": "23d39e0d83c8c2df6eed67a920594d87070c7a38ad83ec4ede049f1751e7c1f1",
+    "transcript_source": "auto_captions+whisper:large-v3-turbo@4375-5006"
+  },
+  "story_summary": "The sentencing setting has an unusual premise: defense counsel says the victim's family wants the defendant deposed for a wrongful-death case against the bar, and the State supports delaying sentencing because cooperation was part of the plea agreement. Boyd sees the practical problem with waiting until after prison, but neither side can provide a firm deposition date. She declines to rule until counsel obtains one. The footage ends there, before a date, continuance ruling, sentence, or civil deposition appears.",
+  "video_decision": {
+    "decision": "SKIP",
+    "watchability": "The premise is stronger than ordinary scheduling: the victim's family is asking for help from the person awaiting sentencing, and both criminal sides support more time. But the on-camera engine never grows beyond one missing calendar date. Boyd asks for that date, counsel says he has only availability, and the hearing stops while he makes a call. There is no result to reward a long-form viewer.",
+    "limitation": "No continuance ruling or sentence appears. The family and civil lawyers do not appear, the deposition terms are not explained, and the footage cannot show whether anyone supplied a date. A title or intro can create curiosity, but the body only repeats the scheduling request and ends on deferral."
+  },
+  "story_arc": {
+    "setup": {
+      "summary": "At a sentencing setting, defense counsel asks for a continuance. He says a wrongful-death case is pending against the bar involved in the incident and that the plaintiff's attorney wants to depose the defendant because counsel considers him essential to that case.",
+      "start_s": 788.12,
+      "end_s": 814.36,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 788.12,
+          "end_s": 814.36,
+          "quote": "we are here for a sentencing and you filed a motion for continuance ... there's a wrongful death case going on against the bar that was involved in this incident ... the pl attorney reached out to me to figure out if they could depose Mr Reyes because he's essential to their case",
+          "note": "Setting, request, and counsel's stated civil-case reason."
+        }
+      ]
+    },
+    "escalation": {
+      "summary": "Counsel says an attorney's move between firms delayed scheduling, offers several possible dates, and confirms the request came from the complainant's family. Boyd notes the matter has been pending since January and says a post-sentencing deposition would have to happen in prison. The State then supports more time because cooperation was part of the plea agreement.",
+      "start_s": 822.68,
+      "end_s": 901.48,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 822.68,
+          "end_s": 845.44,
+          "quote": "he went ahead and entered into a ple par ... the plist attorney who's handling the case ... is moving to another firm so that's caused a hold up ... we've got some dates ... we're just waiting for the okay on which one of those will be",
+          "note": "Plea posture and the unresolved scheduling explanation."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 846.8,
+          "end_s": 863.72,
+          "quote": "this has been going on since January they're gonna have to dis depose him at the prison ... you know how difficult that would be ... this is at their request or the ones that reached out to me",
+          "note": "Boyd's concern and counsel's family-request statement."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 885.16,
+          "end_s": 901.48,
+          "quote": "part of the the bargain agreement was that he would cooperate with the ... ongoing cases against the bar ... he is needed so I think that it would be a good idea just to let him have the time just to get deposed",
+          "note": "The State supports the requested delay."
+        }
+      ]
+    },
+    "payoff": {
+      "summary": "Boyd asks twice for a specific deposition date. Counsel gives only his own availability. Boyd says she will not make a ruling until the complainant's attorney supplies the date, and defense counsel says he will call immediately. The segment ends without the requested date or any ruling.",
+      "start_s": 902.48,
+      "end_s": 921.92,
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 902.48,
+          "end_s": 912.2,
+          "quote": "what's the specific date that he's going to be disposed on none of these proposed dates what's the specific date I just need the plan attorney to tell me which day I mean I'm available the 15th I'm available the 16th",
+          "note": "Boyd asks twice; counsel provides availability rather than a deposition date."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 913.0,
+          "end_s": 921.92,
+          "quote": "before I make a ruling you all need to get that from the complainant attorney what date yes ma'am I'll I'll reach out to the complain attorney right now",
+          "note": "No ruling until a date is obtained."
+        }
+      ]
+    }
+  },
+  "big_moments": [
+    {
+      "start_s": 788.12,
+      "end_s": 814.36,
+      "description": "Defense counsel asks to postpone sentencing so the defendant can be deposed in a wrongful-death case against the bar.",
+      "why_it_matters": "This is a genuinely unusual reason for delaying a criminal sentencing and creates the only strong curiosity premise.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 788.12,
+          "end_s": 814.36,
+          "quote": "we are here for a sentencing and you filed a motion for continuance ... there's a wrongful death case going on against the bar ... if they could depose Mr Reyes because he's essential to their case",
+          "note": "The request and civil-case rationale."
+        }
+      ]
+    },
+    {
+      "start_s": 846.8,
+      "end_s": 863.72,
+      "description": "Boyd says the matter has been pending since January and asks whether the lawyers understand how difficult a deposition at prison would be. Counsel says the complainant's family requested it.",
+      "why_it_matters": "The exchange makes the timing pressure and the counterintuitive family request understandable.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 846.8,
+          "end_s": 863.72,
+          "quote": "this has been going on since January they're gonna have to dis depose him at the prison ... you know how difficult that would be ... this is at their request or the ones that reached out to me",
+          "note": "Delay, prison difficulty, and family-request claim."
+        }
+      ]
+    },
+    {
+      "start_s": 885.16,
+      "end_s": 901.48,
+      "description": "The State joins the defense request, saying cooperation with cases against the bar was part of the plea agreement and that more time would be a good idea.",
+      "why_it_matters": "Both criminal sides agree, which briefly raises the question of whether Boyd will approve the continuance.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 885.16,
+          "end_s": 901.48,
+          "quote": "part of the the bargain agreement was that he would cooperate with the ... ongoing cases against the bar ... I think that it would be a good idea just to let him have the time just to get deposed",
+          "note": "The State's support."
+        }
+      ]
+    },
+    {
+      "start_s": 902.48,
+      "end_s": 921.92,
+      "description": "Boyd asks for a specific date twice, rejects a list of possible dates as insufficient, and requires counsel to obtain the date before she rules. Counsel says he will call immediately.",
+      "why_it_matters": "This is the strongest available ending, but it is only a procedural pause. The promised continuance decision never arrives.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 902.48,
+          "end_s": 921.92,
+          "quote": "what's the specific date ... none of these proposed dates what's the specific date ... before I make a ruling you all need to get that from the complainant attorney what date ... I'll reach out to the complain attorney right now",
+          "note": "Repeated question, withheld ruling, and immediate call."
+        }
+      ]
+    }
+  ],
+  "cold_open": {
+    "start_s": 848.64,
+    "end_s": 856.16,
+    "exact_audio": "They're gonna have to dis—depose him at the prison...you know how difficult that would be.",
+    "why_it_teases": "A prison deposition is an unusual obstacle in a sentencing hearing. The line creates a clean question—why does anyone need this defendant's testimony before sentencing?—without revealing that no decision follows.",
+    "spoiler_guard": "Cut after 'would be,' before counsel says the complainant's family requested the deposition and before the State supports delay or Boyd demands a firm date.",
+    "sources": [
+      {
+        "source_type": "hearing_transcript",
+        "source_id": "hearing-transcript",
+        "start_s": 848.64,
+        "end_s": 856.16,
+        "quote": "they're gonna have to dis depose him at the prison J you know how difficult that would be",
+        "note": "Exact 7.5-second prison-deposition line."
+      }
+    ]
+  },
+  "intro_angle": "Explain the counterintuitive request in four spoken beats: sentencing is next; counsel says a wrongful-death plaintiff wants the defendant deposed; the State supports time because cooperation was part of the plea; nobody has a firm date. End on whether Boyd will delay sentencing for a plan that remains unscheduled. Do not invent the civil case's merits, sentencing terms, or a continuance ruling.",
+  "intro_facts": [
+    {
+      "id": "F1",
+      "fact": "The hearing was set for sentencing, and defense counsel had filed a motion for continuance after saying the defendant had entered a plea bargain.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 788.12,
+          "end_s": 823.84,
+          "quote": "we are here for a sentencing and you filed a motion for continuance ... he went ahead and entered into a ple par",
+          "note": "Setting, motion, and counsel's plea statement; the caption renders 'plea bargain' imperfectly."
+        }
+      ],
+      "why_it_matters": "It establishes that the requested delay interrupts a sentencing after the plea stage, without inventing the eventual sentence.",
+      "relevance": {
+        "why_here": "The court is hearing a request to continue the sentencing setting.",
+        "payoff_connection": "Boyd ultimately withholds a ruling on that request until counsel provides a date.",
+        "story_stakes": "Sentencing timing is the only criminal-case decision at issue on camera.",
+        "mentioned_by": "Boyd identifies the setting and motion; defense counsel references the plea bargain."
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "F2",
+      "fact": "Defense counsel said a wrongful-death case was pending against the bar involved in the incident and that the plaintiff's attorney wanted to depose the defendant because he was essential to that case.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 796.32,
+          "end_s": 814.36,
+          "quote": "there's a wrongful death case going on against the bar that was involved in this incident ... the pl attorney reached out to me to figure out if they could depose Mr Reyes because he's essential to their case",
+          "note": "Counsel's description of the civil case and requested deposition."
+        }
+      ],
+      "why_it_matters": "This unusual connection is the only element that elevates the footage above routine docket scheduling.",
+      "relevance": {
+        "why_here": "Counsel offers the civil deposition as the reason sentencing should be delayed.",
+        "payoff_connection": "The absence of a deposition date becomes Boyd's reason not to rule.",
+        "story_stakes": "Sentencing first would make the requested deposition a prison deposition, according to Boyd.",
+        "mentioned_by": "Defense counsel gives the civil-case account; no local public record independently confirms it."
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "F3",
+      "fact": "Counsel said the complainant's family requested the deposition, and the State said cooperation with cases against the bar was part of the plea agreement and supported giving the defendant time to be deposed.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 856.32,
+          "end_s": 863.72,
+          "quote": "complainants ... family ... this is at their request or the ones that reached out to me",
+          "note": "Defense counsel attributes the request to the family."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 885.16,
+          "end_s": 901.48,
+          "quote": "part of the the bargain agreement was that he would cooperate with the ... ongoing cases against the bar ... it would be a good idea just to let him have the time just to get deposed",
+          "note": "The State's account of the agreement and support."
+        }
+      ],
+      "why_it_matters": "Agreement by both criminal sides creates the hearing's only tension: whether Boyd will accept their shared request.",
+      "relevance": {
+        "why_here": "Both sides use the cooperation term to support a continuance.",
+        "payoff_connection": "Their agreement still fails to produce the specific date Boyd requires.",
+        "story_stakes": "The family-request detail explains why postponement might serve interests beyond the defendant's.",
+        "mentioned_by": "Defense counsel attributes the request to the family; the prosecutor describes cooperation as part of the bargain."
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "F4",
+      "fact": "The lawyers had possible dates but no confirmed deposition date; Boyd required a specific date before making a ruling.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 839.44,
+          "end_s": 845.44,
+          "quote": "we've got some dates I'm available for all those dates ... we're just waiting for the okay on which one of those will be",
+          "note": "Possible dates remained unconfirmed."
+        },
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 902.48,
+          "end_s": 918.6,
+          "quote": "what's the specific date ... none of these proposed dates what's the specific date ... before I make a ruling you all need to get that from the complainant attorney what date",
+          "note": "Boyd's condition for ruling."
+        }
+      ],
+      "why_it_matters": "This is both the conflict and the reason the case should be skipped: the footage ends before anyone resolves it.",
+      "relevance": {
+        "why_here": "The court needs enough detail to decide the continuance request.",
+        "payoff_connection": "No firm date means no ruling on camera.",
+        "story_stakes": "The sentencing schedule remains unresolved within the selected hearing.",
+        "mentioned_by": "Defense counsel describes possible dates; Boyd asks for a confirmed one."
+      },
+      "confidence": "high"
+    }
+  ],
+  "excluded_facts": [
+    {
+      "fact": "Defense counsel said the case involved intoxication manslaughter.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 796.32,
+          "end_s": 801.28,
+          "quote": "prior to sentencing the this obviously a intoxication man case",
+          "note": "The cached caption truncates the offense wording."
+        }
+      ],
+      "reason": "The premise raises stakes, but the cached transcript garbles the formal offense wording and no local public record was supplied. Keep the intro focused on sentencing and the verified deposition request rather than narrating a formal charge from a broken caption."
+    },
+    {
+      "fact": "Counsel said an attorney moving to another firm caused the scheduling delay.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 825.08,
+          "end_s": 832.88,
+          "quote": "the plist attorney who's handling the case at at Mr Henry's office is moving to another firm so that's caused a hold up",
+          "note": "Counsel's explanation for the delay."
+        }
+      ],
+      "reason": "It is administrative backstory, not a turn or payoff, and adds an unnecessary third-party office reference."
+    },
+    {
+      "fact": "Defense counsel said there had been no issues while the defendant was on bond.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 864.64,
+          "end_s": 866.64,
+          "quote": "we haven't had any issues with Mr re when he's on bond",
+          "note": "Counsel's unelaborated assertion."
+        }
+      ],
+      "reason": "No supporting record or examples appear, and the assertion does not affect Boyd's stated need for a date."
+    },
+    {
+      "fact": "Counsel offered personal availability on the 15th and 16th.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 908.36,
+          "end_s": 912.2,
+          "quote": "I just need the plan attorney to tell me which day I mean I'm available the 15th I'm available the 16th",
+          "note": "Counsel's availability, not a confirmed deposition."
+        }
+      ],
+      "reason": "The dates sound concrete but are not the specific deposition date Boyd requested. Using them in narration would blur the precise reason she withheld a ruling."
+    }
+  ],
+  "sample_intro_narration": {
+    "text": "Sentencing was supposed to be next. But his lawyer said the victim's family needed him first—for a deposition in their wrongful-death case against the bar. Even the State agreed to give them more time. Judge Boyd had one problem: no one could tell her exactly when the deposition would happen.",
+    "fact_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ]
+  },
+  "mid_video_context_breaks": [],
+  "title_angles": [
+    {
+      "direction": "Agreement meets a missing detail",
+      "title": "Both Sides Wanted More Time. Judge Boyd Wanted One Date.",
+      "story_promise": "The viewer sees the State join the defense request, then Boyd test the plan by asking for the one detail neither side has.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 885.16,
+          "end_s": 918.6,
+          "quote": "it would be a good idea just to let him have the time just to get deposed ... what's the specific date ... before I make a ruling you all need to get that from the complainant attorney what date",
+          "note": "State support and Boyd's requirement."
+        }
+      ]
+    },
+    {
+      "direction": "The counterintuitive request",
+      "title": "The Victim's Family Needed His Deposition Before Sentencing",
+      "story_promise": "The viewer expects to learn why counsel says the complainant's family requested a deposition before the defendant is sentenced.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 802.36,
+          "end_s": 863.72,
+          "quote": "there's a wrongful death case going on against the bar ... if they could depose Mr Reyes because he's essential to their case ... complainants ... family ... this is at their request",
+          "note": "Counsel's explanation and attribution."
+        }
+      ]
+    },
+    {
+      "direction": "The prison timing problem",
+      "title": "They Wanted a Deposition Before Prison. No One Had a Date.",
+      "story_promise": "The title promises Boyd's practical prison concern and the unresolved calendar problem without claiming she granted or denied anything.",
+      "sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 839.44,
+          "end_s": 856.16,
+          "quote": "we've got some dates ... we're just waiting for the okay on which one of those will be ... they're gonna have to dis depose him at the prison ... you know how difficult that would be",
+          "note": "Unconfirmed dates and prison concern."
+        }
+      ]
+    }
+  ],
+  "thumbnail_plan": [
+    {
+      "concept": "A",
+      "hypothesis": "court_of_justice_control",
+      "layout": "Defendant-led crop from the authentic 00:13:26 frame. Keep the microphone and defense counsel visible to establish a live sentencing setting; omit a separate Boyd cutout and all headline text.",
+      "subjects_and_expression": "The defendant stands still with a neutral expression while counsel explains the civil case. No visible reaction or emotion should be added.",
+      "background": "Authentic right-side courtroom tile with restrained documentary color and no replacement background.",
+      "text": "",
+      "typography": "No headline text. This is the credibility control.",
+      "lighting": "Small exposure and white-balance correction only. No dramatic relighting or skin smoothing.",
+      "arrow": "None.",
+      "defendant_frame_id": "two-shot-civil-explanation-806",
+      "boyd_frame_id": "",
+      "quote_sources": [],
+      "reason_to_click": "The real courtroom image supports a factual title, but it cannot communicate the unusual civil-deposition premise by itself.",
+      "curiosity_gap": "Almost entirely title-dependent; the image only confirms that the defendant and counsel are in court.",
+      "title_pairing": "Best with the prison-timing title, which must carry all narrative information absent from the frame.",
+      "credibility_risks": "Three visible men compete for attention in the right tile, and the defendant has no expressive moment. Cropping counsel out would remove the speaker and distort the scene.",
+      "scores": {
+        "story_clarity": 11,
+        "scroll_stop": 7,
+        "curiosity": 8,
+        "realism": 15,
+        "mobile_readability": 12,
+        "title_pairing": 4,
+        "emotion": 1,
+        "distinctiveness": 1
+      },
+      "total_score": 59,
+      "hard_fail": false
+    },
+    {
+      "concept": "B",
+      "hypothesis": "confrontation",
+      "layout": "Use the authentic 00:15:07 simultaneous split-screen. Boyd is the speaking authority on the left; retain the defendant and defense counsel together on the right. Crop tightly enough for mobile without pretending Boyd faces the defendant directly.",
+      "subjects_and_expression": "Boyd speaks firmly but without visible anger. The defendant remains neutral while counsel listens. The weak emotion is part of the honest assessment.",
+      "background": "Real Zoom courtroom feed only. Keep enough bench and courtroom context to make the scheduling exchange credible.",
+      "text": "WHAT'S THE SPECIFIC DATE?",
+      "typography": "Four-word verbatim question in one compact lower band, clear of all faces and court labels.",
+      "lighting": "Minimal exposure correction. Preserve natural skin texture and differences between the two real camera feeds.",
+      "arrow": "None. An arrow would imply conflict that the neutral scene does not show.",
+      "defendant_frame_id": "two-shot-specific-date-907",
+      "boyd_frame_id": "two-shot-specific-date-907",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 907.36,
+          "end_s": 908.12,
+          "quote": "what's the specific date",
+          "note": "Verbatim Boyd question."
+        }
+      ],
+      "reason_to_click": "The question is clear and shows Boyd testing an agreed request instead of rubber-stamping it.",
+      "curiosity_gap": "Why is one date holding up sentencing, and can either lawyer provide it?",
+      "title_pairing": "Best with the victim-family title; the title supplies the unusual stakes while the image supplies Boyd's practical objection.",
+      "credibility_risks": "The scene is procedural and expressions are flat. Do not manufacture anger, isolate the defendant from the simultaneous frame, or imply Boyd denied the request.",
+      "scores": {
+        "story_clarity": 15,
+        "scroll_stop": 10,
+        "curiosity": 11,
+        "realism": 15,
+        "mobile_readability": 13,
+        "title_pairing": 7,
+        "emotion": 1,
+        "distinctiveness": 2
+      },
+      "total_score": 74,
+      "hard_fail": false
+    },
+    {
+      "concept": "C",
+      "hypothesis": "reaction_story_moment",
+      "layout": "Use the inspected 00:14:13 split-screen as a simultaneous story moment. Boyd holds paperwork on the left while counsel and the defendant remain visible on the right. Keep the composition sober and simple.",
+      "subjects_and_expression": "Boyd looks serious while considering the request; the defendant and counsel are neutral. No shocked or adversarial reaction exists in the source.",
+      "background": "Same-hearing courtroom feed with modest tonal matching and no civil-lawsuit graphics.",
+      "text": "AT THE PRISON",
+      "typography": "Three-word verbatim fragment in a small lower band, clear of faces. Pair only with a title that explains the deposition context.",
+      "lighting": "Preserve the real source lighting and paper detail. No vignette strong enough to hide courtroom context.",
+      "arrow": "None.",
+      "defendant_frame_id": "two-shot-prison-question-853",
+      "boyd_frame_id": "two-shot-prison-question-853",
+      "quote_sources": [
+        {
+          "source_type": "hearing_transcript",
+          "source_id": "hearing-transcript",
+          "start_s": 850.72,
+          "end_s": 852.56,
+          "quote": "him at the prison",
+          "note": "Verbatim location fragment from Boyd's deposition concern."
+        }
+      ],
+      "reason_to_click": "The prison phrase adds stakes to an otherwise administrative scene.",
+      "curiosity_gap": "What must happen at prison, and why are both sides trying to do it first?",
+      "title_pairing": "Best with the agreement title, which explains that both sides want more time while the thumbnail hints at the practical consequence.",
+      "credibility_risks": "The text is vague without the title and could imply the hearing sends the defendant to prison immediately. Do not pair it with any title that strengthens that false implication.",
+      "scores": {
+        "story_clarity": 13,
+        "scroll_stop": 9,
+        "curiosity": 10,
+        "realism": 15,
+        "mobile_readability": 12,
+        "title_pairing": 5,
+        "emotion": 1,
+        "distinctiveness": 1
+      },
+      "total_score": 66,
+      "hard_fail": false
+    }
+  ],
+  "short_plan": {
+    "ruleset": "SHORTS_BRAIN_V1",
+    "decision": "MAKE",
+    "watchability": "The State-backed delay request, Boyd's repeated demand for one firm date, and her refusal to rule yet form a complete 31-second procedural mini-story.",
+    "limitation": "The payoff is modest and purely procedural; the Short must say Boyd deferred the ruling, never imply that she granted or denied the continuance.",
+    "hook": "Part of the the bargain agreement was that he would cooperate with the, uh, ongoing cases against the bar.",
+    "hook_start_s": 886.16,
+    "hook_end_s": 891.96,
+    "sequence": [
+      {
+        "edit_order": 1,
+        "source_order": 1,
+        "role": "hook",
+        "start_s": 886.16,
+        "end_s": 891.96,
+        "quote": "Part of the the bargain agreement was that he would cooperate with the, uh, ongoing cases against the bar.",
+        "description": "Open with the State's concise explanation of why sentencing timing matters.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 886.16,
+            "end_s": 891.96,
+            "quote": "part of the the bargain agreement was that he would cooperate with the ... ongoing cases against the bar",
+            "note": "Plea cooperation term."
+          }
+        ]
+      },
+      {
+        "edit_order": 2,
+        "source_order": 2,
+        "role": "shared_request",
+        "start_s": 893.84,
+        "end_s": 901.48,
+        "quote": "I do understand that he is needed, so I think that it would be a good idea just to let him have the time just to get deposed.",
+        "description": "Keep the State's support so Boyd's next question does not look like an answer to a one-sided request.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 893.84,
+            "end_s": 901.48,
+            "quote": "I do understand that he is needed so I think that it would be a good idea just to let him have the time just to get deposed",
+            "note": "The State supports time."
+          }
+        ]
+      },
+      {
+        "edit_order": 3,
+        "source_order": 3,
+        "role": "challenge",
+        "start_s": 902.48,
+        "end_s": 908.12,
+        "quote": "What's the specific date that he's going to be disposed on? None of these proposed dates. What's the specific date?",
+        "description": "Boyd tests the shared plan with the missing detail.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 902.48,
+            "end_s": 908.12,
+            "quote": "what's the specific date that he's going to be disposed on none of these proposed dates what's the specific date",
+            "note": "Cached transcript wording; audio review should confirm 'deposed.'"
+          }
+        ]
+      },
+      {
+        "edit_order": 4,
+        "source_order": 4,
+        "role": "non_answer",
+        "start_s": 908.36,
+        "end_s": 912.2,
+        "quote": "I just need the plan attorney to tell me which day. I mean, I'm available the 15th. I'm available the 16th.",
+        "description": "Counsel gives possible personal availability, not the confirmed deposition date Boyd requested.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 908.36,
+            "end_s": 912.2,
+            "quote": "I just need the plan attorney to tell me which day I mean I'm available the 15th I'm available the 16th",
+            "note": "Availability rather than a firm date."
+          }
+        ]
+      },
+      {
+        "edit_order": 5,
+        "source_order": 5,
+        "role": "deferral",
+        "start_s": 913.0,
+        "end_s": 918.6,
+        "quote": "All right, so before I make a ruling, you all need to get that from the complainant attorney—what date.",
+        "description": "State the actual on-camera consequence: Boyd will not rule yet.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 913.0,
+            "end_s": 918.6,
+            "quote": "before I make a ruling you all need to get that from the complainant attorney what date",
+            "note": "Ruling withheld pending a date."
+          }
+        ]
+      },
+      {
+        "edit_order": 6,
+        "source_order": 6,
+        "role": "button",
+        "start_s": 919.08,
+        "end_s": 921.92,
+        "quote": "Yes, ma'am. I'll, I'll reach out to the complain attorney right now.",
+        "description": "End on counsel's immediate next action, without implying what the call produced.",
+        "sources": [
+          {
+            "source_type": "hearing_transcript",
+            "source_id": "hearing-transcript",
+            "start_s": 919.08,
+            "end_s": 921.92,
+            "quote": "yes ma'am I'll I'll reach out to the complain attorney right now",
+            "note": "Counsel agrees to call."
+          }
+        ]
+      }
+    ],
+    "payoff": "Boyd does not grant or deny the continuance. She requires a confirmed deposition date before ruling, and counsel leaves the exchange to call for one.",
+    "longform_connection": "This continuous late exchange is the only complete mini-beat available. It supports a modest Short better than a long-form video, but even the Short ends on process rather than a result.",
+    "chronology_strategy": "chronological",
+    "truthfulness_guard": "All selected lines remain in source order and within one continuous exchange. Do not correct the garbled 'disposed' caption into a quoted word without audio review, claim the family directly appeared, imply the continuance was denied, or append a sentencing reaction from another hearing.",
+    "title": "They Needed His Deposition Before Sentencing. No Date Was Set."
+  },
+  "package_coherence_check": "The cold open introduces the prison-deposition problem. The intro explains why both sides want time and identifies the missing date. All title directions remain honest about the request and avoid claiming a ruling. Every thumbnail score stays below 80 because the frames show neutral courtroom administration, not a strong reaction. The body, however, cannot deliver beyond Boyd's demand for a date. Producer Brain therefore rejects the long-form package even though a narrow chronological Short could preserve the final exchange truthfully.",
+  "longform_end_cta": {
+    "decision": "NO_CTA",
+    "placement": "none",
+    "payoff_end_s": 921.92,
+    "breathing_room_s": 0,
+    "end_screen_duration_s": 0,
+    "spoken_line": "",
+    "on_screen_text": "",
+    "youtube_elements": [],
+    "next_video_strategy": "",
+    "visual_direction": "",
+    "reason": "The hearing is a SKIP and ends before a deposition date, continuance ruling, or sentence, so no long-form CTA should be planned.",
+    "fallback": "Do not make the long-form video from this source window; retain only the editorial report unless later footage supplies a real payoff."
+  },
+  "producer_confidence": {
+    "story_selection": {
+      "score": 94,
+      "uncertain": false,
+      "reason": "The full selected hearing was reread. Its unusual premise is real, but the transcript ends before a deposition date, continuance ruling, sentence, or other consequence. The independent SKIP decision matches the selector but rests on the missing payoff."
+    },
+    "cold_open": {
+      "score": 75,
+      "uncertain": true,
+      "reason": "The 7.5-second line creates curiosity, but the cached caption contains a stutter around 'depose' and the boundary still needs an ear check. More importantly, the later footage cannot fully repay the setup."
+    },
+    "factual_context": {
+      "score": 78,
+      "uncertain": true,
+      "reason": "The hearing clearly supports the scheduling request and plea posture. Family, civil-case, and cooperation details are counsel statements only; no local public record confirms them, and the offense caption is too garbled for narration."
+    },
+    "title_package": {
+      "score": 66,
+      "uncertain": true,
+      "reason": "Three truthful title formulations exist, but all sell the same scheduling premise and none can promise a result. Inspected frames are neutral, and every provisional thumbnail score remains below 80."
+    }
+  },
+  "alternative_story_angle": {
+    "angle": "Both criminal sides agree on delay, but Boyd refuses to rule from a menu of possible dates.",
+    "why_legitimate": "The late exchange is concise and clear: the State supports time, Boyd asks twice for a specific date, counsel offers two days when he is available, and Boyd requires confirmation before ruling.",
+    "why_ranked_lower": "it strips away the unusual victim-family premise and leaves only a calendar dispute. The footage still ends before anyone returns with the date or receives a ruling, so the alternative cannot cure the missing payoff."
+  }
+}

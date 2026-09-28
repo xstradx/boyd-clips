@@ -1,0 +1,446 @@
+{
+ "harvested": "2026-09-03",
+ "method": "yt-dlp per-video exact upload_date + current view_count; uniform index sampling of each channel's Videos tab",
+ "n_videos": 432,
+ "channels": {
+  "code_blue_cam": {
+   "2021H1": {
+    "n": 3,
+    "median_views": 5216290,
+    "max_views": 21307905,
+    "median_dur_min": 20
+   },
+   "2021H2": {
+    "n": 5,
+    "median_views": 2594846,
+    "max_views": 6269296,
+    "median_dur_min": 18
+   },
+   "2022H1": {
+    "n": 5,
+    "median_views": 1757502,
+    "max_views": 8035387,
+    "median_dur_min": 13
+   },
+   "2022H2": {
+    "n": 6,
+    "median_views": 4485829,
+    "max_views": 10320800,
+    "median_dur_min": 19
+   },
+   "2023H1": {
+    "n": 5,
+    "median_views": 4351656,
+    "max_views": 5392911,
+    "median_dur_min": 15
+   },
+   "2023H2": {
+    "n": 4,
+    "median_views": 2255175,
+    "max_views": 5881055,
+    "median_dur_min": 16
+   },
+   "2024H1": {
+    "n": 5,
+    "median_views": 1381388,
+    "max_views": 3913456,
+    "median_dur_min": 16
+   },
+   "2024H2": {
+    "n": 4,
+    "median_views": 1593351,
+    "max_views": 3723725,
+    "median_dur_min": 12
+   },
+   "2025H1": {
+    "n": 4,
+    "median_views": 2793552,
+    "max_views": 9460478,
+    "median_dur_min": 16
+   },
+   "2025H2": {
+    "n": 6,
+    "median_views": 395753,
+    "max_views": 2713616,
+    "median_dur_min": 14
+   },
+   "2026H1": {
+    "n": 6,
+    "median_views": 1943287,
+    "max_views": 4403228,
+    "median_dur_min": 27
+   },
+   "2026H2": {
+    "n": 3,
+    "median_views": 955785,
+    "max_views": 1225605,
+    "median_dur_min": 25
+   }
+  },
+  "detective_williams": {
+   "2023H1": {
+    "n": 1,
+    "median_views": 272806,
+    "max_views": 272806,
+    "median_dur_min": 11
+   },
+   "2023H2": {
+    "n": 30,
+    "median_views": 2137955,
+    "max_views": 10752208,
+    "median_dur_min": 30
+   },
+   "2024H1": {
+    "n": 16,
+    "median_views": 501582,
+    "max_views": 3043742,
+    "median_dur_min": 72
+   },
+   "2024H2": {
+    "n": 1,
+    "median_views": 408259,
+    "max_views": 408259,
+    "median_dur_min": 60
+   },
+   "2025H1": {
+    "n": 2,
+    "median_views": 1663166,
+    "max_views": 2022923,
+    "median_dur_min": 49
+   },
+   "2025H2": {
+    "n": 6,
+    "median_views": 424164,
+    "max_views": 1849841,
+    "median_dur_min": 63
+   },
+   "2026H1": {
+    "n": 8,
+    "median_views": 239957,
+    "max_views": 2009089,
+    "median_dur_min": 31
+   },
+   "2026H2": {
+    "n": 4,
+    "median_views": 39182,
+    "max_views": 105961,
+    "median_dur_min": 41
+   }
+  },
+  "dr_insanity": {
+   "2023H1": {
+    "n": 9,
+    "median_views": 7851554,
+    "max_views": 32416437,
+    "median_dur_min": 15
+   },
+   "2023H2": {
+    "n": 18,
+    "median_views": 7542768,
+    "max_views": 35099669,
+    "median_dur_min": 17
+   },
+   "2024H1": {
+    "n": 8,
+    "median_views": 7090871,
+    "max_views": 15223155,
+    "median_dur_min": 24
+   },
+   "2024H2": {
+    "n": 12,
+    "median_views": 10924184,
+    "max_views": 29284752,
+    "median_dur_min": 37
+   },
+   "2025H1": {
+    "n": 6,
+    "median_views": 10862518,
+    "max_views": 26735899,
+    "median_dur_min": 34
+   },
+   "2025H2": {
+    "n": 6,
+    "median_views": 18243429,
+    "max_views": 34778185,
+    "median_dur_min": 45
+   },
+   "2026H1": {
+    "n": 6,
+    "median_views": 17032677,
+    "max_views": 24659270,
+    "median_dur_min": 45
+   },
+   "2026H2": {
+    "n": 3,
+    "median_views": 12830173,
+    "max_views": 18813349,
+    "median_dur_min": 44
+   }
+  },
+  "explore_with_us": {
+   "2015H2": {
+    "n": 3,
+    "median_views": 64727,
+    "max_views": 679011,
+    "median_dur_min": 7
+   },
+   "2016H1": {
+    "n": 3,
+    "median_views": 117032,
+    "max_views": 743676,
+    "median_dur_min": 11
+   },
+   "2016H2": {
+    "n": 3,
+    "median_views": 1430204,
+    "max_views": 1463903,
+    "median_dur_min": 5
+   },
+   "2017H1": {
+    "n": 3,
+    "median_views": 434986,
+    "max_views": 1884553,
+    "median_dur_min": 11
+   },
+   "2017H2": {
+    "n": 3,
+    "median_views": 477908,
+    "max_views": 577428,
+    "median_dur_min": 10
+   },
+   "2018H1": {
+    "n": 2,
+    "median_views": 562067,
+    "max_views": 995378,
+    "median_dur_min": 17
+   },
+   "2018H2": {
+    "n": 2,
+    "median_views": 527130,
+    "max_views": 667082,
+    "median_dur_min": 18
+   },
+   "2019H1": {
+    "n": 3,
+    "median_views": 1011164,
+    "max_views": 1504052,
+    "median_dur_min": 18
+   },
+   "2019H2": {
+    "n": 3,
+    "median_views": 574698,
+    "max_views": 1255291,
+    "median_dur_min": 19
+   },
+   "2020H1": {
+    "n": 4,
+    "median_views": 994180,
+    "max_views": 2039089,
+    "median_dur_min": 20
+   },
+   "2020H2": {
+    "n": 6,
+    "median_views": 1927210,
+    "max_views": 5843917,
+    "median_dur_min": 20
+   },
+   "2021H1": {
+    "n": 11,
+    "median_views": 1191230,
+    "max_views": 15849799,
+    "median_dur_min": 23
+   },
+   "2021H2": {
+    "n": 1,
+    "median_views": 16218839,
+    "max_views": 16218839,
+    "median_dur_min": 123
+   },
+   "2022H2": {
+    "n": 2,
+    "median_views": 22442317,
+    "max_views": 37779250,
+    "median_dur_min": 79
+   },
+   "2023H1": {
+    "n": 3,
+    "median_views": 8102346,
+    "max_views": 11329974,
+    "median_dur_min": 46
+   },
+   "2023H2": {
+    "n": 2,
+    "median_views": 12320183,
+    "max_views": 12621518,
+    "median_dur_min": 65
+   },
+   "2024H1": {
+    "n": 2,
+    "median_views": 8614536,
+    "max_views": 9758509,
+    "median_dur_min": 56
+   },
+   "2024H2": {
+    "n": 1,
+    "median_views": 16484897,
+    "max_views": 16484897,
+    "median_dur_min": 64
+   },
+   "2025H1": {
+    "n": 1,
+    "median_views": 6264271,
+    "max_views": 6264271,
+    "median_dur_min": 53
+   },
+   "2025H2": {
+    "n": 1,
+    "median_views": 41606190,
+    "max_views": 41606190,
+    "median_dur_min": 49
+   },
+   "2026H1": {
+    "n": 1,
+    "median_views": 9880942,
+    "max_views": 9880942,
+    "median_dur_min": 52
+   },
+   "2026H2": {
+    "n": 1,
+    "median_views": 5397221,
+    "max_views": 5397221,
+    "median_dur_min": 37
+   }
+  },
+  "inspector_ray": {
+   "2023H2": {
+    "n": 2,
+    "median_views": 1248970,
+    "max_views": 2398081,
+    "median_dur_min": 20
+   },
+   "2024H1": {
+    "n": 10,
+    "median_views": 2066451,
+    "max_views": 7526188,
+    "median_dur_min": 18
+   },
+   "2024H2": {
+    "n": 9,
+    "median_views": 4775183,
+    "max_views": 9807952,
+    "median_dur_min": 20
+   },
+   "2025H1": {
+    "n": 13,
+    "median_views": 2332051,
+    "max_views": 9009056,
+    "median_dur_min": 20
+   },
+   "2025H2": {
+    "n": 15,
+    "median_views": 246938,
+    "max_views": 2270221,
+    "median_dur_min": 20
+   },
+   "2026H1": {
+    "n": 14,
+    "median_views": 36635,
+    "max_views": 233310,
+    "median_dur_min": 23
+   },
+   "2026H2": {
+    "n": 4,
+    "median_views": 10497,
+    "max_views": 26814,
+    "median_dur_min": 25
+   }
+  },
+  "mr_broken": {
+   "2023H2": {
+    "n": 7,
+    "median_views": 1074153,
+    "max_views": 12787293,
+    "median_dur_min": 31
+   },
+   "2024H1": {
+    "n": 9,
+    "median_views": 6523933,
+    "max_views": 9808059,
+    "median_dur_min": 41
+   },
+   "2024H2": {
+    "n": 7,
+    "median_views": 140309,
+    "max_views": 1911948,
+    "median_dur_min": 54
+   },
+   "2025H1": {
+    "n": 23,
+    "median_views": 16965,
+    "max_views": 103415,
+    "median_dur_min": 39
+   },
+   "2025H2": {
+    "n": 11,
+    "median_views": 8599,
+    "max_views": 82190,
+    "median_dur_min": 21
+   },
+   "2026H1": {
+    "n": 6,
+    "median_views": 6332,
+    "max_views": 31232,
+    "median_dur_min": 23
+   },
+   "2026H2": {
+    "n": 3,
+    "median_views": 3770,
+    "max_views": 5937,
+    "median_dur_min": 24
+   }
+  },
+  "rogue_fugitive": {
+   "2025H1": {
+    "n": 1,
+    "median_views": 216765,
+    "max_views": 216765,
+    "median_dur_min": 53
+   },
+   "2025H2": {
+    "n": 2,
+    "median_views": 13701,
+    "max_views": 18981,
+    "median_dur_min": 27
+   },
+   "2026H1": {
+    "n": 29,
+    "median_views": 14018,
+    "max_views": 925219,
+    "median_dur_min": 25
+   },
+   "2026H2": {
+    "n": 14,
+    "median_views": 59758,
+    "max_views": 730602,
+    "median_dur_min": 21
+   }
+  }
+ },
+ "inflections": {
+  "mr_broken": "2024-06-02 (prev upload 2024-05-28 = 5,672,483 views; 2024-06-02 = 856,356; floor by 2024-08-15 = 75,659)",
+  "inspector_ray": "2025-10-31 (2025-10-25 = 1,304,251; 2025-10-31 = 80,003; 16x in six days)",
+  "detective_williams": "no single cliff; high variance, ceiling intact to 2026-04 (1,677,705)",
+  "code_blue_cam": "none",
+  "dr_insanity": "none, growing",
+  "explore_with_us": "none",
+  "rogue_fugitive": "none, new channel improving"
+ },
+ "google_trends_youtube_search_bodycam_US": {
+  "2023-12": 14,
+  "2024-06": 48,
+  "2025-08": 63,
+  "2026-01": 72,
+  "2026-08": 75,
+  "note": "0-100 scale, monthly, all-time high in 2026"
+ }
+}
