@@ -938,7 +938,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v7-strategy"
+EDIT_VERSION = "brain-edit-2026-09-28-v8-other-speaker"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -970,8 +970,9 @@ EDIT_PROMPT = """You edit a YouTube Short from Judge Boyd's courtroom. The goal:
 scrolling past watches to the end. Plan the story first, then pick the lines.
 
 Input: `moment` (the exchange this Short exists for) and the numbered lines of
-the hearing around it, each with speaker and seconds. Kept lines play in
-original order; the gaps between them are cut.
+the hearing around it, each with speaker and seconds. Speaker "other" is
+counsel, the clerk, probation or family - never the defendant's own words or
+excuse. Kept lines play in original order; the gaps between them are cut.
 
 1. strategy (write this first):
    - viewer_question: the one question the first 3 seconds plant in a
@@ -1022,7 +1023,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
     """THE Short plan, built around case["banger"] (see the module docstring).
 
     `words` may carry aligned timings (`.e` ends); `speakers` maps source
-    word index -> "boyd" | "defendant" | "unknown" once attribution has run.
+    word index -> "boyd" | "defendant" | "other" | "unknown" once attribution has run.
     Refuses (plan.ok False, plan.refusal the reason) instead of padding.
 
     `choose` (2026-09-28, Nathan: "as professionally edited for retention and
@@ -1305,7 +1306,8 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         keys: list[int] = [ending]
         catches = [k for k in order if not ending <= k <= ending_last and _snap(lines[k])
                    and spk[k] in ("unknown", _BOYD)]
-        answers = [k for k in order if k in anchors and spk[k] not in ("unknown", _BOYD)
+        # the excuse is the defendant's: counsel's "other" line is not his
+        answers = [k for k in order if k in anchors and spk[k] == "defendant"
                    and len(lines[k].words) >= 3 and not ending <= k <= ending_last]
         if catches:
             keys.append(max(catches, key=lambda k: (lines[k].text.rstrip().endswith("?"), len(lines[k].words))))
