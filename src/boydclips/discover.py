@@ -292,6 +292,7 @@ def configure_ytdlp(configured: str | None, *, pin_path: bool = True) -> str:
     """
     global _ytdlp_configured, _ytdlp_resolved, _ytdlp_logged
     _ytdlp_configured = configured or None
+    _ytdlp_resolved = None          # a failed resolve must not leave an older binary in place
     _ytdlp_resolved = resolve_ytdlp(_ytdlp_configured)
     _ytdlp_logged = False
     if pin_path:
@@ -485,7 +486,7 @@ def plan_backlog(
             continue
         if d.stream_kind == STREAM_JURY_TRIAL:
             plan.skipped.append((d, "jury trial only - closed-room Zoom audio "
-                                    "(SPEC §2 always drop)"))
+                                    "(SPEC section 2: always drop)"))
             continue
         if not d.docket_date:
             below = floor_date and upper_bound and upper_bound < floor_date

@@ -217,6 +217,13 @@ class Pipeline:
             self.cfg.require("output.max_thumbnail_images_per_run")
         )
         self._thumbnail_model_calls_used = 0
+        # One yt-dlp for every stage and every entry point (daily, --case,
+        # --moment), logged; see discover.configure_ytdlp. A missing configured
+        # binary is logged here and raised by the first stage that needs it.
+        try:
+            discover.configure_ytdlp(self.cfg.get("source.yt_dlp") or None)
+        except RuntimeError as exc:
+            log.error("yt-dlp: %s", exc)
 
     @property
     def analyzer(self) -> Analyzer:
@@ -249,7 +256,6 @@ class Pipeline:
         """List the channel and keep the backlog: every unanalysed stream from
         the newest analysed docket on. Every skipped stream is logged with its
         reason (it used to be a silent four-day cut-off)."""
-        discover.configure_ytdlp(self.cfg.get("source.yt_dlp") or None)
         found = discover.list_recent(
             self.cfg.require("source.channel_url"),
             int(self.cfg.get("source.scan_depth", 40)),

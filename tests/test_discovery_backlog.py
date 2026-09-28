@@ -318,4 +318,23 @@ def test_configure_pins_path_so_bare_calls_run_the_same_binary(tmp_path, monkeyp
     monkeypatch.setattr(discover, "_ytdlp_resolved", None)
     assert discover.configure_ytdlp(str(chosen)) == str(chosen.resolve())
     assert os.environ["PATH"].split(os.pathsep)[0] == str(chosen.parent.resolve())
-    assert discover.ytdlp_binary.__name__ and discover._ytdlp_resolved == str(chosen.resolve())
+    assert discover._ytdlp_resolved == str(chosen.resolve())
+    # A configured binary that vanished raises on use instead of silently
+    # falling back to whichever one PATH offers.
+    with pytest.raises(RuntimeError, match="does not exist"):
+        discover.configure_ytdlp(str(tmp_path / "gone" / "yt-dlp.exe"))
+    with pytest.raises(RuntimeError, match="does not exist"):
+        discover.ytdlp_binary()
+
+
+def test_pipeline_init_pins_ytdlp_for_every_entry_point(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(discover, "configure_ytdlp", lambda configured, **k: calls.append(configured))
+    from boydclips.config import load_config
+    cfg = load_config()
+    values = dict(cfg._data)
+    values["paths"] = {**values["paths"], "state_db": str(tmp_path / "s.db"),
+                       "work": str(tmp_path / "w"), "out": str(tmp_path / "o")}
+    pipe = pipeline.Pipeline(type(cfg)(values))
+    assert calls == [cfg.get("source.yt_dlp")]
+    pipe.close()
