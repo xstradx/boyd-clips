@@ -66,34 +66,16 @@ SEGMENT_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-SAFETY_RULE_IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7"]
+SAFETY_RULE_IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7"]   # every rule in spec/SAFETY_RULES.md
+# The rules the scorer may cite: the only ones that reject a case
+# (prompts/score_cases.md). R1 is a wording rule; R5-R7 govern cuts, titles
+# and takedowns, not the hearing.
+SCORER_RULE_IDS = ["R2", "R3", "R4"]
 
-_SEGMENT_REF = {
-    "type": "object",
-    "properties": {
-        "beat": {
-            "type": "string",
-            # "moment" is the Form B single-segment short (CONTENT_SPEC §3).
-            "enum": ["hook", "stakes", "turn", "button", "moment"],
-        },
-        "start_s": {"type": "number"},
-        "end_s": {"type": "number"},
-        "quote": {"type": "string"},
-    },
-    "required": ["beat", "start_s", "end_s", "quote"],
-    "additionalProperties": False,
-}
-
-_SCORE_DIM = {
-    "type": "object",
-    "properties": {
-        "score": {"type": "number"},
-        "justification": {"type": "string"},
-    },
-    "required": ["score", "justification"],
-    "additionalProperties": False,
-}
-
+# The score pass is safety only (2026-09-28): the banger finder picks, so the
+# model returns only what the pipeline reads - safety, guilt posture,
+# proceeding type (jury trials are dropped), audio quality (the audio gate)
+# and a one-line summary.
 SCORE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -117,7 +99,7 @@ SCORE_SCHEMA: dict[str, Any] = {
                             "safety_pass": {"type": "boolean"},
                             "safety_rule_violations": {
                                 "type": "array",
-                                "items": {"type": "string", "enum": SAFETY_RULE_IDS},
+                                "items": {"type": "string", "enum": SCORER_RULE_IDS},
                             },
                             "safety_reasoning": {"type": "string"},
                         },
@@ -126,64 +108,12 @@ SCORE_SCHEMA: dict[str, Any] = {
                         ],
                         "additionalProperties": False,
                     },
-                    "scores": {
-                        "type": "object",
-                        # BOYD_EDITORIAL_V2 (2026-09-06): seven dimensions, each
-                        # scored on its own scale, summing to 100. The single
-                        # definition is editorial.DIMENSIONS; the prompt quotes
-                        # the same maxima and the tests hold them together.
-                        # Replaced pushback / boyd_register / receipt /
-                        # consequence / hook_strength, which rewarded volume,
-                        # conflict and charge severity over story.
-                        "properties": {dim: _SCORE_DIM for dim in editorial.DIMENSIONS},
-                        "required": list(editorial.DIMENSIONS),
-                        "additionalProperties": False,
-                    },
-                    # The editorial eligibility gate and the story angle
-                    # (PART 3/4/6 of the ruleset). Additive: DB rows store the
-                    # whole payload and the manifest copies named fields, so
-                    # nothing downstream breaks; it exists so the gate is a
-                    # machine-readable verdict rather than prose in `summary`.
-                    "editorial": {
-                        "type": "object",
-                        "properties": {
-                            "gate_pass": {"type": "boolean"},
-                            "gate_failures": {
-                                "type": "array",
-                                "items": {"type": "string", "enum": list(editorial.GATE_REASONS)},
-                            },
-                            "story_angle": {"type": "string"},
-                            "money_moment": {"type": "string"},
-                            "money_moment_s": {"type": "number"},
-                            "why_viewer_cares": {"type": "string"},
-                            "title_angles": {"type": "array", "items": {"type": "string"}},
-                            "weakness": {"type": "string"},
-                            "decision": {"type": "string", "enum": list(editorial.DECISIONS)},
-                        },
-                        "required": [
-                            "gate_pass", "gate_failures", "story_angle", "money_moment",
-                            "money_moment_s", "why_viewer_cares", "title_angles",
-                            "weakness", "decision",
-                        ],
-                        "additionalProperties": False,
-                    },
                     "audio_quality": {"type": "integer"},
-                    "hook_quote": {"type": "string"},
-                    "hook_start_s": {"type": "number"},
-                    "shortable": {"type": "boolean"},
-                    "short_form": {
-                        "type": "string",
-                        "enum": ["four_beat", "single_moment", "none"],
-                    },
-                    "shortable_reasoning": {"type": "string"},
-                    "short_segments": {"type": "array", "items": _SEGMENT_REF},
                     "summary": {"type": "string"},
                 },
                 "required": [
                     "start_s", "end_s", "defendant_name", "cause_number",
-                    "proceeding_type", "guilt_posture", "safety", "scores", "editorial",
-                    "audio_quality", "hook_quote", "hook_start_s", "shortable",
-                    "short_form", "shortable_reasoning", "short_segments", "summary",
+                    "proceeding_type", "guilt_posture", "safety", "audio_quality", "summary",
                 ],
                 "additionalProperties": False,
             },
@@ -428,12 +358,9 @@ class Analyzer:
             return False, f"failed re-check: {confirmed['ineligible_reason']}"
 
         # Carry the fuller judgement forward — it saw more than the batch did.
-        case["safety"] = confirmed["safety"]
-        case["scores"] = confirmed["scores"]
-        case["editorial"] = confirmed.get("editorial", case.get("editorial"))
-        case["decision"] = confirmed.get("decision", case.get("decision"))
-        case["total_score"] = confirmed["total_score"]
-        case["recheck_score"] = confirmed["total_score"]
+        # The banger score stays: the re-check is safety and audio only.
+        for key in ("safety", "guilt_posture", "audio_quality"):
+            case[key] = confirmed[key]
         return True, ""
 
     def score(
@@ -443,18 +370,11 @@ class Analyzer:
         meta: dict[str, Any],
         full_context: bool = False,
     ) -> list[dict[str, Any]]:
-        """Score in batches.
-
-        A single call cannot carry a full docket: each scored case emits five
-        justifications, safety reasoning, a summary, and segment ranges, so a
-        20-case docket overflows the model's output limit and comes back as
-        truncated JSON that no amount of retrying repairs. Batching bounds the
-        response, and passing only each batch's own transcript span bounds the
-        input too.
-        """
+        """Safety, guilt posture, proceeding type and audio quality per case,
+        in batches: passing only each batch's own transcript span bounds the
+        input."""
         _, _, template = prompt_text("score_cases")
         batch_size = max(1, self.cfg.get("analysis.score_batch_size", 6))
-        self.cfg.require("analysis.rubric_weights")   # validated at load; mirrors editorial.DIMENSIONS
         gates = self.cfg.require("analysis.gates")
 
         raw_cases: list[dict[str, Any]] = []
@@ -484,39 +404,20 @@ class Analyzer:
             if not _valid_span(case, transcript.duration_s):
                 continue
 
-            # The total is computed here, not by the model. BOYD_EDITORIAL_V2:
-            # each dimension is scored on its own scale and the total is the
-            # plain sum, clamped per dimension to the maximum in
-            # editorial.DIMENSIONS (which analysis.rubric_weights mirrors).
-            clipped = editorial.over_max(case["scores"])
-            if clipped and self.log:
-                self.log.warning("    scores over their maximum, clamped: %s", ", ".join(clipped))
-            case["total_score"] = editorial.total_score(case["scores"])
-            ed = case.setdefault("editorial", {})
-            gate_pass = bool(ed.get("gate_pass", True)) and not ed.get("gate_failures")
-            ed["gate_pass"] = gate_pass
-            # The decision is deterministic from the total and the gate; the
-            # model's own verdict is kept only as a disagreement to log.
-            case["decision"] = editorial.decision(case["total_score"], gate_pass)
-            if ed.get("decision") and ed["decision"] != case["decision"] and self.log:
-                self.log.info("    model said %s, ruleset says %s (%.0f/100)",
-                              ed["decision"], case["decision"], case["total_score"])
+            # The score pass is safety only; the banger finder sets the score,
+            # the hook and eligibility (pipeline._apply_bangers). Neutral
+            # values keep the readers of the old rubric fields working.
+            case.update(total_score=0.0, scores={}, editorial={}, decision="",
+                        hook_quote="", hook_start_s=float(case["start_s"]), short_segments=[])
             case["eligible"], case["ineligible_reason"] = _check_gates(case, gates)
-            # The model's quotes are verbatim; its timestamps are not (Rodriguez,
-            # 2026-09-06: every time was ~590 s late, the money moment and the
-            # hook fell outside the case and the cold open / thumbnail frame
-            # were lost). Anchor each timestamp to where its quote sits.
-            for note in ground_case_times(case, transcript.words):
-                if self.log:
-                    self.log.info("    grounded: %s", note)
             # Cache/version stamp (BOYD_EDITORIAL_V2 stabilisation): the score
             # prompt's own version string. Anything scored under a different
             # string is stale to analyze_docket() and run_case().
             case[RUBRIC_VERSION_KEY] = self.prompt_versions.get("score_cases", "unknown")
             scored.append(case)
             if self.log:
-                self.log.info("    %s\n%s", case.get("defendant_name", "?"),
-                              _indent(editorial.rationale_block(case)))
+                self.log.info("    %s: safety %s, audio %s", case.get("defendant_name", "?"),
+                              "pass" if case["safety"]["safety_pass"] else "FAIL", case.get("audio_quality"))
 
         scored.sort(key=lambda c: (c["eligible"], c["total_score"]), reverse=True)
         for i, case in enumerate(scored, start=1):
@@ -752,35 +653,13 @@ def _valid_span(case: dict[str, Any], duration_s: float) -> bool:
 
 
 def _check_gates(case: dict[str, Any], gates: dict[str, Any]) -> tuple[bool, str]:
-    """Order is the rule: safety, then the editorial gate, then the score tier,
-    then audio, then shortability. BOYD_EDITORIAL_V2 (2026-09-06)."""
+    """Safety, then audio. Whether the hearing holds a banger is decided after
+    this by pipeline._apply_bangers (spec/SPEC.md §3)."""
     if gates.get("safety_must_pass", True) and not case["safety"]["safety_pass"]:
         rules = ", ".join(case["safety"]["safety_rule_violations"]) or "unspecified"
         return False, f"safety gate failed ({rules})"
-    ed = case.get("editorial") or {}
-    if gates.get("requires_editorial_gate", True) and (
-        not ed.get("gate_pass", True) or ed.get("gate_failures")
-    ):
-        why = ", ".join(ed.get("gate_failures") or []) or "unspecified"
-        return False, f"editorial gate failed ({why})"
-    total = float(case["total_score"])
-    make_at = float(gates.get("min_total_score", editorial.TIER_MAKE))
-    hold_at = float(gates.get("hold_threshold", editorial.TIER_HOLD))
-    if total < make_at:
-        weakness = (ed.get("weakness") or "").strip()
-        if total >= hold_at:
-            return False, f"HOLD {total:g}/100 (below MAKE {make_at:g}) — {weakness or 'manual review'}"
-        return False, f"SKIP {total:g}/100 (below HOLD {hold_at:g}) — {weakness or 'no story'}"
     if case["audio_quality"] < gates.get("min_audio_quality", 0):
         return False, f"audio quality {case['audio_quality']} below minimum"
-    # `requires_self_contained` (retired 2026-08) and `requires_pushback`
-    # (retired 2026-09-06, BOYD_EDITORIAL_V2) are no longer read. Both are
-    # inert if present in config; clarity and story_engine cover them.
-    if gates.get("requires_shortable") and not case.get("shortable"):
-        # Not a quality judgement — the case is banked, not discarded. It just
-        # cannot carry a publishing day on its own, because the short is what
-        # brings anyone to the long-form.
-        return False, "no short can be built from it (banked for later)"
     return True, ""
 
 

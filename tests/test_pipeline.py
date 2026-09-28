@@ -84,23 +84,13 @@ def test_description_templates_format():
 
 
 def test_rubric_weights_match_prompt():
-    """BOYD_EDITORIAL_V2: the maxima live in editorial.DIMENSIONS, are mirrored
-    in config, and are described in the prompt. Drift = silent mis-scoring."""
+    """BOYD_EDITORIAL_V2: the maxima live in editorial.DIMENSIONS and are
+    mirrored in config. (prompts/score_cases.md no longer scores them.)"""
     from boydclips import editorial
-    _, system, _ = prompt_text("score_cases")
     weights = CFG.require("analysis.rubric_weights")
     assert dict(weights) == dict(editorial.DIMENSIONS), "config rubric_weights != editorial.DIMENSIONS"
-    for dim, mx in editorial.DIMENSIONS.items():
-        assert f"### {dim} — max {mx}" in system, (
-            f"{dim} max {mx} not stated as '### {dim} — max {mx}' in prompts/score_cases.md"
-        )
-    for thr in (editorial.TIER_A, editorial.TIER_MAKE, editorial.TIER_HOLD):
-        assert str(thr) in system, f"tier threshold {thr} missing from the prompt"
-    assert editorial.RULESET in prompt_text("score_cases")[0]
     assert editorial.RULESET in prompt_text("package_post")[0]
     assert editorial.RULESET in prompt_text("judge_moments")[0]
-    for reason in editorial.GATE_REASONS:
-        assert f"`{reason}`" in system, f"gate reason {reason} missing from the prompt"
 
 
 # ---------------------------------------------------------------- schemas
@@ -182,51 +172,16 @@ def test_safety_failure_always_blocks():
     assert not ok and "R2" in reason, "a perfect score must not override the safety gate"
 
 
-def test_low_score_blocked():
-    ok, _ = analyze._check_gates(_case(total_score=10.0), CFG.require("analysis.gates"))
-    assert not ok
-
-
-def test_unshortable_case_is_banked_not_published():
-    """The short is the whole distribution mechanism; a long-form without one
-    is banked rather than spent on a publishing day."""
+def test_score_gates_are_safety_then_audio_only():
+    """The banger finder picks (pipeline._apply_bangers); the score pass gates
+    only on safety and audio. A low rubric total no longer blocks."""
     gates = CFG.require("analysis.gates")
-    case = _case(total_score=95.0, shortable=False)
-    ok, reason = analyze._check_gates(case, gates)
-    assert not ok and "banked" in reason
-
-    case = _case(total_score=95.0, shortable=True)
-    ok, _ = analyze._check_gates(case, gates)
-    assert ok
-
-
-def test_thresholds_are_the_ruleset_tiers():
-    """BOYD_EDITORIAL_V2: MAKE at 78, HOLD at 70. The old 'must be <= 57'
-    calibration guard belonged to the retired 0-100-weighted rubric."""
-    from boydclips import editorial
-    gates = CFG.require("analysis.gates")
-    assert gates["min_total_score"] == editorial.TIER_MAKE == 78
-    assert gates["hold_threshold"] == editorial.TIER_HOLD == 70
-    assert gates.get("requires_editorial_gate") is True
-    assert not gates.get("requires_pushback"), "requires_pushback is retired and must stay inert"
-
-
-def test_editorial_gate_blocks_before_score():
-    """A routine / no-story / charge-severity verdict is a SKIP whatever the number."""
-    case = _case(total_score=95.0)
-    case["editorial"]["gate_pass"] = False
-    case["editorial"]["gate_failures"] = ["charge_severity", "no_payoff"]
-    ok, reason = analyze._check_gates(case, CFG.require("analysis.gates"))
-    assert not ok and "editorial gate" in reason and "charge_severity" in reason
-
-
-def test_hold_band_is_named_not_silently_skipped():
-    case = _case(total_score=73.0)
-    case["editorial"]["weakness"] = "payoff is off camera"
-    ok, reason = analyze._check_gates(case, CFG.require("analysis.gates"))
-    assert not ok and reason.startswith("HOLD") and "off camera" in reason
-    ok, reason = analyze._check_gates(_case(total_score=61.0), CFG.require("analysis.gates"))
-    assert not ok and reason.startswith("SKIP")
+    assert analyze._check_gates(_case(total_score=0.0, shortable=False), gates) == (True, "")
+    ok, reason = analyze._check_gates(_case(audio_quality=2), gates)
+    assert not ok and "audio quality 2" in reason
+    prompt = prompt_text("score_cases")[1]
+    for level in "12345":
+        assert f"- {level} —" in prompt, f"audio_quality {level} is not defined in the prompt"
 
 
 def test_total_is_the_clamped_sum_of_dimension_points():
@@ -317,19 +272,6 @@ def test_single_moment_short_is_accepted():
     segs = render.plan_short_segments(case, CFG.require("output.short"))
     assert segs is not None and len(segs) == 1
     assert 25 <= segs[0].duration <= 59
-
-
-def test_moment_beat_is_in_the_schema():
-    beat = analyze._SEGMENT_REF["properties"]["beat"]["enum"]
-    assert "moment" in beat, "Form B shorts cannot be expressed without it"
-
-
-def test_short_form_is_required_and_enumerated():
-    case_schema = analyze.SCORE_SCHEMA["properties"]["cases"]["items"]
-    assert "short_form" in case_schema["required"]
-    assert set(case_schema["properties"]["short_form"]["enum"]) == {
-        "four_beat", "single_moment", "none"
-    }
 
 
 def test_short_plan_accepts_valid_four_beats():
@@ -973,6 +915,10 @@ def test_safety_rule_ids_match_the_spec():
         f"SAFETY_RULES.md defines {sorted(documented)} but analyze.py declares "
         f"{sorted(analyze.SAFETY_RULE_IDS)}"
     )
+    # the scorer may cite exactly the rules its prompt defines as rejecting
+    prompt = prompt_text("score_cases")[1]
+    cited = set(re.findall(r"\*\*(R\d+) —", prompt))
+    assert cited == set(analyze.SCORER_RULE_IDS) <= documented
 
 
 # ------------------------------------------------- packaging / thumbnail wire
@@ -1576,9 +1522,7 @@ def test_moment_carries_a_scores_block_with_only_its_own_axis():
 def test_old_rubric_cache_is_stale_not_reused():
     """A scored.json written under the retired rubric (a bare list, no version
     stamp) or under any other prompt version must be rejected, never ranked."""
-    from boydclips import editorial
     v = analyze.current_rubric_version()
-    assert editorial.RULESET in v
     old_list = [_case()]                                   # pre-V2 cache shape
     cases, why = analyze.score_cache_load(old_list, v)
     assert cases is None and "retired" in why
@@ -1603,21 +1547,12 @@ class _StubBackend:
         return json.loads(json.dumps(self.response))
 
 
-def _v2_response(start_s=10.0, end_s=200.0, total_scores=None):
-    from boydclips import editorial
-    scores = total_scores or {d: mx for d, mx in editorial.DIMENSIONS.items()}
+def _v2_response(start_s=10.0, end_s=200.0):
     return {"cases": [{
         "start_s": start_s, "end_s": end_s, "defendant_name": "X", "cause_number": "c",
         "proceeding_type": "sentencing", "guilt_posture": "pled_guilty",
         "safety": {"safety_pass": True, "safety_rule_violations": [], "safety_reasoning": "r"},
-        "scores": {d: {"score": v, "justification": "j"} for d, v in scores.items()},
-        "editorial": {"gate_pass": True, "gate_failures": [], "story_angle": "a", "money_moment": "m",
-                      "money_moment_s": 50.0, "why_viewer_cares": "w", "title_angles": ["1", "2", "3"],
-                      "weakness": "x", "decision": "MAKE"},
-        "audio_quality": 4, "hook_quote": "h", "hook_start_s": 20.0, "shortable": True,
-        "short_form": "single_moment", "shortable_reasoning": "r",
-        "short_segments": [{"beat": "moment", "start_s": 20.0, "end_s": 60.0, "quote": "q"}],
-        "summary": "s",
+        "audio_quality": 4, "summary": "s",
     }]}
 
 
@@ -1636,7 +1571,9 @@ def test_score_stamps_rubric_version_and_cache_roundtrips():
     scored = an.score(tr, [{"start_s": 10.0, "end_s": 200.0}], {"title": "t", "docket_date": "d", "url": "u"})
     v = analyze.current_rubric_version()
     assert scored and scored[0]["rubric_version"] == v == an.prompt_versions["score_cases"]
-    assert scored[0]["total_score"] == 100.0 and scored[0]["decision"] == "MAKE" and scored[0]["eligible"]
+    # safety and audio pass; the banger finder sets the score afterwards
+    assert scored[0]["eligible"] and scored[0]["total_score"] == 0.0
+    assert scored[0]["hook_start_s"] == 10.0 and scored[0]["short_segments"] == []
     dump = analyze.score_cache_dump(scored, v)
     assert analyze.score_cache_load(json.loads(json.dumps(dump)), v)[0] is not None
     assert analyze.score_cache_load(json.loads(json.dumps(dump)), "3.0.0+SOMETHING_ELSE")[0] is None
@@ -1645,7 +1582,6 @@ def test_score_stamps_rubric_version_and_cache_roundtrips():
 def test_repeat_defendant_tiebreak_semantics():
     """PART 5: continuity breaks ties only inside the window, after the gates."""
     from boydclips import editorial
-    gates = CFG.require("analysis.gates")
     window = float(CFG.get("analysis.repeat_defendant.tie_break_window", editorial.REPEAT_TIE_WINDOW))
     assert window == 3.0
     mk = lambda name, total, rep: dict(_case(total_score=float(total)), defendant_name=name, _rep=rep)
@@ -1657,14 +1593,6 @@ def test_repeat_defendant_tiebreak_semantics():
     assert order([mk("one85", 85, False), mk("rep83", 83, True)]) == ["rep83", "one85"]
     # 81 repeat does not beat 85 (outside the window)
     assert order([mk("one85", 85, False), mk("rep81", 81, True)]) == ["one85", "rep81"]
-    # a HOLD (75) or SKIP (60) repeat never rescues itself over a MAKE one-off:
-    # the gates run first and it is not in the list the tie-break sees.
-    scored = [mk("hold75rep", 75, True), mk("skip60rep", 60, True), mk("make79", 79, False)]
-    for c in scored:
-        c["eligible"], c["ineligible_reason"] = analyze._check_gates(c, gates)
-    eligible = [c for c in scored if c["eligible"]]
-    assert [c["defendant_name"] for c in eligible] == ["make79"]
-    assert order(eligible) == ["make79"]
     # and no multiplier: two repeats compare on raw totals
     assert order([mk("rep80", 80, True), mk("rep84", 84, True)]) == ["rep84", "rep80"]
 

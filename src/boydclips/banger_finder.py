@@ -14,54 +14,49 @@ from typing import Any
 
 from .transcribe import Transcript
 
-VERSION = "banger-finder-2026-09-28-v2"
+VERSION = "banger-finder-2026-09-28-v3"
 WINDOW_S = 300.0
 STEP_S = 210.0          # 90 s overlap so an exchange on a boundary is seen whole
 
 PROMPT = """You pick clips for a YouTube channel that posts Judge Stephanie Boyd's
 court livestream. You read raw auto-captions (no speaker labels; infer speakers
-from context). Timestamps in [mm:ss] are seconds into the stream.
+from context). [mm:ss] is minutes:seconds into the stream.
 
-A BANGER is anything entertaining that happens in court that a regular everyday
-person would enjoy WITHOUT knowing any law, the kind of moment people argue about
-in the comments. Two flavours:
-- caught_lie: someone gives an excuse that sounds fine to them and ridiculous to
-  everyone else; Boyd puts a hole in it; they have to answer and are stuck.
-  (He blames the pandemic for a 2017 violation; she doesn't believe the pandemic
-  started in 2017.)
-- visible_foolery: something you can SEE or picture instantly: on Zoom from bed
-  claiming to be at work, smoking on camera, shorts because he owns no pants,
-  a king-size bed "as an exhibit".
-Other bangers count too: someone arguing back and refusing to accept it, Boyd
-scolding someone hard, a warning followed by jail, family in the room who speak.
+A BANGER is anything entertaining in court that a regular person enjoys without
+knowing any law - the kind of moment people argue about in the comments:
+- argues_back: they argue with Boyd and will not accept it.
+- caught_lie: an excuse that sounds fine to them and ridiculous to everyone
+  else; Boyd puts a hole in it; they have to answer and are stuck.
+- visible_foolery: something you can picture instantly (on Zoom from bed
+  claiming to be at work, smoking on camera, no pants) and Boyd reacting to it.
+- consequence_on_camera: Boyd warns or scolds and the consequence lands right
+  there - handcuffs, "take him into custody", bond revoked.
+Crying, begging, or family in the room who speak make any of these stronger.
 
 THE TEST - all must hold:
-1. Two people answer each other at least twice (she asks/catches, they answer,
-   she hits the answer). "Yes ma'am" is not an answer.
-2. If Boyd's lines alone tell the whole story, it is NOT a banger.
-3. A stranger can take a side from the words alone, no legal background.
+1. Two people answer each other at least twice (she asks or catches, they
+   answer, she hits the answer). "Yes ma'am" is not an answer.
+2. If Boyd's lines alone tell the whole story it is NOT a banger - scolding a
+   quiet defendant included.
+3. A stranger can take a side from the words alone.
 4. The payoff is the catch or their answer; a sentence number alone is never a
    banger.
-EXCEPTION for visible_foolery: something you can picture (smoking on Zoom, in
-bed, no pants, dressed wrong) plus Boyd reacting to it counts even if the person
-barely speaks - the sight gag is the other half of the exchange.
-EXCEPTION for consequence_on_camera: Boyd scolds someone hard and then the
-consequence lands right there - handcuffs, "take him into custody", remanded on
-the spot - counts even if the person barely speaks. (The most-viewed Boyd clip
-on a rival channel, 891k views, is exactly this.) Reading a probation report or
-conditions aloud with no consequence is still NOT a banger.
-NEVER a banger: resets, scheduling, paperwork mix-ups, late lawyers, Boyd
-reading conditions to a quiet defendant, lawyers doing all the talking, plea
-formalities.
+visible_foolery and consequence_on_camera pass 1-2 even when the person barely
+speaks: the sight gag or the consequence is the other half of the exchange.
 
-Most windows contain NO banger. Return an empty list unless it clearly passes.
+NEVER a banger: resets, scheduling, paperwork mix-ups, late lawyers, Boyd
+reading a report or conditions with no consequence, lawyers doing all the
+talking, plea formalities.
+
+Most windows contain NO banger. Return an empty list unless one clearly passes.
 For each banger return:
-- start_quote: the first 4-8 words of the exchange, copied EXACTLY from the text
-- end_quote: the last 4-8 words of the payoff, copied EXACTLY from the text
-- exchange: 3-6 short verbatim lines showing the back-and-forth, in order
-- flavour: caught_lie | visible_foolery | argues_back | consequence_on_camera | scolding | other
+- start_quote: the first 4-8 words of the exchange, copied EXACTLY
+- end_quote: the last 4-8 words of the payoff, copied EXACTLY
+- exchange: 3-6 short verbatim lines of the back-and-forth, in order
+- flavour: argues_back | caught_lie | visible_foolery | consequence_on_camera | other
 - why: one plain sentence on why a regular person would care
-- score: 1-10 (8+ = you'd post it today; 5 = maybe; below 5 don't return it)
+- score: 1-10. argues_back and caught_lie are the top tier. 8+ = post it
+  today; below 5 don't return it.
 """
 
 SCHEMA = {

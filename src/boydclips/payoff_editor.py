@@ -560,13 +560,19 @@ def packaging_evidence(case: dict, words: Sequence[Word]) -> dict:
     if requested:
         def normalized(text: str) -> str:
             return " ".join(re.findall(r"[a-z0-9]+", censor(text).lower().replace("\u2019", "'")))
-        wanted = normalized(requested)
-        exact = [line for line in lines if wanted and normalized(line.text) == wanted]
+        wanted = normalized(requested).split()
+        # The quote is matched on the token stream, not against whole lines:
+        # the finder's start quote is 4-8 words that may sit inside a line or
+        # run across two.
+        flat = [(line, tok) for line in lines for tok in normalized(line.text).split()]
+        toks = [tok for _, tok in flat]
+        exact = [flat[i][0] for i in range(len(toks) - len(wanted) + 1)
+                 if wanted and toks[i:i + len(wanted)] == wanted]
         if exact:
             hook = min(exact, key=lambda line: abs(line.start - at))
             quote_status = "exact"
         else:
-            matches = [(SequenceMatcher(None, wanted, normalized(line.text)).ratio(), line)
+            matches = [(SequenceMatcher(None, " ".join(wanted), normalized(line.text)).ratio(), line)
                        for line in lines] if wanted else []
             match = max(matches, key=lambda row: (row[0], -abs(row[1].start - at)), default=None)
             hook = match[1] if match and match[0] >= 0.65 else None
@@ -798,7 +804,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v5"
+EDIT_VERSION = "brain-edit-2026-09-28-v6"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
@@ -806,54 +812,38 @@ EDIT_SCHEMA = {
                    "overrides": {"type": "array", "items": {"type": "string"}}},
     "required": ["keep", "hook", "reason", "overrides"],
 }
-EDIT_PROMPT = """You are the best YouTube Shorts editor in the courtroom-clip niche.
-Your cut decides retention. You get the numbered transcript lines around one
-Judge Boyd moment, each with its speaker and duration. Choose which lines to
-KEEP. Kept lines play in their original order with the gaps between them cut.
+EDIT_PROMPT = """You cut a YouTube Short from Judge Boyd's courtroom for retention. You get
+`moment` (the exchange the Short is built around) and the numbered transcript
+lines of the hearing around it, each with speaker and seconds. Choose which
+lines to KEEP; they play in original order with the gaps between them cut.
 
-Edit for retention:
-- The first 3 seconds decide everything AND must tell a stranger what this is:
-  who did what ("you went after hours and used a crowbar to go into a church").
-  Open on Boyd's sharpest line that carries that setup - a pointed callout or
-  question - never on paperwork, a greeting or a name. A punchy question with
-  no context ("does that require a crowbar?") is weaker than one that says what
-  happened.
-- Pull the best moments from ANYWHERE in the hearing you are given - other
-  callouts, his worst excuses, a laugh, Boyd's burn in the ruling - as long as
-  each one raises the stakes or gets a reaction. It should feel like one story
-  getting worse for him, not two clips glued together.
-- Keep the back-and-forth that makes people pick a side: the excuse, Boyd
-  putting a hole in it, the answer that makes it worse.
-- Cut filler, repeated points, procedure, lawyers talking over nothing, and any
-  line that doesn't move the fight forward. Every kept line must earn its seconds.
-- Keep short reactions that land ("No, ma'am.") when they sell the moment.
-- End on the punch: look through the WHOLE hearing you are given, including
-  Boyd's ruling, for the line that lands hardest - a burn, a zinger inside the
-  ruling ("no contact with any churches after hours"), the catch, the
-  consequence, or the sentence. The ending may come minutes after the exchange;
-  jumping there is fine. NEVER end on
-  a hypothetical or one half of a choice ("I will sentence him to three years
-  in prison or ...") - that states an outcome that did not happen.
-- FLOW (Nathan 2026-09-28, on a cut that jumped "I just didn't go" -> "it was
-  like five or six o'clock and I just left": "edited weird"): read your cut
-  aloud exactly as the viewer hears it. Every kept line must make sense right
-  after the one before it. If you keep an answer, keep what it answers; if a
-  line only makes sense with the line before it ("I actually went over there"),
-  keep both or neither. A cut must never create a contradiction or a logic gap.
-  Don't start on a connector ("I mean", "and", "so") without its setup.
-- PACING: at most 2 cuts in any 10 seconds, and no kept stretch under ~2 s
-  unless it is the punchline. Fewer, longer stretches beat many soundbites.
-- Never reorder; you only choose a subset.
-The lines marked "opener" and "ending" are the rule-based editor's picks, and
-"in_rule_cut" is its whole cut. If you know better - a sharper hook, a stronger
-ending, a line it kept that drags, opening on the defendant's line because it
-hooks harder - OVERRIDE it: keep what you judge best and list each override
-with its reason in "overrides" (e.g. "ending: ends on his 'No, ma'am' - lands
-harder than the sentence"). Fixed, not yours to override: the kept lines play
-in original order, and their durations must add up to 44-55 seconds (padding
-is added on top).
+- Keep every line of moment.exchange.
+- The first kept line is Boyd's. In 3 seconds it tells a stranger who did
+  what: her pointed callout or question that names what happened - not a
+  greeting, a name, paperwork, or a bare question with no context.
+- Keep the back-and-forth: the excuse, Boyd putting a hole in it, the answer
+  that makes it worse. A stronger callout or excuse from elsewhere in the
+  lines may join only if it escalates the same story.
+- Cut filler, repeats, procedure and lawyers talking over nothing. Keep a
+  short reaction when it lands.
+- End on the consequence when one is ordered in these lines (jail time,
+  custody, bond revoked): the whole sentence, even if it comes minutes later.
+  Only when none is ordered, end on Boyd's burn or the catch. Never end on a
+  hypothetical or half a choice ("three years in prison or ...").
+- Flow: read the cut aloud as the viewer hears it. Every kept line follows
+  from the one before. Keep what an answer answers; keep a line that needs
+  its setup with that setup, or drop both. A cut never creates a
+  contradiction or a gap in logic. Never start a stretch mid-sentence or on a
+  connector ("and", "so", "I mean").
+- Pacing: at most 2 cuts in any 10 s (a trimmed pause is a cut), and no
+  stretch between cuts under 2 s except the last. Fewer, longer stretches.
+- The kept lines add up to 44-55 s. Never reorder.
+
+Lines with role "opener" / "ending" are the rule editor's picks ("in_rule_cut"
+is its whole cut); they are kept unless you override them. To override, add
+"opener: why" or "ending: why" to "overrides".
 Return JSON {"keep": [line numbers], "hook": "the first line in a few words",
-"reason": "one sentence on the edit", "overrides": ["what: why", ...]}.
+"reason": "one sentence on the edit", "overrides": ["ending: why", ...]}.
 """
 
 
@@ -1125,8 +1115,9 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                     and _line_speaker(lines[nxt], speakers) != _line_speaker(lines[ending_last], speakers)):
                 kept.add(nxt)
         if choose is not None:
-            kept, brain_note = _brain_cut(choose, lines, kept, opener, opener_last, ending, ending_last,
-                                          window, speakers, dur, lo_s, hi_s)
+            kept, brain_note = _brain_cut(
+                choose, lines, kept, opener, opener_last, ending, ending_last, window, speakers, dur, lo_s, hi_s,
+                segments=lambda ids: _segments_for([lines[k] for k in sorted(ids)], words, c), words=words)
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
                 # the brain chose its own ending (an override): its last line is the ending
@@ -1217,24 +1208,51 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 
 
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
-               dur, lo_s, hi_s):
-    """Ask the brain for the cut; keep it only if every guardrail holds."""
+               dur, lo_s, hi_s, segments=None, words=None):
+    """Ask the brain for the cut; keep it only if every guardrail holds.
+
+    `segments(ids)` returns the source ranges the kept lines really play as
+    (_segments_for); pacing is measured on those. Without it each run of
+    adjacent lines counts as one stretch."""
     # The whole hearing around the banger, through Boyd's ruling: the best
-    # ending is often minutes later (crowbar 2026-09-28: "no contact with any
-    # churches after hours" came ~70 s after the rule editor's ending and the
-    # brain never saw it). Capped so the brief stays readable.
+    # ending is often minutes after the rule editor's. Capped so the brief
+    # stays readable.
     lo_t = lines[opener].start - 90.0
     hi_t = max(lines[ending_last].end + 20.0, lines[opener].start + 480.0)
     cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t]
     if len(cands) > 180:
         cands = sorted(cands, key=lambda k: abs(lines[k].start - lines[opener].start))[:180]
         cands.sort()
-    must = set(range(opener, opener_last + 1)) | set(range(ending, ending_last + 1))
     rows = [{"n": k, "speaker": _line_speaker(lines[k], speakers),
              "seconds": round(lines[k].end - lines[k].start, 1), "text": censor(lines[k].text),
              "role": "opener" if k in range(opener, opener_last + 1)
              else "ending" if k in range(ending, ending_last + 1) else "",
              "in_rule_cut": k in rule_kept} for k in cands]
+
+    def stretches(keep: set[int]) -> list[float]:
+        """Output seconds between real cuts; a zero-gap join is not a cut."""
+        if segments is not None:
+            out: list[float] = []
+            prev = None
+            for seg in segments(keep):
+                if prev is not None and abs(seg.start_s - prev.end_s) <= 1e-3:
+                    out[-1] += seg.duration
+                else:
+                    out.append(seg.duration)
+                prev = seg
+            return out
+        runs: list[list[int]] = []
+        for k in sorted(keep):
+            if runs and k == runs[-1][-1] + 1:
+                runs[-1].append(k)
+            else:
+                runs.append([k])
+        return [dur(set(r)) for r in runs]
+
+    def ends_sentence(line: _Line) -> bool:
+        last = line.words[-1]
+        return bool(_END.search(last.w)) or bool(words is not None and getattr(words[last.i], "sent_end", False))
+
     error = ""
     for _ in range(2):
         try:
@@ -1244,41 +1262,39 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         keep = {int(k) for k in (picked or {}).get("keep") or [] if int(k) in cands}
         overrides = [str(o) for o in (picked or {}).get("overrides") or []]
         # Nathan 2026-09-28: "if opus knows something would be better but is
-        # limited because of the rules then over ride it". The opener, ending
-        # and Boyd-first rules are the rule editor's heuristics: an override
-        # with a reason replaces them. Length and order stay fixed.
-        said = " ".join(overrides).lower()
-        if not any(w in said for w in ("opener", "open", "hook", "first")):
+        # limited because of the rules then over ride it". Only an explicit
+        # "opener: ..." / "ending: ..." override drops the rule editor's line;
+        # length, order and Boyd-first stay fixed.
+        said = {o.split(":", 1)[0].strip().lower() for o in overrides if ":" in o}
+        if "opener" not in said:
             keep |= set(range(opener, opener_last + 1))
-        if not any(w in said for w in ("ending", "end", "last", "close")):
+        if "ending" not in said:
             keep |= set(range(ending, ending_last + 1))
-        problems = []
         if not keep:
-            problems.append("no lines kept")
-            error = "; ".join(problems)
+            error = "no lines kept"
             continue
-        d = dur(keep)
-        # choppiness, measured on the cut as it plays: stretches of adjacent
-        # kept lines, and how many cuts land in any 10 s of output
+        problems = []
         order = sorted(keep)
-        stretches, t, cuts_at = [], 0.0, []
-        start = order[0]
-        for a, b in zip(order, order[1:] + [None]):
-            if b is None or b != a + 1:
-                span = dur(set(range(start, a + 1)) & keep)
-                stretches.append(span)
-                t += span
-                if b is not None:
-                    cuts_at.append(t)
-                    start = b
+        d = dur(keep)
+        spans = stretches(keep)
+        cuts_at = [sum(spans[:i + 1]) for i in range(len(spans) - 1)]
         dense = max((sum(1 for c in cuts_at if x <= c < x + 10.0) for x in cuts_at), default=0)
-        short = [round(x, 1) for x in stretches[:-1] if x < 1.8]
+        short = [round(x, 1) for x in spans[:-1] if x < 1.8]
         if dense > 2:
-            problems.append(f"{dense} cuts inside 10 s of the Short - too choppy (max 2); keep longer stretches")
+            problems.append(f"{dense} cuts inside 10 s of the Short (trimmed pauses count) - max 2; "
+                            "keep longer stretches")
         if len(short) > 1:
             problems.append(f"stretches of {short} s between cuts are too short to follow")
-        if _DANGLING.search(lines[max(keep)].text):
-            problems.append(f"the cut ends mid-choice on '{lines[max(keep)].text[-40:]}' - finish the thought")
+        for k in order:
+            p = k - 1
+            if (k != opener and p >= 0 and p not in keep and lines[p].window == lines[k].window
+                    and lines[k].start - lines[p].end <= 1.0 and not ends_sentence(lines[p])):
+                problems.append(f"line {k} starts mid-sentence ('{censor(lines[k].text)[:40]}'): "
+                                f"keep line {p} too or start elsewhere")
+        if speakers and _line_speaker(lines[order[0]], speakers) != _BOYD:
+            problems.append(f"the first kept line ({order[0]}) is not Boyd's")
+        if _DANGLING.search(lines[order[-1]].text):
+            problems.append(f"the cut ends mid-choice on '{lines[order[-1]].text[-40:]}' - finish the thought")
         if not lo_s <= d <= hi_s:
             problems.append(f"the kept lines play {d:.1f} s; it must be {lo_s:.0f}-{hi_s:.0f} s")
         if not problems:
