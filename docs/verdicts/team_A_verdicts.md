@@ -676,3 +676,17 @@ arrows and composition. Final corrected image approval remains pending.
 Evidence: .unlazy/packaging-correction-2026-09-22; assets/reference/short_cover_moore.png;
 out/review/2026-09-22_Porus-package. Latest correction supersedes bare FOUR YEARS /
 TEXTING HER for this long-form. FOUR YEARS remains the two-word vertical cover stamp.
+
+P52 (2026-09-28): First Moore set from the new generator (cover_gen, codex
+gpt-6-astra, real frame + Audit style ref): *"yeah looks good compared to what it
+made but honestly that video and the 3rd thumbnail is just retarded because idek
+who would click on that but other than that really good"*. Generator direction
+APPROVED. C text "SURGERY IN EUROPE" rejected as unclickable -> R61 click check.
+Moore as a video judged weak (finder scores its shifting-story exchange 7; a
+prompt calibration to push it under 6 dropped Porus to 5 and did not move Moore,
+so it was reverted - open question whether shifting-story caught lies like this
+count). Follow-up same message thread: *"it would be a whole lot better if the
+pictures it got of the judge and defendant were better like if the judge always
+looks upset angry or displeased thats good and then defendant should be fitting
+to whatever the title is"* -> expression-based frame choice.
+

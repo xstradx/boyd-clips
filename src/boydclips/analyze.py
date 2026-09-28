@@ -542,6 +542,14 @@ class Analyzer:
         return self._complete("find_bangers", banger_finder.VERSION, banger_finder.PROMPT,
                               window_text, banger_finder.SCHEMA, reserve=False)
 
+    def packaging_click_check(self, options: dict[str, Any]) -> dict[str, Any]:
+        """A stranger's click score for each title + thumbnail pair (no transcript)."""
+        from . import locked_packaging
+        self.prompt_versions["packaging_click_check"] = locked_packaging.TITLE_VERSION
+        return self._complete("packaging_click_check", locked_packaging.TITLE_VERSION,
+                              locked_packaging.CLICK_PROMPT, json.dumps(options, ensure_ascii=False),
+                              locked_packaging.CLICK_SCHEMA)
+
     def packaging_titles(self, context: dict[str, Any], previous_error: str = "") -> dict[str, str]:
         """The brain writes the A/B/C titles; locked_packaging.check_titles gates them."""
         from . import locked_packaging

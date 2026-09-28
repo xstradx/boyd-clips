@@ -91,6 +91,32 @@ cover_text: 1-4 words for the vertical Short's cover, max 24 characters. Pick
   payoff ("8 MONTHS"). Her words must be copied from the transcript.
 Return JSON {"A", "B", "C", "B_thumb", "C_banner", "cover_text"}.
 """
+# Nathan 2026-09-28 on the Moore C thumbnail ("SURGERY IN EUROPE"): "idek who
+# would click on that". The title rules can't decide clickability, so a second
+# brain call judges each pair the way a scroller meets it: title + thumbnail
+# words only, no transcript, no legal background.
+CLICK_MIN = 6
+CLICK_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {label: {"type": "object", "additionalProperties": False,
+                           "properties": {"score": {"type": "integer"}, "reason": {"type": "string"}},
+                           "required": ["score", "reason"]} for label in ("A", "B", "C", "cover")},
+    "required": ["A", "B", "C", "cover"],
+}
+CLICK_PROMPT = """You are an ordinary YouTube viewer scrolling on your phone. You
+know nothing about law and nothing about this case. For each option below you see
+ONLY a video title and the big words printed on its thumbnail (the cover option
+is a vertical Short: just its big words). Would you stop and click?
+Score each 1-10, honestly: most court clips are 3-5. Big words that are a random
+detail with no context (e.g. "SURGERY IN EUROPE"), a legal label, or something
+you need the case to understand score 2-3. Words that make you instantly curious
+or judgmental about a person score 7+.
+This channel's audience skews older, and a big concrete sentence ("8 MONTHS IN
+JAIL", "FOUR YEARS") is a proven draw for them - never mark an option down for
+revealing the outcome. The cover option is shown in the Shorts feed with its
+short title. One short reason each.
+Return JSON {"A": {"score", "reason"}, "B": {...}, "C": {...}, "cover": {...}}.
+"""
 _STOP = set("a an the i you he she it we they me him her us them my your his its our "
             "their is am are was were be been do did does to of in on at for and or but "
             "so that this why how when what with would could should not no".split())
@@ -170,11 +196,12 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             raise ValueError(f"C_banner '{c_banner}' must be 2-3 words, max 22 chars")
         names("C_banner", c_banner)
         if transcript_text:
+            # Anchored, not transcribed: at least one real word from the hearing
+            # ("TEXTED HER AGAIN", "EUROPE EXCUSE"); framing words are free.
             source = _normal(transcript_text)
-            missing = [w for w in _normal(c_banner).split()
-                       if len(w) >= 4 and w not in _STOP and not _prefix_in(w, source)]
-            if missing:
-                raise ValueError(f"C_banner words not in the transcript: {missing}")
+            content = [w for w in _normal(c_banner).split() if len(w) >= 4 and w not in _STOP]
+            if content and not any(_prefix_in(w, source) for w in content):
+                raise ValueError(f"C_banner '{c_banner}' has no word from the hearing")
     cover = None
     if titles.get("cover_text"):
         # Nathan 2026-09-28, Boyd's line or the outcome on the cover: "depends".
@@ -620,23 +647,66 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
         }
         if case.get("banger"):          # the finder's pick: the exchange to build around
             context["best_moment"] = case["banger"]
-        error = ""
-        for _ in range(3):          # up to two retries, each told what failed
+        error, best, rule_error = "", None, ""
+        rule_tries = click_rounds = 0
+        while rule_tries < 3 and click_rounds < 3:   # rule fixes and click rewrites budgeted apart
             titles = analyzer.packaging_titles(context, error)
             try:
-                check_titles(titles, _durations_of(pkg), forbidden, text)
-                break
+                copy = check_titles(titles, _durations_of(pkg), forbidden, text)
             except ValueError as exc:
-                error, titles = str(exc), None
-        if titles is None:
-            raise ValueError(f"brain titles failed the title rules three times: {error}")
+                rule_tries += 1
+                error = rule_error = str(exc)
+                continue
+            click_rounds += 1
+            clicks = _click_check(analyzer, copy, pkg)
+            low = {k: v for k, v in (clicks or {}).items() if int(v.get("score", 0)) < CLICK_MIN}
+            worst = min((int(v.get("score", 0)) for v in (clicks or {}).values()), default=10)
+            if best is None or worst > best[2]:
+                best = (titles, clicks, worst)
+            if not low:
+                break
+            error = "A stranger would not click: " + "; ".join(
+                f"{k} scored {v.get('score')} ({v.get('reason')})" for k, v in low.items()) + \
+                ". Rewrite those so a stranger instantly wants to see this person and what happened."
+        if best is None:
+            raise ValueError(f"brain titles failed the title rules three times: {rule_error}")
+        titles, clicks, worst = best
+    else:
+        clicks = saved.get("click_check") if titles is not None else None
     if titles is not None:
         pkg = build(fields, text, titles=titles, forbidden=forbidden)
+        if clicks:
+            # Advisory record, not part of validate(): a pair under CLICK_MIN
+            # after three tries is shipped for review, flagged, never hidden.
+            pkg["click_check"] = {"scores": clicks, "min_required": CLICK_MIN,
+                                  "weak": sorted(k for k, v in clicks.items()
+                                                 if int(v.get("score", 0)) < CLICK_MIN)}
     record = {"signature": signature, "fields": pkg["fields"]}
     if titles is not None:
-        record.update(title_signature=_title_signature(signature, pkg), titles=pkg["brain_titles"])
+        record.update(title_signature=_title_signature(signature, pkg), titles=pkg["brain_titles"],
+                      click_check=(pkg.get("click_check") or {}).get("scores"))
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     return pkg
+
+
+def _click_check(analyzer, copy: dict, pkg: dict) -> dict | None:
+    """Stranger-click scores for the A/B/C pairs and the cover, or None when
+    the analyzer has no critic (tests, legacy)."""
+    if not callable(getattr(analyzer, "packaging_click_check", None)):
+        return None
+    visible = {p["label"]: p["thumbnail_text"] for p in pkg["packaging_pairs"]}
+    options = {
+        "A": {"title": copy["titles"][0], "thumbnail_words": visible["A"]},
+        "B": {"title": copy["titles"][1], "thumbnail_words": copy.get("B_thumb") or visible["B"]},
+        "C": {"title": copy["titles"][2], "thumbnail_words": copy.get("C_banner") or visible["C"]},
+        "cover": {"short_title": copy["titles"][1],
+                  "thumbnail_words": copy.get("cover_text") or copy.get("B_thumb") or visible["B"]},
+    }
+    result = analyzer.packaging_click_check(options)
+    if not isinstance(result, dict):
+        return None
+    return {k: {"score": int((result.get(k) or {}).get("score", 0)),
+                "reason": str((result.get(k) or {}).get("reason", ""))} for k in options}
 
 
 def _durations_of(pkg: dict) -> list[str]:

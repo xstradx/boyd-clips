@@ -1613,3 +1613,25 @@ the selftest suite when a row lies.
 | `scripts/make_thumbnail_quiet.py` | ORPHAN | R16 — the only transcript-grep refusal, dead |
 | `scripts/pick_reaction.py` | ORPHAN | superseded by `tools/expression.py` |
 | `scripts/thumb_Q3_detail.py` | ORPHAN | the old builder; called `verify_set.py`; called by nothing |
+
+---
+
+### R61 - every title + thumbnail pair has to make a stranger click
+
+2026-09-28, on the Moore set's third thumbnail ("SURGERY IN EUROPE"): *"that
+video and the 3rd thumbnail is just retarded because idek who would click on
+that"*.
+
+CHECK: **AUTOMATED, model-judged.** `locked_packaging._click_check` runs a
+separate brain call that sees only what a scroller sees (title + thumbnail words;
+the cover with its short title; no transcript) and scores each pair 1-10.
+Anything under `CLICK_MIN` (6) is rewritten with the reason attached; rule
+retries and click rewrites have separate budgets. A pair still under 6 after
+three rounds ships FLAGGED in `pkg["click_check"]["weak"]` for Nathan's review,
+never hidden. The critic is told the older audience likes a big concrete
+sentence, so B is not marked down for revealing the outcome. Measured on Moore:
+C went "SURGERY IN EUROPE" -> "YEAR-LONG CUSTODY" (3) -> "SKIPPED 5 MONTHS" (5);
+B 7; the case itself stays weak (A, C flagged) - consistent with his verdict.
+NOT AUTOMATED: whether the critic's taste matches his; his verdicts are the
+ground truth (docs/verdicts/team_A_verdicts.md).
+

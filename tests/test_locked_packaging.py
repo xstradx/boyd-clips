@@ -386,7 +386,7 @@ def test_brain_thumb_text_replaces_dead_charge_labels():
     ({"B_thumb": "Motion to revoke granted"}, "jargon"),
     ({"B_thumb": "Probation revoked"}, "must state the sentence"),
     ({"C_banner": "ASSAULT FAMILY HOUSEHOLD MEMBER"}, "2-3 words"),
-    ({"C_banner": "stole a truck"}, "not in the transcript"),
+    ({"C_banner": "stole a truck"}, "no word from the hearing"),
 ])
 def test_brain_thumb_text_rules(patch, msg):
     with pytest.raises(ValueError, match=msg):
@@ -410,3 +410,35 @@ def test_cover_text_is_boyds_line_or_the_outcome(cover, expect):
 def test_cover_text_rejects_invented_or_long(cover, msg):
     with pytest.raises(ValueError, match=msg):
         locked.build(FIELDS, TEXT, titles={**BRAIN, "cover_text": cover})
+
+
+# --- stranger click check (Nathan 2026-09-28: "idek who would click on that") ---
+
+def _clicks(**scores):
+    base = {k: {"score": 8, "reason": "ok"} for k in ("A", "B", "C", "cover")}
+    for k, v in scores.items():
+        base[k] = {"score": v, "reason": "random detail"}
+    return base
+
+
+def test_low_click_score_triggers_a_rewrite_told_why(tmp_path):
+    better = {**BRAIN, "C": "Judge Boyd SNAPS at Man Who Never Once Checked In"}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
+                               packaging_titles=Mock(side_effect=[BRAIN, better]),
+                               packaging_click_check=Mock(side_effect=[_clicks(C=3), _clicks()]))
+    pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
+    assert analyzer.packaging_titles.call_count == 2
+    assert "C scored 3" in analyzer.packaging_titles.call_args_list[1].args[1]
+    assert pkg["brain_titles"]["C"] == better["C"] and pkg["click_check"]["weak"] == []
+    seen = analyzer.packaging_click_check.call_args_list[0].args[0]
+    assert "transcript" not in json.dumps(seen) and set(seen) == {"A", "B", "C", "cover"}
+
+
+def test_still_weak_after_three_tries_keeps_the_best_and_flags_it(tmp_path):
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
+                               packaging_titles=Mock(return_value=BRAIN),
+                               packaging_click_check=Mock(side_effect=[_clicks(C=2), _clicks(C=4), _clicks(C=3)]))
+    pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
+    assert analyzer.packaging_titles.call_count == 3
+    assert pkg["click_check"]["weak"] == ["C"] and pkg["click_check"]["scores"]["C"]["score"] == 4
+    locked.validate(pkg)

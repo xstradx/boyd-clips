@@ -323,8 +323,10 @@ def test_produce_writes_a_full_case_vertical_source_from_the_downloaded_source(t
     assert out.is_file()
 
     # no extra model calls: packaging fields + brain titles (2026-09-28), nothing else.
-    assert [c[0] for c in pipe._analyzer.mock_calls] == ["packaging_fields", "packaging_titles"]
-    assert seen["analyzer_calls_at_vertical"] == 2
+    # + the stranger click check on the titles (2026-09-28)
+    assert [c[0] for c in pipe._analyzer.mock_calls] == ["packaging_fields", "packaging_titles",
+                                                        "packaging_click_check"]
+    assert seen["analyzer_calls_at_vertical"] == 3
 
     # manifest outputs and REVIEW.txt carry the file.
     manifest = json.loads((result["review_dir"] / "manifest.json").read_text(encoding="utf-8"))
