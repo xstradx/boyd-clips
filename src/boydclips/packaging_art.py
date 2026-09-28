@@ -1,4 +1,14 @@
-"""Fixed packaging compositions. These functions never edit video or choose cuts."""
+"""Fixed packaging compositions - the LOCAL COMPOSITOR, off by default.
+
+Nathan rejected what this produced, 2026-09-24: "you ruined those short
+thumbnails" (it enlarged 63-83 px faces 4-6x with Lanczos). The default route is
+src/boydclips/cover_gen.py: image-model generation from the real hearing frame
+plus style references (the Moore recipe). Nothing in the default path calls
+landscape() or cover(); `packaging.thumbnail.local_compositor: true` brings them
+back for comparison only - publish still refuses compositor output.
+
+These functions never edit video or choose cuts.
+"""
 from __future__ import annotations
 
 import math
@@ -15,40 +25,15 @@ COVER_LAYOUT = "moore_large_faces_white_red_v1"
 
 
 def choose_frame(candidates, judge_crop):
-    """Reject bilateral blinks and reading poses before judging sharpness."""
-    tool_dir=str(ROOT/'tools')
-    if tool_dir not in sys.path:sys.path.insert(0,tool_dir)
-    import expression
-    from PIL import ImageFilter,ImageStat
-    w,h,x,y=map(int,judge_crop.removeprefix('crop=').split(':'))
-    ranked=[]
-    for path in candidates:
-        with Image.open(path) as raw:
-            tile=raw.crop((x,y,x+w,y+h)).convert('RGB')
-        faces=expression.blendshapes(np.asarray(tile)[:,:,::-1].copy())
-        if not faces:continue
-        face=max(faces,key=lambda f:f['box'][2]*f['box'][3]);shapes=face['shapes']
-        if expression.eyes_shut(shapes) or shapes.get('_headDown',0)>.45:continue
-        sharp=ImageStat.Stat(tile.convert('L').filter(ImageFilter.FIND_EDGES)).stddev[0]
-        ranked.append((expression.penalty(shapes),-sharp,path))
-    if not ranked:raise ValueError('No open-eye, forward-facing Boyd frame; choose a different source moment')
-    return min(ranked,key=lambda row:row[:2])[2]
+    """Moved to thumbnail.choose_frame (shared frame prep); kept as an alias."""
+    from .thumbnail import choose_frame as shared
+    return shared(candidates, judge_crop)
 
 
 def subject_face(image: Image.Image, role: str) -> tuple[float, float, float, float]:
-    """Reuse the local identity detector; refuse distant-face geometric guesses."""
-    tool_dir = str(ROOT / "tools")
-    if tool_dir not in sys.path:
-        sys.path.insert(0, tool_dir)
-    import identity
-    rows = identity.faces_in(np.asarray(image.convert('RGB'))[:, :, ::-1].copy(), score=.6)
-    faces = [tuple(map(float, row[:4])) for row in rows
-             if .06 < (row[0] + row[2]/2)/image.width < .94]
-    if not faces:
-        raise ValueError(f"Packaging needs a measured {role} face; choose another source frame")
-    faces.sort(key=lambda f: f[2]*f[3], reverse=True)
-    # The defendant stands at the left lectern; counsel is the other large face.
-    return min(faces[:2], key=lambda f: f[0]) if role == 'defendant' else faces[0]
+    """Moved to thumbnail.subject_face (shared frame prep); kept as an alias."""
+    from .thumbnail import subject_face as shared
+    return shared(image, role)
 
 
 def closeup(image: Image.Image, face, size: tuple[int, int], fraction=.46):

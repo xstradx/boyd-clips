@@ -547,6 +547,14 @@ class Pipeline:
         from . import locked_packaging
         log.info("  package: three source-backed A/B/C concepts; transcript fields only")
         pkg = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir)
+        # The Short cover stamp is 1-4 words, checked before any render (the
+        # compositor used to refuse a long stamp only after both renders).
+        from . import cover_gen
+        if pkg.get("packaging_mode") == locked_packaging.VERSION:
+            try:
+                cover_gen.require_cover_text(pkg.get("short_cover_text"))
+            except cover_gen.CoverGenError as exc:
+                raise EditorialHoldError(f"{case_key}: {exc}") from exc
         if not pkg["hook_verified"]:
             log.warning(
                 "  package: hook line not found verbatim in transcript — "
@@ -886,11 +894,23 @@ class Pipeline:
 
     def _short_only_cover(self, source: Path, offset: float, case: dict[str, Any],
                           review_dir: Path, pkg: dict[str, Any], short_path: Path) -> dict[str, Any]:
-        """Use the existing source portrait compositor for one vertical cover."""
+        """One vertical cover, prepared for generation (nothing generated here).
+
+        Default: the Moore-recipe cover step from the real frame, PENDING until
+        `boyd thumbs ... --approve`. The local compositor below it runs only
+        with packaging.thumbnail.local_compositor on (rejected 2026-09-24)."""
         from PIL import Image
         from . import packaging_art
 
         cfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
+        if not cfg.get("local_compositor"):
+            from . import cover_gen
+            try:
+                cover_gen.prepare(source, offset, case, pkg, review_dir, cfg,
+                                  landscape=False, cover=True)
+            except ValueError as exc:
+                raise EditorialHoldError(f"Short cover cannot be prepared: {exc}") from exc
+            return cover_gen.bind_cover(review_dir, pkg, short_path)
         tiles = render.detect_tile_crops(source)
         if tiles is None:
             raise EditorialHoldError("Short cover needs identifiable Boyd and defendant tiles")
@@ -981,7 +1001,9 @@ class Pipeline:
                                 "short_cover": cover},
                     "sha256": {"short.mp4": readiness.sha256_file(Path(short["file_path"])),
                                "vertical_source.mp4": readiness.sha256_file(Path(vertical["file_path"])),
-                               "short_cover.png": readiness.sha256_file(Path(cover["file_path"]))}}
+                               # None while the generated cover waits for approval
+                               "short_cover.png": (readiness.sha256_file(Path(cover["file_path"]))
+                                                   if cover.get("file_path") else None)}}
         (review_dir / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         lines = [f"SHORT-ONLY REVIEW — {docket.video_id}",
@@ -997,7 +1019,9 @@ class Pipeline:
                   f"Source: {docket.url}", f"Source section: {source.resolve()} (offset {offset:.3f}s)",
                  f"Short: short.mp4 ({short['duration_s']:.3f}s)",
                  f"Title candidate: {short['title']}",
-                 f"Cover: short_cover.png ({pkg['short_cover_text']})",
+                 (f"Cover: {Path(cover['file_path']).name} ({pkg['short_cover_text']})" if cover.get("file_path")
+                  else f"Cover: generation PENDING ({pkg['short_cover_text']}) - nothing generated; "
+                       f"approve with: {cover.get('approve_command') or 'boyd thumbs --manifest <manifest> --approve'}"),
                  "Vertical source: vertical_source.mp4 (full downloaded case section)",
                  "Edit plan: short_plan.json and short_plan.txt",
                  f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
@@ -1098,7 +1122,10 @@ class Pipeline:
             sources.append((Path(str(thumb_path)).name, Path(str(thumb_path))))
         for label, path in (thumbnail.get("candidates") or {}).items():
             if label in "ABC" and len(label) == 1:
-                sources.append((f"{label}.png", Path(path)))
+                sources.append((f"{label}{Path(path).suffix.lower() or '.png'}", Path(path)))
+        # Generation waiting for approval: put the PENDING note in front of Nathan.
+        if (review_dir / "thumbs" / "PENDING.md").is_file():
+            sources.append(("THUMBNAILS-PENDING.md", review_dir / "thumbs" / "PENDING.md"))
         sources.append(("UPLOAD.txt", review_dir / "UPLOAD.txt"))
         sources.append(("thumbnail_copy.json", review_dir / "thumbnail_copy.json"))
         if result.get("workflow") == "short_only":
@@ -1106,7 +1133,7 @@ class Pipeline:
                            ("manifest.json", "REVIEW.txt", "short_plan.json", "short_plan.txt"))
         cover=((result.get("short") or {}).get("vertical_thumbnail") or {}).get("file_path")
         if cover:
-            sources.append(("short_cover.png",Path(cover)))
+            sources.append((f"short_cover{Path(cover).suffix.lower() or '.png'}",Path(cover)))
         elif (review_dir/"short_cover.png").is_file():
             sources.append(("short_cover.png",review_dir/"short_cover.png"))
         sources = list(dict(sources).items())
@@ -1120,7 +1147,7 @@ class Pipeline:
             }
             for name, source in sources:
                 if not source.is_file():
-                    if name in {"A.png","B.png","C.png","short_cover.png"}:
+                    if Path(name).stem in {"A","B","C","short_cover"}:
                         errors.append(f"{name}: required packaging file missing")
                     continue
                 try:
@@ -1139,6 +1166,7 @@ class Pipeline:
             if not errors and destination.is_dir():
                 managed_names = {
                     "longform.mp4", "short.mp4", "vertical_source.mp4", "PACKAGING.txt",
+                    "THUMBNAILS-PENDING.md",
                 }
                 image_suffixes = {".jpg", ".jpeg", ".png", ".webp"}
                 for old in destination.iterdir():
@@ -2161,7 +2189,13 @@ class Pipeline:
 
     def _produce_short_vertical_thumbnail(self, short_path: Path, directive: Any,
                                           review_dir: Path) -> dict[str, Any] | None:
-        """Consume an explicit configured-brain-approved local recipe; never spend credits."""
+        """Consume an explicit configured-brain-approved local recipe; never spend credits.
+
+        This stacks two frames locally (short_thumbnail.build) - a compositor,
+        so it only runs with packaging.thumbnail.local_compositor on. By default
+        the cover is the generated one bound in _default_short_cover."""
+        if not (self.cfg.get("packaging.thumbnail", {}) or {}).get("local_compositor"):
+            return None
         if (review_dir/'packaging-subjects.json').is_file():
             return None  # The locked source-portrait cover is made after the Short.
         if not directive:
@@ -2183,14 +2217,24 @@ class Pipeline:
         return record
 
     def _default_short_cover(self, review_dir: Path, pkg: dict, result: dict) -> None:
+        """Bind the Short cover to the generation package; generate nothing.
+
+        The cover step (defendant top, Boyd bottom, no arrow) was planned with
+        the A/B/C steps from the same real frame; here it is bound to the
+        rendered Short's hash and waits for `boyd thumbs ... --approve`."""
         from .locked_packaging import validate
-        pair=validate(pkg)['B']
-        short=result['short']
-        short['vertical_thumbnail_required']=True
-        from .packaging_art import COVER_LAYOUT
-        short['vertical_thumbnail_layout']=COVER_LAYOUT
-        short['vertical_thumbnail']=short_thumbnail.build_default(
-            review_dir,pkg['short_cover_text'],Path(short['file_path']))
+        validate(pkg)
+        short = result['short']
+        short['vertical_thumbnail_required'] = True
+        if (self.cfg.get("packaging.thumbnail", {}) or {}).get("local_compositor"):
+            # Rejected 2026-09-24 ("you ruined those short thumbnails"); comparison only.
+            from .packaging_art import COVER_LAYOUT
+            short['vertical_thumbnail_layout'] = COVER_LAYOUT
+            short['vertical_thumbnail'] = short_thumbnail.build_default(
+                review_dir, pkg['short_cover_text'], Path(short['file_path']))
+            return
+        from . import cover_gen
+        short['vertical_thumbnail'] = cover_gen.bind_cover(review_dir, pkg, Path(short['file_path']))
 
     def _repeat_tiebreak(self, video_id: str, eligible: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Re-order ELIGIBLE candidates so a repeat defendant wins only inside
@@ -2262,8 +2306,19 @@ class Pipeline:
         """Build a fresh image; never accept an old file after a failed rebuild."""
         from . import locked_packaging
         if pkg.get("packaging_mode") == locked_packaging.VERSION:
-            return thumbnail.build_locked_pairs(source, offset, case, pkg, review_dir,
-                                                self.cfg.get("packaging.thumbnail", {}) or {})
+            tcfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
+            if tcfg.get("local_compositor"):
+                # Rejected 2026-09-24; only for side-by-side comparison. Publish
+                # refuses its output.
+                log.warning("  thumbnail: packaging.thumbnail.local_compositor is ON - "
+                            "compositor output is not publishable")
+                return thumbnail.build_locked_pairs(source, offset, case, pkg, review_dir, tcfg)
+            # Default: generation from real frames (the Moore recipe), behind
+            # the spend gate. This writes prompts, frames and hashes and STOPS
+            # at "generation pending"; `boyd thumbs ... --approve` generates.
+            from . import cover_gen
+            prepared = cover_gen.prepare(source, offset, case, pkg, review_dir, tcfg)
+            return cover_gen.pending_block(prepared, pkg)
         hook_at = max(0.0, case["hook_start_s"] - offset)
         white, yellow = split_thumbnail_quote(pkg)
         target = review_dir / "thumbnail_quote.jpg"
@@ -3022,8 +3077,13 @@ class Pipeline:
 
             manifest_path = Path(result["review_dir"]) / "manifest.json"
             try:
+                # A thumbnail set waiting for generation approval is NOT a
+                # readiness failure; it comes back as a note. Approval and
+                # publish still refuse until it is generated and reviewed.
                 evidence = readiness.validate_candidate_bundle(manifest_path)
                 result["readiness"] = evidence
+                for note in evidence.get("notes") or []:
+                    log.info("  readiness note: %s", note)
             except readiness.ReadinessError as exc:
                 result["readiness"] = {"ready": False, "error": str(exc)}
                 log.error("  candidate bundle is not ready: %s", exc)

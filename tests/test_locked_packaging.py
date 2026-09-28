@@ -165,9 +165,9 @@ def rendered(tmp_path, monkeypatch):
     monkeypatch.setattr(thumbnail.render, "detect_tile_crops",
                         lambda *a: ("crop=640:720:0:0", "crop=640:720:640:0"))
     monkeypatch.setattr(thumbnail, "_judge_tile_side", lambda *a: ("right", "fixture identity"))
-    from boydclips import packaging_art
-    monkeypatch.setattr(packaging_art, "subject_face", lambda *a: (210,160,160,180))
-    monkeypatch.setattr(packaging_art, "choose_frame", lambda candidates,*a: candidates[0])
+    # Frame prep is shared (thumbnail.prepare_packaging_frames) since 2026-09-28.
+    monkeypatch.setattr(thumbnail, "subject_face", lambda *a: (210,160,160,180))
+    monkeypatch.setattr(thumbnail, "choose_frame", lambda candidates,*a: candidates[0])
     pkg = locked.build(FIELDS, TEXT)
     result = thumbnail.build_locked_pairs(tmp_path / "source.mp4", 0, {"hook_start_s": 0}, pkg, tmp_path, {})
     return pkg, result
@@ -183,11 +183,20 @@ def test_three_actual_layouts_and_copy_binding(rendered):
             panels.append(im.crop((0, 0, 1280, 220)).tobytes())
     assert len(set(panels)) == 3
     assert result['variants']['A']['geometry']['arrow_on_defendant']
-    assert result['variants']['B']['geometry']['arrow_on_defendant']
     assert result['variants']['C']['geometry']['banner_only']
     data = {"packaging": pkg, "outputs": {"thumbnail": result,
             "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
+    # The (disabled) compositor still draws an arrow on B. Nathan 2026-09-28:
+    # the arrow is on A ONLY, so readiness now refuses that B.
+    assert result['variants']['B']['geometry']['arrow_on_defendant']
+    with pytest.raises(readiness.ReadinessError, match="B must not carry an arrow"):
+        readiness._require_packaging_pairs(data)
+    result['variants']['B']['geometry']['arrow_on_defendant'] = False
     assert set(readiness._require_packaging_pairs(data)) == set("ABC")
+    result['variants']['A']['geometry']['arrow_on_defendant'] = False
+    with pytest.raises(readiness.ReadinessError, match="A requires the defendant arrow"):
+        readiness._require_packaging_pairs(data)
+    result['variants']['A']['geometry']['arrow_on_defendant'] = True
     result["variants"]["C"]["title"] = pkg["packaging_pairs"][0]["title"]
     with pytest.raises(readiness.ReadinessError, match="locked title"):
         readiness._require_packaging_pairs(data)
@@ -207,6 +216,7 @@ def test_non_b_recommendation_sets_thumbnail_receipt_file_path(rendered, tmp_pat
 
 def test_old_or_word_swap_layouts_cannot_pass_as_locked(rendered):
     pkg, result = rendered
+    result["variants"]["B"]["geometry"]["arrow_on_defendant"] = False   # arrow is A only
     result["variants"]["C"]["layout"] = result["variants"]["A"]["layout"]
     with pytest.raises(readiness.ReadinessError, match="wrong locked layout"):
         readiness._require_candidates(result)

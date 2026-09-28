@@ -287,7 +287,11 @@ def test_receipt_allows_historical_vertical_direction_but_not_pending_review(tmp
     readiness.stamp_manifest(manifest_path)
     pending_receipt = hr.create_receipt(manifest_path, approved_review(manifest_path))
 
+    # 2026-09-28: the human look moved from candidate readiness to approval/
+    # publish - a pending review is a candidate, never a publishable bundle.
+    checked = readiness.validate_candidate_bundle(
+        manifest_path, probe=False, historical_receipt=pending_receipt,
+    )
+    assert checked["ready"] is True
     with pytest.raises(readiness.ReadinessError, match="full-size and phone-size"):
-        readiness.validate_candidate_bundle(
-            manifest_path, probe=False, historical_receipt=pending_receipt,
-        )
+        readiness._require_cover_review(short)

@@ -11,6 +11,9 @@
     boyd archive                snapshot the county's expiring 7-day jail data
     boyd approve <case_key> --concept A|B|C
                                 approve one exact title-thumbnail pair
+    boyd thumbs --case <key>    generated-thumbnail status (no spend)
+    boyd thumbs --case <key> --approve    generate the PENDING prompts (spends credits)
+    boyd thumbs --case <key> --reviewed   record the full-size + phone-size review
     boyd release-check <packet> verify selected files for manual Studio release
     boyd reject <case_key>      record rejection with a reason
     boyd stats                  reliability ledger and promotion readiness
@@ -346,6 +349,56 @@ def cmd_approve(args: argparse.Namespace) -> int:
     return 0 if report.get("complete") else 1
 
 
+def _thumbs_manifest(args: argparse.Namespace) -> Path:
+    """--manifest PATH, or the review folder of --case KEY (via its rendered clips)."""
+    if getattr(args, "manifest", None):
+        return Path(args.manifest).resolve()
+    cfg = load_config()
+    store = Store(cfg.path("paths.state_db"))
+    try:
+        rows = store._conn.execute(  # noqa: SLF001 -- narrow read, as cmd_approve does
+            "SELECT file_path FROM clips WHERE case_key = ?", (args.case,)).fetchall()
+    finally:
+        store.close()
+    for row in rows:
+        manifest = Path(row["file_path"]).resolve().parent / "manifest.json"
+        if manifest.is_file():
+            return manifest
+    raise FileNotFoundError(f"no review manifest found for case {args.case}; pass --manifest PATH")
+
+
+def cmd_thumbs(args: argparse.Namespace) -> int:
+    """Generated thumbnails: status (free), --approve (spends), --reviewed (records Nathan's look)."""
+    from . import cover_gen
+    if not (args.case or args.manifest):
+        print("choose one: boyd thumbs --case CASE_KEY  or  --manifest PATH")
+        return 2
+    try:
+        manifest = _thumbs_manifest(args)
+        if args.approve:
+            s = cover_gen.configured_settings()
+            runner = cover_gen.make_runner(s)
+            max_images = int(args.max_images or s["max_images_per_approval"])
+            only = [part.strip() for part in (args.only or "").split(",") if part.strip()] or None
+            print(f"generating with {runner.model}, at most {max_images} image(s) -> {manifest.parent}")
+            summary = cover_gen.approve_and_generate(manifest, runner, max_images=max_images, only=only, s=s)
+            print(json.dumps({k: summary[k] for k in ("steps", "images_generated_total", "model_calls_used",
+                                                      "qc_failures", "review_sheet")}, indent=2))
+            print("Look at them full size and at phone size, then: "
+                  f'boyd thumbs --manifest "{manifest}" --reviewed')
+            return 0
+        if args.reviewed:
+            review = cover_gen.record_review(manifest, reviewer=args.reviewer,
+                                             accept_qc_failures=args.accept_qc_failures)
+            print(f"visual review recorded for {', '.join(review['items'])} ({review['reviewed_at']})")
+            return 0
+        print(json.dumps(cover_gen.status(manifest), indent=2, ensure_ascii=False))
+        return 0
+    except (cover_gen.CoverGenError, FileNotFoundError, readiness.ReadinessError) as exc:
+        print(f"thumbs refused: {exc}", file=sys.stderr)
+        return 1
+
+
 def cmd_release_check(args: argparse.Namespace) -> int:
     try:
         result = readiness.check_manual_release(Path(args.packet))
@@ -639,6 +692,24 @@ def build_parser() -> argparse.ArgumentParser:
                          help="select a reviewed pair (default: package recommendation)")
     approve.add_argument("--reason", default="")
     approve.set_defaults(func=cmd_approve)
+
+    thumbs = sub.add_parser(
+        "thumbs", help="generated thumbnails: status, --approve (spends image credits), --reviewed")
+    thumbs.add_argument("--case", default=None, metavar="CASE_KEY")
+    thumbs.add_argument("--manifest", default=None, metavar="PATH",
+                        help="the review folder's manifest.json (instead of --case)")
+    thumbs.add_argument("--approve", action="store_true",
+                        help="Nathan's go-ahead: generate the PENDING prompts (spends image credits)")
+    thumbs.add_argument("--max-images", dest="max_images", type=int, default=None,
+                        help="cap for this approval (default packaging.thumbnail.generate.max_images_per_approval)")
+    thumbs.add_argument("--only", default=None,
+                        help="comma list of steps to (re)generate: A_base,B,C,A,cover")
+    thumbs.add_argument("--reviewed", action="store_true",
+                        help="record Nathan's full-size and phone-size review of the generated images")
+    thumbs.add_argument("--reviewer", default="Nathan")
+    thumbs.add_argument("--accept-qc-failures", dest="accept_qc_failures", action="store_true",
+                        help="with --reviewed: record the review even though automated QC flagged something")
+    thumbs.set_defaults(func=cmd_thumbs)
 
     release_check = sub.add_parser("release-check", help="check existing selected files; no production or upload")
     release_check.add_argument("packet", help="path to the existing manual release JSON packet")

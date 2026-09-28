@@ -64,7 +64,10 @@ def test_builder_decodes_to_9x16_with_valid_geometry_and_phone_safe_text(tmp_pat
     assert saved["sha256"] == readiness.sha256_file(output)
 
 
-def test_builder_marks_visual_review_pending_and_readiness_does_not_auto_pass_it(tmp_path):
+def test_builder_marks_visual_review_pending_and_publish_does_not_auto_pass_it(tmp_path):
+    """2026-09-28: a pending human review no longer fails CANDIDATE readiness
+    (nothing in the daily run ever wrote "passed", so no bundle could be ready);
+    the same review is required at approval/publish instead."""
     short, _output, record = build_thumbnail(tmp_path)
     assert record["visual_review"] == {
         "full_size": "pending",
@@ -72,27 +75,37 @@ def test_builder_marks_visual_review_pending_and_readiness_does_not_auto_pass_it
         "faces_covered": None,
         "station_burn_in": None,
     }
+    readiness._require_vertical_short_thumbnail(readiness_short(short, record))
     with pytest.raises(readiness.ReadinessError, match="visual review"):
-        readiness._require_vertical_short_thumbnail(readiness_short(short, record))
+        readiness._require_cover_review(readiness_short(short, record))
 
     record["visual_review"]["full_size"] = "passed"
     record["visual_review"]["phone_size"] = "passed"
-    readiness._require_vertical_short_thumbnail(readiness_short(short, record))
+    readiness._require_cover_review(readiness_short(short, record))
 
 
-def test_readiness_requires_actual_decoded_1080x1920_dimensions(tmp_path):
+@pytest.mark.parametrize("size, ok, message", [
+    ((1920, 1080), False, "9:16"),         # landscape is not a Short cover
+    ((540, 960), False, "minimum"),        # 9:16 but too small
+    ((941, 1672), True, None),             # the approved generated Moore cover's native size
+    ((1080, 1920), True, None),
+])
+def test_readiness_requires_9x16_at_a_minimum_size_not_exactly_1080x1920(tmp_path, size, ok, message):
     short = tmp_path / "short.mp4"
     short.write_bytes(b"short")
-    landscape = source_frame(tmp_path / "landscape.jpg", size=(1920, 1080))
+    image = source_frame(tmp_path / "cover.jpg", size=size)
     record = {
-        "file_path": str(landscape),
-        "sha256": readiness.sha256_file(landscape),
+        "file_path": str(image),
+        "sha256": readiness.sha256_file(image),
         "short_sha256": readiness.sha256_file(short),
         "direction_model": configured_direction_model(),
         "visual_review": {"full_size": "passed", "phone_size": "passed"},
     }
-    with pytest.raises(readiness.ReadinessError, match="decode at 1080x1920"):
+    if ok:
         readiness._require_vertical_short_thumbnail(readiness_short(short, record))
+    else:
+        with pytest.raises(readiness.ReadinessError, match=message):
+            readiness._require_vertical_short_thumbnail(readiness_short(short, record))
 
 
 @pytest.mark.parametrize(

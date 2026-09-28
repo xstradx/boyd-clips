@@ -693,9 +693,129 @@ def _run_builder(cmd: list[str], out: Path) -> Path:
 # new mode proves itself.
 
 
+def choose_frame(candidates, judge_crop):
+    """Reject bilateral blinks and reading poses before judging sharpness."""
+    import numpy as np
+    tool_dir = str(ROOT / 'tools')
+    if tool_dir not in sys.path:
+        sys.path.insert(0, tool_dir)
+    import expression
+    w, h, x, y = map(int, judge_crop.removeprefix('crop=').split(':'))
+    ranked = []
+    for path in candidates:
+        with Image.open(path) as raw:
+            tile = raw.crop((x, y, x + w, y + h)).convert('RGB')
+        faces = expression.blendshapes(np.asarray(tile)[:, :, ::-1].copy())
+        if not faces:
+            continue
+        face = max(faces, key=lambda f: f['box'][2] * f['box'][3])
+        shapes = face['shapes']
+        if expression.eyes_shut(shapes) or shapes.get('_headDown', 0) > .45:
+            continue
+        sharp = ImageStat.Stat(tile.convert('L').filter(ImageFilter.FIND_EDGES)).stddev[0]
+        ranked.append((expression.penalty(shapes), -sharp, path))
+    if not ranked:
+        raise ValueError('No open-eye, forward-facing Boyd frame; choose a different source moment')
+    return min(ranked, key=lambda row: row[:2])[2]
+
+
+def subject_face(image: "Image.Image", role: str) -> tuple[float, float, float, float]:
+    """Reuse the local identity detector; refuse distant-face geometric guesses."""
+    import numpy as np
+    tool_dir = str(ROOT / "tools")
+    if tool_dir not in sys.path:
+        sys.path.insert(0, tool_dir)
+    import identity
+    rows = identity.faces_in(np.asarray(image.convert('RGB'))[:, :, ::-1].copy(), score=.6)
+    faces = [tuple(map(float, row[:4])) for row in rows
+             if .06 < (row[0] + row[2] / 2) / image.width < .94]
+    if not faces:
+        raise ValueError(f"Packaging needs a measured {role} face; choose another source frame")
+    faces.sort(key=lambda f: f[2] * f[3], reverse=True)
+    # The defendant stands at the left lectern; counsel is the other large face.
+    return min(faces[:2], key=lambda f: f[0]) if role == 'defendant' else faces[0]
+
+
+def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: Path,
+                             cfg: dict) -> dict:
+    """The frame prep every packaging route shares.
+
+    The sharpest open-eye frame near the packaging moment, which Zoom tile holds
+    Judge Boyd (identity first, config fallback recorded as unverified), and each
+    subject's measured face. Every file written here keeps its NATIVE source
+    pixels: nothing enlarges a face (the rejected compositor blew 63-83 px faces
+    up 4-6x with Lanczos). Writes packaging-source.png, packaging-boyd.png,
+    packaging-defendant.png and packaging-subjects.json into `out_dir`.
+    """
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    anchor = float(case.get("packaging_frame_s", case.get("hook_start_s", case.get("start_s"))))
+    window = float(cfg.get("search_window_s", 6))
+    samples = int(cfg.get("frame_samples", 9))
+    around = max(0.0, anchor - offset)
+    with tempfile.TemporaryDirectory(prefix="packaging-frames-", dir=out_dir) as temp:
+        work = Path(temp)
+        frame = _sharpest_frame(source, around, window, samples, work)
+        tiles = render.detect_tile_crops(source)
+        if tiles is None:
+            raise ValueError("A/B/C layouts need identifiable Boyd and defendant tiles")
+        side, side_source = _judge_tile_side(frame, tiles, cfg)
+        candidates = list(work.glob('cand_*.png')) or [frame]
+        try:
+            frame = choose_frame(candidates, tiles[0 if side == 'left' else 1])
+        except ModuleNotFoundError as exc:
+            if exc.name != "mediapipe":
+                raise
+            log.warning("  packaging: expression ranking unavailable; using the sharpest source frame")
+        # Where the chosen candidate sits in the video, so the frame is traceable.
+        start = max(0.0, around - window / 2)
+        step = window / max(1, samples - 1) if samples > 1 else 0.0
+        try:
+            frame_video_s = round(start + int(Path(frame).stem.split("_")[-1]) * step, 3)
+        except ValueError:
+            frame_video_s = round(around, 3)
+        crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
+        with Image.open(frame) as raw:
+            frame_size = list(raw.size)
+            subjects = [raw.crop((x, y, x + w, y + h)).convert("RGB") for w, h, x, y in crops]
+        boyd, defendant = subjects if side == "left" else subjects[::-1]
+        boyd_tile, defendant_tile = crops if side == "left" else crops[::-1]
+        # Crop the source name labels off the bottom of each tile.
+        boyd = boyd.crop((0, 0, boyd.width, round(boyd.height * .93)))
+        defendant = defendant.crop((0, 0, defendant.width, round(defendant.height * .93)))
+        faces = {role: subject_face(im, role)
+                 for role, im in [('boyd', boyd), ('defendant', defendant)]}
+        for role, im in [('boyd', boyd), ('defendant', defendant)]:
+            im.save(out_dir / f'packaging-{role}.png')
+        shutil.copy2(frame, out_dir / 'packaging-source.png')
+    record = {
+        'faces': faces,
+        'source_frame': str((out_dir / 'packaging-source.png').resolve()),
+        'source_search_anchor_s': anchor,
+        'boyd': str((out_dir / 'packaging-boyd.png').resolve()),
+        'defendant': str((out_dir / 'packaging-defendant.png').resolve()),
+        'subject_side': side, 'side_source': side_source,
+        'defendant_side': 'right' if side == 'left' else 'left',
+        # tile boxes in frame pixels, (w, h, x, y) like ffmpeg's crop=
+        'tiles': {'boyd': list(boyd_tile), 'defendant': list(defendant_tile)},
+        'frame_size': frame_size,
+        'frame_video_s': frame_video_s,
+        'frame_source_s': round(frame_video_s + float(offset), 3),
+        'source_video': str(Path(source).resolve()),
+    }
+    (out_dir / 'packaging-subjects.json').write_text(json.dumps(record, indent=2), encoding='utf-8')
+    return record
+
+
 def build_locked_pairs(source: Path, offset: float, case: dict, pkg: dict,
                        review_dir: Path, cfg: dict) -> dict:
-    """Three source-face compositions; no shared paragraph caption band."""
+    """LOCAL COMPOSITOR - off by default (packaging.thumbnail.local_compositor).
+
+    Nathan rejected its output 2026-09-24 ("you ruined those short thumbnails");
+    the default route is cover_gen (generation from real frames). Kept so the
+    flag can bring it back for comparison. Under the 2026-09-28 rule its B
+    (which carries an arrow) no longer passes readiness.
+    """
     from . import locked_packaging, packaging_art
     from .artifacts import require_thumbnail
     from .readiness import sha256_file
@@ -704,31 +824,13 @@ def build_locked_pairs(source: Path, offset: float, case: dict, pkg: dict,
     paths, records = {}, {}
     with tempfile.TemporaryDirectory(prefix="locked-thumbs-", dir=review_dir) as temp:
         work = Path(temp)
-        frame = _sharpest_frame(source, max(0, float(case.get("packaging_frame_s",case["hook_start_s"])) - offset),
-                                float(cfg.get("search_window_s", 6)),
-                                int(cfg.get("frame_samples", 9)), work)
-        tiles = render.detect_tile_crops(source)
-        if tiles is None:
-            raise ValueError("A/B/C layouts need identifiable Boyd and defendant tiles")
-        side, side_source = _judge_tile_side(frame, tiles, cfg)
-        candidates=list(work.glob('cand_*.png')) or [frame]
-        frame=packaging_art.choose_frame(candidates,tiles[0 if side=='left' else 1])
-        crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
-        with Image.open(frame) as raw:
-            subjects = [raw.crop((x, y, x + w, y + h)).convert("RGB") for w, h, x, y in crops]
-        boyd, defendant = subjects if side == "left" else subjects[::-1]
-        # Crop source labels off before any portrait is enlarged.
-        boyd=boyd.crop((0,0,boyd.width,round(boyd.height*.93)))
-        defendant=defendant.crop((0,0,defendant.width,round(defendant.height*.93)))
-        faces={role:packaging_art.subject_face(im,role)
-               for role,im in [('boyd',boyd),('defendant',defendant)]}
-        for role,im in [('boyd',boyd),('defendant',defendant)]:
-            im.save(review_dir/f'packaging-{role}.png')
-        shutil.copy2(frame,review_dir/'packaging-source.png')
-        source_faces={'faces':faces,'source_frame':str((review_dir/'packaging-source.png').resolve()),'source_search_anchor_s':case.get('packaging_frame_s',case['hook_start_s']),
-                      'boyd':str((review_dir/'packaging-boyd.png').resolve()),
-                      'defendant':str((review_dir/'packaging-defendant.png').resolve())}
-        (review_dir/'packaging-subjects.json').write_text(json.dumps(source_faces,indent=2),encoding='utf-8')
+        subjects_record = prepare_packaging_frames(source, offset, case, review_dir, cfg)
+        side, side_source = subjects_record['subject_side'], subjects_record['side_source']
+        faces = subjects_record['faces']
+        with Image.open(subjects_record['boyd']) as im:
+            boyd = im.convert('RGB')
+        with Image.open(subjects_record['defendant']) as im:
+            defendant = im.convert('RGB')
 
         for label in "ABC":
             pair = pairs[label]

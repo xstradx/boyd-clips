@@ -49,13 +49,25 @@ def test_moore_default_uses_big_faces_and_large_two_line_stamp(tmp_path):
         short_thumbnail.build_default(tmp_path,'THIS IS A LONG PARAGRAPH',short)
 
 
-def test_default_cover_does_not_require_saved_directive_or_touch_the_editor(tmp_path,monkeypatch):
+def test_default_cover_is_pending_generation_not_the_rejected_compositor(tmp_path,monkeypatch):
+    """2026-09-28: the default Short cover is GENERATED from the real frame after
+    Nathan approves the spend. The produce run never calls the compositor
+    (short_thumbnail.build_default, rejected 2026-09-24) and makes no cover file."""
+    from boydclips import cover_gen
     from test_vertical_source import _harness,_case,_docket
     seen={};pipe=_harness(tmp_path,monkeypatch,[],seen,vertical='ok')
     result=pipe.produce(_docket(),_case())
+    vertical=result['short']['vertical_thumbnail']
+    assert 'cover_text' not in seen                     # compositor never ran
+    assert vertical['mode']==cover_gen.MODE and vertical['generation_status']==cover_gen.PENDING
+    assert vertical['file_path'] is None and vertical['arrow'] is False
+    assert vertical['hook_text']=='EIGHT MONTHS'
+    assert 'short_cover.png' not in result['review_copy']['today_copied']
+    # With the flag on, the compositor comes back (comparison only).
+    pipe.cfg._data['packaging']['thumbnail']['local_compositor']=True
+    result=pipe.produce(_docket(),_case())
     assert seen['cover_text']=='EIGHT MONTHS'
     assert Path(result['short']['vertical_thumbnail']['file_path']).is_file()
-    assert result['review_copy']['today_copied']['short_cover.png']
 
 
 def test_closed_eye_source_is_rejected_before_sharpness(tmp_path,monkeypatch):
