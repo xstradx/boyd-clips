@@ -1,3 +1,21 @@
+## 2026-09-28 (night) — watch the render (vision QC on the finished Short)
+- [x] `src/boydclips/render_watch.py`, wired as step 10 of the banger Short (after render QC; caption/timing
+  code untouched). Frames every 1.5 s + both sides of every cut + every caption side-flip + first/last second +
+  end card, 4x2 contact sheets with times and a centring ruler (cyan centre, magenta +/-20 %), plus kept lines
+  with speaker/time -> one vision call (`claude -p` stream-json with base64 images, still `--tools ""`).
+  Critical issue = HOLD with reason (REVIEW.txt "none - render watch: ..."; short-only holds land in FAILED.json
+  like every other Short hold); minor + first-second verdict listed in REVIEW.txt. Off switch:
+  `output.short.render_watch: false`. Re-run on any folder: `python tools/watch_render.py out/review/<dir>`.
+- Controls (final prompt, opus-5-5): `_v4-offcentre` HOLD - defendant crop off-centre whole Short (3/3 runs with
+  the ruler; 0/1 before it, rated minor). `_v5-caption-side` HOLD - "to get something to eat" on Boyd's half at
+  23.1 s (2/2 with side-flip frames), also "IN" at 20.5 s, Boyd crop after 31.9 s, end card over the punchline.
+  `2ke8 _b3` crowbar is NOT clean: 2/2 flag 7.1-17.6 s "Well, the criminal mission was that HE used a crowbar...
+  chips / gummy bears" captioned on the defendant's half - third person, his mouth shut in every frame (checked
+  the sheet by eye): an off-screen speaker labelled defendant. Needs Nathan's ear before posting.
+  `8338 short_only_b3`: flags "got dropped off" (4.5 s) and/or "I was celebrating" (37.7 s) on Boyd's half -
+  plausible defendant lines labelled boyd; unverified by audio. Run-to-run variance is real: one earlier run
+  passed crowbar _b3, another flagged a momentary Boyd lean as critical (fixed by the crop-vs-lean rule).
+
 ## 2026-09-28 (evening) — audit + fixes in flight (read this first)
 Nathan on the crowbar thumbs: *"the only one i think would even work is the 90 days in custdy one i really dont
 think the others would get clicks i need you to find out why and fix the problem"*; then *"look into all the

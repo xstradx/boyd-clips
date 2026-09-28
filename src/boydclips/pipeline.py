@@ -25,7 +25,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, producer_brain, readiness, render, stage_context, thumbnail, short_thumbnail, narrated_short_intro
+from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, producer_brain, readiness, render, render_watch, stage_context, thumbnail, short_thumbnail, narrated_short_intro
 from .analyze import Analyzer, RefusalError
 from .artifacts import require_thumbnail
 from .censor import censor
@@ -1199,6 +1199,7 @@ class Pipeline:
                  "Vertical source: vertical_source.mp4 (full downloaded case section)",
                  "Edit plan: short_plan.json and short_plan.txt",
                  f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
+                 *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch")),
                  "Presentation: red karaoke, punch-ins, FULL VIDEO OUT NOW end card + whoosh; no wrapper narration",
                  "Review complete Short and cover at phone size with audio before release.",
                  "No upload or publication was performed."]
@@ -1581,6 +1582,8 @@ class Pipeline:
            reveal gate on the RENDERED audio (0 early words), the end card and
            whoosh, and the ONE validator (short_validator). Any failure is an
            editorial HOLD with the reason; nothing is shipped half-checked.
+        10. watch the render (render_watch): a vision brain call reviews the
+           frames with the plan; a critical issue is a HOLD.
         """
         from . import captions, layout, short_align, short_tiles, short_validator
         from . import payoff_editor as editor
@@ -1845,6 +1848,20 @@ class Pipeline:
                   + verdict["problems"])
         if failed:
             return hold("Short QC failed: " + "; ".join(failed))
+        # 10. watch the render: a picky editor looks at the picture with the
+        #     story (render_watch). A critical issue holds; minor ones are listed.
+        if sh_cfg.get("render_watch", True):
+            try:
+                if not callable(getattr(self.analyzer, "render_watch", None)):
+                    raise RuntimeError("the analyzer has no render_watch call")
+                watched = render_watch.watch(self.analyzer, sh_path, plan.as_dict(), float(sh_duration), review_dir,
+                                             end_card_s=card.get("start_s"))
+            except Exception as exc:  # noqa: BLE001
+                rec["render_watch"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+                return hold(f"render watch could not run ({type(exc).__name__}: {exc})")
+            rec["render_watch"] = {k: v for k, v in watched.items() if k != "raw"}
+            if not watched["ok"]:
+                return hold(render_watch.hold_reason(watched))
         rec["ok"] = True
         rec["floor"] = render.stamp_floor(sh_path)
         log.info("  short: %.2fs PASS - Boyd bottom (cos %.2f), %d cards %s, sides %s, %d punch-in(s), "
@@ -3868,11 +3885,13 @@ class Pipeline:
                 f"  title: {sh['title']}",
                 f"  hook:  {pkg['hook_line']}",
                 f"  hook verified against transcript: {pkg['hook_verified']}",
+                *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch")),
                 "",
             ]
         else:
             why = (result.get("short_editor") or {}).get("refusal") or "case was not shortable"
-            lines += ["SHORT", f"  none — {why}", ""]
+            lines += ["SHORT", f"  none — {why}",
+                      *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch")), ""]
         if lf:
             lines += ["DESCRIPTION (long-form)", "-" * 72, lf["description"], ""]
         lines += [
