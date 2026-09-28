@@ -619,12 +619,15 @@ def test_renamed_rubric_weight_is_rejected_at_startup():
     _expect_raises(lambda: _validate(Config(bad)), "renamed rubric weight")
 
 
-def test_sixty_second_short_is_rejected():
+def test_a_short_past_youtubes_three_minutes_is_rejected():
     from boydclips.config import Config, _validate
     import copy
+    ok = copy.deepcopy(CFG._data)
+    ok["output"]["short"]["max_duration_s"] = 180
+    _validate(Config(ok))                                     # positive: YouTube's 3-minute maximum
     bad = copy.deepcopy(CFG._data)
-    bad["output"]["short"]["max_duration_s"] = 60
-    _expect_raises(lambda: _validate(Config(bad)), "max_duration_s of exactly 60")
+    bad["output"]["short"]["max_duration_s"] = 181
+    _expect_raises(lambda: _validate(Config(bad)), "max_duration_s over 180")
 
 
 def test_consecutive_approvals_deterministic_within_one_second():
@@ -790,7 +793,7 @@ def test_config_validation_catches_bad_values():
     _expect_raises(lambda: _validate(Config(bad)), "rubric weights")
 
     bad = copy.deepcopy(base)
-    bad["output"]["short"]["max_duration_s"] = 75
+    bad["output"]["short"]["max_duration_s"] = 181
     _expect_raises(lambda: _validate(Config(bad)), "short duration")
 
     bad = copy.deepcopy(base)

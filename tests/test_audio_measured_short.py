@@ -68,20 +68,23 @@ def test_the_plan_cuts_only_in_measured_silence_and_verify_refuses_a_cut_in_soun
 
 # ------------------------------------------------------------ 2. dead air from the audio
 
-def test_measured_pauses_over_dead_air_are_cut_and_verify_refuses_one_left_in():
-    out = editor._fit_to_audio([Segment(0.0, 10.0)], [(4.0, 5.6), (7.0, 7.9)], C)
-    assert [(s.start_s, s.end_s) for s in out] == [(0.0, pytest.approx(4.3)), (pytest.approx(5.3), 10.0)]
-    pauses = editor._output_pauses(out, [(4.0, 5.6), (7.0, 7.9)])
-    assert max(b - a for a, b in pauses) == pytest.approx(0.9)    # 0.6 kept of the 1.6; the 0.9 is under dead_air
-    # the whole cut: a 1.5 s gap between lines is measured silence of 1.59 s
+def test_natural_pauses_stay_and_only_a_dead_stretch_is_cut():
+    """Winners keep their pauses (research/rival_shorts): a 1.9 s pause plays
+    whole; only a stretch over dead_air_s (2.5 s) is cut, to keep_gap_s a side."""
+    assert C["dead_air_s"] == 2.5
+    out = editor._fit_to_audio([Segment(0.0, 10.0)], [(3.0, 6.0), (7.0, 8.9)], C)
+    assert [(s.start_s, s.end_s) for s in out] == [(0.0, pytest.approx(3.3)), (pytest.approx(5.7), 10.0)]
+    pauses = editor._output_pauses(out, [(3.0, 6.0), (7.0, 8.9)])
+    assert max(b - a for a, b in pauses) == pytest.approx(1.9)    # the natural 1.9 s pause is not trimmed
+    # the whole cut: a 3 s gap between lines is measured silence over dead_air_s
     lines = [("boyd", "So why did you stop reporting to your probation officer for five months?")] * 2
-    words, _sp, _st = script_words(lines, gap=1.5)
+    words, _sp, _st = script_words(lines, gap=3.0)
     sil = word_silences(words)
     S = editor._silences({"verified_audio_silences": sil})
     seg = [Segment(words[0].t - 0.05, words[-1].e + 0.18)]
-    assert max(b - a for a, b in editor._output_pauses(seg, S)) > 1.2          # NEGATIVE: left in
+    assert max(b - a for a, b in editor._output_pauses(seg, S)) > 2.5          # NEGATIVE: left in
     fitted = editor._fit_to_audio(seg, S, C)
-    assert max(b - a for a, b in editor._output_pauses(fitted, S)) <= 1.2 + 1e-6
+    assert max(b - a for a, b in editor._output_pauses(fitted, S)) <= 2.5 + 1e-6
 
 
 def test_verify_counts_dead_air_on_the_audio_not_on_word_gaps():
@@ -90,9 +93,9 @@ def test_verify_counts_dead_air_on_the_audio_not_on_word_gaps():
     plan = editor.plan_short(case, "fx:100", words, {"verified_audio_silences": sil}, speakers=speakers)
     assert plan.ok, plan.refusal
     editor.verify_banger(plan, words, case, {"verified_audio_silences": sil})     # passes as planned
-    # a 1.5 s silence the transcript cannot see (one word "held" across it)
+    # a 3 s silence the transcript cannot see (one word "held" across it)
     mid = plan.segments[0].start_s + 3.0
-    loud = sil + [[mid, mid + 1.5]]
+    loud = sil + [[mid, mid + 3.0]]
     with pytest.raises(editor.ShortPlanError, match="dead air"):
         editor.verify_banger(plan, words, case, {"verified_audio_silences": loud})
 

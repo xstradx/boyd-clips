@@ -121,10 +121,10 @@ def _validate(cfg: Config) -> None:
         )
 
     short_max = cfg.require("output.short.max_duration_s")
-    if short_max >= 60:
+    if short_max > 180:
         raise ValueError(
-            f"output.short.max_duration_s is {short_max}; platforms reject "
-            "vertical shorts at 60s or longer."
+            f"output.short.max_duration_s is {short_max}; YouTube rejects a "
+            "Short longer than 3 minutes (180 s)."
         )
 
     lf = cfg.require("output.longform")

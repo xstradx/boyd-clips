@@ -240,46 +240,25 @@ output:
       player_clients: [web_embedded, default, mweb, tv_simply, android]
 
   short:
-    # Moore reference cut — Nathan, 2026-09-21. Preserve its accepted beats.
-    # Current general rule (2026-09-23): complete context and payoff. Apply
-    # this Moore 45-59s pattern when the selected story fits; do not pad others.
-    # Reference: Moore Y3UGSc7Cx3Q:7723, approved 53.174s cut.
-    # 45-59s: START on Boyd pressing/grilling the violation; KEEP the fight
-    # and callout ("so easy"); END on the complete jail/sentence/revoke line.
-    # Keep the argument and a relevant excuse. Drop paperwork/scheduling;
-    # never let the full excuse saga crowd out the grilling.
-    # No 6-second soundbites, sentence-only opening teaser, or reordered ideas.
-    # Freeze current beats, cut points and encoding. Nathan's 2026-09-21
-    # presentation update enables red karaoke and speaker punch-ins below.
-    # Moore's exact cut changes only with Nathan's new explicit instruction.
-    # The legacy minimum below is unchanged. Selected Moore scenes use
-    # payoff_editor's existing 45-59s gate; general stories need their payoff.
-    # spec/SPEC.md §4 (rewritten 2026-09-28) governs the Short: 45-59 s, built
-    # around the banger (case["banger"] from banger_finder), start when Boyd
-    # starts talking, keep the argument, end on the jail/sentence line (or the
-    # catch / the consequence for visible foolery / consequence on camera);
-    # DEFENDANT ON TOP, BOYD ON THE BOTTOM by face recognition; red karaoke
-    # 2-4 word cards on each speaker's side of the split, never early;
-    # punch-ins on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
-    # The notes above are history.
-    min_duration_s: 45
-    max_duration_s: 59       # stay under 60s for Shorts/Reels/TikTok
-    target_duration_s: 54
+    # spec/SPEC.md §4 governs the Short: built around the banger (case["banger"]
+    # from banger_finder), ONE continuous stretch from Boyd's line through the
+    # jail/sentence line (or the catch / the consequence), no set length -
+    # Nathan 2026-09-28: "if it fits it fits but you dont have to force it to a
+    # certain length". DEFENDANT ON TOP, BOYD ON THE BOTTOM by face recognition;
+    # red karaoke 2-4 word cards on each speaker's side of the split; punch-ins
+    # on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
+    max_duration_s: 180      # YouTube's Shorts maximum (3 min) - the only length limit
 
     # ONE live editor: "banger" (payoff_editor.plan_short, BANGER_SHORT_V1),
     # for the full pair and --short-only alike. The old editors are reached
     # only by naming them: historical_payoff_first | historical_v2 |
     # historical_legacy. The wrapper below is historical and stays off.
     editor: banger
-    banger:                   # payoff_editor.BANGER_DEFAULTS; a hearing that cannot reach 45 s is held
-      min_duration_s: 45
-      max_duration_s: 59
-      target_s: 54
+    banger:                   # payoff_editor.BANGER_DEFAULTS
       opener_lookback_s: 60   # Boyd's press line before the banger may open the Short
       outcome_lookahead_s: 240
-      extend_back_s: 30
       consequence_tail_s: 10
-      dead_air_s: 1.2         # pauses longer than this inside a kept run are cut to keep_gap_s
+      dead_air_s: 2.5         # natural pauses stay; only a dead stretch longer than this is cut to keep_gap_s
       keep_gap_s: 0.3
       max_punch_ins: 3
     max_unknown_speaker_frac: 0.2   # more words without a speaker than this -> editorial hold

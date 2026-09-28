@@ -1,9 +1,9 @@
 """A hearing is judged Short-viable from its transcript BEFORE any download.
 
 oL6lV6gCyOc:5182 (2026-09-28): banger 6, downloaded, long-form rendered, then
-the Short HELD - "this hearing cannot reach 45 s around its banger (16.4 s of
-exchange available)". The banger started before the hearing window; only its
-last 20 s were inside it.
+the Short HELD. The banger started before the hearing window; only its last
+20 s were inside it - the Short had no hook. (There is no length floor any
+more: a Short with a hook and a payoff is viable at any length that fits.)
 """
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -50,7 +50,7 @@ def _case(words, start, end, banger_start, banger_end, start_quote, end_quote, f
                        "end_quote": end_quote}}
 
 
-CFG = {"min_duration_s": 45.0, "max_duration_s": 59.0}
+CFG: dict = {}
 
 
 def test_a_full_exchange_with_a_sentence_is_viable():
@@ -59,7 +59,7 @@ def test_a_full_exchange_with_a_sentence_is_viable():
                  "gift from my girlfriend for my birthday")
     v = payoff_editor.viability(case, "vid:99", words, CFG)
     assert v["ok"], v["reason"]
-    assert 45.0 <= v["duration_s"] <= 59.0
+    assert 0 < v["duration_s"] <= payoff_editor.MAX_S
     assert v["hook"].startswith("why didn't you report")
     assert "eight months" in v["payoff"] and v["payoff_kind"] == "sentence"
 
@@ -71,7 +71,7 @@ def test_a_banger_mostly_outside_the_hearing_is_not_viable():
     case = _case(words, tail_start, words[-1].t + 5, 100.0, words[-12].t,
                  "why didn't you report to probation", "gift from my girlfriend for my birthday")
     v = payoff_editor.viability(case, "vid:5182", words, CFG)
-    assert not v["ok"] and "cannot reach 45 s" in v["reason"]
+    assert not v["ok"] and "the hook" in v["reason"]
 
 
 def test_scheduling_for_the_first_three_seconds_is_not_a_hook():
@@ -117,4 +117,4 @@ def test_the_pick_stamps_viability_and_drops_a_hearing_that_cannot_make_a_short(
     by = {c["start_s"]: c for c in out}
     assert by[99.0]["eligible"] and by[99.0]["short_viability"]["ok"]
     assert not by[tail["start_s"]]["eligible"]
-    assert by[tail["start_s"]]["ineligible_reason"].startswith("no Short: this hearing cannot reach 45 s")
+    assert by[tail["start_s"]]["ineligible_reason"].startswith("no Short: the banger starts before")

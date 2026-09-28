@@ -91,11 +91,11 @@ def test_narration_and_mention_times_must_match_case_and_fit():
         short_wrapper.wrapper_timing(plan, 53.174, cfg, voice_duration=6.28)
 
 
-@pytest.mark.parametrize("duration", [6, 34, 60])
+@pytest.mark.parametrize("duration", [0, 181])
 def test_wrapper_never_rescues_or_trims_wrong_body_length(duration):
     plan = locked_plan()
     plan["duration_s"] = duration
-    with pytest.raises(ValueError, match="locked 45-59"):
+    with pytest.raises(ValueError, match="at most 180"):
         short_wrapper.wrapper_timing(plan, duration, {})
 
 

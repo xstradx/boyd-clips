@@ -68,16 +68,6 @@ def test_permanent_moore_spec_keeps_the_winning_cut_points_and_argument():
     editor.verify_continuity(plan, words, snapshot["case"])
 
 
-def test_permanent_moore_spec_rejects_under_35_when_the_longer_fight_exists():
-    snapshot, words = locked_moore_fixture()
-    case = snapshot["case"]
-    assert snapshot["expected"]["duration_s"] > 45
-    case["short_segments"][1]["end_s"] = 8043.64
-    assert sum(row["end_s"] - row["start_s"] for row in case["short_segments"]) < 35
-    plan = editor.plan_payoff_first(case, snapshot["case_key"], words)
-    assert not plan.ok and "expand the grilling and argument to 45-59" in plan.refusal
-
-
 def test_permanent_moore_spec_rejects_replacing_the_in_window_jail_outcome():
     snapshot, words = locked_moore_fixture()
     case = snapshot["case"]
@@ -147,12 +137,6 @@ def test_locked_scene_keeps_the_argument_between_press_and_outcome():
     assert [word["src_t"] for word in plan.word_stream] == sorted(word["src_t"] for word in plan.word_stream)
     assert len(editor.caption_hard_breaks(plan, plan.word_stream)) == 3
     editor.verify_continuity(plan, words, case)
-
-
-def test_three_isolated_sentences_are_rejected_as_too_short():
-    words, case = three_beat_fixture()
-    plan = editor.plan_payoff_first(case, "synthetic:100", words)
-    assert not plan.ok and "expand the grilling and argument to 45-59" in plan.refusal
 
 
 def test_scene_allows_a_short_silent_tail_but_not_the_next_spoken_line():
@@ -387,7 +371,7 @@ def test_long_excuse_monologue_is_omitted_whole():
 def test_hard_cap_never_trims_the_outcome_to_fit():
     plan, _, _ = make(["Why did you never report?", "I was working.",
                        "I sentence you to eight months in state jail."], cfg={"max_duration_s": 2})
-    assert not plan.ok and "59-second cap" in plan.refusal
+    assert not plan.ok and "Shorts cap" in plan.refusal
 
 
 def test_source_boundaries_and_separate_appearances_are_respected():
