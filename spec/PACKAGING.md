@@ -1,5 +1,41 @@
 # Packaging spec — titles and thumbnails
 
+## Current full-package direction — Nathan, 2026-09-23
+
+Build three different, source-backed title and thumbnail concepts for one
+long-form video. Use clear wording that explains a real question, conflict or
+court decision. Audit, Sentence and Roast remain possible angles, not required
+slots or title templates. The producer recommends the strongest pair for this
+case; no label wins by default. Keep title, image, source excerpt and reason
+bound under the same A/B/C label. One native matched-pair test uses one upload;
+when unavailable, the exact reviewed selection is the fallback. A separate
+same-case Short is never an experiment arm.
+
+New automatic copy uses three checked transcript ingredients: the issue, a
+complete Boyd hook, and the actual court decision. The issue's meaningful
+terms must occur together in the source; hook and decision are exact excerpts.
+A proposed sentence or revocation must be an affirmative court act, not a
+request, old sentence, hypothetical or allegation. The three visible messages
+and three titles must differ. A missing supported concept is a HOLD. The
+`copy_version` in each new receipt keeps older September 22 packages verifiable
+without replacing their selected images or wording.
+
+The three current source-face layouts remain rendering choices. They do not
+dictate Audit/Sentence/Roast copy. Inspect each final image at full size and
+phone size; a valid source excerpt and a decoded PNG do not establish visual
+approval. Save A.png, B.png, C.png and short_cover.png in the Desktop case folder
+and BOYD TODAY, with hashes. Missing files are delivery failures.
+
+For Porus, preserve the selected compositions and copy. Nathan rejected bare
+FOUR YEARS and TEXTING HER as long-form captions without context; he selected
+NOW YOU'RE GOING TO PRISON and VIOLATED NO-CONTACT ORDER. The selected Boyd
+portrait corrections must retain the composition and use a clear source
+reference. The local compositor's replacement layouts were rejected. Do not
+replace accepted assets when changing future copy rules.
+
+The research and older style guidance below are historical context. Current
+case evidence and Nathan's latest instructions govern new packages.
+
 **Rewritten 2026-08-18. The previous version derived this whole spec from
 Audit the Court, which is the wrong benchmark.** What that version got right is
 kept and now rests on 30x more data; what it got wrong is marked RETRACTED

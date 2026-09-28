@@ -52,13 +52,6 @@ model = "{model}"
 prompt = "{prompt}"
 """
 
-SKILL_PATHS = (
-    "skills/astra-deepseek-workers/SKILL.md",
-    "skills/conversation-recovery/SKILL.md",
-    "skills/courtroom-thumbnail-director/SKILL.md",
-)
-
-
 @dataclass
 class Fixture:
     repo: Path
@@ -145,9 +138,6 @@ def _build(tmp_path: Path) -> Fixture:
     _write(repo / "config" / "pipeline.yaml", PIPELINE_YAML)
     _write(repo / ".codex" / "config.toml", 'model = "gpt-6-astra"\n')
     _rewrite_automation(fixture, model="gpt-6-astra", prompt=CLEAN_PROMPT)
-    for rel in SKILL_PATHS:
-        _write(codex_home / rel, "# skill\n")
-    _write(home / ".agents" / "skills" / "boyd-thumbnail" / "SKILL.md", "# boyd-thumbnail\n")
 
     _write_board(
         fixture,

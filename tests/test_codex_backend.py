@@ -178,7 +178,7 @@ def test_production_config_explicitly_pins_the_brain_route():
     refused paid call or silently falls back.
     """
     cfg = load_config()
-    assert cfg.require("analysis.backend") == "codex_cli"
+    assert cfg.require("analysis.backend") in {"codex_cli", "claude_cli"}  # 2026-09-28 handback to Claude
     assert cfg.require("analysis.effort") in {"low", "high", "max"}
     assert cfg.require("analysis.cli_attempts") == 1
     model = cfg.require("analysis.model")
@@ -270,6 +270,35 @@ def test_retry_carries_the_rejection_back_into_the_prompt(monkeypatch):
     command, kwargs = seen[1]
     payload = " ".join(str(part) for part in command) + str(kwargs.get("input") or "")
     assert "previous reply was rejected" in payload
+
+
+def test_max_output_tokens_gets_one_bounded_recovery_try(monkeypatch):
+    """A stream cut at the CLI output ceiling gets one concise retry even
+    when ordinary model retries remain disabled."""
+    seen = []
+
+    def run(command, **kwargs):
+        seen.append((command, kwargs))
+        if len(seen) == 1:
+            stdout = json.dumps({
+                "type": "turn.failed",
+                "error": {
+                    "message": "stream disconnected before completion: "
+                               "Incomplete response returned, reason: max_output_tokens"
+                },
+            })
+            return subprocess.CompletedProcess(command, 1, stdout=stdout, stderr="")
+        output = Path(command[command.index("--output-last-message") + 1])
+        output.write_text(json.dumps({"answer": "ok"}), encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(llm.subprocess, "run", run)
+
+    assert _backend(monkeypatch, attempts=1).complete(
+        "SYSTEM", "USER", SCHEMA, "producer"
+    ) == {"answer": "ok"}
+    assert len(seen) == 2
+    assert "Keep every free-text value concise" in seen[1][1]["input"]
 
 
 def test_codex_backend_keeps_the_rejected_response_and_its_token_usage(monkeypatch, tmp_path):

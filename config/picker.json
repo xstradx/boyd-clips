@@ -1,5 +1,6 @@
 {
   "_why": "Gates for scripts/find_called_hearings.py, read through tools/hearing_measure.py. Measured 2026-09-01 on 6039 called segments >= 360 s (state/picker_probe.json) against Nathan's eleven winners in data/catalog_vs_picker.json. Speaker attribution is NOT possible on 69% of the archive (auto captions), so every gate here is attribution-free.",
+  "_editorial": "BOYD_EDITORIAL_V2 (2026-09-06): these gates find HEARINGS; they do not define a good video. The verdict is the seven-dimension story rubric in src/boydclips/editorial.py, applied by prompts/score_cases.md on both the daily pipeline and the manual path (tools/banger_digest.py --editorial). Lexical proxies are labelled by the dimension they approximate (editorial.PROXIES); charge-severity words are demoted.",
   "q_per_min_min": 1.0,
   "narr_per_100_min": 0.2,
   "_evidence": {

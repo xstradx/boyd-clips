@@ -95,6 +95,7 @@ FUNCTION_WORDS = (AUXILIARIES | ARTICLES | PREPOSITIONS | GLUE_END | SUBJECT_PRO
                      "not", "then", "really", "even", "like", "oh", "all", "any", "it's", "that's"})
 FILLER_TOKEN = re.compile(r"^(um+|uh+|uh-huh|mm+|hmm+|er+|ah+|huh)[,.!?]*$", re.I)
 RESTART_PRONOUNS = {"i", "you", "we", "they", "he", "she", "it", "my", "the", "i'm", "we're", "you're", "and"}
+REPORTING_VERBS = {"say", "says", "said", "tell", "tells", "told"}
 EMPHASIS_KEEP = {"no", "yes", "never", "not", "right", "wrong", "yeah"}      # repeated as an ANSWER = emphasis
 # NEGATION SAFETY (Nathan, 2026-09-06): semantic negation is protected. No
 # rule removes an isolated negation as a stutter or duplicate; a negation
@@ -120,7 +121,9 @@ NUMBER_WORDS = {"zero", "one", "two", "three", "four", "five", "six", "seven", "
 
 DEFAULTS: dict[str, Any] = {
     "preset": "kinetic_chunk",
-    "mode": "kinetic",           # kinetic | static
+    "mode": "kinetic",           # kinetic | static | karaoke (colour only)
+    "primary_color": "&H00FFFFFF",
+    "active_color": "&H003FD2FF",
     "font": "Anton",
     "font_size": 96,             # visual polish 2026-09-06: 84 -> 96 (+14 % cap height); wider phrases split, never shrink
     "canvas_w": 1080,
@@ -287,7 +290,8 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
                           names, and never "no"/"yes"/"never"/"not" when they
                           open an answer (that is emphasis: "No, no, I didn't")
       restart             "I just I don't" → "I just don't": a subject pronoun
-                          restarting within two words
+                          restarting within two words, except after a reporting
+                          verb ("he said he was leaving" keeps both subjects)
       abandoned_fragment  a trailing fragment at the END of a speaker run —
                           mid-sentence, 2–6 function words, no content word,
                           opening with a connector (to / that / and / because
@@ -357,7 +361,8 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
             mid = _norm(src[b]["w"])
             if keep[c] and _norm(src[c]["w"]) == _norm(src[a]["w"]) and _norm(src[c]["w"]) in RESTART_PRONOUNS \
                     and not _ends_punct(src[b]["w"]) and mid not in RESTART_PRONOUNS \
-                    and mid not in AUXILIARIES and mid not in NEGATIONS:      # "I didn't I did" is a correction, not a restart
+                    and mid not in AUXILIARIES and mid not in NEGATIONS \
+                    and mid not in REPORTING_VERBS:      # a quoted/reported clause needs its own subject
                 keep[c], reason[c] = False, "restart"
                 note[c] = f"restart of {src[a]['w']!r} after {src[b]['w']!r}"
         # 4. abandoned trailing fragment at the end of the run

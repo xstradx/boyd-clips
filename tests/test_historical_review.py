@@ -88,7 +88,7 @@ def make_bundle(
 def approved_review(manifest_path: Path, **overrides) -> dict:
     review = {
         "status": "approved",
-        "provider": "deepseek",
+        "provider": hr._provider_for(str(load_config().require("analysis.model"))),
         "model": str(load_config().require("analysis.model")),
         "prompt_version": hr.REVIEW_PROMPT_VERSION,
         "reviewed_at": "2026-09-19T20:00:00+00:00",
@@ -132,7 +132,7 @@ def test_approved_receipt_handles_historical_model_for_candidate_only(tmp_path):
     [
         ({"status": "pending"}, "not approved"),
         ({"status": "rejected"}, "not approved"),
-        ({"provider": "other"}, "not DeepSeek"),
+        ({"provider": "other"}, "configured reviewer"),
         ({"model": "deepseek-v4-pro"}, "configured"),
         ({"prompt_version": ""}, "prompt"),
         ({"reviewed_at": ""}, "review time"),

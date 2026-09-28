@@ -179,7 +179,12 @@ def test_current_rules_reach_the_producer_request_and_its_provenance():
     context = stage_context.load_context()
     assert context.blocks_for("producer_brain_v1") in sent
     assert "3. Editorial execution" in sent
+    assert "Moore case direction, 2026-09-21" in sent
+    assert "complete jail/sentence/revoke line last" in sent
+    assert "those entries are evidence of earlier preferences, not current editing rules" in sent
     assert "4. Presentation and packaging" in sent
+    assert "Current full-package rule, Nathan, 2026-09-23" in sent
+    assert "Audit, Sentence and Roast are optional angles" in sent
     assert "| dimension | preference | evidence | source | confidence |" in sent
     # The stage's own request is unchanged and still follows the context.
     assert sent == context.blocks_for("producer_brain_v1") + "\n\n" + prepare_request(material, transcript)["user"]

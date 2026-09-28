@@ -2740,7 +2740,7 @@ def test_visual_polish_clarity_scaler_and_encode():
     assert render.encode_args({"preset": "slow", "crf": 17}) == ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p"]
     assert render.encode_args({}) == ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p"]
     sh = CFG.require("output.short")
-    assert sh["preset"] == "slow" and int(sh["crf"]) == 17 and sh["fps"] == 30
+    assert sh["preset"] == "veryfast" and int(sh["crf"]) == 22 and sh["fps"] == 30
     assert sh["clarity"]["scale_flags"].startswith("lanczos") and sh["clarity"]["defendant"].startswith("cas=")
 
 
@@ -2769,7 +2769,9 @@ def test_caption_size_and_visual_centering():
     assert f"Style: Rail,Anton,{round(82 * k, 1)}," in text
     for c in res["cards"]:
         n = text.count(f"\\an4\\pos({int(c['x_left'])},960)")
-        assert n == len(c["events"])                                        # one origin for every reveal state
+        expected = (sum(len(token.split()) for token in c["tokens"])
+                    if cfg.get("mode") == "karaoke" else len(c["events"]))
+        assert n == expected  # one fixed origin for every spoken word or reveal state
 
 
 def test_punch_count_counts_runs_not_segments():

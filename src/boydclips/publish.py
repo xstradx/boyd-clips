@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .config import Config
-from . import readiness
+from . import readiness, locked_packaging, upload_packaging
 from .state import Store
 
 YOUTUBE_SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
@@ -84,11 +84,30 @@ class YouTubePublisher:
     def authorize(self) -> None:
         self._service()
 
+    def test_and_compare(self, remote_id: str, variants: list[dict]) -> dict:
+        # Verified against the current public v3 discovery document. thumbnails.set
+        # sets one image; the API exposes no native matched title/thumbnail experiment.
+        # Studio uploads follow UPLOAD.txt and check the channel's actual test UI.
+        return {"status": "unavailable", "video_id": remote_id,
+                "reason": "YouTube Data API has no native title/thumbnail Test & Compare endpoint."}
+
+    def set_thumbnail(self, remote_id: str, path: Path) -> None:
+        from googleapiclient.http import MediaFileUpload
+        self._service().thumbnails().set(
+            videoId=remote_id, media_body=MediaFileUpload(str(path), mimetype=(
+                "image/png" if path.suffix.lower() == ".png" else "image/jpeg")),
+        ).execute()
+
     def publish(
         self, video: Path, title: str, description: str, privacy: str, **kw: Any
     ) -> PublishResult:
         from googleapiclient.http import MediaFileUpload
 
+        pkg = kw.get("packaging") or {}
+        pairs = locked_packaging.validate(pkg)
+        selected_label = kw.get("selected_label") or pkg.get("recommended_pair")
+        if selected_label not in pairs or title != pairs[selected_label]["title"]:
+            raise ValueError("upload title must match the selected packaging pair")
         service = self._service()
         body = {
             "snippet": {
@@ -99,9 +118,7 @@ class YouTubePublisher:
             },
             "status": {
                 "privacyStatus": privacy,
-                "selfDeclaredMadeForKids": bool(
-                    self.cfg.get("publish.youtube.made_for_kids", False)
-                ),
+                "selfDeclaredMadeForKids": False,
             },
         }
 
@@ -118,12 +135,14 @@ class YouTubePublisher:
         # was ever applying it — videos went up on whatever frame YouTube chose.
         # Never fatal: custom thumbnails need a phone-verified channel, and a
         # rejected thumbnail must not lose an upload that already succeeded.
+        self._thumbnail_error = None
         thumb = kw.get("thumbnail")
         if thumb and Path(thumb).is_file():
             try:
                 service.thumbnails().set(
                     videoId=vid,
-                    media_body=MediaFileUpload(str(thumb), mimetype="image/jpeg"),
+                    media_body=MediaFileUpload(str(thumb), mimetype=(
+                        "image/png" if Path(thumb).suffix.lower() == ".png" else "image/jpeg")),
                 ).execute()
             except Exception as exc:
                 self._thumbnail_error = str(exc)
@@ -262,6 +281,9 @@ def publish_pair(
     # One strict boundary owns manifest, source, QC, thumbnail selection,
     # decodability, hashes and artifact-bound approval.
     evidence = readiness.validate_publish_bundle(longform or {}, short or {}, store=store)
+    prepared = upload_packaging.prepare(evidence)
+    selected_label = prepared["selected_label"]
+    selected_pair = prepared["selected_pair"]
 
     publishers = build_publishers(cfg)
     if not publishers:
@@ -285,23 +307,55 @@ def publish_pair(
             try:
                 result = yt.publish(
                     Path(longform["file_path"]),
-                    longform["title"],
+                    selected_pair["title"],
                     longform["description"],
                     privacy,
                     tags=longform.get("tags") or cfg.get("packaging.longform.tags", []),
-                    thumbnail=Path(evidence["thumbnail"]),
+                    thumbnail=Path(selected_pair["thumbnail"]),
+                    packaging=prepared["packaging"],
+                    selected_label=selected_label,
                 )
                 store.record_publication(
                     longform["clip_id"], result.platform, result.remote_id, result.url, result.privacy
                 )
                 longform_url = result.url
                 report["longform"] = {
-                    "platform": "youtube", "url": result.url, "privacy": privacy, "reused": False,
+                    "platform": "youtube", "url": result.url, "remote_id": result.remote_id,
+                    "privacy": privacy, "reused": False,
                 }
             except Exception as exc:
                 report["longform"] = {
                     "error": f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
                 }
+
+        if yt is not None and longform_url:
+            # The ID has already been recorded. Test/thumbnail failure must never
+            # cause a second video upload on retry.
+            from urllib.parse import urlparse, parse_qs
+            parsed = urlparse(longform_url)
+            remote_id = report["longform"].get("remote_id") or (
+                parse_qs(parsed.query).get("v", [None])[0] or parsed.path.rstrip("/").split("/")[-1])
+            try:
+                if getattr(yt, "_thumbnail_error", None):
+                    raise RuntimeError(f"pair {selected_label} thumbnail failed: {yt._thumbnail_error}")
+                receipt_path = Path(prepared["desktop_case_folder"]) / "UPLOAD-RESULT.json"
+                import json
+                prior = json.loads(receipt_path.read_text(encoding="utf-8")) if receipt_path.is_file() else {}
+                if (prior.get("video_id") == remote_id and prior.get("status") == "running"
+                        and prior.get("verified") is True):
+                    if (prior.get("signature") != prepared["signature"]
+                            or prior.get("matched_pairs") is not True
+                            or prior.get("labels") != ["A", "B", "C"]):
+                        raise ValueError("existing test does not match this package; retain its video ID")
+                    report["packaging"] = prior
+                else:
+                    if report["longform"].get("reused") and hasattr(yt, "set_thumbnail"):
+                        yt.set_thumbnail(remote_id, Path(selected_pair["thumbnail"]))
+                    report["packaging"] = upload_packaging.apply(yt, remote_id, prepared)
+            except Exception as exc:
+                report["packaging"] = {"status": "failed", "video_id": remote_id, "error": str(exc)}
+                report["skipped"].append("packaging unfinished; reuse this video, never re-upload")
+                return report
 
     if short:
         if not longform_url:
@@ -327,7 +381,8 @@ def publish_pair(
             try:
                 privacy = privacy_for(cfg, name, mode)
                 result = publisher.publish(
-                    Path(short["file_path"]), short["title"], description, privacy
+                    Path(short["file_path"]), selected_pair["title"], description, privacy,
+                    packaging=prepared["packaging"], selected_label=selected_label,
                 )
                 store.record_publication(
                     short["clip_id"], result.platform, result.remote_id, result.url, result.privacy

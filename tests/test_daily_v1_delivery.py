@@ -59,9 +59,22 @@ class Publisher:
                                url=f"https://youtube.test/{stem}", privacy=privacy)
 
 
-def approve_preflight(monkeypatch):
+def approve_preflight(monkeypatch, tmp_path, selected_label="B"):
+    from PIL import Image
+    from boydclips import locked_packaging, upload_packaging
+    pkg = locked_packaging.build(
+        {"violation": "never reporting", "outcome": "eight months", "hook_line": "Why did you never report?"},
+        "Why did you never report? I sentence you to eight months in state jail.")
+    thumbs = {}
+    for label, color in zip("ABC", ("red", "blue", "green")):
+        path = tmp_path / f"{label}.png"
+        Image.new("RGB", (1280,720), color).save(path)
+        thumbs[label] = str(path)
+    monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "Desktop")
     monkeypatch.setattr(publish.readiness, "validate_publish_bundle", lambda *args, **kwargs: {
-        "thumbnail": "selected.jpg", "bundle_hash": "abc", "case_key": "case:10",
+        "thumbnail": thumbs[selected_label], "bundle_hash": "abc", "case_key": "case:10",
+        "manifest_path": str(tmp_path / "manifest.json"), "packaging": pkg,
+        "thumbnails": thumbs, "selected_label": selected_label,
     })
 
 
@@ -69,7 +82,7 @@ def test_retry_resumes_only_missing_short(tmp_path, monkeypatch):
     config = cfg()
     store = Store()
     longform, short = clips(tmp_path)
-    approve_preflight(monkeypatch)
+    approve_preflight(monkeypatch, tmp_path)
 
     first_publisher = Publisher(fail_short=True)
     monkeypatch.setattr(publish, "build_publishers", lambda _cfg: {"youtube": first_publisher})
@@ -92,7 +105,7 @@ def test_existing_short_platform_is_not_uploaded_again(tmp_path, monkeypatch):
     longform, short = clips(tmp_path)
     store.urls[(longform["clip_id"], "youtube")] = "https://youtube.test/long"
     store.urls[(short["clip_id"], "youtube")] = "https://youtube.test/short"
-    approve_preflight(monkeypatch)
+    approve_preflight(monkeypatch, tmp_path)
     adapter = Publisher()
     monkeypatch.setattr(publish, "build_publishers", lambda _cfg: {"youtube": adapter})
 
@@ -101,6 +114,60 @@ def test_existing_short_platform_is_not_uploaded_again(tmp_path, monkeypatch):
     assert adapter.calls == []
     assert report["complete"] is True
     assert report["short"]["youtube"]["reused"] is True
+
+
+def test_native_three_pair_test_uses_one_longform_and_is_not_restarted(tmp_path, monkeypatch):
+    config, store = cfg(), Store()
+    longform, short = clips(tmp_path)
+    approve_preflight(monkeypatch, tmp_path)
+
+    class Native(Publisher):
+        tests = []
+
+        def publish(self, path, title, description, privacy, **kwargs):
+            assert title == kwargs["packaging"]["packaging_pairs"][1]["title"]
+            return super().publish(path, title, description, privacy, **kwargs)
+
+        def test_and_compare(self, video_id, variants):
+            self.tests.append((video_id, variants))
+            return {"status": "running", "video_id": video_id, "labels": ["A", "B", "C"],
+                    "matched_pairs": True, "verified": True}
+
+    adapter = Native()
+    monkeypatch.setattr(publish, "build_publishers", lambda _cfg: {"youtube": adapter})
+    for _ in range(2):
+        report = publish.publish_pair(config, store, longform=longform, short=short, context={"hook_line": "hook"})
+        assert report["complete"] is True
+        assert report["packaging"]["status"] == "running"
+    assert adapter.calls == ["longform.mp4", "short.mp4"]
+    assert len(adapter.tests) == 1
+    video_id, variants = adapter.tests[0]
+    assert video_id == "longform"
+    assert [v["label"] for v in variants] == ["A", "B", "C"]
+    assert [Path(v["thumbnail"]).name for v in variants] == ["A.png", "B.png", "C.png"]
+
+
+def test_reviewed_a_pair_is_uploaded_when_b_is_recommended(tmp_path, monkeypatch):
+    config, store = cfg(), Store()
+    longform, short = clips(tmp_path)
+    approve_preflight(monkeypatch, tmp_path, selected_label="A")
+
+    class ReviewedA(Publisher):
+        def publish(self, path, title, description, privacy, **kwargs):
+            package = kwargs["packaging"]
+            assert package["recommended_pair"] == "B"
+            assert kwargs["selected_label"] == "A"
+            assert title == package["packaging_pairs"][0]["title"]
+            if Path(path).name == "longform.mp4":
+                assert Path(kwargs["thumbnail"]).name == "A.png"
+            return super().publish(path, title, description, privacy, **kwargs)
+
+    adapter = ReviewedA()
+    monkeypatch.setattr(publish, "build_publishers", lambda _cfg: {"youtube": adapter})
+    report = publish.publish_pair(config, store, longform=longform, short=short,
+                                  context={"hook_line": "hook"})
+    assert report["complete"] is True
+    assert adapter.calls == ["longform.mp4", "short.mp4"]
 
 
 def test_auto_mode_enforces_promotion_gate_before_preflight_or_network(tmp_path, monkeypatch):

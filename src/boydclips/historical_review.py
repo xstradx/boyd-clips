@@ -67,11 +67,20 @@ def _outputs(data: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dict
 
 def _reviewer_model() -> str:
     model = str(load_config().require("analysis.model"))
-    if not model.startswith("deepseek-"):
+    if _provider_for(model) is None:
         raise HistoricalReviewError(
-            f"historical review requires a configured DeepSeek reviewer, got {model or 'unrecorded'}"
+            f"historical review requires a configured DeepSeek or Claude reviewer, got {model or 'unrecorded'}"
         )
     return model
+
+
+def _provider_for(model: str) -> str | None:
+    """2026-09-28 handback: the reviewer is whichever brain config names."""
+    if model.startswith("deepseek-"):
+        return "deepseek"
+    if model.startswith("claude-"):
+        return "anthropic"
+    return None
 
 
 def _current_file_hash(path: Path) -> str:
@@ -245,9 +254,12 @@ def _require_approved_review(review: Any, expected_input_sha256: str) -> None:
         raise HistoricalReviewError(
             f"historical review is {status or 'missing'}, not approved"
         )
-    if review.get("provider") != "deepseek":
-        raise HistoricalReviewError("historical review provider is not DeepSeek")
     want_model = _reviewer_model()
+    want_provider = _provider_for(want_model)
+    if review.get("provider") != want_provider:
+        raise HistoricalReviewError(
+            f"historical review provider is not {want_provider} (the configured reviewer)"
+        )
     if review.get("model") != want_model:
         raise HistoricalReviewError(
             f"historical review used {review.get('model') or 'no recorded model'}, "

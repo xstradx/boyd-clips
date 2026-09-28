@@ -2,7 +2,8 @@
 
     boyd doctor                 check the environment before trusting a cron job
     boyd discover               list new dockets, touch nothing else
-    boyd run [--dry-run]        the daily pipeline
+    boyd run --daily            opt in to the daily pipeline
+    boyd run --dry-run          inspect stored bank candidates only
     boyd run --case <case_key>  render one specific defendant's case
     boyd run --moment <key>     render one judged MOMENT (the real product)
     boyd docket [--days N]      Boyd's upcoming hearings, before they air
@@ -165,6 +166,14 @@ def cmd_discover(args: argparse.Namespace) -> int:
 
 
 def cmd_run(args: argparse.Namespace) -> int:
+    short_only = getattr(args, "short_only", False)
+    if short_only and (not args.case or getattr(args, "daily", False) or getattr(args, "moment", None)):
+        print("--short-only requires --case CASE_KEY and cannot be combined with --daily or --moment")
+        return 2
+    if not (args.case or getattr(args, "moment", None) or getattr(args, "daily", False) or args.dry_run):
+        print("Choose one case: boyd run --case CASE_KEY (see boyd bank). "
+              "Full-docket scoring is opt-in: boyd run --daily.")
+        return 2
     pipe = Pipeline()
     setup_logging(pipe.cfg, args.verbose)
     if getattr(args, "moment", None):
@@ -172,7 +181,8 @@ def cmd_run(args: argparse.Namespace) -> int:
         results = [one] if one else []
     elif args.case:
         one = pipe.run_case(args.case, dry_run=args.dry_run,
-                            revisit_reason=getattr(args, "revisit_reason", None))
+                            revisit_reason=getattr(args, "revisit_reason", None),
+                            workflow="short_only" if short_only else "full_pair")
         results = [one] if one else []
     else:
         results = pipe.run_daily(limit=args.limit, dry_run=args.dry_run)
@@ -184,15 +194,17 @@ def cmd_run(args: argparse.Namespace) -> int:
         print("\nno clips produced this run")
         return 0
 
-    print(f"\n{len(results)} clip pair(s) produced:")
+    print(f"\n{len(results)} review bundle(s) produced:")
     for r in results:
         print(f"  {r['review_dir']}")
-        print(f"    long-form: {r['longform']['title']}")
+        if r.get("longform"):
+            print(f"    long-form: {r['longform']['title']}")
         if r["short"]:
             print(f"    short:     {r['short']['title']}")
     if pipe.cfg.get("autonomy.mode") == "manual":
-        print("\nautonomy.mode=manual — review the folders above, then:")
-        print("  boyd approve <case_key> --concept A|B|C   (case_key is in manifest.json)")
+        print("\nautonomy.mode=manual — review the folders above before any release")
+        if not short_only:
+            print("  boyd approve <case_key> --concept A|B|C   (case_key is in manifest.json)")
     return 0
 
 
@@ -279,8 +291,14 @@ def cmd_approve(args: argparse.Namespace) -> int:
 
     manifest_path = Path(longform["file_path"]).resolve().parent / "manifest.json"
     try:
-        evidence = readiness.approve_manifest(manifest_path, args.concept)
-    except readiness.ReadinessError as exc:
+        concept = args.concept
+        if concept is None:
+            saved = json.loads(manifest_path.read_text(encoding="utf-8"))
+            concept = (saved.get("packaging") or {}).get("recommended_pair")
+            if concept not in {"A", "B", "C"}:
+                raise readiness.ReadinessError("no valid recommended pair; choose --concept A, B or C")
+        evidence = readiness.approve_manifest(manifest_path, concept)
+    except (readiness.ReadinessError, OSError, ValueError) as exc:
         print(f"approval refused: {exc}")
         store.close()
         return 1
@@ -296,7 +314,7 @@ def cmd_approve(args: argparse.Namespace) -> int:
     if cfg.get("autonomy.mode") == "manual":
         print(
             f"approval recorded for exact bundle {evidence['bundle_hash'][:12]} "
-            f"with packaging concept {args.concept}. autonomy.mode=manual, so nothing was published."
+            f"with packaging concept {concept}. autonomy.mode=manual, so nothing was published."
         )
         print("Publishing remains separately gated by mode, credentials, and YouTube API audit status.")
         store.close()
@@ -564,6 +582,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("discover").set_defaults(func=cmd_discover)
 
     run = sub.add_parser("run")
+    run.add_argument("--daily", action="store_true",
+                     help="opt in to daily discovery and full-docket scoring; default is one named case")
     run.add_argument("--moment", help="render a judged moment, e.g. zHchVGBX9iA:10721")
     run.add_argument("--dry-run", action="store_true",
                      help="rank stored bank cases only; no discovery, model, download, or render")
@@ -572,6 +592,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--case", default=None, metavar="CASE_KEY",
                      help="render one specific scored case instead of the "
                           "day's top pick (see `boyd bank` for keys)")
+    run.add_argument("--short-only", action="store_true",
+                     help="with --case, render one Short, one cover and a vertical source; skip long-form and A/B/C")
     run.add_argument("--revisit-reason", default=None, metavar="WHY",
                      help="state why a story the ledger already holds is being "
                           "reopened; without it a finished story is refused")
@@ -598,8 +620,8 @@ def build_parser() -> argparse.ArgumentParser:
     approve = sub.add_parser("approve")
     approve.add_argument("case_key")
     approve.add_argument("--concept", "--thumbnail", dest="concept",
-                         choices=("A", "B", "C"), required=True,
-                         help="select the reviewed A/B/C title-thumbnail pair")
+                         choices=("A", "B", "C"), default=None,
+                         help="select a reviewed pair (default: package recommendation)")
     approve.add_argument("--reason", default="")
     approve.set_defaults(func=cmd_approve)
 

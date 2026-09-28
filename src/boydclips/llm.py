@@ -328,7 +328,10 @@ class CodexCliBackend:
         )
         last_error = ""
         base_prompt = prompt
-        for attempt in range(1, self.attempts + 1):
+        attempt_limit = self.attempts
+        output_ceiling_retry_added = False
+        attempt = 1
+        while attempt <= attempt_limit:
             raw = ""
             self.last_usage = {}
             try:
@@ -357,6 +360,16 @@ class CodexCliBackend:
             # request was cut short, and the temporary file is gone by now.
             if raw:
                 dump_rejected(label, attempt, raw, self.last_usage)
+            # The CLI can lose an otherwise valid turn when its response stream
+            # ends at max_output_tokens. Give that exact transport failure one
+            # bounded recovery try without increasing normal model attempts.
+            if (
+                attempt == attempt_limit
+                and not output_ceiling_retry_added
+                and "max_output_tokens" in last_error.lower()
+            ):
+                attempt_limit += 1
+                output_ceiling_retry_added = True
             # 2026-09-16: the retry used to resend the identical prompt, so a
             # model that malformed the JSON once (measured on deepseek-v4-pro:
             # one docket scored as malformed and no second attempt was made)
@@ -365,10 +378,12 @@ class CodexCliBackend:
                 base_prompt
                 + "\n\nYour previous reply was rejected: " + last_error
                 + "\nReturn only the JSON object described above, with every required field present."
+                + " Keep every free-text value concise."
             )
+            attempt += 1
 
         raise BackendError(
-            f"{label}: Codex response failed after {self.attempts} attempt(s). "
+            f"{label}: Codex response failed after {attempt_limit} attempt(s). "
             f"Last error: {last_error}"
         )
 

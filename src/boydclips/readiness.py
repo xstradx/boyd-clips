@@ -133,14 +133,54 @@ def _write(path: Path, data: dict[str, Any]) -> None:
         tmp.unlink(missing_ok=True)
 
 
-def _outputs(data: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+def _outputs(data: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any], dict[str, Any]]:
     outputs = data.get("outputs") or {}
-    longform = outputs.get("longform") or {}
+    raw_longform = outputs.get("longform")
     short = outputs.get("short") or {}
     thumbnail = outputs.get("thumbnail") or {}
-    if not all(isinstance(value, dict) and value for value in (longform, short, thumbnail)):
-        raise ReadinessError("bundle requires long-form, Short, and thumbnail outputs")
+    if not (isinstance(short, dict) and short and isinstance(thumbnail, dict) and thumbnail):
+        raise ReadinessError("bundle requires Short and thumbnail outputs")
+    if raw_longform in (None, {}):
+        vertical = _vertical_source(data)
+        if not (isinstance(vertical, dict) and vertical.get("file_path")):
+            raise ReadinessError("short-only bundle requires a vertical_source output")
+        longform = None
+    elif not isinstance(raw_longform, dict) or not raw_longform:
+        raise ReadinessError("long-form output must be a non-empty object")
+    else:
+        longform = raw_longform
     return longform, short, thumbnail
+
+
+def _vertical_source(data: dict[str, Any]) -> dict[str, Any]:
+    vertical = ((data.get("outputs") or {}).get("vertical_source") or {})
+    return vertical if isinstance(vertical, dict) else {}
+
+
+def _require_vertical_source(data: dict[str, Any], *, probe: bool = False) -> dict[str, Any]:
+    """Validate the manual-recut source required by the short-only route."""
+    vertical = _vertical_source(data)
+    path_text = str(vertical.get("file_path") or "")
+    if not path_text:
+        raise ReadinessError("short-only bundle requires a vertical_source output")
+    path = Path(path_text)
+    try:
+        require_file(path)
+    except RuntimeError as exc:
+        raise ReadinessError(f"vertical_source is missing: {path}") from exc
+    recorded = str(vertical.get("sha256") or "")
+    if recorded and sha256_file(path) != recorded:
+        raise ReadinessError("vertical_source hash changed after production")
+    if probe:
+        info = probe_video(path)
+        video = info.get("video") or {}
+        try:
+            width, height = int(video.get("width") or 0), int(video.get("height") or 0)
+        except (TypeError, ValueError) as exc:
+            raise ReadinessError("vertical_source has no usable video dimensions") from exc
+        if width and height and height <= width:
+            raise ReadinessError("vertical_source must be a vertical video")
+    return vertical
 
 
 def stamp_manifest(manifest_path: Path) -> dict[str, Any]:
@@ -149,18 +189,29 @@ def stamp_manifest(manifest_path: Path) -> dict[str, Any]:
     data = _read(manifest_path)
     longform, short, thumbnail = _outputs(data)
     candidates = thumbnail.get("candidates") or {}
+    vertical = _vertical_source(data)
+    artifacts: dict[str, Any] = {}
+    if longform is not None:
+        artifacts["longform"] = {
+            "path": str(Path(longform["file_path"]).resolve()),
+            "sha256": sha256_file(Path(longform["file_path"])),
+        }
+    artifacts["short"] = {
+        "path": str(Path(short["file_path"]).resolve()),
+        "sha256": sha256_file(Path(short["file_path"])),
+    }
+    artifacts["thumbnails"] = {
+        str(label): {"path": str(Path(path).resolve()), "sha256": sha256_file(Path(path))}
+        for label, path in sorted(candidates.items())
+    }
+    if vertical.get("file_path"):
+        artifacts["vertical_source"] = {
+            "path": str(Path(str(vertical["file_path"])).resolve()),
+            "sha256": sha256_file(Path(str(vertical["file_path"]))),
+        }
     integrity = {
         "algorithm": "sha256",
-        "artifacts": {
-            "longform": {"path": str(Path(longform["file_path"]).resolve()),
-                         "sha256": sha256_file(Path(longform["file_path"]))},
-            "short": {"path": str(Path(short["file_path"]).resolve()),
-                      "sha256": sha256_file(Path(short["file_path"]))},
-            "thumbnails": {
-                str(label): {"path": str(Path(path).resolve()), "sha256": sha256_file(Path(path))}
-                for label, path in sorted(candidates.items())
-            },
-        },
+        "artifacts": artifacts,
         "stamped_at": _now(),
     }
     data["integrity"] = integrity
@@ -197,16 +248,21 @@ def probe_video(path: Path) -> dict[str, Any]:
     return {"duration_s": duration, "video": video, "audio": audio}
 
 
-def _case_key(longform: dict[str, Any], short: dict[str, Any]) -> str:
-    long_id = str(longform.get("clip_id") or "")
+def _case_key(longform: dict[str, Any] | None, short: dict[str, Any]) -> str:
     short_id = str(short.get("clip_id") or "")
-    if not long_id.endswith(":longform") or not short_id.endswith(":short"):
-        raise ReadinessError("clip ids must end in :longform and :short")
-    case_key = long_id.removesuffix(":longform")
-    if short_id.removesuffix(":short") != case_key:
-        raise ReadinessError("long-form and Short clip ids belong to different cases")
+    if not short_id.endswith(":short"):
+        raise ReadinessError("Short clip id must end in :short")
+    case_key = short_id.removesuffix(":short")
+    if not case_key:
+        raise ReadinessError("Short clip id is missing its case key")
+    if longform is not None:
+        long_id = str(longform.get("clip_id") or "")
+        if not long_id.endswith(":longform"):
+            raise ReadinessError("long-form clip id must end in :longform")
+        if long_id.removesuffix(":longform") != case_key:
+            raise ReadinessError("long-form and Short clip ids belong to different cases")
     if str(short.get("source_case_key") or "") != case_key:
-        raise ReadinessError("Short source_case_key does not match long-form case")
+        raise ReadinessError("Short source_case_key does not match its case")
     return case_key
 
 
@@ -430,6 +486,28 @@ def _require_candidates(
     manifest_dir: Path | None = None,
 ) -> dict[str, str]:
     mode = str(thumbnail.get("mode") or "")
+    from . import locked_packaging
+    if mode == locked_packaging.VERSION:
+        paths = thumbnail.get("candidates") or {}
+        variants = thumbnail.get("variants") or {}
+        if thumbnail.get("complete") is not True or set(paths) != set("ABC") or set(variants) != set("ABC"):
+            raise ReadinessError("locked packaging requires three completed thumbnail layouts")
+        resolved = {}
+        for label in "ABC":
+            path = require_thumbnail(Path(paths[label])).resolve()
+            if variants[label].get("layout") != locked_packaging.LAYOUTS[label]:
+                raise ReadinessError(f"thumbnail {label} has the wrong locked layout")
+            geometry=variants[label].get('geometry') or {}
+            if label in ('A','B') and not geometry.get('arrow_on_defendant'):
+                raise ReadinessError(f'thumbnail {label} requires the defendant arrow')
+            if label=='C' and not geometry.get('banner_only'):
+                raise ReadinessError('thumbnail C requires the short top banner')
+            if variants[label].get("sha256") != sha256_file(path):
+                raise ReadinessError(f"thumbnail {label} changed after rendering")
+            resolved[label] = str(path)
+        if len(set(resolved.values())) != 3 or len({sha256_file(Path(p)) for p in resolved.values()}) != 3:
+            raise ReadinessError("A/B/C must be three different images, never duplicate files")
+        return resolved
     if mode == "direct_gen":
         if thumbnail.get("complete") is not True:
             raise ReadinessError("thumbnail output is not a complete direct A/B/C session")
@@ -633,6 +711,22 @@ def _require_packaging_pairs(
 ) -> dict[str, dict[str, Any]]:
     packaging = data.get("packaging") or {}
     thumbnail_mode = _thumbnail_mode(data)
+    from . import locked_packaging
+    if packaging.get("packaging_mode") == locked_packaging.VERSION:
+        try:
+            pairs = locked_packaging.validate(packaging)
+        except ValueError as exc:
+            raise ReadinessError(str(exc)) from exc
+        thumbnail = _outputs(data)[2]
+        if thumbnail_mode != locked_packaging.VERSION:
+            raise ReadinessError("locked packaging cannot use an old or wording-only thumbnail layout")
+        _require_candidates(thumbnail, manifest_dir=manifest_dir)
+        for label, pair in pairs.items():
+            record = (thumbnail.get("variants") or {}).get(label) or {}
+            for field in ("title", "thumbnail_text", "thumbnail_yellow", "thumbnail_yellow_words", "layout"):
+                if record.get(field) != pair[field]:
+                    raise ReadinessError(f"thumbnail {label} does not match its locked {field}")
+        return pairs
     # The text-only route requires the semantic review unconditionally (below),
     # so it does not depend on a Producer Brain plan being present; packages
     # that do carry one keep the existing scoped behaviour.
@@ -705,10 +799,9 @@ def _require_packaging_pairs(
 def _verify_integrity(data: dict[str, Any]) -> None:
     longform, short, thumbnail = _outputs(data)
     artifacts = ((data.get("integrity") or {}).get("artifacts") or {})
-    expected = {
-        "longform": (Path(longform["file_path"]), artifacts.get("longform") or {}),
-        "short": (Path(short["file_path"]), artifacts.get("short") or {}),
-    }
+    expected = {"short": (Path(short["file_path"]), artifacts.get("short") or {})}
+    if longform is not None:
+        expected["longform"] = (Path(longform["file_path"]), artifacts.get("longform") or {})
     for label, (path, record) in expected.items():
         if str(path.resolve()) != str(record.get("path") or ""):
             raise ReadinessError(f"{label} path does not match manifest integrity record")
@@ -721,6 +814,17 @@ def _verify_integrity(data: dict[str, Any]) -> None:
             raise ReadinessError(f"thumbnail {label} path does not match integrity record")
         if sha256_file(Path(path)) != record.get("sha256"):
             raise ReadinessError(f"thumbnail {label} hash changed after manifest stamp")
+    vertical = _vertical_source(data)
+    vertical_record = artifacts.get("vertical_source") or {}
+    if longform is None or vertical_record:
+        _require_vertical_source(data)
+        if not vertical.get("file_path"):
+            raise ReadinessError("short-only bundle requires a vertical_source output")
+        path = Path(str(vertical["file_path"]))
+        if str(path.resolve()) != str(vertical_record.get("path") or ""):
+            raise ReadinessError("vertical_source path does not match manifest integrity record")
+        if sha256_file(path) != vertical_record.get("sha256"):
+            raise ReadinessError("vertical_source hash changed after manifest stamp")
 
 
 def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
@@ -729,7 +833,6 @@ def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
     payload = {
         "source": data.get("source"),
         "case": data.get("case"),
-        "longform": {"clip_id": longform.get("clip_id"), "sha256": artifacts["longform"]["sha256"]},
         "short": {"clip_id": short.get("clip_id"), "source_case_key": short.get("source_case_key"),
                   "sha256": artifacts["short"]["sha256"]},
         "thumbnail": {"label": selected_label,
@@ -737,6 +840,15 @@ def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
         "packaging": data.get("packaging"),
         "short_editor": data.get("short_editor"),
     }
+    if longform is not None:
+        payload["longform"] = {
+            "clip_id": longform.get("clip_id"),
+            "sha256": artifacts["longform"]["sha256"],
+        }
+    from . import locked_packaging
+    if (data.get("packaging") or {}).get("packaging_mode") == locked_packaging.VERSION:
+        payload["test_thumbnails"] = {
+            label: artifacts["thumbnails"][label]["sha256"] for label in "ABC"}
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
@@ -746,6 +858,8 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
     manifest_path = Path(manifest_path)
     data = stamp_manifest(manifest_path)
     longform, short, thumbnail = _outputs(data)
+    if longform is None:
+        raise ReadinessError("approval requires a long-form output")
     _require_qc(data)
     candidates = _require_candidates(thumbnail, manifest_dir=manifest_path.parent)
     pairs = _require_packaging_pairs(data, manifest_dir=manifest_path.parent)
@@ -810,8 +924,11 @@ def validate_candidate_bundle(
         short, allow_historical_models=allow_historical_models,
     )
     if probe:
-        probe_video(Path(longform["file_path"]))
+        if longform is not None:
+            probe_video(Path(longform["file_path"]))
         probe_video(Path(short["file_path"]))
+        if longform is None:
+            _require_vertical_source(data, probe=True)
     case_key = _case_key(longform, short)
     notes: list[str] = []
     if set(candidates) != {"A", "B", "C"}:
@@ -869,6 +986,8 @@ def _require_vertical_short_thumbnail(
         return
     from PIL import Image
     vertical = short.get("vertical_thumbnail") or {}
+    if short.get('vertical_thumbnail_layout') and vertical.get('layout')!=short['vertical_thumbnail_layout']:
+        raise ReadinessError('Short cover does not use the required Moore layout')
     path = Path(vertical.get("file_path") or "")
     if not path.is_file():
         raise ReadinessError("Short package requires a separate 9:16 vertical thumbnail")
@@ -881,7 +1000,9 @@ def _require_vertical_short_thumbnail(
     if vertical.get("short_sha256") != sha256_file(Path(short["file_path"])):
         raise ReadinessError("Short vertical thumbnail is not bound to the current Short")
     want_model = _configured_model("packaging.thumbnail.direct.model")
-    if vertical.get("direction_model") != want_model and not allow_historical_models:
+    from .packaging_art import COVER_LAYOUT
+    fixed_reference = vertical.get('layout') == COVER_LAYOUT and bool(vertical.get('source_faces'))
+    if not fixed_reference and vertical.get("direction_model") != want_model and not allow_historical_models:
         raise ReadinessError(
             f"Short vertical thumbnail direction model is "
             f"{vertical.get('direction_model') or 'unrecorded'}, not the configured {want_model}"
@@ -903,6 +1024,8 @@ def validate_publish_bundle(
     manifest_path = Path(longform["file_path"]).resolve().parent / "manifest.json"
     data = _read(manifest_path)
     saved_longform, saved_short, thumbnail = _outputs(data)
+    if saved_longform is None:
+        raise ReadinessError("publication requires a long-form output")
     if Path(saved_longform["file_path"]).resolve() != Path(longform["file_path"]).resolve():
         raise ReadinessError("requested long-form does not match manifest")
     if Path(saved_short["file_path"]).resolve() != Path(short["file_path"]).resolve():
@@ -936,4 +1059,6 @@ def validate_publish_bundle(
         raise ReadinessError("approval ledger does not match this artifact bundle")
     return {"case_key": case_key, "bundle_hash": bundle_hash,
             "title": str(saved_longform["title"]),
-            "thumbnail": candidates[selected_label], "manifest_path": str(manifest_path)}
+            "thumbnail": candidates[selected_label], "manifest_path": str(manifest_path),
+            "packaging": data.get("packaging"), "thumbnails": candidates,
+            "selected_label": selected_label}

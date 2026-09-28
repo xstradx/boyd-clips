@@ -693,6 +693,69 @@ def _run_builder(cmd: list[str], out: Path) -> Path:
 # new mode proves itself.
 
 
+def build_locked_pairs(source: Path, offset: float, case: dict, pkg: dict,
+                       review_dir: Path, cfg: dict) -> dict:
+    """Three source-face compositions; no shared paragraph caption band."""
+    from . import locked_packaging, packaging_art
+    from .artifacts import require_thumbnail
+    from .readiness import sha256_file
+
+    pairs = locked_packaging.validate(pkg)
+    paths, records = {}, {}
+    with tempfile.TemporaryDirectory(prefix="locked-thumbs-", dir=review_dir) as temp:
+        work = Path(temp)
+        frame = _sharpest_frame(source, max(0, float(case.get("packaging_frame_s",case["hook_start_s"])) - offset),
+                                float(cfg.get("search_window_s", 6)),
+                                int(cfg.get("frame_samples", 9)), work)
+        tiles = render.detect_tile_crops(source)
+        if tiles is None:
+            raise ValueError("A/B/C layouts need identifiable Boyd and defendant tiles")
+        side, side_source = _judge_tile_side(frame, tiles, cfg)
+        candidates=list(work.glob('cand_*.png')) or [frame]
+        frame=packaging_art.choose_frame(candidates,tiles[0 if side=='left' else 1])
+        crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
+        with Image.open(frame) as raw:
+            subjects = [raw.crop((x, y, x + w, y + h)).convert("RGB") for w, h, x, y in crops]
+        boyd, defendant = subjects if side == "left" else subjects[::-1]
+        # Crop source labels off before any portrait is enlarged.
+        boyd=boyd.crop((0,0,boyd.width,round(boyd.height*.93)))
+        defendant=defendant.crop((0,0,defendant.width,round(defendant.height*.93)))
+        faces={role:packaging_art.subject_face(im,role)
+               for role,im in [('boyd',boyd),('defendant',defendant)]}
+        for role,im in [('boyd',boyd),('defendant',defendant)]:
+            im.save(review_dir/f'packaging-{role}.png')
+        shutil.copy2(frame,review_dir/'packaging-source.png')
+        source_faces={'faces':faces,'source_frame':str((review_dir/'packaging-source.png').resolve()),'source_search_anchor_s':case.get('packaging_frame_s',case['hook_start_s']),
+                      'boyd':str((review_dir/'packaging-boyd.png').resolve()),
+                      'defendant':str((review_dir/'packaging-defendant.png').resolve())}
+        (review_dir/'packaging-subjects.json').write_text(json.dumps(source_faces,indent=2),encoding='utf-8')
+
+        for label in "ABC":
+            pair = pairs[label]
+            text, yellow = pair["thumbnail_text"], pair["thumbnail_yellow"]
+            staged = work / f"{label}.png"
+            canvas,geometry=packaging_art.landscape(label,defendant,boyd,faces,pair)
+            canvas.save(staged)
+            require_thumbnail(staged)
+            paths[label] = str((review_dir / staged.name).resolve())
+            records[label] = {"layout": pair["layout"], "title": pair["title"],
+                              "thumbnail_text": text, "thumbnail_yellow": yellow,
+                              "thumbnail_yellow_words": pair["thumbnail_yellow_words"],
+                              "sha256": sha256_file(staged),"geometry":geometry}
+        # Do not replace the previous usable set until all three rendered.
+        for label in "ABC":
+            (work / f"{label}.png").replace(paths[label])
+    recommended = pkg["recommended_pair"]
+    receipt = {"mode": locked_packaging.VERSION, "complete": True,
+               "file_path": paths[recommended], "recommended_pair": recommended, "candidates": paths,
+               "variants": records, "subject_side": side, "side_source": side_source,
+               "status": "candidate", "review": "required", "model_calls_used": 0,
+               "images_generated_total": 0}
+    (review_dir / "thumbnail_copy.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
+    return receipt
+
+
 def build_for_mode(cfg: dict[str, Any] | None, direct, legacy):
     """Run `direct` when cfg.mode == direct_gen and return its result; on
     None or any exception fall back to `legacy`. Both are zero-arg callables

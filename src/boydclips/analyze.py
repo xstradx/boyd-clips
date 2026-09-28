@@ -511,6 +511,16 @@ class Analyzer:
 
     # ---------------------------------------------------------------- stage 3
 
+    def packaging_fields(self, transcript_text: str, hook_hint: str = "") -> dict[str, str]:
+        """One bounded extraction call; titles and layouts are never model output."""
+        from . import locked_packaging
+        self.prompt_versions["packaging_fields"] = locked_packaging.VERSION
+        return self._complete(
+            "packaging_fields", locked_packaging.VERSION, locked_packaging.FIELD_PROMPT,
+            json.dumps({"transcript": transcript_text, "hook_hint": hook_hint}, ensure_ascii=False),
+            locked_packaging.FIELD_SCHEMA,
+        )
+
     def package(
         self, transcript: Transcript, case: dict[str, Any], meta: dict[str, Any], spec_version: str
     ) -> dict[str, Any]:

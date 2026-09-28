@@ -1302,8 +1302,9 @@ def build_rail_ass(
     phrase sits centred on the rail. A phrase clears at its `clear_s`; a new
     speaker's phrase starts from empty by construction.
 
-    mode "static" draws each phrase whole and white (the fallback). No
-    boxes, no fade, no end card.
+    mode "static" draws each phrase whole (the fallback). Mode "karaoke"
+    keeps that full phrase fixed, colouring only the current timed word.
+    No boxes, no fade, no end card.
     """
     font = style.get("font", "Anton")
     size = int(style.get("font_size", 96))
@@ -1364,6 +1365,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         else:
             x_left = int(round(rail_x - float(c.get("width_px", 0.0)) / 2.0))
         pos = f"{{\\an4\\pos({x_left},{rail_y})}}"
+        if mode == "karaoke":
+            # Reuse the card's transcript timings and completed phrase origin.
+            # A few source tokens contain multiple words (e.g. "All right.");
+            # divide only those token intervals, without changing the edit.
+            timed: list[tuple[float, float, str]] = []
+            for i, token in enumerate(toks):
+                start = float(c["words"][i][0])
+                end = float(c["words"][i + 1][0]) if i + 1 < len(toks) else float(c["clear_s"])
+                parts = token.split()
+                for j, part in enumerate(parts):
+                    timed.append((start + (end - start) * j / len(parts),
+                                  start + (end - start) * (j + 1) / len(parts), part))
+            for i, (start, end, _token) in enumerate(timed):
+                start, end = max(0.0, start), min(float(total_duration_s), end)
+                if _ass_time(end) <= _ass_time(start) or end <= start:
+                    continue
+                text = " ".join(f"{{\\c{active}}}{word}{{\\c{primary}}}" if j == i else word
+                                for j, (_a, _b, word) in enumerate(timed))
+                events.append(f"Dialogue: 0,{_ass_time(start)},{_ass_time(end)},Rail,,0,0,0,,{pos}{text}")
+            continue
         if mode == "static":
             start = max(0.0, float(c["start_s"]))
             end = min(float(total_duration_s), float(c["clear_s"]))
@@ -1421,13 +1442,15 @@ def measure_caption_centering(ass_path: Path, cards: Sequence[dict[str, Any]], s
     proc = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={dur:.2f}",
          "-vf", f"ass={ass_path.name}:fontsdir='{rel}',select='{sel}'", "-fps_mode", "passthrough",
-         "-frames:v", str(len(frames)), "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+         "-frames:v", str(len(frames)), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
         capture_output=True, cwd=ass_path.parent)
-    if proc.returncode != 0 or len(proc.stdout) < w * h:
+    if proc.returncode != 0 or len(proc.stdout) < w * h * 3:
         raise RuntimeError("caption centering measurement failed: " + proc.stderr.decode("utf-8", "replace")[-300:])
     buf = np.frombuffer(proc.stdout, dtype=np.uint8)
-    got = len(buf) // (w * h)
-    imgs = buf[: got * w * h].reshape(got, h, w)
+    got = len(buf) // (w * h * 3)
+    # Red fill is dark in grayscale. Measure all bright colour channels so
+    # changing the active word cannot shift the calibrated phrase origin.
+    imgs = buf[: got * w * h * 3].reshape(got, h, w, 3).max(axis=3)
     by_frame = {n: imgs[i] for i, n in enumerate(frames[:got])}
     y0, y1 = max(0, rail_y - 160), min(h, rail_y + 160)
     for k, t in picks:
@@ -2536,16 +2559,17 @@ def encode_args(cfg: dict[str, Any]) -> list[str]:
         args += ["-b:v", bitrate]
         if policy.get("minrate"):
             args += ["-minrate", str(policy["minrate"])]
-        if policy.get("maxrate"):
-            args += ["-maxrate", str(policy["maxrate"])]
-        if policy.get("bufsize"):
-            args += ["-bufsize", str(policy["bufsize"])]
         if policy.get("x264_params"):
             args += ["-x264-params", str(policy["x264_params"])]
     elif mode == "crf":
         args += ["-crf", str(policy.get("crf", cfg.get("crf", 20)))]
     else:
         raise ValueError(f"unknown encode mode: {mode}")
+    # VBV caps apply to CRF as well as average-bitrate encodes.
+    if policy.get("maxrate"):
+        args += ["-maxrate", str(policy["maxrate"])]
+    if policy.get("bufsize"):
+        args += ["-bufsize", str(policy["bufsize"])]
     args += ["-pix_fmt", "yuv420p"]
     return args
 

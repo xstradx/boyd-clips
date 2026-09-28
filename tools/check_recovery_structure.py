@@ -17,7 +17,7 @@ recorded selection in the maintained board. Model aliases and historical
 filenames do not count as conflicting production instructions.
 
 Check names (stable; tests and reports refer to them):
-    file:<path>                                required repo/board/skill file exists
+    file:<path>                                required repo/board file exists
     bench:cases_nonempty                       bench/bench.json holds at least one case
     contract:no_false_bench_claim              current contract does not say "No bench exists yet"
     config:analysis_model_present              config/pipeline.yaml analysis.model is set
@@ -80,15 +80,6 @@ CONTRACT_DOCS = (
     "docs/PIPELINE-ARCHITECTURE-AND-LEARNING-LAYER.md",
 )
 FALSE_BENCH_CLAIM = "no bench exists yet"
-
-# (root, relative path). "codex_home" = --codex-home, "codex_agents" = its
-# sibling ~/.agents, where the Boyd thumbnail skill is installed.
-GLOBAL_SKILLS = (
-    ("codex_home", "skills/astra-deepseek-workers/SKILL.md"),
-    ("codex_home", "skills/conversation-recovery/SKILL.md"),
-    ("codex_home", "skills/courtroom-thumbnail-director/SKILL.md"),
-    ("codex_agents", "skills/boyd-thumbnail/SKILL.md"),
-)
 
 AUTOMATION_REL = "automations/boyd-daily-production/automation.toml"
 ORCHESTRATION_REL = ".codex/config.toml"
@@ -229,7 +220,6 @@ def run_checks(repo=ROOT, codex_home=None, board=None):
     """Return a list of check dicts. Read-only; no network, no model calls."""
     repo = Path(repo)
     codex_home = Path(codex_home) if codex_home is not None else DEFAULT_CODEX_HOME
-    agents_home = codex_home.parent / ".agents"
     board_path = Path(board) if board is not None else DEFAULT_BOARD
     checks: list[dict] = []
 
@@ -248,16 +238,6 @@ def run_checks(repo=ROOT, codex_home=None, board=None):
         f"{'exists' if board_path.is_file() else 'MISSING'} {board_path}",
         "file present",
     )
-    for root_key, rel in GLOBAL_SKILLS:
-        root = codex_home if root_key == "codex_home" else agents_home
-        path = root / rel
-        add(
-            f"file:{root_key}/{rel}",
-            path.is_file(),
-            f"{'exists' if path.is_file() else 'MISSING'} {path}",
-            "global skill file present",
-        )
-
     # ---- bench ----------------------------------------------------------
     bench, bench_err = _load_json(repo / "bench" / "bench.json")
     cases = bench.get("cases") if isinstance(bench, dict) else None

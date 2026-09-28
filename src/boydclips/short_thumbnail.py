@@ -24,6 +24,25 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def build_default(review_dir: Path, text: str, short_path: Path) -> dict:
+    """Build a Moore-inspired local cover candidate for visual review."""
+    from . import packaging_art
+    subjects=json.loads((review_dir/'packaging-subjects.json').read_text(encoding='utf-8'))
+    boyd=Image.open(subjects['boyd']).convert('RGB')
+    defendant=Image.open(subjects['defendant']).convert('RGB')
+    canvas,geometry=packaging_art.cover(defendant,boyd,subjects['faces'],text)
+    output=review_dir/'short_cover.png';canvas.save(output)
+    record={'file_path':str(output.resolve()),'sha256':sha256(output),'width':1080,'height':1920,
+            'hook_text':text,'layout':packaging_art.COVER_LAYOUT,'geometry':geometry,
+            'direction_source':'Moore-inspired local compositor; output requires separate visual approval',
+            'short_path':str(short_path.resolve()),'short_sha256':sha256(short_path),
+            'source_faces':subjects,
+            'visual_review':{'full_size':'pending','phone_size':'pending','faces_covered':None,
+                             'station_burn_in':None,'user_approved':False}}
+    output.with_suffix('.json').write_text(json.dumps(record,indent=2),encoding='utf-8')
+    return record
+
+
 def build(top_frame: Path, bottom_frame: Path, text: str, output: Path, *,
           short_path: Path, top_crop: tuple[int, int, int, int], bottom_crop: tuple[int, int, int, int],
           direction_model: str | None = None) -> dict:

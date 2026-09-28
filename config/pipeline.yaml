@@ -129,7 +129,7 @@ output:
     #
     # CONTENT_SPEC §2 asks for a cold open with "no intro, no branding".
     # Nathan's 2026-08-17 instruction governs; the spec should be amended.
-    intro_enabled: true
+    intro_enabled: false
     intro_path:              # blank = search the known brand folders
 
     # R49 (Nathan, 2026-09-02): "add a 5 second or so clip of the hook or drama
@@ -138,7 +138,7 @@ output:
     # (render.coldopen_span) and renders it before the sting. Skipped with a
     # logged reason when the moment is inside the first 30 s or no 3-9 s
     # sentence fits. tools/check_coldopen.py measures the rendered file.
-    coldopen_enabled: true
+    coldopen_enabled: false
 
     # After the cold open and sting, enter on Boyd calling the case instead of
     # replaying the waiting room. If the exact line is absent near the start,
@@ -193,18 +193,51 @@ output:
     audio_bitrate: "192k"
 
   short:
-    # The hook clip, cut from *inside* the long-form range.
+    # Moore reference cut — Nathan, 2026-09-21. Preserve its accepted beats.
+    # Current general rule (2026-09-23): complete context and payoff. Apply
+    # this Moore 45-59s pattern when the selected story fits; do not pad others.
+    # Reference: Moore Y3UGSc7Cx3Q:7723, approved 53.174s cut.
+    # 45-59s: START on Boyd pressing/grilling the violation; KEEP the fight
+    # and callout ("so easy"); END on the complete jail/sentence/revoke line.
+    # Keep the argument and a relevant excuse. Drop paperwork/scheduling;
+    # never let the full excuse saga crowd out the grilling.
+    # No 6-second soundbites, sentence-only opening teaser, or reordered ideas.
+    # Freeze current beats, cut points and encoding. Nathan's 2026-09-21
+    # presentation update enables red karaoke and speaker punch-ins below.
+    # Moore's exact cut changes only with Nathan's new explicit instruction.
+    # The legacy minimum below is unchanged. Selected Moore scenes use
+    # payoff_editor's existing 45-59s gate; general stories need their payoff.
     min_duration_s: 25
     max_duration_s: 59       # stay under 60s for Shorts/Reels/TikTok
     target_duration_s: 50
 
-    # SHORTS_EDITOR_V2 (2026-09-06). `editor: v2` plans the short as a
-    # mini-story — setup -> tension -> turn -> payoff — from the case's own
-    # transcript (src/boydclips/shorts_editor.py), scores it out of 100
-    # (hook 25 / clarity 20 / payoff 25 / escalation 15 / quote 10 / visual 5),
-    # refuses with a reason, and records the whole edit plan in the manifest.
-    # `legacy` restores the model-beat path (plan_short_segments) unchanged.
-    editor: v2
+    # Full-pair default editor. `boyd run --case KEY --short-only` chooses V2
+    # for general mini-stories and payoff_first for explicit Moore beat sets.
+    # The wrapper below is a case-specific historical option and stays off.
+    editor: payoff_first
+    # Continuous presentation only: hook once, moving muted B-roll under VO,
+    # then resume audio/captions at the current point. No freeze or replay.
+    # Off switch: wrapper.enabled: false (red karaoke and punch-ins stay on).
+    wrapper:
+      enabled: false
+      lead_in:
+        path: "assets/narration/moore_elevenlabs_2026-09-21/explanation_lead_in.mp4"
+        source_start_s: 8027.573333333333
+        source_end_s: 8033.04
+      cta_s: 5.0
+      narration:
+        case_key: "Y3UGSc7Cx3Q:7723"
+        path: "assets/narration/moore_elevenlabs_2026-09-21/voice_1p12.wav"
+        text: "This defendant says probation told him not to turn himself in. Judge Boyd challenges that explanation."
+        defendant_s: 0.257143
+        boyd_s: 3.728571
+        gain_db: 4
+      # Remove measured leading silence so each sound lands on its visual cue.
+      sfx:
+        hit: {path: "assets/sfx/user_2P6QerHOCGE/hit.wav", trim_start_s: 0.126, trim_end_s: 1.900, gain_db: -14}
+        ding: {path: "assets/sfx/user_2P6QerHOCGE/ding.wav", trim_start_s: 0.035, gain_db: -10}
+        click: {path: "assets/sfx/user_2P6QerHOCGE/click.wav", trim_start_s: 0.526, gain_db: -9}
+        whoosh: {path: "assets/sfx/user_2P6QerHOCGE/whoosh.wav", trim_start_s: 0.076, trim_end_s: 0.284, gain_db: -2}
     # THE FIXED COURTROOM LAYOUT (Nathan, 2026-09-06, third pass). A stable
     # 50/50 split - defendant top, Boyd bottom per the case's tile map -
     # with the divider at y=960 for the whole Short; each person centred in
@@ -213,6 +246,9 @@ output:
     # such); a punch-in is a zoom inside the speaker's tile around that
     # anchor. The 60/40 "weighted" focus layout is gone. src/boydclips/layout.py.
     punch_zoom: 1.08          # motivated punch-in on the payoff (+ a hook question); 1.06-1.12
+    punch_ins:
+      enabled: true         # presentation only; false disables zooms without changing the edit
+      max_count: 3           # grill/callout/sentence beats, never per word
     center_max_zoom: 1.15     # conservative: a slightly off-centre sharp face beats a centred 4x upscale
                               #   (Nathan, 2026-09-06); the residual is reported in the plan
     center_tolerance_px: 40   # residual accepted once the zoom cap is reached (recorded)
@@ -253,7 +289,7 @@ output:
     # level-matched by measurement to the kept dialogue (relative_db; the
     # master's fixed gain keeps that relation).
     cta:
-      enabled: true
+      enabled: false
       text: "FULL VIDEO OUT NOW"
       lines: 2                 # balanced wrap: FULL VIDEO / OUT NOW
       start_s: auto            # auto | seconds (output time)
@@ -328,22 +364,16 @@ output:
       # always followed on screen by its actual answer (plan.question_answer).
     resolution: [1080, 1920]
     fps: 30
-    # Encode (visual polish 2026-09-06): libx264 preset slow / crf 17, yuv420p
-    # (was medium / crf 20 -> ~3.5 Mbps; the source is soft, so the encode
-    # must not add its own softness). FPS unchanged.
-    crf: 17
-    preset: slow
-    # A fixed high upload target avoids the prior 5.67 Mbps Short.  12 Mbps
-    # leaves headroom above the 9 Mbps release floor without adding sharpening
-    # or any stronger picture processing.
+    # Shared by Shorts and clean vertical_source exports. Framing is unchanged.
+    # Capped CRF avoids forcing static court footage to a 12 Mbps floor.
+    crf: 22
+    preset: veryfast
     encode:
-      mode: average_bitrate
-      preset: slow
-      video_bitrate: "12M"
-      minrate: "12M"
-      maxrate: "12M"
-      bufsize: "24M"
-      x264_params: "nal-hrd=cbr:force-cfr=1"
+      mode: crf
+      preset: veryfast
+      crf: 22
+      maxrate: "8M"
+      bufsize: "16M"
     audio_bitrate: "160k"
     watermark: "D:/Boyd Clips/boyd-brand/watermarks_v2/wm_brand_halo_40.png"
     watermark_opacity: 0.45
@@ -379,6 +409,9 @@ output:
     blur_darken: 0.55
 
     # Burned-in captions, driven by word-level timings from the transcript.
+    # CURRENT: Nathan, 2026-09-21 — red current word, all other words white.
+    # Keep the existing phrase cards and rail. Historical style notes below
+    # do not override the active karaoke settings.
     #
     # These numbers are MEASURED off 12 current high-view vertical shorts
     # (yt-dlp + frame differencing at native fps), not chosen. The headline
@@ -409,7 +442,7 @@ output:
       font: "Anton"                  # assets/fonts/Anton-Regular.ttf
       font_size: 140
       primary_color: "&H00FFFFFF"    # ASS BGR order: white
-      highlight_color: "&H0000D7FF"
+      highlight_color: "&H000000FF" # ASS BGR: red
       outline_color: "&H00000000"
       outline: 6
       shadow: 2
@@ -443,7 +476,7 @@ output:
         defendant: 1020
         boyd: 700
 
-      # SHORTS_EDITOR_V2 KINETIC captions (Nathan, 2026-09-06, fifth pass):
+      # Historical SHORTS_EDITOR_V2 KINETIC style (2026-09-06, fifth pass):
       # premium short-form captions, not subtitles. One line only, anchored
       # on the divider (540, 960); a phrase never holds two speakers (the
       # verified speaker label is an input constraint to the planner, so a
@@ -457,7 +490,7 @@ output:
       # src/boydclips/captions.py, render.build_rail_ass. No end card.
       rail:
         preset: clean_phrase           # three named presets live in captions.py
-        mode: static                   # phrase-block timing; no single-word karaoke
+        mode: karaoke                  # same phrase blocks; only the current spoken word turns red
         rail_x: 540
         rail_y: 960
         font: "Anton"
@@ -468,10 +501,8 @@ output:
         outline: 6
         shadow: 2
         primary_color: "&H00FFFFFF"
-        active_color: "&H003FD2FF"     # ASS BGR: warm yellow #FFD23F
-        speaker_colors:
-          boyd: "&H00FFFFFF"
-          defendant: "&H003FD2FF"      # saturated warm gold; used only to identify speaker
+        active_color: "&H000000FF"     # ASS BGR: red #FF0000
+        speaker_colors: {}             # all other words stay white for every speaker
         # The new chunk's entrance (visual polish 2026-09-06): an eased overshoot,
         # 92 % -> 106 % at 55 ms (ease-out) -> 100 % at 110 ms (ease-in), with a
         # 0 -> 100 % opacity rise over the first 60 ms. Only the new chunk moves.
@@ -566,7 +597,7 @@ analysis:
   #               enforced client-side with a retry loop (see llm.py).
   #   sdk         Anthropic SDK. Needs ANTHROPIC_API_KEY or an `ant auth`
   #               profile. Gains API-enforced structured outputs and `effort`.
-  backend: codex_cli
+  backend: claude_cli          # 2026-09-28 handback from Codex -> Claude Code. Rollback: backups/codex-handback-20260928/pipeline.yaml
 
   # WHICH BRAIN ANSWERS (updated 2026-09-19, Nathan: Astra orchestrates and
   # DeepSeek 4.1 does the production work as cheaply as practical).
@@ -588,7 +619,7 @@ analysis:
   # provider block below is opt-in: delete it and the backend behaves exactly as
   # it did before this date. Restore Sol by putting an OpenAI credential back on
   # this machine and setting model back to "gpt-5.6-sol".
-  model: "deepseek-flash"
+  model: "claude-opus-5-5"     # was "deepseek-flash" under codex_cli; swap to claude-sonnet-5 to stretch usage
 
   # Non-default API provider for the isolated Codex CLI session. The key is
   # read from the environment variable named here; config/.env (gitignored)
@@ -611,6 +642,7 @@ analysis:
   max_model_calls_per_run: 20  # total model-call ceiling incl. analysis, Producer, and thumbnail sessions
   producer_brain:
     enabled: true           # one validated pre-edit plan; owns the A/B/C packaging pairs
+    skip_for_payoff_first: true  # transcript-only review copy; false restores Producer for this editor
 
   effort: "high"            # DeepSeek Flash supports low/high/max; high is its documented default
   max_tokens: 32000         # sdk only
@@ -851,7 +883,7 @@ packaging:
       # model is the reachable brain. It writes the Short-thumbnail recipe and
       # the A/B/C meaning review. Image generation itself stays unavailable
       # until an image route is restored, which is why `mode` above is legacy.
-      model: deepseek-flash
+      model: claude-opus-5-5   # must equal analysis.model (thumbnail_visible gate); was deepseek-flash
       effort: high
       budget: 9                  # also the global per-run image ceiling
       retries: 2                 # per concept

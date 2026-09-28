@@ -604,3 +604,75 @@ device the verdict came from before calling it a reversal.
 - **Still open, his call, not answered:** the three style directions off the
   designer references he sent (dark graded plate + coloured rim light / bottom
   two-tone type / both).
+
+## 2026-09-07 - the five batch captions
+
+- **N (captions, 2026-09-07 ~12:20):** on the five 2026-09-06 direct_gen thumbnails:
+  *"The current captions are weak because some of them read like transcript
+  summaries instead of high-CTR thumbnail copy."* Method set: strongest actual
+  hook, five options ranked, one winner, 2-5 words, source-supported,
+  complements the title, no filler ("Judge Boyd Reacts", "Courtroom Drama",
+  "He Says...", "She Explains...", "Defendant Tells Court...", "BIG MISTAKE").
+  Target: *"What does THAT mean? I need to click."* Recorded as R60;
+  `tools/check_caption.py` refuses the filler and flags spelling / title
+  repeats; `tools/thumb_recaption.py` re-captions a finished JPEG in place.
+  Applied: WHO TASED YOU? / TEXTED FROM HIS PHONE / SO IT'S OUR FAULT? / A GUN
+  FOR A GOLD CHAIN / DON'T PUT JESUS ON ME. - swapped onto the five scheduled
+  long-forms in Studio the same hour. His verdict on the five: not yet given.
+
+## 2026-09-12 — Perry tighter composition
+
+- **P (composition):** “okay i like that one” — the close head-and-shoulders comparison with the exact caption “YOU PAWNED STOLEN PROPERTY?”.
+- **Next choice pending:** “show me all of the 1s u made of that vid including that one and ill tell u which to a/b test”. All nine distinct iterations archived with stable numbers in `.unlazy/three-new-packages-2026-09-12/perry/all-versions/gallery.json`. Liking the image is not an A/B selection or publishing instruction.
+
+## 2026-09-12T16:59:10.1380223-05:00 — Perry thumbnail test selection
+
+- **P47 (test selection):** “okay i think were gonna do 9,5,4 and what about the titles”. Nathan selected gallery versions 9, 5, and 4 for the proposed test. This records those exact images, not an approval of the earlier discarded wording.
+- Proposed title pairings are in `.unlazy/three-new-packages-2026-09-12/perry/all-versions/TITLE-OPTIONS.md`. The title choice remains pending. No live test or publishing action occurred.
+
+
+## 2026-09-19 — thumbnail wording and controlled text test
+
+- **N129 (wording):** "i feel like the words in the thumbnail kinda suck you need to make a permament fix for that". Context: the phone-case set THE PHONE QUESTION / Then what? / NO TRUST LEFT was shown. These words are rejected for this package; this does not ban those words in every future context.
+- **Direction:** "yeah and i need you to make the thumbnailshow audit the court does them and then a/b test what it says on the thumbnail". Use the inspected Audit the Court visual style and one fixed visual/title with three wording variants. A test is only live after the platform confirms it. No new thumbnail or release approval is inferred from this direction alone.
+
+- **N130 (revised wording):** "i just still feel like those suck". Context: proposed "Why do you need her phone?", "You've got two options!", and "What would her phone change?". Reject this proposed set; no images from it were approved.
+- **P48 (copy direction):** Nathan selected "Boyd’s blunt statement: ‘Your relationship is doomed!’" from the direction choices. Use that exact source-backed statement as the control for this experiment. This is a wording-direction decision, not approval of unseen images, publication or a claimed test result.
+- **Direction (single row):** "make sure its only one row". Apply to the thumbnail headline: one row across the top, with a common font size across the text-only variants. Do not wrap or silently truncate it to fit.
+- **Direction (word count):** "pay attentiopn how its mostly 4 words"; "but thats what you could a/b test with". Four words is the baseline. The proposed experiment compares three, four and five words. This records a test hypothesis, not proof that any count wins.
+- **N131 (near-duplicate set):** "ehhh fell like it could just be better" after the three/four/five-word variants. Do not treat the pronoun/contraction rewrites as accepted alternatives.
+- **Editorial judgment:** "mix of all it just depends whats strongest for you to use, u shopuld always judge a few of them". Compare different source-backed hooks and exercise editorial judgment. Asking Nathan to pick quote/callout/curiosity on every case is not the requested workflow.
+
+- **P49 / N132 (exact image selection):** "i only like the first 1 the other 2 dont make sense". P49 is A, **Your relationship is doomed!**, one row, four words. N132 rejects B, **Leave or accept it!**, and C, **What if she cheated?**. Exact images and SHA-256 values are recorded in `out/review/2026-09-08_IDGfe1rPUQo_6130/recovery_2026-09-19/thumbnail_human_feedback.json`. The source-aware model had accepted all three; that result did not establish viewer clarity or override this decision. The live blind review also disagreed with Nathan on A and C, so no model check is treated as proof of taste. Only A is accepted; the experiment is held. This is thumbnail acceptance, not video editorial approval, upload authorization or publication.
+
+
+### P50 - 2026-09-19 - Shorts reference direction
+
+Nathan: "look at these thumbnails for shorts, this is what ours are supposed to look like, pls dont over complicate pls". Reference: `docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png`. Interpretation recorded in the production contract: stacked judge/speaker and participant, bold white/red center wording over two compact lines where needed, simple red arrow/circle. This accepts a visual direction, not a newly rendered artifact.
+
+Follow-up, same direction: Nathan supplied `shot_2026-09-19_231236.png` and said "these too". The second reference is saved as `docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png`. These examples also permit three compact text lines; four words is a useful tendency, not a rigid count.
+
+
+### N133 / P51 / N134 — 2026-09-22 — packaging correction
+
+N133: "A/B/C long thumbs are the same energy — paragraphs on stills. Not 3 layouts."
+"The 9:16 Short cover is wrong. Tiny faces + tiny ‘FOUR YEARS’." Nathan required
+the earlier Moore-style cover and actual files in the Desktop case folder and
+BOYD TODAY. "Fix packaging only. No worker. Do not touch the locked Shorts editor."
+Then: "you literally need to fix the pipeline or your memory or whatever because
+you keep messing up over and over and over". Fix the responsible packaging defaults.
+
+P51: After rejecting the isolated B/C words as lacking context, Nathan chose
+"now youre going to prison" with an arrow pointing to the defendant. Assistant
+paired C with VIOLATED NO-CONTACT ORDER, then Nathan said "better but those pictures
+of judge boyd look weird" (N134). This is positive feedback on contextual wording,
+not approval of those generated faces. The subsequent local-compositor replacement
+changed the selected layouts and Nathan rejected that regression. He said "stop
+using skills", then authorized "okay then fix it" after the assistant committed
+to restoring the selected layouts and fixing only Boyd's portrait. Use the actual
+hearing's clear Boyd reference for that narrow repair; retain the copy, defendant,
+arrows and composition. Final corrected image approval remains pending.
+
+Evidence: .unlazy/packaging-correction-2026-09-22; assets/reference/short_cover_moore.png;
+out/review/2026-09-22_Porus-package. Latest correction supersedes bare FOUR YEARS /
+TEXTING HER for this long-form. FOUR YEARS remains the two-word vertical cover stamp.

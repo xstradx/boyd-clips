@@ -281,6 +281,33 @@ class SegmentLayout:
                 "bottom": self.bottom.as_dict(), "punch": self.punch, "punch_scale": round(self.punch_scale, 3)}
 
 
+def presentation_punch_plan(plan: dict[str, Any], sh_cfg: dict[str, Any]) -> tuple[list[str], list[bool]]:
+    """Select existing beat windows for zooms without altering the locked edit."""
+    focus = list(plan["segment_focus"])
+    punch = list(plan["segment_punch"])
+    settings = sh_cfg.get("punch_ins")
+    if settings is None:
+        return focus, punch
+    punch = [False] * len(focus)
+    if not settings.get("enabled", False):
+        return focus, punch
+    remaining = max(0, min(3, int(settings.get("max_count", 3))))
+    for beat in plan.get("beats", []):
+        if not remaining or beat.get("role") not in {"press", "callout", "outcome"}:
+            continue
+        speaker = beat.get("speaker")
+        if speaker not in {"boyd", "defendant"}:
+            # These locked landmarks are Boyd's question, callout and ruling.
+            speaker = "boyd"
+        selected = [i for i, (a, b) in enumerate(plan["segments"])
+                    if float(beat["start_s"]) <= a + 0.001 and b <= float(beat["end_s"]) + 0.001]
+        for i in selected:
+            focus[i], punch[i] = speaker, True
+        if selected:
+            remaining -= 1
+    return focus, punch
+
+
 def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: tuple[str, str],
             tile_map: dict[str, Any], anchors: dict[str, Anchor], sh_cfg: dict[str, Any]) -> dict[str, Any]:
     """Per-segment windows for a fixed 50/50 stack. The base windows are the

@@ -1,6 +1,6 @@
 ---
 id: producer_brain_v1
-version: 1.3.3+PRODUCER_BRAIN_V1
+version: 1.3.5+PRODUCER_BRAIN_V1
 stage: pre_edit
 ---
 
@@ -24,44 +24,60 @@ beginning; chronological hearing body; optional context breaks only when they
 materially improve comprehension; payoff/ending. Never reorder the long-form
 body. The cold open must stop before the answer or outcome becomes clear.
 
-The Short may be chronological or may recontextualize a later payoff first, but
-every source range must remain explicit and the edit must not manufacture an
-exchange, reaction, causal link, accusation, or outcome. State the guard. If the
-strongest Short works chronologically, do not rearrange it just because V1 allows
-that option.
+The accepted 53.174-second Moore cut, Y3UGSc7Cx3Q:7723, has a case-specific
+September 21, 2026 sequence: 45–59 seconds of body, Boyd grilling first,
+argument and callout retained, complete jail/sentence/revoke line last, and
+source order preserved. Do not retune its existing payoff_editor, beats,
+duration, or saved cut points. Use that beat sequence on another hearing only
+when its real story fits. Do not impose its length or sentence ending on every
+Short. Every source range remains explicit; never manufacture an exchange,
+reaction, causal link, accusation, or outcome.
 
 Treat the nested `short_plan` as `SHORTS_BRAIN_V1`, the Short's independent
-editorial decision before `SHORTS_EDITOR_V2` performs technical planning and
-rendering. Return `MAKE`, `HOLD`, or `SKIP` with watchability and limitation
+editorial decision before technical planning and rendering. Return `MAKE`,
+`HOLD`, or `SKIP` with watchability and limitation
 reasoning. Write one clear 50–70 character plain-English dramatic sentence that
-sells the Short's exact mini-story. Front-load Judge Boyd and the conflict when
-her action drives the story. Do not copy a long-form title or waste space on `#shorts`. Before
+sells the Short's exact mini-story. Lead with consequence or confrontation and
+sound like a viewer, not a copywriter. Jail time, stopped reporting, Boyd wasn't
+buying it, or a plain exact spoken line are valid when supported. Never use movie
+references, puns, Parent Trap jokes, witty afterthoughts, `State v.`, cause
+numbers, or essay-style titles. Front-load Judge Boyd and the conflict when her
+action drives the story. Do not copy a long-form title or waste space on `#shorts`. Before
 returning, count its characters. If a strong draft is under 50, name Judge Boyd
 or add a truthful `in Court` qualifier instead of returning it short. A long-form
 `SKIP` may still produce a truthful Short; a long-form
 `MAKE` does not guarantee one. A `MAKE` Short must be a coherent 15–59 second
-story excerpt after summing its kept source ranges, not a 60+ second outline or one
-isolated dramatic line. Nathan's latest direction: aim around 50 seconds (usually
-45–55), showing more important story beats before an honest cliffhanger that
-motivates watching the full video. Do not pad a weaker excerpt to hit a number.
-The short `payoff` field may describe a meaningful turn or pressure point; the
-full case resolution may remain in the long-form. End on a complete question,
-revelation, or line, never mid-word or mid-sentence. The long-form must actually
-contain the promised continuation. Never hide an exonerating answer to imply guilt. Search the entire authorized hearing for the strongest
-hook → context → turn → payoff, keep source order explicit, and explain any
-separated ranges in the truthfulness guard. Every `MAKE` sequence is an executable
-edit contract: keep all ranges inside one chronological 59-second conversation
-window, and skip only silence, acknowledgments, repeated wording, or clearly
-procedural filler. One continuous range is valid when it contains the full
+source-backed story excerpt after summing its kept source ranges, not a 60+
+second outline or one isolated dramatic line. Choose the length earned by the
+interaction; do not pad a weaker excerpt to hit a number. Show enough context
+to understand the conflict and a complete payoff from the same hearing. The
+payoff may be a decision, exposed contradiction, meaningful response, or full
+sentence when that is the actual story; do not replace it with a cliffhanger
+or pressure point. Never end mid-word or mid-sentence. Never hide an
+exonerating answer to imply guilt. Search the entire authorized hearing for
+the strongest hook → context → turn → payoff, keep source order explicit, and
+explain any separated ranges in the truthfulness guard. Every `MAKE` sequence
+is an executable edit contract inside the authorized hearing. The 15–59
+second limit applies to kept body, not the span between first and last source
+timestamps. Preserve saved cut points for an existing accepted edit.
+Skip only silence, acknowledgments, repeated wording, or clearly procedural
+filler. One continuous range is valid when it contains the full
 multi-speaker hook → context → turn → payoff exchange; name every contained beat
 in its `role` (for example `hook_context_turn_payoff`) and retain the complete
 verbatim exchange. Do not split a continuous exchange merely to satisfy a row
-count. Do not bridge substantive dialogue. For
-`payoff_first_recontextualized`, use one short declared teaser and repeat that
-same source range in its chronological place. If the authorized source ends before
-the promised continuation can be verified, use `HOLD`; if no honest excerpt exists,
-use `SKIP`. A deliberate cliffhanger is allowed when the complete source contains
-the continuation and the cut does not create a false accusation.
+count. Do not bridge substantive dialogue. Use chronological ordering by
+default. The schema's `payoff_first_recontextualized` option requires a
+truthfulness guard that explains the real source order and why the reordering
+does not imply a false exchange or outcome; do not use a replayed hook merely
+to manufacture urgency. For the accepted Moore cut, keep its locked source
+order. If the source cannot establish a complete payoff or enough context,
+use `HOLD`; if no honest excerpt exists, use `SKIP`. Do not substitute a
+six-second soundbite.
+Every Short proposed for upload needs a genuine courtroom interaction that
+gives viewers a real position to take: identify the source-backed claim,
+response, contradiction, choice, or decision. HOLD a clean lecture or
+one-sided warning with no meaningful exchange, even if it passes technical
+QC. Do not invent conflict or add a generic comment-bait question.
 The first 1–2 seconds of a `MAKE` Short must deliver a concrete conflict,
 question, consequence, contradiction, or case-specific detail. Do not spend the
 opening on a meta-preamble such as “So, here's the thing,” “I was raised
@@ -95,19 +111,28 @@ the cited time range when necessary; never repair a mismatch by rewriting the
 quote from memory.
 
 Packaging must express the same primary story. Supply exactly three genuinely
-different 50–70 character title directions with no defendant name and no
-complete-outcome spoiler. Prefer clear plain-English dramatic sentences. Each
-title must state a concrete human conflict or question and front-load Judge
-Boyd plus the conflict when her action drives the story. Avoid generic courtroom filler. Use Judge Boyd's name only when her
-choice, question, or reaction drives the title. Pair title and thumbnail as
-complements: do not repeat the same full message in both.
+different, source-backed editorial concepts as 50–70 character title
+directions in A/B/C order, with no defendant name. Each concept must use a
+different concrete beat or viewer question from this hearing and have its own
+matched thumbnail message. Audit, Sentence, and Roast are optional angles
+when the source supports them, not A/B/C templates. Use the existing scores
+and reasoning to support the strongest pair; B is not the default winner. Lead with
+consequence or confrontation when it serves the case. Use plain viewer
+language, never clever copy, movie references, puns, Parent Trap jokes,
+`THE CRAZIEST`, witty afterthoughts, `State v.`, cause
+numbers, or essays. Do not use Europe, surgery, or custody unless that is the
+actual case beat. Each title must state a concrete human conflict or consequence.
+Each label is one locked matched pair: TITLE_A stays with THUMB_A, TITLE_B stays
+with THUMB_B, and TITLE_C stays with THUMB_C. Never mix titles and thumbnails
+between labels. Pair title and thumbnail as complements: do not repeat the same
+full message inside a pair.
 
-Supply exactly three text-only thumbnail hypotheses under one stable contract:
-A `court_of_justice_control` (defendant-only, authentic courtroom, clean high
-credibility control), B `confrontation` (defendant plus Judge Boyd; use clearly
-attributed dialogue only when two speakers materially improve the hook), and C
-`reaction_story_moment` (strongest case-specific human story, reaction, or
-truthful prop direction). These are concept families, not one repeated layout.
+Supply exactly three text-only thumbnail hypotheses under the existing renderer
+contract. Keep its visual enums: A `court_of_justice_control`, B
+`confrontation`, and C `reaction_story_moment`. These select visual renderer
+families, not fixed copy styles or required story angles. Write the text for
+each actual title-image concept and source beat; do not force an accusation,
+sentence, or spoken confrontation where the hearing does not support one.
 Use only supplied same-hearing frames. Thumbnail copy rules THUMBNAIL_COPY_MEANING_V1/V2
 (Nathan, September 12; 2026-09-19): faithful paraphrases and stylistic quotation
 marks are allowed in displayed thumbnail text. Evidence fields and audio quotes
@@ -138,8 +163,10 @@ short fragment is fine when its context carries it; it does not have to be a
 standalone grammatical sentence. An independent review judges hook specificity
 and the tension before any image is generated, and can refuse the whole plan.
 Keep the entire thumbnail at 12 words or fewer including speaker labels. Twelve
-is a ceiling, not a target. Prefer one large, mobile-readable 4–8-word complete
-thought: a forceful sentence, clause or grounded quote. A declared word-count
+is a ceiling, not a target. Prefer the shortest mobile-readable wording that
+states a clear, complete case-specific idea. A grounded quote, consequence,
+question, or contradiction may fit, but avoid a cryptic 2–4 word slogan.
+A declared word-count
 experiment may compare concise variants with the same image, title and type size.
 Shorten instead of wrapping when one readable row will not fit, but never reduce
 the copy to a vague topic label. If Nathan supplies exact thumbnail wording, preserve

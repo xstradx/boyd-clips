@@ -78,6 +78,54 @@ def make_bundle(tmp_path: Path):
     return manifest_path, manifest["outputs"]["longform"], manifest["outputs"]["short"]
 
 
+def make_short_only_bundle(tmp_path: Path, *, include_vertical: bool = True):
+    short = tmp_path / "short.mp4"
+    short.write_bytes(b"fixture short")
+    vertical = tmp_path / "vertical_source.mp4"
+    vertical.write_bytes(b"fixture vertical source")
+    thumbnail = tmp_path / "thumbnail_quote.jpg"
+    Image.new("RGB", (1280, 720), "red").save(thumbnail)
+    outputs = {
+        "short": {"clip_id": "video:10:short", "file_path": str(short), "duration_s": 45,
+                  "source_case_key": "video:10"},
+        "thumbnail": {"file_path": str(thumbnail), "status": "candidate", "mode": "legacy"},
+    }
+    if include_vertical:
+        outputs["vertical_source"] = {
+            "file_path": str(vertical),
+            "duration_s": 600,
+            "sha256": readiness.sha256_file(vertical),
+        }
+    manifest = {
+        "status": "candidate",
+        "review_required": True,
+        "source": {"video_id": "video"},
+        "case": {"start_s": 10.0, "end_s": 610.0, "story_windows": [[10.0, 610.0]]},
+        "safety": {"safety_pass": True},
+        "models": {"analysis_model": configured_model("analysis.model"), "prompt_versions": {}},
+        "packaging": {
+            "hook_verified": True,
+            "tags": ["judge boyd", "phone dispute"],
+            "short_title": "The Missing Phone Story Changed This Court Hearing",
+            "packaging_pairs": [
+                {"label": label, "title": f"Distinct title {label}",
+                 "thumbnail_text": f"TEXT {label}", "reason": f"reason {label}"}
+                for label in "ABC"
+            ],
+        },
+        "short_editor": {
+            "ok": True,
+            "render_qc": [{"gate": "fixture", "ok": True}],
+            "visual_qc": {"ok": True, "checks": [{"check": "fixture", "ok": True}]},
+        },
+        "outputs": outputs,
+    }
+    manifest_path = tmp_path / "short-only-manifest.json"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    readiness.stamp_manifest(manifest_path)
+    return manifest_path, short, vertical
+
+
 def allow_video_probe(monkeypatch):
     monkeypatch.setattr(readiness, "probe_video", lambda path: {
         "duration_s": 1.0, "video": {"codec": "h264"}, "audio": {"codec": "aac"},
@@ -126,7 +174,7 @@ def test_missing_short_qc_fails_closed(tmp_path, monkeypatch):
         readiness.approve_manifest(manifest_path, "A")
 
 
-def test_candidate_bundle_requires_sol_for_reasoning_and_thumbnails(tmp_path):
+def test_candidate_bundle_requires_configured_reasoning_and_thumbnail_models(tmp_path):
     manifest_path, _longform, _short = make_bundle(tmp_path)
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     data["models"]["analysis_model"] = "legacy-model"
@@ -173,6 +221,54 @@ def test_direct_bundle_requires_all_three_candidates(tmp_path):
     readiness.stamp_manifest(manifest_path)
 
     with pytest.raises(readiness.ReadinessError, match="A, B and C"):
+        readiness.approve_manifest(manifest_path, "A")
+
+
+def test_short_only_bundle_requires_and_validates_vertical_source(tmp_path, monkeypatch):
+    allow_video_probe(monkeypatch)
+    manifest_path, short, vertical = make_short_only_bundle(tmp_path)
+
+    checked = readiness.validate_candidate_bundle(manifest_path)
+
+    assert checked["ready"] is True
+    assert checked["case_key"] == "video:10"
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert data["integrity"]["artifacts"]["vertical_source"]["sha256"] == readiness.sha256_file(vertical)
+    assert "longform" not in data["integrity"]["artifacts"]
+
+    vertical.write_bytes(b"changed after stamp")
+    with pytest.raises(readiness.ReadinessError, match="vertical_source hash changed"):
+        readiness.validate_candidate_bundle(manifest_path, probe=False)
+
+
+def test_short_only_bundle_without_vertical_source_fails_closed(tmp_path):
+    with pytest.raises(readiness.ReadinessError, match="vertical_source"):
+        make_short_only_bundle(tmp_path, include_vertical=False)
+
+
+def test_short_only_bundle_probes_the_vertical_source_when_requested(tmp_path, monkeypatch):
+    manifest_path, short, vertical = make_short_only_bundle(tmp_path)
+    probed: list[Path] = []
+
+    def probe(path):
+        probed.append(Path(path))
+        return {
+            "duration_s": 1.0,
+            "video": {"codec": "h264", "width": 1080, "height": 1920},
+            "audio": {"codec": "aac"},
+        }
+
+    monkeypatch.setattr(readiness, "probe_video", probe)
+
+    assert readiness.validate_candidate_bundle(manifest_path)["ready"] is True
+    assert probed == [short, vertical]
+
+
+def test_short_only_thumbnail_must_not_be_required_for_longform_approval(tmp_path, monkeypatch):
+    allow_video_probe(monkeypatch)
+    manifest_path, _short, _vertical = make_short_only_bundle(tmp_path)
+
+    with pytest.raises(readiness.ReadinessError, match="long-form"):
         readiness.approve_manifest(manifest_path, "A")
 
 

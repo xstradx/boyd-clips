@@ -55,6 +55,10 @@ def test_validated_plan_adapts_to_three_exact_packaging_pairs():
     assert [row["thumbnail_hypothesis"] for row in package["packaging_pairs"]] == [
         "court_of_justice_control", "confrontation", "reaction_story_moment",
     ]
+    assert all("copy_style" not in row for row in package["packaging_pairs"])
+    for index, row in enumerate(package["packaging_pairs"]):
+        assert row["title"] == plan["title_angles"][index]["title"]
+        assert row["thumbnail_text"] == plan["thumbnail_plan"][index]["text"]
     assert len({row["title"] for row in package["packaging_pairs"]}) == 3
     assert package["longform_title"] == package["packaging_pairs"][0]["title"]
     assert package["short_title"] == plan["short_plan"]["title"]
@@ -120,7 +124,7 @@ def test_prepare_request_is_backend_neutral_and_scoped_to_selected_hearing():
     request = prepare_request(material, transcript)
     system = " ".join(request["system"].split())
 
-    assert request["version"] == "1.3.3+PRODUCER_BRAIN_V1"
+    assert request["version"] == "1.3.5+PRODUCER_BRAIN_V1"
     assert "Do not call any tool or service" in system
     assert "[01:13:" in request["user"]
     assert "[00:10:" not in request["user"]
@@ -372,11 +376,19 @@ def test_prompt_uses_one_stable_package_and_executable_short_contract():
     assert "Do not bridge substantive dialogue" in prompt
 
 
-def test_prompt_uses_clear_sentence_titles_and_bigger_thumbnail_copy():
+def test_prompt_uses_distinct_source_backed_concepts_without_fixed_copy_styles():
     prompt = " ".join((ROOT / "prompts" / "producer_brain_v1.md").read_text(encoding="utf-8").split())
     assert "plain-English dramatic sentence" in prompt
-    assert "front-load Judge Boyd plus the conflict" in prompt
-    assert "4–8-word complete thought" in prompt
+    assert "Lead with consequence or confrontation" in prompt
+    assert "movie references, puns, Parent Trap jokes" in prompt
+    assert "three genuinely different, source-backed editorial concepts" in prompt
+    assert "Audit, Sentence, and Roast are optional angles" in prompt
+    assert "B is not the default winner" in prompt
+    assert "not fixed copy styles or required story angles" in prompt
+    assert "clear, complete case-specific idea" in prompt
+    assert "Lock their copy styles" not in prompt
+    assert "Each label is one locked matched pair" in prompt
+    assert "Never mix titles and thumbnails between labels" in prompt
     assert "vague topic label" in prompt
 
 
@@ -500,12 +512,17 @@ def test_prompt_defines_shorts_brain_as_editorial_handoff_not_renderer():
 
     assert "nested `short_plan` as `SHORTS_BRAIN_V1`" in prompt
     assert "A long-form `SKIP` may still produce a truthful Short" in prompt
-    assert "coherent 15–59 second story excerpt" in prompt
-    assert "aim around 50 seconds" in prompt
-    assert "honest cliffhanger" in prompt
-    assert "never mid-word or mid-sentence" in prompt
+    assert "coherent 15–59 second source-backed story excerpt" in prompt
+    assert "complete jail/sentence/revoke line" in prompt
+    assert "source order preserved" in prompt
+    assert "Use chronological ordering by default" in prompt
+    assert "honest cliffhanger" not in prompt
+    assert "Never end mid-word or mid-sentence" in prompt
     assert "50–70 character plain-English dramatic sentence" in prompt
-    assert "the promised continuation can be verified, use `HOLD`" in prompt
+    assert "Do not impose its length or sentence ending on every Short" in prompt
+    assert "Every Short proposed for upload needs a genuine courtroom interaction" in prompt
+    assert "HOLD a clean lecture or one-sided warning" in prompt
+    assert "complete payoff or enough context" in prompt
     assert "One continuous range is valid" in prompt
     assert "first 1–2 seconds" in prompt
     assert "never return `MAKE` with that defect" in prompt

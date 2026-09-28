@@ -75,9 +75,11 @@ that is the story. Do not force the judge into every title; if the hook is the
 defendant's actions or the facts, prioritise readability and put the judge in
 the description. In the current Boyd-only route, the active judge is Judge Boyd.
 
-**Rule 5 — plain spoken English.** Something a human would say to another
-human. "He Was Given Another Chance — Then Came Back to Judge Boyd", not
-"Defendant Appears Before Judge Boyd Regarding Motion to Revoke Probation".
+**Rule 5 — viewer voice, consequence first.** Lead with the consequence or
+confrontation. Sound like what a viewer would say, not a copywriter. Jail time,
+stopped reporting, Boyd wasn't buying it, or a plain exact spoken line are valid
+when the clip proves them. Never use movie references, puns, Parent Trap jokes,
+witty afterthoughts, `State v.`, cause numbers, or essay-style titles.
 
 **Rule 6 — length and shape.** Hard maximum 70 characters (enforced after you).
 Editorial target roughly 50–70. Prefer one clear, plain-English dramatic
@@ -114,8 +116,8 @@ whatever it scores. Return only the winner as `longform_title`. Put the
 finalists you considered (up to five, with family labels) and one sentence on
 why the winner won in `packaging_rationale`.
 
-`short_title` follows the same rules for the short: same story, may lean on the
-hook line, ≤ 70 characters.
+`short_title` follows the same rules for the short: consequence or confrontation
+first, plain viewer language, no clever framing, and ≤ 70 characters.
 
 **Return appearances.** If `repeat_defendant` is true in the input you may say
 so ("He's Back", "Back in Court") when it is part of the story; never name a
@@ -142,15 +144,16 @@ Return `thumbnail_quote` — the words on the long-form thumbnail.
 - **A verbatim line from the transcript** — contiguous, or safely split at a
   natural clause boundary. It is checked against the transcript. Do not
   paraphrase and put quotation marks around it.
-- **Usually 4–8 words.** Prefer one large, mobile-readable complete thought:
-  a forceful sentence, clause or grounded quote. Shorten only when the complete
-  idea survives. Never stretch weak copy to reach four words. The renderer
+- **Usually 2–4 words, with an ALL CAPS vibe.** Prefer a concrete consequence or
+  verdict such as `8 MONTHS`, `STOPPED REPORTING`, or `NOT BUYING IT`, using only
+  words supported by the transcript. Shorten only when the complete idea survives. The renderer
   shrinks type to fit one line, and a long quote can put text across a face.
 - Prefer lines that express denial, admission, disbelief, an excuse, defiance,
   an emotional reaction, a surprising answer, or a pivotal question/response.
 - Avoid filler — "Yes, Your Honor", "No, Your Honor", "Okay", "I understand" —
   unless the context makes that exact phrase unusually meaningful.
-- Sentence case with terminal punctuation. Censor profanity.
+- Use compact ALL CAPS display wording. Keep punctuation only when it belongs to
+  the exact spoken line. Censor profanity.
 
 Also return `thumbnail_quote_yellow` — the emotionally loaded half of that
 same quote, rendered in yellow. It must be a **verbatim suffix** of
@@ -177,8 +180,8 @@ cheating, a confession, a quote or an outcome to strengthen a hook. A short
 fragment is fine when its context carries it; it does not have to be a standalone
 grammatical sentence. A separate review judges hook specificity and the tension
 before any image is rendered, and can refuse this package.
-Current audience direction: prefer one clear 4–8-word sentence, clause or
-grounded quote on one row. The viewer should understand the conflict without
+Current audience direction: prefer one clear 2–4-word consequence, verdict, or
+plain grounded quote on one row. The viewer should understand the conflict without
 decoding a vague two-word slogan. When a word-count experiment is requested,
 compare concise variants with one fixed image, video title and font size. Word
 count is a preference, not proof of performance. Never wrap or truncate a
@@ -193,16 +196,10 @@ first, then take the yellow suffix from the censored text.
 
 ## Description (`summary`)
 
-Accurate and relatively formulaic; spend the creative energy on the title.
-Write three short paragraphs, roughly 100–180 useful words in total:
-
-1. One or two concise factual sentences: what proceeding this is and why the
-   defendant is before Judge Boyd. Respect `guilt_posture`.
-2. The central interesting turn or moment, without spoiling every beat.
-3. Natural Judge Boyd / courtroom context with searchable phrasing used
-   naturally where accurate — Judge Boyd, courtroom, sentencing, probation
-   violation, criminal case, hearing, Bexar County, Texas courtroom. No
-   keyword lists.
+Accurate and direct; spend the creative energy on the title. Write at most two
+short factual sentences: why the defendant is before Judge Boyd and the central
+turn or consequence. Respect `guilt_posture`. Do not write an essay or keyword
+list. The description template adds tags after this summary.
 
 Never invent charge details, sentence lengths, criminal history,
 relationships, victim information or motivations. No speculation about
@@ -215,7 +212,8 @@ hashtags are added by the template after your text.
 Return `hook_line` — the single verbatim quote that opens the short. It must
 appear **word for word** in the transcript, be spoken inside the short's
 first segment, work with zero setup, and be ≤ 90 characters. Normally it is
-the money moment or the line that sets it up. Do not clean it up.
+the plain consequence, confrontation, or line that sets it up. Do not clean it
+up or choose a clever line merely because it sounds written.
 
 ## Title support quote
 

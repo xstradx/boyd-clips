@@ -25,7 +25,7 @@ from .transcribe import Transcript, hhmmss
 
 RULESET = "PRODUCER_BRAIN_V1"
 PROMPT_NAME = "producer_brain_v1"
-PROMPT_VERSION = "1.3.3+PRODUCER_BRAIN_V1"
+PROMPT_VERSION = "1.3.5+PRODUCER_BRAIN_V1"
 
 
 def _object(properties: dict[str, Any], required: Sequence[str] | None = None) -> dict[str, Any]:

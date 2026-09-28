@@ -1,11 +1,21 @@
 # Boyd Clips
 
+Choose a workflow for one named case: `boyd run --case VIDEO_ID:START_SECONDS`
+for a long-form plus same-case Short package, or add `--short-only` for one
+Short, one cover, a vertical source, and review evidence. Use `boyd bank` to
+find stored keys. A bare `boyd run` does not discover or
+score dockets. Daily scoring requires `boyd run --daily`, or
+`powershell -NoProfile -File .\run_daily.ps1 -Daily`. `boyd run --dry-run`
+continues to inspect stored candidates without production. Existing scheduled
+jobs are not automatically opted in. The main daily automation is paused during
+the current audit.
+
 Automated daily clipping of Judge Stephanie Boyd's 187th District Court
 livestream ([`@judgestephanieboyd4233`](https://www.youtube.com/@judgestephanieboyd4233/streams)).
 
-The target is **one long-form video** and **one vertical Short** from the same
-best available case each day. One global daily limit covers all new dockets and
-the unproduced case bank. Production remains in manual review mode. See the
+The full-pair workflow targets **one long-form video** and **one vertical Short**
+from the same case. Short-only omits the long-form and A/B/C. Production remains
+in manual review mode. See the
 [September 12 build record](docs/DAILY-V1-BUILD-2026-09-12.md) for exact limits,
 proof, and what will happen on the next run.
 
@@ -77,7 +87,7 @@ the schedule automatically. Install it only after a reviewed live rehearsal:
 
 ```powershell
 schtasks /create /tn "BoydClips" /sc daily /st 19:40 /f `
-  /tr "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\natha\Projects\boyd-clips\run_daily.ps1"
+  /tr "powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\natha\Projects\boyd-clips\run_daily.ps1 -Daily"
 ```
 
 19:40 is deliberate — afternoon dockets have ended and YouTube's auto-captions

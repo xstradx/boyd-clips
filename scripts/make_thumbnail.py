@@ -138,7 +138,7 @@ def _pick_tile(img: Image.Image, tile: str) -> Image.Image:
 
 
 def render(frame: Path, out: Path, white_part: str, yellow_part: str,
-           gravity: str = "bottom", tile: str = "both") -> Path:
+           gravity: str = "bottom", tile: str = "both", yellow_words: list[str] | None = None) -> Path:
     img = Image.open(frame).convert("RGB")
     img = _trim_letterbox(img)
     img = _pick_tile(img, tile)
@@ -154,6 +154,17 @@ def render(frame: Path, out: Path, white_part: str, yellow_part: str,
 
     words = [(w, WHITE) for w in white_part.split()]
     words += [(w, YELLOW) for w in yellow_part.split()]
+    if yellow_words is not None:
+        remaining = list(yellow_words)
+        words = [(w, WHITE) for w, _ in words]
+        # Match occurrences, not a set: exactly two words stay yellow even if
+        # the quote repeats one word. Copy and word order are unchanged.
+        for i in reversed(range(len(words))):
+            if words[i][0] in remaining:
+                remaining.remove(words[i][0])
+                words[i] = (words[i][0], YELLOW)
+        if remaining:
+            raise ValueError("yellow punch words must occur in the rendered quote")
     if not words:
         raise SystemExit("empty quote")
 
@@ -213,6 +224,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("out", type=Path)
     ap.add_argument("--white", required=True, help="setup half of the quote")
     ap.add_argument("--yellow", required=True, help="emotionally loaded half")
+    ap.add_argument("--yellow-words", nargs=2, default=None,
+                    help="exactly two punch words within the unchanged full quote")
     ap.add_argument("--gravity", default="bottom", choices=["bottom", "center"])
     ap.add_argument("--tile", default="both", choices=["both", "left", "right"],
                     help="on a side-by-side two-up, keep only this half")
@@ -229,7 +242,7 @@ def main(argv: list[str]) -> int:
     if quote.isupper():
         print("warning: spec is sentence case, never all-caps", file=sys.stderr)
 
-    print(render(a.frame, a.out, a.white, a.yellow, a.gravity, a.tile))
+    print(render(a.frame, a.out, a.white, a.yellow, a.gravity, a.tile, a.yellow_words))
     return 0
 
 

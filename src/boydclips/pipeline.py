@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import logging
+import math
+import re
 import subprocess
 import shutil
 import time
@@ -24,6 +26,7 @@ from typing import Any
 from . import analyze, capfit, competitor, cta, diarize, discover, judges, metadata, momentrun, producer_brain, readiness, render, stage_context, thumbnail, short_thumbnail, narrated_short_intro
 from .analyze import Analyzer, RefusalError
 from .artifacts import require_thumbnail
+from .censor import censor
 from .config import SPEC_VERSION, Config, load_config
 from .publish import publish_pair
 from .state import Store
@@ -35,6 +38,11 @@ log = logging.getLogger("boydclips")
 VERTICAL_DIRECTIVE_FIELDS = {
     "hook_text", "top_output_s", "bottom_output_s", "top_crop", "bottom_crop", "direction_model",
 }
+
+from .upload_packaging import desktop
+
+REVIEW_INBOX = desktop() / "Boyd Clips" / "01 - Ready to Review"
+BOYD_TODAY_INBOX = desktop() / "BOYD TODAY"
 
 
 def producer_cache_is_current(
@@ -338,8 +346,11 @@ class Pipeline:
 
     def produce(self, docket: discover.Docket, case: dict[str, Any], *,
                 prepared_plan: dict[str, Any] | None = None,
-                source_media: tuple[Path, float] | None = None) -> dict[str, Any]:
+                source_media: tuple[Path, float] | None = None,
+                workflow: str = "full_pair") -> dict[str, Any]:
         """Download, cut, caption, and package one selected case."""
+        if workflow not in {"full_pair", "short_only"}:
+            raise ValueError(f"unknown production workflow: {workflow}")
         work = self.work / docket.video_id
         case_key = self.store.case_key(docket.video_id, case["start_s"])
 
@@ -362,7 +373,11 @@ class Pipeline:
         # stay in step.
         stamp = (f"{docket.docket_date or 'undated'}_{docket.video_id}"
                  f"_{int(round(case['start_s']))}")
+        if workflow == "short_only":
+            stamp += "_short_only"
         review_dir = self.out / "review" / stamp
+        if workflow == "short_only" and review_dir.exists() and any(review_dir.iterdir()):
+            raise FileExistsError(f"Short-only review folder already contains work: {review_dir}")
         review_dir.mkdir(parents=True, exist_ok=True)
 
         # Same options as the analysis stage. Normally the cache makes this a
@@ -452,94 +467,13 @@ class Pipeline:
             if offset > lf_start or offset + info["duration_s"] < lf_end:
                 raise ValueError("resumed source does not cover the full hearing render window")
 
-        if self.cfg.get("analysis.producer_brain.enabled", True):
-            log.info("  producer: building one evidence-grounded story and three packaging pairs")
-            visual_evidence = thumbnail.producer_visual_evidence(
-                source, offset, story_case, review_dir / "producer_frames",
-            )
-            transcript_path = work / f"{docket.video_id}.transcript.json"
-            material = producer_brain.material_from_pipeline(
-                case_key,
-                story_case,
-                meta,
-                transcript,
-                transcript_path,
-                visual_evidence=visual_evidence,
-            )
-            plan = prepared_plan
-            if plan is not None:
-                errors = producer_brain.validate_plan(plan, material, transcript)
-                if errors:
-                    raise ValueError("prepared Producer plan failed current validation: " + "; ".join(errors))
-                self.analyzer.prompt_versions[producer_brain.PROMPT_NAME] = producer_brain.PROMPT_VERSION
-            # The current rules are read now, fresh, not at import: the same
-            # call that feeds the model decides whether the cache still holds.
-            rules_context = stage_context.load_context()
-            plan_context_known = prepared_plan is None
-            saved_input = review_dir / "producer_input.json"
-            saved_plan = review_dir / "producer_plan.json"
-            saved_context = review_dir / "producer_context.json"
-            if plan is None and saved_input.is_file() and saved_plan.is_file():
-                cached_material = json.loads(saved_input.read_text(encoding="utf-8"))
-                cached_plan = json.loads(saved_plan.read_text(encoding="utf-8"))
-                cached_signature = (
-                    json.loads(saved_context.read_text(encoding="utf-8")).get("cache_signature")
-                    if saved_context.is_file() else None
-                )
-                if producer_cache_is_current(
-                    cached_material, cached_plan, cached_signature,
-                    material, rules_context, transcript,
-                ):
-                    plan = cached_plan
-                    self.analyzer.prompt_versions[producer_brain.PROMPT_NAME] = producer_brain.PROMPT_VERSION
-                    log.info(
-                        "  producer: reusing current validated plan for unchanged source "
-                        "material and unchanged current rules"
-                    )
-            if plan is None:
-                plan = self.analyzer.producer_plan(material, transcript)
-                actual_context = getattr(self.analyzer, "last_producer_context", None)
-                plan_context_known = actual_context is not None
-                if actual_context is not None:
-                    rules_context = actual_context
-            if plan["video_decision"]["decision"] != "MAKE":
-                raise EditorialHoldError(
-                    f"Producer Brain {plan['video_decision']['decision']}: "
-                    f"{plan['video_decision']['limitation']}"
-                )
-            if plan["short_plan"]["decision"] != "MAKE":
-                raise EditorialHoldError(
-                    f"Shorts Brain {plan['short_plan']['decision']}: "
-                    f"{plan['short_plan']['limitation']}"
-                )
-            story_case["producer_short_plan"] = plan["short_plan"]
-            pkg = producer_brain.package_from_plan(plan)
-            (review_dir / "producer_input.json").write_text(
-                json.dumps(material, ensure_ascii=False, indent=2), encoding="utf-8",
-            )
-            (review_dir / "producer_plan.json").write_text(
-                json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8",
-            )
-            # Written beside the plan, never into it: the plan and its input
-            # keep their existing schema, and an older review directory without
-            # this sidecar stays a cache miss instead of being restamped.
-            (review_dir / "producer_context.json").write_text(
-                json.dumps(
-                    {
-                        "cache_signature": rules_context.cache_signature() if plan_context_known else None,
-                        "stage_context": rules_context.provenance() if plan_context_known else None,
-                        "provenance_status": "recorded" if plan_context_known else "unverified_prepared_plan",
-                    },
-                    ensure_ascii=False, indent=2, sort_keys=True,
-                ) + "\n",
-                encoding="utf-8",
-            )
-            (review_dir / "PRODUCER_REPORT.md").write_text(
-                producer_brain.render_report(plan), encoding="utf-8",
-            )
-        else:
-            log.info("  package: legacy one-pair packaging")
-            pkg = self.analyzer.package(transcript, story_case, meta, SPEC_VERSION)
+        if workflow == "short_only":
+            return self._produce_short_only(docket, case, story_case, case_key,
+                                            transcript, source, offset, review_dir, sh_cfg)
+
+        from . import locked_packaging
+        log.info("  package: three source-backed A/B/C concepts; transcript fields only")
+        pkg = locked_packaging.produce(self.analyzer, transcript, story_case, case_key, review_dir)
         if not pkg["hook_verified"]:
             log.warning(
                 "  package: hook line not found verbatim in transcript — "
@@ -548,6 +482,8 @@ class Pipeline:
         pkg["tags"] = metadata.case_tags(
             self.cfg.get("packaging.longform.tags", []), story_case, pkg,
         )
+        # Keep the locked copy reviewable even if a later media render fails.
+        self._write_packaging_txt(review_dir, docket, story_case, pkg, {"case_key": case_key})
 
         crop = None
         bg_crop = None
@@ -757,11 +693,17 @@ class Pipeline:
             "short": None,
         }
 
+        # CONTENT review aid: the full downloaded case section as a clean 9:16
+        # file (tools/make_vertical_source.py) so the case can be recut by hand.
+        # It is cut from the SAME downloaded source as the long-form — never the
+        # short's window — and, like the audio masterer, a failure is reported
+        # rather than fatal: the rest of the package still assembles.
+        result["vertical_source"] = self._vertical_source(source, review_dir, sh_cfg)
+
         # A long-form requires its thumbnail even when no short can be made.
         result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir)
-        # SHORTS_EDITOR_V2 plans the short as a mini-story and refuses with a
-        # reason; `output.short.editor: legacy` restores the model-beat path
-        # unchanged for rollback.
+        # Payoff-first and V2 share the existing caption/layout/render path.
+        # Only the selected editor owns the Short's source ranges.
         editor = str(sh_cfg.get("editor", "v2")).lower()
         if editor == "legacy":
             self._short_legacy(source, offset, story_case, case_key, pkg, review_dir,
@@ -769,8 +711,512 @@ class Pipeline:
         else:
             self._short_v2(source, offset, story_case, case_key, pkg, review_dir,
                            sh_cfg, crop, bg_crop, transcript, result)
+        if result.get("short"):
+            # Packaging only: source portraits, no rerender or changes to the edit.
+            self._default_short_cover(review_dir, pkg, result)
         self._write_manifest(review_dir, docket, story_case, pkg, result)
+        self._copy_review_package(review_dir, result)
         return result
+
+    def _produce_short_only(self, docket: discover.Docket, case: dict[str, Any],
+                            story_case: dict[str, Any], case_key: str, transcript: Any,
+                            source: Path, offset: float, review_dir: Path,
+                            sh_cfg: dict[str, Any]) -> dict[str, Any]:
+        """Render one review Short from the existing editor without pair packaging."""
+        from . import payoff_editor
+
+        pkg = payoff_editor.packaging_evidence(story_case, transcript.words)
+        if not pkg["hook_verified"]:
+            raise EditorialHoldError(f"{case_key}: no source-backed Short hook")
+        hook = str(pkg["hook_line"]).strip()
+        source_words = " ".join(w.w for w in transcript.words
+                                if story_case["start_s"] <= w.t <= story_case["end_s"])
+        # An operator's exact cover phrase wins. Otherwise use a short source
+        # excerpt; the final image and wording remain editorial review items.
+        cover = str(case.get("short_cover_text") or "").strip()
+        if cover:
+            normal = lambda value: " ".join(re.findall(r"[a-z0-9]+", censor(value).lower()))
+            if f" {normal(cover)} " not in f" {normal(source_words)} ":
+                raise EditorialHoldError("Short cover text is not an exact source phrase")
+        else:
+            outcome = next((row["quote"] for row in reversed(pkg["transcript_evidence"])
+                            if row["quote"] != hook), "")
+            duration = re.search(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
+                                 r"(?:days?|months?|years?)\b", outcome, re.I)
+            words = re.findall(r"[\w*]+(?:'[\w*]+)?", hook)
+            cover = duration.group(0) if duration else " ".join(words if 2 <= len(words) <= 4 else words[-4:])
+        cover = censor(cover).upper()
+        if not 2 <= len(cover.split()) <= 4:
+            raise EditorialHoldError("Short cover needs a source-backed 2–4 word phrase")
+        pkg["short_cover_text"] = cover
+        pkg["short_title"] = (f'Judge Boyd: "{hook}"' if len(hook) <= 86
+                              else f'Judge Boyd: "{cover.title()}"')
+        pkg["cover_copy_source"] = "case phrase" if case.get("short_cover_text") else "transcript excerpt"
+        pkg["workflow"] = "short_only"
+        for unused in ("longform_title", "thumbnail_quote", "thumbnail_quote_yellow", "packaging_pairs"):
+            pkg.pop(unused, None)
+
+        selected_roles = [row.get("beat") for row in case.get("short_segments") or []]
+        moore_beats = selected_roles in (["press", "callout", "outcome"],
+                                         ["press", "argument", "callout", "outcome"])
+        sentencing_outcome = any(payoff_editor.has_outcome(row["quote"])
+                                 for row in pkg["transcript_evidence"])
+        short_cfg = dict(sh_cfg)
+        short_cfg["editor"] = "payoff_first" if moore_beats or sentencing_outcome else "v2"
+        short_cfg["wrapper"] = {"enabled": False}
+        short_cfg["cta"] = {"enabled": False}
+        short_cfg["punch_ins"] = {**dict(short_cfg.get("punch_ins") or {}), "enabled": True}
+        captions_cfg = dict(short_cfg.get("captions") or {})
+        captions_cfg["rail"] = {**dict(captions_cfg.get("rail") or {}),
+                                "mode": "karaoke", "active_color": "&H000000FF"}
+        short_cfg["captions"] = captions_cfg
+        short_case = dict(story_case)
+        short_case.pop("approved_narrated_intro", None)
+        short_case.pop("approved_vertical_thumbnail", None)
+        result: dict[str, Any] = {"workflow": "short_only", "case_key": case_key,
+                                  "review_dir": review_dir, "package": pkg,
+                                  "longform": None, "short": None}
+        crop = render.detect_content_crop(source) if short_cfg.get("autocrop", True) else None
+        bg_crop = crop or (render.detect_content_crop(source, min_agreement=0.25)
+                           if short_cfg.get("autocrop", True) else None)
+        self._short_v2(source, offset, short_case, case_key, pkg, review_dir,
+                       short_cfg, crop, bg_crop, transcript, result)
+        if not result.get("short"):
+            reason = (result.get("short_editor") or {}).get("refusal") or "no complete Short story"
+            raise EditorialHoldError(f"{case_key}: {reason}")
+        beats = (result["short"].get("edit_plan") or {}).get("beats") or []
+        opening = beats[0] if beats else {}
+        if opening.get("text"):
+            rendered_hook = censor(str(opening["text"]).strip())
+            pkg["hook_line"] = rendered_hook
+            pkg["hook_verified"] = True
+            pkg["short_title"] = (f'Judge Boyd: "{rendered_hook}"' if len(rendered_hook) <= 86
+                                  else f'Judge Boyd: "{cover.title()}"')
+            result["short"]["title"] = pkg["short_title"]
+            if result["short"].get("clip_id") is not None:
+                self.store.set_clip_title(result["short"]["clip_id"], pkg["short_title"])
+            evidence = list(pkg.get("transcript_evidence") or [])
+            evidence.insert(0, {"start_s": opening.get("start_s"), "end_s": opening.get("end_s"),
+                                "quote": rendered_hook, "role": "rendered_opening"})
+            pkg["transcript_evidence"] = evidence
+        ending = str(beats[-1].get("text") or "") if beats else ""
+        if re.search(r"\b(?:and then|and|but|because|if|when|or)\s*[,;:]?\s*$", ending, re.I):
+            raise EditorialHoldError(f"{case_key}: Short ends mid-thought: {ending[-80:]}")
+        result["short"]["vertical_thumbnail"] = self._short_only_cover(
+            source, offset, story_case, review_dir, pkg, Path(result["short"]["file_path"]))
+        result["vertical_source"] = self._vertical_source(source, review_dir, short_cfg)
+        if not (result["vertical_source"] or {}).get("file_path"):
+            raise RuntimeError("Short-only vertical source failed; review bundle is incomplete")
+        self._write_short_only_manifest(review_dir, docket, story_case, source, offset, pkg, result)
+        self._copy_review_package(review_dir, result)
+        return result
+
+    def _short_only_cover(self, source: Path, offset: float, case: dict[str, Any],
+                          review_dir: Path, pkg: dict[str, Any], short_path: Path) -> dict[str, Any]:
+        """Use the existing source portrait compositor for one vertical cover."""
+        from PIL import Image
+        from . import packaging_art
+
+        cfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
+        tiles = render.detect_tile_crops(source)
+        if tiles is None:
+            raise EditorialHoldError("Short cover needs identifiable Boyd and defendant tiles")
+        anchor = float(case.get("packaging_frame_s", case.get("hook_start_s", case["start_s"])))
+        with tempfile.TemporaryDirectory(prefix="short-cover-", dir=review_dir) as temp:
+            work = Path(temp)
+            frame = thumbnail._sharpest_frame(source, max(0, anchor - offset),
+                                               float(cfg.get("search_window_s", 6)),
+                                               int(cfg.get("frame_samples", 9)), work)
+            side, side_source = thumbnail._judge_tile_side(frame, tiles, cfg)
+            candidates = list(work.glob("cand_*.png")) or [frame]
+            try:
+                frame = packaging_art.choose_frame(candidates, tiles[0 if side == "left" else 1])
+            except ModuleNotFoundError as exc:
+                if exc.name != "mediapipe":
+                    raise
+                log.warning("  cover: expression ranking unavailable; using measured sharpest source frame")
+            crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
+            with Image.open(frame) as raw:
+                subjects = [raw.crop((x, y, x + w, y + h)).convert("RGB") for w, h, x, y in crops]
+            boyd, defendant = subjects if side == "left" else subjects[::-1]
+            boyd = boyd.crop((0, 0, boyd.width, round(boyd.height * .93)))
+            defendant = defendant.crop((0, 0, defendant.width, round(defendant.height * .93)))
+            faces = {role: packaging_art.subject_face(image, role)
+                     for role, image in (("boyd", boyd), ("defendant", defendant))}
+            paths = {}
+            for role, image in (("boyd", boyd), ("defendant", defendant)):
+                path = review_dir / f"packaging-{role}.png"
+                image.save(path)
+                paths[role] = str(path.resolve())
+            source_frame = review_dir / "packaging-source.png"
+            shutil.copy2(frame, source_frame)
+        subjects_record = {"faces": faces, "source_frame": str(source_frame.resolve()),
+                           "source_search_anchor_s": anchor, "boyd": paths["boyd"],
+                           "defendant": paths["defendant"], "subject_side": side,
+                           "side_source": side_source}
+        (review_dir / "packaging-subjects.json").write_text(
+            json.dumps(subjects_record, ensure_ascii=False, indent=2), encoding="utf-8")
+        return short_thumbnail.build_default(review_dir, pkg["short_cover_text"], short_path)
+
+    def _write_short_only_manifest(self, review_dir: Path, docket: discover.Docket,
+                                   case: dict[str, Any], source: Path, offset: float,
+                                   pkg: dict[str, Any], result: dict[str, Any]) -> None:
+        short = result["short"]
+        vertical = result["vertical_source"]
+        cover = short["vertical_thumbnail"]
+        # Edit ranges are review pointers, not proof of a meaningful exchange.
+        # Only a person who reviews the finished cut can record an interaction PASS.
+        raw_ranges = (short.get("edit_plan") or {}).get("segments") or []
+        source_ranges: list[dict[str, float]] = []
+        for row in raw_ranges:
+            if not isinstance(row, (list, tuple)) or len(row) != 2:
+                continue
+            try:
+                start_s, end_s = float(row[0]), float(row[1])
+            except (TypeError, ValueError):
+                continue
+            if (math.isfinite(start_s) and math.isfinite(end_s)
+                    and float(case["start_s"]) <= start_s < end_s <= float(case["end_s"])):
+                source_ranges.append({"start_s": start_s, "end_s": end_s})
+        source_ranges_valid = bool(source_ranges) and len(source_ranges) == len(raw_ranges)
+        interaction_review = {
+            "status": "HOLD", "release_ready": False,
+            "reason": ("Awaiting reviewer PASS on the actual interaction, context, and payoff"
+                       if source_ranges_valid else
+                       "Missing or invalid edit-plan source timestamps; reviewer evidence cannot be verified"),
+            "pass_requires": ("Reviewer identifies a claim or question and response or decision "
+                              "in the finished Short, cites each source start_s/end_s, and confirms "
+                              "enough context and a complete payoff"),
+            "candidate_source_ranges": source_ranges,
+            "source_ranges_valid": source_ranges_valid,
+            "reviewer": None, "reviewed_at": None,
+            "claim_or_question": None, "response_or_decision": None,
+        }
+        manifest = {"spec_version": SPEC_VERSION, "workflow": "short_only",
+                    "status": "candidate", "review_required": True, "generated_at": _now(),
+                    "source": {"video_id": docket.video_id, "url": docket.url,
+                               "title": docket.title, "docket_date": docket.docket_date,
+                               "file_path": str(source.resolve()),
+                               "sha256": readiness.sha256_file(source), "offset_s": offset},
+                    "case": {"case_key": result["case_key"], "start_s": case["start_s"],
+                             "end_s": case["end_s"], "story_windows": case.get("story_windows")},
+                    "packaging": pkg, "short_editor": result.get("short_editor"),
+                    "interaction_review": interaction_review,
+                    "presentation": {"wrapper": False, "narration": False,
+                                     "added_sfx": False, "karaoke": "red", "punch_ins": True},
+                    "outputs": {"short": short, "vertical_source": vertical,
+                                "short_cover": cover},
+                    "sha256": {"short.mp4": readiness.sha256_file(Path(short["file_path"])),
+                               "vertical_source.mp4": readiness.sha256_file(Path(vertical["file_path"])),
+                               "short_cover.png": readiness.sha256_file(Path(cover["file_path"]))}}
+        (review_dir / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        lines = [f"SHORT-ONLY REVIEW — {docket.video_id}",
+                  f"Case: {result['case_key']}", "Status: local candidate; editorial review required",
+                  "Interaction editorial status: HOLD; no reviewer PASS recorded.",
+                  "Technical QC does not establish a discussion-worthy courtroom interaction.",
+                  "Reviewer PASS requires a source-timestamped claim or question and response or decision, "
+                  "enough context and a complete payoff. HOLD a one-sided lecture or warning.",
+                  ("Candidate source ranges (review pointers, not editorial proof): "
+                   + ", ".join(f"{row['start_s']:.3f}-{row['end_s']:.3f}s" for row in source_ranges)
+                   if source_ranges_valid else
+                   "Source timestamp evidence missing or invalid; interaction stays HOLD."),
+                  f"Source: {docket.url}", f"Source section: {source.resolve()} (offset {offset:.3f}s)",
+                 f"Short: short.mp4 ({short['duration_s']:.3f}s)",
+                 f"Title candidate: {short['title']}",
+                 f"Cover: short_cover.png ({pkg['short_cover_text']})",
+                 "Vertical source: vertical_source.mp4 (full downloaded case section)",
+                 "Edit plan: short_plan.json and short_plan.txt",
+                 f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
+                 "Presentation: red karaoke, punch-ins; no wrapper narration or added SFX",
+                 "Review complete Short and cover at phone size with audio before release.",
+                 "No upload or publication was performed."]
+        (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def _payoff_packaging_copy(self, pkg: dict[str, Any], case: dict[str, Any], case_key: str,
+                              review_dir: Path, prepared_plan: dict[str, Any] | None) -> None:
+        """Carry existing A/B/C copy as atomic pairs without invoking the image planner."""
+        vid, start = case_key.split(":", 1)
+        pairs: dict[str, dict[str, Any]] = {}
+        provenance: dict[str, str] = {}
+
+        def apply(rows: Any, source: str) -> None:
+            if not isinstance(rows, list):
+                return
+            labels = [row.get("label") for row in rows if isinstance(row, dict)]
+            for row in rows:
+                if not isinstance(row, dict) or row.get("label") not in ("A", "B", "C"):
+                    continue
+                label = row["label"]
+                # Never repair a half-pair by borrowing text from another arm.
+                if labels.count(label) != 1 or not row.get("title") or not row.get("thumbnail_text"):
+                    pairs[label] = {"label": label, "title": "UNKNOWN", "thumbnail_text": "UNKNOWN"}
+                    provenance[label] = f"{source}: incomplete or duplicate pair"
+                    continue
+                pairs[label] = {**row, "title": censor(str(row["title"])),
+                                "thumbnail_text": censor(str(row["thumbnail_text"]))}
+                provenance[label] = source
+
+        def from_plan(plan: Any, source: str) -> None:
+            if not isinstance(plan, dict):
+                return
+            binding = plan.get("case_source") or {}
+            if (not isinstance(binding, dict) or binding.get("internal_case_id") != case_key
+                    or binding.get("video_id") != vid):
+                return
+            titles, thumbs = plan.get("title_angles"), plan.get("thumbnail_plan")
+            if not isinstance(titles, list) or len(titles) != 3 or not isinstance(thumbs, list):
+                return
+            # Producer's schema orders titles A/B/C and labels thumbnails by concept.
+            rows = []
+            for label, title in zip("ABC", titles):
+                matches = [row for row in thumbs if isinstance(row, dict) and row.get("concept") == label]
+                if not isinstance(title, dict) or len(matches) != 1:
+                    continue
+                rows.append({"label": label, "title": title.get("title"),
+                             "thumbnail_text": matches[0].get("text")})
+            apply(rows, source)
+
+        # Reuse only the same case's copy. Missing/broken sidecars do not block editing.
+        for name in ("producer_plan.json", "manifest.json"):
+            path = review_dir / name
+            if not path.is_file():
+                continue
+            try:
+                saved = json.loads(path.read_text(encoding="utf-8"))
+                if name == "producer_plan.json":
+                    from_plan(saved, name)
+                elif (isinstance(saved, dict) and (saved.get("source") or {}).get("video_id") == vid
+                      and float((saved.get("case") or {}).get("start_s", -1)) == float(start)):
+                    apply((saved.get("packaging") or {}).get("packaging_pairs"), name)
+            except (ValueError, TypeError, AttributeError, OSError):
+                log.warning("  package: could not reuse %s copy; continuing with available evidence", name)
+        from_plan(prepared_plan, "prepared_plan")
+        apply(case.get("packaging_pairs"), "case_override")
+        pkg["packaging_pairs"] = [pairs.get(label, {"label": label, "title": "UNKNOWN",
+                                                   "thumbnail_text": "UNKNOWN"}) for label in "ABC"]
+        pkg["packaging_copy_source"] = provenance
+        primary = pairs.get("A") or {}
+        if primary.get("title") and primary["title"] != "UNKNOWN":
+            pkg["longform_title"] = primary["title"]
+            pkg["thumbnail_quote"] = primary["thumbnail_text"]
+            pkg["thumbnail_quote_yellow"] = censor(str(primary.get("thumbnail_yellow") or ""))
+        short_pair = pairs.get("C") or primary
+        if short_pair.get("title") and short_pair["title"] != "UNKNOWN":
+            pkg["short_title"] = short_pair["title"]
+
+    def _copy_review_package(self, review_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
+        """Best-effort copy of the finished review files to the desktop inbox.
+
+        This is deliberately the last step and deliberately non-fatal: a full
+        inbox, missing drive or permission error is reported in the returned
+        result and the log, while the rendered review bundle stays untouched.
+        """
+        review_dir = Path(review_dir)
+        sources: list[tuple[str, Path]] = [
+            ("longform.mp4", review_dir / "longform.mp4"),
+            ("short.mp4", review_dir / "short.mp4"),
+            ("vertical_source.mp4", review_dir / "vertical_source.mp4"),
+            ("PACKAGING.txt", review_dir / "PACKAGING.txt"),
+        ]
+        thumbnail = result.get("thumbnail") or {}
+        thumb_path = thumbnail.get("file_path") if isinstance(thumbnail, dict) else None
+        if thumb_path:
+            sources.append((Path(str(thumb_path)).name, Path(str(thumb_path))))
+        for label, path in (thumbnail.get("candidates") or {}).items():
+            if label in "ABC" and len(label) == 1:
+                sources.append((f"{label}.png", Path(path)))
+        sources.append(("UPLOAD.txt", review_dir / "UPLOAD.txt"))
+        sources.append(("thumbnail_copy.json", review_dir / "thumbnail_copy.json"))
+        if result.get("workflow") == "short_only":
+            sources.extend((name, review_dir / name) for name in
+                           ("manifest.json", "REVIEW.txt", "short_plan.json", "short_plan.txt"))
+        cover=((result.get("short") or {}).get("vertical_thumbnail") or {}).get("file_path")
+        if cover:
+            sources.append(("short_cover.png",Path(cover)))
+        elif (review_dir/"short_cover.png").is_file():
+            sources.append(("short_cover.png",review_dir/"short_cover.png"))
+        sources = list(dict(sources).items())
+
+        def copy_to(root: Path) -> dict[str, Any]:
+            destination = Path(root) / review_dir.name
+            copied: dict[str, str] = {}
+            errors: list[str] = []
+            current_names = {
+                name for name, source in sources if source.is_file()
+            }
+            for name, source in sources:
+                if not source.is_file():
+                    if name in {"A.png","B.png","C.png","short_cover.png"}:
+                        errors.append(f"{name}: required packaging file missing")
+                    continue
+                try:
+                    destination.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, destination / name)
+                    copied[name] = str((destination / name).resolve())
+                except Exception as exc:
+                    errors.append(f"{name}: {exc}")
+                    log.warning(
+                        "  review inbox copy failed for %s (%s); review bundle is intact",
+                        name, exc,
+                    )
+            # A rerun replaces this managed package. Remove prior media only
+            # after every current file copied successfully, so a partial copy
+            # never destroys the last usable desktop package.
+            if not errors and destination.is_dir():
+                managed_names = {
+                    "longform.mp4", "short.mp4", "vertical_source.mp4", "PACKAGING.txt",
+                }
+                image_suffixes = {".jpg", ".jpeg", ".png", ".webp"}
+                for old in destination.iterdir():
+                    if not old.is_file() or old.name in current_names:
+                        continue
+                    if old.name in managed_names or old.suffix.lower() in image_suffixes:
+                        old.unlink()
+            if copied:
+                log.info("  review inbox copy -> %s (%d file(s))", destination, len(copied))
+            if errors:
+                log.warning("  review inbox copy incomplete -> %s: %s", destination, "; ".join(errors))
+            return {"destination": str(destination), "copied": copied, "errors": errors}
+
+        report = copy_to(REVIEW_INBOX)
+        today_report = copy_to(BOYD_TODAY_INBOX)
+        report.update({
+            "today_destination": today_report["destination"],
+            "today_copied": today_report["copied"],
+            "today_errors": today_report["errors"],
+        })
+        from .locked_packaging import VERSION as packaging_version
+        if thumbnail.get("mode") == packaging_version:
+            from .upload_packaging import deliver_images
+            # Also expose the four current images directly in BOYD TODAY.
+            report["packaging_delivery"]=deliver_images(review_dir,Path(today_report['destination']),BOYD_TODAY_INBOX)
+        result["review_copy"] = report
+        return report
+
+    def _write_packaging_txt(
+        self,
+        review_dir: Path,
+        docket: discover.Docket,
+        case: dict[str, Any],
+        pkg: dict[str, Any],
+        result: dict[str, Any],
+    ) -> Path:
+        """Write model-free, paste-ready context for Nathan's Grok Bot."""
+        case_name = case.get("defendant_name") or result.get("case_key") or "UNKNOWN"
+        start_s = float(case["start_s"])
+        start_text = str(int(start_s)) if start_s.is_integer() else str(start_s)
+
+        what_happens = next(
+            (
+                str(value).strip().replace("\r", " ").replace("\n", " ")
+                for value in (
+                    pkg.get("summary"),
+                    pkg.get("longform_title"),
+                    pkg.get("short_title"),
+                    _proceeding_label(str(case["proceeding_type"]))
+                    if case.get("proceeding_type") else None,
+                )
+                if value and str(value).strip()
+            ),
+            "UNKNOWN",
+        )
+        thumbnail = result.get("thumbnail") or {}
+        thumbnail_path = thumbnail.get("file_path") if isinstance(thumbnail, dict) else None
+        files = [name for name in ("longform.mp4", "short.mp4", "vertical_source.mp4", "short_cover.png")
+                 if (review_dir/name).is_file()]
+        if thumbnail_path and Path(str(thumbnail_path)).is_file():
+            files.append(Path(str(thumbnail_path)).name)
+        pairs = {
+            str(row.get("label")): row
+            for row in (pkg.get("packaging_pairs") or [])
+            if isinstance(row, dict) and row.get("label") in ("A", "B", "C")
+        }
+
+        def pair_text(label: str, field: str) -> str:
+            return censor(str((pairs.get(label) or {}).get(field) or "UNKNOWN").strip())
+
+        recommended = str(pkg.get("recommended_pair") or "").upper()
+        if pairs and recommended not in pairs:
+            raise ValueError("A/B/C recommendation must match a source-backed pair")
+        if recommended not in pairs:
+            recommended = "PENDING"
+        files.extend(f"{label}.png" for label in "ABC"
+                     if (review_dir / f"{label}.png").is_file() and f"{label}.png" not in files)
+        lines = [
+            f"CASE: {censor(str(case_name).strip())}",
+            f"VIDEO: {docket.video_id}:{start_text}",
+            f"WHAT HAPPENS: {censor(what_happens)}",
+            f'BEST LINE: "{censor(str(pkg.get("hook_line") or "UNKNOWN").strip())}"',
+            f"LONG TITLE: {censor(str(pkg.get('longform_title') or 'UNKNOWN').strip())}",
+            f"SHORT TITLE: {censor(str(pkg.get('short_title') or 'UNKNOWN').strip())}",
+            f"TITLE_A: {pair_text('A', 'title')}",
+            f"THUMB_A: {pair_text('A', 'thumbnail_text')}",
+            f"TITLE_B: {pair_text('B', 'title')}",
+            f"THUMB_B: {pair_text('B', 'thumbnail_text')}",
+            f"TITLE_C: {pair_text('C', 'title')}",
+            f"THUMB_C: {pair_text('C', 'thumbnail_text')}",
+            "FILES:",
+            *(f"- {name}" for name in files),
+            f"RECOMMENDED_PAIR: {recommended} (review before approval)",
+            "LAYOUT_A: large closeups and red arrow on defendant",
+            f"YELLOW_A: {censor(', '.join((pairs.get('A') or {}).get('thumbnail_yellow_words') or []))}",
+            "LAYOUT_B: Boyd speaks; arrow identifies defendant",
+            "LAYOUT_C: red top banner; defendant dominant with Boyd inset",
+            "SHORT_COVER: Moore reference; Boyd top, defendant bottom, large faces, huge white/red 2-4 word stamp",
+            "MATCHED COPY: Keep each reviewed title with its source-backed image. "
+            "Reject unsupported claims, invented quotes, and missing legal context.",
+            "UPLOAD: ONE video. Test & Compare with matched A/B/C on that video. "
+            "If unavailable, use the approved selected pair and save the other images. "
+            "Never upload three videos to fake a test.",
+        ]
+        path = review_dir / "PACKAGING.txt"
+        path.write_text("\n".join(lines), encoding="utf-8")
+        suggestion = (f"Recommendation: title {recommended} + {recommended}.png from PACKAGING.txt; "
+                      if recommended in pairs else "No A/B/C recommendation yet; ")
+        (review_dir / "UPLOAD.txt").write_text(
+            "Upload longform.mp4 ONCE. Reuse its video ID on every retry.\n"
+            + suggestion
+            + "approve the selected pair before upload. Not Made for Kids.\n"
+            "In YouTube Studio, check Test & Compare / A/B testing on that same video.\n"
+            "Use matched title + thumbnail variants A, B, C. Verify the saved/running test.\n"
+            "If unavailable (including thumbnail-only tests that cannot keep titles matched), "
+            "use the approved selected pair. Keep the other images in this Desktop case folder.\n"
+            "Never make three uploads, rotate thumbnails pretending it is a test, or rewrite titles.\n"
+            "A separately requested Short is a different asset, not an A/B/C test upload.\n",
+            encoding="utf-8")
+        return path
+
+    def _vertical_source(self, source: Path, review_dir: Path,
+                         sh_cfg: dict[str, Any]) -> dict[str, Any] | None:
+        """review_dir/vertical_source.mp4 — the full downloaded case section as
+        a caption-free, CTA-free 9:16 file for manual recutting.
+
+        Built by tools/make_vertical_source.py from the same DOWNLOADED source
+        the long-form is cut from, not the short's window. It makes no model
+        calls and adds no captions, CTA, punch-ins or intro — the measured Zoom
+        tiles, stacked 50/50, and nothing else. A failure is reported (and
+        printed in REVIEW.txt) instead of destroying the review package.
+        """
+        out_path = review_dir / "vertical_source.mp4"
+        try:
+            import sys as _sys
+            tools = Path(__file__).resolve().parents[2] / "tools"
+            if str(tools) not in _sys.path:
+                _sys.path.insert(0, str(tools))
+            import make_vertical_source  # noqa: WPS433
+            make_vertical_source.make_vertical_source(source, out_path, cfg=dict(sh_cfg))
+            log.info("  review: vertical source (full case, 9:16) -> %s", out_path.name)
+            return {
+                "file_path": str(out_path),
+                "duration_s": render.probe_duration(out_path),
+                "sha256": readiness.sha256_file(out_path),
+                "source_path": str(Path(source).resolve()),
+                "note": "whole downloaded case source; no captions, CTA, punch-ins or intro",
+            }
+        except Exception as exc:
+            log.warning("  review: vertical source unavailable (%s) — continuing without it", exc)
+            return {"error": str(exc)}
 
     # ------------------------------------------------------------ short: V2
 
@@ -778,7 +1224,7 @@ class Pipeline:
                   pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
                   crop: str | None, bg_crop: str | None, transcript: Any,
                   result: dict[str, Any]) -> None:
-        """SHORTS_EDITOR_V2: plan a contiguous mini-story, refuse explicitly,
+        """Run the selected transcript editor and reuse the existing renderer:
         render on the FIXED 50/50 courtroom layout with subject-centred tiles
         and punch-ins inside the tile, captions on the divider rail, no end
         card, then QC the file and its composition.
@@ -790,9 +1236,16 @@ class Pipeline:
         render, and the manifest carries outputs.short.source_case_key plus
         the whole edit plan.
         """
-        from . import captions, layout, shorts_editor
+        from . import captions, layout
+        payoff_first = str(sh_cfg.get("editor", "v2")).lower() == "payoff_first"
+        if payoff_first:
+            from . import payoff_editor as shorts_editor
+        else:
+            from . import shorts_editor
         sh_cfg = dict(sh_cfg)
-        pcfg = dict(sh_cfg.get("planner") or {})
+        if payoff_first:
+            sh_cfg["cta"] = {**dict(sh_cfg.get("cta") or {}), "enabled": False}
+        pcfg = {} if payoff_first else dict(sh_cfg.get("planner") or {})
         pcfg.setdefault("max_duration_s", sh_cfg.get("max_duration_s", 59))
         w_px, h_px = sh_cfg.get("resolution", [1080, 1920])
         pcfg["canvas_h"] = int(h_px)
@@ -801,7 +1254,9 @@ class Pipeline:
         cap_cfg.update(dict(cap_cfg.pop("rail", {}) or {}))
         cap_cfg = captions.resolve_style(cap_cfg)
         short_case = dict(case)
-        brain_plan = case.get("producer_short_plan") or {}
+        # The new editor must see the entire case, including an outcome the
+        # Producer's earlier Short selection may have omitted.
+        brain_plan = {} if payoff_first else (case.get("producer_short_plan") or {})
         brain_sequence = list(brain_plan.get("sequence") or [])
         if brain_sequence:
             pcfg["producer_preserve_ranges"] = [
@@ -873,7 +1328,7 @@ class Pipeline:
                 w for w in transcript.words
                 if short_case["start_s"] <= w.t <= short_case["end_s"]
             ]
-            if shorts_editor.has_speaker_structure(case_words):
+            if payoff_first or shorts_editor.has_speaker_structure(case_words):
                 _record(pre, {})
                 log.info("  render: no short — %s", pre.refusal)
                 return
@@ -906,7 +1361,7 @@ class Pipeline:
         #    not-Boyd when they exist.
         diar = None
         try:
-            raw = diarize.diarize(source)
+            raw = [] if payoff_first else diarize.diarize(source)
             if raw:
                 absolute_turns = [(t + offset, who) for t, who in raw]
                 relevant_speakers = {
@@ -926,7 +1381,7 @@ class Pipeline:
 
         # 4. The plan, now with the tile map, diarised turns and measured silence.
         silences = []
-        if brain_plan:
+        if brain_plan or payoff_first:
             silences = render.detect_silences(source, noise_db=-30.0, min_silence_s=0.30)
             pcfg["verified_audio_silences"] = [[a + offset, b + offset] for a, b in silences]
         plan = shorts_editor.plan_short(
@@ -972,18 +1427,22 @@ class Pipeline:
                 log.error("  short: %s", plan.refusal)
                 return
         log.info("  continuity: %d interior join(s) audited, none skips substantive dialogue", len(cuts))
-        log.info("  render: short (%s @%.0fs, %d beats, %.1fs, score %d/100, %s)",
+        log.info("  render: short (%s @%.0fs, %d beats, %.1fs, %s, %s)",
                  plan.anchor.get("kind"), plan.anchor.get("t", 0.0), len(plan.beats),
-                 plan.duration_s, plan.total, "declared teaser" if plan.nonlinear else "chronological")
+                 plan.duration_s, "payoff-first selection" if payoff_first else f"score {plan.total}/100",
+                 "declared teaser" if plan.nonlinear else "chronological")
 
         # 5. Subject anchors (measured faces) -> the composition, then the ONE
         #    overlay layout; a collision refuses the render before ffmpeg runs.
         anchors = self._subject_anchors(source, offset, plan, tiles, review_dir, tile_map)
-        comp = layout.compose(plan.focus_plan, plan.punch_plan, tiles, tile_map, anchors, sh_cfg)
+        focus, punch = (layout.presentation_punch_plan(plan.as_dict(), sh_cfg) if payoff_first
+                        else (plan.focus_plan, plan.punch_plan))
+        comp = layout.compose(focus, punch, tiles, tile_map, anchors, sh_cfg)
+        result["short_editor"]["presentation"] = {"segment_focus": focus, "segment_punch": punch}
         # The "FULL VIDEO" call to action (src/boydclips/cta.py) is planned
         # here so its box is part of the ONE overlay layout: a collision with
         # the caption rail or the watermark refuses the render like any other.
-        cta_place = self._plan_cta(source, offset, plan, comp, cap_cfg, sh_cfg, w_px, review_dir)
+        cta_place = None if payoff_first else self._plan_cta(source, offset, plan, comp, cap_cfg, sh_cfg, w_px, review_dir)
         overlay = layout.overlay_layout(cap_cfg, sh_cfg, self._watermark_size(sh_cfg, w_px),
                                         extra=[cta_place.box] if cta_place else None)
         checks = layout.composition_checks(comp, overlay)
@@ -1021,7 +1480,8 @@ class Pipeline:
         # caption_hard_breaks locates cuts in the edited stream; the caption
         # planner maps breaks from the original source-word indices.
         hard = {int(stream[pos]["i"]) for pos in hard_positions}
-        cres = captions.plan_captions(stream, cap_cfg, sorted(hard), self._caption_provider(cap_cfg))
+        cres = captions.plan_captions(stream, cap_cfg, sorted(hard),
+                                     None if payoff_first else self._caption_provider(cap_cfg))
         cards, planner_used = cres["cards"], cres["planner_used"]
         cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
         plan.captions = cards
@@ -1030,6 +1490,8 @@ class Pipeline:
         plan.caption_audit = cres["audit"]
         plan.caption_density = cres["density"]
         result["short_editor"]["captions"] = {"planner": planner_used, "phrases": len(cards),
+                                              "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
+                                              "primary_color": cap_cfg["primary_color"],
                                               "words": len(stream), "displayed": len(cres["display"]),
                                               "omitted": [{"i": a["i"], "w": a["w"], "reason": a["reason"]} for a in cres["omitted"]],
                                               "reveals": sum(len(c["events"]) for c in cards),
@@ -1112,11 +1574,12 @@ class Pipeline:
                      cta_place.side, cta_place.start_s, cta_place.end_s,
                      "fades out" if cta_place.fade else "holds to the last frame",
                      (cta_rec.get("sound") or {}).get("gain_db", "off"))
-        narration_directive = case.get("approved_narrated_intro")
+        narration_directive = None if payoff_first else case.get("approved_narrated_intro")
+        wrapper_enabled = payoff_first and bool((sh_cfg.get("wrapper") or {}).get("enabled"))
         sh_path = review_dir / "short.mp4"
-        body_path = review_dir / "short_body.mp4" if narration_directive else sh_path
+        body_path = review_dir / "short_body.mp4" if narration_directive or wrapper_enabled else sh_path
         sh_duration = render.render_short(
-            source, offset, plan.segments, sh_cfg, ass_path, body_path,
+            source, offset, plan.segments, sh_cfg, None if wrapper_enabled else ass_path, body_path,
             crop=crop, bg_crop=bg_crop, tile_crops=windows[0] if windows else None, duo_punch=windows,
             duo_punch_filters=tile_filters, duo_punch_post=tile_post, cta=cta_rec,
         )
@@ -1137,7 +1600,8 @@ class Pipeline:
         #    composition must be what the layout said (divider measured on
         #    the frames, normal and punched).
         qc = self._short_render_qc(concat_body_path, sh_duration, plan, sh_cfg)
-        vqc = render.visual_qc(concat_body_path, plan.as_dict(), comp, overlay, checks, review_dir,
+        visual_plan = dict(plan.as_dict(), segment_focus=focus, segment_punch=punch)
+        vqc = render.visual_qc(concat_body_path, visual_plan, comp, overlay, checks, review_dir,
                                extra_frames=cta.review_frame_times(cta_place) if cta_place else None)
         result["short_editor"]["render_qc"] = qc
         result["short_editor"]["loudness"] = loud
@@ -1192,6 +1656,13 @@ class Pipeline:
                 "source_timeline": {"source_path": str(source.resolve()), "offset_s": offset,
                                     "body_segments": [[s.start_s, s.end_s] for s in plan.segments]},
             }
+
+        if wrapper_enabled:
+            from . import short_wrapper
+            wrapper_record = short_wrapper.render_wrapper(body_path, sh_path, plan.as_dict(), comp, sh_cfg,
+                                                           captions_path=ass_path)
+            sh_duration = wrapper_record["duration_s"]
+            result["short_editor"]["wrapper"] = wrapper_record
 
         sh_clip_id = self.store.save_clip(
             case_key, "short", sh_path, sh_duration, pkg["short_title"], "", SPEC_VERSION
@@ -1618,6 +2089,8 @@ class Pipeline:
     def _produce_short_vertical_thumbnail(self, short_path: Path, directive: Any,
                                           review_dir: Path) -> dict[str, Any] | None:
         """Consume an explicit configured-brain-approved local recipe; never spend credits."""
+        if (review_dir/'packaging-subjects.json').is_file():
+            return None  # The locked source-portrait cover is made after the Short.
         if not directive:
             return None
         directive = validate_vertical_directive(
@@ -1635,6 +2108,16 @@ class Pipeline:
         record["source_timecodes"] = {"top_output_s": top_t, "bottom_output_s": bottom_t}
         Path(record["file_path"]).with_suffix(".json").write_text(json.dumps(record, indent=2), encoding="utf-8")
         return record
+
+    def _default_short_cover(self, review_dir: Path, pkg: dict, result: dict) -> None:
+        from .locked_packaging import validate
+        pair=validate(pkg)['B']
+        short=result['short']
+        short['vertical_thumbnail_required']=True
+        from .packaging_art import COVER_LAYOUT
+        short['vertical_thumbnail_layout']=COVER_LAYOUT
+        short['vertical_thumbnail']=short_thumbnail.build_default(
+            review_dir,pkg['short_cover_text'],Path(short['file_path']))
 
     def _repeat_tiebreak(self, video_id: str, eligible: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Re-order ELIGIBLE candidates so a repeat defendant wins only inside
@@ -1704,6 +2187,10 @@ class Pipeline:
     def _produce_thumbnail(self, source: Path, offset: float, case: dict[str, Any],
                            pkg: dict[str, Any], review_dir: Path) -> dict[str, str]:
         """Build a fresh image; never accept an old file after a failed rebuild."""
+        from . import locked_packaging
+        if pkg.get("packaging_mode") == locked_packaging.VERSION:
+            return thumbnail.build_locked_pairs(source, offset, case, pkg, review_dir,
+                                                self.cfg.get("packaging.thumbnail", {}) or {})
         hook_at = max(0.0, case["hook_start_s"] - offset)
         white, yellow = split_thumbnail_quote(pkg)
         target = review_dir / "thumbnail_quote.jpg"
@@ -1988,7 +2475,11 @@ class Pipeline:
                 for docket, case, source, _order in candidates
             ],
             "produced": [
-                {"case_key": row.get("case_key"), "review_dir": row.get("review_dir")}
+                {
+                    "case_key": row.get("case_key"),
+                    "review_dir": row.get("review_dir"),
+                    "review_copy": row.get("review_copy"),
+                }
                 for row in produced
             ],
             "failures": list(failures),
@@ -2013,7 +2504,8 @@ class Pipeline:
     # ------------------------------------------------------------------ driver
 
     def run_case(self, case_key: str, dry_run: bool = False,
-                 revisit_reason: str | None = None) -> dict[str, Any] | None:
+                 revisit_reason: str | None = None,
+                 workflow: str = "full_pair") -> dict[str, Any] | None:
         """Render one specific already-scored case, chosen by the operator.
 
         run_daily() picks the top scorer; this renders whoever you name. The
@@ -2108,7 +2600,7 @@ class Pipeline:
                  case.get("defendant_name") or "?", case.get("total_score") or 0.0)
 
         try:
-            result = self.produce(docket, case)
+            result = self.produce(docket, case, workflow=workflow)
         except StoryReuseError as exc:
             log.error("  %s", exc)
             return None
@@ -2569,7 +3061,7 @@ class Pipeline:
             "outputs": {
                 k: dict(v)
                 for k, v in result.items()
-                if k in ("longform", "short", "thumbnail") and v
+                if k in ("longform", "short", "thumbnail", "vertical_source") and v
             },
         }
         manifest_path = review_dir / "manifest.json"
@@ -2580,6 +3072,8 @@ class Pipeline:
             readiness.stamp_manifest(manifest_path)
         except readiness.ReadinessError as exc:
             log.warning("  readiness stamp incomplete: %s", exc)
+
+        self._write_packaging_txt(review_dir, docket, case, pkg, result)
 
         lf = result["longform"]
         sh = result["short"]
@@ -2596,6 +3090,20 @@ class Pipeline:
             f"  title: {lf['title']}",
             "",
         ]
+        vs = result.get("vertical_source") or {}
+        if vs.get("file_path"):
+            lines += [
+                "VERTICAL SOURCE (full case, 9:16, for manual recutting)",
+                f"  file:  vertical_source.mp4  ({float(vs.get('duration_s') or 0):.0f}s)",
+                "  no captions, no CTA, no punch-ins",
+                "",
+            ]
+        else:
+            lines += [
+                "VERTICAL SOURCE",
+                f"  none — {vs.get('error') or 'not produced'}",
+                "",
+            ]
         if sh:
             lines += [
                 "SHORT",
@@ -2614,6 +3122,8 @@ class Pipeline:
             lf["description"],
             "",
             "-" * 72,
+            "PACKAGING: PACKAGING.txt (paste whole file into Grok Bot)",
+            "",
             "Approve:  boyd approve " + result["case_key"] + " --concept A|B|C",
             "Reject:   boyd reject " + result["case_key"] + ' --reason "..."',
         ]

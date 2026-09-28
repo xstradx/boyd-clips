@@ -38,6 +38,7 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
     pipe.cfg = load_config()
     pipe.cfg._data["analysis"]["producer_brain"]["enabled"] = False
+    pipe.cfg._data["analysis"]["producer_brain"]["skip_for_payoff_first"] = False
     pipe.cfg._data["output"]["longform"].update(intro_enabled=False, trim_dead_air=False)
     pipe.cfg._data["output"]["short"]["autocrop"] = False
     pipe.work = tmp_path / "work"
@@ -51,7 +52,7 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     pipe._analyzer = Mock()
     seen = {}
 
-    def package(_transcript, story_case, _meta, _version):
+    def package(_analyzer, _transcript, story_case, _key, _review):
         seen["package_case"] = dict(story_case)
         return {
             "hook_verified": True,
@@ -63,7 +64,8 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
             "thumbnail_quote_yellow": "WORDS",
         }
 
-    pipe._analyzer.package.side_effect = package
+    from boydclips import locked_packaging
+    monkeypatch.setattr(locked_packaging, "produce", package)
     monkeypatch.setattr(pipeline, "get_transcript", lambda *args, **kwargs: Transcript("story"))
     monkeypatch.setattr(render, "download_section", lambda *args, **kwargs: (tmp_path / "source.mp4", 0.0))
     monkeypatch.setattr(render, "render_longform", lambda *args, **kwargs: 160.0)
