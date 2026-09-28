@@ -1024,6 +1024,11 @@ def review_frame_times(p: CtaPlacement) -> list[tuple[str, float]]:
 END_CARD_DEFAULTS: dict[str, Any] = {
     "text": "FULL VIDEO OUT NOW",
     "duration_s": 5.0,            # the approved Moore wrapper: cta_s 5.0
+    # 2026-09-28 crowbar audit: pinned to the last 5 s it covered the punchline
+    # and the whoosh fired over "Not when it's closed." The card now never
+    # starts before the last word's sound ends; the last frame is held so it
+    # stays up at least min_s (never past the Short's 59 s ceiling).
+    "min_s": 2.0,
     "font": "Anton",
     # 2026-09-28: 60 px plain white read as another caption on the crowbar
     # Short; the CTA is now bigger, on a red plate, and pops in.
@@ -1063,9 +1068,13 @@ def end_card_box(c: dict[str, Any]) -> layout.Box:
                       "end_card", True)
 
 
-def end_card_plan(sh_cfg: dict[str, Any] | None, duration_s: float) -> dict[str, Any]:
-    """WHERE and WHEN the end card goes on a Short of `duration_s` seconds.
-    Raises FileNotFoundError when the whoosh asset is missing."""
+def end_card_plan(sh_cfg: dict[str, Any] | None, duration_s: float,
+                  speech_end_s: float | None = None) -> dict[str, Any]:
+    """WHERE and WHEN the end card goes on a Short of `duration_s` seconds:
+    the last `duration_s` of the config, but never before `speech_end_s` (the
+    output second the last word's sound stops). `hold_s` is how long the last
+    frame is held after the cut so the card is up for min_s, within the
+    Short's max_duration_s. Raises FileNotFoundError when the whoosh is missing."""
     c = end_card_cfg(sh_cfg)
     wh = dict(c["whoosh"])
     path = Path(wh["path"])
@@ -1074,7 +1083,13 @@ def end_card_plan(sh_cfg: dict[str, Any] | None, duration_s: float) -> dict[str,
     if not path.is_file():
         raise FileNotFoundError(f"end card whoosh missing: {path} (the wrapper's whoosh.wav; restore it)")
     start = max(0.0, float(duration_s) - float(c["duration_s"]))
-    return {"text": str(c["text"]), "start_s": round(start, 3), "end_s": round(float(duration_s), 3),
+    hold = 0.0
+    if speech_end_s is not None:
+        start = max(start, float(speech_end_s))
+        room = min(59.0, float((sh_cfg or {}).get("max_duration_s", 59.0))) - float(duration_s)
+        hold = min(max(0.0, float(c["min_s"]) - (float(duration_s) - start)), max(0.0, room))
+    end = float(duration_s) + hold
+    return {"text": str(c["text"]), "start_s": round(start, 3), "end_s": round(end, 3), "hold_s": round(hold, 3),
             "x": int(c["x"]), "y": int(c["y"]), "font": str(c["font"]), "font_size": int(c["font_size"]),
             "outline": c["outline"], "shadow": c["shadow"], "box_plate": bool(c.get("box", True)),
             "whoosh": {**wh, "path": str(path.resolve()), "at_s": round(start, 3)},
@@ -1103,14 +1118,16 @@ def write_end_card_ass(plan: dict[str, Any], out_path: Path) -> Path:
 
 def end_card_audio(plan: dict[str, Any], input_index: int, a_in: str, a_out: str) -> tuple[list[str], str]:
     """(extra inputs, audio filter): the whoosh, trimmed and gained exactly as
-    the approved wrapper had it, mixed in at the card's start."""
+    the approved wrapper had it, mixed in at the card's start; the dialogue
+    padded with silence under the held last frame (plan hold_s)."""
     wh = plan["whoosh"]
     trim_end = f":end={float(wh['trim_end_s']):.3f}" if wh.get("trim_end_s") is not None else ""
     ms = int(round(float(wh["at_s"]) * 1000))
+    pad = f",apad=pad_dur={float(plan['hold_s']):.3f}" if float(plan.get("hold_s") or 0.0) > 0 else ""
     af = (f"[{input_index}:a]atrim=start={float(wh.get('trim_start_s', 0.0)):.3f}{trim_end},asetpts=PTS-STARTPTS,"
           f"aresample=48000,aformat=channel_layouts=stereo,volume={float(wh.get('gain_db', -2.0)):.2f}dB,"
           f"adelay={ms}:all=1[whoosh];"
-          f"[{a_in}]aresample=48000,aformat=channel_layouts=stereo[dlg];"
+          f"[{a_in}]aresample=48000,aformat=channel_layouts=stereo{pad}[dlg];"
           f"[dlg][whoosh]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[{a_out}]")
     return ["-i", str(wh["path"])], af
 

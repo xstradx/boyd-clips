@@ -3610,6 +3610,9 @@ def render_short(
     card_in, card_af = _cta_mod.end_card_audio(end_card, card_idx, audio_out.strip("[]"), "aend")
     cta_filters += ";" + card_af
     audio_out = "[aend]"
+    hold = float(end_card.get("hold_s") or 0.0)
+    if hold > 0:                          # the last frame held under the end card (cta.end_card_plan)
+        post = post.replace("format=yuv420p", f"tpad=stop_mode=clone:stop_duration={hold:.3f},format=yuv420p")
 
     if punched:
         filter_complex = f"{punch_chain};{tail};{wm_filter}{cta_filters};{post}"
