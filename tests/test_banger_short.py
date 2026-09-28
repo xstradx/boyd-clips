@@ -650,3 +650,43 @@ def test_the_short_route_is_the_banger_editor_unless_an_old_one_is_named(value, 
     got = seen[0][0] if isinstance(seen[0], tuple) else seen[0]
     assert got == route
     assert CFG.require("output.short")["editor"] == "banger"
+
+
+# --- brain edit with overrides (Nathan 2026-09-28) ---------------------------
+
+def _mk_lines(n=30, secs=3.0):
+    from boydclips.payoff_editor import _Line, _Token
+    return [_Line([_Token(i, i * 4.0, i * 4.0 + secs, f"line{i}")], 0) for i in range(n)]
+
+
+def _dur_of(lines):
+    return lambda ids: sum(lines[k].end - lines[k].start for k in ids)
+
+
+def test_brain_override_can_drop_the_rule_ending():
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    pick = {"keep": list(range(2, 18)), "hook": "x", "reason": "y",
+            "overrides": ["ending: line 17 lands harder than the sentence"]}
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert max(kept) == 17 and "OVERRIDES" in note
+
+
+def test_without_an_override_the_ending_is_forced_back():
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
+    kept, note = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+                               None, _dur_of(lines), 45.0, 59.0)
+    assert 19 in kept and "brain" in note
+
+
+def test_brain_cut_out_of_length_falls_back_to_rules():
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    rule = set(range(2, 20))
+    kept, note = pe._brain_cut(lambda rows, err: {"keep": [2, 3], "hook": "", "reason": "", "overrides":
+                                                  ["ending: short"]},
+                               lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), 45.0, 59.0)
+    assert kept == rule and "rejected twice" in note

@@ -798,12 +798,13 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v1"
+EDIT_VERSION = "brain-edit-2026-09-28-v2"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
-                   "hook": {"type": "string"}, "reason": {"type": "string"}},
-    "required": ["keep", "hook", "reason"],
+                   "hook": {"type": "string"}, "reason": {"type": "string"},
+                   "overrides": {"type": "array", "items": {"type": "string"}}},
+    "required": ["keep", "hook", "reason", "overrides"],
 }
 EDIT_PROMPT = """You are the best YouTube Shorts editor in the courtroom-clip niche.
 Your cut decides retention. You get the numbered transcript lines around one
@@ -821,10 +822,16 @@ Edit for retention:
 - End on the punch: the catch, the consequence, or the sentence - the lines
   marked "ending" MUST be kept and must be last.
 - Never reorder; you only choose a subset.
-The lines marked "opener" and "ending" must be kept. The kept lines' durations
-must add up to between 44 and 55 seconds (padding is added on top).
+The lines marked "opener" and "ending" are the rule-based editor's picks, and
+"in_rule_cut" is its whole cut. If you know better - a sharper hook, a stronger
+ending, a line it kept that drags, opening on the defendant's line because it
+hooks harder - OVERRIDE it: keep what you judge best and list each override
+with its reason in "overrides" (e.g. "ending: ends on his 'No, ma'am' - lands
+harder than the sentence"). Fixed, not yours to override: the kept lines play
+in original order, and their durations must add up to 44-55 seconds (padding
+is added on top).
 Return JSON {"keep": [line numbers], "hook": "the first line in a few words",
-"reason": "one sentence on the edit"}.
+"reason": "one sentence on the edit", "overrides": ["what: why", ...]}.
 """
 
 
@@ -1082,7 +1089,10 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             kept, brain_note = _brain_cut(choose, lines, kept, opener, opener_last, ending, ending_last,
                                           window, speakers, dur, lo_s, hi_s)
             plan.notes.append(brain_note)
-            plan.caption_planner = plan.caption_planner  # unchanged; the edit is recorded in notes
+            if ending not in kept or max(kept) > ending_last:
+                # the brain chose its own ending (an override): its last line is the ending
+                ending = ending_last = max(kept)
+                ending_kind = "brain_ending"
         total = dur(kept)
         if total < lo_s:
             raise ShortPlanError(f"this hearing cannot reach {lo_s:.0f} s around its banger "
@@ -1170,8 +1180,8 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
                dur, lo_s, hi_s):
     """Ask the brain for the cut; keep it only if every guardrail holds."""
-    lo_t = lines[opener].start - 30.0
-    hi_t = lines[ending_last].end + 10.0
+    lo_t = lines[opener].start - 60.0
+    hi_t = lines[ending_last].end + 20.0
     cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t]
     must = set(range(opener, opener_last + 1)) | set(range(ending, ending_last + 1))
     rows = [{"n": k, "speaker": _line_speaker(lines[k], speakers),
@@ -1186,18 +1196,28 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
         except Exception as exc:  # noqa: BLE001 - the brain is optional; the rule cut stands
             return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})"
         keep = {int(k) for k in (picked or {}).get("keep") or [] if int(k) in cands}
-        keep |= must
+        overrides = [str(o) for o in (picked or {}).get("overrides") or []]
+        # Nathan 2026-09-28: "if opus knows something would be better but is
+        # limited because of the rules then over ride it". The opener, ending
+        # and Boyd-first rules are the rule editor's heuristics: an override
+        # with a reason replaces them. Length and order stay fixed.
+        said = " ".join(overrides).lower()
+        if not any(w in said for w in ("opener", "open", "hook", "first")):
+            keep |= set(range(opener, opener_last + 1))
+        if not any(w in said for w in ("ending", "end", "last", "close")):
+            keep |= set(range(ending, ending_last + 1))
         problems = []
-        if max(keep) > ending_last:
-            problems.append("lines after the ending were kept - the ending must be last")
-        if min(keep) < opener and speakers and _line_speaker(lines[min(keep)], speakers) != _BOYD:
-            problems.append("the cut opens on someone other than Boyd")
+        if not keep:
+            problems.append("no lines kept")
+            error = "; ".join(problems)
+            continue
         d = dur(keep)
         if not lo_s <= d <= hi_s:
             problems.append(f"the kept lines play {d:.1f} s; it must be {lo_s:.0f}-{hi_s:.0f} s")
         if not problems:
             return keep, (f"Edit: brain ({EDIT_VERSION}) kept {len(keep)} line(s), {d:.1f} s; "
-                          f"hook: {picked.get('hook', '')}; {picked.get('reason', '')}")
+                          f"hook: {picked.get('hook', '')}; {picked.get('reason', '')}"
+                          + (f"; OVERRIDES: {' | '.join(overrides)}" if overrides else ""))
         error = "; ".join(problems)
     return rule_kept, f"Edit: rule cut (brain cut rejected twice: {error})"
 
