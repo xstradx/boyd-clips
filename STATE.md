@@ -1,3 +1,19 @@
+## 2026-09-28 (late) — defendant centred; crowbar v5 rendered, awaiting Nathan
+- [x] Centring (handoff step 1), commit 892355f: past the 1.15 zoom cap the window runs off the tile and the
+  gap is a blurred copy of the tile (sigma 20; sigma 10/6 showed a ghost second head). `or at_cap` loophole
+  removed, tolerance 40 px. Tests: positive (fx 0.149 -> 540 +/- 40) + negative (fill off -> check FAILS);
+  270 layout/short tests pass. Selftest 50/54 - the 4 failures (verify_build, check_registry,
+  check_rules_refs readiness.py, check_floor_gates) also fail on 0201ca1, not caused by this.
+- [x] Crowbar v5 re-rendered (`out/review/2026-09-22_2ke8yWbgfnk_5258`; v4 -> `_v4-offcentre`). Top subject_x
+  542.4 (v4 297.7), 23.5 % blur fill. Short 52.2 s, 4 cuts, gate PASS. New edit: crowbar question ->
+  "In order to get something to eat, that was it" -> "No, you used a crowbar... why are you using a crowbar"
+  -> sentencing rant "can't find your way to probation... but you can find your way to different churches"
+  -> "Not when it's closed." Cuts land on sentence boundaries (read from aligned words, not heard by ear).
+- [ ] STILL WRONG: his repeat "to get something to eat" (short ~22.5-23.6 s) captioned on Boyd's side.
+  Frames show Boyd's mouth closed, defendant talking. Diarization (voice ref, centroid cosine 0.163) called it
+  Boyd. Not fixed; candidate fix = lip veto (word labelled Boyd while her lips still + his moving -> flip).
+- [ ] Thumbnails for crowbar still need Nathan's OK (5 images).
+
 ## 2026-09-28 (end of day) — HANDOFF: read `HANDOFF-2026-09-28-b.md` first
 Next: (1) centre the defendant with a blur fill (design in the handoff); (2) re-render crowbar
 `2ke8yWbgfnk:5258` and verify the edit flows (Nathan: "edited weird" around 20 s; flow guard committed
