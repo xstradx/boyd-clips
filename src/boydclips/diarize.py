@@ -495,6 +495,29 @@ class Attribution:
                 **self.record}
 
 
+def _majority_fill(labels: dict[int, str], group: Sequence[int], top: str) -> int:
+    """Give `top` (the group's majority) to its unknown words and to runs of
+    at most 2 dissenting words - the 0.75 s voice windows smear a label a
+    word or two across a turn. A longer dissenting run is a real speaker
+    and is kept: eWsve0icYUk:2284 (2026-09-28) had auto-captions with few
+    '>>' markers, so one "turn" held both people and the majority step
+    relabelled 249 of the defendant's words as Boyd. Returns words changed."""
+    changed, run = 0, []
+    for i in list(group) + [None]:
+        if i is not None and labels[i] not in (UNKNOWN, top):
+            run.append(i)
+            continue
+        if 0 < len(run) <= 2:
+            for j in run:
+                labels[j] = top
+            changed += len(run)
+        run = []
+        if i is not None and labels[i] == UNKNOWN:
+            labels[i] = top
+            changed += 1
+    return changed
+
+
 def _breath_groups(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
     """Runs of words joined by < 0.12 s of silence. A '>>' caption turn
     marker always starts a new run: the aligner often gives zero gap across
@@ -591,10 +614,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
         if len(g) >= 3 and known:
             top = max(set(known), key=known.count)
             if known.count(top) >= 0.7 * len(known):
-                for i in g:
-                    if labels[i] != top:
-                        by_source["breath_group"] = by_source.get("breath_group", 0) + 1
-                    labels[i] = top
+                by_source["breath_group"] = by_source.get("breath_group", 0) + _majority_fill(labels, g, top)
     # A sentence the aligner heard (short_align.AWord.sent_end) is one
     # speaker's: a clear majority names it.
     sentence: list[int] = []
@@ -606,10 +626,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             if 3 <= len(sentence) <= 20 and known:
                 top = max(set(known), key=known.count)
                 if known.count(top) >= 0.6 * len(known):
-                    for j in sentence:
-                        if labels[j] != top:
-                            by_source["sentence"] = by_source.get("sentence", 0) + 1
-                        labels[j] = top
+                    by_source["sentence"] = by_source.get("sentence", 0) + _majority_fill(labels, sentence, top)
             sentence = []
     # a one-word flip between two runs of the same speaker is the 0.75 s
     # window smearing across a boundary, not a turn ("WHAT" alone on the
@@ -632,10 +649,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             if len(known) >= 2:
                 top = max(set(known), key=known.count)
                 if known.count(top) >= 0.65 * len(known):
-                    for i in turn:
-                        if labels[i] != top:
-                            by_source["turn"] += 1
-                        labels[i] = top
+                    by_source["turn"] += _majority_fill(labels, turn, top)
         rec["turn_markers"] = len(turns)
     att.labels = labels
 
