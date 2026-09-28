@@ -946,7 +946,9 @@ packaging:
       runner: codex_cli          # codex_cli | fake (fake spends nothing; tests/dry runs)
       # Passed to `codex exec -m`. null = the Codex CLI default. NOT
       # direct.model above: that is the Claude brain, which codex rejects.
-      codex_model: null
+      # gpt-6-astra: the model the 2026-09-21 Moore sessions generated with.
+      # The Codex default (gpt-6-sol) is refused on a ChatGPT login (400).
+      codex_model: gpt-6-astra
       effort: medium
       timeout_s: 900
       max_images_per_approval: 5  # A_base, B, C, A (+arrow), cover
