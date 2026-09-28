@@ -104,7 +104,13 @@ def test_produce_short_only_branches_before_pair_packaging(tmp_path, monkeypatch
     assert not seen[0][7].joinpath("FAILED.json").exists(), "a finished folder gets no failure record"
 
 
-def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatch):
+@pytest.mark.parametrize("angle_ok", [True, False])
+def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatch, angle_ok):
+    stories = []
+    monkeypatch.setattr(locked_packaging, "produce", lambda *a: stories.append(a[5]) or {
+        "short_title": "Judge Boyd Gives Man 8 Months in Jail", "short_cover_text": "8 MONTHS IN JAIL",
+        "brain_titles": {}, "click_check": {"weak": []},
+        "angle_match": {"ok": angle_ok, "detail": "cover_text '8 MONTHS IN JAIL' is off the Short"}})
     source = tmp_path / "source.mp4"
     source.write_bytes(b"source")
     review = tmp_path / "review"
@@ -133,7 +139,7 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
         assert "approved_narrated_intro" not in case
         assert "approved_vertical_thumbnail" not in case
         short_path.write_bytes(b"short")
-        result["short"] = {"file_path": str(short_path), "title": pkg["short_title"],
+        result["short"] = {"file_path": str(short_path), "title": pkg.get("short_title"),
                            "duration_s": 36.0,
                            "edit_plan": {"segments": [[110, 146]],
                                          "beats": [{"start_s": 110, "end_s": 113,
@@ -171,8 +177,17 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
     assert result["longform"] is None
     assert result["package"]["short_cover_text"] == "8 MONTHS IN JAIL"      # from the brain copy
     assert result["short"]["title"] == "Judge Boyd Gives Man 8 Months in Jail"   # brain copy, not the first line
+    # packaging is written after the edit, from the lines the Short shows
+    assert stories[0]["shown"] == "What did you do? Eight months in jail."
     assert manifest["workflow"] == "short_only"
     assert set(manifest["outputs"]) == {"short", "vertical_source", "short_cover"}
+    if not angle_ok:        # cover off the Short's story: packaging held, no cover built, Short stands
+        assert manifest["packaging_held"]["reason"].startswith("angle_match")
+        assert manifest["outputs"]["short_cover"] == {"held": manifest["packaging_held"]["reason"]}
+        assert not cover_path.exists() and short_path.exists()
+        assert "Cover: HELD - angle_match" in (review / "REVIEW.txt").read_text(encoding="utf-8")
+        return
+    assert manifest["packaging_held"] is None and cover_path.exists()
     # spec §4 (2026-09-28): the only added sound is the end card's whoosh
     assert manifest["presentation"]["added_sfx"] == "end card whoosh"
     assert manifest["presentation"]["end_card"] == "FULL VIDEO OUT NOW"

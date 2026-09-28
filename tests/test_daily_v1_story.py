@@ -53,7 +53,7 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     pipe._analyzer = Mock()
     seen = {}
 
-    def package(_analyzer, _transcript, story_case, _key, _review):
+    def package(_analyzer, _transcript, story_case, _key, _review, _short_story=None):
         seen["package_case"] = dict(story_case)
         return {
             "hook_verified": True,

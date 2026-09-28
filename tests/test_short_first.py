@@ -80,6 +80,52 @@ def test_short_is_rendered_before_the_longform_and_the_thumbnail(tmp_path, monke
     pipe._short_only_cover.assert_not_called()
 
 
+def _story_short(order):
+    def short(_source, _offset, _case, _key, _pkg, review_dir, *rest):
+        order.append("short")
+        rest[-1]["short"] = {"file_path": str(review_dir / "short.mp4"), "title": "", "duration_s": 50.0,
+                             "clip_id": 7, "edit_plan": {
+                                 "body_text": "Why did you never report? You never once called.",
+                                 "story": {"viewer_question": "why?", "hook_line": "Why did you never report?",
+                                           "payoff_line": "You never once called."}}}
+    return short
+
+
+@pytest.mark.parametrize("angle_ok", [True, False])
+def test_packaging_is_written_after_the_short_from_its_story(tmp_path, monkeypatch, angle_ok):
+    """One plan: the titles see the Short's story; a cover off that story holds
+    the packaging (no covers built), never the renders."""
+    pipe, order = _pipe(tmp_path, monkeypatch, LONG)
+    from boydclips import locked_packaging
+    seen = {}
+
+    def package(*args):
+        order.append("package")
+        seen["story"] = args[5]
+        return {"hook_verified": True, "hook_line": "hook", "summary": "summary", "longform_title": "title",
+                "short_title": "Judge Boyd Asks Why He Never Reported",
+                "angle_match": {"ok": angle_ok, "detail": "cover_text '8 MONTHS' states 8 month but the Short "
+                                                          "never shows it"}}
+
+    monkeypatch.setattr(locked_packaging, "produce", package)
+    pipe._short_banger = _story_short(order)
+    monkeypatch.setattr(longform, "build_longform", _longform_ok(order))
+    result = pipe.produce(DOCKET, CASE)
+    assert order[:2] == ["short", "package"]
+    assert seen["story"]["hook_line"] == "Why did you never report?"
+    assert seen["story"]["shown"].endswith("never once called.")
+    assert result["short"]["title"] == "Judge Boyd Asks Why He Never Reported"
+    pipe.store.set_clip_title.assert_called_with(7, "Judge Boyd Asks Why He Never Reported")
+    assert result["longform"]["duration_s"] == 600.0                      # renders stand either way
+    if angle_ok:
+        assert order[-1] == "thumbnail" and "packaging_held" not in result
+        pipe._default_short_cover.assert_called_once()
+    else:
+        assert "thumbnail" not in order and "angle_match" in result["packaging_held"]["reason"]
+        assert result["thumbnail"]["error"].startswith("packaging held")
+        pipe._default_short_cover.assert_not_called()
+
+
 def test_a_held_longform_keeps_the_short_and_records_why(tmp_path, monkeypatch):
     """bHAuH5U4NYI:8338: the hold used to take the Short down with it."""
     pipe, order = _pipe(tmp_path, monkeypatch, LONG)

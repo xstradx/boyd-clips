@@ -488,3 +488,62 @@ def test_style_rules_yield_to_a_named_override_but_facts_never_do():
                      forbidden=("Rodriguez",))
     with pytest.raises(ValueError, match="at most 100"):
         locked.build(FIELDS, TEXT, titles={**BRAIN, "C": "x" * 101, "overrides": ["title_length: x"]})
+
+
+# --- one plan: the titles and covers sell the story the Short tells ----------
+
+WITH_RULING = {"viewer_question": "why did he stop reporting?", "hook_line": "Why did you never report?",
+               "payoff_line": "I sentence you to eight months in state jail.",
+               "shown": "Why did you never report? I sentence you to eight months in state jail."}
+NO_RULING = {"viewer_question": "why did he stop reporting?", "hook_line": "Why did you never report?",
+             "payoff_line": "Why did you never report?", "shown": "Why did you never report?"}
+
+
+@pytest.mark.parametrize("cover, shown, ok", [
+    ("EIGHT MONTHS", WITH_RULING["shown"], True),
+    ("8 MONTHS IN JAIL", WITH_RULING["shown"], True),             # digits = spoken words
+    ("DID YOU NEVER REPORT", NO_RULING["shown"], True),            # Boyd's line the Short shows
+    ("8 MONTHS IN JAIL", NO_RULING["shown"], False),               # the ruling the Short never shows
+    ("8 MONTHS IN PRISON", WITH_RULING["shown"], False),           # she said jail
+    ("PROBATION REVOKED", NO_RULING["shown"], False),
+])
+def test_angle_miss_needs_the_covers_claim_in_the_short(cover, shown, ok):
+    assert (locked.angle_miss(cover, shown) == "") is ok
+
+
+def test_titles_are_written_from_the_shorts_story(tmp_path):
+    case = {"start_s": 0, "end_s": 100, "banger": {"quote": "finder pick"}}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
+                               packaging_titles=Mock(return_value=BRAIN))
+    pkg = locked.produce(analyzer, _transcript(), case, "k", tmp_path, WITH_RULING)
+    context = analyzer.packaging_titles.call_args.args[0]
+    assert context["short_story"] == {k: WITH_RULING[k] for k in ("viewer_question", "hook_line", "payoff_line")}
+    assert "best_moment" not in context and "shown" not in context["short_story"]
+    assert pkg["angle_match"]["ok"] and pkg["short_story"]["payoff_line"] == WITH_RULING["payoff_line"]
+    locked.validate(pkg)
+    # a different Short is a different story: the cached titles are not reused
+    locked.produce(analyzer, _transcript(), case, "k", tmp_path, NO_RULING)
+    assert analyzer.packaging_titles.call_count >= 2
+    # negative control: no Short, the finder's pick stands in and nothing is checked
+    fresh = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS), packaging_titles=Mock(return_value=BRAIN))
+    (tmp_path / "x").mkdir()
+    plain = locked.produce(fresh, _transcript(), case, "k", tmp_path / "x")
+    assert fresh.packaging_titles.call_args.args[0]["best_moment"] == {"quote": "finder pick"}
+    assert "angle_match" not in plain
+
+
+def test_a_cover_the_short_never_shows_is_sent_back_then_held(tmp_path):
+    ruling = {**BRAIN, "cover_text": "8 months"}
+    line = {**BRAIN, "cover_text": "did you never report"}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
+                               packaging_titles=Mock(side_effect=[ruling, line]))
+    pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path, NO_RULING)
+    assert "never shows" in analyzer.packaging_titles.call_args_list[1].args[1]
+    assert pkg["short_cover_text"] == "DID YOU NEVER REPORT" and pkg["angle_match"]["ok"]
+    # the brain keeps selling the ruling: the copy is kept and flagged, not lost
+    stubborn = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS), packaging_titles=Mock(return_value=ruling))
+    (tmp_path / "s").mkdir()
+    held = locked.produce(stubborn, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path / "s", NO_RULING)
+    assert stubborn.packaging_titles.call_count == 3
+    assert held["angle_match"]["ok"] is False and "8 month" in held["angle_match"]["detail"]
+    locked.validate(held)

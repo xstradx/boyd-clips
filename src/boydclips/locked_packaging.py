@@ -69,7 +69,8 @@ DOOMED!". What does not: questions ("WHY ARE YOU NOT REPORTING?"), jokes and
 quirky labels ("CROWBAR FOR SNACKS"), details that need the case ("SURGERY IN
 EUROPE"), a crime label with no consequence, fragments.
 
-best_moment is the exchange the Short is built on; the titles are about it.
+short_story (else best_moment) is the exact story the Short tells; every title
+and thumbnail sells that story.
 A: what Boyd catches or calls out. A_thumb: Boyd's words copied exactly, 2-5
   words: her verdict on the person or what happens to them; if she says none,
   her bluntest line about them that stands alone.
@@ -78,8 +79,8 @@ B: states the court's actual outcome, with the duration when there is one.
 C: what the person did. C_banner: 2-5 plain words, max 26 characters, what they
   did plus what it cost them ("TEXTED HER, GOT 8 MONTHS"); different from B_thumb.
 cover_text (the vertical Short's cover): 1-4 words, max 24 characters: the
-  custody/jail time when there is one (may repeat B_thumb), else Boyd's blunt
-  statement copied exactly. Never a question.
+  custody/jail time when the Short's payoff states it (may repeat B_thumb), else
+  Boyd's blunt statement from the Short copied exactly. Never a question.
 defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
 
 Titles: 15-70 characters, third person, present tense, strong verb, e.g. "Judge
@@ -721,8 +722,31 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     }
 
 
-def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -> dict:
+def angle_miss(cover: str, shown: str) -> str:
+    """Why the cover sells something the Short never shows, or "" when it
+    does not: a time must be spoken in the Short's kept lines, and every
+    content word of any other cover must be heard there."""
+    missing = _durations_in(cover) - _durations_in(shown)
+    if missing:
+        return (f"cover_text '{cover}' states {', '.join(f'{n} {u}' for n, u in sorted(missing))} "
+                "but the Short never shows it; use what the Short shows")
+    shown_norm = _normal(shown)
+    lost = [w for w in _normal(cover).split() if len(w) >= 4 and w not in _STOP
+            and w not in _NUMBER_WORDS and not _prefix_in(w, shown_norm)]
+    if lost:
+        return f"cover_text '{cover}' says {', '.join(lost)}, which the Short never shows; use what the Short shows"
+    return ""
+
+
+def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
+            short_story: dict | None = None) -> dict:
+    """short_story: {viewer_question, hook_line, payoff_line, shown} from the
+    rendered Short's plan (shown = its kept lines). The titles, A/B/C words and
+    cover sell that story; angle_match records whether the cover is true for
+    the Short."""
     text = source_text(transcript, case)
+    story = {k: (short_story or {}).get(k) for k in ("viewer_question", "hook_line", "payoff_line")}
+    shown = str((short_story or {}).get("shown") or "")
     # "quoted-fields-v1": caches from before the proof quotes are re-extracted.
     signature = hashlib.sha256((VERSION + COPY_VERSION + "quoted-fields-v1" + case_key
                                 + text).encode()).hexdigest()
@@ -746,7 +770,8 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
                 error = f"{exc}; rejected fields: {json.dumps(fields)}"
     pkg = build(fields, text)
     forbidden = _name_terms(case)
-    titles = saved.get("titles") if saved.get("title_signature") == _title_signature(signature, pkg) else None
+    title_sig = _title_signature(signature, pkg, story if shown else None)
+    titles = saved.get("titles") if saved.get("title_signature") == title_sig else None
     if titles is None and callable(getattr(analyzer, "packaging_titles", None)):
         context = {
             "transcript": text,
@@ -754,14 +779,21 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
             "issue": pkg["fields"]["violation"],
             "names_to_avoid": list(forbidden),
         }
-        if case.get("banger"):          # the finder's pick: the exchange to build around
+        if shown:
+            context["short_story"] = story
+        elif case.get("banger"):        # no Short to sell: the finder's pick
             context["best_moment"] = case["banger"]
-        error, best, rule_error = "", None, ""
+        error, best, rule_error, off_angle = "", None, "", None
         rule_tries = click_rounds = 0
         while rule_tries < 3 and click_rounds < 3:   # rule fixes and click rewrites budgeted apart
             titles = analyzer.packaging_titles(context, error)
             try:
                 copy = check_titles(titles, _durations_of(pkg), forbidden, text)
+                miss = shown and angle_miss(
+                    build(fields, text, titles=titles, forbidden=forbidden)["short_cover_text"], shown)
+                if miss:
+                    off_angle = titles
+                    raise ValueError(miss)
             except ValueError as exc:
                 rule_tries += 1
                 error = rule_error = str(exc)
@@ -777,9 +809,10 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
             error = f"Your last copy {json.dumps(titles, ensure_ascii=False)} - a stranger would not click: " + "; ".join(
                 f"{k} scored {v.get('score')} ({v.get('reason')})" for k, v in low.items()) + \
                 ". Rewrite those so a stranger instantly wants to see this person and what happened."
-        if best is None:
+        if best is None and off_angle is None:
             raise ValueError(f"brain titles failed the title rules three times: {rule_error}")
-        titles, clicks, worst = best
+        # Off the Short's angle only: kept, and held by angle_match below.
+        titles, clicks, worst = best or (off_angle, None, 0)
     else:
         clicks = saved.get("click_check") if titles is not None else None
     if titles is not None:
@@ -790,9 +823,14 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path) -
             pkg["click_check"] = {"scores": clicks, "min_required": CLICK_MIN,
                                   "weak": sorted(k for k, v in clicks.items()
                                                  if int(v.get("score", 0)) < CLICK_MIN)}
+    if shown:
+        miss = angle_miss(pkg["short_cover_text"], shown)
+        pkg["short_story"] = story
+        pkg["angle_match"] = {"ok": not miss, "cover": pkg["short_cover_text"],
+                              "detail": miss or "the cover's claim is shown in the Short"}
     record = {"signature": signature, "fields": pkg["fields"]}
     if titles is not None:
-        record.update(title_signature=_title_signature(signature, pkg), titles=pkg["brain_titles"],
+        record.update(title_signature=title_sig, titles=pkg["brain_titles"],
                       click_check=(pkg.get("click_check") or {}).get("scores"))
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     return pkg
@@ -826,9 +864,9 @@ def _durations_of(pkg: dict) -> list[str]:
         r"(?:days?|months?|years?)\b", pkg["claim_evidence"]["court_action_quote"], re.I)
 
 
-def _title_signature(fields_signature: str, pkg: dict) -> str:
-    return hashlib.sha256((TITLE_VERSION + fields_signature
-                           + json.dumps(pkg["fields"], sort_keys=True)).encode()).hexdigest()
+def _title_signature(fields_signature: str, pkg: dict, story: dict | None = None) -> str:
+    return hashlib.sha256((TITLE_VERSION + fields_signature + json.dumps(pkg["fields"], sort_keys=True)
+                           + (json.dumps(story, sort_keys=True) if story else "")).encode()).hexdigest()
 
 
 def validate(pkg: dict) -> dict[str, dict]:
