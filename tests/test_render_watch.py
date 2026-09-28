@@ -199,3 +199,115 @@ def test_image_call_refused_on_a_backend_without_vision(tmp_path):
     img.write_bytes(b"x")
     with pytest.raises(llm.BackendError, match="cannot take images"):
         an.render_watch("{}", [img])
+
+
+# ------------------------------------------- repair: relabel, re-render once
+
+def _x6u_stream():
+    """X6UHdjrHx0c:6317 at 20.3 s: Boyd's "from who?" smeared onto the defendant."""
+    rows = [("I", 18.57, 18.69, "defendant"), ("had", 18.69, 18.77, "defendant"),
+            ("borrow", 18.789, 19.01, "defendant"), ("some", 19.01, 19.19, "defendant"),
+            ("money", 19.19, 19.43, "defendant"), ("from", 20.158, 20.198, "unknown"),
+            ("who", 20.17, 20.35, "defendant"), ("from", 21.003, 21.07, "defendant"),
+            ("my", 21.07, 21.49, "defendant"), ("mother-in-law", 21.49, 21.99, "defendant")]
+    return [{"i": k, "t": t, "e": e, "w": w, "speaker": s} for k, (w, t, e, s) in enumerate(rows)]
+
+
+def _reply(*critical):
+    return {"issues": list(critical), "first_second": {"stops_scroll": True, "why": "x"}, "summary": "s"}
+
+
+WRONG_SIDE = {"t": 20.26, "severity": "critical", "what": "'WHO' on the defendant's half; it is Boyd's question",
+              "caption_fixes": [{"text": "from who?", "t": 20.26, "speaker": "boyd"}]}
+
+
+def _brain(*replies):
+    queue = list(replies)
+    calls = []
+
+    def watch_fn():
+        calls.append(1)
+        return render_watch.verdict(queue.pop(0))
+    return watch_fn, calls
+
+
+def test_a_named_wrong_side_caption_is_relabelled_and_rendered_once_more():
+    from test_banger_short import live_caption_style
+    from boydclips import captions
+    stream = _x6u_stream()
+    watch_fn, calls = _brain(_reply(WRONG_SIDE), _reply())
+    renders = []
+
+    def rerender():
+        renders.append([w["speaker"] for w in stream])
+        return None
+    watched, repair, why = render_watch.watch_and_repair(watch_fn, rerender, stream)
+    assert watched["ok"] is True and why is None
+    assert len(renders) == 1 and len(calls) == 2                 # one re-render, watched again
+    assert renders[0][5:7] == ["boyd", "boyd"]                   # relabelled BEFORE the re-render
+    assert [(c["w"], c["from"], c["to"]) for c in repair["relabelled"]] == [("from", "unknown", "boyd"),
+                                                                            ("who", "defendant", "boyd")]
+    assert repair["rerendered"] is True and repair["unmatched"] == []
+    # negative control: the defendant's own "from my mother-in-law" (0.7 s later) keeps its label
+    assert [w["speaker"] for w in stream[7:]] == ["defendant"] * 3
+    cards = captions.plan_captions(stream, live_caption_style())["cards"]
+    assert {c["side"] for c in cards if c["speaker"] == "boyd"} == {"below"}
+
+
+def test_a_clean_watch_needs_no_repair():
+    stream = _x6u_stream()
+    watch_fn, calls = _brain(_reply())
+    watched, repair, why = render_watch.watch_and_repair(watch_fn, lambda: pytest.fail("no re-render"), stream)
+    assert watched["ok"] and repair is None and why is None and len(calls) == 1
+
+
+def test_a_non_caption_critical_issue_still_holds_without_a_rerender():
+    stream = _x6u_stream()
+    frozen = {"t": 5.0, "severity": "critical", "what": "frozen top tile"}
+    watch_fn, calls = _brain(_reply(WRONG_SIDE, frozen))
+    watched, repair, why = render_watch.watch_and_repair(watch_fn, lambda: pytest.fail("no re-render"), stream)
+    assert watched["ok"] is False and repair is None and len(calls) == 1
+    assert stream[6]["speaker"] == "defendant"                    # nothing relabelled
+
+
+@pytest.mark.parametrize("fix", [{"text": "from whom", "t": 20.26, "speaker": "boyd"},    # no such words
+                                 {"text": "from who", "t": 40.0, "speaker": "boyd"},      # nowhere near t
+                                 {"text": "borrow some money", "t": 19.0, "speaker": "defendant"}])  # already right
+def test_a_fix_that_changes_no_word_holds(fix):
+    stream = _x6u_stream()
+    watch_fn, calls = _brain(_reply(dict(WRONG_SIDE, caption_fixes=[fix])))
+    watched, repair, why = render_watch.watch_and_repair(watch_fn, lambda: pytest.fail("no re-render"), stream)
+    assert watched["ok"] is False and repair["rerendered"] is False and len(calls) == 1
+    assert [w["speaker"] for w in stream] == [w["speaker"] for w in _x6u_stream()]
+
+
+def test_a_repair_that_still_fails_the_second_watch_holds():
+    stream = _x6u_stream()
+    watch_fn, calls = _brain(_reply(WRONG_SIDE), _reply(WRONG_SIDE))
+    renders = []
+    watched, repair, why = render_watch.watch_and_repair(watch_fn, lambda: renders.append(1), stream)
+    assert watched["ok"] is False and len(renders) == 1 and len(calls) == 2      # once, never a loop
+
+
+def test_a_rerender_that_fails_qc_holds_with_its_reason():
+    watch_fn, calls = _brain(_reply(WRONG_SIDE))
+    watched, repair, why = render_watch.watch_and_repair(watch_fn, lambda: "Short QC failed: reveal", _x6u_stream())
+    assert why == "Short QC failed: reveal" and len(calls) == 1
+
+
+def test_x4fi_wait_a_minute_matches_across_multi_word_tokens():
+    """X4fifbLpvYs:4400 at 27 s: "Wait a" was on the defendant's half."""
+    stream = [{"t": 25.63, "e": 25.67, "w": "year olds.", "speaker": "defendant"},
+              {"t": 25.63, "e": 26.099, "w": "Wait", "speaker": "defendant"},
+              {"t": 26.099, "e": 26.699, "w": "a", "speaker": "defendant"},
+              {"t": 27.588, "e": 27.628, "w": "minute.", "speaker": "boyd"},
+              {"t": 27.588, "e": 27.759, "w": "You", "speaker": "boyd"}]
+    changed, unmatched = render_watch.apply_caption_fixes(
+        stream, [{"text": "Wait a minute. You", "t": 27.0, "speaker": "boyd"}])
+    assert unmatched == [] and [c["w"] for c in changed] == ["Wait", "a"]
+    assert stream[0]["speaker"] == "defendant"                  # "year olds." stays his
+
+
+def test_the_schema_offers_caption_fixes_as_optional():
+    item = render_watch.SCHEMA["properties"]["issues"]["items"]
+    assert "caption_fixes" in item["properties"] and "caption_fixes" not in item["required"]

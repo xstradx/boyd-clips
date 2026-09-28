@@ -9,17 +9,21 @@ wrong person, a caption over a face, a frozen or black tile, a mushy upscale,
 the end card over the punchline, an opening that gives a stranger no reason
 to stay.
 
-A critical issue holds the Short with the reason; minor ones are listed.
+A critical issue holds the Short with the reason; minor ones are listed. A
+caption on the wrong half that the editor can name word for word comes back as
+a caption fix: those words are relabelled, the captions re-planned and the
+Short rendered once more (watch_and_repair); only a second failure holds.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Sequence
 
-VERSION = "render-watch-2026-09-28-v2"
+VERSION = "render-watch-2026-09-28-v3"
 
 STEP_S = 1.5
 TILE_W, TILE_H = 360, 640
@@ -27,6 +31,7 @@ COLS, ROWS = 4, 2
 LABEL_H = 34
 RULER_FRAC = 0.20                      # a face centre outside +/-20 % of the tile width is off-centre
 RULER_PX = int(TILE_W * RULER_FRAC)
+FIX_WINDOW_S = 2.0                     # a caption fix matches words within this distance of its t
 
 PROMPT = """You are a picky short-form video editor doing the last look at a finished
 YouTube Short before it posts. The channel clips Judge Stephanie Boyd's public
@@ -82,7 +87,9 @@ Look at every frame. Report each real problem as {t, what, severity}:
 - minor = noticeable but would not stop the post (a slightly soft frame, a
   caption a little close to a chin, an awkward but acceptable crop).
 Name the time of the frame that shows it and say exactly what is wrong and on
-which half. Do not report things that are fine. Do not invent problems you
+which half. For a caption on the wrong half, also give caption_fixes: the
+exact caption words of the misattributed stretch (as spoken, in order), a t
+inside it, and who really says them (boyd / defendant / other). Do not report things that are fine. Do not invent problems you
 cannot see; if the Short is clean, return an empty issues list.
 
 Then the first-second verdict: looking only at the OPEN frames and the first
@@ -105,6 +112,19 @@ SCHEMA: dict[str, Any] = {
                     "t": {"type": "number"},
                     "what": {"type": "string"},
                     "severity": {"type": "string", "enum": ["critical", "minor"]},
+                    "caption_fixes": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "text": {"type": "string"},
+                                "t": {"type": "number"},
+                                "speaker": {"type": "string", "enum": ["boyd", "defendant", "other"]},
+                            },
+                            "required": ["text", "t", "speaker"],
+                            "additionalProperties": False,
+                        },
+                    },
                 },
                 "required": ["t", "what", "severity"],
                 "additionalProperties": False,
@@ -265,6 +285,70 @@ def verdict(reply: dict[str, Any]) -> dict[str, Any]:
 
 def hold_reason(result: dict[str, Any]) -> str:
     return "render watch: " + "; ".join(f"{float(i['t']):.1f}s {i['what']}" for i in result["critical"])
+
+
+def _tokens(text: str) -> list[str]:
+    return [k for k in (re.sub(r"[^a-z0-9]", "", t.lower()) for t in str(text).split()) if k]
+
+
+def caption_fixes(result: dict[str, Any]) -> list[dict[str, Any]] | None:
+    """The fixes when EVERY critical issue carries caption fixes, else None
+    (any other critical issue is not repairable here and holds)."""
+    critical = result.get("critical") or []
+    if not critical or not all(i.get("caption_fixes") for i in critical):
+        return None
+    return [f for i in critical for f in i["caption_fixes"]]
+
+
+def apply_caption_fixes(word_stream: list[dict[str, Any]], fixes: Sequence[dict[str, Any]]
+                        ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Relabel the words each fix names: the run of words whose tokens equal
+    the fix text, nearest its t (within FIX_WINDOW_S). Only words whose label
+    differs change. Returns (changed words, fixes that matched no run)."""
+    toks = [(k, tok) for k, w in enumerate(word_stream) for tok in _tokens(w.get("w", ""))]
+    changed, unmatched = [], []
+    for fix in fixes:
+        want, t = _tokens(fix.get("text", "")), float(fix.get("t", 0.0))
+        best = None
+        for s in range(len(toks) - len(want) + 1 if want else 0):
+            if [tok for _, tok in toks[s:s + len(want)]] != want:
+                continue
+            ks = sorted({k for k, _ in toks[s:s + len(want)]})
+            a, b = float(word_stream[ks[0]]["t"]), float(word_stream[ks[-1]]["e"])
+            dist = max(0.0, a - t, t - b)
+            if dist <= FIX_WINDOW_S and (best is None or dist < best[0]):
+                best = (dist, ks)
+        if best is None:
+            unmatched.append(fix)
+            continue
+        for k in best[1]:
+            w = word_stream[k]
+            if w.get("speaker") != fix["speaker"]:
+                changed.append({"t": w["t"], "w": w["w"], "from": w.get("speaker"), "to": fix["speaker"]})
+                w["speaker"] = fix["speaker"]
+    return changed, unmatched
+
+
+def watch_and_repair(watch_fn: Any, rerender: Any, word_stream: list[dict[str, Any]]
+                     ) -> tuple[dict[str, Any], dict[str, Any] | None, str | None]:
+    """Watch; when every critical issue is a caption on the wrong half that
+    the editor named word for word, relabel those words, re-render ONCE
+    (rerender() -> a hold reason or None) and watch again.
+    Returns (last watch result, repair record or None, re-render hold reason)."""
+    watched = watch_fn()
+    fixes = None if watched["ok"] else caption_fixes(watched)
+    if not fixes:
+        return watched, None, None
+    changed, unmatched = apply_caption_fixes(word_stream, fixes)
+    repair = {"fixes": fixes, "relabelled": changed, "unmatched": unmatched, "rerendered": False,
+              "first_watch": {k: v for k, v in watched.items() if k != "raw"}}
+    if unmatched or not changed:
+        return watched, repair, None
+    failure = rerender()
+    repair["rerendered"] = True
+    if failure:
+        return watched, repair, failure
+    return watch_fn(), repair, None
 
 
 def review_lines(result: dict[str, Any] | None) -> list[str]:
