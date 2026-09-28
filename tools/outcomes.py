@@ -150,8 +150,13 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=60)
     args = ap.parse_args()
     rows = listing(args.limit)
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        stats = list(pool.map(lambda r: counters(r["video_id"]), rows))
+    # One at a time with a pause: 70 parallel lookups on 2026-09-28 tripped
+    # YouTube's "confirm you're not a bot" wall for the whole pipeline.
+    import time
+    stats = []
+    for r in rows:
+        stats.append(counters(r["video_id"]))
+        time.sleep(2.0)
     by_id, by_title = case_links()
     today = dt.date.today()
     stamp = dt.datetime.now().isoformat(timespec="seconds")
