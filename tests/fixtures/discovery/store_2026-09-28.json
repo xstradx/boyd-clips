@@ -1,0 +1,104 @@
+{
+ "captured": "2026-09-28",
+ "source": "state/pipeline.db (read-only): rows for the listed ids",
+ "newest_docket_date": "2026-09-15",
+ "newest_analysed_docket_date": "2026-09-14",
+ "dockets": {
+  "KzBK4BrtzOU": {
+   "title": "TUE., SEPT 15, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/AFTERNOON DOCKET",
+   "docket_date": "2026-09-15",
+   "duration_s": 4875.0,
+   "status": "discovered"
+  },
+  "5C7tH8UVWPk": {
+   "title": "TUE., SEPT 15, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-09-15",
+   "duration_s": 11436.0,
+   "status": "transcribed"
+  },
+  "jbZacaWyGWc": {
+   "title": "MON., SEPT 14, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/AFTERNOON",
+   "docket_date": "2026-09-14",
+   "duration_s": 7602.0,
+   "status": "error"
+  },
+  "Y3UGSc7Cx3Q": {
+   "title": "MON., SEPT 14, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-09-14",
+   "duration_s": 12626.0,
+   "status": "analyzed"
+  },
+  "EgscyTAs7zM": {
+   "title": "THURS., SEPT 10, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/AFTERNOON DOCKET",
+   "docket_date": "2026-09-10",
+   "duration_s": 4570.0,
+   "status": "analyzed"
+  },
+  "CqAKrxLobT0": {
+   "title": "THURS., SEPT 10, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-09-10",
+   "duration_s": 7318.0,
+   "status": "analyzed"
+  },
+  "gbRWsn_O5sY": {
+   "title": "THURS., SEPT 10, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORN DOCKET",
+   "docket_date": "2026-09-10",
+   "duration_s": 2577.0,
+   "status": "no_eligible_cases"
+  },
+  "4IG0RJ6EDtE": {
+   "title": "WED., SEPT 9, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-09-09",
+   "duration_s": 2355.0,
+   "status": "analyzed"
+  },
+  "IDGfe1rPUQo": {
+   "title": "TUE., SEPT 8, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-09-08",
+   "duration_s": 10992.0,
+   "status": "complete"
+  },
+  "y8PHoxif40w": {
+   "title": "THURS., AUG 13, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/AFTER DOC",
+   "docket_date": "2026-08-13",
+   "duration_s": 4031.0,
+   "status": "transcribed"
+  },
+  "IPgb02mrhDs": {
+   "title": "THURS. AUG. 13/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORN DOC",
+   "docket_date": "",
+   "duration_s": 10346.0,
+   "status": "complete"
+  },
+  "z50QHj5Kr4w": {
+   "title": "WED., AUGUST 12, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-08-12",
+   "duration_s": 3482.0,
+   "status": "transcribed"
+  },
+  "QHAdiNLjCzs": {
+   "title": "TUES., AUGUST 11,2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/AFTER DOC",
+   "docket_date": "2026-08-11",
+   "duration_s": 7735.0,
+   "status": "transcribed"
+  },
+  "Ybf6tkzq0b8": {
+   "title": "TUES. AUG 11, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORNING DOCKET",
+   "docket_date": "2026-08-11",
+   "duration_s": 10103.0,
+   "status": "transcribed"
+  },
+  "0siAjhcOQF8": {
+   "title": "MON., AUG 10, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/AFTERNOON DOCKET",
+   "docket_date": "2026-08-10",
+   "duration_s": 5757.0,
+   "status": "discovered"
+  },
+  "UtydTa4kZhk": {
+   "title": "MON, AUG 10, 2026/JUDGE STEPHANIE BOYD/187TH DISTRICT COURT/MORN DOCKET",
+   "docket_date": "2026-08-10",
+   "duration_s": 11214.0,
+   "status": "discovered"
+  }
+ }
+}

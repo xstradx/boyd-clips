@@ -193,25 +193,52 @@ class Pipeline:
 
     # ------------------------------------------------------------------ stages
 
+    def _backlog_floor(self) -> str:
+        """The newest docket date analysis has already reached (see
+        discover.plan_backlog). `source.backlog_from` overrides it, to reach
+        back over a gap on purpose."""
+        override = str(self.cfg.get("source.backlog_from") or "").strip()
+        if override:
+            return override
+        marks = ",".join("?" * len(discover.WORKED_STATUSES))
+        row = self.store.conn.execute(
+            f"SELECT MAX(docket_date) FROM dockets WHERE status IN ({marks}) "
+            "AND docket_date IS NOT NULL AND docket_date != ''",
+            tuple(sorted(discover.WORKED_STATUSES)),
+        ).fetchone()
+        return str(row[0] or "") if row else ""
+
     def discover(self) -> list[discover.Docket]:
+        """List the channel and keep the backlog: every unanalysed stream from
+        the newest analysed docket on. Every skipped stream is logged with its
+        reason (it used to be a silent four-day cut-off)."""
+        discover.configure_ytdlp(self.cfg.get("source.yt_dlp") or None)
         found = discover.list_recent(
             self.cfg.require("source.channel_url"),
-            self.cfg.get("source.scan_depth", 8),
+            int(self.cfg.get("source.scan_depth", 40)),
         )
-        # Skip only dockets that actually finished. Filtering on "have I seen
-        # this row" would consume a docket the moment it was discovered, so a
-        # dry run or any mid-run failure would retire it permanently.
-        seen = {d.video_id for d in found if self.store.is_terminal(d.video_id)}
-        new = discover.filter_new(
+        # Skip only dockets that actually finished or were analysed. Filtering
+        # on "have I seen this row" would consume a docket the moment it was
+        # discovered, so a dry run or any mid-run failure would retire it.
+        statuses: dict[str, str] = {}
+        for d in found:
+            row = self.store.get_docket_row(d.video_id)
+            if row is not None:
+                statuses[d.video_id] = str(row["status"] or "")
+        plan = discover.plan_backlog(
             found,
-            seen=seen,
-            min_duration_s=self.cfg.get("source.min_duration_s", 900),
-            max_age_days=self.cfg.get("source.max_age_days", 4),
+            statuses=statuses,
+            floor_date=self._backlog_floor(),
+            min_duration_s=float(self.cfg.get("source.min_duration_s", 900)),
+            max_streams=int(self.cfg.get("source.backlog_max_streams", 20)),
+            max_days=int(self.cfg.get("source.backlog_max_days", 30)),
+            resolve_date=discover.fetch_upload_date,
         )
-        for d in new:
+        for line in plan.report():
+            log.info(line)
+        for d in plan.kept:
             self.store.add_docket(d.video_id, d.title, d.docket_date, d.duration_s)
-        log.info("discover: %d streams listed, %d new and eligible", len(found), len(new))
-        return new
+        return plan.kept
 
     def discover_judge(self, judge_id: str) -> list[discover.Docket]:
         """Explicit local discovery for one registered judge profile.

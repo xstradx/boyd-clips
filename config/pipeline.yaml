@@ -11,14 +11,28 @@ source:
   channel_name: "Judge Stephanie Boyd"
   court: "187th District Court, Bexar County, Texas"
 
-  # How many recent streams to examine on each discovery run.
-  scan_depth: 8
+  # How many recent streams to list on each discovery run. One flat-playlist
+  # request whatever the depth; it must reach back to the backlog floor (a
+  # note is logged when it does not).
+  scan_depth: 40
 
   # Ignore streams shorter than this (test streams, aborted sessions).
   min_duration_s: 900
 
-  # Ignore streams older than this many days on a discovery run.
-  max_age_days: 4
+  # BACKLOG (replaces max_age_days: 4, which silently dropped every stream
+  # older than four days - 2026-09-17..25 were never looked at). Discovery
+  # keeps every stream from the newest docket analysis has reached onward,
+  # oldest first, and logs every skipped stream with its reason.
+  backlog_max_streams: 20      # at most this many kept per run; the rest wait, logged
+  backlog_max_days: 30         # never reach further back than this, however old the floor
+  backlog_from: ""             # ISO date: override the floor to reach back over a gap on purpose
+
+  # The yt-dlp binary every stage runs, logged with its version on first use.
+  # Pinned because three installs exist (miniconda 2026.08.19, Python312
+  # 2026.08.04, and this one beside the pipeline's Python 3.14, 2026.08.19) and
+  # a bare "yt-dlp" resolved by whatever PATH the caller had. "" = the yt-dlp
+  # beside the running interpreter, else the first on PATH.
+  yt_dlp: "C:/Users/natha/AppData/Local/Python/pythoncore-3.14-64/Scripts/yt-dlp.exe"
 
 autonomy:
   # manual   -> render everything, publish nothing. Files land in out/review/.

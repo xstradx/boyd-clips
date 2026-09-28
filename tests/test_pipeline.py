@@ -488,8 +488,10 @@ def test_filter_new_applies_every_gate():
         discover.Docket("short", "t", 60, "2026-08-08", "morning"),
         discover.Docket("old", "t", 3600, "2026-01-01", "morning"),
     ]
+    # "old" is before the backlog floor (the newest analysed docket); there is
+    # no age cut-off any more, the floor decides.
     kept = discover.filter_new(
-        made, seen={"seen"}, min_duration_s=900, max_age_days=4,
+        made, seen={"seen"}, min_duration_s=900, floor_date="2026-08-01",
         today=date(2026, 8, 9),
     )
     assert [d.video_id for d in kept] == ["keep"]
@@ -660,7 +662,7 @@ def test_same_day_sessions_sort_chronologically():
         discover.Docket("am", "t", 3600, "2026-08-06", "morning"),
     ]
     kept = discover.filter_new(
-        made, seen=set(), min_duration_s=900, max_age_days=4, today=date(2026, 8, 7)
+        made, seen=set(), min_duration_s=900, today=date(2026, 8, 7)
     )
     assert [d.video_id for d in kept] == ["am", "pm"]
 
