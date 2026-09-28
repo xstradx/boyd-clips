@@ -9,13 +9,14 @@ import subprocess
 from pathlib import Path
 
 from . import render
+from .short_validator import MAX_S
 
 
 def wrapper_timing(plan: dict, body_duration: float, cfg: dict, fps: int = 30,
                    voice_duration: float | None = None, lead_duration: float = 0) -> dict:
     """Play the hook once; mute its continuing pictures only during narration."""
-    if not 45 <= float(plan["duration_s"]) <= 59:
-        raise ValueError("wrapper requires the locked 45-59 second body")
+    if not 0 < float(plan["duration_s"]) <= MAX_S:
+        raise ValueError(f"wrapper body must be a Short of at most {MAX_S:.0f} s")
     hook = plan["beats"][0]
     if hook["role"] != "press":
         raise ValueError("wrapper live hook must be the locked opening press")
@@ -42,8 +43,8 @@ def wrapper_timing(plan: dict, body_duration: float, cfg: dict, fps: int = 30,
     resume = min(next_words) if next_words and min(next_words) - voice_end <= .3 else voice_end
     if lead_s:
         lead = cfg["lead_in"]
-        if lead_s < voice_duration or duration > 59:
-            raise ValueError("lead-in must contain the VO and keep the Short under 59 seconds")
+        if lead_s < voice_duration or duration > MAX_S:
+            raise ValueError(f"lead-in must contain the VO and keep the Short within {MAX_S:.0f} seconds")
         if (abs(float(lead["source_end_s"]) - float(plan["segments"][1][0])) > .002
                 or float(lead["source_start_s"]) < float(first[1])
                 or abs(float(lead["source_end_s"]) - float(lead["source_start_s"]) - lead_s) > 1 / fps):

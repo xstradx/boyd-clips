@@ -15,7 +15,7 @@ including the research tables and dead ends, is kept at
 
 Judge Stephanie Boyd, 187th District Court, clipped for Texas Trial Tracker.
 
-    SHORT       the banger moment, 45-59 s, vertical
+    SHORT       the banger moment, as long as it takes (max 3 min), vertical
     LONG-FORM   the hearing it came from, 8-20 min
 
 The whole job, in his words:
@@ -136,8 +136,21 @@ safety.
 
 ### Short (locked 2026-09-21)
 
-- **45-59 s.** *"Boyd grilling him, keep the argument, end on the jail
-  sentence"* — or a teaser cut on the line itself, like Valdez's "five years".
+- *"Boyd grilling him, keep the argument, end on the jail sentence"* — or a
+  teaser cut on the line itself, like Valdez's "five years".
+- **No set length** (Nathan 2026-09-28: *"you could do both there shouldnt be
+  a set limit thats literally limiting you if it fits it fits but you dont
+  have to force it to a certain length"*). The only limits: YouTube's Shorts
+  maximum (3 minutes), and a Short must hold a hook and a payoff. The viewer
+  pass (payoff_editor.WATCH_PROMPT) judges whether a length works.
+- **One continuous stretch first.** 25 rival Shorts aligned to the source
+  (research/rival_shorts/REPORT.md, views-weighted): 18/25 are one uncut piece;
+  median 35.8 s (3/25 inside the old 45-59 s); they open on a Boyd line ~5 s
+  into her turn and end on the sentence/consequence (69% of views) or her burn
+  (29%); always chronological. When they cut, it is one cut skipping a Boyd
+  aside or a second exchange. So: cut only what a viewer would skip (aside,
+  paperwork, crosstalk, a dead stretch, a second exchange). Natural pauses
+  stay; only a dead stretch over 2.5 s is cut.
 - No dead air at the head: start when Boyd starts talking.
 - Crop out the Zoom logo and the attorney box. **Defendant on top, Boyd on the
   bottom** (confirmed 2026-09-28; reverses NATHAN_RULES R46's judge-on-top),

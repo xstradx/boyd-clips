@@ -48,6 +48,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from . import layout
+from .short_validator import MAX_S
 
 log = logging.getLogger("boydclips.cta")
 
@@ -1027,7 +1028,7 @@ END_CARD_DEFAULTS: dict[str, Any] = {
     # 2026-09-28 crowbar audit: pinned to the last 5 s it covered the punchline
     # and the whoosh fired over "Not when it's closed." The card now never
     # starts before the last word's sound ends; the last frame is held so it
-    # stays up at least min_s (never past the Short's 59 s ceiling).
+    # stays up at least min_s (never past the Short's ceiling, max_duration_s).
     "min_s": 2.0,
     "font": "Anton",
     # 2026-09-28: 60 px plain white read as another caption on the crowbar
@@ -1086,7 +1087,7 @@ def end_card_plan(sh_cfg: dict[str, Any] | None, duration_s: float,
     hold = 0.0
     if speech_end_s is not None:
         start = max(start, float(speech_end_s))
-        room = min(59.0, float((sh_cfg or {}).get("max_duration_s", 59.0))) - float(duration_s)
+        room = min(MAX_S, float((sh_cfg or {}).get("max_duration_s", MAX_S))) - float(duration_s)
         hold = min(max(0.0, float(c["min_s"]) - (float(duration_s) - start)), max(0.0, room))
     end = float(duration_s) + hold
     return {"text": str(c["text"]), "start_s": round(start, 3), "end_s": round(end, 3), "hold_s": round(hold, 3),

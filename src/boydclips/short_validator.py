@@ -3,7 +3,8 @@
 
 spec/SPEC.md §4 (2026-09-28). A Short is refused when:
 
-  * it is outside 45-59 seconds;
+  * it runs past YouTube's 3-minute Shorts limit, or is too short (MIN_S) to
+    hold a hook and a payoff;
   * Boyd is not on the BOTTOM tile (and the defendant on top);
   * Boyd's identity on her tile was not verified by face recognition;
   * the "FULL VIDEO OUT NOW" end card, or its whoosh, is missing.
@@ -16,7 +17,10 @@ from __future__ import annotations
 
 from typing import Any
 
-MIN_S, MAX_S = 45.0, 59.0
+# No target length (Nathan 2026-09-28: "there shouldnt be a set limit thats
+# literally limiting you if it fits it fits"). MAX_S is YouTube's Shorts
+# maximum; MIN_S only catches a broken cut with no room for a hook and a payoff.
+MIN_S, MAX_S = 10.0, 180.0
 END_CARD_TEXT = "FULL VIDEO OUT NOW"
 
 
@@ -34,7 +38,7 @@ def problems(evidence: dict[str, Any] | None, duration_s: float | None = None) -
     if dur is None:
         out.append("duration unknown")
     elif not MIN_S <= dur <= MAX_S:
-        out.append(f"duration {dur:.2f}s is outside {MIN_S:.0f}-{MAX_S:.0f}s")
+        out.append(f"duration {dur:.2f}s is outside {MIN_S:.0f}-{MAX_S:.0f}s (hook+payoff floor, YouTube Shorts maximum)")
     lay = ev.get("layout") or {}
     if lay.get("top") != "defendant" or lay.get("bottom") != "boyd":
         out.append(f"layout top={lay.get('top')!r} bottom={lay.get('bottom')!r}: the defendant must be on top "

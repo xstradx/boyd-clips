@@ -83,41 +83,79 @@ def live_caption_style():
 
 # ================================================================ 1. the editor
 
-def test_banger_plan_is_45_to_59_opens_on_the_press_and_ends_on_the_sentence():
+def test_banger_plan_is_one_stretch_from_the_press_to_the_sentence():
     case, words, speakers = banger_case()
     plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
     assert plan.ok, plan.refusal
     assert plan.ruleset == editor.RULESET == "BANGER_SHORT_V1"
-    assert 45.0 <= plan.duration_s <= 59.0
     assert plan.beats[0]["text"].startswith("So why did you stop reporting")      # Boyd's press, not the preamble
     assert plan.beats[0]["speaker"] == "boyd"
     assert plan.anchor["kind"] == "sentence" and "two years in state jail" in plan.anchor["note"]
     assert plan.beats[-1]["text"].endswith("state jail.")
     texts = " ".join(b["text"] for b in plan.beats)
-    assert "Your next court date" not in texts                                      # procedure never added
+    assert "Your next court date" not in texts                                      # paperwork is the one cut
     assert "Good morning" not in texts
+    assert "Yes ma'am." in texts                                                    # the flow is not trimmed
+    skips = [c for c in plan.interior_cuts if c["reason"] == "omitted lines"]
+    assert len(skips) == 1 and "next court date" in skips[0]["text"]
     starts = [s.start_s for s in plan.segments]
     assert starts == sorted(starts)                                                 # never reordered
     first_word = next(w for w in words if w.w == "So")
     assert 0.0 <= first_word.t - plan.segments[0].start_s <= 0.1                   # no dead air at the head
 
 
-def test_old_editor_negative_control_is_short_and_not_banger_shaped():
-    """What the default route used to do on the same hearing: opener, one
-    brief reply, the sentence - far under 45 s."""
-    case, words, _speakers = banger_case()
-    old = editor.plan_payoff_first({k: v for k, v in case.items() if k != "banger"}, "fx:100",
-                                   [SimpleNamespace(t=w.t, w=w.w) for w in words])
-    assert old.ok and old.duration_s < 45.0
+# No set length (Nathan 2026-09-28: "if it fits it fits but you dont have to
+# force it to a certain length"); YouTube's 3-minute maximum is the ceiling.
+EXCUSES = [("defendant", "I thought the office would call me back about the appointment."),
+           ("boyd", "Nobody calls you, you call them, that is how reporting works."),
+           ("defendant", "My phone was broken for most of that month."),
+           ("boyd", "Then you walk in the door like everybody else does.")]
 
 
-def test_a_hearing_that_cannot_reach_45s_is_an_editorial_hold():
-    case, words, speakers = banger_case()
-    lo = case["banger"]["start_s"] - 0.5
-    hi = case["banger"]["end_s"] + 0.2
-    short_case = dict(case, start_s=lo, end_s=hi)
-    plan = editor.plan_short(short_case, "fx:100", words, {}, speakers=speakers)
-    assert not plan.ok and "cannot reach 45" in plan.refusal and "editorial hold" in plan.refusal
+def length_case(n_excuses, flavour="caught_lie", sentence=True):
+    body = [("boyd", "So why did you stop reporting to your probation officer?")] + (EXCUSES * 60)[:n_excuses]
+    tail = ("boyd", "I am revoking your probation and I sentence you to two years in state jail.")
+    return banger_case(flavour, body + [tail if sentence else ("defendant", "Yes ma'am.")], 0, len(body) - 1)
+
+
+@pytest.mark.parametrize("n,lo,hi", [(3, 18, 32), (6, 30, 42), (14, 60, 80)])
+def test_a_continuous_short_with_a_hook_and_a_payoff_is_accepted_at_any_length(n, lo, hi):
+    case, words, speakers = length_case(n)
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert plan.ok, plan.refusal
+    assert lo <= plan.duration_s <= hi                                             # ~25 s, ~36 s, ~70 s
+    assert plan.interior_cuts == []                                                # ONE continuous piece
+    assert plan.beats[0]["speaker"] == "boyd" and "two years" in plan.anchor["note"]
+    assert editor.verify_banger(plan, words, case) == []
+
+
+def test_a_short_past_youtubes_three_minutes_is_refused():
+    case, words, speakers = length_case(60, flavour="visible_foolery", sentence=False)
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert not plan.ok and "180 s Shorts limit" in plan.refusal
+    # control: the same exchange, shorter, is a Short
+    case, words, speakers = length_case(20, flavour="visible_foolery", sentence=False)
+    assert editor.plan_short(case, "fx:100", words, {}, speakers=speakers).ok
+
+
+def test_one_cut_skips_the_second_exchange_when_the_whole_stretch_cannot_fit():
+    """The winners' one cut: the banger, then straight to the later sentence
+    over an unrelated stretch (counsel, a second exchange)."""
+    aside = [("other", "Your honor, the state would note the prior reports from March and April.")] * 30
+    lines = ([("boyd", "So why did you stop reporting to your probation officer?")] + EXCUSES
+             + aside + [("boyd", "I am revoking your probation and I sentence you to two years in state jail.")])
+    case, words, speakers = banger_case("caught_lie", lines, 0, len(EXCUSES))
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert plan.ok, plan.refusal
+    skips = [c for c in plan.interior_cuts if c["reason"] == "omitted lines"]
+    assert len(skips) == 1 and "the state would note" in skips[0]["text"]
+    assert "two years" in plan.anchor["note"] and plan.duration_s < 40
+    assert any("second exchange" in n for n in plan.notes)
+    # control: a short aside is kept - the Short stays one continuous piece
+    lines = lines[:1 + len(EXCUSES)] + aside[:2] + lines[-1:]
+    case, words, speakers = banger_case("caught_lie", lines, 0, len(EXCUSES))
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert plan.ok and plan.interior_cuts == []
 
 
 def test_no_banger_no_short():
@@ -183,8 +221,12 @@ def test_moore_fixture_with_the_finder_record():
         "end_quote": "at lightam said this was a good idea."}}
     plan = editor.plan_short(case, "Y3UGSc7Cx3Q:7723", words, {})
     assert plan.ok, plan.refusal
-    assert 45 <= plan.duration_s <= 59
-    assert plan.beats[0]["text"] == "So why didn't you report?"
+    # the press ("So why didn't you report?") through the jail line runs past
+    # 3 minutes: the rule cut opens on the banger's own first line and skips
+    # the second exchange before the sentence with one cut
+    assert plan.duration_s <= editor.MAX_S
+    assert plan.beats[0]["text"].startswith("doing custody agreements")
+    assert len([c for c in plan.interior_cuts if c["reason"] == "omitted lines"]) == 1
     assert "eight months" in plan.anchor["note"] and "Jail" in plan.anchor["note"]
     assert "27 days" not in plan.anchor["note"]
 
@@ -195,13 +237,17 @@ def evidence():
     return json.loads((FIXTURES / "short_validator_evidence.json").read_text(encoding="utf-8"))
 
 
-def test_validator_passes_a_complete_short():
-    assert short_validator.problems(evidence()) == []
+@pytest.mark.parametrize("duration", [None, 25.0, 36.0, 70.0, 180.0])
+def test_validator_passes_a_complete_short_of_any_length_up_to_three_minutes(duration):
+    ev = evidence()
+    if duration is not None:
+        ev["duration_s"] = duration
+    assert short_validator.problems(ev) == []
 
 
 @pytest.mark.parametrize("damage,needle", [
-    (lambda e: e.update(duration_s=44.9), "outside 45-59"),
-    (lambda e: e.update(duration_s=59.4), "outside 45-59"),
+    (lambda e: e.update(duration_s=9.9), "outside 10-180"),
+    (lambda e: e.update(duration_s=180.5), "outside 10-180"),
     (lambda e: e["layout"].update(top="boyd", bottom="defendant"), "Boyd on the bottom"),
     (lambda e: e["layout"].update(mode="blur_pad"), "50/50 stack"),
     (lambda e: e["boyd_identity"].update(median_cosine=0.30), "unverified"),
@@ -662,7 +708,7 @@ def test_brain_override_can_drop_the_rule_ending():
     pick = {"keep": list(range(2, 18)), "hook": "x", "reason": "y",
             "overrides": ["ending: line 17 lands harder than the sentence"]}
     kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert max(kept) == 17 and "OVERRIDES" in note
 
 
@@ -671,7 +717,7 @@ def test_without_an_override_the_ending_is_forced_back():
     lines = _mk_lines()
     pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
     kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert 19 in kept and "brain" in note
 
 
@@ -682,7 +728,7 @@ def test_an_override_needs_the_explicit_prefix():
     pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y",
             "overrides": ["kept the defendant's closing excuse"]}
     kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert 19 in kept and 2 in kept
 
 
@@ -693,11 +739,11 @@ def test_pacing_counts_story_cuts_not_trimmed_pauses():
     lines = _mk_lines()
     adjacent = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
     kept, note, _ = pe._brain_cut(lambda rows, err: adjacent, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert "brain (" in note
     choppy = {"keep": [2, 4, 6, 8, 10, 12, 14, 16], "hook": "x", "reason": "y", "overrides": []}
     kept, note, _ = pe._brain_cut(lambda rows, err: choppy, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert "cuts inside 10 s" in note
 
 
@@ -708,7 +754,7 @@ def test_a_stretch_never_starts_mid_sentence():
     lines[18].words[-1].w = "there is"                               # no sentence end, 1 s before 19
     pick = {"keep": list(range(2, 17)), "hook": "x", "reason": "y", "overrides": []}
     kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == set(range(2, 20)) and "mid-sentence" in note
 
 
@@ -718,7 +764,7 @@ def test_brain_cut_out_of_length_falls_back_to_rules():
     rule = set(range(2, 20))
     kept, note, _ = pe._brain_cut(lambda rows, err: {"keep": [2, 3], "hook": "", "reason": "", "overrides":
                                                   ["ending: short"]},
-                               lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), 45.0, 59.0)
+                               lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == rule and "rule cut (brain cut rejected" in note
 
 
@@ -730,8 +776,22 @@ def test_dangling_choice_is_never_an_ending():
     lines[19].words[-1].w = "or"
     pick = {"keep": list(range(2, 20)), "hook": "x", "reason": "y", "overrides": []}
     kept, note, _ = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 2, 17, 17, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == set(range(2, 18)) and "mid-choice" in note
+
+
+def test_a_choice_split_before_its_or_is_completed_not_cut_in_half():
+    """Crowbar 2ke8yWbgfnk:5258, rule cut: the caption broke "three years in
+    prison" / "or I'll continue him ...", and the Short ended on a sentence
+    he never got."""
+    body = [("boyd", "So why did you stop reporting to your probation officer?")] + EXCUSES
+    lines = body + [("boyd", "I will sentence him to three years in prison"),
+                    ("boyd", "or I'll continue him and he can go to the program.")]
+    case, words, speakers = banger_case("caught_lie", lines, 0, len(body) - 1)
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert plan.ok, plan.refusal
+    assert plan.beats[-1]["text"].startswith("or I'll continue him")
+    assert "three years in prison" in plan.anchor["note"] and "or I'll continue" in plan.anchor["note"]
 
 
 def test_brain_plans_first_and_a_bored_viewer_forces_a_replan():
@@ -750,13 +810,13 @@ def test_brain_plans_first_and_a_bored_viewer_forces_a_replan():
     calls = []
     watch_scores = iter([4, 8])
     kept, note, _ = pe._brain_cut(lambda rows, err: calls.append(err) or good, lines, set(range(2, 20)), 2, 2, 19, 19,
-                               0, None, _dur_of(lines), 45.0, 59.0,
+                               0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S,
                                watch=lambda rows: {"score": next(watch_scores), "swipe_at": "3", "why": "slow"})
     assert "viewer 8/10" in note and len(calls) == 2 and "scored this cut 4/10" in calls[1]
     missing = dict(good, strategy=dict(beats, beats=[{"job": "hook", "lines": [2, 3, 17]}]),
                    keep=list(range(2, 17)))
     kept, note, _ = pe._brain_cut(lambda rows, err: missing, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
-                               None, _dur_of(lines), 45.0, 59.0)
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert "rule cut" in note and "your own beats" in note
 
 

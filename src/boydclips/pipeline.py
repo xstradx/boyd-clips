@@ -31,6 +31,7 @@ from .artifacts import require_thumbnail
 from .censor import censor
 from .config import SPEC_VERSION, Config, load_config
 from .publish import publish_pair
+from .short_validator import MAX_S as SHORTS_MAX_S
 from .prior_work import PriorWork
 from .state import Store
 from .stories import StoryLedger
@@ -216,8 +217,7 @@ def _banger_plan_cfg(sh_cfg: dict[str, Any]) -> dict[str, Any]:
     """The Short editor's config: the one the render plans with and the one the
     pre-download viability check plans with, so the two cannot disagree."""
     pcfg = dict(sh_cfg.get("banger") or {})
-    pcfg["max_duration_s"] = min(59.0, float(pcfg.get("max_duration_s", sh_cfg.get("max_duration_s", 59))))
-    pcfg.setdefault("min_duration_s", 45.0)
+    pcfg["max_duration_s"] = min(SHORTS_MAX_S, float(sh_cfg.get("max_duration_s", SHORTS_MAX_S)))
     return pcfg
 
 
@@ -521,8 +521,8 @@ class Pipeline:
                 case["total_score"] = float(best["score"]) * 10.0
                 case["hook_start_s"] = best["start_s"]
                 case["hook_quote"] = best["start_quote"]
-                # Before any download: can a 45-59 s Short with a hook and a
-                # payoff be cut around this banger? None = no transcript to judge.
+                # Before any download: can a Short with a hook and a payoff
+                # be cut around this banger? None = no transcript to judge.
                 viable = self._short_viability(docket.video_id, case, transcript)
                 case["short_viability"] = viable
                 if viable is not None and viable["ok"] is False:
@@ -1623,7 +1623,7 @@ class Pipeline:
         3. word times measured on the source audio (short_align);
         4. a speaker for every word (diarize.attribute_words: voices tied to
            the identified faces, '>>' turns) - refused when too many unknown;
-        5. the final plan with the measured times and speakers, 45-59 s;
+        5. the final plan with the measured times and speakers;
         6. defendant on top, Boyd on the bottom; punch-ins on the key lines,
            on the speaker's tile; the end card in the overlay layout;
         7. 2-4 word red-karaoke cards, each on its speaker's side of the split,
@@ -1952,7 +1952,7 @@ class Pipeline:
             from . import shorts_editor
         sh_cfg = dict(sh_cfg)
         pcfg = {} if payoff_first else dict(sh_cfg.get("planner") or {})
-        pcfg.setdefault("max_duration_s", sh_cfg.get("max_duration_s", 59))
+        pcfg.setdefault("max_duration_s", sh_cfg.get("max_duration_s", SHORTS_MAX_S))
         w_px, h_px = sh_cfg.get("resolution", [1080, 1920])
         pcfg["canvas_h"] = int(h_px)
         # the V2 caption style: the shared caption keys, overridden by `rail`
@@ -2359,7 +2359,7 @@ class Pipeline:
                 )
                 mixed_path.replace(sh_path)
             sh_duration = render.probe_duration(sh_path)
-            if sh_duration >= float(sh_cfg.get("max_duration_s", 59)):
+            if sh_duration > float(sh_cfg.get("max_duration_s", SHORTS_MAX_S)):
                 raise ValueError(f"narrated Short is {sh_duration:.3f}s, exceeds configured maximum")
             loud = self._master_short_audio(sh_path, sh_cfg)
             if loud and loud.get("duration_s"):
@@ -2608,7 +2608,7 @@ class Pipeline:
         planned = float(plan.duration_s) + float(hold_s)
         gate("duration_matches_plan", abs(float(sh_duration) - planned) <= 0.6,
              f"rendered {sh_duration:.2f}s vs planned {planned:.2f}s")
-        ceiling = float(sh_cfg.get("max_duration_s", 59))
+        ceiling = float(sh_cfg.get("max_duration_s", SHORTS_MAX_S))
         gate("under_ceiling", float(sh_duration) <= ceiling + 0.05, f"{sh_duration:.2f}s <= {ceiling:.0f}s")
         try:
             w, h = render.probe_dimensions(sh_path)
