@@ -2836,7 +2836,7 @@ def test_headroom_ceiling_measures_the_head_not_the_face_centre():
     assert not overflow["ok"] and overflow["chin"] > 0.94 * 960
 
 
-def test_run_case_refuses_an_ineligible_current_rubric_row(monkeypatch):
+def test_run_case_refuses_an_ineligible_current_rubric_row(monkeypatch, tmp_path):
     """Miosek (2026-09-06): an operator-bounded re-score under the CURRENT
     rubric came back HOLD 71 and run_case rendered it anyway, because only
     the stale-rubric branch checked eligibility."""
@@ -2853,7 +2853,7 @@ def test_run_case_refuses_an_ineligible_current_rubric_row(monkeypatch):
         "eligible": False, "ineligible_reason": "HOLD 71/100 (below MAKE 78)",
         "safety": {"safety_pass": True, "safety_rule_violations": []},
     }
-    pipe.store.case_published.return_value = False
+    pipe.out = tmp_path
     pipe.store.case_key.side_effect = lambda vid, start: f"{vid}:{int(round(start))}"
     pipe.store.get_docket_row.return_value = {"video_id": "vid", "title": "t", "duration_s": 1000.0, "docket_date": "2026-01-01"}
     pipe.produce = MagicMock(side_effect=AssertionError("produce must not run for an ineligible row"))
@@ -2879,10 +2879,12 @@ def test_run_case_refuses_a_hearing_with_no_banger(monkeypatch, tmp_path):
            "safety": {"safety_pass": True, "safety_rule_violations": []}}
     pipe.store = MagicMock()
     pipe.store.get_case.side_effect = lambda _k: dict(row)
-    pipe.store.case_published.return_value = False
+    pipe.out = tmp_path
     pipe.store.case_key.side_effect = lambda vid, start: f"{vid}:{int(round(start))}"
     pipe.store.get_docket_row.return_value = {"video_id": "vid", "title": "t", "duration_s": 1000.0,
                                              "docket_date": "2026-01-01"}
+    from boydclips import payoff_editor              # this test is about the banger, not the Short's length
+    monkeypatch.setattr(payoff_editor, "viability", lambda *a, **k: {"ok": True, "reason": ""})
     monkeypatch.setattr(pipeline, "get_transcript", lambda *a, **k: Transcript("vid", [Word(1.0, "x")]))
     found = {"version": banger_finder.VERSION, "bangers": [], "ungrounded": [], "errors": []}
     monkeypatch.setattr(banger_finder, "find", lambda *a, **k: found)

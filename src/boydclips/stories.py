@@ -420,20 +420,6 @@ class StoryLedger:
                               "confirm identity before any render")
         return info
 
-    def selection_block(self, video_id: str, start_s: float, end_s: float,
-                        cause_number: str | None = None,
-                        defendant_label: str | None = None) -> tuple[bool, str]:
-        """(blocked, reason) for unattended selection."""
-        info = self.preflight(video_id, start_s, end_s, cause_number, defendant_label)
-        if info["story_match"] == "NEW":
-            return False, ""
-        if info["story_match"] == "POSSIBLE_MATCH":
-            return True, (f"possible match to {info['story_id']} ({info['why']}) — "
-                          "needs review before selection")
-        if info["selection_eligible"]:
-            return False, ""
-        return True, f"story {info['story_id']} already has a package: {info['reason']}"
-
     def format_preflight(self, info: Mapping[str, Any]) -> str:
         return "\n".join((
             "  STORY MATCH:        " + str(info["story_match"]),

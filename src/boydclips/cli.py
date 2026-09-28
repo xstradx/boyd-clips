@@ -535,15 +535,28 @@ def cmd_bank(args: argparse.Namespace) -> int:
         pipe = Pipeline()
         print(f"re-stamped {pipe.restamp_bangers()} hearing row(s) from bangers.json")
         pipe.close()
+    from .prior_work import PriorWork
     cfg = load_config()
     store = Store(cfg.path("paths.state_db"))
-    rows = store.banked_cases(args.limit)
+    prior = PriorWork(store.conn, cfg.path("paths.out") / "review")
+    rows = store.banked_cases(args.limit, prior)
     if not rows:
         print("bank is empty")
     for row in rows:
-        print(f"  {row['case_key']:28s} banger {row['banger_score']:2d}  "
+        short = (f"short {row['short_s']:4.0f}s" if row["short_viable"] else "short   ? ")
+        print(f"  {row['case_key']:28s} banger {row['banger_score']:2d}  {short}  "
               f"{row['end_s'] - row['start_s']:5.0f}s  "
               f"{(row['defendant'] or '?')[:24]:24s} {row['proceeding_type']}")
+    held = []
+    for r in store.conn.execute("SELECT * FROM cases WHERE safety_pass = 1 AND payload LIKE '%\"no Short: %'"):
+        case = json.loads(r["payload"])
+        if not case.get("superseded_by") and not prior.block(r["video_id"], r["start_s"], r["end_s"],
+                                                             r["cause_number"]):
+            held.append((r["case_key"], case.get("ineligible_reason", "")))
+    if held:
+        print(f"\n  {len(held)} hearing(s) with a banger left out - no Short can be cut:")
+        for key, why in held[:args.limit]:
+            print(f"    {key:28s} {why}")
     store.close()
     return 0
 

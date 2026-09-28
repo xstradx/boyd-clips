@@ -225,64 +225,6 @@ class Store:
             )
         return key
 
-    def case_published(self, case_key: str) -> bool:
-        row = self._conn.execute(
-            "SELECT 1 FROM publications p JOIN clips c ON c.clip_id = p.clip_id "
-            "WHERE c.case_key = ? LIMIT 1",
-            (case_key,),
-        ).fetchone()
-        return row is not None
-
-    def story_rendered(
-        self,
-        case_key: str,
-        video_id: str,
-        cause_number: str | None,
-        start_s: float | None = None,
-        end_s: float | None = None,
-    ) -> bool:
-        """Whether this case, or another sitting of its known cause, has media.
-
-        Discovery may legitimately revisit a non-terminal docket after a partial
-        run.  Those cached case rows must not re-enter global selection once a
-        local clip exists, even though nothing has been published yet.
-
-        2026-09-16: the cause number is not always there to match on. A docket
-        that is re-scored produces OVERLAPPING rows for the same hearing, and on
-        dAKO7myCd-g the re-scored row came back with `cause_number` "unknown",
-        so it sailed past this guard and was rendered as a second package for a
-        hearing that already had one (8340, both clips on disk since 2026-09-06).
-        When the caller supplies the candidate's own window, a case that is
-        mostly inside a window that already has media counts as rendered too.
-        """
-        cause = str(cause_number or "").strip()
-        row = self._conn.execute(
-            "SELECT 1 FROM clips made_clip "
-            "JOIN cases made_case ON made_case.case_key = made_clip.case_key "
-            "WHERE made_case.case_key = ? "
-            "OR (? != '' AND ? != 'unknown' AND made_case.video_id = ? "
-            "AND made_case.cause_number = ?) LIMIT 1",
-            (case_key, cause, cause, video_id, cause),
-        ).fetchone()
-        if row is not None:
-            return True
-        if start_s is None or end_s is None:
-            return False
-        span = float(end_s) - float(start_s)
-        if span <= 0:
-            return False
-        # Half the candidate window inside an already-rendered window: the story
-        # is the same story, whatever the two rows call it.
-        row = self._conn.execute(
-            "SELECT 1 FROM clips made_clip "
-            "JOIN cases made_case ON made_case.case_key = made_clip.case_key "
-            "WHERE made_case.video_id = ? "
-            "AND (MIN(?, made_case.end_s) - MAX(?, made_case.start_s)) >= 0.5 * ? "
-            "LIMIT 1",
-            (video_id, float(end_s), float(start_s), span),
-        ).fetchone()
-        return row is not None
-
     def get_case(self, case_key: str) -> dict[str, Any] | None:
         row = self._conn.execute(
             "SELECT payload FROM cases WHERE case_key = ?", (case_key,)
@@ -375,25 +317,31 @@ class Store:
             c.execute("UPDATE cases SET payload = ? WHERE case_key = ?",
                       (json.dumps(case, ensure_ascii=False), old_key))
 
-    def banked_cases(self, limit: int = 20) -> list[dict[str, Any]]:
-        """Unrendered hearings holding a banger, best banger first: the queue.
+    def banked_cases(self, limit: int, prior: Any) -> list[dict[str, Any]]:
+        """Hearings not yet made holding a banger, best first: the queue.
 
         2026-09-28: this ordered by total_score, which mixed the retired rubric
         (/100) with banger x 10, so 58 of the top 60 rows had no banger and the
         top four were moments rows. Ranking is the banger score; overlapping
-        windows of one hearing appear once, as the better row.
+        windows of one hearing appear once, as the better row. `prior`
+        (prior_work.PriorWork) hides anything already posted, rejected,
+        rendered or holding a finished Short; a hearing whose Short viability
+        was checked and passed ranks ahead of one never checked.
         """
         rows = []
         for row in self._conn.execute("SELECT * FROM cases WHERE safety_pass = 1"):
             case = json.loads(row["payload"])
-            if not self.bankable(case) or self.story_rendered(
-                    row["case_key"], row["video_id"], row["cause_number"],
-                    row["start_s"], row["end_s"]):
+            if not self.bankable(case) or prior.block(
+                    row["video_id"], row["start_s"], row["end_s"], row["cause_number"]):
                 continue
-            rows.append({**dict(row), "banger_score": int(case["banger"]["score"])})
+            viable = case.get("short_viability") or {}
+            rows.append({**dict(row), "banger_score": int(case["banger"]["score"]),
+                         "short_viable": viable.get("ok"),
+                         "short_s": viable.get("duration_s")})
         # At an equal banger the tighter window wins: it is the hearing, not a
         # 50-minute run of the docket that happens to contain it.
-        rows.sort(key=lambda r: (-r["banger_score"], r["end_s"] - r["start_s"], r["case_key"]))
+        rows.sort(key=lambda r: (r["short_viable"] is not True, -r["banger_score"],
+                                 r["end_s"] - r["start_s"], r["case_key"]))
         out: list[dict[str, Any]] = []
         for r in rows:
             if not any(o["video_id"] == r["video_id"]

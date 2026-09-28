@@ -6,6 +6,7 @@ from unittest.mock import Mock
 import pytest
 
 from boydclips import banger_finder as bf
+from boydclips import payoff_editor
 from boydclips.transcribe import Transcript, Word
 
 TEXT = ("why did you not report to probation well my father got sick and there was a hail storm "
@@ -72,6 +73,7 @@ def test_pick_rule_is_safety_audio_and_a_banger(tmp_path, monkeypatch):
     weak = {**banger, "start_s": 320.0, "end_s": 330.0, "score": 4}
     monkeypatch.setattr(bf, "find", lambda *a, **k: {"version": bf.VERSION, "bangers": [banger, weak],
                                                      "ungrounded": [], "errors": []})
+    monkeypatch.setattr(payoff_editor, "viability", lambda *a, **k: {"ok": True, "reason": ""})
     pipe, docket = _pipe(tmp_path, None)
     cases = [_case(100, 200, total=10.0),           # rubric hated it, has a banger -> picked
              _case(300, 400, total=99.0),           # rubric loved it, only a weak banger -> dropped
