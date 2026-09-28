@@ -9,7 +9,7 @@
   "video_id": "OKZ8gCmkO8w",
   "span": [
    8267.34,
-   8363.21
+   8363.22
   ],
   "url": "https://www.youtube.com/watch?v=OKZ8gCmkO8w&t=8267"
  },
@@ -43,15 +43,15 @@
   "last_words": "when somebody doesn't want you anymore they don't want you anymore relationship is over move on",
   "end_speaker": "boyd",
   "end_kind": "burn/statement (Boyd)",
-  "tail_after_last_word_ms": 5.9,
-  "head_before_first_word_ms": -210.4,
+  "tail_after_last_word_ms": 7.4,
+  "head_before_first_word_ms": -210.3,
   "after_last_piece_s": 0.06
  },
  "pieces": [
   {
-   "short_start": 0.0363,
+   "short_start": 0.0362,
    "short_end": 4.9715,
-   "src_start": 8287.3389,
+   "src_start": 8287.3388,
    "src_end": 8292.2741,
    "len_s": 4.935,
    "offset_s": 8287.30256,
@@ -62,15 +62,15 @@
    "speed_drift_ppm": 5.6,
    "gain_db": 8.87,
    "residual_db": -9.7,
-   "start_amb_ms": 0.0,
+   "start_amb_ms": 0.25,
    "end_amb_ms": 0.0
   },
   {
    "short_start": 4.9715,
-   "short_end": 40.7634,
+   "short_end": 40.7649,
    "src_start": 8307.4225,
-   "src_end": 8343.2144,
-   "len_s": 35.792,
+   "src_end": 8343.2159,
+   "len_s": 35.793,
    "offset_s": 8302.45098,
    "offset_spread_ms": 0.0,
    "gcc_sharpness": 6.77,
@@ -118,59 +118,40 @@
   }
  ],
  "ending": {
-  "last_source_audio_s": 40.7634,
+  "last_source_audio_s": 40.7649,
   "video_end_s": 40.821,
   "last_word": "on.",
   "last_word_end_s": 40.32,
-  "video_end_after_last_word_ms": 501,
-  "picture_change_after_last_word_s": 40.733
+  "video_end_after_last_word_ms": 501
  },
  "picture": {
   "zooms": [
    {
-    "half": "top",
-    "t": 1.3833333333333333,
+    "half": "bot",
+    "t": 4.95,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.039,
-    "nearest_word": "I",
-    "vs_word_onset_ms": -596.7
+    "ramp_ms": 17,
+    "scale": 1.097,
+    "nearest_word": "have",
+    "vs_word_onset_ms": -10.0
    },
    {
     "half": "top",
     "t": 20.183333333333334,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.971,
+    "ramp_ms": 17,
+    "scale": 0.959,
     "nearest_word": "that",
     "vs_word_onset_ms": 83.3
    },
    {
     "half": "top",
-    "t": 37.88333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.972,
-    "nearest_word": "anymore.",
-    "vs_word_onset_ms": 383.3
-   },
-   {
-    "half": "top",
     "t": 37.95,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.951,
+    "ramp_ms": 17,
+    "scale": 0.939,
     "nearest_word": "anymore.",
     "vs_word_onset_ms": 450.0
-   },
-   {
-    "half": "bot",
-    "t": 4.95,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.097,
-    "nearest_word": "have",
-    "vs_word_onset_ms": -10.0
    }
   ],
   "layouts": [
@@ -191,27 +172,12 @@
   ],
   "holds": [],
   "picture_only_cuts": [
-   1.3833,
-   2.95,
-   3.65,
-   3.7167,
-   9.25,
-   9.3833,
-   11.2833,
-   25.0167,
-   29.1167,
-   30.05,
-   30.1167,
-   30.4833,
-   30.65,
-   31.05,
-   31.1167,
-   31.2833,
-   31.35,
-   32.95,
-   37.95,
-   39.8167,
-   40.7333
+   22.2167,
+   27.25,
+   28.6167,
+   34.65,
+   36.0167,
+   37.8833
   ],
   "fps": 60.0,
   "size": [
@@ -2272,12 +2238,12 @@
  },
  "kept_intervals_src": [
   [
-   8287.3389,
+   8287.3388,
    8292.2741
   ],
   [
    8307.4225,
-   8343.2144
+   8343.2159
   ]
  ],
  "cut_intervals_src": [

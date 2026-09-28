@@ -1,6 +1,29 @@
 {
  "own": {
   "what": "own render 2ke8yWbgfnk_5258_v5 vs its source section; truth = short_plan.json segments",
+  "picture_cut_detector": {
+   "truth_changes_s": [
+    20.42,
+    22.7,
+    26.315,
+    31.9,
+    45.77,
+    50.825
+   ],
+   "detected_s": [
+    12.067,
+    20.433,
+    22.7,
+    26.3,
+    31.9,
+    50.833
+   ],
+   "found": 5,
+   "of": 6,
+   "false_positives_s": [
+    12.067
+   ]
+  },
   "pieces_expected": 5,
   "pieces_found": 5,
   "constant_audio_delay_ms": 4.98,
@@ -22,22 +45,22 @@
      5675.279
     ],
     "found_src": [
-     5654.8618,
+     5654.8615,
      5675.2795
     ],
-    "err_src_start_ms": 2.8,
+    "err_src_start_ms": 2.5,
     "err_src_end_ms": 0.5,
     "expected_short": [
      0.0,
      20.42
     ],
     "found_short": [
-     0.0077,
+     0.0075,
      20.4254
     ],
     "offset_err_ms": -4.98,
     "offset_spread_ms": 0.0,
-    "err_short_start_ms": 2.72,
+    "err_short_start_ms": 2.52,
     "err_short_end_ms": 0.42
    },
    {
@@ -119,22 +142,22 @@
     ],
     "found_src": [
      6030.9193,
-     6037.3791
+     6037.3792
     ],
     "err_src_start_ms": 0.3,
-    "err_src_end_ms": 0.1,
+    "err_src_end_ms": 0.2,
     "expected_short": [
      45.77,
      52.23
     ],
     "found_short": [
      45.7753,
-     52.2351
+     52.2352
     ],
     "offset_err_ms": -4.98,
     "offset_spread_ms": 0.0,
     "err_short_start_ms": 0.32,
-    "err_short_end_ms": 0.12
+    "err_short_end_ms": 0.22
    }
   ],
   "fades_found_ms": [
@@ -174,7 +197,7 @@
     "half": "top",
     "t": 20.433333333333334,
     "kind": "step",
-    "ramp_ms": 33.333333333333336,
+    "ramp_ms": 33,
     "scale": 1.078,
     "nearest_word": "In",
     "vs_word_onset_ms": 113.3
@@ -183,7 +206,7 @@
     "half": "top",
     "t": 22.7,
     "kind": "step",
-    "ramp_ms": 33.333333333333336,
+    "ramp_ms": 33,
     "scale": 0.93,
     "nearest_word": "In",
     "vs_word_onset_ms": 200.0
@@ -192,7 +215,7 @@
     "half": "bot",
     "t": 26.3,
     "kind": "step",
-    "ramp_ms": 33.333333333333336,
+    "ramp_ms": 33,
     "scale": 1.079,
     "nearest_word": "Yeah.",
     "vs_word_onset_ms": -300.0
@@ -201,8 +224,8 @@
     "half": "bot",
     "t": 31.9,
     "kind": "step",
-    "ramp_ms": 33.333333333333336,
-    "scale": 0.938,
+    "ramp_ms": 33,
+    "scale": 0.921,
     "nearest_word": "can't",
     "vs_word_onset_ms": -80.0
    },
@@ -210,20 +233,10 @@
     "half": "bot",
     "t": 50.833333333333336,
     "kind": "step",
-    "ramp_ms": 33.333333333333336,
+    "ramp_ms": 33,
     "scale": 1.098,
     "nearest_word": "Not",
     "vs_word_onset_ms": 33.3
-   },
-   {
-    "half": "bot",
-    "t": 52.03333333333333,
-    "t_land": 52.2,
-    "kind": "ramp",
-    "ramp_ms": 166.66666666666666,
-    "scale": 1.037,
-    "nearest_word": "closed.",
-    "vs_word_onset_ms": 460.0
    }
   ],
   "zooms_truth": [
@@ -311,7 +324,7 @@
    }
   ],
   "ending": {
-   "last_source_audio_s": 52.2351,
+   "last_source_audio_s": 52.2352,
    "video_end_s": 52.245,
    "last_word": "closed.",
    "last_word_end_s": 51.96,
@@ -353,8 +366,8 @@
    "last_words": "and then you come before me saying oh they offer food there not when it's closed",
    "end_speaker": "boyd",
    "end_kind": "burn/statement (Boyd)",
-   "tail_after_last_word_ms": -185.4,
-   "head_before_first_word_ms": -934.3,
+   "tail_after_last_word_ms": -185.3,
+   "head_before_first_word_ms": -934.0,
    "after_last_piece_s": 0.01
   },
   "sound": {
@@ -368,7 +381,7 @@
      "half": "top",
      "t": 20.433333333333334,
      "kind": "step",
-     "ramp_ms": 33.333333333333336,
+     "ramp_ms": 33,
      "scale": 1.078,
      "nearest_word": "In",
      "vs_word_onset_ms": 113.3
@@ -377,7 +390,7 @@
      "half": "top",
      "t": 22.7,
      "kind": "step",
-     "ramp_ms": 33.333333333333336,
+     "ramp_ms": 33,
      "scale": 0.93,
      "nearest_word": "In",
      "vs_word_onset_ms": 200.0
@@ -386,7 +399,7 @@
      "half": "bot",
      "t": 26.3,
      "kind": "step",
-     "ramp_ms": 33.333333333333336,
+     "ramp_ms": 33,
      "scale": 1.079,
      "nearest_word": "Yeah.",
      "vs_word_onset_ms": -300.0
@@ -395,8 +408,8 @@
      "half": "bot",
      "t": 31.9,
      "kind": "step",
-     "ramp_ms": 33.333333333333336,
-     "scale": 0.938,
+     "ramp_ms": 33,
+     "scale": 0.921,
      "nearest_word": "can't",
      "vs_word_onset_ms": -80.0
     },
@@ -404,20 +417,10 @@
      "half": "bot",
      "t": 50.833333333333336,
      "kind": "step",
-     "ramp_ms": 33.333333333333336,
+     "ramp_ms": 33,
      "scale": 1.098,
      "nearest_word": "Not",
      "vs_word_onset_ms": 33.3
-    },
-    {
-     "half": "bot",
-     "t": 52.03333333333333,
-     "t_land": 52.2,
-     "kind": "ramp",
-     "ramp_ms": 166.66666666666666,
-     "scale": 1.037,
-     "nearest_word": "closed.",
-     "vs_word_onset_ms": 460.0
     }
    ],
    "layouts": [
@@ -458,6 +461,7 @@
    ],
    "holds": [],
    "picture_only_cuts": [
+    12.0667,
     26.3,
     50.8333
    ]
@@ -472,7 +476,7 @@
    {
     "test": "another Boyd hearing (GUOzwzGiPYU_4661_4637.00-5227.00.mp4), 60 s",
     "matched": false,
-    "why": "coarse matches (240 runs) not confirmed by the 48 kHz waveform (GCC-PHAT sharpness / gain check)",
+    "why": "coarse matches (240 runs) not confirmed by the 48 kHz waveform (best piece explains 25% of the Short's energy, GCC sharpness 9.8; needs >= 25% and 2.5) - music bed, pitch/speed processing, or a different recording",
     "pieces": 0,
     "window_ncc_p50": 0.689,
     "window_ncc_p99": 0.968,
@@ -482,7 +486,7 @@
    {
     "test": "our own Short vs a stretch of the same stream it was not cut from",
     "matched": false,
-    "why": "coarse matches (211 runs) not confirmed by the 48 kHz waveform (GCC-PHAT sharpness / gain check)",
+    "why": "coarse matches (211 runs) not confirmed by the 48 kHz waveform (best piece explains 11% of the Short's energy, GCC sharpness 12.6; needs >= 25% and 2.5) - music bed, pitch/speed processing, or a different recording",
     "pieces": 0,
     "window_ncc_p50": 0.708,
     "window_ncc_p99": 0.953,
@@ -492,7 +496,7 @@
    {
     "test": "narration voice + whoosh/gavel sfx",
     "matched": false,
-    "why": "coarse matches (41 runs) not confirmed by the 48 kHz waveform (GCC-PHAT sharpness / gain check)",
+    "why": "coarse matches (41 runs) not confirmed by the 48 kHz waveform (best piece explains 2% of the Short's energy, GCC sharpness 14.5; needs >= 25% and 2.5) - music bed, pitch/speed processing, or a different recording",
     "pieces": 0,
     "window_ncc_p50": 0.646,
     "window_ncc_p99": 0.874,
@@ -505,6 +509,21 @@
  },
  "synthetic": {
   "what": "synthetic Short cut from the 2ke8yWbgfnk section with known edits (see SYN in tools/reverse_edit.py)",
+  "picture_cut_detector": {
+   "truth_changes_s": [
+    8.433,
+    14.067,
+    20.167,
+    23.667,
+    27.0
+   ],
+   "detected_s": [
+    27.0
+   ],
+   "found": 1,
+   "of": 5,
+   "false_positives_s": []
+  },
   "truth": {
    "pieces": [
     {
@@ -657,17 +676,17 @@
     ],
     "found_src": [
      5635.9997,
-     5639.498
+     5639.4996
     ],
     "err_src_start_ms": -0.3,
-    "err_src_end_ms": -2.0,
+    "err_src_end_ms": -0.4,
     "truth_short": [
      20.1667,
      23.6667
     ],
     "found_short": [
      20.1663,
-     23.6647
+     23.6663
     ]
    },
    {
@@ -676,18 +695,18 @@
      6031.0
     ],
     "found_src": [
-     6023.8003,
-     6031.0
+     6024.0318,
+     6030.9999
     ],
-    "err_src_start_ms": -199.7,
-    "err_src_end_ms": 0.0,
+    "err_src_start_ms": 31.8,
+    "err_src_end_ms": -0.1,
     "truth_short": [
      24.0667,
      31.0667
     ],
     "found_short": [
-     23.867,
-     31.0667
+     24.0984,
+     31.0666
     ]
    }
   ],
@@ -700,8 +719,8 @@
     "curve": "sequential",
     "inserted_s": 0.0,
     "reorder": false,
-    "picture_offset_ms": null,
-    "picture_kind": "no picture cut found",
+    "picture_offset_ms": 100.0,
+    "picture_kind": "J (audio leads)",
     "ambiguity_ms": 0.0
    },
    {
@@ -729,14 +748,14 @@
     "ambiguity_ms": 0.0
    },
    {
-    "short_t": 23.6647,
+    "short_t": 23.6663,
     "fade_out_ms": 0,
     "fade_in_ms": 0,
     "overlap_ms": null,
     "curve": "inserted: non-source audio",
-    "inserted_s": 0.202,
+    "inserted_s": 0.432,
     "reorder": false,
-    "picture_offset_ms": 2.0,
+    "picture_offset_ms": 0.4,
     "picture_kind": "sync",
     "ambiguity_ms": 59.8
    }
@@ -746,7 +765,7 @@
     "half": "bot",
     "t": 27.0,
     "kind": "step",
-    "ramp_ms": 33.333333333333336,
+    "ramp_ms": 33,
     "scale": 1.152
    }
   ],
@@ -774,9 +793,9 @@
   ],
   "nonsource_found": [
    {
-    "t0": 23.66,
-    "t1": 23.87,
-    "rms_dbfs": -25.7
+    "t0": 23.67,
+    "t1": 24.1,
+    "rms_dbfs": -26.0
    }
   ]
  }

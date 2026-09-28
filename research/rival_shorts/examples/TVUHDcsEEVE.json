@@ -39,17 +39,17 @@
   "last_words": "just fine some people say because you're so laid back and loose because you're intoxicated usually",
   "end_speaker": "defendant",
   "end_kind": "statement (speaker unknown)",
-  "tail_after_last_word_ms": 377.3,
-  "head_before_first_word_ms": 22.8,
+  "tail_after_last_word_ms": 377.4,
+  "head_before_first_word_ms": 24.0,
   "after_last_piece_s": 0.03
  },
  "pieces": [
   {
-   "short_start": 0.0615,
-   "short_end": 42.7895,
-   "src_start": 968.2377,
-   "src_end": 1010.9658,
-   "len_s": 42.728,
+   "short_start": 0.0603,
+   "short_end": 42.7896,
+   "src_start": 968.2365,
+   "src_end": 1010.9659,
+   "len_s": 42.729,
    "offset_s": 968.17626,
    "offset_spread_ms": 0.0,
    "gcc_sharpness": 7.32,
@@ -58,103 +58,20 @@
    "speed_drift_ppm": -293.0,
    "gain_db": 11.55,
    "residual_db": -12.1,
-   "start_amb_ms": 7.75,
-   "end_amb_ms": 0.25
+   "start_amb_ms": 8.5,
+   "end_amb_ms": 0.5
   }
  ],
  "cuts": [],
  "ending": {
-  "last_source_audio_s": 42.7895,
+  "last_source_audio_s": 42.7896,
   "video_end_s": 42.818,
   "last_word": "intoxicated",
   "last_word_end_s": 42.2,
-  "video_end_after_last_word_ms": 618,
-  "picture_change_after_last_word_s": 42.483
+  "video_end_after_last_word_ms": 618
  },
  "picture": {
-  "zooms": [
-   {
-    "half": "top",
-    "t": 0.2833333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.979,
-    "nearest_word": "those",
-    "vs_word_onset_ms": 23.3
-   },
-   {
-    "half": "top",
-    "t": 6.316666666666666,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.031,
-    "nearest_word": "you're",
-    "vs_word_onset_ms": -303.3
-   },
-   {
-    "half": "top",
-    "t": 20.483333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.021,
-    "nearest_word": "Just",
-    "vs_word_onset_ms": -96.7
-   },
-   {
-    "half": "top",
-    "t": 26.416666666666668,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.028,
-    "nearest_word": "don't",
-    "vs_word_onset_ms": -183.3
-   },
-   {
-    "half": "top",
-    "t": 27.583333333333332,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.979,
-    "nearest_word": "there's",
-    "vs_word_onset_ms": -56.7
-   },
-   {
-    "half": "top",
-    "t": 28.083333333333332,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.034,
-    "nearest_word": "big",
-    "vs_word_onset_ms": -56.7
-   },
-   {
-    "half": "top",
-    "t": 33.983333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.022,
-    "nearest_word": "the",
-    "vs_word_onset_ms": -636.7
-   },
-   {
-    "half": "top",
-    "t": 37.88333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.027,
-    "nearest_word": "some",
-    "vs_word_onset_ms": 263.3
-   },
-   {
-    "half": "top",
-    "t": 41.88333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.976,
-    "nearest_word": "intoxicated",
-    "vs_word_onset_ms": 283.3
-   }
-  ],
+  "zooms": [],
   "layouts": [
    {
     "t": 0.0,
@@ -172,54 +89,7 @@
    }
   ],
   "holds": [],
-  "picture_only_cuts": [
-   0.2833,
-   2.2167,
-   2.4167,
-   4.3167,
-   6.1833,
-   7.85,
-   7.9167,
-   7.9833,
-   8.1833,
-   8.25,
-   8.3167,
-   8.3833,
-   9.3833,
-   10.1167,
-   10.1833,
-   10.5833,
-   12.15,
-   12.25,
-   12.2833,
-   12.35,
-   16.25,
-   16.3833,
-   20.4833,
-   20.5167,
-   26.1833,
-   27.8833,
-   28.35,
-   28.4167,
-   28.5833,
-   28.65,
-   28.7167,
-   28.9833,
-   29.05,
-   29.1167,
-   29.4833,
-   30.3833,
-   31.4833,
-   33.9833,
-   34.4833,
-   35.1167,
-   37.8167,
-   37.85,
-   37.8833,
-   38.1833,
-   39.25,
-   42.4833
-  ],
+  "picture_only_cuts": [],
   "fps": 60.0,
   "size": [
    720,
@@ -2193,8 +2063,8 @@
  },
  "kept_intervals_src": [
   [
-   968.2377,
-   1010.9658
+   968.2365,
+   1010.9659
   ]
  ],
  "cut_intervals_src": []

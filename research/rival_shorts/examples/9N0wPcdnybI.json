@@ -9,7 +9,7 @@
   "video_id": "T6-sZNGWrg8",
   "span": [
    7032.17,
-   7111.18
+   7110.72
   ],
   "url": "https://www.youtube.com/watch?v=T6-sZNGWrg8&t=7032"
  },
@@ -19,13 +19,13 @@
   "n_cuts": 0,
   "cuts_per_10s": 0.0,
   "max_cuts_in_10s": 0,
-  "median_piece_s": 39.01,
-  "min_piece_s": 39.01,
-  "max_piece_s": 39.01,
+  "median_piece_s": 38.55,
+  "min_piece_s": 38.55,
+  "max_piece_s": 38.55,
   "pieces_under_1_8s": 0,
-  "kept_source_s": 39.01,
+  "kept_source_s": 38.55,
   "removed_s": 0,
-  "source_span_s": 39.01,
+  "source_span_s": 38.55,
   "reordered": false,
   "chronological": true,
   "removal_labels": {},
@@ -39,17 +39,17 @@
   "last_words": "some impatient treatment and I'm thinking impatient treatment at SAT. Those are your only two choices.",
   "end_speaker": "boyd",
   "end_kind": "burn/statement (Boyd)",
-  "tail_after_last_word_ms": 1017.7,
-  "head_before_first_word_ms": 149.0,
-  "after_last_piece_s": 0.4
+  "tail_after_last_word_ms": 554.9,
+  "head_before_first_word_ms": 148.9,
+  "after_last_piece_s": 0.86
  },
  "pieces": [
   {
    "short_start": 0.0363,
-   "short_end": 39.049,
-   "src_start": 7052.1665,
-   "src_end": 7091.1792,
-   "len_s": 39.013,
+   "short_end": 38.5861,
+   "src_start": 7052.1666,
+   "src_end": 7090.7164,
+   "len_s": 38.55,
    "offset_s": 7052.13025,
    "offset_spread_ms": 0.0,
    "gcc_sharpness": 4.78,
@@ -59,197 +59,44 @@
    "gain_db": 8.89,
    "residual_db": -16.3,
    "start_amb_ms": 0.0,
-   "end_amb_ms": 1.75
+   "end_amb_ms": 2.25
   }
  ],
  "cuts": [],
  "ending": {
-  "last_source_audio_s": 39.049,
+  "last_source_audio_s": 38.5861,
   "video_end_s": 39.451,
   "last_word": "choices.",
   "last_word_end_s": 37.54,
   "video_end_after_last_word_ms": 1911,
-  "picture_change_after_last_word_s": 37.3
+  "picture_change_after_last_word_s": 38.3
  },
  "picture": {
   "zooms": [
    {
     "half": "top",
-    "t": 3.966666666666667,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.975,
-    "nearest_word": "And",
-    "vs_word_onset_ms": -833.3
-   },
-   {
-    "half": "top",
-    "t": 5.4,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.978,
-    "nearest_word": "either",
-    "vs_word_onset_ms": 120.0
-   },
-   {
-    "half": "top",
     "t": 5.766666666666667,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
+    "ramp_ms": 17,
     "scale": 1.048,
     "nearest_word": "choice",
     "vs_word_onset_ms": 186.7
    },
    {
     "half": "top",
-    "t": 7.333333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.967,
-    "nearest_word": "decide",
-    "vs_word_onset_ms": -166.7
-   },
-   {
-    "half": "top",
-    "t": 7.433333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.966,
-    "nearest_word": "decide",
-    "vs_word_onset_ms": -66.7
-   },
-   {
-    "half": "top",
     "t": 7.466666666666667,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.961,
+    "ramp_ms": 17,
+    "scale": 0.928,
     "nearest_word": "decide",
     "vs_word_onset_ms": -33.3
    },
    {
     "half": "top",
-    "t": 7.7,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.979,
-    "nearest_word": "to",
-    "vs_word_onset_ms": -100.0
-   },
-   {
-    "half": "top",
-    "t": 12.666666666666666,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.035,
-    "nearest_word": "First,",
-    "vs_word_onset_ms": -173.3
-   },
-   {
-    "half": "top",
-    "t": 18.266666666666666,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.979,
-    "nearest_word": "Or",
-    "vs_word_onset_ms": -73.3
-   },
-   {
-    "half": "top",
-    "t": 19.166666666666668,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.962,
-    "nearest_word": "grant",
-    "vs_word_onset_ms": -133.3
-   },
-   {
-    "half": "top",
-    "t": 19.2,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.978,
-    "nearest_word": "grant",
-    "vs_word_onset_ms": -100.0
-   },
-   {
-    "half": "top",
-    "t": 23.6,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.975,
-    "nearest_word": "there's",
-    "vs_word_onset_ms": 420.0
-   },
-   {
-    "half": "top",
-    "t": 23.666666666666668,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.946,
-    "nearest_word": "there's",
-    "vs_word_onset_ms": 486.7
-   },
-   {
-    "half": "top",
-    "t": 26.4,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.973,
-    "nearest_word": "drug",
-    "vs_word_onset_ms": 0.0
-   },
-   {
-    "half": "top",
-    "t": 26.466666666666665,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.976,
-    "nearest_word": "drug",
-    "vs_word_onset_ms": 66.7
-   },
-   {
-    "half": "top",
-    "t": 27.2,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.979,
-    "nearest_word": "felony",
-    "vs_word_onset_ms": -120.0
-   },
-   {
-    "half": "top",
-    "t": 27.233333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.948,
-    "nearest_word": "felony",
-    "vs_word_onset_ms": -86.7
-   },
-   {
-    "half": "top",
-    "t": 27.266666666666666,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.974,
-    "nearest_word": "felony",
-    "vs_word_onset_ms": -53.3
-   },
-   {
-    "half": "top",
-    "t": 27.3,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.968,
-    "nearest_word": "felony",
-    "vs_word_onset_ms": -20.0
-   },
-   {
-    "half": "top",
     "t": 27.333333333333332,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.956,
+    "ramp_ms": 17,
+    "scale": 0.926,
     "nearest_word": "felony",
     "vs_word_onset_ms": 13.3
    },
@@ -257,8 +104,8 @@
     "half": "top",
     "t": 27.8,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.967,
+    "ramp_ms": 17,
+    "scale": 0.95,
     "nearest_word": "drug",
     "vs_word_onset_ms": -40.0
    },
@@ -266,8 +113,8 @@
     "half": "top",
     "t": 30.433333333333334,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.055,
+    "ramp_ms": 17,
+    "scale": 1.048,
     "nearest_word": "going",
     "vs_word_onset_ms": -66.7
    },
@@ -275,43 +122,16 @@
     "half": "top",
     "t": 30.7,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.029,
+    "ramp_ms": 17,
+    "scale": 1.041,
     "nearest_word": "do",
     "vs_word_onset_ms": -40.0
    },
    {
     "half": "top",
-    "t": 37.166666666666664,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.064,
-    "nearest_word": "choices.",
-    "vs_word_onset_ms": -33.3
-   },
-   {
-    "half": "top",
-    "t": 38.3,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.961,
-    "nearest_word": "choices.",
-    "vs_word_onset_ms": 1100.0
-   },
-   {
-    "half": "top",
-    "t": 38.36666666666667,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.969,
-    "nearest_word": "choices.",
-    "vs_word_onset_ms": 1166.7
-   },
-   {
-    "half": "top",
     "t": 38.43333333333333,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
+    "ramp_ms": 17,
     "scale": 0.944,
     "nearest_word": "choices.",
     "vs_word_onset_ms": 1233.3
@@ -371,50 +191,9 @@
   ],
   "holds": [],
   "picture_only_cuts": [
-   3.9667,
-   4.0,
-   5.7667,
-   7.3,
-   7.3333,
-   7.4333,
-   7.4667,
-   7.7,
-   10.0,
-   10.8333,
-   10.8667,
-   10.9,
-   10.9667,
-   11.0667,
-   12.6667,
-   13.9,
-   13.9333,
-   13.9667,
-   14.0,
-   14.0333,
-   14.2667,
-   15.2333,
-   15.3,
-   15.4,
-   15.4333,
-   18.2667,
-   18.3333,
-   18.4,
-   18.4667,
-   22.9667,
    23.2333,
-   23.6667,
-   30.4333,
-   30.5333,
-   30.5667,
-   30.6333,
-   30.7,
-   33.1667,
-   33.4,
-   33.6333,
-   37.1667,
-   37.2,
-   37.3,
    38.3,
+   38.3667,
    38.4333
   ],
   "fps": 60.0,
@@ -718,15 +497,6 @@
    "status": "cut",
    "kept_words": 0,
    "words": 7
-  },
-  {
-   "t0": 7111.16,
-   "t1": 7111.64,
-   "speaker": "unknown",
-   "text": "Ruben",
-   "status": "cut",
-   "kept_words": 0,
-   "words": 1
   }
  ],
  "source_transcript": [
@@ -1772,13 +1542,6 @@
    "w": "Anthony",
    "spk": "defendant",
    "kept": false
-  },
-  {
-   "t": 7111.16,
-   "e": 7111.64,
-   "w": "Ruben",
-   "spk": "unknown",
-   "kept": false
   }
  ],
  "opening_line": {
@@ -1801,8 +1564,8 @@
  },
  "kept_intervals_src": [
   [
-   7052.1665,
-   7091.1792
+   7052.1666,
+   7090.7164
   ]
  ],
  "cut_intervals_src": []

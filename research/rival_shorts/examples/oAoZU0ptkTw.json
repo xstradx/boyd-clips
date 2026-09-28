@@ -19,12 +19,12 @@
   "n_cuts": 1,
   "cuts_per_10s": 0.37,
   "max_cuts_in_10s": 1,
-  "median_piece_s": 13.32,
-  "min_piece_s": 12.0,
+  "median_piece_s": 13.28,
+  "min_piece_s": 11.92,
   "max_piece_s": 14.64,
   "pieces_under_1_8s": 0,
-  "kept_source_s": 26.64,
-  "removed_s": 25.47,
+  "kept_source_s": 26.56,
+  "removed_s": 25.55,
   "source_span_s": 52.11,
   "reordered": false,
   "chronological": true,
@@ -32,7 +32,7 @@
    "boyd aside": 1
   },
   "removed_by_label_s": {
-   "boyd aside": 25.47
+   "boyd aside": 25.55
   },
   "open_words": "not following the plea bargain agreement for six months she can either do um",
   "open_speaker": "boyd",
@@ -44,16 +44,16 @@
   "end_speaker": "defendant",
   "end_kind": "sentence/consequence",
   "tail_after_last_word_ms": -107.7,
-  "head_before_first_word_ms": -192.2,
+  "head_before_first_word_ms": -191.9,
   "after_last_piece_s": 0.03
  },
  "pieces": [
   {
-   "short_start": 0.0365,
-   "short_end": 14.6755,
-   "src_start": 7940.5677,
-   "src_end": 7955.2067,
-   "len_s": 14.639,
+   "short_start": 0.0362,
+   "short_end": 14.6763,
+   "src_start": 7940.5674,
+   "src_end": 7955.2074,
+   "len_s": 14.64,
    "offset_s": 7940.53118,
    "offset_spread_ms": 0.0,
    "gcc_sharpness": 8.98,
@@ -63,14 +63,14 @@
    "gain_db": 14.02,
    "residual_db": -8.9,
    "start_amb_ms": 0.75,
-   "end_amb_ms": 50.5
+   "end_amb_ms": 59.75
   },
   {
-   "short_start": 14.6755,
+   "short_start": 14.7508,
    "short_end": 26.6745,
-   "src_start": 7980.6778,
+   "src_start": 7980.7531,
    "src_end": 7992.6768,
-   "len_s": 11.999,
+   "len_s": 11.924,
    "offset_s": 7966.00229,
    "offset_spread_ms": 0.0,
    "gcc_sharpness": 4.08,
@@ -79,42 +79,42 @@
    "speed_drift_ppm": 0.8,
    "gain_db": 15.95,
    "residual_db": -7.0,
-   "start_amb_ms": 50.5,
+   "start_amb_ms": 16.0,
    "end_amb_ms": 1.75
   }
  ],
  "cuts": [
   {
-   "short_t": 14.6755,
-   "src_out": 7955.2067,
-   "src_in": 7980.6778,
-   "ambiguity_ms": 50.5,
-   "inserted_s": 0.0,
-   "out_after_word_end_ms": 406.2,
-   "in_before_onset_ms": -235.3,
-   "out_after_whisper_word_end_ms": 1026.7,
-   "out_before_next_whisper_word_ms": 353.3,
-   "in_before_whisper_word_ms": 201.2,
-   "in_after_prev_whisper_word_end_ms": 97.8,
+   "short_t": 14.6763,
+   "src_out": 7955.2074,
+   "src_in": 7980.7531,
+   "ambiguity_ms": 59.8,
+   "inserted_s": 0.075,
+   "out_after_word_end_ms": 406.9,
+   "in_before_onset_ms": -310.6,
+   "out_after_whisper_word_end_ms": 1027.4,
+   "out_before_next_whisper_word_ms": 352.6,
+   "in_before_whisper_word_ms": 125.9,
+   "in_after_prev_whisper_word_end_ms": 173.1,
    "out_lands_on": "room tone/silence",
    "in_lands_on": "voiced sound",
    "src_pause_after_out_ms": 1154.0,
-   "join_pause_ms": 406.2,
-   "curve": "sequential",
+   "join_pause_ms": 481.9,
+   "curve": "inserted: non-source audio",
    "fade_out_ms": 0,
-   "fade_in_ms": 0,
-   "overlap_ms": 0.0,
-   "removed_s": 25.471,
+   "fade_in_ms": 120,
+   "overlap_ms": null,
+   "removed_s": 25.546,
    "reorder": false,
-   "removed_words": "okay all right so we're going to put this on the record so uh have you had a chance to confer with your attorney all right do you do have you had sufficient time to confer with your attorney um yes all right",
+   "removed_words": "okay all right so we're going to put this on the record so uh have you had a chance to confer with your attorney all right do you do have you had sufficient time to confer with your attorney um yes all right so",
    "removed_speakers": {
     "defendant": 6,
-    "boyd": 37
+    "boyd": 38
    },
    "last_word": "hers",
    "next_word": "so",
    "label": "boyd aside",
-   "picture_offset_ms": -25.5,
+   "picture_offset_ms": -26.3,
    "picture_kind": "L (picture leads)"
   }
  ],
@@ -129,103 +129,31 @@
   "zooms": [
    {
     "half": "top",
-    "t": 18.116666666666667,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.977,
-    "nearest_word": "do",
-    "vs_word_onset_ms": -283.3
-   },
-   {
-    "half": "top",
-    "t": 18.2,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.907,
-    "nearest_word": "do",
-    "vs_word_onset_ms": -200.0
-   },
-   {
-    "half": "top",
     "t": 18.216666666666665,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.889,
+    "ramp_ms": 17,
+    "scale": 0.778,
     "nearest_word": "do",
     "vs_word_onset_ms": -183.3
    },
    {
     "half": "top",
     "t": 18.233333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.965,
-    "nearest_word": "do",
-    "vs_word_onset_ms": -166.7
-   },
-   {
-    "half": "top",
-    "t": 18.25,
     "t_land": 18.333333333333332,
     "kind": "ramp",
-    "ramp_ms": 83.33333333333333,
-    "scale": 0.961,
+    "ramp_ms": 100,
+    "scale": 0.927,
     "nearest_word": "do",
     "vs_word_onset_ms": -66.7
    },
    {
     "half": "top",
-    "t": 18.483333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.916,
-    "nearest_word": "do",
-    "vs_word_onset_ms": 83.3
-   },
-   {
-    "half": "top",
-    "t": 18.566666666666666,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.961,
-    "nearest_word": "you",
-    "vs_word_onset_ms": -33.3
-   },
-   {
-    "half": "top",
-    "t": 18.583333333333332,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.971,
-    "nearest_word": "you",
-    "vs_word_onset_ms": -16.7
-   },
-   {
-    "half": "top",
     "t": 18.616666666666667,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.968,
+    "ramp_ms": 17,
+    "scale": 0.925,
     "nearest_word": "you",
     "vs_word_onset_ms": 16.7
-   },
-   {
-    "half": "top",
-    "t": 18.633333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.977,
-    "nearest_word": "you",
-    "vs_word_onset_ms": 33.3
-   },
-   {
-    "half": "top",
-    "t": 18.65,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.978,
-    "nearest_word": "you",
-    "vs_word_onset_ms": 50.0
    }
   ],
   "layouts": [
@@ -236,22 +164,8 @@
   ],
   "holds": [],
   "picture_only_cuts": [
-   6.8333,
-   8.45,
-   17.5167,
-   18.05,
-   18.1167,
-   18.5833,
-   18.6167,
-   18.65,
-   18.6833,
-   19.15,
-   19.1833,
-   19.2167,
-   19.45,
-   19.4833,
-   19.5167,
-   23.6833
+   9.7667,
+   21.65
   ],
   "fps": 60.0,
   "size": [
@@ -462,7 +376,7 @@
    "speaker": "boyd",
    "text": "right so do you wish to",
    "status": "partial",
-   "kept_words": 5,
+   "kept_words": 4,
    "words": 6
   },
   {
@@ -1535,7 +1449,7 @@
    "e": 7980.879,
    "w": "so",
    "spk": "boyd",
-   "kept": true
+   "kept": false
   },
   {
    "t": 7980.879,
@@ -2139,18 +2053,18 @@
  },
  "kept_intervals_src": [
   [
-   7940.5677,
-   7955.2067
+   7940.5674,
+   7955.2074
   ],
   [
-   7980.6778,
+   7980.7531,
    7992.6768
   ]
  ],
  "cut_intervals_src": [
   [
-   7955.2067,
-   7980.6778,
+   7955.2074,
+   7980.7531,
    "boyd aside"
   ]
  ]

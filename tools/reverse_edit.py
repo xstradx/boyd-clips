@@ -25,6 +25,26 @@ millisecond where the audio allows it, the edit that produced it:
 Everything downloaded is cached under work/rival_shorts/. Nothing is
 uploaded. Rival files are only measured; nothing of theirs is reused.
 
+Worked-example records (research/rival_shorts/examples/<short_id>.json), one
+per Short aligned to the sample:
+  id, url, channel, title, views, views_rel_channel
+  source        {video_id, span [stream s], url}
+  lines         source lines around the edit: {t0, t1, speaker boyd|other|None,
+                text, status kept|cut|partial, kept_words, words}
+  opening_line / ending_line   the first / last line the Short kept
+  kept_intervals_src  [[src_start, src_end], ...] in Short order
+  cut_intervals_src   [[src_out, src_in, label], ...]  what was removed
+  summary       story numbers (duration_s, n_pieces, cuts_per_10s, open_kind,
+                end_kind, removal_labels, chronological, ...)
+  pieces        [{short_start, short_end, src_start, src_end, offset_s,
+                offset_spread_ms, explained, gcc_sharpness, ...}]
+  cuts          per interior cut: junction, fades, pause kept, lands on,
+                removed words + label, picture offset
+  ending, picture (zooms, holds), captions, sound (LUFS / true peak)
+  source_transcript   every source word {t, e, w, spk, kept}
+Source words are the stream's auto-captions shifted 0.2 s earlier; times of
+edits come from the waveform, never from these words.
+
     python tools/reverse_edit.py collect
     python tools/reverse_edit.py run --top 20          # pilot
     python tools/reverse_edit.py run --top 0           # every listed Short
@@ -568,14 +588,21 @@ def edge_fit(ysh, ysrc, pa, pb, lo, hi, win=0.002, step=0.0005):
     ea, eb = (y - xa) ** 2, (y - xb) ** 2
     cost = np.concatenate([[0.0], np.cumsum(ea)]) + np.concatenate([np.cumsum(eb[::-1])[::-1], [0.0]])
     c = int(np.argmin(cost))
-    # a piece is only as long as its evidence: where the cost is flat (the
-    # source is quiet under something else), take the latest start / earliest end
-    rng_ = float(cost.max() - cost.min())
-    flat = np.where(cost <= cost[c] + 0.005 * rng_)[0]
-    if pa is None and len(flat):
-        c = int(flat.max())
-    elif pb is None and len(flat):
-        c = int(flat.min())
+    # against 'not source' (head / tail) a piece is only as long as its
+    # evidence: the first (head) / last (tail) 20 ms run where the source
+    # explains the Short 6 dB better than nothing
+    if pa is None or pb is None:
+        K5 = int(0.005 * SR)
+        k5 = np.ones(K5) / K5
+        sa5, sb5 = np.convolve(ea, k5, "same"), np.convolve(eb, k5, "same")
+        D5 = 10 * np.log10((sa5 + 1e-14) / (sb5 + 1e-14))
+        D5[(sa5 < 1e-9) & (sb5 < 1e-9)] = 0.0
+        run_n = int(0.02 * SR)
+        good = (D5 > 6.0) if pa is None else (D5 < -6.0)
+        cs_ = np.concatenate([[0], np.cumsum(good)])
+        full = np.where(cs_[run_n:] - cs_[:-run_n] == run_n)[0]     # run starts
+        if len(full):
+            c = int(full[0]) if pa is None else int(full[-1] + run_n)
     cut_t = lo + c / SR
     # ambiguity from the smoothed residual ratio
     K = int(0.005 * SR)
@@ -664,7 +691,7 @@ def fit_transition(y, xa, xb, c, has_a=True, has_b=True, reach=0.03, win=0.12, s
     emin = e
     # no evidence either way (a quiet source under loud non-source audio):
     # a piece is only as long as its evidence
-    tie = [j for j, v in per_J.items() if v[0] <= emin * 1.005 + 1e-12]
+    tie = [j for j, v in per_J.items() if v[0] <= emin * 1.0005 + 1e-12]
     if not has_a and tie:
         J = max(tie)
     elif not has_b and tie:
@@ -854,6 +881,17 @@ def picture(mp4, fps, W=270, H=480):
             keep = ~(cv2.dilate((mask | prev_mask).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0)
             d = np.abs(g.astype(np.int16) - prev.astype(np.int16)) * keep
             kt, kb = max(1, keep[: H // 2].sum()), max(1, keep[H // 2:].sum())
+            # shot change: correlation of the blurred, text-masked picture with
+            # the previous frame, per half (motion keeps it ~0.9+, a new shot
+            # drops it; caption text is masked out)
+            for nm, sl in (("c", slice(0, H)), ("ct", slice(0, H // 2)), ("cb", slice(H // 2, H))):
+                a_ = cv2.resize(g[sl], (48, 48 if nm == "c" else 24), interpolation=cv2.INTER_AREA).astype(np.float32)
+                b_ = cv2.resize(prev[sl], (48, 48 if nm == "c" else 24), interpolation=cv2.INTER_AREA).astype(np.float32)
+                mk = cv2.resize(keep[sl].astype(np.uint8), (48, 48 if nm == "c" else 24), interpolation=cv2.INTER_AREA) > 0.5
+                if mk.sum() > 50:
+                    x1, x2 = a_[mk] - a_[mk].mean(), b_[mk] - b_[mk].mean()
+                    den = float(np.sqrt((x1 * x1).sum() * (x2 * x2).sum()))
+                    rec[nm] = 1.0 - (float((x1 * x2).sum()) / den if den > 1e-6 else 1.0)
             du = np.abs(g.astype(np.int16) - prev.astype(np.int16))
             rec["du"] = float(du.mean())
             rec["dut"] = float(du[: H // 2].mean())
@@ -907,36 +945,70 @@ def picture_events(pic):
             if x[k] > max(5.0, 3.5 * loc) and x[k] >= x[max(1, k - 1)] and x[k] >= x[min(len(x) - 1, k + 1)]:
                 out.append(k)
         return out
-    ev["cuts"] = [k / fps for k in peaks(d)]
+    def shot_peaks(key):
+        x = np.array([r.get(key, 0.0) for r in rows])
+        out = []
+        # a cut is a one-frame event: the frame before and after it are each
+        # continuous with their neighbours. Motion (hands, heads) raises
+        # several frames in a row; a jump cut in a static Zoom tile raises
+        # exactly one, even when it is small (0.4 % decorrelation).
+        for k in range(2, len(x) - 2):
+            nb = max(x[k - 2], x[k - 1], x[k + 1], x[k + 2])
+            if x[k] >= 0.003 and (x[k] >= 5 * nb + 1e-4 or (x[k] >= 0.2 and x[k] >= 2 * nb)):
+                # a caption card appearing/changing on this frame decorrelates
+                # the frame around the text too (outline, shadow, box): only a
+                # large drop counts as a cut there
+                if txc[k] > txthr and x[k] < 0.1:
+                    continue
+                out.append(k)
+        return out
+    txc = np.array([sum(r.get("tx", [0])) for r in rows], float)
+    txthr = max(40.0, 3 * float(np.median(txc)))
+    ev["cuts"] = [k / fps for k in shot_peaks("c")]
+    ev["cuts_top"] = [k / fps for k in shot_peaks("ct")]
+    ev["cuts_bot"] = [k / fps for k in shot_peaks("cb")]
+    ev["motion_peaks_legacy"] = len(peaks(d))
     # unmasked picture change (includes text changes): used only to place a
     # picture cut next to an audio cut (J/L), never counted on its own
     ev["cuts_unmasked"] = sorted(set(k / fps for x in ("du", "dut", "dub")
                                      for k in peaks(np.array([r.get(x, 0.0) for r in rows]))))
-    ev["cuts_top"] = [k / fps for k in peaks(dt)]
-    ev["cuts_bot"] = [k / fps for k in peaks(dbt)]
-    # zooms: per half, cumulative log-scale; steps (one frame) and ramps
+
+    # zooms: per half, the cumulative log-scale C of the frame-to-frame ORB
+    # similarity fits. A punch step: C moves >= 4 % within 3 frames and HOLDS
+    # there for the next 12 (ORB jitter on compressed footage reverts). A
+    # ramp: C moves >= 5 % monotonically over >= 6 frames.
     for name in ("top", "bot"):
-        s = np.array([math.log(r["s_" + name]) if ("s_" + name) in r and r.get("n_" + name, 0) >= 12 else 0.0 for r in rows])
-        s[np.abs(s) < 0.004] = 0.0                           # sub-0.4 % is jitter
+        s_ = np.array([math.log(r["s_" + name]) if ("s_" + name) in r and r.get("n_" + name, 0) >= 15 else 0.0 for r in rows])
+        s_[np.abs(s_) < 0.004] = 0.0
+        C = np.concatenate([[0.0], np.cumsum(s_)])
+        k = 4
+        last = -99
+        while k < n - 4:
+            jump = C[min(n, k + 2)] - C[k - 1]
+            if abs(jump) >= math.log(1.04) and k - last > 10:
+                hold = C[min(n, k + 14)] - C[min(n, k + 2)]
+                if abs(hold) < 0.35 * abs(jump) and np.sign(hold) != -np.sign(jump) or abs(hold) < 0.01:
+                    kk = k - 1 + int(np.argmax(np.abs(s_[k - 1:k + 2])))
+                    ev["zooms"].append({"half": name, "t": kk / fps, "kind": "step", "ramp_ms": round(1000 / fps),
+                                        "scale": round(math.exp(jump), 3)})
+                    last = k
+                    k += 3
+                    continue
+            k += 1
         k = 1
         while k < n:
-            if abs(s[k]) >= 0.02:                              # >= 2 % in one frame: a punch step
-                ev["zooms"].append({"half": name, "t": k / fps, "kind": "step", "ramp_ms": 1000 / fps,
-                                    "scale": round(math.exp(s[k]), 3)})
-                k += 1
-                continue
-            if s[k] != 0.0:
+            if s_[k] != 0.0:
                 j = k
-                tot = 0.0
-                while j < n and s[j] != 0.0 and np.sign(s[j]) == np.sign(s[k]) and abs(s[j]) < 0.02:
-                    tot += s[j]
+                while j < n and s_[j] != 0.0 and np.sign(s_[j]) == np.sign(s_[k]) and abs(s_[j]) < math.log(1.04):
                     j += 1
-                if j - k >= 4 and abs(tot) >= 0.03:
+                tot = float(C[j] - C[k])
+                if j - k >= 6 and abs(tot) >= math.log(1.05):
                     ev["zooms"].append({"half": name, "t": k / fps, "t_land": j / fps, "kind": "ramp",
-                                        "ramp_ms": (j - k) * 1000 / fps, "scale": round(math.exp(tot), 3)})
+                                        "ramp_ms": round((j - k) * 1000 / fps), "scale": round(math.exp(tot), 3)})
                 k = max(j, k + 1)
                 continue
             k += 1
+    ev["zooms"].sort(key=lambda z: z["t"])
     # holds: stretches of >= 0.4 s with no picture change at all
     k = 1
     while k < n:
@@ -1124,14 +1196,18 @@ def analyze_pair(short_mp4, src_media, file_t0, span, cache_dir, meta=None, want
         pieces.append({"t0c": r["t0"], "t1c": r["t1"], "coarse_o": r["o"], "ncc": r["ncc"], **f})
     # a run the waveform does not confirm is a coarse false match (a generic
     # stretch of speech-shaped spectrum): drop it
+    best_evar = max([p["evar"] for p in pieces] or [0.0])
+    best_sharp = max([p["sharp"] for p in pieces] or [0.0])
     if pieces:
-        gmed = float(np.median([p["gain"] for p in pieces if p["sharp"] >= 3.0] or [p["gain"] for p in pieces]))
+        trusted = [p["gain"] for p in pieces if p["sharp"] >= 2.5 and p["evar"] >= EVAR_MIN and p["gain"] > 0]
+        gmed = float(np.median(trusted)) if trusted else 0.0
         pieces = [p for p in pieces if gmed > 0 and p["sharp"] >= 2.5 and p["gain"] > 0 and p["evar"] >= EVAR_MIN
                   and abs(20 * math.log10(p["gain"] / gmed)) < 12]
     if not pieces:
         out["ok"] = False
         out["why"] = (f"coarse matches ({len(runs)} runs) not confirmed by the 48 kHz waveform "
-                      f"(GCC-PHAT sharpness / gain check)")
+                      f"(best piece explains {best_evar:.0%} of the Short's energy, GCC sharpness {best_sharp:.1f}; "
+                      f"needs >= {EVAR_MIN:.0%} and 2.5) - music bed, pitch/speed processing, or a different recording")
         return out
     # a run whose fine offset agrees with its neighbour is the same piece
     merged = []
@@ -1493,6 +1569,11 @@ def analyze_short(row, loc, force=False):
                 nxt = float(cw[k + 1]["t"]) - 0.2 - a if k + 1 < len(cw) else t + 0.4
                 sw.append({"s": round(t, 3), "e": round(min(nxt, t + 1.2), 3), "w": w["w"]})
     r = analyze_pair(mp4, src, t0_file, (a, b), d, meta=row, known_src_words=sw)
+    if not r.get("ok") and sw:
+        r["word_level"] = word_level(jload(short_dir(sid) / "short_words.json") or [], sw, a)
+        if r["word_level"].get("speed") and abs(r["word_level"]["speed"] - 1.0) >= 0.03:
+            r["why"] = (f"sped up x{r['word_level']['speed']:.2f} (word-level fit) - the waveform cannot be sample-aligned; "
+                        f"word-level pieces only (+-0.2 s)")
     r["src_words_from"] = "stream auto-captions (-0.2 s)" if sw is not None else "faster-whisper large-v3 on the source excerpt"
     r["id"] = sid
     r["locate"] = loc
@@ -1504,6 +1585,51 @@ def analyze_short(row, loc, force=False):
         picture_craft(r, jload(short_dir(sid) / "short_words.json") or [])
     jdump(r, res_p)
     return r
+
+
+def word_level(short_words, src_words, base):
+    """Fallback when the waveform will not align (speed change, heavy
+    processing): pair the Short's words with the source's by 4-word
+    shingles, fit src = k * short + c over a grid of speeds k, and split
+    the pairs into pieces of one c. Precision ~0.2 s (caption timing)."""
+    st = [(norm_tokens(w["w"]), w["s"]) for w in short_words]
+    st = [(t[0], x) for t, x in st if t]
+    ss = [(norm_tokens(w["w"]), w["s"] + base) for w in src_words]
+    ss = [(t[0], x) for t, x in ss if t]
+    idx = defaultdict(list)
+    for i in range(len(ss) - 3):
+        idx[tuple(x[0] for x in ss[i:i + 4])].append(ss[i][1])
+    pairs = []
+    for i in range(len(st) - 3):
+        for tsrc in idx.get(tuple(x[0] for x in st[i:i + 4]), []):
+            pairs.append((st[i][1], tsrc))
+    if len(pairs) < 6:
+        return {"pairs": len(pairs)}
+    best = None
+    for k in np.arange(0.8, 1.61, 0.01):
+        c = np.array([ts - k * t for t, ts in pairs])
+        # the largest cluster of c within 0.3 s
+        cs = np.sort(c)
+        j, n_best = 0, 0
+        for i in range(len(cs)):
+            while cs[i] - cs[j] > 0.3:
+                j += 1
+            n_best = max(n_best, i - j + 1)
+        if best is None or n_best > best[1]:
+            best = (float(k), n_best)
+    k = best[0]
+    pts = sorted((t, ts - k * t) for t, ts in pairs)
+    pieces = []
+    for t, c in pts:
+        if pieces and abs(c - pieces[-1]["c"]) <= 0.3:
+            pieces[-1]["t1"] = t
+            pieces[-1]["n"] += 1
+        else:
+            pieces.append({"t0": t, "t1": t, "c": c, "n": 1})
+    pieces = [p for p in pieces if p["n"] >= 3]
+    return {"pairs": len(pairs), "speed": round(k, 2), "inliers": best[1],
+            "pieces": [{"short": [round(p["t0"], 2), round(p["t1"], 2)],
+                        "src": [round(k * p["t0"] + p["c"], 2), round(k * p["t1"] + p["c"], 2)], "words": p["n"]} for p in pieces]}
 
 
 def t0_check(r, vid):
@@ -1679,7 +1805,14 @@ def control_own():
         near = min(det_all, key=lambda e: abs(e["t"] - t)) if det_all else None
         if near is not None and abs(near["t"] - t) <= 0.1:
             cap_err.append((near["t"] - t) * 1000)
+    pic = r.get("picture") or {}
+    det_pc = sorted(set(round(t, 3) for t in pic.get("cuts", []) + pic.get("cuts_top", []) + pic.get("cuts_bot", [])))
+    truth_pc = sorted(set([round(e[1], 3) for e in exp[:-1]] + [z["t"] for z in _own_punch_truth(plan)]))
+    hit = [t for t in truth_pc if any(abs(t - d) <= 1.5 / 30 for d in det_pc)]
+    fp = [d for d in det_pc if not any(abs(t - d) <= 1.5 / 30 for t in truth_pc + [z["t"] for z in pic.get("zooms") or []])]
     out = {"what": "own render 2ke8yWbgfnk_5258_v5 vs its source section; truth = short_plan.json segments",
+           "picture_cut_detector": {"truth_changes_s": truth_pc, "detected_s": det_pc, "found": len(hit),
+                                    "of": len(truth_pc), "false_positives_s": fp},
            "pieces_expected": len(exp), "pieces_found": len(P),
            "constant_audio_delay_ms": None if const is None else round(-const, 2),
            "interior_cut_src_err_ms": interior,
@@ -1862,7 +1995,13 @@ def control_synthetic():
                      "truth_short": [round(x, 4) for x in tp["short"]], "found_short": [best["short_start"], best["short_end"]]})
     cuts = r.get("cuts") or []
     pc = [c.get("picture_offset_ms") for c in cuts]
+    pic = r.get("picture") or {}
+    det_pc = sorted(set(round(t, 3) for t in pic.get("cuts", []) + pic.get("cuts_top", []) + pic.get("cuts_bot", [])))
+    truth_pc = [round(t, 3) for t in SYN["picture_cuts"]] + [round(SYN["zoom"]["t"], 3)]
+    hit = [t for t in truth_pc if any(abs(t - d) <= 1.5 / 30 for d in det_pc)]
     return {"what": "synthetic Short cut from the 2ke8yWbgfnk section with known edits (see SYN in tools/reverse_edit.py)",
+            "picture_cut_detector": {"truth_changes_s": truth_pc, "detected_s": det_pc, "found": len(hit), "of": len(truth_pc),
+                                     "false_positives_s": [d for d in det_pc if not any(abs(t - d) <= 1.5 / 30 for t in truth_pc)]},
             "truth": truth, "pieces_found": len(P), "rows": rows,
             "cuts_found": [{k: c.get(k) for k in ("short_t", "fade_out_ms", "fade_in_ms", "overlap_ms", "curve", "inserted_s",
                                                   "reorder", "picture_offset_ms", "picture_kind")} for c in cuts],
@@ -1970,6 +2109,10 @@ OUR_RULES = {
 def build_examples(results):
     exd = RES / "examples"
     exd.mkdir(parents=True, exist_ok=True)
+    keep = {r["id"] for r in results if r.get("ok")}
+    for f in exd.glob("*.json"):            # a Short that no longer aligns loses its example
+        if f.stem not in keep:
+            f.unlink()
     for r in results:
         if not r.get("ok"):
             continue
@@ -2042,6 +2185,13 @@ def report(controls=None):
         if r and r.get("id") in byid:
             r["meta"] = {**byid[r["id"]], **{k: v for k, v in (r.get("meta") or {}).items() if k not in byid[r["id"]]}}
             results.append(r)
+    for r in results:           # a Short is aligned only when the source explains most of it
+        if r.get("ok"):
+            cov = sum(p["len_s"] for p in r.get("pieces") or []) / max(r.get("duration_s") or 1, 1e-6)
+            if cov < 0.5:
+                r["ok"] = False
+                r["why"] = (f"only {cov:.0%} of the Short matched the source at sample level "
+                            f"(pieces {[p['len_s'] for p in r['pieces']]} s) - the rest is non-source or processed audio")
     ok = [r for r in results if r.get("ok")]
     for r in ok:
         r["summary"] = summarize(r)
@@ -2068,6 +2218,29 @@ def report(controls=None):
       f"Aligned to the source: **{len(ok)}**.")
     L("- Views weight every statistic below (a Short with 6.3 M views counts 6.3 M times); the unweighted value is shown beside it "
       "so one giant does not hide the rest. `views_rel` = views / that channel's median Short.")
+    L("")
+    tv = sum(V(r) for r in ok) or 1
+    one = [r for r in ok if r["summary"]["n_cuts"] == 0]
+    durs = [r["summary"]["duration_s"] for r in ok]
+    hts = [r.get("head_tail") or {} for r in ok]
+    L("## Headline (computed)")
+    L("")
+    if ok:
+        L(f"- **{len(one)}/{len(ok)} aligned Shorts ({100 * sum(V(r) for r in one) / tv:.0f}% of their views) are ONE continuous piece of the stream** - no interior cut at all.")
+        L(f"- Length: views-weighted median {wpercentile(durs, [V(r) for r in ok], [0.5])[0]:.1f} s; {sum(1 for d in durs if 45 <= d <= 59)}/{len(ok)} fall inside our 45-59 s window.")
+        hb = [h.get("head_before_first_onset_ms") for h in hts]
+        tb = [h.get("tail_after_last_voice_ms") for h in hts]
+        L(f"- First frame vs the first voiced sound: median {np.median([x for x in hb if x is not None]):.0f} ms "
+          f"({sum(1 for x in hb if x is not None and x < 0)}/{len([x for x in hb if x is not None])} start INSIDE sound); "
+          f"last sample vs the last voiced sound: median {np.median([x for x in tb if x is not None]):.0f} ms "
+          f"({sum(1 for x in tb if x is not None and x < 0)}/{len([x for x in tb if x is not None])} end inside sound). No head/tail fades: "
+          f"{sum(1 for h in hts if not h.get('fade_in_first_ms'))}/{len(hts)} hard in, {sum(1 for h in hts if not h.get('fade_out_last_ms'))}/{len(hts)} hard out.")
+        lu = [((r.get("sound") or {}).get("lufs_i"), (r.get("sound") or {}).get("true_peak_dbfs")) for r in ok]
+        lu = [x for x in lu if x[0] is not None]
+        if lu:
+            L(f"- Loudness: median {np.median([x[0] for x in lu]):.1f} LUFS integrated, true peak median {np.median([x[1] for x in lu]):.1f} dBFS "
+              f"({sum(1 for x in lu if x[1] > 0)}/{len(lu)} clip above 0 dBFS). Ours (control render): "
+              f"{(co_ := (controls.get('own') or {}).get('sound') or {}).get('lufs_i')} LUFS, TP {co_.get('true_peak_dbfs')} dBFS.")
     L("")
     # controls
     L("## Method checks (controls)")
@@ -2112,7 +2285,9 @@ def report(controls=None):
         L("### Not aligned")
         L("")
         for r in sorted(fails, key=lambda r: -V(r)):
-            L(f"- [{r['id']}](https://www.youtube.com/shorts/{r['id']}) ({int(V(r)):,} views, {r['meta'].get('channel', '')}): {r.get('why')}")
+            wl = r.get("word_level") or {}
+            extra = f" Word-level: speed x{wl.get('speed')}, {len(wl.get('pieces') or [])} pieces." if wl.get("speed") else ""
+            L(f"- [{r['id']}](https://www.youtube.com/shorts/{r['id']}) ({int(V(r)):,} views, {r['meta'].get('channel', '')}): {r.get('why')}{extra}")
         L("")
     # distributions
     L("## Story edit, across Shorts (views-weighted median, IQR)")
@@ -2162,12 +2337,12 @@ def report(controls=None):
                        ("src_pause_after_out_ms", "...the source's own pause at the out-point (ms)"),
                        ("src_pause_before_in_ms", "...the source's own pause at the in-point (ms)"),
                        ("fade_out_ms", "Audio fade-out (ms, 0 = hard)"), ("fade_in_ms", "Audio fade-in (ms)"),
-                       ("picture_offset_ms", "Picture cut minus audio cut (ms; + = J-cut, audio first)")):
+                       ("picture_offset_ms", "Picture cut minus audio cut (ms; + = J-cut, audio first; picture detector UNVERIFIED on rival Shorts, see Picture editing)")):
         vals = [c.get(key) for c, r in allc]
         txt, d = _dist(vals, cw, "{:.0f}")
         agg["cut_" + key] = d
         L(f"- {label}: **{txt}**")
-    for key, label in (("out_lands_on", "Out-point lands on"), ("in_lands_on", "In-point lands on"), ("picture_kind", "Picture vs sound"),
+    for key, label in (("out_lands_on", "Out-point lands on"), ("in_lands_on", "In-point lands on"), ("picture_kind", "Picture vs sound (unverified)"),
                        ("curve", "Transition")):
         c = Counter()
         cv = Counter()
@@ -2177,6 +2352,29 @@ def report(controls=None):
         tot = sum(cv.values()) or 1
         agg["cut_" + key] = {k: {"n": c[k], "view_share": cv[k] / tot} for k in c}
         L(f"- {label}: " + ", ".join(f"{k} {c[k]} ({100 * cv[k] / tot:.0f}% of views)" for k in sorted(c, key=lambda k: -cv[k])))
+    L("")
+    L("### First in-point and last out-point of each Short (the edit every Short has)")
+    L("")
+    for key, label in (("head_before_first_onset_ms", "First frame before the first voiced sound (ms; negative = starts inside a word)"),
+                       ("tail_after_last_voice_ms", "Last sample after the last voiced sound (ms; negative = stops inside a word)"),
+                       ("fade_in_first_ms", "Fade-in at the head (ms)"), ("fade_out_last_ms", "Fade-out at the tail (ms)")):
+        vals = [(r.get("head_tail") or {}).get(key) for r in ok]
+        txt, d = _dist(vals, [V(r) for r in ok])
+        agg["edge_" + key] = d
+        L(f"- {label}: **{txt}**")
+    for key, label in (("first_in_lands_on", "Head lands on"), ("last_out_lands_on", "Tail lands on")):
+        c = Counter(str((r.get("head_tail") or {}).get(key)) for r in ok)
+        L(f"- {label}: " + ", ".join(f"{k} {v}" for k, v in c.most_common()))
+    L("")
+    L("### Every interior cut")
+    L("")
+    L("| Short | views | at s | removed s | label | out after word end ms | in before onset ms | join pause ms | fade out/in ms | curve | out lands on | in lands on | picture ms | pinned ms | removed words |")
+    L("|---|---:|---:|---:|---|---:|---:|---:|---|---|---|---|---:|---:|---|")
+    for c, r in sorted(allc, key=lambda x: (-V(x[1]), x[0]["short_t"])):
+        L(f"| {r['id']} | {int(V(r)):,} | {c['short_t']:.3f} | {c['removed_s']} | {c['label']} | {c.get('out_after_word_end_ms')} | "
+          f"{c.get('in_before_onset_ms')} | {c.get('join_pause_ms')} | {c.get('fade_out_ms')}/{c.get('fade_in_ms')} | {c.get('curve')} | "
+          f"{c.get('out_lands_on')} | {c.get('in_lands_on')} | {c.get('picture_offset_ms')} | {c.get('ambiguity_ms')} | "
+          f"{(c.get('removed_words') or '')[:80].replace('|', '/')} |")
     L("")
     # picture / captions / sound
     L("## Picture, captions, sound (per Short)")
@@ -2239,9 +2437,12 @@ def report(controls=None):
     rules.append(("15 ms fade out + in at every join", f"fade-out {fmt_ms(med('cut_fade_out_ms'))}, fade-in {fmt_ms(med('cut_fade_in_ms'))}", "compare"))
     rules.append(("picture and sound cut together", f"picture minus audio {fmt_ms(med('cut_picture_offset_ms'))}; kinds {agg.get('cut_picture_kind')}", "compare"))
     rules.append(("final tail 0.5 s then end card", f"video ends {fmt_ms(med('tail_after_last_word_ms'))} after the last word (source audio); Short runs {med('after_last_piece_s')} s past the last piece", "compare"))
+    rules.append(("head pad 50 ms / final tail 0.5 s at the Short's ends", f"head {fmt_ms(med('edge_head_before_first_onset_ms'))}, tail {fmt_ms(med('edge_tail_after_last_voice_ms'))} (negative = inside the word)", "compare"))
     for a_, b_, c_ in rules:
         L(f"| {a_} | {b_} | {c_} |")
     L("")
+    lines += picture_section(jload(RES / "picture" / "picture_study.json") or [])
+    lines += verdicts_section(ok, agg, controls, jload(RES / "picture" / "picture_study.json") or [])
     L("## Precision and limits")
     L("")
     L("- Offsets are sample-accurate (GCC-PHAT at 48 kHz, parabolic sub-sample peak; per-piece spread reported as `offset_spread_ms`). "
@@ -2265,6 +2466,359 @@ def report(controls=None):
     return agg
 
 
+# ---------------------------------------------------------------- picture study
+
+def _faces(frame, ident):
+    """[(x, y, w, h, who)] with who = 'boyd' / 'other' by face recognition
+    (tools/identity.py: YuNet + SFace against config/boyd_reference.npy)."""
+    rows = ident.faces_in(frame, score=0.7)
+    ref = _PIC_REF.get("ref")
+    out = []
+    for r in rows:
+        x, y, w, h = [float(v) for v in r[:4]]
+        if w < 18 or h < 18:
+            continue
+        try:
+            sc = ident.score_against(ident.embed(frame, r), ref)
+        except Exception:  # noqa: BLE001
+            sc = -1.0
+        out.append((x, y, w, h, "boyd" if sc >= ident.COSINE_SAME else "other", round(sc, 3)))
+    return out
+
+
+_PIC_REF = {}
+
+
+def _layout(frame, faces):
+    H, W = frame.shape[:2]
+    g = cv2_gray(frame)
+    gy = np.abs(np.diff(g.astype(np.int16), axis=0))
+    strong = (gy > 40).mean(axis=1)
+    div = [r for r in np.where(strong > 0.85)[0] if 0.4 * H < r < 0.6 * H]
+    tops = [f for f in faces if f[1] + f[3] / 2 < H / 2]
+    bots = [f for f in faces if f[1] + f[3] / 2 >= H / 2]
+    if len(faces) >= 3 and max(f[3] for f in faces) < 0.12 * H:
+        return "wide / Zoom grid"
+    if div or (tops and bots):
+        return "2-up stack"
+    if len(faces) == 1:
+        return "single close-up" if faces[0][3] >= 0.16 * H else "single speaker"
+    if len(faces) >= 2:
+        return "multi-face frame"
+    return "no face (document / text / b-roll)"
+
+
+def cv2_gray(frame):
+    import cv2
+    return cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+
+
+def _grab(mp4, idxs):
+    import cv2
+    cap = cv2.VideoCapture(str(mp4))
+    want = sorted(set(i for i in idxs if i >= 0))
+    out = {}
+    k = 0
+    wi = 0
+    while wi < len(want):
+        ok = cap.grab()
+        if not ok:
+            break
+        if k == want[wi]:
+            ok, fr = cap.retrieve()
+            if ok:
+                out[k] = fr
+            wi += 1
+        k += 1
+    cap.release()
+    return out
+
+
+def _speaking(r, t_short):
+    """Speaker label of the source word under short time t (via the pieces)."""
+    for p in r.get("pieces") or []:
+        if p["short_start"] - 0.02 <= t_short <= p["short_end"] + 0.02:
+            ts = t_short + (p["src_start"] - p["short_start"])
+            ws = r.get("src_words") or []
+            on = [w for w in ws if w["t"] - 0.05 <= ts <= w["e"] + 0.05]
+            if on:
+                return on[0].get("spk") or "unknown", True
+            near = [w for w in ws if abs(w["t"] - ts) < 0.8 or abs(w["e"] - ts) < 0.8]
+            if near:
+                w = min(near, key=lambda w: min(abs(w["t"] - ts), abs(w["e"] - ts)))
+                return (w.get("spk") or "unknown"), False
+            return None, False
+    return None, False
+
+
+def _timing(r, t, short_words):
+    """Where in the speech a picture event falls."""
+    before = [w for w in short_words if w["s"] <= t]
+    after = [w for w in short_words if w["s"] > t]
+    on = min(short_words, key=lambda w: abs(w["s"] - t)) if short_words else None
+    s_b, _ = _speaking(r, t - 0.35)
+    s_a, _ = _speaking(r, t + 0.35)
+    if s_b and s_a and s_b != s_a and "unknown" not in (s_b, s_a):
+        return "turn change", on
+    if on is not None and abs(on["s"] - t) <= 0.08:
+        return "on a word onset", on
+    if before and after and after[0]["s"] - before[-1]["e"] >= 0.2 and before[-1]["e"] <= t <= after[0]["s"]:
+        return "in a pause", on
+    if before and before[-1]["e"] > t:
+        return "mid-word", on
+    return "between words (no pause)", on
+
+
+def picture_study(top=10):
+    """For the top Shorts by views: every picture cut and zoom classified by
+    layout before/after, who is shown vs who is speaking, and timing against
+    the speech; before|after thumbnails under research/rival_shorts/picture/."""
+    import cv2
+    sys.path.insert(0, str(ROOT / "tools"))
+    import identity as ident  # noqa
+    _PIC_REF["ref"] = ident.load_reference()
+    rows = {r["id"]: r for r in (jload(WORK / "candidates.json") or [])}
+    res = []
+    for f in glob.glob(str(WORK / "shorts" / "*" / "result.json")):
+        r = jload(f)
+        if r and r.get("ok") and r.get("picture") and r["id"] in rows:
+            r["meta"] = rows[r["id"]]
+            res.append(r)
+    res.sort(key=lambda r: -r["meta"]["views"])
+    res = res[:top]
+    outdir = RES / "picture"
+    study = []
+    for r in res:
+        sid = r["id"]
+        mp4 = short_dir(sid) / "short.mp4"
+        sw = jload(short_dir(sid) / "short_words.json") or []
+        pic = r["picture"]
+        fps = pic.get("fps") or 30.0
+        audio_cuts = [c["short_t"] for c in r.get("cuts") or []]
+        ev = sorted(set(round(t, 4) for t in pic.get("cuts", []) + pic.get("cuts_top", []) + pic.get("cuts_bot", [])))
+        merged = []
+        for t in ev:                                     # one event per frame cluster
+            if merged and t - merged[-1] < 1.5 / fps:
+                continue
+            merged.append(t)
+        zooms = pic.get("zooms") or []
+        idx = []
+        for t in merged:
+            k = int(round(t * fps))
+            idx += [k - 2, k + 1]
+        for z in zooms:
+            k = int(round(z["t"] * fps))
+            idx += [k - 2, k + int(round((z.get("ramp_ms") or 33) / 1000 * fps)) + 1]
+        frames = _grab(mp4, idx)
+        d = outdir / sid
+        d.mkdir(parents=True, exist_ok=True)
+        cuts = []
+        for t in merged:
+            k = int(round(t * fps))
+            a, b = frames.get(k - 2), frames.get(k + 1)
+            if a is None or b is None:
+                continue
+            fa, fb = _faces(a, ident), _faces(b, ident)
+            la, lb = _layout(a, fa), _layout(b, fb)
+            spk, _ = _speaking(r, t)
+            timing, word = _timing(r, t, sw)
+            shown_b = sorted({x[4] for x in fb})
+            half = ("top" if t in pic.get("cuts_top", []) else "") + ("bot" if t in pic.get("cuts_bot", []) else "")
+            with_audio = any(abs(t - c) <= 0.7 for c in audio_cuts)
+            rel = ("speaker shown" if spk in shown_b and len(shown_b) == 1 else
+                   "both shown" if len(shown_b) >= 2 else
+                   "listener shown" if spk in ("boyd", "other") and shown_b and spk not in shown_b else
+                   "nobody recognisable" if not shown_b else "speaker unknown")
+            name = f"cut_{int(t * 1000):06d}.jpg"
+            th = 320
+            ta = cv2.resize(a, (int(a.shape[1] * th / a.shape[0]), th))
+            tb = cv2.resize(b, (int(b.shape[1] * th / b.shape[0]), th))
+            strip = np.concatenate([ta, np.full((th, 6, 3), 255, np.uint8), tb], axis=1)
+            cv2.imwrite(str(d / name), strip, [cv2.IMWRITE_JPEG_QUALITY, 70])
+            cuts.append({"t": t, "frame": k, "half_changed": half or "full", "with_audio_cut": with_audio,
+                         "layout_before": la, "layout_after": lb, "faces_after": [x[4] for x in fb],
+                         "speaking": spk, "shown_vs_speaking": rel, "timing": timing,
+                         "word": word["w"] if word else None,
+                         "vs_word_onset_ms": round((t - word["s"]) * 1000) if word else None, "thumb": f"picture/{sid}/{name}"})
+        # shot lengths between successive picture events
+        bounds = [0.0] + merged + [r["duration_s"]]
+        shots = [round(b_ - a_, 3) for a_, b_ in zip(bounds, bounds[1:]) if b_ - a_ > 0.02]
+        zz = []
+        for z in zooms:
+            k = int(round(z["t"] * fps))
+            fr = frames.get(k - 2)
+            who = None
+            if fr is not None:
+                H = fr.shape[0]
+                fs = [x for x in _faces(fr, ident) if (x[1] + x[3] / 2 < H / 2) == (z["half"] == "top")]
+                who = fs[0][4] if fs else None
+            tl = z.get("t_land", z["t"])
+            timing, word = _timing(r, tl, sw)
+            n_ = len(sw)
+            wi = sw.index(word) if word in sw else -1
+            key = bool(word and (SENTENCE.search(" ".join(norm_tokens(word["w"]))) or re.search(r"\d", word["w"])
+                                 or re.search(r"[.?!]$", word["w"]) or (wi >= 0 and wi >= 0.8 * n_)))
+            spk, _ = _speaking(r, tl)
+            zz.append({"t": z["t"], "t_land": tl, "kind": z["kind"], "direction": "in" if z["scale"] > 1 else "out",
+                       "scale": z["scale"], "ramp_ms": z.get("ramp_ms"), "half": z["half"], "who_in_tile": who,
+                       "speaking": spk, "timing": timing, "word": word["w"] if word else None,
+                       "vs_word_onset_ms": round((tl - word["s"]) * 1000) if word else None,
+                       "key_word_guess": key})
+        study.append({"id": sid, "views": r["meta"]["views"], "title": r["meta"]["title"], "channel": r["meta"]["channel"],
+                      "duration_s": r["duration_s"], "picture_events": len(merged), "cuts": cuts, "zooms": zz,
+                      "shots_s": shots, "layout_share": pic.get("layout_share")})
+        log(f"  picture {sid}: {len(cuts)} cuts, {len(zz)} zooms")
+    jdump(study, RES / "picture" / "picture_study.json")
+    return study
+
+
+def verdicts_section(ok, agg, controls, study):
+    """Every measured pattern as ADOPT / REJECT / BEAT, with its evidence.
+    Nathan 2026-09-28: 'i dont want you anchoring anything especially if its
+    retarded youre sopposed to mog still' - averages are not rules."""
+    if not ok:
+        return []
+    V = lambda r: float(r["meta"].get("views") or 0)
+    tv = sum(V(r) for r in ok) or 1
+    n = len(ok)
+    one = [r for r in ok if r["summary"]["n_cuts"] == 0]
+    durs = [r["summary"]["duration_s"] for r in ok]
+    dmed = wpercentile(durs, [V(r) for r in ok], [0.25, 0.5, 0.75])
+    ends = [r for r in ok if r["summary"].get("end_kind") == "sentence/consequence"]
+    hts = [r.get("head_tail") or {} for r in ok]
+    hb = [h.get("head_before_first_onset_ms") for h in hts if h.get("head_before_first_onset_ms") is not None]
+    tb = [h.get("tail_after_last_voice_ms") for h in hts if h.get("tail_after_last_voice_ms") is not None]
+    snd = [(r.get("sound") or {}) for r in ok]
+    lufs = [x.get("lufs_i") for x in snd if x.get("lufs_i") is not None]
+    tp = [x.get("true_peak_dbfs") for x in snd if x.get("true_peak_dbfs") is not None]
+    own = (controls.get("own") or {}).get("sound") or {}
+    titles = [r["meta"].get("title") or "" for r in ok]
+    spam = sum(1 for t in titles if t.count("#") >= 3)
+    rows = [
+        ("Story", "One continuous stretch of the stream, no interior cut",
+         f"{len(one)}/{n} Shorts, {100 * sum(V(r) for r in one) / tv:.0f}% of views",
+         "ADOPT", "The exchange plays uninterrupted, so it reads as real. Default to one continuous stretch; cut inside it only to drop dead air or paperwork, never to chop the argument."),
+        ("Story", "Length",
+         f"views-weighted median {dmed[1]:.1f} s (IQR {dmed[0]:.1f}..{dmed[2]:.1f}); {sum(1 for d in durs if 45 <= d <= 59)}/{n} inside 45-59 s",
+         "ADOPT (as a range, not a target)", "Let the exchange set the length: start on the press, stop on the consequence. The forced 45-59 s window is gone (spec)."),
+        ("Story", "Ends on the sentence / consequence",
+         f"{len(ends)}/{n} Shorts, {100 * sum(V(r) for r in ends) / tv:.0f}% of views",
+         "ADOPT", f"The biggest hit ends on: {max(ok, key=V)['summary'].get('end_kind')}. The consequence is the payoff; ending there is not a rival quirk."),
+        ("Story", "Chronological", f"{sum(1 for r in ok if r['summary']['chronological'])}/{n}", "ADOPT", "No teasers or reordering among the winners measured."),
+        ("Cut craft", "First frame starts inside a word",
+         f"{sum(1 for x in hb if x < 0)}/{len(hb)} start inside voiced sound (median {np.median(hb):.0f} ms)" if hb else "n/a",
+         "REJECT", "A clipped first syllable is sloppiness. BEAT: first frame 30-80 ms before the first onset, no fade (they use none either)."),
+        ("Cut craft", "Last sample inside a word",
+         f"{sum(1 for x in tb if x < 0)}/{len(tb)} end inside voiced sound (median {np.median(tb):.0f} ms)" if tb else "n/a",
+         "REJECT", "BEAT: let the last word ring out 150-300 ms, then the end card - never cut the consequence line's last syllable."),
+        ("Sound", "Loudness / clipping",
+         f"median {np.median(lufs):.1f} LUFS, true peak median {np.median(tp):.1f} dBFS, {sum(1 for x in tp if x > 0)}/{len(tp)} over 0 dBFS; ours {own.get('lufs_i')} LUFS / {own.get('true_peak_dbfs')} dBTP" if lufs else "n/a",
+         "BEAT", "Being louder than our -14.6 LUFS is plausibly part of the scroll-stop, clipping is not: master near -10 LUFS with a true-peak limiter at -1 dBTP."),
+        ("Packaging", "Hashtag-stuffed titles", f"{spam}/{n} titles carry 3+ hashtags", "REJECT", "Spam titles; packaging stays under SPEC §5."),
+    ]
+    if study:
+        po = [c for s in study for c in s["cuts"] if not c["with_audio_cut"]]
+        shots = [x for s in study for x in s["shots_s"]]
+        tc = sum(1 for c in po if c["timing"] == "turn change")
+        sp = sum(1 for c in po if c["shown_vs_speaking"] == "speaker shown")
+        ls = sum(1 for c in po if c["shown_vs_speaking"] == "listener shown")
+        zi = [z for s in study for z in s["zooms"] if z["direction"] == "in"]
+        rows += [
+            ("Picture", "Picture-only cuts over continuous audio",
+             "NOT MEASURED reliably on rival Shorts (caption cards and motion trigger the detector; see the detector check). The frames checked by eye on the two biggest Shorts show a static 2-up with changing captions",
+             "UNDECIDED", "Measure by source-frame matching before deciding anything."),
+            ("Picture", "Punch-ins (step zoom, then back out)",
+             (f"{len(zi)} zoom-ins in {sum(1 for s in study if any(z['direction'] == 'in' for z in s['zooms']))}/{len(study)} Shorts; "
+              f"scale median {np.median([z['scale'] for z in zi]):.3f}; {sum(1 for z in zi if z['kind'] == 'step')} instant steps; "
+              f"on Boyd's tile {sum(1 for z in zi if z['who_in_tile'] == 'boyd')}/{len(zi)}; lands vs nearest word onset median "
+              f"{np.median([z['vs_word_onset_ms'] for z in zi if z['vs_word_onset_ms'] is not None]):.0f} ms, "
+              f"|<=70 ms| {sum(1 for z in zi if z['vs_word_onset_ms'] is not None and abs(z['vs_word_onset_ms']) <= 70)}/{len(zi)}") if zi else "none",
+             "ADOPT the timing, BEAT the choice", "Instant punch on a word onset (+-1 frame), on the speaking tile. Rivals punch on any word; we punch on the line's key word (the number, the sentence, the burn) and only there."),
+        ]
+    L = ["## Patterns: ADOPT / REJECT / BEAT", "",
+         "Nathan, 2026-09-28: *\"i dont want you anchoring anything especially if its retarded youre sopposed to mog still\"*. "
+         "These are hypotheses from the rivals' hits, not rules; each says what we do instead.", "",
+         "| Area | Pattern | Evidence (aligned Shorts) | Verdict | What we do |", "|---|---|---|---|---|"]
+    for a_, b_, c_, d_, e_ in rows:
+        L.append(f"| {a_} | {b_} | {c_} | **{d_}** | {e_} |")
+    L.append("")
+    return L
+
+
+def picture_section(study):
+    """Markdown for REPORT.md: measured picture editing, each pattern marked
+    ADOPT / REJECT / BEAT (spec/REVERSE_EDIT.md 'Evidence, not a template')."""
+    L = []
+    if not study:
+        return L
+    allc = [(c, s) for s in study for c in s["cuts"]]
+    po = [(c, s) for c, s in allc if not c["with_audio_cut"]]
+    W = lambda s: float(s["views"])
+    L.append("## Picture editing (top %d Shorts by views)" % len(study))
+    L.append("")
+    L.append("Frames before|after every picture change: `research/rival_shorts/picture/<id>/cut_<ms>.jpg`; "
+             "all rows in `research/rival_shorts/picture/picture_study.json`. Faces: YuNet + SFace against Boyd's "
+             "reference (tools/identity.py); speaker: Boyd's voice reference on the source words. No human has "
+             "checked these labels yet - look at the thumbnails before trusting a count.")
+    L.append("")
+    ctl = jload(RES / "controls.json") or {}
+    po_ = (ctl.get("own") or {}).get("picture_cut_detector") or {}
+    ps_ = (ctl.get("synthetic") or {}).get("picture_cut_detector") or {}
+    L.append(f"**Detector check first.** Picture-change detection (one-frame decorrelation of the text-masked frame, per half) "
+             f"found {po_.get('found')}/{po_.get('of')} known picture changes on our own render (false positives at {po_.get('false_positives_s')}) "
+             f"and {ps_.get('found')}/{ps_.get('of')} on the synthetic Short (false positives {ps_.get('false_positives_s')}). "
+             "Jump cuts inside one static camera change the frame by < 1 %, the same order as a caption card appearing, so "
+             "**picture-only cut counts below are NOT reliable measurements**; the thumbnails are there to be looked at. The "
+             "interim report's '4-132 picture-only cuts per Short' came from an older diff detector and were caption "
+             "highlights and hand motion (checked by eye on WnBftaB_GGw and mMiPmSnZfPk: static 2-up, captions changing). "
+             "Punch-in zooms ARE reliable: 3/3 on our render at the right frame and scale (1.078-1.098 vs 1.08 configured), "
+             "1/1 on the synthetic (1.152 vs 1.15). The fix for cuts is to compare every Short frame with the source frame the "
+             "audio alignment says it should show (needs the source video sections) - next step.")
+    L.append("")
+    L.append("| Short | views | dur s | picture changes (unverified) | with audio cut | shots: median s (IQR) | layouts after a change | shown vs speaking | timing | zooms in/out |")
+    L.append("|---|---:|---:|---:|---:|---|---|---|---|---|")
+    for s in study:
+        sh = s["shots_s"]
+        q = np.percentile(sh, [25, 50, 75]) if sh else [float("nan")] * 3
+        lay = Counter(c["layout_after"] for c in s["cuts"])
+        rel = Counter(c["shown_vs_speaking"] for c in s["cuts"])
+        tim = Counter(c["timing"] for c in s["cuts"])
+        zi = sum(1 for z in s["zooms"] if z["direction"] == "in")
+        zo = len(s["zooms"]) - zi
+        L.append(f"| [{s['id']}](https://www.youtube.com/shorts/{s['id']}) | {s['views']:,} | {s['duration_s']:.1f} | {len(s['cuts'])} | "
+                 f"{sum(1 for c in s['cuts'] if c['with_audio_cut'])} | {q[1]:.1f} ({q[0]:.1f}..{q[2]:.1f}) | "
+                 + ", ".join(f"{k} {v}" for k, v in lay.most_common(3)) + " | "
+                 + ", ".join(f"{k} {v}" for k, v in rel.most_common(3)) + " | "
+                 + ", ".join(f"{k} {v}" for k, v in tim.most_common(3)) + f" | {zi}/{zo} |")
+    L.append("")
+    shots = [(x, W(s)) for s in study for x in s["shots_s"]]
+    txt, _ = _dist([x for x, _ in shots], [w for _, w in shots], "{:.1f}")
+    L.append(f"- Shot length between picture changes (s): **{txt}**")
+    tim = Counter()
+    timv = Counter()
+    for c, s in po:
+        tim[c["timing"]] += 1
+        timv[c["timing"]] += W(s)
+    tv = sum(timv.values()) or 1
+    L.append("- Picture-only changes happen: " + ", ".join(f"{k} {tim[k]} ({100 * timv[k] / tv:.0f}% of views)" for k in sorted(tim, key=lambda k: -timv[k])))
+    rel = Counter(c["shown_vs_speaking"] for c, s in po)
+    L.append("- After the change the frame shows: " + ", ".join(f"{k} {v}" for k, v in rel.most_common()))
+    lay = Counter((c["layout_before"], c["layout_after"]) for c, s in po)
+    L.append("- Layout before -> after: " + ", ".join(f"{a} -> {b} {v}" for (a, b), v in lay.most_common(6)))
+    on = [c["vs_word_onset_ms"] for c, s in po if c["vs_word_onset_ms"] is not None and c["timing"] != "in a pause"]
+    if on:
+        L.append(f"- Picture change vs the nearest word onset (ms): median {np.median(on):.0f}, IQR {np.percentile(on, 25):.0f}..{np.percentile(on, 75):.0f} (n={len(on)})")
+    zz = [(z, s) for s in study for z in s["zooms"]]
+    if zz:
+        zi = [z for z, s in zz if z["direction"] == "in"]
+        L.append(f"- Zooms: {len(zz)} in {sum(1 for s in study if s['zooms'])}/{len(study)} Shorts; in {len(zi)}, out {len(zz) - len(zi)}; "
+                 f"scale median {np.median([z['scale'] for z, s in zz]):.3f}; steps {sum(1 for z, s in zz if z['kind'] == 'step')}, ramps {sum(1 for z, s in zz if z['kind'] == 'ramp')}; "
+                 f"zoom-in lands vs word onset median {np.median([z['vs_word_onset_ms'] for z in zi if z['vs_word_onset_ms'] is not None] or [float('nan')]):.0f} ms; "
+                 f"on a key-word guess {sum(1 for z in zi if z['key_word_guess'])}/{len(zi)}; tile shows the speaker {sum(1 for z in zi if z['who_in_tile'] and z['who_in_tile'] == z['speaking'])}/{len(zi)}.")
+    L.append("")
+    return L
+
+
 # ---------------------------------------------------------------- CLI
 
 def main():
@@ -2279,6 +2833,8 @@ def main():
     rn.add_argument("--force", action="store_true")
     rn.add_argument("--no-report", action="store_true")
     sub.add_parser("control")
+    ps = sub.add_parser("picture")
+    ps.add_argument("--top", type=int, default=10)
     sub.add_parser("report")
     a = ap.parse_args()
     if a.cmd == "collect":
@@ -2312,6 +2868,9 @@ def main():
         log(json.dumps({"own_max_err_ms": own["max_abs_interior_cut_err_ms"], "own_const_delay_ms": own["constant_audio_delay_ms"],
                         "neg": [(t["test"][:40], t["matched"]) for t in neg["tests"]],
                         "syn_rows": syn["rows"]}, indent=1, default=_js))
+    elif a.cmd == "picture":
+        picture_study(a.top)
+        report()
     elif a.cmd == "report":
         report()
 

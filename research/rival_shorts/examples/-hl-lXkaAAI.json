@@ -1,0 +1,2074 @@
+{
+ "id": "-hl-lXkaAAI",
+ "url": "https://www.youtube.com/shorts/-hl-lXkaAAI",
+ "channel": "Court Of Justice",
+ "title": "DWI Mother With Kids #courtroomdrama #judgestephanieboyd #probation #dwi #justiceserved",
+ "views": 27000,
+ "views_rel_channel": 1.42,
+ "source": {
+  "video_id": "v3QrIMqtvmg",
+  "span": [
+   6521.7,
+   6608.97
+  ],
+  "url": "https://www.youtube.com/watch?v=v3QrIMqtvmg&t=6521"
+ },
+ "summary": {
+  "n_pieces": 1,
+  "duration_s": 47.58,
+  "n_cuts": 0,
+  "cuts_per_10s": 0.0,
+  "max_cuts_in_10s": 0,
+  "median_piece_s": 47.27,
+  "min_piece_s": 47.27,
+  "max_piece_s": 47.27,
+  "pieces_under_1_8s": 0,
+  "kept_source_s": 47.27,
+  "removed_s": 0,
+  "source_span_s": 47.27,
+  "reordered": false,
+  "chronological": true,
+  "removal_labels": {},
+  "removed_by_label_s": {},
+  "open_words": "husband according to this was unfaithful so you decide to drink and have your",
+  "open_speaker": "boyd",
+  "open_mid_sentence": true,
+  "open_is_question": false,
+  "open_s_into_boyd_turn": 11.76,
+  "open_kind": "boyd statement",
+  "last_words": "any children but what I do know is two-year-old four-year-old can't make decisions on their own",
+  "end_speaker": "defendant",
+  "end_kind": "sentence/consequence",
+  "tail_after_last_word_ms": -121.6,
+  "head_before_first_word_ms": -7.9,
+  "after_last_piece_s": 0.04
+ },
+ "pieces": [
+  {
+   "short_start": 0.2707,
+   "short_end": 47.5362,
+   "src_start": 6541.7014,
+   "src_end": 6588.9669,
+   "len_s": 47.265,
+   "offset_s": 6541.43066,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 6.25,
+   "ncc": 0.995,
+   "explained": 0.963,
+   "speed_drift_ppm": 78.5,
+   "gain_db": 8.8,
+   "residual_db": -14.2,
+   "start_amb_ms": 43.75,
+   "end_amb_ms": 0.0
+  }
+ ],
+ "cuts": [],
+ "ending": {
+  "last_source_audio_s": 47.5362,
+  "video_end_s": 47.578,
+  "last_word": "own.",
+  "last_word_end_s": 47.16,
+  "video_end_after_last_word_ms": 418
+ },
+ "picture": {
+  "zooms": [],
+  "layouts": [
+   {
+    "t": 0.25,
+    "dividers_pct": []
+   },
+   {
+    "t": 17.33,
+    "dividers_pct": [
+     45
+    ]
+   },
+   {
+    "t": 19.42,
+    "dividers_pct": []
+   },
+   {
+    "t": 26.5,
+    "dividers_pct": [
+     45
+    ]
+   },
+   {
+    "t": 28.17,
+    "dividers_pct": []
+   }
+  ],
+  "holds": [],
+  "picture_only_cuts": [],
+  "fps": 60.0,
+  "size": [
+   720,
+   1280
+  ]
+ },
+ "captions": {
+  "band_rows_pct": [
+   43,
+   47
+  ],
+  "on_fraction": 1.0,
+  "words_per_card_median": 3.0,
+  "highlight_events_per_word": 0.08
+ },
+ "sound": {
+  "lufs_i": -13.7,
+  "lra": 7.5,
+  "true_peak_dbfs": 0.0
+ },
+ "residual_under_speech_db": -14.2,
+ "nonsource": [],
+ "lines": [
+  {
+   "t0": 6521.8,
+   "t1": 6529.32,
+   "speaker": "boyd",
+   "text": "know what ends up happening when they have an accident they're just fine they walk away without a scrape usually the person who ends up getting killed is the passenger",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 30
+  },
+  {
+   "t0": 6529.32,
+   "t1": 6530.32,
+   "speaker": "defendant",
+   "text": "or",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6530.32,
+   "t1": 6545.74,
+   "speaker": "boyd",
+   "text": "somebody that they hit just the person who's trying to go to a lunch date or dinner they get hit and the drunk drivers okay and then they come in boohooing and crying so your husband according to this was unfaithful so you decide to",
+   "status": "partial",
+   "kept_words": 11,
+   "words": 45
+  },
+  {
+   "t0": 6545.74,
+   "t1": 6546.94,
+   "speaker": "defendant",
+   "text": "drink",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6547.06,
+   "t1": 6549.64,
+   "speaker": "boyd",
+   "text": "and have your two children in a vehicle while you're",
+   "status": "kept",
+   "kept_words": 10,
+   "words": 10
+  },
+  {
+   "t0": 6549.64,
+   "t1": 6550.84,
+   "speaker": "defendant",
+   "text": "drunk",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6551.019,
+   "t1": 6558.039,
+   "speaker": "boyd",
+   "text": "and I read the police report so what ends up happening you get arrested and the husband who you said was cheating on you comes and picks picks up the",
+   "status": "kept",
+   "kept_words": 30,
+   "words": 30
+  },
+  {
+   "t0": 6558.039,
+   "t1": 6559.239,
+   "speaker": "defendant",
+   "text": "children",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6560.499,
+   "t1": 6562.419,
+   "speaker": "boyd",
+   "text": "so are you still in a relationship with",
+   "status": "kept",
+   "kept_words": 8,
+   "words": 8
+  },
+  {
+   "t0": 6562.419,
+   "t1": 6563.619,
+   "speaker": "defendant",
+   "text": "him",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6564.7,
+   "t1": 6565.06,
+   "speaker": "unknown",
+   "text": "and",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6565.06,
+   "t1": 6567.219,
+   "speaker": "boyd",
+   "text": "you you're working on things",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 6569.26,
+   "t1": 6569.68,
+   "speaker": "unknown",
+   "text": "see",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6569.68,
+   "t1": 6570.519,
+   "speaker": "boyd",
+   "text": "here's the thing",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 6570.519,
+   "t1": 6571.419,
+   "speaker": "unknown",
+   "text": "in",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6571.419,
+   "t1": 6582.64,
+   "speaker": "boyd",
+   "text": "relationships you have choices to make and I guess your choice is to stay with him but in a relationship when you have children and people may disagree with me on saying this because I don't have any children",
+   "status": "kept",
+   "kept_words": 39,
+   "words": 39
+  },
+  {
+   "t0": 6582.64,
+   "t1": 6583.24,
+   "speaker": "unknown",
+   "text": "but",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6583.24,
+   "t1": 6588.459,
+   "speaker": "boyd",
+   "text": "what I do know is two-year-old four-year-old can't make decisions on their",
+   "status": "kept",
+   "kept_words": 12,
+   "words": 12
+  },
+  {
+   "t0": 6588.459,
+   "t1": 6589.419,
+   "speaker": "defendant",
+   "text": "own",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6589.419,
+   "t1": 6590.08,
+   "speaker": "unknown",
+   "text": "and",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6590.08,
+   "t1": 6596.74,
+   "speaker": "boyd",
+   "text": "so in relationships when you have children and those children can't support themselves and be on their own",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 18
+  },
+  {
+   "t0": 6596.74,
+   "t1": 6597.4,
+   "speaker": "defendant",
+   "text": "you",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6597.4,
+   "t1": 6602.08,
+   "speaker": "boyd",
+   "text": "should be putting them first and putting them first was not driving with them you understand",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 16
+  },
+  {
+   "t0": 6602.82,
+   "t1": 6603.959,
+   "speaker": "boyd",
+   "text": "yes",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6603.959,
+   "t1": 6604.959,
+   "speaker": "unknown",
+   "text": "sure",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6604.959,
+   "t1": 6606.159,
+   "speaker": "defendant",
+   "text": "yes",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6607.539,
+   "t1": 6608.2,
+   "speaker": "defendant",
+   "text": "I just",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 6608.2,
+   "t1": 6608.8,
+   "speaker": "unknown",
+   "text": "wanted to say",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 6608.8,
+   "t1": 6609.34,
+   "speaker": "defendant",
+   "text": "like",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  }
+ ],
+ "source_transcript": [
+  {
+   "t": 6521.8,
+   "e": 6521.919,
+   "w": "know",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6521.919,
+   "e": 6522.039,
+   "w": "what",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.039,
+   "e": 6522.28,
+   "w": "ends",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.28,
+   "e": 6522.34,
+   "w": "up",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.34,
+   "e": 6522.58,
+   "w": "happening",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.58,
+   "e": 6522.7,
+   "w": "when",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.7,
+   "e": 6522.88,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.88,
+   "e": 6522.999,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6522.999,
+   "e": 6523.12,
+   "w": "an",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6523.12,
+   "e": 6523.3,
+   "w": "accident",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6523.3,
+   "e": 6523.959,
+   "w": "they're",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6523.959,
+   "e": 6524.2,
+   "w": "just",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6524.2,
+   "e": 6524.38,
+   "w": "fine",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6524.38,
+   "e": 6524.919,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6524.919,
+   "e": 6525.1,
+   "w": "walk",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6525.1,
+   "e": 6525.22,
+   "w": "away",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6525.22,
+   "e": 6525.519,
+   "w": "without",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6525.519,
+   "e": 6525.76,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6525.76,
+   "e": 6526.12,
+   "w": "scrape",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6526.12,
+   "e": 6526.66,
+   "w": "usually",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6526.66,
+   "e": 6526.84,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6526.84,
+   "e": 6527.019,
+   "w": "person",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6527.019,
+   "e": 6527.2,
+   "w": "who",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6527.2,
+   "e": 6527.56,
+   "w": "ends",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6527.56,
+   "e": 6527.62,
+   "w": "up",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6527.62,
+   "e": 6527.8,
+   "w": "getting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6527.8,
+   "e": 6528.28,
+   "w": "killed",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6528.28,
+   "e": 6528.519,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6528.519,
+   "e": 6528.76,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6528.76,
+   "e": 6529.32,
+   "w": "passenger",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6529.32,
+   "e": 6530.32,
+   "w": "or",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6530.32,
+   "e": 6530.62,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6530.62,
+   "e": 6530.979,
+   "w": "that",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6530.979,
+   "e": 6531.22,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6531.22,
+   "e": 6531.459,
+   "w": "hit",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6531.459,
+   "e": 6531.82,
+   "w": "just",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6531.82,
+   "e": 6531.999,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6531.999,
+   "e": 6532.12,
+   "w": "person",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6532.12,
+   "e": 6532.36,
+   "w": "who's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6532.36,
+   "e": 6532.6,
+   "w": "trying",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6532.6,
+   "e": 6532.78,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6532.78,
+   "e": 6533.08,
+   "w": "go",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6533.08,
+   "e": 6533.68,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6533.68,
+   "e": 6533.979,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6533.979,
+   "e": 6534.16,
+   "w": "lunch",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6534.16,
+   "e": 6534.4,
+   "w": "date",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6534.4,
+   "e": 6534.7,
+   "w": "or",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6534.7,
+   "e": 6534.88,
+   "w": "dinner",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6534.88,
+   "e": 6535.18,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6535.18,
+   "e": 6535.3,
+   "w": "get",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6535.3,
+   "e": 6535.479,
+   "w": "hit",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6535.479,
+   "e": 6535.72,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6535.72,
+   "e": 6535.84,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6535.84,
+   "e": 6536.08,
+   "w": "drunk",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6536.08,
+   "e": 6536.56,
+   "w": "drivers",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6536.56,
+   "e": 6536.68,
+   "w": "okay",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6536.68,
+   "e": 6537.16,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6537.16,
+   "e": 6537.28,
+   "w": "then",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6537.28,
+   "e": 6537.459,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6537.459,
+   "e": 6537.64,
+   "w": "come",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6537.64,
+   "e": 6537.82,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6537.82,
+   "e": 6538.539,
+   "w": "boohooing",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6538.539,
+   "e": 6538.66,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6538.66,
+   "e": 6539.68,
+   "w": "crying",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6539.68,
+   "e": 6540.88,
+   "w": "so",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6541.3,
+   "e": 6542.08,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6542.08,
+   "e": 6542.34,
+   "w": "husband",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6542.34,
+   "e": 6543.34,
+   "w": "according",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6543.34,
+   "e": 6543.459,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6543.459,
+   "e": 6543.7,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6543.7,
+   "e": 6544.18,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6544.18,
+   "e": 6544.84,
+   "w": "unfaithful",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6544.84,
+   "e": 6545.08,
+   "w": "so",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6545.08,
+   "e": 6545.32,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6545.32,
+   "e": 6545.56,
+   "w": "decide",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6545.56,
+   "e": 6545.74,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6545.74,
+   "e": 6546.94,
+   "w": "drink",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6547.06,
+   "e": 6547.72,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6547.72,
+   "e": 6547.9,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6547.9,
+   "e": 6548.14,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6548.14,
+   "e": 6548.32,
+   "w": "two",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6548.32,
+   "e": 6548.499,
+   "w": "children",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6548.499,
+   "e": 6548.8,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6548.8,
+   "e": 6548.919,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6548.919,
+   "e": 6549.16,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6549.16,
+   "e": 6549.459,
+   "w": "while",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6549.459,
+   "e": 6549.64,
+   "w": "you're",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6549.64,
+   "e": 6550.84,
+   "w": "drunk",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6551.019,
+   "e": 6551.499,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6551.499,
+   "e": 6551.56,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6551.56,
+   "e": 6551.74,
+   "w": "read",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6551.74,
+   "e": 6551.979,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6551.979,
+   "e": 6552.22,
+   "w": "police",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6552.22,
+   "e": 6552.4,
+   "w": "report",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6552.4,
+   "e": 6552.7,
+   "w": "so",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6552.7,
+   "e": 6552.82,
+   "w": "what",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6552.82,
+   "e": 6553.12,
+   "w": "ends",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6553.12,
+   "e": 6553.18,
+   "w": "up",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6553.18,
+   "e": 6553.479,
+   "w": "happening",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6553.479,
+   "e": 6553.66,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6553.66,
+   "e": 6553.78,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6553.78,
+   "e": 6554.26,
+   "w": "arrested",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6554.26,
+   "e": 6554.499,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6554.499,
+   "e": 6554.68,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6554.68,
+   "e": 6554.86,
+   "w": "husband",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6554.86,
+   "e": 6555.22,
+   "w": "who",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6555.22,
+   "e": 6555.34,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6555.34,
+   "e": 6555.519,
+   "w": "said",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6555.519,
+   "e": 6555.76,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6555.76,
+   "e": 6556.06,
+   "w": "cheating",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6556.06,
+   "e": 6556.24,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6556.24,
+   "e": 6556.36,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6556.36,
+   "e": 6556.959,
+   "w": "comes",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6556.959,
+   "e": 6557.08,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6557.08,
+   "e": 6557.38,
+   "w": "picks",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6557.38,
+   "e": 6557.8,
+   "w": "picks",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6557.8,
+   "e": 6557.86,
+   "w": "up",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6557.86,
+   "e": 6558.039,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6558.039,
+   "e": 6559.239,
+   "w": "children",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6560.499,
+   "e": 6561.039,
+   "w": "so",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6561.039,
+   "e": 6561.16,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6561.16,
+   "e": 6561.34,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6561.34,
+   "e": 6561.459,
+   "w": "still",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6561.459,
+   "e": 6561.64,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6561.64,
+   "e": 6561.76,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6561.76,
+   "e": 6562.18,
+   "w": "relationship",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6562.18,
+   "e": 6562.419,
+   "w": "with",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6562.419,
+   "e": 6563.619,
+   "w": "him",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6564.7,
+   "e": 6565.06,
+   "w": "and",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6565.06,
+   "e": 6565.24,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6565.24,
+   "e": 6565.479,
+   "w": "you're",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6565.479,
+   "e": 6565.72,
+   "w": "working",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6565.72,
+   "e": 6566.019,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6566.019,
+   "e": 6567.219,
+   "w": "things",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6569.26,
+   "e": 6569.68,
+   "w": "see",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6569.68,
+   "e": 6570.22,
+   "w": "here's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6570.22,
+   "e": 6570.34,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6570.34,
+   "e": 6570.519,
+   "w": "thing",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6570.519,
+   "e": 6571.419,
+   "w": "in",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6571.419,
+   "e": 6572.2,
+   "w": "relationships",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6572.2,
+   "e": 6572.56,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6572.56,
+   "e": 6572.74,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6572.74,
+   "e": 6573.1,
+   "w": "choices",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6573.1,
+   "e": 6573.459,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6573.459,
+   "e": 6573.58,
+   "w": "make",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6573.58,
+   "e": 6574.18,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6574.18,
+   "e": 6574.3,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6574.3,
+   "e": 6574.419,
+   "w": "guess",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6574.419,
+   "e": 6574.66,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6574.66,
+   "e": 6574.84,
+   "w": "choice",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6574.84,
+   "e": 6575.019,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6575.019,
+   "e": 6575.2,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6575.2,
+   "e": 6575.38,
+   "w": "stay",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6575.38,
+   "e": 6575.56,
+   "w": "with",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6575.56,
+   "e": 6575.74,
+   "w": "him",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6575.74,
+   "e": 6576.94,
+   "w": "but",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6577.479,
+   "e": 6578.08,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6578.08,
+   "e": 6578.26,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6578.26,
+   "e": 6578.62,
+   "w": "relationship",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6578.62,
+   "e": 6578.919,
+   "w": "when",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6578.919,
+   "e": 6579.1,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6579.1,
+   "e": 6579.22,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6579.22,
+   "e": 6579.519,
+   "w": "children",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6579.519,
+   "e": 6579.82,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6579.82,
+   "e": 6579.999,
+   "w": "people",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6579.999,
+   "e": 6580.24,
+   "w": "may",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6580.24,
+   "e": 6580.66,
+   "w": "disagree",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6580.66,
+   "e": 6580.78,
+   "w": "with",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6580.78,
+   "e": 6580.9,
+   "w": "me",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6580.9,
+   "e": 6581.08,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6581.08,
+   "e": 6581.439,
+   "w": "saying",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6581.439,
+   "e": 6581.56,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6581.56,
+   "e": 6581.74,
+   "w": "because",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6581.74,
+   "e": 6581.979,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6581.979,
+   "e": 6582.1,
+   "w": "don't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6582.1,
+   "e": 6582.22,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6582.22,
+   "e": 6582.4,
+   "w": "any",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6582.4,
+   "e": 6582.64,
+   "w": "children",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6582.64,
+   "e": 6583.24,
+   "w": "but",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6583.24,
+   "e": 6583.419,
+   "w": "what",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6583.419,
+   "e": 6583.6,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6583.6,
+   "e": 6583.72,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6583.72,
+   "e": 6583.9,
+   "w": "know",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6583.9,
+   "e": 6584.499,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6584.499,
+   "e": 6585.4,
+   "w": "two-year-old",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6585.4,
+   "e": 6586.6,
+   "w": "four-year-old",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6586.72,
+   "e": 6587.26,
+   "w": "can't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6587.26,
+   "e": 6587.499,
+   "w": "make",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6587.499,
+   "e": 6587.979,
+   "w": "decisions",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6587.979,
+   "e": 6588.28,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6588.28,
+   "e": 6588.459,
+   "w": "their",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6588.459,
+   "e": 6589.419,
+   "w": "own",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6589.419,
+   "e": 6590.08,
+   "w": "and",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6590.08,
+   "e": 6590.919,
+   "w": "so",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6590.919,
+   "e": 6591.459,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6591.459,
+   "e": 6592.24,
+   "w": "relationships",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6592.24,
+   "e": 6592.6,
+   "w": "when",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6592.6,
+   "e": 6592.78,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6592.78,
+   "e": 6592.9,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6592.9,
+   "e": 6593.26,
+   "w": "children",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6593.26,
+   "e": 6593.68,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6593.68,
+   "e": 6593.919,
+   "w": "those",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6593.919,
+   "e": 6594.16,
+   "w": "children",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6594.16,
+   "e": 6594.7,
+   "w": "can't",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6594.7,
+   "e": 6594.939,
+   "w": "support",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6594.939,
+   "e": 6595.539,
+   "w": "themselves",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6595.539,
+   "e": 6596.019,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6596.019,
+   "e": 6596.2,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6596.2,
+   "e": 6596.439,
+   "w": "on",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6596.439,
+   "e": 6596.62,
+   "w": "their",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6596.62,
+   "e": 6596.74,
+   "w": "own",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6596.74,
+   "e": 6597.4,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6597.4,
+   "e": 6597.519,
+   "w": "should",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6597.519,
+   "e": 6597.58,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6597.58,
+   "e": 6597.939,
+   "w": "putting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6597.939,
+   "e": 6598.06,
+   "w": "them",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6598.06,
+   "e": 6598.3,
+   "w": "first",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6598.3,
+   "e": 6598.66,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6598.66,
+   "e": 6598.959,
+   "w": "putting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6598.959,
+   "e": 6599.08,
+   "w": "them",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6599.08,
+   "e": 6599.32,
+   "w": "first",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6599.32,
+   "e": 6599.62,
+   "w": "was",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6599.62,
+   "e": 6599.86,
+   "w": "not",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6599.86,
+   "e": 6600.16,
+   "w": "driving",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6600.16,
+   "e": 6600.459,
+   "w": "with",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6600.459,
+   "e": 6600.64,
+   "w": "them",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6600.64,
+   "e": 6600.88,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6600.88,
+   "e": 6602.08,
+   "w": "understand",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6602.82,
+   "e": 6603.959,
+   "w": "yes",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6603.959,
+   "e": 6604.959,
+   "w": "sure",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6604.959,
+   "e": 6606.159,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6607.539,
+   "e": 6608.019,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6608.019,
+   "e": 6608.2,
+   "w": "just",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6608.2,
+   "e": 6608.38,
+   "w": "wanted",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6608.38,
+   "e": 6608.62,
+   "w": "to",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6608.62,
+   "e": 6608.8,
+   "w": "say",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6608.8,
+   "e": 6609.34,
+   "w": "like",
+   "spk": "defendant",
+   "kept": false
+  }
+ ],
+ "opening_line": {
+  "t0": 6530.32,
+  "t1": 6545.74,
+  "speaker": "boyd",
+  "text": "somebody that they hit just the person who's trying to go to a lunch date or dinner they get hit and the drunk drivers okay and then they come in boohooing and crying so your husband according to this was unfaithful so you decide to",
+  "status": "partial",
+  "kept_words": 11,
+  "words": 45
+ },
+ "ending_line": {
+  "t0": 6588.459,
+  "t1": 6589.419,
+  "speaker": "defendant",
+  "text": "own",
+  "status": "kept",
+  "kept_words": 1,
+  "words": 1
+ },
+ "kept_intervals_src": [
+  [
+   6541.7014,
+   6588.9669
+  ]
+ ],
+ "cut_intervals_src": []
+}

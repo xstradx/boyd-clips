@@ -8,8 +8,8 @@
  "source": {
   "video_id": "xfP6ISiKpCI",
   "span": [
-   6138.34,
-   6216.97
+   6138.4,
+   6216.87
   ],
   "url": "https://www.youtube.com/watch?v=xfP6ISiKpCI&t=6138"
  },
@@ -19,13 +19,13 @@
   "n_cuts": 0,
   "cuts_per_10s": 0.0,
   "max_cuts_in_10s": 0,
-  "median_piece_s": 38.62,
-  "min_piece_s": 38.62,
-  "max_piece_s": 38.62,
+  "median_piece_s": 38.47,
+  "min_piece_s": 38.47,
+  "max_piece_s": 38.47,
   "pieces_under_1_8s": 0,
-  "kept_source_s": 38.62,
+  "kept_source_s": 38.47,
   "removed_s": 0,
-  "source_span_s": 38.62,
+  "source_span_s": 38.46,
   "reordered": false,
   "chronological": true,
   "removal_labels": {},
@@ -39,17 +39,17 @@
   "last_words": "again my statistics Professor will be upset with me and I know this is not data",
   "end_speaker": "boyd",
   "end_kind": "burn/statement (Boyd)",
-  "tail_after_last_word_ms": 6.1,
-  "head_before_first_word_ms": -382.2,
-  "after_last_piece_s": 0.08
+  "tail_after_last_word_ms": -19.5,
+  "head_before_first_word_ms": -441.7,
+  "after_last_piece_s": 0.18
  },
  "pieces": [
   {
-   "short_start": 0.052,
-   "short_end": 38.6749,
-   "src_start": 6158.3447,
-   "src_end": 6196.9676,
-   "len_s": 38.623,
+   "short_start": 0.1114,
+   "short_end": 38.5762,
+   "src_start": 6158.4042,
+   "src_end": 6196.869,
+   "len_s": 38.465,
    "offset_s": 6158.29272,
    "offset_spread_ms": 0.0,
    "gcc_sharpness": 6.35,
@@ -58,18 +58,18 @@
    "speed_drift_ppm": 0.2,
    "gain_db": 15.92,
    "residual_db": -9.2,
-   "start_amb_ms": 9.0,
-   "end_amb_ms": 20.75
+   "start_amb_ms": 0.25,
+   "end_amb_ms": 59.75
   }
  ],
  "cuts": [],
  "ending": {
-  "last_source_audio_s": 38.6749,
+  "last_source_audio_s": 38.5762,
   "video_end_s": 38.754,
   "last_word": "data",
   "last_word_end_s": 38.08,
   "video_end_after_last_word_ms": 674,
-  "picture_change_after_last_word_s": 38.033
+  "picture_change_after_last_word_s": 38.433
  },
  "picture": {
   "zooms": [],
@@ -123,31 +123,12 @@
   ],
   "holds": [],
   "picture_only_cuts": [
-   10.0333,
-   10.2333,
-   10.7333,
-   10.8,
-   11.6667,
-   11.8667,
-   11.9667,
-   20.0,
-   20.2333,
-   26.4,
-   27.0333,
-   28.1667,
-   28.3667,
-   28.5667,
-   35.8,
-   35.8333,
-   35.8667,
-   35.9,
-   35.9667,
-   38.0333,
-   38.0667,
-   38.3,
+   0.5333,
+   5.2667,
+   6.5667,
+   30.0667,
    38.4333,
-   38.5,
-   38.65
+   38.5
   ],
   "fps": 60.0,
   "size": [
@@ -2061,8 +2042,8 @@
  },
  "kept_intervals_src": [
   [
-   6158.3447,
-   6196.9676
+   6158.4042,
+   6196.869
   ]
  ],
  "cut_intervals_src": []

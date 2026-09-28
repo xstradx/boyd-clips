@@ -76,140 +76,10 @@
     "half": "top",
     "t": 0.23333333333333334,
     "kind": "step",
-    "ramp_ms": 16.666666666666668,
+    "ramp_ms": 17,
     "scale": 1.04,
     "nearest_word": "knocks",
     "vs_word_onset_ms": 53.3
-   },
-   {
-    "half": "top",
-    "t": 0.3,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.038,
-    "nearest_word": "knocks",
-    "vs_word_onset_ms": 120.0
-   },
-   {
-    "half": "top",
-    "t": 0.3333333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.975,
-    "nearest_word": "knocks",
-    "vs_word_onset_ms": 153.3
-   },
-   {
-    "half": "top",
-    "t": 1.7,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.022,
-    "nearest_word": "kill",
-    "vs_word_onset_ms": -40.0
-   },
-   {
-    "half": "top",
-    "t": 16.516666666666666,
-    "t_land": 16.583333333333332,
-    "kind": "ramp",
-    "ramp_ms": 66.66666666666667,
-    "scale": 1.037,
-    "nearest_word": "should",
-    "vs_word_onset_ms": 63.3
-   },
-   {
-    "half": "top",
-    "t": 18.283333333333335,
-    "t_land": 18.35,
-    "kind": "ramp",
-    "ramp_ms": 66.66666666666667,
-    "scale": 0.951,
-    "nearest_word": "there's",
-    "vs_word_onset_ms": -170.0
-   },
-   {
-    "half": "top",
-    "t": 18.4,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.979,
-    "nearest_word": "there's",
-    "vs_word_onset_ms": -120.0
-   },
-   {
-    "half": "top",
-    "t": 20.766666666666666,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.98,
-    "nearest_word": "of",
-    "vs_word_onset_ms": 46.7
-   },
-   {
-    "half": "top",
-    "t": 20.816666666666666,
-    "t_land": 20.883333333333333,
-    "kind": "ramp",
-    "ramp_ms": 66.66666666666667,
-    "scale": 0.951,
-    "nearest_word": "of",
-    "vs_word_onset_ms": 163.3
-   },
-   {
-    "half": "top",
-    "t": 20.9,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.98,
-    "nearest_word": "of",
-    "vs_word_onset_ms": 180.0
-   },
-   {
-    "half": "top",
-    "t": 20.95,
-    "t_land": 21.016666666666666,
-    "kind": "ramp",
-    "ramp_ms": 66.66666666666667,
-    "scale": 0.963,
-    "nearest_word": "a",
-    "vs_word_onset_ms": -203.3
-   },
-   {
-    "half": "top",
-    "t": 24.433333333333334,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.021,
-    "nearest_word": "Antonio",
-    "vs_word_onset_ms": -6.7
-   },
-   {
-    "half": "top",
-    "t": 32.0,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 0.971,
-    "nearest_word": "of",
-    "vs_word_onset_ms": -140.0
-   },
-   {
-    "half": "top",
-    "t": 32.43333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.02,
-    "nearest_word": "unpacking",
-    "vs_word_onset_ms": 193.3
-   },
-   {
-    "half": "top",
-    "t": 33.13333333333333,
-    "kind": "step",
-    "ramp_ms": 16.666666666666668,
-    "scale": 1.02,
-    "nearest_word": "that",
-    "vs_word_onset_ms": 13.3
    }
   ],
   "layouts": [
@@ -220,28 +90,8 @@
   ],
   "holds": [],
   "picture_only_cuts": [
-   0.3,
-   4.0667,
-   4.1333,
-   7.7,
-   7.7333,
-   7.7667,
-   7.8,
-   7.8333,
-   7.8667,
-   7.9,
-   16.5333,
-   20.1667,
-   20.7667,
-   22.7333,
-   28.5,
-   30.0333,
-   32.4333,
-   36.5,
-   36.6,
-   36.6333,
-   37.1,
-   37.1333
+   2.9667,
+   29.4333
   ],
   "fps": 60.0,
   "size": [

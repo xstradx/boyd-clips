@@ -1,0 +1,2033 @@
+[
+ {
+  "id": "WnBftaB_GGw",
+  "views": 6300000,
+  "title": "Prison or Probation? #courtroomdrama #judgestephanieboyd #probation #prison #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 35.456875,
+  "picture_events": 2,
+  "cuts": [
+   {
+    "t": 1.5167,
+    "frame": 91,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "State",
+    "vs_word_onset_ms": 117,
+    "thumb": "picture/WnBftaB_GGw/cut_001516.jpg"
+   },
+   {
+    "t": 23.65,
+    "frame": 1419,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "in a pause",
+    "word": "probation.",
+    "vs_word_onset_ms": 610,
+    "thumb": "picture/WnBftaB_GGw/cut_023650.jpg"
+   }
+  ],
+  "zooms": [],
+  "shots_s": [
+   1.517,
+   22.133,
+   11.807
+  ],
+  "layout_share": {
+   "[55]": 0.93,
+   "[]": 0.07
+  }
+ },
+ {
+  "id": "mMiPmSnZfPk",
+  "views": 3200000,
+  "title": "Judge Boyd #court  #judge #judgefleischer #fyp #videoviral #courtroomdrama",
+  "channel": "Courtroom Justice TV",
+  "duration_s": 55.37960416666667,
+  "picture_events": 45,
+  "cuts": [
+   {
+    "t": 0.7667,
+    "frame": 23,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "other",
+     "boyd"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "are",
+    "vs_word_onset_ms": 67,
+    "thumb": "picture/mMiPmSnZfPk/cut_000766.jpg"
+   },
+   {
+    "t": 2.8667,
+    "frame": 86,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "sorry",
+    "vs_word_onset_ms": -333,
+    "thumb": "picture/mMiPmSnZfPk/cut_002866.jpg"
+   },
+   {
+    "t": 3.6667,
+    "frame": 110,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "was",
+    "vs_word_onset_ms": -73,
+    "thumb": "picture/mMiPmSnZfPk/cut_003666.jpg"
+   },
+   {
+    "t": 4.9667,
+    "frame": 149,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "i",
+    "vs_word_onset_ms": 467,
+    "thumb": "picture/mMiPmSnZfPk/cut_004966.jpg"
+   },
+   {
+    "t": 6.3667,
+    "frame": 191,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "know",
+    "vs_word_onset_ms": -113,
+    "thumb": "picture/mMiPmSnZfPk/cut_006366.jpg"
+   },
+   {
+    "t": 6.7333,
+    "frame": 202,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "never",
+    "vs_word_onset_ms": 13,
+    "thumb": "picture/mMiPmSnZfPk/cut_006733.jpg"
+   },
+   {
+    "t": 7.4,
+    "frame": 222,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "court",
+    "vs_word_onset_ms": -60,
+    "thumb": "picture/mMiPmSnZfPk/cut_007400.jpg"
+   },
+   {
+    "t": 10.0,
+    "frame": 300,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "the",
+    "vs_word_onset_ms": -60,
+    "thumb": "picture/mMiPmSnZfPk/cut_010000.jpg"
+   },
+   {
+    "t": 10.1667,
+    "frame": 305,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "deputy",
+    "vs_word_onset_ms": -53,
+    "thumb": "picture/mMiPmSnZfPk/cut_010166.jpg"
+   },
+   {
+    "t": 12.1,
+    "frame": 363,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "turn change",
+    "word": "uh",
+    "vs_word_onset_ms": 340,
+    "thumb": "picture/mMiPmSnZfPk/cut_012100.jpg"
+   },
+   {
+    "t": 12.8333,
+    "frame": 385,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "turn change",
+    "word": "deputy",
+    "vs_word_onset_ms": -187,
+    "thumb": "picture/mMiPmSnZfPk/cut_012833.jpg"
+   },
+   {
+    "t": 13.5,
+    "frame": 405,
+    "half_changed": "topbot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "laura",
+    "vs_word_onset_ms": 120,
+    "thumb": "picture/mMiPmSnZfPk/cut_013500.jpg"
+   },
+   {
+    "t": 13.7,
+    "frame": 411,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "if",
+    "vs_word_onset_ms": 60,
+    "thumb": "picture/mMiPmSnZfPk/cut_013700.jpg"
+   },
+   {
+    "t": 15.3333,
+    "frame": 460,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "took",
+    "vs_word_onset_ms": 93,
+    "thumb": "picture/mMiPmSnZfPk/cut_015333.jpg"
+   },
+   {
+    "t": 16.1667,
+    "frame": 485,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "all",
+    "vs_word_onset_ms": 427,
+    "thumb": "picture/mMiPmSnZfPk/cut_016166.jpg"
+   },
+   {
+    "t": 16.3,
+    "frame": 489,
+    "half_changed": "bot",
+    "with_audio_cut": true,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "all",
+    "vs_word_onset_ms": 560,
+    "thumb": "picture/mMiPmSnZfPk/cut_016300.jpg"
+   },
+   {
+    "t": 16.5667,
+    "frame": 497,
+    "half_changed": "full",
+    "with_audio_cut": true,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "right",
+    "vs_word_onset_ms": -653,
+    "thumb": "picture/mMiPmSnZfPk/cut_016566.jpg"
+   },
+   {
+    "t": 18.9333,
+    "frame": 568,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "turn change",
+    "word": "i",
+    "vs_word_onset_ms": -207,
+    "thumb": "picture/mMiPmSnZfPk/cut_018933.jpg"
+   },
+   {
+    "t": 19.3333,
+    "frame": 580,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "was",
+    "vs_word_onset_ms": 33,
+    "thumb": "picture/mMiPmSnZfPk/cut_019333.jpg"
+   },
+   {
+    "t": 21.3,
+    "frame": 639,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "okay",
+    "vs_word_onset_ms": 40,
+    "thumb": "picture/mMiPmSnZfPk/cut_021300.jpg"
+   },
+   {
+    "t": 22.6333,
+    "frame": 679,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "my",
+    "vs_word_onset_ms": 93,
+    "thumb": "picture/mMiPmSnZfPk/cut_022633.jpg"
+   },
+   {
+    "t": 22.7667,
+    "frame": 683,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "question",
+    "vs_word_onset_ms": -113,
+    "thumb": "picture/mMiPmSnZfPk/cut_022766.jpg"
+   },
+   {
+    "t": 24.7667,
+    "frame": 743,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "all",
+    "vs_word_onset_ms": 207,
+    "thumb": "picture/mMiPmSnZfPk/cut_024766.jpg"
+   },
+   {
+    "t": 25.9,
+    "frame": 777,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "so",
+    "vs_word_onset_ms": -240,
+    "thumb": "picture/mMiPmSnZfPk/cut_025900.jpg"
+   },
+   {
+    "t": 27.2,
+    "frame": 816,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "if",
+    "vs_word_onset_ms": 60,
+    "thumb": "picture/mMiPmSnZfPk/cut_027200.jpg"
+   },
+   {
+    "t": 27.7667,
+    "frame": 833,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "in",
+    "vs_word_onset_ms": 7,
+    "thumb": "picture/mMiPmSnZfPk/cut_027766.jpg"
+   },
+   {
+    "t": 28.6,
+    "frame": 858,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "you",
+    "vs_word_onset_ms": -220,
+    "thumb": "picture/mMiPmSnZfPk/cut_028600.jpg"
+   },
+   {
+    "t": 29.3667,
+    "frame": 881,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "be",
+    "vs_word_onset_ms": 7,
+    "thumb": "picture/mMiPmSnZfPk/cut_029366.jpg"
+   },
+   {
+    "t": 31.0,
+    "frame": 930,
+    "half_changed": "topbot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "the",
+    "vs_word_onset_ms": 0,
+    "thumb": "picture/mMiPmSnZfPk/cut_031000.jpg"
+   },
+   {
+    "t": 32.5,
+    "frame": 975,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "ma",
+    "vs_word_onset_ms": 80,
+    "thumb": "picture/mMiPmSnZfPk/cut_032500.jpg"
+   },
+   {
+    "t": 36.6,
+    "frame": 1098,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "and",
+    "vs_word_onset_ms": 360,
+    "thumb": "picture/mMiPmSnZfPk/cut_036600.jpg"
+   },
+   {
+    "t": 36.8,
+    "frame": 1104,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "who",
+    "vs_word_onset_ms": -180,
+    "thumb": "picture/mMiPmSnZfPk/cut_036800.jpg"
+   },
+   {
+    "t": 37.1333,
+    "frame": 1114,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "who",
+    "vs_word_onset_ms": 153,
+    "thumb": "picture/mMiPmSnZfPk/cut_037133.jpg"
+   },
+   {
+    "t": 37.8333,
+    "frame": 1135,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "who",
+    "vs_word_onset_ms": 853,
+    "thumb": "picture/mMiPmSnZfPk/cut_037833.jpg"
+   },
+   {
+    "t": 38.1333,
+    "frame": 1144,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "who",
+    "vs_word_onset_ms": 1153,
+    "thumb": "picture/mMiPmSnZfPk/cut_038133.jpg"
+   },
+   {
+    "t": 40.1667,
+    "frame": 1205,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": null,
+    "shown_vs_speaking": "both shown",
+    "timing": "in a pause",
+    "word": "who",
+    "vs_word_onset_ms": 3187,
+    "thumb": "picture/mMiPmSnZfPk/cut_040166.jpg"
+   },
+   {
+    "t": 41.0333,
+    "frame": 1231,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": null,
+    "shown_vs_speaking": "both shown",
+    "timing": "in a pause",
+    "word": "is",
+    "vs_word_onset_ms": -2327,
+    "thumb": "picture/mMiPmSnZfPk/cut_041033.jpg"
+   },
+   {
+    "t": 42.7667,
+    "frame": 1283,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "both shown",
+    "timing": "in a pause",
+    "word": "is",
+    "vs_word_onset_ms": -593,
+    "thumb": "picture/mMiPmSnZfPk/cut_042766.jpg"
+   },
+   {
+    "t": 48.1,
+    "frame": 1443,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other",
+     "boyd"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "well",
+    "vs_word_onset_ms": 180,
+    "thumb": "picture/mMiPmSnZfPk/cut_048100.jpg"
+   },
+   {
+    "t": 48.9333,
+    "frame": 1468,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "block",
+    "vs_word_onset_ms": -47,
+    "thumb": "picture/mMiPmSnZfPk/cut_048933.jpg"
+   },
+   {
+    "t": 50.0333,
+    "frame": 1501,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "back",
+    "vs_word_onset_ms": 73,
+    "thumb": "picture/mMiPmSnZfPk/cut_050033.jpg"
+   },
+   {
+    "t": 50.4,
+    "frame": 1512,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "take",
+    "vs_word_onset_ms": 60,
+    "thumb": "picture/mMiPmSnZfPk/cut_050400.jpg"
+   },
+   {
+    "t": 50.8,
+    "frame": 1524,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "you",
+    "vs_word_onset_ms": -60,
+    "thumb": "picture/mMiPmSnZfPk/cut_050800.jpg"
+   },
+   {
+    "t": 51.1,
+    "frame": 1533,
+    "half_changed": "bot",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "boyd",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "but",
+    "vs_word_onset_ms": 120,
+    "thumb": "picture/mMiPmSnZfPk/cut_051100.jpg"
+   },
+   {
+    "t": 52.8667,
+    "frame": 1586,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "box",
+    "vs_word_onset_ms": 407,
+    "thumb": "picture/mMiPmSnZfPk/cut_052866.jpg"
+   }
+  ],
+  "zooms": [
+   {
+    "t": 24.766666666666666,
+    "t_land": 24.966666666666665,
+    "kind": "ramp",
+    "direction": "out",
+    "scale": 0.947,
+    "ramp_ms": 200,
+    "half": "bot",
+    "who_in_tile": "other",
+    "speaking": "boyd",
+    "timing": "mid-word",
+    "word": "right",
+    "vs_word_onset_ms": -373,
+    "key_word_guess": false
+   },
+   {
+    "t": 25.233333333333334,
+    "t_land": 25.233333333333334,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.951,
+    "ramp_ms": 33,
+    "half": "bot",
+    "who_in_tile": "other",
+    "speaking": "boyd",
+    "timing": "mid-word",
+    "word": "right",
+    "vs_word_onset_ms": -107,
+    "key_word_guess": false
+   },
+   {
+    "t": 54.46666666666667,
+    "t_land": 54.666666666666664,
+    "kind": "ramp",
+    "direction": "in",
+    "scale": 1.051,
+    "ramp_ms": 200,
+    "half": "bot",
+    "who_in_tile": "other",
+    "speaking": null,
+    "timing": "between words (no pause)",
+    "word": "box",
+    "vs_word_onset_ms": 2207,
+    "key_word_guess": true
+   }
+  ],
+  "shots_s": [
+   0.767,
+   2.1,
+   0.8,
+   1.3,
+   1.4,
+   0.367,
+   0.667,
+   2.6,
+   0.167,
+   1.933,
+   0.733,
+   0.667,
+   0.2,
+   1.633,
+   0.833,
+   0.133,
+   0.267,
+   2.367,
+   0.4,
+   1.967,
+   1.333,
+   0.133,
+   2.0,
+   1.133,
+   1.3,
+   0.567,
+   0.833,
+   0.767,
+   1.633,
+   1.5,
+   4.1,
+   0.2,
+   0.333,
+   0.7,
+   0.3,
+   2.033,
+   0.867,
+   1.733,
+   5.333,
+   0.833,
+   1.1,
+   0.367,
+   0.4,
+   0.3,
+   1.767,
+   2.513
+  ],
+  "layout_share": {
+   "[]": 1.0
+  }
+ },
+ {
+  "id": "39YfMzrEKzQ",
+  "views": 1800000,
+  "title": "Probation Or Prison?#courtroomdrama #judgestephanieboyd #probation #prison #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 39.35783333333333,
+  "picture_events": 7,
+  "cuts": [
+   {
+    "t": 2.0167,
+    "frame": 121,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "There's",
+    "vs_word_onset_ms": -123,
+    "thumb": "picture/39YfMzrEKzQ/cut_002016.jpg"
+   },
+   {
+    "t": 2.5833,
+    "frame": 155,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "a",
+    "vs_word_onset_ms": 23,
+    "thumb": "picture/39YfMzrEKzQ/cut_002583.jpg"
+   },
+   {
+    "t": 31.9667,
+    "frame": 1918,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd"
+    ],
+    "speaking": null,
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "court",
+    "vs_word_onset_ms": 87,
+    "thumb": "picture/39YfMzrEKzQ/cut_031966.jpg"
+   },
+   {
+    "t": 32.85,
+    "frame": 1971,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "to",
+    "vs_word_onset_ms": -130,
+    "thumb": "picture/39YfMzrEKzQ/cut_032850.jpg"
+   },
+   {
+    "t": 34.65,
+    "frame": 2079,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "suspended",
+    "vs_word_onset_ms": -150,
+    "thumb": "picture/39YfMzrEKzQ/cut_034650.jpg"
+   },
+   {
+    "t": 36.25,
+    "frame": 2175,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "for",
+    "vs_word_onset_ms": 70,
+    "thumb": "picture/39YfMzrEKzQ/cut_036250.jpg"
+   },
+   {
+    "t": 38.3167,
+    "frame": 2299,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "years.",
+    "vs_word_onset_ms": 497,
+    "thumb": "picture/39YfMzrEKzQ/cut_038316.jpg"
+   }
+  ],
+  "zooms": [
+   {
+    "t": 5.15,
+    "t_land": 5.15,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.043,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "defendant",
+    "timing": "in a pause",
+    "word": "I",
+    "vs_word_onset_ms": -860,
+    "key_word_guess": false
+   },
+   {
+    "t": 31.4,
+    "t_land": 31.4,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.951,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": null,
+    "timing": "mid-word",
+    "word": "The",
+    "vs_word_onset_ms": 460,
+    "key_word_guess": true
+   },
+   {
+    "t": 32.916666666666664,
+    "t_land": 32.916666666666664,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.045,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "to",
+    "vs_word_onset_ms": -63,
+    "key_word_guess": true
+   },
+   {
+    "t": 34.11666666666667,
+    "t_land": 34.11666666666667,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.063,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "in",
+    "vs_word_onset_ms": 17,
+    "key_word_guess": true
+   },
+   {
+    "t": 36.18333333333333,
+    "t_land": 36.18333333333333,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.924,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "for",
+    "vs_word_onset_ms": 3,
+    "key_word_guess": true
+   },
+   {
+    "t": 37.81666666666667,
+    "t_land": 37.81666666666667,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.049,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "years.",
+    "vs_word_onset_ms": -3,
+    "key_word_guess": true
+   },
+   {
+    "t": 38.483333333333334,
+    "t_land": 38.483333333333334,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.945,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "between words (no pause)",
+    "word": "years.",
+    "vs_word_onset_ms": 663,
+    "key_word_guess": true
+   }
+  ],
+  "shots_s": [
+   2.017,
+   0.567,
+   29.383,
+   0.883,
+   1.8,
+   1.6,
+   2.067,
+   1.041
+  ],
+  "layout_share": {
+   "[]": 0.89,
+   "[50]": 0.11
+  }
+ },
+ {
+  "id": "9TgSYdSI_U8",
+  "views": 116000,
+  "title": "Prison Or Probation?#courtroomdrama #judgestephanieboyd #prisonsentence #probation #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 35.851625,
+  "picture_events": 1,
+  "cuts": [
+   {
+    "t": 19.3833,
+    "frame": 1163,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": null,
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "do.",
+    "vs_word_onset_ms": -77,
+    "thumb": "picture/9TgSYdSI_U8/cut_019383.jpg"
+   }
+  ],
+  "zooms": [
+   {
+    "t": 17.633333333333333,
+    "t_land": 17.633333333333333,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.054,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": null,
+    "timing": "in a pause",
+    "word": "All",
+    "vs_word_onset_ms": -107,
+    "key_word_guess": false
+   }
+  ],
+  "shots_s": [
+   19.383,
+   16.468
+  ],
+  "layout_share": {
+   "[]": 0.88,
+   "[45]": 0.12
+  }
+ },
+ {
+  "id": "9N0wPcdnybI",
+  "views": 73000,
+  "title": "Prison or Probation? #courtroomdrama #judgestephanieboyd #probation #prisonsentence",
+  "channel": "Court Of Justice",
+  "duration_s": 39.45070833333333,
+  "picture_events": 4,
+  "cuts": [
+   {
+    "t": 23.2333,
+    "frame": 1394,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "there's",
+    "vs_word_onset_ms": 53,
+    "thumb": "picture/9N0wPcdnybI/cut_023233.jpg"
+   },
+   {
+    "t": 38.3,
+    "frame": 2298,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "choices.",
+    "vs_word_onset_ms": 1100,
+    "thumb": "picture/9N0wPcdnybI/cut_038300.jpg"
+   },
+   {
+    "t": 38.3667,
+    "frame": 2302,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "choices.",
+    "vs_word_onset_ms": 1167,
+    "thumb": "picture/9N0wPcdnybI/cut_038366.jpg"
+   },
+   {
+    "t": 38.4333,
+    "frame": 2306,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "choices.",
+    "vs_word_onset_ms": 1233,
+    "thumb": "picture/9N0wPcdnybI/cut_038433.jpg"
+   }
+  ],
+  "zooms": [
+   {
+    "t": 5.766666666666667,
+    "t_land": 5.766666666666667,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.048,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "mid-word",
+    "word": "choice",
+    "vs_word_onset_ms": 187,
+    "key_word_guess": false
+   },
+   {
+    "t": 7.466666666666667,
+    "t_land": 7.466666666666667,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.928,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "decide",
+    "vs_word_onset_ms": -33,
+    "key_word_guess": false
+   },
+   {
+    "t": 27.333333333333332,
+    "t_land": 27.333333333333332,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.926,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "felony",
+    "vs_word_onset_ms": 13,
+    "key_word_guess": false
+   },
+   {
+    "t": 27.8,
+    "t_land": 27.8,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.95,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "drug",
+    "vs_word_onset_ms": -40,
+    "key_word_guess": false
+   },
+   {
+    "t": 30.433333333333334,
+    "t_land": 30.433333333333334,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.048,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "defendant",
+    "timing": "turn change",
+    "word": "going",
+    "vs_word_onset_ms": -67,
+    "key_word_guess": true
+   },
+   {
+    "t": 30.7,
+    "t_land": 30.7,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.041,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "turn change",
+    "word": "do",
+    "vs_word_onset_ms": -40,
+    "key_word_guess": true
+   },
+   {
+    "t": 38.43333333333333,
+    "t_land": 38.43333333333333,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.944,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "between words (no pause)",
+    "word": "choices.",
+    "vs_word_onset_ms": 1233,
+    "key_word_guess": true
+   }
+  ],
+  "shots_s": [
+   23.233,
+   15.067,
+   0.067,
+   0.067,
+   1.017
+  ],
+  "layout_share": {
+   "[]": 0.7,
+   "[50]": 0.3
+  }
+ },
+ {
+  "id": "oAoZU0ptkTw",
+  "views": 69000,
+  "title": "Probation or Jail?#courtroomdrama #judgestephanieboyd #probation #prisonsentence #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 26.702958333333335,
+  "picture_events": 4,
+  "cuts": [
+   {
+    "t": 9.7667,
+    "frame": 586,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "on",
+    "vs_word_onset_ms": 187,
+    "thumb": "picture/oAoZU0ptkTw/cut_009766.jpg"
+   },
+   {
+    "t": 14.5833,
+    "frame": 875,
+    "half_changed": "full",
+    "with_audio_cut": true,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "So",
+    "vs_word_onset_ms": 63,
+    "thumb": "picture/oAoZU0ptkTw/cut_014583.jpg"
+   },
+   {
+    "t": 14.65,
+    "frame": 879,
+    "half_changed": "bot",
+    "with_audio_cut": true,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "unknown",
+    "shown_vs_speaking": "speaker unknown",
+    "timing": "mid-word",
+    "word": "So",
+    "vs_word_onset_ms": 130,
+    "thumb": "picture/oAoZU0ptkTw/cut_014650.jpg"
+   },
+   {
+    "t": 21.65,
+    "frame": 1299,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "one",
+    "vs_word_onset_ms": 10,
+    "thumb": "picture/oAoZU0ptkTw/cut_021650.jpg"
+   }
+  ],
+  "zooms": [
+   {
+    "t": 18.216666666666665,
+    "t_land": 18.216666666666665,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.778,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "other",
+    "speaking": "boyd",
+    "timing": "mid-word",
+    "word": "do",
+    "vs_word_onset_ms": -183,
+    "key_word_guess": false
+   },
+   {
+    "t": 18.233333333333334,
+    "t_land": 18.333333333333332,
+    "kind": "ramp",
+    "direction": "out",
+    "scale": 0.927,
+    "ramp_ms": 100,
+    "half": "top",
+    "who_in_tile": null,
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "do",
+    "vs_word_onset_ms": -67,
+    "key_word_guess": false
+   },
+   {
+    "t": 18.616666666666667,
+    "t_land": 18.616666666666667,
+    "kind": "step",
+    "direction": "out",
+    "scale": 0.925,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": null,
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "you",
+    "vs_word_onset_ms": 17,
+    "key_word_guess": false
+   }
+  ],
+  "shots_s": [
+   9.767,
+   4.817,
+   0.067,
+   7.0,
+   5.053
+  ],
+  "layout_share": {
+   "[]": 0.93,
+   "[45]": 0.07
+  }
+ },
+ {
+  "id": "0L0qQKBvQrA",
+  "views": 44000,
+  "title": "Stop Playing Games❌ #courtroomdrama #judgestephanieboyd #probation #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 34.1565625,
+  "picture_events": 0,
+  "cuts": [],
+  "zooms": [
+   {
+    "t": 14.733333333333333,
+    "t_land": 14.733333333333333,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.041,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "do",
+    "vs_word_onset_ms": -7,
+    "key_word_guess": false
+   }
+  ],
+  "shots_s": [
+   34.157
+  ],
+  "layout_share": {
+   "[]": 1.0
+  }
+ },
+ {
+  "id": "TVUHDcsEEVE",
+  "views": 35000,
+  "title": "4 Year Old Could be Dead😱🔪 #courtroomdrama #judgestephanieboyd #probation #dwi #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 42.81760416666667,
+  "picture_events": 0,
+  "cuts": [],
+  "zooms": [],
+  "shots_s": [
+   42.818
+  ],
+  "layout_share": {
+   "[]": 0.89,
+   "[50]": 0.11
+  }
+ },
+ {
+  "id": "GZ2jOyXgtRQ",
+  "views": 34000,
+  "title": "Why Are You Alive? #courtroomdrama #judgestephanieboyd #sentencing #probation #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 39.28816666666667,
+  "picture_events": 2,
+  "cuts": [
+   {
+    "t": 2.9667,
+    "frame": 178,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "they",
+    "vs_word_onset_ms": -73,
+    "thumb": "picture/GZ2jOyXgtRQ/cut_002966.jpg"
+   },
+   {
+    "t": 29.4333,
+    "frame": 1766,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "turn change",
+    "word": "on.",
+    "vs_word_onset_ms": 333,
+    "thumb": "picture/GZ2jOyXgtRQ/cut_029433.jpg"
+   }
+  ],
+  "zooms": [
+   {
+    "t": 0.23333333333333334,
+    "t_land": 0.23333333333333334,
+    "kind": "step",
+    "direction": "in",
+    "scale": 1.04,
+    "ramp_ms": 17,
+    "half": "top",
+    "who_in_tile": "boyd",
+    "speaking": "boyd",
+    "timing": "on a word onset",
+    "word": "knocks",
+    "vs_word_onset_ms": 53,
+    "key_word_guess": false
+   }
+  ],
+  "shots_s": [
+   2.967,
+   26.467,
+   9.855
+  ],
+  "layout_share": {
+   "[]": 0.93,
+   "[50]": 0.07
+  }
+ },
+ {
+  "id": "ZGjsM5jeb2Q",
+  "views": 30000,
+  "title": "DWI With Her Kids#courtroomdrama #judgestephanieboyd #probation #dwi #justiceserved",
+  "channel": "Court Of Justice",
+  "duration_s": 38.754125,
+  "picture_events": 6,
+  "cuts": [
+   {
+    "t": 0.5333,
+    "frame": 32,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "accident.",
+    "vs_word_onset_ms": 93,
+    "thumb": "picture/ZGjsM5jeb2Q/cut_000533.jpg"
+   },
+   {
+    "t": 5.2667,
+    "frame": 316,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "on a word onset",
+    "word": "charges",
+    "vs_word_onset_ms": 67,
+    "thumb": "picture/ZGjsM5jeb2Q/cut_005266.jpg"
+   },
+   {
+    "t": 6.5667,
+    "frame": 394,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "other",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "listener shown",
+    "timing": "on a word onset",
+    "word": "crying",
+    "vs_word_onset_ms": 47,
+    "thumb": "picture/ZGjsM5jeb2Q/cut_006566.jpg"
+   },
+   {
+    "t": 30.0667,
+    "frame": 1804,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "mid-word",
+    "word": "drunk",
+    "vs_word_onset_ms": 367,
+    "thumb": "picture/ZGjsM5jeb2Q/cut_030066.jpg"
+   },
+   {
+    "t": 38.4333,
+    "frame": 2306,
+    "half_changed": "full",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "boyd",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "data",
+    "vs_word_onset_ms": 1273,
+    "thumb": "picture/ZGjsM5jeb2Q/cut_038433.jpg"
+   },
+   {
+    "t": 38.5,
+    "frame": 2310,
+    "half_changed": "top",
+    "with_audio_cut": false,
+    "layout_before": "2-up stack",
+    "layout_after": "2-up stack",
+    "faces_after": [
+     "other",
+     "boyd",
+     "other",
+     "other",
+     "other"
+    ],
+    "speaking": "defendant",
+    "shown_vs_speaking": "both shown",
+    "timing": "between words (no pause)",
+    "word": "data",
+    "vs_word_onset_ms": 1340,
+    "thumb": "picture/ZGjsM5jeb2Q/cut_038500.jpg"
+   }
+  ],
+  "zooms": [],
+  "shots_s": [
+   0.533,
+   4.733,
+   1.3,
+   23.5,
+   8.367,
+   0.067,
+   0.254
+  ],
+  "layout_share": {
+   "[55]": 0.6,
+   "[]": 0.23,
+   "[50, 55]": 0.09,
+   "[50]": 0.08
+  }
+ }
+]
