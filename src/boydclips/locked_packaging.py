@@ -53,8 +53,9 @@ class NoDecision(ValueError):
 TITLE_VERSION = "brain-titles-2026-09-28-v4"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
-    "properties": {key: {"type": "string"} for key in ("A", "B", "C", "B_thumb", "C_banner", "cover_text",
-                                                      "defendant_look")},
+    "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "B_thumb", "C_banner", "cover_text",
+                                                         "defendant_look")},
+                   "overrides": {"type": "array", "items": {"type": "string"}}},
     "required": ["A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look"],
 }
 TITLE_PROMPT = """Write the copy for one Judge Boyd court clip: three YouTube titles
@@ -93,7 +94,15 @@ cover_text: 1-4 words for the vertical Short's cover, max 24 characters. Pick
 defendant_look: how the defendant's face should look in the thumbnails so it fits
   these titles - one of: shocked, scared, angry, smug, nervous, serious. (Judge
   Boyd is always shown displeased; that is not yours to choose.)
-Return JSON {"A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look"}.
+OVERRIDES: the style limits above are defaults, not laws. If you know a better
+title or thumbnail text breaks one, break it and say why, one entry per rule, as
+"rule: why". Rule names: title_length (15-70 chars; 100 is the hard max),
+caps (max 3 ALL-CAPS words), b_states_sentence, b_thumb_length, jargon,
+c_banner_length, cover_length, cover_words (cover not her exact words / the
+sentence). NEVER overridable: facts only from the transcript, no names, censor
+profanity, no hashtags/emoji/State v.
+Return JSON {"A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look",
+"overrides": [...]}.
 """
 # Nathan 2026-09-28 on the Moore C thumbnail ("SURGERY IN EUROPE"): "idek who
 # would click on that". The title rules can't decide clickability, so a second
@@ -158,9 +167,19 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
     and "good title not bs" itself.
     """
     if not isinstance(titles, dict) or not {"A", "B", "C"} <= set(titles) \
-            or not set(titles) <= {"A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look"}:
+            or not set(titles) <= {"A", "B", "C", "B_thumb", "C_banner", "cover_text", "defendant_look",
+                                   "overrides"}:
         raise ValueError("titles: need exactly A, B and C (+ optional B_thumb, C_banner)")
     out = [censor(" ".join(str(titles[k]).split())).strip(' "“”') for k in "ABC"]
+    # Nathan 2026-09-28: "if opus knows something would be better but is limited
+    # because of the rules then over ride it ... that goes for everything tho
+    # like titles or thumbnails or styles". STYLE rules below yield to a named
+    # override with a reason; facts (grounding, no names), censoring, the
+    # hashtag/emoji ban and YouTube's 100-character title limit never do.
+    said = " ".join(str(o) for o in titles.get("overrides") or []).lower()
+
+    def ov(rule: str) -> bool:
+        return rule in said
 
     def names(label, text):
         for name in forbidden:
@@ -168,12 +187,14 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
                 raise ValueError(f"{label} uses a name ({name})")
 
     for label, title in zip("ABC", out):
-        if not 15 <= len(title) <= 70:
+        if len(title) > 100 or len(title) < 10:
+            raise ValueError(f"title {label} is {len(title)} chars; YouTube allows at most 100")
+        if not 15 <= len(title) <= 70 and not ov("title_length"):
             raise ValueError(f"title {label} is {len(title)} chars; must be 15-70")
         if re.search(r"#|\bstate v\.?|[\U0001F300-\U0001FAFF]", title, re.I):
             raise ValueError(f"title {label} has a hashtag, emoji or 'State v.'")
         caps = [w for w in re.findall(r"[A-Za-z']+", title) if len(w) > 1 and w.isupper()]
-        if len(caps) > 3:
+        if len(caps) > 3 and not ov("caps"):
             raise ValueError(f"title {label} has {len(caps)} ALL-CAPS words; max 3")
         names(f"title {label}", title)
     if len({_normal(t) for t in out}) != 3:
@@ -183,21 +204,21 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         norm = f" {_normal(text).replace('-', ' ')} "
         return any(f" {form} " in norm for d in durations for form in _duration_forms(d))
 
-    if durations and not has_duration(out[1]):
+    if durations and not has_duration(out[1]) and not ov("b_states_sentence"):
         raise ValueError(f"title B must state the sentence ({durations[-1]})")
     b_thumb = c_banner = None
     if titles.get("B_thumb"):
         b_thumb = censor(" ".join(str(titles["B_thumb"]).split())).strip(' "“”').upper()
-        if not 1 <= len(b_thumb.split()) <= 4 or len(b_thumb) > 24:
+        if (not 1 <= len(b_thumb.split()) <= 4 or len(b_thumb) > 24) and not ov("b_thumb_length"):
             raise ValueError(f"B_thumb '{b_thumb}' must be 1-4 words, max 24 chars")
-        if re.search(r"adjudicat|motion|pursuant|hereby", b_thumb, re.I):
+        if re.search(r"adjudicat|motion|pursuant|hereby", b_thumb, re.I) and not ov("jargon"):
             raise ValueError(f"B_thumb '{b_thumb}' uses legal jargon")
-        if durations and not has_duration(b_thumb):
+        if durations and not has_duration(b_thumb) and not ov("b_states_sentence"):
             raise ValueError(f"B_thumb must state the sentence ({durations[-1]})")
         names("B_thumb", b_thumb)
     if titles.get("C_banner"):
         c_banner = censor(" ".join(str(titles["C_banner"]).split())).strip(' "“”').upper()
-        if not 2 <= len(c_banner.split()) <= 3 or len(c_banner) > 22:
+        if (not 2 <= len(c_banner.split()) <= 3 or len(c_banner) > 22) and not ov("c_banner_length"):
             raise ValueError(f"C_banner '{c_banner}' must be 2-3 words, max 22 chars")
         names("C_banner", c_banner)
         if transcript_text:
@@ -212,19 +233,24 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         # Nathan 2026-09-28, Boyd's line or the outcome on the cover: "depends".
         # The brain picks per case; either way it must be real.
         cover = censor(" ".join(str(titles["cover_text"]).split())).strip(' "“”').upper()
-        if not 1 <= len(cover.split()) <= 4 or len(cover) > 24:
+        if (not 1 <= len(cover.split()) <= 4 or len(cover) > 24) and not ov("cover_length"):
             raise ValueError(f"cover_text '{cover}' must be 1-4 words, max 24 chars")
         names("cover_text", cover)
         if transcript_text and not has_duration(cover):
             source = f" {_normal(transcript_text)} "
             if f" {_normal(cover)} " not in source:
-                raise ValueError(f"cover_text '{cover}' is neither the sentence nor Boyd's exact words")
+                # override "cover_words": a banner-style cover, still anchored
+                # by at least one real word from the hearing
+                content = [w for w in _normal(cover).split() if len(w) >= 4 and w not in _STOP]
+                if not ov("cover_words") or not any(_prefix_in(w, source) for w in content):
+                    raise ValueError(f"cover_text '{cover}' is neither the sentence nor Boyd's exact words")
     look = None
     if titles.get("defendant_look"):
         look = str(titles["defendant_look"]).strip().lower()
         if look not in DEFENDANT_LOOKS:
             raise ValueError(f"defendant_look '{look}' must be one of {', '.join(DEFENDANT_LOOKS)}")
-    return {"titles": out, "B_thumb": b_thumb, "C_banner": c_banner, "cover_text": cover,
+    return {"overrides": [str(o) for o in titles.get("overrides") or []],
+            "titles": out, "B_thumb": b_thumb, "C_banner": c_banner, "cover_text": cover,
             "defendant_look": look}
 
 
@@ -566,8 +592,9 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         titles = template_titles
     if len({_normal(item) for item in visible}) != 3:
         raise ValueError("packaging requires three distinct thumbnail messages")
-    if len({_normal(title) for title in titles}) != 3 or any(len(title) > 70 for title in titles):
-        raise ValueError("packaging requires three distinct titles under 70 characters")
+    limit = 100 if brain_copy and any("title_length" in o.lower() for o in brain_copy.get("overrides") or []) else 70
+    if len({_normal(title) for title in titles}) != 3 or any(len(title) > limit for title in titles):
+        raise ValueError(f"packaging requires three distinct titles under {limit} characters")
     strong_custody = bool(durations and ("jail" in court_line.lower() or "prison" in court_line.lower()))
     spoken_consequence = bool(re.match(r"NOW YOU'RE GOING TO (?:JAIL|PRISON)$", visible[1]))
     if question and spoken_consequence:
@@ -599,7 +626,7 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     if brain_copy is not None:
         saved_titles = dict(zip("ABC", titles))
         saved_titles.update({k: brain_copy[k] for k in ("B_thumb", "C_banner", "cover_text",
-                                                        "defendant_look") if brain_copy.get(k)})
+                                                        "defendant_look", "overrides") if brain_copy.get(k)})
         extra = {"defendant_look": brain_copy.get("defendant_look"),
                  "title_source": TITLE_VERSION,
                  "brain_titles": saved_titles,

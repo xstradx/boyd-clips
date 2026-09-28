@@ -274,6 +274,12 @@ def _band(s: dict[str, Any]) -> str:
             "and keeps every letter off both faces (use the lower band when both are open)")
 
 
+STYLE_FREEDOM = (" Style note: placement, size, colour split and treatment above are the house "
+                 "defaults - if a different choice clearly makes THIS image stronger and more "
+                 "clickable, make it. Never change: the real people's likeness and expressions, "
+                 "the exact words, text never over a face, no invented props or events.")
+
+
 def prompt_a_base(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dict[str, Any],
                   s: dict[str, Any]) -> str:
     a = copy["A"]
@@ -402,7 +408,7 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     if landscape:
         a_inputs = [src_row, style_land[0], def_row, boyd_row]
         steps.append(_step("A_base", "composite", "A", "landscape", False, a_inputs,
-                           prompt_a_base(copy, a_inputs, frames, s), copy["A"]["text"]))
+                           prompt_a_base(copy, a_inputs, frames, s) + STYLE_FREEDOM, copy["A"]["text"]))
         for label in "BC":
             steps.append(_step(label, "text_edit", label, "landscape", False, [dict(base_row)],
                                prompt_text_edit(label, copy, s), copy[label]["text"], edit_of="A_base"))
@@ -411,7 +417,7 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     if cover:
         c_inputs = [src_row, *style_short, def_row, boyd_row]
         steps.append(_step("cover", "composite", "cover", "portrait", False, c_inputs,
-                           prompt_cover(copy, c_inputs, frames, s), copy["cover"]["text"]))
+                           prompt_cover(copy, c_inputs, frames, s) + STYLE_FREEDOM, copy["cover"]["text"]))
     for row in steps:
         brief = row.pop("_brief")
         (thumbs / row["prompt_file"]).parent.mkdir(parents=True, exist_ok=True)

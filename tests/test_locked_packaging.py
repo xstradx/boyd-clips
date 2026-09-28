@@ -442,3 +442,19 @@ def test_still_weak_after_three_tries_keeps_the_best_and_flags_it(tmp_path):
     assert analyzer.packaging_titles.call_count == 3
     assert pkg["click_check"]["weak"] == ["C"] and pkg["click_check"]["scores"]["C"]["score"] == 4
     locked.validate(pkg)
+
+
+def test_style_rules_yield_to_a_named_override_but_facts_never_do():
+    long_b = "Judge Boyd Sends the Man Who Never Once Reported to State Jail for EIGHT MONTHS Straight"
+    with pytest.raises(ValueError, match="15-70"):
+        locked.build(FIELDS, TEXT, titles={**BRAIN, "B": long_b})
+    pkg = locked.build(FIELDS, TEXT, titles={**BRAIN, "B": long_b,
+                                             "overrides": ["title_length: the full story reads better"]})
+    assert pkg["packaging_pairs"][1]["title"] == long_b
+    locked.validate(pkg)
+    with pytest.raises(ValueError, match="uses a name"):         # facts/names are never overridable
+        locked.build(FIELDS, TEXT, titles={**BRAIN, "A": "Judge Boyd Grills Rodriguez About Reporting",
+                                           "overrides": ["title_length: x", "names: x"]},
+                     forbidden=("Rodriguez",))
+    with pytest.raises(ValueError, match="at most 100"):
+        locked.build(FIELDS, TEXT, titles={**BRAIN, "C": "x" * 101, "overrides": ["title_length: x"]})
