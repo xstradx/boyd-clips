@@ -30,7 +30,7 @@ sys.path[:0] = [HERE, os.path.join(ROOT, "src")]
 
 import check_reveal  # noqa: E402
 
-HALF = {"defendant": "top", "boyd": "bottom"}  # the duo layout: captions sit on the speaker's half
+HALF = {"defendant": "top", "boyd": "bottom", "other": "seam", "unknown": "seam"}  # speaker half; others on the divider
 PAPERWORK = re.compile(r"state your (full )?name|lower your hand|raise your (right )?hand|for the record|"
                        r"good (morning|afternoon)|\bcalling\b|cause number|announce|\bhello\b")
 BARE = {"all right", "alright", "okay", "ok", "all right all right"}
@@ -77,7 +77,7 @@ def _ass_events(path):
                 continue
             an, y = int(m.group(1)), int(m.group(3))
             centre = y - 50 if an <= 3 else (y + 50 if an >= 7 else y)
-            out.append((check_reveal.ass_seconds(parts[1]), "top" if centre < 960 else "bottom",
+            out.append((check_reveal.ass_seconds(parts[1]), "seam" if abs(centre - 960) <= 20 else "top" if centre < 960 else "bottom",
                         " ".join(check_reveal.visible_tokens(parts[9]))))
     return out
 
@@ -143,7 +143,7 @@ def check(folder):
             if abs(w["t"] - t) > 0.25:
                 continue
             who = sw.get(w["i"], w.get("speaker"))
-            if who == "other" or (who in HALF and HALF[who] != half):
+            if who in HALF and HALF[who] != half:
                 bad.append(f"{t:.2f}s {text!r} on {half}, spoken by {who}")
         seen, uniq = set(), []
         for b in bad:  # one line per card
