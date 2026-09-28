@@ -30,9 +30,11 @@ visibility the same way for them (a karaoke card that draws its whole phrase
 on every event is caught exactly like reveal "off": 160/198 Valdez words).
 `check_karaoke` adds the highlight: the word drawn in the active colour in an
 event must not be highlighted before it is spoken, and the lag between the
-spoken start and the highlight is reported. The Short route runs
-`gate(...)` on the RENDERED file's aligned words (tools/align_words.py) and
-refuses on any early word.
+spoken start and the highlight is reported.
+
+THE SHORT ROUTE'S GATE (2026-09-28) is `voiced_gate`: no aligner at all. Each
+card's first appearance and each red highlight must sit on voiced audio in the
+RENDERED file, so the check cannot share the timing source it is checking.
 
     python tools/check_reveal.py SHORT.ass words.json     -> REVEAL_OK / REVEAL_FAIL
     python tools/check_reveal.py --karaoke SHORT.ass words.json [&H000000FF]
@@ -228,12 +230,46 @@ def check_karaoke(ass_path, words, active="&H000000FF", tol=None, full_line=Fals
     return res
 
 
-def gate(ass_path, words, active="&H000000FF", tol=None, full_line=True):
-    """(ok, record) for the Short route: ok only when measured and zero early.
-    Default full_line: a card may show whole from its first spoken word; the
-    red highlight may never run ahead of the voice."""
-    res = check_karaoke(ass_path, words, active, tol, full_line=full_line)
-    return res["ok"] is True, res
+VOICED_DB = -45.0      # a 10 ms frame louder than this is voice (the mastered Short)
+VOICED_WINDOW_S = 0.15
+
+
+def envelope_db(samples, sr, hop_s=0.01):
+    """10 ms RMS level of mono samples, dBFS."""
+    import numpy as np
+    n = max(1, int(round(sr * hop_s)))
+    k = len(samples) // n
+    frames = np.asarray(samples[:k * n], dtype=np.float64).reshape(k, n)
+    return 10.0 * np.log10((frames ** 2).mean(axis=1) + 1e-12)
+
+
+def voiced_gate(ass_path, env_db, hop_s=0.01, active="&H000000FF", floor_db=VOICED_DB,
+                window_s=VOICED_WINDOW_S):
+    """(ok, record) for the Short route, measured on the SOUND, not on any
+    aligner (2026-09-28: the whisper gate re-timed the cards to whisper on the
+    render and then checked them against the same words, so it could not
+    fail - and cards ran up to 1.06 s ahead of the voice). Every card's first
+    appearance and every red highlight must land on voiced audio: some 10 ms
+    frame in [t, t + window_s] louder than floor_db. ok is False when nothing
+    was checked."""
+    marks, starts = [], set()
+    for w, t in first_visible(ass_path):
+        if t not in starts:
+            starts.add(t)
+            marks.append(("card", w, t))
+    marks += [("highlight", w, t) for w, t in highlighted(ass_path, active)]
+    early = []
+    for kind, w, t in marks:
+        a, b = max(0, int(t / hop_s)), int((t + window_s) / hop_s) + 1
+        level = float(max(env_db[a:b])) if len(env_db[a:b]) else -120.0
+        if level <= floor_db:
+            early.append({"kind": kind, "w": w, "t": round(t, 3), "max_db": round(level, 1)})
+    rec = {"method": f"voiced audio: max 10 ms level > {floor_db:.0f} dBFS within {window_s:.2f} s",
+           "cards": sum(1 for m in marks if m[0] == "card"),
+           "highlights": sum(1 for m in marks if m[0] == "highlight"),
+           "early": len(early), "early_marks": early[:20]}
+    rec["ok"] = bool(marks) and not early
+    return rec["ok"], rec
 
 
 def selftest():
@@ -317,6 +353,21 @@ def selftest():
         early_hl = [dict(w, s=w["s"] + 0.2) for w in kw]
         res = check_karaoke(full, early_hl, full_line=True)
         chk("a highlight 0.2s before the spoken word FAILS", (res["ok"], res["highlight"]["early"] > 0), (False, True))
+        # CONTROL 6 (voiced gate, 2026-09-28): the same card against SOUND.
+        # Voice exactly under each word PASSES; the voice starting 0.3 s later
+        # than the words (the drawn card and highlights ahead of it) FAILS.
+        import numpy as np
+        sr = 16000
+
+        def tone_under(words_):
+            x = np.zeros(int(sr * 5.0))
+            for w in words_:
+                a, b = int(w["s"] * sr), int(w["e"] * sr)
+                x[a:b] = 0.2 * np.sin(np.arange(b - a) * 2 * np.pi * 200 / sr)
+            return envelope_db(x, sr)
+        chk("voiced gate: voice under every card/highlight PASSES", voiced_gate(full, tone_under(kw))[0], True)
+        g, rec = voiced_gate(full, tone_under([dict(w, s=w["s"] + 0.3, e=w["e"] + 0.3) for w in kw]))
+        chk("voiced gate: card + highlights 0.3 s ahead of the voice FAIL", (g, rec["early"] > 0), (False, True))
     print("SELFTEST_PASS check_reveal" if ok else "SELFTEST_FAIL check_reveal")
     return 0 if ok else 1
 

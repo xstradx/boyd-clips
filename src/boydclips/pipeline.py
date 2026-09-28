@@ -1464,6 +1464,14 @@ class Pipeline:
             log.error("  short: HOLD - %s", reason)
 
         words = transcript.words
+        # 0. the silences, measured on the audio: every cut edge, dead-air trim,
+        #    caption pause and reveal time is checked against these, never
+        #    against word timestamps alone (2026-09-28 crowbar audit)
+        silence_db = float(pcfg.get("silence_db", editor.BANGER_DEFAULTS["silence_db"]))
+        min_sil = float(pcfg.get("min_silence_s", editor.BANGER_DEFAULTS["min_silence_s"]))
+        pcfg["verified_audio_silences"] = [[a + offset, b + offset] for a, b in
+                                           render.detect_silences(source, noise_db=silence_db, min_silence_s=min_sil)]
+        rec["silences"] = {"count": len(pcfg["verified_audio_silences"]), "noise_db": silence_db, "min_s": min_sil}
         # 1. the transcript-only plan: which stretch of the hearing
         pre = editor.plan_short(case, case_key, words, pcfg)
         rec["transcript_plan"] = {"ok": pre.ok, "refusal": pre.refusal, "duration_s": round(pre.duration_s, 3)}
@@ -1555,7 +1563,7 @@ class Pipeline:
         focus, punch = layout.banger_punch_plan(plan_d, sh_cfg)
         comp = layout.compose(focus, punch, tiles.crops, tile_map, anchors, sh_cfg)
         try:
-            end_card = cta.end_card_plan(sh_cfg, plan.duration_s)
+            end_card = cta.end_card_plan(sh_cfg, plan.duration_s, editor.speech_end_s(plan, pcfg))
         except FileNotFoundError as exc:
             return hold(str(exc), plan)
         overlay = layout.overlay_layout(cap_cfg, sh_cfg, self._watermark_size(sh_cfg, w_px), sides=True,
@@ -1575,11 +1583,11 @@ class Pipeline:
             return hold("layout QC failed: " + "; ".join(([f"overlay {overlay['collisions']}"]
                                                           if not overlay["ok"] else []) + bad), plan)
 
-        # 7-8. captions (2-4 word cards, on the speaker's side, never early)
-        #      and the render (per-camera grade, the fixed stack, end card +
-        #      whoosh), mastered. If the reveal gate - the RENDERED audio
-        #      aligned - finds a word drawn before it is said, the cards are
-        #      re-timed to that measurement and burned once more.
+        # 7-8. captions (2-4 word cards, on the speaker's side, never early:
+        #      the word stream is placed on the measured sound and every
+        #      measured pause >= pause_break_s ends a card) and the render
+        #      (per-camera grade, the fixed stack, end card + whoosh after the
+        #      last word), mastered. The reveal gate reads the RENDERED audio.
         windows = [(seg.top.spec, seg.bottom.spec) for seg in comp["_segments"]]
         color_cfg = dict(sh_cfg.get("color") or {})
         clarity_cfg = dict(sh_cfg.get("clarity") or {})
@@ -1588,7 +1596,6 @@ class Pipeline:
         sh_cfg["vertical_mode"] = "duo_fill"          # the fixed 50/50 stack, never a letterbox
         sh_path = review_dir / "short.mp4"
         ass_path = review_dir / "captions.ass"
-        align_model = str(sh_cfg.get("align_model", short_align.DEFAULT_MODEL))
         import sys as _sys
         tools = str(Path(__file__).resolve().parents[2] / "tools")
         if tools not in _sys.path:
@@ -1596,57 +1603,48 @@ class Pipeline:
         import check_reveal  # noqa: WPS433
 
         stream = plan.word_stream
-        hard = sorted(editor.caption_hard_breaks(plan, stream))
-        reveal_ok, reveal, cards, heard, loud, sh_duration = False, {}, [], [], None, 0.0
-        for attempt in (1, 2):
-            cres = captions.plan_captions(stream, cap_cfg, hard, None)
-            cards = cres["cards"]
-            cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
-            sizes = [c["end"] - c["start"] for c in cards]
-            rec["captions"] = {"cards": len(cards), "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
-                               "words": len(stream), "displayed": len(cres["display"]),
-                               "card_words": {str(n): sizes.count(n) for n in sorted(set(sizes))},
-                               "sides": {s: sum(1 for c in cards if c.get("side") == s)
-                                         for s in ("above", "below", "center")},
-                               "hard_breaks": cres["hard_breaks"], "qc": cap_qc,
-                               "reveal_lag_s": cap_cfg.get("reveal_lag_s"), "timing_pass": attempt}
-            plan.captions = cards
-            bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
-            if bad_caps:
-                return hold("caption QC failed: " + ", ".join(bad_caps), plan)
-            centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
-            rec["captions"]["visual_center"] = {k: centering.get(k) for k in
-                                                ("max_error_px", "mean_error_px", "measured_phrases", "rounds")}
-            rec["captions"]["side_check_layer"] = centering.get("side_check")
-            if not (centering.get("side_check") or {}).get("ok"):
-                return hold("caption side check failed on the caption layer: "
-                            f"{(centering.get('side_check') or {}).get('failed')}", plan)
-            record_plan(plan)
-            sh_duration = render.render_short(
-                source, offset, plan.segments, sh_cfg, ass_path, sh_path,
-                crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
-                duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
-            )
-            loud = self._master_short_audio(sh_path, sh_cfg)
-            if loud and loud.get("duration_s"):
-                sh_duration = float(loud["duration_s"])
-            try:
-                heard = short_align.align_media(sh_path, align_model)
-                (review_dir / "short_words_aligned.json").write_text(json.dumps(heard, indent=1), encoding="utf-8")
-                reveal_ok, reveal = check_reveal.gate(str(ass_path), heard, cap_cfg["active_color"])
-            except Exception as exc:  # noqa: BLE001
-                reveal_ok, reveal = False, {"ok": None, "error": f"{type(exc).__name__}: {exc}"}
-            reveal["timing_pass"] = attempt
-            if reveal_ok or attempt == 2 or reveal.get("ok") is None:
-                break
-            log.info("  captions: %s early word(s) against the rendered audio - re-timing to it and burning again",
-                     (reveal.get("highlight") or {}).get("early"))
-            stream, retime = short_align.retime_stream(stream, heard)
-            rec["caption_retime"] = retime
+        hard = sorted(editor.caption_hard_breaks(plan, stream, pcfg))
+        cres = captions.plan_captions(stream, cap_cfg, hard, None)
+        cards = cres["cards"]
+        cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
+        sizes = [c["end"] - c["start"] for c in cards]
+        rec["captions"] = {"cards": len(cards), "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
+                           "words": len(stream), "displayed": len(cres["display"]),
+                           "card_words": {str(n): sizes.count(n) for n in sorted(set(sizes))},
+                           "sides": {s: sum(1 for c in cards if c.get("side") == s)
+                                     for s in ("above", "below", "center")},
+                           "hard_breaks": cres["hard_breaks"], "qc": cap_qc,
+                           "reveal_lag_s": cap_cfg.get("reveal_lag_s")}
+        plan.captions = cards
+        bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
+        if bad_caps:
+            return hold("caption QC failed: " + ", ".join(bad_caps), plan)
+        centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
+        rec["captions"]["visual_center"] = {k: centering.get(k) for k in
+                                            ("max_error_px", "mean_error_px", "measured_phrases", "rounds")}
+        rec["captions"]["side_check_layer"] = centering.get("side_check")
+        if not (centering.get("side_check") or {}).get("ok"):
+            return hold("caption side check failed on the caption layer: "
+                        f"{(centering.get('side_check') or {}).get('failed')}", plan)
+        record_plan(plan)
+        sh_duration = render.render_short(
+            source, offset, plan.segments, sh_cfg, ass_path, sh_path,
+            crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
+            duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
+        )
+        loud = self._master_short_audio(sh_path, sh_cfg)
+        if loud and loud.get("duration_s"):
+            sh_duration = float(loud["duration_s"])
+        try:
+            reveal_ok, reveal = check_reveal.voiced_gate(
+                str(ass_path), check_reveal.envelope_db(cta._pcm(sh_path, sr=16000), 16000),
+                active=cap_cfg["active_color"])
+        except Exception as exc:  # noqa: BLE001
+            reveal_ok, reveal = False, {"ok": None, "error": f"{type(exc).__name__}: {exc}"}
         rec["loudness"] = loud
 
         # 9. QC on the rendered file
-        qc = self._short_render_qc(sh_path, sh_duration, plan, sh_cfg)
+        qc = self._short_render_qc(sh_path, sh_duration, plan, sh_cfg, hold_s=float(end_card.get("hold_s", 0.0)))
         vqc = render.visual_qc(sh_path, dict(plan_d, segment_focus=focus, segment_punch=punch), comp, overlay,
                                checks, review_dir)
         side = render.caption_side_frames(sh_path, ass_path, cards, cap_cfg)
@@ -2077,7 +2075,8 @@ class Pipeline:
         # 9. Render QC + visual QC — the file must match the plan, and the
         #    composition must be what the layout said (divider measured on
         #    the frames, normal and punched).
-        qc = self._short_render_qc(concat_body_path, sh_duration, plan, sh_cfg)
+        qc = self._short_render_qc(concat_body_path, sh_duration, plan, sh_cfg,
+                                   loudness=not narration_directive)      # the narrated body is not the final mix
         visual_plan = dict(plan.as_dict(), segment_focus=focus, segment_punch=punch)
         vqc = render.visual_qc(concat_body_path, visual_plan, comp, overlay, checks, review_dir,
                                extra_frames=cta.review_frame_times(cta_place) if cta_place else None)
@@ -2326,7 +2325,8 @@ class Pipeline:
         """Loudness-normalise the rendered short in place with the manual
         chain's masterer (tools/master_audio.py, -14 LUFS / -1.5 dBTP,
         video stream copied). The un-mastered render is kept beside it as
-        short_raw.mp4. Any failure ships the render as it is, and says so."""
+        short_raw.mp4. A failure is recorded here and the file is then
+        refused by the loudness gate in _short_render_qc."""
         if not sh_cfg.get("master_audio", True):
             return None
         try:
@@ -2347,20 +2347,25 @@ class Pipeline:
             return {"before_lufs": before[0], "after_lufs": after[0], "true_peak_dbtp": after[2],
                     "duration_s": render.probe_duration(sh_path)}
         except Exception as exc:
-            log.warning("  audio: loudness mastering unavailable (%s) — shipping the render as is", exc)
+            log.warning("  audio: loudness mastering failed (%s) - the loudness gate will refuse the file", exc)
             return {"error": str(exc)}
 
     def _short_render_qc(self, sh_path: Path, sh_duration: float, plan: Any,
-                         sh_cfg: dict[str, Any]) -> list[dict[str, Any]]:
-        """The file must match the plan: duration, ceiling, canvas, audio."""
+                         sh_cfg: dict[str, Any], hold_s: float = 0.0,
+                         loudness: bool = True) -> list[dict[str, Any]]:
+        """The file must match the plan: duration (plus the end card's held
+        last frame), ceiling, canvas, audio, and loudness MEASURED on the file
+        (-15..-13 LUFS integrated, true peak <= -1.0 dBTP): a masterer that
+        failed must not ship quietly."""
         gates: list[dict[str, Any]] = []
 
         def gate(name: str, ok: bool, detail: str) -> None:
             gates.append({"gate": name, "ok": bool(ok), "detail": detail})
 
         gate("file_exists", sh_path.exists() and sh_path.stat().st_size > 0, str(sh_path))
-        gate("duration_matches_plan", abs(float(sh_duration) - float(plan.duration_s)) <= 0.6,
-             f"rendered {sh_duration:.2f}s vs planned {plan.duration_s:.2f}s")
+        planned = float(plan.duration_s) + float(hold_s)
+        gate("duration_matches_plan", abs(float(sh_duration) - planned) <= 0.6,
+             f"rendered {sh_duration:.2f}s vs planned {planned:.2f}s")
         ceiling = float(sh_cfg.get("max_duration_s", 59))
         gate("under_ceiling", float(sh_duration) <= ceiling + 0.05, f"{sh_duration:.2f}s <= {ceiling:.0f}s")
         try:
@@ -2373,6 +2378,19 @@ class Pipeline:
             gate("audio_present", render._has_audio(sh_path), "audio stream present")
         except Exception as exc:
             gate("audio_present", False, f"probe failed: {exc}")
+        if not loudness:
+            return gates
+        try:
+            import sys as _sys
+            tools = str(Path(__file__).resolve().parents[2] / "tools")
+            if tools not in _sys.path:
+                _sys.path.insert(0, tools)
+            import master_audio  # noqa: WPS433
+            lufs, _lra, peak = master_audio.measure(str(sh_path))
+            gate("loudness", -15.0 <= lufs <= -13.0, f"{lufs:.1f} LUFS integrated (want -15..-13)")
+            gate("true_peak", peak <= -1.0, f"{peak:.1f} dBTP (want <= -1.0)")
+        except Exception as exc:  # noqa: BLE001
+            gate("loudness", False, f"measure failed: {exc}")
         return gates
 
     # -------------------------------------------------------- short: legacy

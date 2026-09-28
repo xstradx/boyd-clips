@@ -29,6 +29,7 @@ aimed at 25-40 s; median 16.2 s over 89 accepted cases) is kept below as
 """
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import asdict, dataclass, field
 from difflib import SequenceMatcher
 import math
@@ -517,19 +518,35 @@ def _verify_payoff_first(plan: ShortPlan, words: Sequence[Word], case: dict, cfg
     return cuts
 
 
-def caption_hard_breaks(plan: ShortPlan, stream: Sequence[dict]) -> set[int]:
-    """STREAM POSITIONS where the picture really cuts (a card may never run
-    across one). A zero-gap split - made so a punch-in covers exactly one
-    line - is not a cut and is not listed."""
-    hard, elapsed = set(), 0.0
+def caption_hard_breaks(plan: ShortPlan, stream: Sequence[dict], cfg: dict | None = None) -> set[int]:
+    """STREAM POSITIONS a card may never run across: where the picture really
+    cuts, and - with the audio measured (cfg verified_audio_silences) - after
+    every pause of pause_break_s or longer as it plays. A zero-gap split -
+    made so a punch-in covers exactly one line - is not a cut."""
+    breaks, elapsed = [], 0.0
     for prev, segment in zip(plan.segments, plan.segments[1:]):
         elapsed += prev.duration
-        if abs(segment.start_s - prev.end_s) <= 1e-3:
-            continue
-        index = next((i for i, word in enumerate(stream) if word["t"] >= elapsed - 1e-6), None)
+        if abs(segment.start_s - prev.end_s) > 1e-3:
+            breaks.append(elapsed)
+    c = {**BANGER_DEFAULTS, **(cfg or {})}
+    sil = _silences(c)
+    if sil is not None:
+        breaks += [b for a, b in _output_pauses(plan.segments, sil) if b - a >= float(c["pause_break_s"]) - 1e-9]
+    hard = set()
+    for at in breaks:
+        index = next((i for i, word in enumerate(stream) if word["t"] >= at - 1e-3), None)
         if index is not None and index > 0:
             hard.add(index)
     return hard
+
+
+def speech_end_s(plan: ShortPlan, cfg: dict | None = None) -> float:
+    """Output second where the last word's SOUND stops (the measured silence
+    the Short ends in starts there); the plan's end without measured audio."""
+    total = sum(s.duration for s in plan.segments)
+    sil = _silences({**BANGER_DEFAULTS, **(cfg or {})})
+    pauses = _output_pauses(plan.segments, sil) if sil is not None else []
+    return pauses[-1][0] if pauses and pauses[-1][1] >= total - 1e-3 else total
 
 
 def describe(plan: ShortPlan) -> str:
@@ -625,6 +642,14 @@ BANGER_DEFAULTS: dict[str, Any] = {
     "keep_gap_s": 0.3,             # ...down to this much on each side
     "head_pad_s": 0.05,            # before the first word: no dead air at the head
     "tail_pad_s": 0.18,
+    "final_tail_s": 0.5,           # the last word rings out before the end card
+    # Measured audio (2026-09-28): faster-whisper word times ran up to 2 s
+    # early on the crowbar Short, so every cut edge is put in a MEASURED
+    # silence (render.detect_silences at silence_db, >= min_silence_s long).
+    "silence_db": -45.0,
+    "min_silence_s": 0.06,
+    "snap_s": 0.6,                 # how far past a voiced edge the silence it belongs in may be
+    "pause_break_s": 0.35,         # a measured pause this long ends a caption card
     "max_punch_ins": 3,
     "punch_min_spacing_s": 3.0,
 }
@@ -743,17 +768,128 @@ def _split_after(lines: list[_Line], line: _Line, ti: int) -> _Line:
     return head
 
 
+def _silences(cfg: dict) -> list[tuple[float, float]] | None:
+    """The measured silences (source seconds) long enough to cut in, sorted,
+    two spans split by a click (< 20 ms of sound) read as one; None when the
+    audio was not measured (transcript-only planning)."""
+    audio = cfg.get("verified_audio_silences")
+    if audio is None:
+        return None
+    spans: list[tuple[float, float]] = []
+    for a, b in sorted((float(a), float(b)) for a, b in audio):
+        if spans and a - spans[-1][1] < 0.02:
+            spans[-1] = (spans[-1][0], max(b, spans[-1][1]))
+        else:
+            spans.append((a, b))
+    floor = float(cfg.get("min_silence_s", BANGER_DEFAULTS["min_silence_s"]))
+    return [s for s in spans if s[1] - s[0] >= floor - 1e-9]
+
+
+def _silence_at(sil: list[tuple[float, float]], t: float) -> tuple[float, float] | None:
+    k = bisect_right(sil, (t, math.inf)) - 1
+    return sil[k] if k >= 0 and sil[k][1] >= t else None
+
+
+def _silences_after(sil: list[tuple[float, float]], t: float, reach: float) -> list[tuple[float, float]]:
+    k = bisect_right(sil, (t, math.inf))
+    out = []
+    while k < len(sil) and sil[k][0] <= t + reach:
+        out.append(sil[k])
+        k += 1
+    return out
+
+
+def _start_span(sil: list[tuple[float, float]], t: float, reach: float) -> tuple[float, float] | None:
+    """The silence a line starting at transcript time t really starts after:
+    the one t is in, else the next within `reach` (stepping over a consonant
+    release shorter than 0.12 s) - the previous word still ringing; None in
+    continuous speech."""
+    span = _silence_at(sil, t)
+    if span:
+        return span
+    ahead = _silences_after(sil, t, reach)
+    k = 0
+    while k + 1 < len(ahead) and ahead[k + 1][0] - ahead[k][1] < 0.12:
+        k += 1
+    return ahead[k] if ahead else None
+
+
+def _fit_to_audio(segs: list[Segment], sil: list[tuple[float, float]], cfg: dict) -> list[Segment]:
+    """Every real cut edge moved into a measured silence, and every measured
+    pause longer than dead_air_s cut down to keep_gap_s on each side.
+
+    An edge already in silence is pulled to the sound (start: head_pad_s
+    before it; end: tail_pad_s after it). An edge in sound is where the
+    transcript put a word boundary the audio does not have - the omitted
+    line's last word, or the kept line's, still ringing - so it moves FORWARD
+    to the next silence within snap_s (_start_span). With no silence in reach
+    the speech is continuous and the transcript boundary stands. A zero-gap
+    split is not a cut and is not moved."""
+    head, tail, keep = float(cfg["head_pad_s"]), float(cfg["tail_pad_s"]), float(cfg["keep_gap_s"])
+    dead, reach = float(cfg["dead_air_s"]), float(cfg["snap_s"])
+    out: list[Segment] = []
+    for n, seg in enumerate(segs):
+        s, e = seg.start_s, seg.end_s
+        if not (n and abs(segs[n - 1].end_s - s) <= 1e-3):
+            span = _start_span(sil, s, reach)
+            if span:
+                s = max(span[0], span[1] - head)
+        last = n + 1 == len(segs)
+        if last or abs(segs[n + 1].start_s - e) > 1e-3:
+            pad = float(cfg["final_tail_s"]) if last else tail
+            span = _silence_at(sil, e) or next(iter(_silences_after(sil, e, reach)), None)
+            if span:
+                e = min(span[0] + pad, span[1])
+        if e - s > 0.05:
+            out.append(Segment(s, e))
+    merged: list[Segment] = []
+    for seg in out:                       # a moved end that reaches the next start: the audio is continuous
+        if merged and seg.start_s <= merged[-1].end_s + 1e-3:
+            merged[-1].end_s = max(merged[-1].end_s, seg.end_s)
+        else:
+            merged.append(seg)
+    carved: list[Segment] = []
+    for seg in merged:
+        cur = seg.start_s
+        for a, b in sil[bisect_right(sil, (seg.start_s, math.inf)):bisect_right(sil, (seg.end_s, math.inf))]:
+            if b - a > dead and cur < a and b < seg.end_s:
+                carved.append(Segment(cur, a + keep))
+                cur = b - keep
+        carved.append(Segment(cur, seg.end_s))
+    return carved
+
+
+def _output_pauses(segs: Sequence[Segment], sil: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """The measured silences as they PLAY (output seconds): each clipped to the
+    segments, joined across a cut where one piece ends and the next begins."""
+    out: list[tuple[float, float]] = []
+    elapsed = 0.0
+    for seg in segs:
+        for a, b in sil:
+            a, b = max(a, seg.start_s), min(b, seg.end_s)
+            if b > a:
+                oa, ob = elapsed + a - seg.start_s, elapsed + b - seg.start_s
+                if out and oa <= out[-1][1] + 1e-3:
+                    out[-1] = (out[-1][0], ob)
+                else:
+                    out.append((oa, ob))
+        elapsed += seg.duration
+    return out
+
+
 def _segments_for(kept: list[_Line], words: Sequence[Word], cfg: dict) -> list[Segment]:
     """Source ranges for the kept lines: one range per run of consecutive
-    source words, dead air inside a run cut down to keep_gap_s, a short head
-    pad before the first word (never into the previous, omitted word) and a
-    tail pad after the last (never into the next, omitted word)."""
+    source words, a short head pad before the first word (never into the
+    previous, omitted word) and a tail pad after the last (never into the
+    next, omitted word). With the audio measured, the edges and the dead air
+    come from it (_fit_to_audio); without it, a word gap over dead_air_s is
+    cut down to keep_gap_s."""
     toks = sorted((t for line in kept for t in line.words), key=lambda t: t.i)
     if not toks:
         return []
     dead, keep = float(cfg["dead_air_s"]), float(cfg["keep_gap_s"])
     head, tail = float(cfg["head_pad_s"]), float(cfg["tail_pad_s"])
-    audio = cfg.get("verified_audio_silences")
+    sil = _silences(cfg)
 
     def spoken(j: int) -> bool:
         return bool(strip_caption_artifact(words[j].w))
@@ -775,9 +911,7 @@ def _segments_for(kept: list[_Line], words: Sequence[Word], cfg: dict) -> list[S
     for tok in toks:
         if prev is not None:
             adjacent = all(not spoken(j) for j in range(prev.i + 1, tok.i))
-            gap = tok.t - prev.e
-            verified = audio is None or any(float(a) <= prev.e + 0.05 and float(b) >= tok.t - 0.05 for a, b in audio)
-            if adjacent and (gap < dead or not verified):
+            if adjacent and (sil is not None or tok.t - prev.e < dead):
                 segs[-1].end_s = max(segs[-1].end_s, tok.e)
                 prev = tok
                 continue
@@ -791,7 +925,7 @@ def _segments_for(kept: list[_Line], words: Sequence[Word], cfg: dict) -> list[S
         segs.append(Segment(max(0.0, start), tok.e))
         prev = tok
     segs[-1].end_s = min(prev.e + tail, max(prev.e, next_start(prev.i) - 0.02))
-    return segs
+    return segs if sil is None else _fit_to_audio(segs, sil, cfg)
 
 
 def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
@@ -1186,16 +1320,34 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                                "audio_accent": None})
         plan.anchor = {"kind": ending_kind, "t": lines[ending].start, "end_s": lines[ending_last].end,
                        "note": censor(" ".join(lines[k].text for k in range(ending, ending_last + 1)))}
-        elapsed = 0.0
+        # Each kept word where it is HEARD: a transcript time inside a measured
+        # silence moves to the sound after it (a line's first word also past
+        # the previous word's ring-out, as a cut start is), a time in a
+        # cut-away gap to the next segment's start - so no card or highlight
+        # lands before the voice.
+        sil = _silences(c)
+        starts = [0.0]
         for seg in plan.segments:
-            for line in kept_lines:
-                for tok in line.words:
-                    if seg.start_s - 1e-6 <= tok.t < seg.end_s:
-                        plan.word_stream.append({
-                            "i": tok.i, "src_t": tok.t, "t": round(elapsed + tok.t - seg.start_s, 3),
-                            "e": round(elapsed + min(tok.e, seg.end_s) - seg.start_s, 3), "w": censor(tok.w),
-                            "speaker": (speakers or {}).get(tok.i, "unknown")})
-            elapsed += seg.duration
+            starts.append(starts[-1] + seg.duration)
+        first_ids = {line.words[0].i for line in kept_lines}
+        last_t = 0.0
+        for tok in sorted((t for line in kept_lines for t in line.words), key=lambda t: t.i):
+            src = tok.t
+            span = None if sil is None else (_start_span(sil, src, float(c["snap_s"])) if tok.i in first_ids
+                                             else _silence_at(sil, src))
+            if span:
+                src = span[1]
+            k = next((k for k, seg in enumerate(plan.segments) if src < seg.end_s - 1e-6), None)
+            if k is None or (sil is None and src < plan.segments[k].start_s - 1e-6):
+                continue                  # outside the cut (transcript-only: the old rule)
+            seg = plan.segments[k]
+            src = max(src, seg.start_s)
+            t = max(last_t, starts[k] + src - seg.start_s)
+            e = starts[k] + min(max(tok.e, src + 0.04), seg.end_s) - seg.start_s
+            plan.word_stream.append({"i": tok.i, "src_t": round(src, 3), "t": round(t, 3),
+                                     "e": round(max(e, t + 0.04), 3), "w": censor(tok.w),
+                                     "speaker": (speakers or {}).get(tok.i, "unknown")})
+            last_t = t
         plan.body_text = censor(" ".join(line.text for line in kept_lines))
         lo_t, hi_t = kept_lines[0].start, kept_lines[-1].end
         plan.omissions = [{"start_s": lines[k].start, "end_s": lines[k].end, "text": censor(lines[k].text),
@@ -1305,10 +1457,18 @@ def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict 
     if not float(c["min_duration_s"]) - 1e-6 <= total <= min(MAX_S, float(c["max_duration_s"])) + 1e-6:
         raise ShortPlanError(f"Short is {total:.2f} s; the spec is 45-59 s")
     joins = {round(a.end_s, 6) for a, b in zip(segs, segs[1:]) if abs(b.start_s - a.end_s) <= 1e-3}
+    sil = _silences({**c, "verified_audio_silences": (cfg or {}).get("verified_audio_silences")})
     for s in segs:
         for edge in (s.start_s, s.end_s):
             if round(edge, 6) in joins:
                 continue                                  # a zero-gap split: the audio is continuous
+            if sil is not None:
+                if _silence_at(sil, edge) is not None:
+                    continue                              # cut in measured silence
+                if _silences_after(sil, edge, float(c["snap_s"])):
+                    raise ShortPlanError(f"a segment boundary at {edge:.2f} s is in sound with a measured "
+                                         f"silence within {float(c['snap_s']):.1f} s - it cuts a word")
+                # continuous speech: no silence to cut in; the transcript boundary must hold
             for i, w in enumerate(words):
                 if w.t < edge - 2 or not strip_caption_artifact(w.w):
                     continue
@@ -1319,8 +1479,18 @@ def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict 
     kept = [w for w in words if strip_caption_artifact(w.w) and any(s.start_s - 1e-6 <= w.t < s.end_s for s in segs)]
     if not kept:
         raise ShortPlanError("the cut holds no words")
-    if kept[0].t - segs[0].start_s > float(c["head_pad_s"]) + 0.12:
-        raise ShortPlanError(f"dead air at the head: {kept[0].t - segs[0].start_s:.2f} s before the first word")
+    if sil is not None:
+        span = _silence_at(sil, segs[0].start_s)
+        head = span[1] - segs[0].start_s if span else 0.0
+        pauses = _output_pauses(segs, sil)
+        worst = max(pauses, key=lambda p: p[1] - p[0], default=None)
+        if worst and worst[1] - worst[0] > float(c["dead_air_s"]) + 1e-3:
+            raise ShortPlanError(f"dead air: {worst[1] - worst[0]:.2f} s of measured silence at "
+                                 f"{worst[0]:.2f} s of the Short (max {float(c['dead_air_s']):.1f} s)")
+    else:
+        head = kept[0].t - segs[0].start_s
+    if head > float(c["head_pad_s"]) + 0.12:
+        raise ShortPlanError(f"dead air at the head: {head:.2f} s before the first word")
     cuts = []
     for a, b in zip(segs, segs[1:]):
         if abs(b.start_s - a.end_s) <= 1e-3:

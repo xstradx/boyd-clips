@@ -549,13 +549,6 @@ def test_measured_times_replace_caption_starts_and_fall_back_to_one_offset():
     assert few[1]["fallback"] and "per-stream offset" in few[1]["method"]
 
 
-def test_captions_are_retimed_to_the_rendered_audio():
-    stream = [{"i": k, "t": 0.5 * k, "e": 0.5 * k + 0.3, "w": w, "speaker": "boyd"} for k, w in enumerate("why not you".split())]
-    heard = [{"s": 0.12, "e": 0.4, "w": "why"}, {"s": 0.7, "e": 0.9, "w": "not"}, {"s": 1.2, "e": 1.4, "w": "you"}]
-    out, rec = short_align.retime_stream(stream, heard)
-    assert [x["t"] for x in out] == [0.12, 0.7, 1.2] and rec["moved"] == 3
-
-
 # ================================================================ 9. cuts by stream position
 
 def test_cut_positions_survive_a_teaser_first_stream_and_no_card_crosses_a_cut():

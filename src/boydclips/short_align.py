@@ -174,44 +174,6 @@ def apply(words: Sequence[Any], idx: Sequence[int], matched: dict[int, tuple[flo
     return out, summary
 
 
-def retime_stream(stream: Sequence[dict[str, Any]], heard: Sequence[dict[str, Any]]
-                  ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """The Short's word stream re-timed to the words heard in the RENDERED
-    file ([{s, e, w}] in output seconds): matched by text in order, each
-    matched word takes the measured start/end; the rest keep their time
-    (never earlier than the previous word). Used when the reveal gate finds a
-    word drawn before the rendered audio says it."""
-    a_tok, a_own = [], []
-    for k, x in enumerate(stream):
-        for n in _ntok(x["w"]):
-            a_tok.append(n)
-            a_own.append(k)
-    b_tok, b_own = [], []
-    for j, h in enumerate(heard):
-        for n in _ntok(h["w"]):
-            b_tok.append(n)
-            b_own.append(j)
-    got: dict[int, list[tuple[float, float]]] = {}
-    for tag, i0, i1, j0, j1 in SequenceMatcher(None, a_tok, b_tok, autojunk=False).get_opcodes():
-        if tag != "equal":
-            continue
-        for p, q in zip(range(i0, i1), range(j0, j1)):
-            h = heard[b_own[q]]
-            got.setdefault(a_own[p], []).append((float(h["s"]), float(h["e"])))
-    out = [dict(x) for x in stream]
-    moved = 0
-    for k, x in enumerate(out):
-        if k in got:
-            s = min(v[0] for v in got[k])
-            e = max(v[1] for v in got[k])
-            if abs(s - float(x["t"])) > 1e-3:
-                moved += 1
-            x["t"], x["e"] = round(s, 3), round(max(e, s + 0.04), 3)
-        if k and x["t"] < out[k - 1]["t"]:
-            x["t"] = out[k - 1]["t"] + 0.001
-    return out, {"matched": len(got), "of": len(stream), "moved": moved}
-
-
 def align_region(source: Path, offset: float, words: Sequence[Any], region: tuple[float, float],
                  work_dir: Path, size: str = DEFAULT_MODEL) -> tuple[list[AWord], dict[str, Any]]:
     """Measured word times for every caption word inside `region` (source
