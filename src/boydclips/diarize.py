@@ -483,6 +483,9 @@ class Attribution:
     method: str = "none"
     unknown_frac: float = 1.0
     record: dict[str, Any] = field(default_factory=dict)
+    # per-word evidence (time, word, first-pass label, final label, lip z of
+    # each face) - written next to the render, kept out of the manifest
+    evidence: list[dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> dict[str, Any]:
         counts: dict[str, int] = {}
@@ -490,6 +493,26 @@ class Attribution:
             counts[v] = counts.get(v, 0) + 1
         return {"method": self.method, "unknown_frac": round(self.unknown_frac, 3), "counts": counts,
                 **self.record}
+
+
+def _breath_groups(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
+    """Runs of words joined by < 0.12 s of silence. A '>>' caption turn
+    marker always starts a new run: the aligner often gives zero gap across
+    a turn, and one run spanning it let the next speaker's majority relabel
+    the last words of the previous one (crowbar 2ke8yWbgfnk:5258, 2026-09-28:
+    the defendant's "to get something to eat." joined to Boyd's ">> No, you
+    used a crowbar..." and was captioned on her side)."""
+    groups: list[list[int]] = []
+    prev_end = None
+    for i in idx:
+        t0 = float(words[i].t)
+        if groups and prev_end is not None and t0 - prev_end < 0.12 and ">>" not in str(words[i].w):
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+        e = getattr(words[i], "e", None)
+        prev_end = float(e) if e is not None else t0 + 0.3
+    return groups
 
 
 def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: Sequence[int],
@@ -505,7 +528,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     att = Attribution()
     rec: dict[str, Any] = {"region": [round(region[0], 3), round(region[1], 3)]}
     idx = [i for i in indices if strip_word(words[i].w)]
-    lip_t, lip_diff, lip_boyd = np.zeros(0), np.zeros(0), np.zeros(0)
+    lip_t, lip_diff, lip_boyd, lip_def = np.zeros(0), np.zeros(0), np.zeros(0), np.zeros(0)
     try:
         tb, eb = face_motion(source, offset, region, boyd_face)
         td, ed = face_motion(source, offset, region, defendant_face) if defendant_face else (tb, np.zeros_like(eb))
@@ -513,6 +536,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
         lip_t = tb[:n]
         lip_boyd = _smooth(_robust_z(eb[:n]), 5)
         lip_diff = _smooth(_robust_z(eb[:n]) - _robust_z(ed[:n]), 5)
+        lip_def = _smooth(_robust_z(ed[:n]), 5) if defendant_face else np.zeros(n)
         rec["visual"] = {"ok": True, "samples": int(n), "hz": HZ,
                          "defendant_face": bool(defendant_face)}
     except Exception as exc:  # noqa: BLE001
@@ -558,20 +582,11 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
                     lab = BOYD if v > 0 else OTHER
                     by_source["lips"] += 1
         labels[i] = lab
+    first_pass = dict(labels)
     # People change turns at a pause, not mid-breath: words joined by less
     # than 0.12 s of silence (measured starts/ends) take their group's
     # majority - the 0.75 s voice windows smear a label across a boundary.
-    groups: list[list[int]] = []
-    prev_end = None
-    for i in idx:
-        t0 = float(words[i].t)
-        if groups and prev_end is not None and t0 - prev_end < 0.12:
-            groups[-1].append(i)
-        else:
-            groups.append([i])
-        e = getattr(words[i], "e", None)
-        prev_end = float(e) if e is not None else t0 + 0.3
-    for g in groups:
+    for g in _breath_groups(words, idx):
         known = [labels[i] for i in g if labels[i] != UNKNOWN]
         if len(g) >= 3 and known:
             top = max(set(known), key=known.count)
@@ -623,6 +638,20 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
                         labels[i] = top
         rec["turn_markers"] = len(turns)
     att.labels = labels
+
+    def lip_mean(arr, t0, t1):
+        if not len(lip_t):
+            return None
+        sel = (lip_t >= t0 - 0.15) & (lip_t <= t1 + 0.15)
+        return round(float(arr[sel].mean()), 2) if sel.any() else None
+
+    for i in idx:
+        t0 = float(words[i].t)
+        e = getattr(words[i], "e", None)
+        t1 = float(e) if e is not None and float(e) > t0 else t0 + 0.35
+        att.evidence.append({"i": i, "t": round(t0, 3), "e": round(t1, 3), "w": str(words[i].w),
+                             "first": first_pass.get(i), "label": labels.get(i),
+                             "lip_boyd": lip_mean(lip_boyd, t0, t1), "lip_def": lip_mean(lip_def, t0, t1)})
     unknown = sum(1 for v in labels.values() if v == UNKNOWN)
     att.unknown_frac = unknown / max(1, len(labels))
     parts = []

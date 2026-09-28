@@ -1520,6 +1520,7 @@ class Pipeline:
         idx = [i for i, w in enumerate(aligned) if region[0] <= w.t <= region[1]]
         att = diarize.attribute_words(source, offset, aligned, idx, region, tiles.boyd_face, tiles.defendant_face)
         rec["speakers"] = att.as_dict()
+        (review_dir / "speakers_words.json").write_text(json.dumps(att.evidence, indent=0), encoding="utf-8")
         if not (att.record.get("diarization") or {}).get("ok"):
             log.warning("  speakers: diarisation FAILED (%s) - recorded; lips carry the attribution",
                         (att.record.get("diarization") or {}).get("error"))
