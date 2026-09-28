@@ -133,6 +133,43 @@ class JudgeSourceNotVerified(judges.RegistryError):
     """
 
 
+# The step of produce() a failure happened in, named from the function
+# produce() called (FAILED.json "stage"); anything unlisted keeps its
+# module.function name.
+_FAILURE_STAGES = {
+    "transcribe.get_transcript": "transcript",
+    "render.download_section": "download",
+    "readiness.probe_video": "source_check",
+    "locked_packaging.produce": "package",
+    "pipeline._write_packaging_txt": "package",
+    "render.detect_content_crop": "framing",
+    "render.align_body_to_court_call": "opening",
+    "render.detect_silences": "dead_air_trim",
+    "render.plan_silence_trim": "dead_air_trim",
+    "capfit.plan_cap_fit": "cap_fit",
+    "render.resolve_intro": "intro",
+    "render.coldopen_span": "cold_open",
+    "render.render_longform": "render_longform",
+    "pipeline._vertical_source": "vertical_source",
+    "pipeline._produce_thumbnail": "thumbnail",
+    "pipeline._short_v2": "short",
+    "pipeline._short_legacy": "short",
+    "pipeline._default_short_cover": "short_cover",
+    "pipeline._produce_short_only": "short_only",
+    "pipeline._write_manifest": "manifest",
+    "pipeline._copy_review_package": "review_copy",
+}
+
+
+def _transcript_provenance(transcript: Any) -> dict[str, Any]:
+    """Transcript.provenance(), or what a duck-typed stand-in carries."""
+    provenance = getattr(transcript, "provenance", None)
+    if callable(provenance):
+        return provenance()
+    return {"source": getattr(transcript, "source", None), "sha256": None,
+            "words": len(getattr(transcript, "words", []) or []), "cache_file": None}
+
+
 def _docket_meta(docket: discover.Docket) -> dict[str, Any]:
     """Source metadata for the analyzer calls, built from one docket.
 
@@ -448,17 +485,30 @@ class Pipeline:
                 prepared_plan: dict[str, Any] | None = None,
                 source_media: tuple[Path, float] | None = None,
                 workflow: str = "full_pair") -> dict[str, Any]:
-        """Download, cut, caption, and package one selected case."""
-        if workflow not in {"full_pair", "short_only"}:
-            raise ValueError(f"unknown production workflow: {workflow}")
-        work = self.work / docket.video_id
-        case_key = self.store.case_key(docket.video_id, case["start_s"])
+        """Download, cut, caption, and package one selected case.
 
-        # STORY-LEVEL MEMORY, before anything expensive (no download, no model
-        # call, no render). A candidate is not new just because its row is: the
-        # same hearing re-scored gets a second case key, and a story can carry
-        # several of them (dAKO7myCd-g: 8320, 8340, 8929).
-        self._story_memory(docket, case)
+        If it raises once its review folder exists, the folder gets FAILED.json
+        (error, stage, time, what was left) before the error propagates: 18
+        review folders sat empty with no record of why. A retry moves an old
+        FAILED.json (and a partial Short-only folder's files) into
+        _failed_attempts/<time>/ and runs again.
+        """
+        attempt: dict[str, Any] = {}
+        self._manifest_transcript = None
+        try:
+            return self._produce_attempt(docket, case, attempt, prepared_plan=prepared_plan,
+                                         source_media=source_media, workflow=workflow)
+        except Exception as exc:
+            review_dir = attempt.get("review_dir")
+            if review_dir is not None:
+                try:
+                    path = self._record_failure(Path(review_dir), docket, case, workflow, exc)
+                    log.error("  failure recorded -> %s", path)
+                except Exception as record_exc:  # the record must never mask the error
+                    log.error("  could not write FAILED.json in %s: %s", review_dir, record_exc)
+            raise
+
+    def _review_dir(self, docket: discover.Docket, case: dict[str, Any], workflow: str) -> Path:
         # The folder name must include the case, not just the docket.
         #
         # It was "{date}_{video_id}", which is one folder per DOCKET — but a
@@ -475,10 +525,104 @@ class Pipeline:
                  f"_{int(round(case['start_s']))}")
         if workflow == "short_only":
             stamp += "_short_only"
-        review_dir = self.out / "review" / stamp
-        if workflow == "short_only" and review_dir.exists() and any(review_dir.iterdir()):
-            raise FileExistsError(f"Short-only review folder already contains work: {review_dir}")
+        return self.out / "review" / stamp
+
+    FAILED_RECORD = "FAILED.json"
+    FAILED_ATTEMPTS_DIR = "_failed_attempts"
+
+    def _prepare_review_dir(self, review_dir: Path, workflow: str) -> None:
+        """Make room for this attempt without destroying anything.
+
+        A finished Short-only bundle (manifest.json present) is never
+        overwritten. A partial one - files from an attempt that failed - is
+        moved into _failed_attempts/<time>/ so the retry starts clean. Any
+        earlier FAILED.json is moved there too, so a folder only carries a
+        failure record for its latest attempt.
+        """
+        if not review_dir.is_dir():
+            return
+        present = [p for p in review_dir.iterdir() if p.name != self.FAILED_ATTEMPTS_DIR]
+        if workflow == "short_only":
+            if (review_dir / "manifest.json").is_file():
+                raise FileExistsError(f"Short-only review folder already contains work: {review_dir}")
+            leftovers = present
+        else:
+            leftovers = [p for p in present if p.name == self.FAILED_RECORD]
+        if not leftovers:
+            return
+        stamp = time.strftime("%Y%m%dT%H%M%S") + f"-{time.time_ns() % 1_000_000:06d}"
+        archive = review_dir / self.FAILED_ATTEMPTS_DIR / stamp
+        archive.mkdir(parents=True, exist_ok=True)
+        for item in leftovers:
+            shutil.move(str(item), str(archive / item.name))
+        log.info("  retry: %d item(s) from the failed attempt moved to %s", len(leftovers), archive)
+
+    def _record_failure(self, review_dir: Path, docket: discover.Docket, case: dict[str, Any],
+                        workflow: str, exc: BaseException) -> Path:
+        """Write FAILED.json: what raised, where in produce(), when, what was left."""
+        frames = [f for f in traceback.extract_tb(exc.__traceback__)
+                  if "boydclips" in f.filename.replace("\\", "/")]
+        names = [f"{Path(f.filename).stem}.{f.name}" for f in frames]
+        inside = [i for i, n in enumerate(names) if n.endswith("._produce_attempt")]
+        stage = "produce"
+        called_from = None
+        if inside:
+            k = inside[-1]
+            called_from = frames[k].lineno
+            line = (frames[k].line or "").strip()
+            call = re.search(r"((?:self\.)?[A-Za-z_][\w.]*)\(", line)
+            if k + 1 < len(names):
+                stage = names[k + 1]
+            elif call and not line.startswith("raise"):
+                # The callee is outside the package (a stub, a library): name
+                # it from the statement produce() was executing.
+                stage = call.group(1).replace("self.", "pipeline.", 1)
+            else:
+                stage = f"produce (line {frames[k].lineno})"
+        held = isinstance(exc, (TooShortError, EditorialHoldError, StoryReuseError,
+                                capfit.CapFitError))
+        record = {
+            "status": "held" if held else "failed",
+            "failed_at": _now(),
+            "workflow": workflow,
+            "case_key": self.store.case_key(docket.video_id, case["start_s"]),
+            "video_id": docket.video_id,
+            "docket_title": docket.title,
+            "case": {"start_s": case.get("start_s"), "end_s": case.get("end_s")},
+            "stage": _FAILURE_STAGES.get(stage, stage),
+            "stage_function": stage,
+            "called_from_produce_line": called_from,
+            "raised_in": (f"{names[-1]}:{frames[-1].lineno}" if frames else None),
+            "error_type": type(exc).__name__,
+            "error": str(exc)[:4000],
+            "traceback_tail": "".join(traceback.format_exception(
+                type(exc), exc, exc.__traceback__)).splitlines()[-40:],
+            "files_present": sorted(p.name for p in review_dir.iterdir()
+                                    if p.name != self.FAILED_ATTEMPTS_DIR),
+        }
+        path = review_dir / self.FAILED_RECORD
+        path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+        return path
+
+    def _produce_attempt(self, docket: discover.Docket, case: dict[str, Any],
+                         attempt: dict[str, Any], *,
+                         prepared_plan: dict[str, Any] | None = None,
+                         source_media: tuple[Path, float] | None = None,
+                         workflow: str = "full_pair") -> dict[str, Any]:
+        if workflow not in {"full_pair", "short_only"}:
+            raise ValueError(f"unknown production workflow: {workflow}")
+        work = self.work / docket.video_id
+        case_key = self.store.case_key(docket.video_id, case["start_s"])
+
+        # STORY-LEVEL MEMORY, before anything expensive (no download, no model
+        # call, no render). A candidate is not new just because its row is: the
+        # same hearing re-scored gets a second case key, and a story can carry
+        # several of them (dAKO7myCd-g: 8320, 8340, 8929).
+        self._story_memory(docket, case)
+        review_dir = self._review_dir(docket, case, workflow)
+        self._prepare_review_dir(review_dir, workflow)
         review_dir.mkdir(parents=True, exist_ok=True)
+        attempt["review_dir"] = review_dir
 
         # Same options as the analysis stage. Normally the cache makes this a
         # no-op, but on a cache miss the defaults would quietly re-transcribe
@@ -491,6 +635,8 @@ class Pipeline:
             whisper_fallback=self.cfg.get("transcription.whisper_fallback", True),
             whisper_model=self.cfg.get("transcription.whisper_model", "medium"),
         )
+        # Provenance for whichever manifest this attempt writes (SAFETY R7).
+        self._manifest_transcript = _transcript_provenance(transcript)
         meta = _docket_meta(docket)
 
         lf_cfg = self.cfg.require("output.longform")
@@ -996,8 +1142,11 @@ class Pipeline:
                     "status": "candidate", "review_required": True, "generated_at": _now(),
                     "source": {"video_id": docket.video_id, "url": docket.url,
                                "title": docket.title, "docket_date": docket.docket_date,
+                               "session": docket.session,
+                               "stream_kind": getattr(docket, "stream_kind", None),
                                "file_path": str(source.resolve()),
                                "sha256": readiness.sha256_file(source), "offset_s": offset},
+                    "transcript": self._transcript_record(result),
                     "case": {"case_key": result["case_key"], "start_s": case["start_s"],
                              "end_s": case["end_s"], "story_windows": case.get("story_windows")},
                     "packaging": pkg, "short_editor": result.get("short_editor"),
@@ -2633,12 +2782,14 @@ class Pipeline:
             log.error("no stored docket for %s", case_key)
             return None
 
+        # The session and stream kind come from the stored title, as they did at
+        # discovery; "unknown" here reached every run --case manifest.
         docket = discover.Docket(
             video_id=row["video_id"],
             title=row["title"],
             duration_s=row["duration_s"] or 0.0,
             docket_date=row["docket_date"] or "",
-            session="unknown",
+            session=discover.parse_session(str(row["title"] or "")),
         )
 
         if dry_run:
@@ -2756,7 +2907,8 @@ class Pipeline:
             docket = discover.Docket(
                 video_id=row["video_id"], title=row["title"],
                 duration_s=row["duration_s"] or 0.0,
-                docket_date=row["docket_date"] or "", session="unknown")
+                docket_date=row["docket_date"] or "",
+                session=discover.parse_session(str(row["title"] or "")))
         else:
             log.info("  docket %s is not in the store — probing metadata", video_id)
             meta = discover.probe(video_id)
@@ -3096,6 +3248,10 @@ class Pipeline:
 
     # ------------------------------------------------------------------ output
 
+    def _transcript_record(self, result: dict[str, Any]) -> dict[str, Any] | None:
+        """The transcript provenance for this attempt's manifest."""
+        return result.get("transcript") or getattr(self, "_manifest_transcript", None)
+
     def _write_manifest(
         self,
         review_dir: Path,
@@ -3116,6 +3272,9 @@ class Pipeline:
                 "title": docket.title,
                 "docket_date": docket.docket_date,
                 "session": docket.session,
+                # What the stream holds (a docket, or a docket that also
+                # carries a jury trial), from its title.
+                "stream_kind": getattr(docket, "stream_kind", None),
                 # Which judge this clip belongs to. Defaulted rather than
                 # required, so a docket object built before this field existed
                 # (or rebuilt from a stored row) still stamps the Boyd
@@ -3123,6 +3282,10 @@ class Pipeline:
                 "judge_id": getattr(docket, "judge_id", discover.DEFAULT_JUDGE_ID),
                 "judge_name": getattr(docket, "judge_name", discover.DEFAULT_JUDGE_NAME),
             },
+            # The transcript the case was cut and captioned from: its source
+            # (auto_captions, whisper:<model>, a splice) and the sha256 of the
+            # exact words used, so the clip can be reconstructed (R7).
+            "transcript": self._transcript_record(result),
             "case": {
                 "start_s": case["start_s"],
                 "end_s": case["end_s"],
@@ -3133,6 +3296,9 @@ class Pipeline:
                 "cause_number": case.get("cause_number"),
                 "proceeding_type": case.get("proceeding_type"),
                 "guilt_posture": case.get("guilt_posture"),
+                # Model times whose quotes were not found verbatim, or were
+                # outside the case (analyze.ground_case_times).
+                "grounding_warnings": case.get("grounding_warnings") or [],
             },
             "safety": case["safety"],
             "scores": case["scores"],

@@ -83,9 +83,17 @@ def test_produce_short_only_branches_before_pair_packaging(tmp_path, monkeypatch
         "workflow": "short_only"}
     assert seen[0][3] == "x:100"
     assert seen[0][7].name.endswith("_short_only")
+    # A partial folder (no manifest: an attempt that failed) does not block a
+    # retry; its files are kept under _failed_attempts/.
     seen[0][7].joinpath("existing.txt").write_text("preserve", encoding="utf-8")
+    pipe.produce(docket, case, source_media=(source, 90), workflow="short_only")
+    kept = list(seen[0][7].glob("_failed_attempts/*/existing.txt"))
+    assert len(kept) == 1 and kept[0].read_text(encoding="utf-8") == "preserve"
+    # A finished bundle (manifest.json) is never overwritten.
+    seen[0][7].joinpath("manifest.json").write_text("{}", encoding="utf-8")
     with pytest.raises(FileExistsError, match="already contains work"):
         pipe.produce(docket, case, source_media=(source, 90), workflow="short_only")
+    assert not seen[0][7].joinpath("FAILED.json").exists(), "a finished folder gets no failure record"
 
 
 def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatch):
