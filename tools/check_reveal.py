@@ -243,6 +243,16 @@ def envelope_db(samples, sr, hop_s=0.01):
     return 10.0 * np.log10((frames ** 2).mean(axis=1) + 1e-12)
 
 
+def voiced_onset(env_db, t, hop_s=0.01, floor_db=VOICED_DB, max_s=0.6):
+    """The first 10 ms frame at or after t louder than floor_db, within
+    max_s; None if the voice does not start there."""
+    a = max(0, int(t / hop_s))
+    for i in range(a, min(len(env_db), a + int(max_s / hop_s) + 1)):
+        if env_db[i] > floor_db:
+            return round(i * hop_s, 3)
+    return None
+
+
 def voiced_gate(ass_path, env_db, hop_s=0.01, active="&H000000FF", floor_db=VOICED_DB,
                 window_s=VOICED_WINDOW_S):
     """(ok, record) for the Short route, measured on the SOUND, not on any

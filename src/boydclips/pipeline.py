@@ -1752,44 +1752,62 @@ class Pipeline:
 
         stream = plan.word_stream
         hard = sorted(editor.caption_hard_breaks(plan, stream, pcfg))
-        cres = captions.plan_captions(stream, cap_cfg, hard, None)
-        cards = cres["cards"]
-        cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
-        sizes = [c["end"] - c["start"] for c in cards]
-        rec["captions"] = {"cards": len(cards), "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
-                           "words": len(stream), "displayed": len(cres["display"]),
-                           "card_words": {str(n): sizes.count(n) for n in sorted(set(sizes))},
-                           "sides": {s: sum(1 for c in cards if c.get("side") == s)
-                                     for s in ("above", "below", "center")},
-                           "hard_breaks": cres["hard_breaks"], "qc": cap_qc,
-                           "reveal_lag_s": cap_cfg.get("reveal_lag_s")}
-        plan.captions = cards
-        bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
-        if bad_caps:
-            return hold("caption QC failed: " + ", ".join(bad_caps), plan)
-        centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
-        rec["captions"]["visual_center"] = {k: centering.get(k) for k in
-                                            ("max_error_px", "mean_error_px", "measured_phrases", "rounds")}
-        rec["captions"]["side_check_layer"] = centering.get("side_check")
-        if not (centering.get("side_check") or {}).get("ok"):
-            return hold("caption side check failed on the caption layer: "
-                        f"{(centering.get('side_check') or {}).get('failed')}", plan)
-        record_plan(plan)
-        sh_duration = render.render_short(
-            source, offset, plan.segments, sh_cfg, ass_path, sh_path,
-            crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
-            duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
-        )
-        loud = self._master_short_audio(sh_path, sh_cfg)
-        if loud and loud.get("duration_s"):
-            sh_duration = float(loud["duration_s"])
-        try:
-            reveal_ok, reveal = check_reveal.voiced_gate(
-                str(ass_path), check_reveal.envelope_db(cta._pcm(sh_path, sr=16000), 16000),
-                active=cap_cfg["active_color"])
-        except Exception as exc:  # noqa: BLE001
-            reveal_ok, reveal = False, {"ok": None, "error": f"{type(exc).__name__}: {exc}"}
-        rec["loudness"] = loud
+        for attempt in (1, 2):
+            cres = captions.plan_captions(stream, cap_cfg, hard, None)
+            cards = cres["cards"]
+            cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
+            sizes = [c["end"] - c["start"] for c in cards]
+            rec["captions"] = {"cards": len(cards), "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
+                               "words": len(stream), "displayed": len(cres["display"]),
+                               "card_words": {str(n): sizes.count(n) for n in sorted(set(sizes))},
+                               "sides": {s: sum(1 for c in cards if c.get("side") == s)
+                                         for s in ("above", "below", "center")},
+                               "hard_breaks": cres["hard_breaks"], "qc": cap_qc,
+                               "reveal_lag_s": cap_cfg.get("reveal_lag_s")}
+            plan.captions = cards
+            bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
+            if bad_caps:
+                return hold("caption QC failed: " + ", ".join(bad_caps), plan)
+            centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
+            rec["captions"]["visual_center"] = {k: centering.get(k) for k in
+                                                ("max_error_px", "mean_error_px", "measured_phrases", "rounds")}
+            rec["captions"]["side_check_layer"] = centering.get("side_check")
+            if not (centering.get("side_check") or {}).get("ok"):
+                return hold("caption side check failed on the caption layer: "
+                            f"{(centering.get('side_check') or {}).get('failed')}", plan)
+            record_plan(plan)
+            sh_duration = render.render_short(
+                source, offset, plan.segments, sh_cfg, ass_path, sh_path,
+                crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
+                duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
+            )
+            loud = self._master_short_audio(sh_path, sh_cfg)
+            if loud and loud.get("duration_s"):
+                sh_duration = float(loud["duration_s"])
+            try:
+                env = check_reveal.envelope_db(cta._pcm(sh_path, sr=16000), 16000)
+                reveal_ok, reveal = check_reveal.voiced_gate(str(ass_path), env, active=cap_cfg["active_color"])
+            except Exception as exc:  # noqa: BLE001
+                reveal_ok, reveal = False, {"ok": None, "error": f"{type(exc).__name__}: {exc}"}
+            # A mark drawn before the voice (X4fifbLpvYs:4400: one red "IF"
+            # of 158, 150 ms early) moves to the measured voice onset and the
+            # captions are burned once more; only a mark that still lands on
+            # silence holds the Short.
+            early = reveal.get("early_marks") or []
+            if reveal_ok or attempt == 2 or not early:
+                break
+            lag = float(cap_cfg.get("reveal_lag_s") or 0.0)
+            moved = 0
+            for mark in early:
+                onset = check_reveal.voiced_onset(env, mark["t"])
+                for w in stream:
+                    if onset is not None and abs(w["t"] + lag - mark["t"]) <= 0.05 and onset - lag < w["e"]:
+                        w["t"] = round(onset - lag, 3)
+                        moved += 1
+            rec["reveal_repair"] = {"early": len(early), "moved_words": moved}
+            if not moved:
+                break
+            rec["loudness"] = loud
 
         # 9. QC on the rendered file
         qc = self._short_render_qc(sh_path, sh_duration, plan, sh_cfg, hold_s=float(end_card.get("hold_s", 0.0)))

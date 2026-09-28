@@ -11,3 +11,13 @@ def test_real_phrases_are_untouched():
         assert strip_caption_artifact(text) == text
     assert strip_caption_artifact("two two year olds") == "two two year olds"
     assert strip_caption_artifact("no no") == "no no"
+
+
+def test_voiced_onset_finds_the_voice_after_an_early_mark():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import check_reveal
+    env = [-80.0] * 100 + [-30.0] * 50            # voice starts at 1.00 s
+    assert check_reveal.voiced_onset(env, 0.85) == 1.0
+    assert check_reveal.voiced_onset(env, 0.10) is None   # more than 0.6 s of silence: no repair
