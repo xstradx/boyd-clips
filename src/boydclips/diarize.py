@@ -48,6 +48,16 @@ either voice, so it will mislabel when a third person speaks at length (an
 attorney, a probation officer testifying), and short interjections inside
 another speaker's turn get absorbed by the smoothing. It is good enough to put
 captions on the right half of the screen and not good enough to caption a name.
+
+2026-09-28: `diarize()` (whole file, "the bigger cluster is Boyd") is kept for
+the legacy routes only. It mislabels whenever the defendant or an attorney
+talks more than Boyd in the file. The Short uses `attribute_words()`, which
+ties the voices to FACES: Boyd's tile is known by face recognition
+(short_tiles), so the windows where her lips move and the defendant's do not
+seed "Boyd's voice", the opposite windows seed "the other voice", and every
+speech window is then labelled by the ECAPA embedding nearest to those seeds.
+Turn markers (">>") hold one speaker per turn. The method, the unknown share
+and any diarisation failure are returned for the manifest - never skipped.
 """
 
 from __future__ import annotations
@@ -57,7 +67,9 @@ import subprocess
 import sys
 import tempfile
 import types
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any, Sequence
 
 log = logging.getLogger("boydclips.diarize")
 
@@ -221,3 +233,463 @@ def diarize(source: Path, sr: int = 16000) -> list[tuple[float, str]]:
     log.info("  diarize: %d turns (%d windows, boyd holds %.0f%%)",
              len(pruned), len(sm), 100.0 * totals[boyd_cluster] / len(sm))
     return pruned
+
+
+# ====================================================================== identity-tied speakers
+
+OTHER = DEFENDANT
+UNKNOWN = "unknown"
+HZ = 10.0                 # visual and loudness sampling rate
+
+
+def speech_level(source: Path, offset: float, region: tuple[float, float], hz: float = HZ):
+    """(times, level_db) of the audio over `region` (source seconds)."""
+    import numpy as np
+    a, b = region
+    proc = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, a - offset):.3f}", "-t", f"{b - a:.3f}",
+                           "-i", str(source), "-vn", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                          capture_output=True, timeout=600)
+    y = np.frombuffer(proc.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    step = int(16000 / hz)
+    n = len(y) // step
+    if n == 0:
+        return np.zeros(0), np.zeros(0)
+    rms = np.sqrt((y[: n * step].reshape(n, step) ** 2).mean(axis=1) + 1e-12)
+    return a + (np.arange(n) + 0.5) / hz, 20 * np.log10(rms)
+
+
+def face_motion(source: Path, offset: float, region: tuple[float, float],
+                face: tuple[float, float, float, float], hz: float = HZ):
+    """(times, lip_energy): frame-to-frame change inside the MOUTH of a face
+    box (source pixels), minus the change of the upper face - so a head that
+    nods is not read as a mouth that talks."""
+    import numpy as np
+    a, b = region
+    x, y, w, h = face
+    size = 32
+
+    def roi(x0, y0, x1, y1):
+        x0, y0 = int(max(0, x0)), int(max(0, y0))
+        ww, hh = max(8, int(x1 - x0)), max(8, int(y1 - y0))
+        ww -= ww % 2
+        hh -= hh % 2
+        proc = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, a - offset):.3f}", "-t", f"{b - a:.3f}",
+                               "-i", str(source), "-vf", f"fps={hz},crop={ww}:{hh}:{x0}:{y0},scale={size}:{size},format=gray",
+                               "-f", "rawvideo", "-"], capture_output=True, timeout=900)
+        n = len(proc.stdout) // (size * size)
+        return np.frombuffer(proc.stdout[: n * size * size], dtype=np.uint8).reshape(n, size, size).astype(np.float32)
+
+    mouth = roi(x + 0.2 * w, y + 0.58 * h, x + 0.8 * w, y + 1.02 * h)
+    upper = roi(x + 0.1 * w, y + 0.05 * h, x + 0.9 * w, y + 0.45 * h)
+    n = min(len(mouth), len(upper))
+    if n < 6:
+        return np.zeros(0), np.zeros(0)
+    # A Zoom participant's picture updates slower than the stream's frame
+    # rate, so consecutive samples are often identical (a frame difference of
+    # 0, measured on RC Curtis 2026-09-28). The motion of a region is its
+    # pixel spread over a short window instead: five samples, 0.5 s.
+    k = 5
+
+    def spread(stack):
+        out = np.empty(n)
+        for i in range(n):
+            lo, hi = max(0, i - k // 2), min(n, i + k // 2 + 1)
+            out[i] = float(stack[lo:hi].std(axis=0).mean())
+        return out
+
+    # Head motion is only partly discounted: a speaker who gestures moves
+    # the whole face too (RC Curtis), so a full subtraction erased his speech.
+    e = np.maximum(0.0, spread(mouth[:n]) - 0.15 * spread(upper[:n]))
+    return a + (np.arange(n) + 0.5) / hz, e
+
+
+def _robust_z(v):
+    import numpy as np
+    if len(v) == 0:
+        return v
+    med = float(np.median(v))
+    mad = float(np.median(np.abs(v - med))) * 1.4826
+    # a floor on the scale: a mostly-still signal has a MAD near zero and
+    # would blow every movement up to thousands of sigmas
+    return (v - med) / max(mad, 0.5 * float(np.std(v)), 1e-3)
+
+
+def _smooth(v, k: int = 5):
+    import numpy as np
+    if len(v) < k:
+        return v
+    pad = k // 2
+    vv = np.pad(v, (pad, pad), mode="edge")
+    return np.array([np.median(vv[i:i + k]) for i in range(len(v))])
+
+
+_ECAPA_CACHE: dict[tuple, Any] = {}
+
+
+def _ecapa_windows(source: Path, offset: float, region: tuple[float, float], sr: int = 16000,
+                   win_s: float = 0.75, hop_s: float = 0.25):
+    """(centres, embeddings) of the speech windows in `region` (ECAPA,
+    cosine-normalised); cached per source and region within the process."""
+    key = (str(Path(source).resolve()), round(float(offset), 3), round(float(region[0]), 2),
+           round(float(region[1]), 2), sr, win_s, hop_s)
+    if key not in _ECAPA_CACHE:
+        _ECAPA_CACHE[key] = _ecapa_windows_uncached(source, offset, region, sr, win_s, hop_s)
+    return _ECAPA_CACHE[key]
+
+
+def _ecapa_windows_uncached(source: Path, offset: float, region: tuple[float, float], sr: int = 16000,
+                            win_s: float = 0.75, hop_s: float = 0.25):
+    import numpy as np
+    import torch
+
+    _patch_speechbrain_lazy_import()
+    from speechbrain.inference.speaker import EncoderClassifier
+    from speechbrain.utils.fetching import LocalStrategy
+
+    a, b = region
+    proc = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, a - offset):.3f}", "-t", f"{b - a:.3f}",
+                           "-i", str(source), "-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"],
+                          capture_output=True, timeout=600)
+    y = np.frombuffer(proc.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    win, hop = int(win_s * sr), int(hop_s * sr)
+    starts, chunks = [], []
+    for i in range(0, max(0, len(y) - win), hop):
+        seg = y[i:i + win]
+        if float(np.sqrt(np.mean(seg ** 2))) < 0.008:
+            continue
+        chunks.append(seg)
+        starts.append(a + (i + win / 2.0) / sr)
+    if len(chunks) < 8:
+        return np.zeros(0), np.zeros((0, 192))
+    encoder = EncoderClassifier.from_hparams(
+        source="speechbrain/spkrec-ecapa-voxceleb",
+        savedir=str(Path(__file__).resolve().parents[2] / "assets" / "ecapa"),
+        run_opts={"device": "cpu"}, local_strategy=LocalStrategy.COPY)
+    embs = []
+    for k in range(0, len(chunks), 64):
+        batch = torch.tensor(np.stack(chunks[k:k + 64]), dtype=torch.float32)
+        with torch.no_grad():
+            embs.append(encoder.encode_batch(batch).squeeze(1).cpu().numpy())
+    X = np.concatenate(embs, axis=0).astype(np.float64)
+    X /= (np.linalg.norm(X, axis=1, keepdims=True) + 1e-9)
+    return np.array(starts), X
+
+
+VOICE_REFERENCE = Path(__file__).resolve().parents[2] / "config" / "boyd_voice_reference.npy"
+# Measured 2026-09-28 on three held-out hearings (the reference was built from
+# 21 OTHER cached sections): windows of Boyd speaking score 0.38-0.41 mean
+# cosine to the reference (p10 0.21-0.28), the defendant 0.07-0.15 (p90
+# 0.12-0.27).
+VOICE_BOYD, VOICE_OTHER, VOICE_SPLIT = 0.33, 0.18, 0.26
+
+
+def load_voice_reference(path: Path = VOICE_REFERENCE):
+    """Boyd's voice (unit ECAPA embedding), or None. Built by
+    tools/build_boyd_voice_reference.py the way config/boyd_reference.npy is
+    built for her face: from hearings where she is recognised, her speech
+    being the windows where her lips move most."""
+    import numpy as np
+    if not Path(path).is_file():
+        return None
+    ref = np.load(path).astype(np.float64).reshape(-1)
+    return ref / (np.linalg.norm(ref) + 1e-9)
+
+
+def voice_windows(X, voice_ref, margin: float = 0.04):
+    """(labels, record) from Boyd's VOICE: every window's cosine to her
+    reference seeds her voice (>= VOICE_BOYD) and the other voice (<=
+    VOICE_OTHER); the two voices are then re-centred on THIS hearing's own
+    audio and each window goes to the nearer one (a window about equally
+    close stays unknown). Too few seeds: one threshold on the reference."""
+    import numpy as np
+    s = X @ voice_ref
+    rec: dict[str, Any] = {"voice_reference": str(VOICE_REFERENCE.name),
+                           "ref_cosine_quartiles": [round(float(q), 3) for q in np.percentile(s, [25, 50, 75])]}
+    b, o = s >= VOICE_BOYD, s <= VOICE_OTHER
+    rec.update(boyd_seeds=int(b.sum()), other_seeds=int(o.sum()))
+    if b.sum() >= 4 and o.sum() >= 4:
+        cb = X[b].mean(axis=0)
+        co = X[o].mean(axis=0)
+        cb /= np.linalg.norm(cb) + 1e-9
+        co /= np.linalg.norm(co) + 1e-9
+        score = X @ cb - X @ co
+        labels = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+        rec.update(method="ECAPA voices named by Boyd's voice reference, re-centred on this hearing",
+                   centroid_cosine=round(float(cb @ co), 3))
+        return labels, rec
+    labels = np.where(s >= VOICE_SPLIT + 0.03, BOYD, np.where(s <= VOICE_SPLIT - 0.03, OTHER, UNKNOWN)).astype(object)
+    rec["method"] = "ECAPA windows against Boyd's voice reference (one threshold)"
+    return labels, rec
+
+
+def label_windows(centres, X, lip_t, lip_diff, seed_z: float = 0.6, margin: float = 0.04):
+    """Label ECAPA windows boyd / defendant / unknown - voices from the
+    audio, NAMES from the lips.
+
+    The voices are separated by clustering the embeddings into two (k-means
+    on the unit sphere); the cluster during which Boyd's lips move more is
+    hers - never "the bigger cluster" (the old rule, wrong whenever the
+    defendant or counsel out-talks her). A window about equally close to both
+    voices stays unknown. When the clusters do not differ in lip motion the
+    names are unverified; lip-seeded centroids are then tried, else every
+    window is unknown. `lip_diff`: Boyd's lip z (or Boyd - defendant) at
+    lip_t. Returns (labels, record)."""
+    import numpy as np
+    n = len(centres)
+    rec: dict[str, Any] = {"windows": int(n)}
+    if n == 0:
+        return np.array([], dtype=object), dict(rec, method="no speech windows")
+    v = np.interp(centres, lip_t, lip_diff) if len(lip_t) else np.zeros(n)
+    boyd_seed, other_seed = v > seed_z, v < -seed_z
+    rec.update(boyd_seeds=int(boyd_seed.sum()), other_seeds=int(other_seed.sum()))
+    if n >= 8:
+        from sklearn.cluster import KMeans
+        km = KMeans(n_clusters=2, n_init=10, random_state=0).fit(X)
+        lab = km.labels_
+        cen = km.cluster_centers_ / (np.linalg.norm(km.cluster_centers_, axis=1, keepdims=True) + 1e-9)
+        m = [float(v[lab == c].mean()) if (lab == c).any() else 0.0 for c in (0, 1)]
+        gap = abs(m[0] - m[1])
+        rec.update(cluster_sizes=[int((lab == c).sum()) for c in (0, 1)],
+                   cluster_lip_means=[round(x, 3) for x in m], centroid_cosine=round(float(cen[0] @ cen[1]), 3))
+        if gap >= 0.25:
+            boyd_c = int(np.argmax(m))
+            score = X @ cen[boyd_c] - X @ cen[1 - boyd_c]
+            out = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+            rec["method"] = "ECAPA voices (2 clusters) named by Boyd's lip motion"
+            return out, rec
+        rec["unverified"] = f"the voices' lip motion differs by {gap:.2f} only - no identity from clustering"
+    if boyd_seed.sum() < 4 or other_seed.sum() < 4:
+        rec.setdefault("unverified", "too few lip seeds")
+        rec["method"] = "no verified voice identity"
+        return np.array([UNKNOWN] * n, dtype=object), rec
+    labels = np.where(boyd_seed, BOYD, np.where(other_seed, OTHER, UNKNOWN)).astype(object)
+    for _round in range(2):
+        cb = X[labels == BOYD].mean(axis=0)
+        co = X[labels == OTHER].mean(axis=0)
+        cb /= np.linalg.norm(cb) + 1e-9
+        co /= np.linalg.norm(co) + 1e-9
+        score = X @ cb - X @ co
+        labels = np.where(score > margin, BOYD, np.where(score < -margin, OTHER, UNKNOWN)).astype(object)
+        if (labels == BOYD).sum() < 2 or (labels == OTHER).sum() < 2:
+            break
+    rec.update(method="ECAPA voices seeded by lip motion on the identified tiles",
+               centroid_cosine=round(float(cb @ co), 3))
+    return labels, rec
+
+
+@dataclass
+class Attribution:
+    labels: dict[int, str] = field(default_factory=dict)
+    method: str = "none"
+    unknown_frac: float = 1.0
+    record: dict[str, Any] = field(default_factory=dict)
+
+    def as_dict(self) -> dict[str, Any]:
+        counts: dict[str, int] = {}
+        for v in self.labels.values():
+            counts[v] = counts.get(v, 0) + 1
+        return {"method": self.method, "unknown_frac": round(self.unknown_frac, 3), "counts": counts,
+                **self.record}
+
+
+def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: Sequence[int],
+                    region: tuple[float, float], boyd_face, defendant_face) -> Attribution:
+    """A speaker for every word in `indices`: "boyd" | "defendant" | "unknown".
+
+    Evidence, in order: ECAPA speech windows labelled by lip-motion seeds on
+    the two IDENTIFIED faces (diarisation), then the lips alone where no
+    speech window covers a word, then one speaker per '>>' turn by majority.
+    A diarisation failure is recorded (record["diarization"]["error"]) and the
+    lips carry the attribution alone - it is never silently skipped."""
+    import numpy as np
+    att = Attribution()
+    rec: dict[str, Any] = {"region": [round(region[0], 3), round(region[1], 3)]}
+    idx = [i for i in indices if strip_word(words[i].w)]
+    lip_t, lip_diff, lip_boyd = np.zeros(0), np.zeros(0), np.zeros(0)
+    try:
+        tb, eb = face_motion(source, offset, region, boyd_face)
+        td, ed = face_motion(source, offset, region, defendant_face) if defendant_face else (tb, np.zeros_like(eb))
+        n = min(len(eb), len(ed))
+        lip_t = tb[:n]
+        lip_boyd = _smooth(_robust_z(eb[:n]), 5)
+        lip_diff = _smooth(_robust_z(eb[:n]) - _robust_z(ed[:n]), 5)
+        rec["visual"] = {"ok": True, "samples": int(n), "hz": HZ,
+                         "defendant_face": bool(defendant_face)}
+    except Exception as exc:  # noqa: BLE001
+        rec["visual"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    win_labels = None
+    try:
+        centres, X = _ecapa_windows(source, offset, region)
+        # Boyd's VOICE names the voices (config/boyd_voice_reference.npy);
+        # without a reference, Boyd's lips name the two voice clusters. The
+        # defendant's lips only pick his tile - a far courtroom camera or a
+        # frozen Zoom feed does not say who is talking.
+        ref = load_voice_reference()
+        if ref is not None and len(centres):
+            win_labels, drec = voice_windows(X, ref)
+        else:
+            win_labels, drec = label_windows(centres, X, lip_t, lip_boyd, seed_z=0.8)
+        if len(win_labels):
+            win_labels = _smooth_labels(list(win_labels), 5)
+        rec["diarization"] = {"ok": True, **drec}
+    except Exception as exc:  # noqa: BLE001
+        rec["diarization"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+        centres = np.zeros(0)
+    labels: dict[int, str] = {}
+    by_source = {"diarization": 0, "lips": 0, "turn": 0}
+    for i in idx:
+        t0 = float(words[i].t)
+        e = getattr(words[i], "e", None)
+        t1 = float(e) if e is not None and float(e) > t0 else t0 + 0.35
+        lab = UNKNOWN
+        if win_labels is not None and len(centres):
+            near = [win_labels[k] for k in range(len(centres)) if t0 - 0.2 <= centres[k] <= t1 + 0.2]
+            known = [x for x in near if x != UNKNOWN]
+            if known:
+                top = max(set(known), key=known.count)
+                if known.count(top) >= 0.6 * len(known):
+                    lab = top
+                    by_source["diarization"] += 1
+        if lab == UNKNOWN and len(lip_t):
+            sel = (lip_t >= t0 - 0.15) & (lip_t <= t1 + 0.15)
+            if sel.any():
+                v = float(lip_boyd[sel].mean())
+                if v >= 1.0 or v <= -0.8:
+                    lab = BOYD if v > 0 else OTHER
+                    by_source["lips"] += 1
+        labels[i] = lab
+    # People change turns at a pause, not mid-breath: words joined by less
+    # than 0.12 s of silence (measured starts/ends) take their group's
+    # majority - the 0.75 s voice windows smear a label across a boundary.
+    groups: list[list[int]] = []
+    prev_end = None
+    for i in idx:
+        t0 = float(words[i].t)
+        if groups and prev_end is not None and t0 - prev_end < 0.12:
+            groups[-1].append(i)
+        else:
+            groups.append([i])
+        e = getattr(words[i], "e", None)
+        prev_end = float(e) if e is not None else t0 + 0.3
+    for g in groups:
+        known = [labels[i] for i in g if labels[i] != UNKNOWN]
+        if len(g) >= 3 and known:
+            top = max(set(known), key=known.count)
+            if known.count(top) >= 0.7 * len(known):
+                for i in g:
+                    if labels[i] != top:
+                        by_source["breath_group"] = by_source.get("breath_group", 0) + 1
+                    labels[i] = top
+    # A sentence the aligner heard (short_align.AWord.sent_end) is one
+    # speaker's: a clear majority names it.
+    sentence: list[int] = []
+    for n, i in enumerate(idx):
+        sentence.append(i)
+        if getattr(words[i], "sent_end", False) or n == len(idx) - 1:
+            known = [labels[j] for j in sentence if labels[j] != UNKNOWN]
+            # only a real sentence: a run the aligner never punctuated is not one
+            if 3 <= len(sentence) <= 20 and known:
+                top = max(set(known), key=known.count)
+                if known.count(top) >= 0.6 * len(known):
+                    for j in sentence:
+                        if labels[j] != top:
+                            by_source["sentence"] = by_source.get("sentence", 0) + 1
+                        labels[j] = top
+            sentence = []
+    # a one-word flip between two runs of the same speaker is the 0.75 s
+    # window smearing across a boundary, not a turn ("WHAT" alone on the
+    # other side of the split)
+    order = [i for i in idx if labels.get(i) != UNKNOWN]
+    for k in range(1, len(order) - 1):
+        a, b, c = labels[order[k - 1]], labels[order[k]], labels[order[k + 1]]
+        if a == c and b != a:
+            labels[order[k]] = a
+            by_source["smoothed"] = by_source.get("smoothed", 0) + 1
+    # one speaker per '>>' turn when the turn has a clear majority
+    turns: list[list[int]] = []
+    for i in idx:
+        if not turns or ">>" in str(words[i].w):
+            turns.append([])
+        turns[-1].append(i)
+    if any(">>" in str(words[i].w) for i in idx):
+        for turn in turns:
+            known = [labels[i] for i in turn if labels[i] != UNKNOWN]
+            if len(known) >= 2:
+                top = max(set(known), key=known.count)
+                if known.count(top) >= 0.65 * len(known):
+                    for i in turn:
+                        if labels[i] != top:
+                            by_source["turn"] += 1
+                        labels[i] = top
+        rec["turn_markers"] = len(turns)
+    att.labels = labels
+    unknown = sum(1 for v in labels.values() if v == UNKNOWN)
+    att.unknown_frac = unknown / max(1, len(labels))
+    parts = []
+    if (rec.get("diarization") or {}).get("ok"):
+        parts.append(rec["diarization"].get("method", "diarization"))
+    if (rec.get("visual") or {}).get("ok"):
+        parts.append("lip motion on the identified tiles")
+    if rec.get("turn_markers"):
+        parts.append("'>>' turn markers")
+    att.method = " + ".join(parts) or "none"
+    rec["decided_by"] = by_source
+    att.record = rec
+    return att
+
+
+def strip_word(w: str) -> str:
+    from .render import strip_caption_artifact
+    return strip_caption_artifact(w)
+
+
+def _smooth_labels(labels: list[str], k: int = 5) -> list[str]:
+    """Majority filter over neighbouring windows (keeps 'unknown' only when
+    no side has a majority)."""
+    out = []
+    half = k // 2
+    for i in range(len(labels)):
+        near = labels[max(0, i - half): i + half + 1]
+        known = [x for x in near if x != UNKNOWN]
+        if not known:
+            out.append(UNKNOWN)
+            continue
+        top = max(set(known), key=known.count)
+        out.append(top if known.count(top) > len(near) / 2 else labels[i])
+    return out
+
+
+def speaking_scores(source: Path, offset: float, region: tuple[float, float],
+                    boyd_face, faces: dict[int, tuple[float, float, float, float]]) -> dict[int, float]:
+    """For picking the defendant's tile: whose lips move when the OTHER
+    VOICE speaks.
+
+    The speech windows are split into Boyd's voice and the other voice by
+    ECAPA, seeded by Boyd's own lips alone (her mouth moving -> her voice;
+    speech while her mouth is still -> the other voice). A candidate's score
+    is its mean lip z during the other voice minus during Boyd's voice: the
+    person answering her scores high, a bystander or a moving camera does not.
+    (Measured 2026-09-28 on 06RuZWBg1EM: the loudness-only version picked
+    the courtroom camera over RC Curtis on Zoom.)"""
+    import numpy as np
+    tb, eb = face_motion(source, offset, region, boyd_face)
+    if not len(eb):
+        return {}
+    zb = _smooth(_robust_z(eb), 5)
+    centres, X = _ecapa_windows(source, offset, region)
+    if not len(centres):
+        return {}
+    ref = load_voice_reference()
+    labels, _rec = voice_windows(X, ref) if ref is not None else label_windows(centres, X, tb, zb, seed_z=0.8)
+    labels = np.array(labels, dtype=object)
+    out: dict[int, float] = {}
+    for k, face in faces.items():
+        tk, ek = face_motion(source, offset, region, face)
+        if len(ek) < 10:
+            continue
+        zk = np.interp(centres, tk, _smooth(_robust_z(ek), 3))
+        other, boyd = labels == OTHER, labels == BOYD
+        if other.sum() < 3 or boyd.sum() < 3:
+            continue
+        out[k] = float(zk[other].mean() - zk[boyd].mean())
+    return out

@@ -24,7 +24,18 @@ whatever the word starts move by beyond that offset is noise):
 The floor carries the reference's p95 as captions.reveal_tolerance_s; a word
 drawn earlier than that is early by more than the aligner could be wrong.
 
+KARAOKE (2026-09-28). The daily Short draws red-karaoke cards: every event is
+the card so far, the word being spoken in the active colour. `check` measures
+visibility the same way for them (a karaoke card that draws its whole phrase
+on every event is caught exactly like reveal "off": 160/198 Valdez words).
+`check_karaoke` adds the highlight: the word drawn in the active colour in an
+event must not be highlighted before it is spoken, and the lag between the
+spoken start and the highlight is reported. The Short route runs
+`gate(...)` on the RENDERED file's aligned words (tools/align_words.py) and
+refuses on any early word.
+
     python tools/check_reveal.py SHORT.ass words.json     -> REVEAL_OK / REVEAL_FAIL
+    python tools/check_reveal.py --karaoke SHORT.ass words.json [&H000000FF]
     python tools/check_reveal.py --selftest
 """
 import difflib
@@ -35,9 +46,16 @@ import sys
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import short_engine as _SE
 
-TOL = _SE.REVEAL_TOL_S           # floor captions.reveal_tolerance_s
+
+def _floor_tol():
+    """captions.reveal_tolerance_s from config/short_floor.json, read directly
+    so the pipeline can import this checker without the manual chain."""
+    with open(os.path.join(ROOT, "config", "short_floor.json"), encoding="utf-8") as f:
+        return float(json.load(f)["captions"]["reveal_tolerance_s"])
+
+
+TOL = _floor_tol()               # floor captions.reveal_tolerance_s
 FIXTURE_ASS = os.path.join(ROOT, "tools", "fixtures", "OFFERUP_V7_shipped.ass")
 FIXTURE_WORDS = os.path.join(ROOT, "tools", "fixtures", "OFFERUP_V7_words.json")
 
@@ -107,10 +125,17 @@ def first_visible(ass_path):
 
 def check(ass_path, words_path, tol=None, verbose=True):
     """(ok, detail). ok is None when too few words could be matched to say."""
-    tol = TOL if tol is None else tol
     if not os.path.exists(ass_path):
         return False, "no .ass"
     words = json.load(open(words_path, encoding="utf-8"))
+    return check_words(ass_path, words, tol)
+
+
+def check_words(ass_path, words, tol=None):
+    """`check` on an in-memory [{s, e, w}] list (the pipeline's aligned words)."""
+    tol = TOL if tol is None else tol
+    if not os.path.exists(ass_path):
+        return False, "no .ass"
     words = [w for w in words if _norm(w["w"])]
     seen = first_visible(ass_path)
     ta = [_norm(w["w"]) for w in words]
@@ -136,6 +161,67 @@ def check(ass_path, words_path, tol=None, verbose=True):
     return True, f"{matched}/{len(words)} words matched, none readable before spoken (tol {tol:.2f}s)"
 
 
+def highlighted(ass_path, active="&H000000FF"):
+    """[(token, event_start)] - the word drawn in the active colour, per event."""
+    pat = re.compile(r"\{\\c" + re.escape(active) + r"\}([^{]+)\{")
+    out = []
+    with open(ass_path, encoding="utf-8", errors="ignore") as f:
+        for ln in f:
+            if not ln.startswith("Dialogue:"):
+                continue
+            parts = ln.rstrip("\n").split(",", 9)
+            if len(parts) < 10:
+                continue
+            m = pat.search(parts[9])
+            if m and _norm(m.group(1)):
+                out.append((m.group(1).strip(), ass_seconds(parts[1])))
+    return out
+
+
+def check_karaoke(ass_path, words, active="&H000000FF", tol=None):
+    """Karaoke-aware reveal check: visibility (as `check`) AND the red
+    highlight. Returns a dict with ok (None = unmeasured), early_visible,
+    early_highlight, matched, lag stats (highlight start - spoken start)."""
+    tol = TOL if tol is None else tol
+    words = [w for w in words if _norm(w["w"])]
+    vis_ok, vis_detail = check_words(ass_path, words, tol)
+    early_vis = 0
+    m = re.match(r"(\d+)/(\d+) words readable", vis_detail or "")
+    if m:
+        early_vis = int(m.group(1))
+    hl = highlighted(ass_path, active)
+    ta = [_norm(w["w"]) for w in words]
+    tb = [_norm(w) for w, _ in hl]
+    early, lags, matched = [], [], 0
+    for tag, i0, i1, j0, j1 in difflib.SequenceMatcher(None, ta, tb, autojunk=False).get_opcodes():
+        if tag != "equal":
+            continue
+        for i, j in zip(range(i0, i1), range(j0, j1)):
+            matched += 1
+            lag = hl[j][1] - float(words[i]["s"])
+            lags.append(lag)
+            if -lag > tol + 1e-9:
+                early.append((round(-lag, 2), words[i]["w"], float(words[i]["s"])))
+    lags.sort()
+    res = {"visible": {"ok": vis_ok, "detail": vis_detail, "early": early_vis},
+           "highlight": {"matched": matched, "of": len(words), "early": len(early),
+                         "worst_early": max(early) if early else None,
+                         "lag_median_s": round(lags[len(lags) // 2], 3) if lags else None,
+                         "lag_p95_s": round(lags[min(len(lags) - 1, int(0.95 * len(lags)))], 3) if lags else None},
+           "tol_s": tol}
+    if vis_ok is None or matched < 0.8 * max(1, len(words)):
+        res["ok"] = None
+    else:
+        res["ok"] = bool(vis_ok) and not early
+    return res
+
+
+def gate(ass_path, words, active="&H000000FF", tol=None):
+    """(ok, record) for the Short route: ok only when measured and zero early."""
+    res = check_karaoke(ass_path, words, active, tol)
+    return res["ok"] is True, res
+
+
 def selftest():
     ok = True
 
@@ -158,6 +244,7 @@ def selftest():
     # mode must PASS - and in 'off' mode must FAIL, from the same generator
     import tempfile
     import caption_short as C
+    import short_engine as _SE
     words = json.load(open(FIXTURE_WORDS, encoding="utf-8"))
     keep = C.REVEAL
     with tempfile.TemporaryDirectory() as d:
@@ -190,6 +277,31 @@ def selftest():
         json.dump([{"s": 1.0, "e": 1.5, "w": "alpha"}, {"s": 2.0, "e": 2.5, "w": "beta"}], open(wj, "w"))
         chk("an .ass whose words do not match the json is UNMEASURED (None)",
             check(p, wj)[0], None)
+        # CONTROL 5 (karaoke): the daily rail karaoke. Whole-card-per-event
+        # (the pre-2026-09-28 render) must FAIL; the hold build must PASS,
+        # both from the same cards and the same words.
+        sys.path.insert(0, os.path.join(ROOT, "src"))
+        from boydclips import render as R
+        kw = [{"s": 0.50 + 0.30 * i, "e": 0.75 + 0.30 * i, "w": w}
+              for i, w in enumerate("why did you stop reporting to probation".split())]
+        card = {"tokens": [w["w"].upper() for w in kw], "words": [[w["s"], w["w"]] for w in kw],
+                "start_s": kw[0]["s"], "clear_s": kw[-1]["e"] + 0.4, "x_left": 100, "side": "below"}
+        style = {"mode": "karaoke", "active_color": "&H000000FF", "primary_color": "&H00FFFFFF",
+                 "font": "Anton", "font_size": 82}
+        hold = os.path.join(d, "karaoke_hold.ass")
+        R.build_rail_ass([card], style, 5.0, R.Path(hold))
+        res = check_karaoke(hold, kw)
+        chk("karaoke hold build: 0 early visible, 0 early highlight", (res["ok"], res["visible"]["early"],
+                                                                        res["highlight"]["early"]), (True, 0, 0))
+        whole = os.path.join(d, "karaoke_whole.ass")
+        text = open(hold, encoding="utf-8").read().replace(" {\\alpha&HFF&}", " ")
+        open(whole, "w", encoding="utf-8").write(text)
+        res = check_karaoke(whole, kw)
+        chk("karaoke whole-card-per-event FAILS (words readable early)", (res["ok"], res["visible"]["early"] > 0),
+            (False, True))
+        early_hl = [dict(w, s=w["s"] + 0.2) for w in kw]
+        res = check_karaoke(hold, early_hl)
+        chk("a highlight 0.2s before the spoken word FAILS", (res["ok"], res["highlight"]["early"] > 0), (False, True))
     print("SELFTEST_PASS check_reveal" if ok else "SELFTEST_FAIL check_reveal")
     return 0 if ok else 1
 
@@ -197,8 +309,14 @@ def selftest():
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(selftest())
+    if "--karaoke" in sys.argv:
+        args = [a for a in sys.argv[1:] if a != "--karaoke"]
+        res = check_karaoke(args[0], json.load(open(args[1], encoding="utf-8")),
+                            args[2] if len(args) > 2 else "&H000000FF")
+        print(json.dumps(res, indent=1))
+        sys.exit(0 if res["ok"] else 1)
     if len(sys.argv) < 3:
-        print("usage: check_reveal.py SHORT.ass words.json | --selftest")
+        print("usage: check_reveal.py SHORT.ass words.json | --karaoke SHORT.ass words.json | --selftest")
         sys.exit(2)
     g, det = check(sys.argv[1], sys.argv[2])
     print(("REVEAL_OK " if g else ("REVEAL_UNMEASURED " if g is None else "REVEAL_FAIL ")) + det)

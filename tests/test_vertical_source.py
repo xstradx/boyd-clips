@@ -209,7 +209,7 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
             "hook_verified": True,
         }
 
-    pipe._short_v2 = short
+    pipe._short_banger = short  # the ONE live Short route (spec 4, 2026-09-28)
     # This harness stubs every media renderer. Exercise the real cover renderer
     # separately with measured faces, while checking produce invokes it here.
     def cover(review, text, short_path):
@@ -267,13 +267,13 @@ def test_quote_mismatch_continues_produce_and_desktop_copy(tmp_path, monkeypatch
     text = "Why did you never report? I sentence you to eight months in state jail."
     transcript = Transcript("story", [Word(20 + i * .3, w) for i, w in enumerate(text.split())])
     monkeypatch.setattr(pipeline, "get_transcript", lambda *a, **k: transcript)
-    original_short = pipe._short_v2
+    original_short = pipe._short_banger
 
     def short(*args):
         original_short(*args)
         (Path(args[5]) / "short.mp4").write_bytes(b"offline render fixture")
 
-    pipe._short_v2 = short
+    pipe._short_banger = short  # the ONE live Short route (spec 4, 2026-09-28)
     result = pipe.produce(_docket(), {**_case(), "hook_quote": "The moon is made of cheese."})
     assert order == ["longform", "vertical_source", "short"]
     copied = list((tmp_path / "boyd_today").glob("*/PACKAGING.txt"))

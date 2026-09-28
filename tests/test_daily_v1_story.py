@@ -83,7 +83,7 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
     def short(_source, _offset, story_case, *_args):
         seen["short_case"] = dict(story_case)
 
-    pipe._short_v2 = short
+    pipe._short_banger = short  # the ONE live Short route (spec 4, 2026-09-28)
     pipe._write_manifest = Mock()
     docket = Docket("story", "Story docket", 3600, "2026-09-12", "morning")
     selected = {

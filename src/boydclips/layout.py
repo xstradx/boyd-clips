@@ -1,6 +1,15 @@
 # -*- coding: utf-8 -*-
 """The short's fixed courtroom layout and the ONE overlay-layout calculation.
 
+spec/SPEC.md §4 (2026-09-28) governs where it disagrees with the 2026-09-06
+notes below: DEFENDANT ON TOP, BOYD ON THE BOTTOM, always - the pipeline hands
+compose() the tiles already ordered (defendant, boyd) from short_tiles'
+face recognition, never "the left source tile on top"; the defendant's
+captions sit just ABOVE the split and Boyd's just BELOW it (not on the seam);
+punch-ins land on the banger's key lines, on the SPEAKER's tile
+(banger_punch_plan); and the Short ends on the "FULL VIDEO OUT NOW" card,
+whose box is part of the overlay collision check.
+
 Nathan, 2026-09-06 (third pass on the Flores render):
 
     * a stable 50/50 split — defendant top, Judge Boyd bottom (or whatever
@@ -229,6 +238,23 @@ def caption_box(style: dict[str, Any], cfg: dict[str, Any] | None = None) -> Box
     return Box(CANVAS_W / 2.0 - w / 2.0, rail - h / 2.0, w, h, "caption", True)
 
 
+def caption_side_boxes(style: dict[str, Any], cfg: dict[str, Any] | None = None) -> tuple[Box, Box]:
+    """(above, below): the one-line caption block of a defendant card, sitting
+    on the split from above (bottom-anchored), and of a Boyd card, hanging
+    from it below (top-anchored) - spec §4."""
+    c = _cfg(cfg)
+    font = int(style.get("font_size", 120))
+    line_h = font * float(c["caption_line_height_frac"])
+    h = line_h + 2 * int(c["caption_pad"])
+    w = CANVAS_W - 2 * int(c["caption_side_margin"])
+    rail = float(style.get("rail_y", c["caption_rail_y"]))
+    gap = float(style.get("side_gap_px", 16))
+    x = CANVAS_W / 2.0 - w / 2.0
+    above = Box(x, rail - gap - h + int(c["caption_pad"]), w, h - int(c["caption_pad"]), "caption_above", True)
+    below = Box(x, rail + gap, w, h - int(c["caption_pad"]), "caption_below", True)
+    return above, below
+
+
 def watermark_box(sh_cfg: dict[str, Any], wm_w: float | None = None, wm_h: float | None = None) -> Box:
     """The watermark's reserved location: top-right, the same margin and
     11 % width render_short uses; height from the image aspect when known."""
@@ -240,11 +266,23 @@ def watermark_box(sh_cfg: dict[str, Any], wm_w: float | None = None, wm_h: float
 
 
 def overlay_layout(style: dict[str, Any], sh_cfg: dict[str, Any], wm_size: tuple[float, float] | None = None,
-                   extra: Sequence[Box] | None = None, cfg: dict[str, Any] | None = None) -> dict[str, Any]:
+                   extra: Sequence[Box] | None = None, cfg: dict[str, Any] | None = None,
+                   sides: bool = False, end_card: dict[str, Any] | None = None) -> dict[str, Any]:
     """Every overlay's bounding box and whether any two critical ones
     intersect. Nothing is drawn that is not in here; nothing here may
-    collide. `overlay_collision` is the QC verdict."""
-    boxes = [caption_box(style, cfg), watermark_box(sh_cfg, *(wm_size or (None, None)))]
+    collide. `overlay_collision` is the QC verdict.
+
+    sides=True (the live Short): two caption blocks, the defendant's above the
+    split and Boyd's below it, instead of one block on the seam. `end_card`
+    ({"text", "box": Box}) adds the FULL VIDEO OUT NOW card's box."""
+    if sides:
+        above, below = caption_side_boxes(style, cfg)
+        cap_boxes = [above, below]
+    else:
+        cap_boxes = [caption_box(style, cfg)]
+    boxes = cap_boxes + [watermark_box(sh_cfg, *(wm_size or (None, None)))]
+    if end_card and end_card.get("box") is not None:
+        boxes.append(end_card["box"])
     boxes += list(extra or [])
     collisions = []
     for i, a in enumerate(boxes):
@@ -252,17 +290,24 @@ def overlay_layout(style: dict[str, Any], sh_cfg: dict[str, Any], wm_size: tuple
             if a.critical and b.critical and a.intersects(b):
                 collisions.append((a.name, b.name))
     safe_top, safe_bottom = 288, 1248
-    cap = boxes[0]
-    inside_safe = cap.y >= safe_top and cap.y2 <= safe_bottom
-    return {
+    inside_safe = all(cap.y >= safe_top and cap.y2 <= safe_bottom for cap in cap_boxes)
+    cx = sum(b.center[0] for b in cap_boxes) / len(cap_boxes)
+    cy = sum(b.center[1] for b in cap_boxes) / len(cap_boxes)
+    out = {
         "boxes": [b.as_dict() for b in boxes],
         "collisions": collisions,
-        "caption_center": [round(cap.center[0], 1), round(cap.center[1], 1)],
+        "caption_center": [round(cx, 1), round(cy, 1)],
         "caption_in_safe_band": inside_safe,
         "ok": not collisions and inside_safe,
         "overlay_collision": "PASS" if not collisions else "FAIL",
-        "end_card": "none",
+        "end_card": ({"text": end_card.get("text"), "box": end_card["box"].as_dict() if end_card.get("box") else None}
+                     if end_card else "none"),
     }
+    if sides:
+        rail = float(style.get("rail_y", DIVIDER_Y))
+        out["caption_sides"] = {"above": cap_boxes[0].as_dict(), "below": cap_boxes[1].as_dict(),
+                                "ok": cap_boxes[0].y2 <= rail + 0.5 and cap_boxes[1].y >= rail - 0.5}
+    return out
 
 
 # ---------------------------------------------------------------- the composition
@@ -308,6 +353,36 @@ def presentation_punch_plan(plan: dict[str, Any], sh_cfg: dict[str, Any]) -> tup
     return focus, punch
 
 
+def banger_punch_plan(plan: dict[str, Any], sh_cfg: dict[str, Any]) -> tuple[list[str], list[bool]]:
+    """Punch-ins for the banger editor (payoff_editor BANGER_SHORT_V1): the
+    beats it marked `key` - the ending, Boyd's catch, the excuse - each zoom
+    the tile of the person SPEAKING that line (beat["punch_speaker"]). The
+    editor split the segments so a key line is whole segments. Honours
+    output.short.punch_ins.enabled / max_count; the edit is never changed."""
+    segments = plan["segments"]
+    focus = ["duo"] * len(segments)
+    punch = [False] * len(segments)
+    settings = sh_cfg.get("punch_ins") or {}
+    if not settings.get("enabled", True):
+        return focus, punch
+    remaining = max(0, int(settings.get("max_count", 3)))
+    for beat in plan.get("beats", []):
+        if not remaining or not beat.get("key"):
+            continue
+        who = beat.get("punch_speaker") or beat.get("speaker")
+        if who not in ("boyd", "defendant"):
+            continue
+        # a line's segment may begin up to keep_gap + head pad before its
+        # first word and end a tail pad after its last
+        lo, hi = float(beat["start_s"]) - 0.5, float(beat["end_s"]) + 0.5
+        hit = [i for i, (a, b) in enumerate(segments) if lo <= float(a) and float(b) <= hi]
+        for i in hit:
+            focus[i], punch[i] = who, True
+        if hit:
+            remaining -= 1
+    return focus, punch
+
+
 def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: tuple[str, str],
             tile_map: dict[str, Any], anchors: dict[str, Anchor], sh_cfg: dict[str, Any]) -> dict[str, Any]:
     """Per-segment windows for a fixed 50/50 stack. The base windows are the
@@ -344,14 +419,29 @@ def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: 
     }
 
 
-def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_px: int = 60) -> list[dict[str, Any]]:
-    """Deterministic checks over the composition table: caption centre on
-    the rail, subjects near the horizontal centre of their slots, the
-    divider identical on every segment, no overlay collision."""
+def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_px: int = 60,
+                       require_end_card: bool = False) -> list[dict[str, Any]]:
+    """Deterministic checks over the composition table: captions placed per
+    speaker around the split (sided layouts) or on the rail (legacy),
+    subjects near the horizontal centre of their slots, the divider identical
+    on every segment, no overlay collision, and - for the live Short - the
+    defendant on top, Boyd on the bottom, and the end card present."""
     out: list[dict[str, Any]] = []
     cx, cy = overlay["caption_center"]
     out.append({"check": "caption_center_x", "ok": abs(cx - CANVAS_W / 2.0) <= 2, "value": cx, "want": CANVAS_W / 2.0})
-    out.append({"check": "caption_center_y", "ok": abs(cy - comp["divider_y"]) <= 20, "value": cy, "want": comp["divider_y"]})
+    if overlay.get("caption_sides"):
+        sides = overlay["caption_sides"]
+        out.append({"check": "caption_sides", "ok": bool(sides.get("ok")),
+                    "value": {"above_bottom": sides["above"]["y"] + sides["above"]["h"], "below_top": sides["below"]["y"]},
+                    "want": f"defendant block ends above y={comp['divider_y']}, Boyd block starts below it"})
+    else:
+        out.append({"check": "caption_center_y", "ok": abs(cy - comp["divider_y"]) <= 20, "value": cy,
+                    "want": comp["divider_y"]})
+    if require_end_card:
+        tm = comp.get("tile_map") or {}
+        out.append({"check": "defendant_top_boyd_bottom",
+                    "ok": tm.get("defendant") == "top" and tm.get("boyd") == "bottom" and bool(tm.get("verified")),
+                    "value": {k: tm.get(k) for k in ("defendant", "boyd", "verified", "source")}})
     for slot in ("top", "bottom"):
         sx = comp["base"][slot]["subject_x"]
         at_cap = any("zoom cap" in n for n in comp["base"][slot].get("notes", []))
@@ -406,5 +496,10 @@ def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_
     out.append({"check": "punch_count", "ok": True, "value": punches, "segments_punched": sum(flags),
                 "policy": "editorial_spacing"})
     out.append({"check": "overlay_collision", "ok": overlay["overlay_collision"] == "PASS", "value": overlay["collisions"]})
-    out.append({"check": "end_card", "ok": overlay.get("end_card") == "none", "value": overlay.get("end_card")})
+    if require_end_card:
+        card = overlay.get("end_card")
+        out.append({"check": "end_card", "ok": isinstance(card, dict) and card.get("text") == "FULL VIDEO OUT NOW",
+                    "value": card})
+    else:
+        out.append({"check": "end_card", "ok": overlay.get("end_card") == "none", "value": overlay.get("end_card")})
     return out

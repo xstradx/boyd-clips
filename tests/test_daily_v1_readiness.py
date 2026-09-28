@@ -61,6 +61,8 @@ def make_bundle(tmp_path: Path):
             "ok": True,
             "render_qc": [{"gate": "fixture", "ok": True}],
             "visual_qc": {"ok": True, "checks": [{"check": "fixture", "ok": True}]},
+            "validator": {"evidence": json.loads((Path(__file__).parent / "fixtures"
+                                                  / "short_validator_evidence.json").read_text(encoding="utf-8"))},
         },
         "outputs": {
             "longform": {"clip_id": "video:10:longform", "file_path": str(longform), "duration_s": 600},
@@ -117,6 +119,8 @@ def make_short_only_bundle(tmp_path: Path, *, include_vertical: bool = True):
             "ok": True,
             "render_qc": [{"gate": "fixture", "ok": True}],
             "visual_qc": {"ok": True, "checks": [{"check": "fixture", "ok": True}]},
+            "validator": {"evidence": json.loads((Path(__file__).parent / "fixtures"
+                                                  / "short_validator_evidence.json").read_text(encoding="utf-8"))},
         },
         "outputs": outputs,
     }

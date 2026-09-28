@@ -344,6 +344,12 @@ def _require_qc(data: dict[str, Any], *, allow_historical_models: bool = False) 
         raise ReadinessError("Short visual QC did not pass")
     if any(not bool(check.get("ok")) for check in visual_qc.get("checks") or []):
         raise ReadinessError("Short visual QC contains a failed check")
+    # spec §4 (2026-09-28): the ONE Short validator the render QC also runs.
+    from .short_validator import problems as short_problems
+    short_out = (data.get("outputs") or {}).get("short") or {}
+    failed = short_problems((short_editor.get("validator") or {}).get("evidence"), short_out.get("duration_s"))
+    if failed:
+        raise ReadinessError("Short validator: " + "; ".join(failed))
 
 
 def _thumbnail_mode(data: dict[str, Any]) -> str:

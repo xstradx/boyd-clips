@@ -12,7 +12,7 @@ from boydclips.transcribe import Word
 
 def locked_plan():
     fixture = json.loads((Path(__file__).parent / "fixtures/payoff_moore_locked.json").read_text())
-    return payoff_editor.plan_short(fixture["case"], fixture["case_key"],
+    return payoff_editor.plan_payoff_first(fixture["case"], fixture["case_key"],  # historical wrapper route
                                    [Word(**w) for w in fixture["words"]]).as_dict()
 
 

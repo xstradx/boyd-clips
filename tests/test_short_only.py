@@ -116,9 +116,9 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
     vertical_path = review / "vertical_source.mp4"
 
     def fake_short(source, offset, case, key, pkg, review_dir, cfg, crop, bg_crop, transcript, result):
-        assert cfg["editor"] == "payoff_first"
+        # reaching _short_banger IS the check: one editor, no sentencing-regex pick (2026-09-28)
         assert cfg["wrapper"] == {"enabled": False}
-        assert cfg["cta"] == {"enabled": False}
+        assert cfg.get("cta") != {"enabled": False}   # no force-disable; the end card is render_short's own stage
         assert cfg["captions"]["rail"]["mode"] == "karaoke"
         assert cfg["captions"]["rail"]["active_color"] == "&H000000FF"
         assert cfg["punch_ins"]["enabled"] is True
@@ -134,7 +134,7 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
                                                     "text": "Eight months in jail."}]}}
         result["short_editor"] = {"ok": True, "visual_qc": {"contact_sheet": "sheet.jpg"}}
 
-    monkeypatch.setattr(pipe, "_short_v2", fake_short)
+    monkeypatch.setattr(pipe, "_short_banger", fake_short)
 
     def fake_cover(*args):
         cover_path.write_bytes(b"cover")
@@ -165,7 +165,10 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
     assert result["short"]["title"] == 'Judge Boyd: "What did you do?"'
     assert manifest["workflow"] == "short_only"
     assert set(manifest["outputs"]) == {"short", "vertical_source", "short_cover"}
-    assert manifest["presentation"]["added_sfx"] is False
+    # spec §4 (2026-09-28): the only added sound is the end card's whoosh
+    assert manifest["presentation"]["added_sfx"] == "end card whoosh"
+    assert manifest["presentation"]["end_card"] == "FULL VIDEO OUT NOW"
+    assert manifest["presentation"]["wrapper"] is False and manifest["presentation"]["narration"] is False
     interaction = manifest["interaction_review"]
     assert interaction["status"] == "HOLD"
     assert interaction["release_ready"] is False
@@ -224,7 +227,7 @@ def test_short_only_rejects_unbacked_cover_before_render(tmp_path, monkeypatch):
         "hook_verified": True, "hook_line": "Why didn't you report?",
         "transcript_evidence": [{"quote": "Why didn't you report?"}],
     })
-    monkeypatch.setattr(pipe, "_short_v2", lambda *args: pytest.fail("render called"))
+    monkeypatch.setattr(pipe, "_short_banger", lambda *args: pytest.fail("render called"))
     case = {"start_s": 100, "end_s": 160, "short_cover_text": "MADE UP"}
     transcript = SimpleNamespace(words=[SimpleNamespace(t=110, w="Why"),
                                         SimpleNamespace(t=111, w="report?")])
@@ -244,12 +247,12 @@ def test_short_only_refuses_a_mid_thought_ending(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline.render, "detect_content_crop", lambda *args, **kwargs: None)
 
     def fake_short(source, offset, case, key, pkg, review_dir, cfg, crop, bg_crop, transcript, result):
-        assert cfg["editor"] == "v2"
+        assert cfg.get("editor", "banger") == "banger"
         result["short"] = {"file_path": str(tmp_path / "short.mp4"),
                            "edit_plan": {"beats": [{"text": "And then,"}]}}
         result["short_editor"] = {"ok": True}
 
-    monkeypatch.setattr(pipe, "_short_v2", fake_short)
+    monkeypatch.setattr(pipe, "_short_banger", fake_short)
     monkeypatch.setattr(pipe, "_short_only_cover", lambda *args:
                         pytest.fail("cover should not be built for a rejected Short"))
     transcript = SimpleNamespace(words=[SimpleNamespace(t=110, w="What"),

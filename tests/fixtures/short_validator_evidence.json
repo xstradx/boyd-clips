@@ -1,0 +1,9 @@
+{
+  "duration_s": 52.4,
+  "layout": {"top": "defendant", "bottom": "boyd", "mode": "duo_fill",
+             "top_crop": "crop=634:348:6:186", "bottom_crop": "crop=628:348:646:186",
+             "defendant_method": "fixture"},
+  "boyd_identity": {"median_cosine": 0.71, "frames": 10, "of": 10, "threshold": 0.363, "verified": true},
+  "end_card": {"text": "FULL VIDEO OUT NOW", "text_present": true, "whoosh_audible": true,
+               "whoosh": {"audible": true, "ncc_peak": 0.95, "lag_s": 0.005}, "start_s": 47.4}
+}
