@@ -389,19 +389,65 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
     # officer; the median over all their boxes was a point between them
     # (crowbar 2ke8yWbgfnk:5258, 2026-09-28: x=297, between the defendant at
     # ~95 and counsel at ~460), so "the defendant's lips" were background.
-    # Per frame, the lectern rule the punch-ins use picks him.
+    # Who stands at the lectern is not a position: counsel stood LEFT of the
+    # defendant on WQMMqJp9s0g:4321 (2026-09-28) and "left of 2" framed
+    # counsel. When two or more people stand there, the one whose mouth
+    # moves while Boyd is silent is the defendant (measured there: 1.81 for
+    # the defendant vs -0.12 for counsel). The lectern rule is the fallback.
     from .pipeline import choose_subject_face
     td = tiles[kd]
-    picks = []
-    for fi in sorted({b[5] for b in per_tile[kd]["boxes"]}):
-        rows = [b for b in per_tile[kd]["boxes"] if b[5] == fi]
-        inside = [(b[2], (b[0] + b[2] / 2.0 - td.x) / td.w, (b[1] + b[3] / 2.0 - td.y) / td.h,
-                   b[2] / td.w, b[3] / td.h) for b in rows]
-        pick = choose_subject_face(inside, "defendant")
-        if pick is not None:
-            picks.append(rows[inside.index(pick)][:4])
-    if picks:
-        res.defendant_face = tuple(float(v) for v in np.median(np.array(picks), axis=0))
+    people = lectern_people(per_tile[kd]["boxes"], td, len(frames))
+    if len(people) >= 2 and speech_activity is not None:
+        try:
+            said = dict(speech_activity(res.boyd_face, dict(enumerate(people))) or {})
+        except Exception as exc:  # noqa: BLE001
+            said = {}
+            res.notes.append(f"speaking activity unavailable for the lectern faces: {exc}")
+        ranked = sorted(((v, k) for k, v in said.items() if v is not None), reverse=True)
+        if len(ranked) >= 2 and ranked[0][0] - ranked[1][0] >= 0.15:
+            res.defendant_face = people[ranked[0][1]]
+            res.notes.append(f"defendant face: the lectern face that speaks while Boyd is silent "
+                             f"({ranked[0][0]:.2f} vs {ranked[1][0]:.2f}, {len(people)} faces)")
+    if res.defendant_face is None:
+        picks = []
+        for fi in sorted({b[5] for b in per_tile[kd]["boxes"]}):
+            rows = [b for b in per_tile[kd]["boxes"] if b[5] == fi]
+            inside = [(b[2], (b[0] + b[2] / 2.0 - td.x) / td.w, (b[1] + b[3] / 2.0 - td.y) / td.h,
+                       b[2] / td.w, b[3] / td.h) for b in rows]
+            pick = choose_subject_face(inside, "defendant")
+            if pick is not None:
+                picks.append(rows[inside.index(pick)][:4])
+        if picks:
+            res.defendant_face = tuple(float(v) for v in np.median(np.array(picks), axis=0))
     res.defendant_method = method
     res.ok = True
     return res
+
+
+def lectern_people(boxes: Sequence[Sequence[float]], tile: Tile, frames: int) -> list[tuple[float, float, float, float]]:
+    """The people standing in a courtroom tile, one median face box each
+    (source pixels). `boxes` rows are (x, y, w, h, score, frame index).
+    Per frame only substantial faces not centred at the tile edge count (the
+    lectern rule's pool: no gallery, no prosecutor half out of frame); faces
+    across frames are grouped by centre x, and a person must be seen in at
+    least 40 % of the frames."""
+    import numpy as np
+    from .pipeline import SUBJECT_FACE_EDGE_FRAC, SUBJECT_FACE_MIN_REL_WIDTH
+    pool = []
+    for fi in sorted({b[5] for b in boxes}):
+        rows = [b for b in boxes if b[5] == fi]
+        wmax = max(b[2] for b in rows)
+        for b in rows:
+            fx = (b[0] + b[2] / 2.0 - tile.x) / tile.w
+            if b[2] >= SUBJECT_FACE_MIN_REL_WIDTH * wmax and SUBJECT_FACE_EDGE_FRAC <= fx <= 1 - SUBJECT_FACE_EDGE_FRAC:
+                pool.append(b)
+    pool.sort(key=lambda b: b[0] + b[2] / 2.0)
+    groups: list[list[Sequence[float]]] = []
+    for b in pool:
+        if groups and (b[0] + b[2] / 2.0) - (groups[-1][-1][0] + groups[-1][-1][2] / 2.0) <= b[2]:
+            groups[-1].append(b)
+        else:
+            groups.append([b])
+    need = max(2, int(0.4 * frames))
+    return [tuple(float(v) for v in np.median(np.array([g[:4] for g in grp]), axis=0))
+            for grp in groups if len({g[5] for g in grp}) >= need]

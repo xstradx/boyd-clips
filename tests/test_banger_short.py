@@ -473,6 +473,46 @@ def test_the_defendant_is_the_person_talking_not_the_attorney(monkeypatch):
     assert res.ok and res.defendant == court and "speaking activity" in res.defendant_method
 
 
+class _LecternIdentity(_FakeIdentity):
+    """WQMMqJp9s0g:4321: Boyd alone on the left; in the courtroom tile counsel
+    stands LEFT of the defendant (fx 0.26 vs 0.58), faces the same size."""
+
+    def faces_in(self, frame, score=0.6):
+        return [[100.0, 100.0, 80.0, 80.0, 0.9], [779.0, 150.0, 54.0, 70.0, 0.9], [984.0, 150.0, 54.0, 70.0, 0.9]]
+
+    def score_against(self, vec, ref):
+        return 0.7 if vec[0] < 640 else 0.1
+
+
+def test_the_defendant_face_is_the_lectern_face_that_speaks(monkeypatch):
+    boyd, court = short_tiles.Tile(0, 0, 640, 360), short_tiles.Tile(640, 0, 640, 360)
+    _patch_tiles(monkeypatch, _LecternIdentity(boyd_x_min=0), [boyd, court])
+    speaks = lambda boyd_face, faces: {k: (1.8 if f[0] > 900 else -0.1) for k, f in faces.items()}  # noqa: E731
+    res = short_tiles.identify(Path("x.mp4"), 0.0, [1, 2, 3, 4, 5, 6], speech_activity=speaks)
+    assert res.ok and res.defendant == court
+    assert res.defendant_face[0] == 984.0 and any("speaks while Boyd is silent" in n for n in res.notes)
+    # controls: no lip evidence, or lips that do not separate them -> the
+    # lectern rule (left of two), which is what framed counsel here
+    res = short_tiles.identify(Path("x.mp4"), 0.0, [1, 2, 3, 4, 5, 6])
+    assert res.ok and res.defendant_face[0] == 779.0
+    res = short_tiles.identify(Path("x.mp4"), 0.0, [1, 2, 3, 4, 5, 6],
+                               speech_activity=lambda boyd_face, faces: {k: 0.5 for k in faces})
+    assert res.ok and res.defendant_face[0] == 779.0
+
+
+def test_the_short_follows_the_identified_face_not_the_lectern_rule():
+    from boydclips.pipeline import nearest_face
+    rect = (620, 338, 644, 190)
+    counsel = (55.0, 0.26, 0.41, 0.089, 0.21)
+    defendant = (54.0, 0.58, 0.42, 0.087, 0.20)
+    ref = (976.0, 298.0, 52.0, 68.0)                                     # fx 0.58 in the tile
+    assert nearest_face([counsel, defendant], ref, rect) == defendant
+    # she is not detected in this frame: no sample, never counsel's face
+    assert nearest_face([counsel], ref, rect) is None
+    gallery = (15.0, 0.55, 0.60, 0.024, 0.05)
+    assert nearest_face([gallery, counsel], ref, rect) is None
+
+
 # ================================================================ 5. karaoke reveal
 
 def test_reveal_checker_is_karaoke_aware_with_both_controls():

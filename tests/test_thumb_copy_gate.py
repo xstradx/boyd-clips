@@ -24,3 +24,23 @@ def test_weak_copy_steps_are_blocked_not_generated(tmp_path):
     assert cover_gen._plan_order(record, None, tmp_path) == ["A_base", "B", "A", "cover"]
     with pytest.raises(cover_gen.CoverGenError, match="blocked"):
         cover_gen._plan_order(record, ["C"], tmp_path)
+
+
+def test_title_may_state_a_spoken_time_but_not_as_the_sentence():
+    """WQMMqJp9s0g:4321: "five years ago" was her last job, said in court;
+    the title stating it was refused as an unordered sentence. A time
+    offered only as a choice still may not be titled as what he got."""
+    # unpunctuated, as the word stream is: one "sentence", so only the
+    # durations list counts as ordered
+    src = (SRC.replace(".", "").replace("?", "") + " when's the last time you had employment five years ago"
+           " I'm sorry five years ago I will sentence him to three years in prison or I'll continue him")
+    base = {**BASE, "B_thumb": "90 DAYS", "cover_text": "90 DAYS"}
+    ok = lp.check_titles({**base, "C": "Mom Admits She Hasn't Worked in 5 Years"}, ["90 days"], (), src)
+    assert ok["titles"][2] == "Mom Admits She Hasn't Worked in 5 Years"
+    with pytest.raises(ValueError, match="did not order"):
+        lp.check_titles({**base, "C": "Church Break-In Man Gets 3 Years in Prison"}, ["90 days"], (), src)
+    with pytest.raises(ValueError, match="nobody said"):
+        lp.check_titles({**base, "C": "Mom Admits She Hasn't Worked in 8 Years"}, ["90 days"], (), src)
+    # the thumbnail keeps the ordered-only rule: a spoken, unordered time fails
+    with pytest.raises(ValueError, match="did not order"):
+        lp.check_titles({**base, "B_thumb": "90 DAYS 5 YEARS"}, ["90 days"], (), src)
