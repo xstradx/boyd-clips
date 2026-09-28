@@ -941,11 +941,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-<<<<<<< HEAD
-EDIT_VERSION = "brain-edit-2026-09-28-v8-strategy"
-=======
-EDIT_VERSION = "brain-edit-2026-09-28-v8-other-speaker"
->>>>>>> worktree-agent-a4f7513b290731eb5
+EDIT_VERSION = "brain-edit-2026-09-28-v9-strategy-other"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
