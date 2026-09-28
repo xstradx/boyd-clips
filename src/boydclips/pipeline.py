@@ -10,9 +10,11 @@ and safety rules live in config/ and spec/.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import math
+import os
 import re
 import subprocess
 import shutil
@@ -114,6 +116,10 @@ class StoryReuseError(RuntimeError):
     re-scored hearing produces a new `<video>:<start>` row. The story ledger can,
     and this error is what stops the render before a single byte is downloaded.
     """
+
+
+class HearingBusyError(RuntimeError):
+    """Another process holds this hearing's lock (Pipeline._hearing_lock)."""
 
 
 class DailyRunError(RuntimeError):
@@ -513,21 +519,51 @@ class Pipeline:
         review folders sat empty with no record of why. A retry moves an old
         FAILED.json (and a partial Short-only folder's files) into
         _failed_attempts/<time>/ and runs again.
+
+        One process per hearing: a lock under state/locks/ is taken first, so
+        a second `run --case` on the same hearing stops with HearingBusyError
+        before it touches the other run's review folder or section download.
         """
         attempt: dict[str, Any] = {}
         self._manifest_transcript = None
+        with self._hearing_lock(docket.video_id, case["start_s"]):
+            try:
+                return self._produce_attempt(docket, case, attempt, prepared_plan=prepared_plan,
+                                             source_media=source_media, workflow=workflow)
+            except Exception as exc:
+                review_dir = attempt.get("review_dir")
+                if review_dir is not None:
+                    try:
+                        path = self._record_failure(Path(review_dir), docket, case,
+                                                    attempt.get("workflow", workflow), exc)
+                        log.error("  failure recorded -> %s", path)
+                    except Exception as record_exc:  # the record must never mask the error
+                        log.error("  could not write FAILED.json in %s: %s", review_dir, record_exc)
+                raise
+
+    @contextlib.contextmanager
+    def _hearing_lock(self, video_id: str, start_s: float):
+        """state/locks/<video>_<start>.lock, created exclusively, removed on exit.
+
+        The lock folder sits beside work/ (the project's state/ in production).
+        A lock left by a killed process is not cleared automatically; the error
+        names the file so it can be deleted once no run is active.
+        """
+        lock_dir = self.work.parent / "state" / "locks"
+        lock_dir.mkdir(parents=True, exist_ok=True)
+        path = lock_dir / f"{video_id}_{int(round(float(start_s)))}.lock"
         try:
-            return self._produce_attempt(docket, case, attempt, prepared_plan=prepared_plan,
-                                         source_media=source_media, workflow=workflow)
-        except Exception as exc:
-            review_dir = attempt.get("review_dir")
-            if review_dir is not None:
-                try:
-                    path = self._record_failure(Path(review_dir), docket, case, workflow, exc)
-                    log.error("  failure recorded -> %s", path)
-                except Exception as record_exc:  # the record must never mask the error
-                    log.error("  could not write FAILED.json in %s: %s", review_dir, record_exc)
-            raise
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            raise HearingBusyError(
+                f"{video_id}:{int(round(float(start_s)))} is being produced by another run "
+                f"({path}); delete the lock only if no run is active") from None
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps({"pid": os.getpid(), "started_at": _now()}))
+        try:
+            yield path
+        finally:
+            path.unlink(missing_ok=True)
 
     def _review_dir(self, docket: discover.Docket, case: dict[str, Any], workflow: str) -> Path:
         # The folder name must include the case, not just the docket.
@@ -640,34 +676,8 @@ class Pipeline:
         # same hearing re-scored gets a second case key, and a story can carry
         # several of them (dAKO7myCd-g: 8320, 8340, 8929).
         self._story_memory(docket, case)
-        review_dir = self._review_dir(docket, case, workflow)
-        self._prepare_review_dir(review_dir, workflow)
-        review_dir.mkdir(parents=True, exist_ok=True)
-        attempt["review_dir"] = review_dir
-
-        # Same options as the analysis stage. Normally the cache makes this a
-        # no-op, but on a cache miss the defaults would quietly re-transcribe
-        # with settings the config had disabled.
-        transcript = get_transcript(
-            docket.video_id,
-            work,
-            source=self.cfg.get("transcription.source", "auto_captions"),
-            language=self.cfg.get("transcription.language", "en"),
-            whisper_fallback=self.cfg.get("transcription.whisper_fallback", True),
-            whisper_model=self.cfg.get("transcription.whisper_model", "medium"),
-        )
-        # Provenance for whichever manifest this attempt writes (SAFETY R7).
-        self._manifest_transcript = _transcript_provenance(transcript)
-        meta = _docket_meta(docket)
-
         lf_cfg = self.cfg.require("output.longform")
         sh_cfg = self.cfg.require("output.short")
-        if workflow == "full_pair":
-            # The sting before anything is downloaded: SPEC §4 has no
-            # long-form without it, so a missing asset must stop the case
-            # here, not after the download and the packaging model calls.
-            longform.resolve_sting(lf_cfg)
-
         pad_before = lf_cfg.get("pad_before_s", 4.0)
         pad_after = lf_cfg.get("pad_after_s", 3.0)
 
@@ -722,6 +732,45 @@ class Pipeline:
                 len(lf_windows),
                 ", ".join(f"{hhmmss(s)}–{hhmmss(e)}" for s, e in lf_windows),
             )
+
+        # FLOOR PRE-CHECK, before the review folder, the download and any model
+        # call: when the padded sittings plus the sting are already under the
+        # long-form floor, the long-form can only be held (longform.build_longform
+        # applies the same floor after its cuts), so the case is a Short-only case
+        # from the start. bHAuH5U4NYI:8338 (228 s) died on this after its
+        # download. A MOMENT has no long-form floor.
+        if workflow == "full_pair":
+            # The sting before anything is downloaded: SPEC §4 has no
+            # long-form without it, so a missing asset must stop the case
+            # here, not after the download and the packaging model calls.
+            sting = longform.resolve_sting(lf_cfg)
+            floor_s = max(longform.SPEC_MIN_S, float(lf_cfg.get("min_duration_s", longform.SPEC_MIN_S)))
+            if (case.get("source") != "moments" and used_s < floor_s
+                    and used_s + render.probe_duration(sting) < floor_s):
+                log.info("  floor: %.0fs of hearing is under the %.0fs long-form floor — "
+                         "producing the Short only", used_s, floor_s)
+                workflow = "short_only"
+
+        review_dir = self._review_dir(docket, case, workflow)
+        self._prepare_review_dir(review_dir, workflow)
+        review_dir.mkdir(parents=True, exist_ok=True)
+        attempt["review_dir"] = review_dir
+        attempt["workflow"] = workflow
+
+        # Same options as the analysis stage. Normally the cache makes this a
+        # no-op, but on a cache miss the defaults would quietly re-transcribe
+        # with settings the config had disabled.
+        transcript = get_transcript(
+            docket.video_id,
+            work,
+            source=self.cfg.get("transcription.source", "auto_captions"),
+            language=self.cfg.get("transcription.language", "en"),
+            whisper_fallback=self.cfg.get("transcription.whisper_fallback", True),
+            whisper_model=self.cfg.get("transcription.whisper_model", "medium"),
+        )
+        # Provenance for whichever manifest this attempt writes (SAFETY R7).
+        self._manifest_transcript = _transcript_provenance(transcript)
+        meta = _docket_meta(docket)
 
         log.info(
             "  download: section %s–%s (%.1f min span, %.1f min used, "
@@ -783,48 +832,85 @@ class Pipeline:
             if bg_crop and not crop:
                 log.info("  framing: backdrop de-letterboxed -> %s", bg_crop)
 
+        result: dict[str, Any] = {
+            "case_key": case_key,
+            "review_dir": review_dir,
+            "package": pkg,
+            "longform": None,
+            "short": None,
+        }
+
+        # THE SHORT FIRST, from the source already on disk: it is the product
+        # that posts fastest, and nothing after it (long-form floor, long-form
+        # gate, thumbnail generation) may take it down with it.
+        # bHAuH5U4NYI:8338 lost its Short to a LongformHold and GUOzwzGiPYU:4661
+        # to a thumbnail CoverGenError when the Short came last.
+        #
+        # ONE live editor (spec §4, 2026-09-28): the banger route. The older
+        # editors stay in the tree for historical manifests and are reached
+        # only by naming them explicitly in output.short.editor.
+        self._route_short(source, offset, story_case, case_key, pkg, review_dir,
+                          sh_cfg, crop, bg_crop, transcript, result)
+
         # THE LONG-FORM: one entry point (src/boydclips/longform.py). It plans
         # the court-call start, the Zoom-logo crop, SPEC §4's only two cuts
         # (black screen, explicit call-back), the 8-20 min bounds, the -14 LUFS
         # master and the watermark spot, renders once, and gates the finished
         # file; a hearing too short for the floor raises LongformHold.
         #
+        # With a Short in hand, a long-form that is held or fails makes the case
+        # Short-only: the reason is recorded (manifest longform_held, REVIEW.txt)
+        # and the error goes no further. Without a Short it raises as before.
+        #
         # A MOMENT is a short, not a long-form (claude/MOMENTS.md), so the
         # long-form floor does not apply to it; the ceiling and every other
         # check still do.
         is_moment = case.get("source") == "moments"
         producer = pkg.get("producer_brain") or {}
-        lf_record = longform.build_longform(
-            source=source, offset=offset, windows=lf_windows, words=transcript.words,
-            lf_cfg=lf_cfg, out_path=review_dir / "longform.mp4", case=story_case,
-            producer_cold_open=(producer.get("cold_open") if producer else None),
-            is_moment=is_moment,
-        )
-        lf_path = Path(lf_record["file_path"])
-        lf_duration = float(lf_record["duration_s"])
-        lf_clip_id = self.store.save_clip(
-            case_key, "longform", lf_path, lf_duration,
-            pkg["longform_title"], "", SPEC_VERSION,
-        )
+        try:
+            lf_record = longform.build_longform(
+                source=source, offset=offset, windows=lf_windows, words=transcript.words,
+                lf_cfg=lf_cfg, out_path=review_dir / "longform.mp4", case=story_case,
+                producer_cold_open=(producer.get("cold_open") if producer else None),
+                is_moment=is_moment,
+            )
+        except Exception as exc:
+            if not result.get("short"):
+                raise
+            held = isinstance(exc, longform.LongformHold)
+            log.warning("  long-form %s (%s: %s); the Short stands, case is Short-only",
+                        "held" if held else "failed", type(exc).__name__, exc)
+            result["workflow"] = "short_only"
+            result["longform_held"] = {
+                "status": "held" if held else "failed",
+                "error_type": type(exc).__name__,
+                "reason": str(exc)[:4000],
+                "short_end_card_warning": (
+                    "short.mp4 ends on the 'FULL VIDEO OUT NOW' end card but NO long-form "
+                    "exists: do not post this Short as-is"),
+            }
+        else:
+            lf_path = Path(lf_record["file_path"])
+            lf_duration = float(lf_record["duration_s"])
+            lf_clip_id = self.store.save_clip(
+                case_key, "longform", lf_path, lf_duration,
+                pkg["longform_title"], "", SPEC_VERSION,
+            )
 
-        lf_description = self.cfg.require("packaging.longform.description_template").format(
-            summary=pkg["summary"],
-            proceeding_type=_proceeding_label(case["proceeding_type"]),
-            court=self.cfg.require("source.court"),
-            docket_date=docket.docket_date or "unknown",
-            source_url=docket.url,
-            start_timestamp=hhmmss(case["start_s"]),
-        )
-        self.store.set_clip_description(lf_clip_id, lf_description)
+            lf_description = self.cfg.require("packaging.longform.description_template").format(
+                summary=pkg["summary"],
+                proceeding_type=_proceeding_label(case["proceeding_type"]),
+                court=self.cfg.require("source.court"),
+                docket_date=docket.docket_date or "unknown",
+                source_url=docket.url,
+                start_timestamp=hhmmss(case["start_s"]),
+            )
+            self.store.set_clip_description(lf_clip_id, lf_description)
 
-        timeline = dict(lf_record.get("source_timeline") or {})
-        if timeline.get("source_path") and Path(timeline["source_path"]).is_file():
-            timeline["source_sha256"] = readiness.sha256_file(Path(timeline["source_path"]))
-        result: dict[str, Any] = {
-            "case_key": case_key,
-            "review_dir": review_dir,
-            "package": pkg,
-            "longform": {
+            timeline = dict(lf_record.get("source_timeline") or {})
+            if timeline.get("source_path") and Path(timeline["source_path"]).is_file():
+                timeline["source_sha256"] = readiness.sha256_file(Path(timeline["source_path"]))
+            result["longform"] = {
                 "clip_id": lf_clip_id,
                 "file_path": str(lf_path),
                 "title": pkg["longform_title"],
@@ -845,9 +931,7 @@ class Pipeline:
                 "loudness": lf_record.get("loudness"),
                 "gate": lf_record.get("gate"),
                 "source_timeline": timeline,
-            },
-            "short": None,
-        }
+            }
 
         # CONTENT review aid: the full downloaded case section as a clean 9:16
         # file (tools/make_vertical_source.py) so the case can be recut by hand.
@@ -856,16 +940,22 @@ class Pipeline:
         # rather than fatal: the rest of the package still assembles.
         result["vertical_source"] = self._vertical_source(source, review_dir, sh_cfg)
 
-        # A long-form requires its thumbnail even when no short can be made.
-        result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir)
-        # ONE live editor (spec §4, 2026-09-28): the banger route. The older
-        # editors stay in the tree for historical manifests and are reached
-        # only by naming them explicitly in output.short.editor.
-        self._route_short(source, offset, story_case, case_key, pkg, review_dir,
-                          sh_cfg, crop, bg_crop, transcript, result)
-        if result.get("short"):
-            # Packaging only: source portraits, no rerender or changes to the edit.
-            self._default_short_cover(review_dir, pkg, result)
+        # Thumbnails last: the long-form's A/B/C and the Short cover step are
+        # prepared together from one frame (cover_gen), so the cover is bound
+        # after them; a Short-only case prepares the cover step alone. A failure
+        # here is recorded in outputs.thumbnail and the renders stand.
+        try:
+            if result["longform"]:
+                result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir)
+                if result.get("short"):
+                    # Packaging only: source portraits, no rerender or changes to the edit.
+                    self._default_short_cover(review_dir, pkg, result)
+            else:
+                result["short"]["vertical_thumbnail"] = self._short_only_cover(
+                    source, offset, story_case, review_dir, pkg, Path(result["short"]["file_path"]))
+        except Exception as exc:
+            log.error("  thumbnail failed (recorded; the renders stand): %s: %s", type(exc).__name__, exc)
+            result["thumbnail"] = {"error": f"{type(exc).__name__}: {exc}"[:4000]}
         self._write_manifest(review_dir, docket, story_case, pkg, result)
         self._copy_review_package(review_dir, result)
         return result
@@ -1182,8 +1272,10 @@ class Pipeline:
         result and the log, while the rendered review bundle stays untouched.
         """
         review_dir = Path(review_dir)
+        # A long-form that failed its gate stays in the review folder for
+        # inspection; it does not go to the inbox.
         sources: list[tuple[str, Path]] = [
-            ("longform.mp4", review_dir / "longform.mp4"),
+            *([] if result.get("longform_held") else [("longform.mp4", review_dir / "longform.mp4")]),
             ("short.mp4", review_dir / "short.mp4"),
             ("vertical_source.mp4", review_dir / "vertical_source.mp4"),
             ("PACKAGING.txt", review_dir / "PACKAGING.txt"),
@@ -3114,7 +3206,7 @@ class Pipeline:
 
         try:
             result = self.produce(docket, case, workflow=workflow)
-        except StoryReuseError as exc:
+        except (StoryReuseError, HearingBusyError) as exc:
             log.error("  %s", exc)
             return None
         log.info("  rendered -> %s", result["review_dir"])
@@ -3442,10 +3534,10 @@ class Pipeline:
             try:
                 attempted += 1
                 result = self.produce(docket, case)
-            except StoryReuseError as exc:
+            except (StoryReuseError, HearingBusyError) as exc:
                 attempted -= 1
-                log.info("  story memory blocked %s: %s", key, exc)
-                holds.append(f"{key}: StoryReuseError: {exc}")
+                log.info("  %s blocked: %s", key, exc)
+                holds.append(f"{key}: {type(exc).__name__}: {exc}")
                 continue
             except (longform.LongformHold, EditorialHoldError, capfit.CapFitError) as exc:
                 attempted -= 1
@@ -3591,6 +3683,10 @@ class Pipeline:
             # SHORTS_EDITOR_V2 verdict: scores, refusal reason, tile map,
             # render QC — present whether or not a short was made.
             "short_editor": result.get("short_editor"),
+            # Present when the long-form was held or failed after the Short was
+            # made: the case is Short-only and the Short's end card promises a
+            # full video that does not exist.
+            "longform_held": result.get("longform_held"),
             "outputs": {
                 k: dict(v)
                 for k, v in result.items()
@@ -3610,19 +3706,32 @@ class Pipeline:
 
         lf = result["longform"]
         sh = result["short"]
+        held = result.get("longform_held")
         lines = [
             f"REVIEW — {docket.docket_date or 'undated'}  ({docket.video_id})",
             "=" * 72,
             "",
+        ]
+        if held:
+            lines += [
+                f"!!! LONG-FORM {held['status'].upper()} — SHORT-ONLY CASE !!!",
+                f"  {held['error_type']}: {held['reason']}",
+                f"  {held['short_end_card_warning']}.",
+                "",
+            ]
+        lines += [
             f"Case at {hhmmss(case['start_s'])} in the source stream",
             f"Score: {case['total_score']:.1f}   Posture: {case.get('guilt_posture')}",
             f"Safety: PASS  ({case['safety']['safety_reasoning'][:200]})",
             "",
             "LONG-FORM",
-            f"  file:  longform.mp4  ({lf['duration_s']:.0f}s)",
-            f"  title: {lf['title']}",
+            *([f"  file:  longform.mp4  ({lf['duration_s']:.0f}s)", f"  title: {lf['title']}"]
+              if lf else [f"  none — {held['status'] if held else 'not produced'}"]),
             "",
         ]
+        thumb_error = (result.get("thumbnail") or {}).get("error")
+        if thumb_error:
+            lines += ["THUMBNAIL", f"  FAILED — {thumb_error}", ""]
         vs = result.get("vertical_source") or {}
         if vs.get("file_path"):
             lines += [
@@ -3649,11 +3758,9 @@ class Pipeline:
         else:
             why = (result.get("short_editor") or {}).get("refusal") or "case was not shortable"
             lines += ["SHORT", f"  none — {why}", ""]
+        if lf:
+            lines += ["DESCRIPTION (long-form)", "-" * 72, lf["description"], ""]
         lines += [
-            "DESCRIPTION (long-form)",
-            "-" * 72,
-            lf["description"],
-            "",
             "-" * 72,
             "PACKAGING: PACKAGING.txt (paste whole file into Grok Bot)",
             "",
@@ -3673,6 +3780,8 @@ class Pipeline:
         ".wav", ".mp3", ".aac", ".opus", ".ogg", ".flac",
         ".part", ".ytdl", ".frag",
     })
+
+    CLEANUP_MIN_AGE_H = 6.0
 
     def _posted_video_ids(self) -> set[str]:
         rows = self.store.conn.execute(
@@ -3697,7 +3806,9 @@ class Pipeline:
         retention.keep_transcripts_days  age limit for the analysis caches;
                                   0 or unset keeps them forever
 
-        Ages are per file (mtime). It used to delete every file except
+        Ages are per file (mtime); a section reused from the cache is touched
+        by render.download_section, so a file in use by another run in the
+        batch is never old. It used to delete every file except
         *.transcript.json from any work folder older than work_days, which took
         scored.json, bangers.json, whisper_splice backups and plans with it.
         """
@@ -3726,7 +3837,9 @@ class Pipeline:
                     expired, key = age_days > media_days, "media_removed"
                 else:
                     expired, key = cache_days > 0 and age_days > cache_days, "caches_removed"
-                if not expired:
+                # Other runs in a batch read these files: nothing touched in the
+                # last CLEANUP_MIN_AGE_H hours goes, whatever retention says.
+                if not expired or age_days * 24 < self.CLEANUP_MIN_AGE_H:
                     counts["kept"] += 1
                     continue
                 try:

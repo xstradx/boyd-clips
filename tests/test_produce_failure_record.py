@@ -42,7 +42,8 @@ def _docket():
     return discover.Docket("vid", TITLE, 10121, "2026-09-21", discover.parse_session(TITLE))
 
 
-CASE = {"start_s": 100.0, "end_s": 400.0}
+# Long enough for the 480 s long-form floor, so produce() stays on the full-pair route.
+CASE = {"start_s": 100.0, "end_s": 700.0}
 
 
 def test_download_failure_leaves_a_failed_record_and_reraises(tmp_path, monkeypatch):
