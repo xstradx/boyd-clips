@@ -215,6 +215,7 @@ class Analyzer:
         stage_context: stage_rules.StageContext | None = None,
         reserve: bool = True,
         backend: Any = None,
+        images: list[Path] | None = None,
     ) -> dict[str, Any]:
         # The current production rules are not in the prompt files; they are
         # rendered from the canonical sources here, fresh on every call, so an
@@ -266,8 +267,15 @@ class Analyzer:
         if backend is not self.backend:
             event["model"] = str(getattr(backend, "model", "") or event["model"])
         runs_before = int(getattr(backend, "cli_runs", 0))
+        if images:
+            event["images"] = [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in images]
         try:
-            result = backend.complete(system, request_text, schema, label)
+            if images:
+                if not getattr(backend, "supports_images", False):
+                    raise BackendError(f"{label}: the {getattr(backend, 'name', '?')} backend cannot take images")
+                result = backend.complete(system, request_text, schema, label, images=list(images))
+            else:
+                result = backend.complete(system, request_text, schema, label)
         except Exception as exc:
             event["status"] = "failed"
             event["error"] = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
@@ -465,6 +473,13 @@ class Analyzer:
         self.prompt_versions["short_watch"] = payoff_editor.EDIT_VERSION
         return self._complete("short_watch", payoff_editor.EDIT_VERSION, payoff_editor.WATCH_PROMPT,
                               json.dumps({"short": rows}, ensure_ascii=False), payoff_editor.WATCH_SCHEMA)
+
+    def render_watch(self, user_text: str, sheets: list[Path]) -> dict[str, Any]:
+        """A picky editor looks at the rendered Short's contact sheets with the plan."""
+        from . import render_watch
+        self.prompt_versions["render_watch"] = render_watch.VERSION
+        return self._complete("render_watch", render_watch.VERSION, render_watch.PROMPT,
+                              user_text, render_watch.SCHEMA, images=sheets)
 
     def find_bangers(self, window_text: str) -> dict[str, Any]:
         """One caption window -> banger picks (banger_finder grounds them)."""

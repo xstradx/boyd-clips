@@ -18,6 +18,7 @@ The legacy Claude CLI route retains its older client-side retry behavior.
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 import re
@@ -508,6 +509,9 @@ class CodexCliBackend:
 
 class ClaudeCliBackend:
     name = "claude_cli"
+    # Images go in as base64 content blocks on a stream-json user message, so a
+    # vision call keeps `--tools ""`: nothing is read from disk by the model.
+    supports_images = True
 
     def __init__(self, model: str, timeout_s: int = 1800, log=None, attempts: int = MAX_ATTEMPTS):
         if shutil.which("claude") is None:
@@ -525,7 +529,8 @@ class ClaudeCliBackend:
         self.attempts = attempts
         self.cli_runs = 0
 
-    def complete(self, system: str, user: str, schema: dict[str, Any], label: str) -> dict[str, Any]:
+    def complete(self, system: str, user: str, schema: dict[str, Any], label: str,
+                 images: list[Path] | None = None) -> dict[str, Any]:
         full_system = system + JSON_CONTRACT.format(
             schema=json.dumps(schema, indent=2)
         )
@@ -534,7 +539,7 @@ class ClaudeCliBackend:
 
         for attempt in range(1, self.attempts + 1):
             self.cli_runs += 1
-            raw = self._invoke(full_system, prompt, label, attempt)
+            raw = self._invoke(full_system, prompt, label, attempt, images)
             try:
                 data = extract_json(raw)
             except (BackendError, ValueError) as exc:
@@ -593,7 +598,23 @@ class ClaudeCliBackend:
             "only valid escapes are \\\" \\\\ \\/ \\b \\f \\n \\r \\t \\uXXXX."
         )
 
-    def _invoke(self, system: str, prompt: str, label: str, attempt: int) -> str:
+    @staticmethod
+    def _image_message(prompt: str, images: list[Path]) -> str:
+        """One stream-json user message: the images, then the text."""
+        media = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+        content: list[dict[str, Any]] = []
+        for path in images:
+            kind = media.get(Path(path).suffix.lower())
+            if kind is None:
+                raise BackendError(f"unsupported image type for the brain: {path}")
+            content.append({"type": "image", "source": {
+                "type": "base64", "media_type": kind,
+                "data": base64.b64encode(Path(path).read_bytes()).decode("ascii")}})
+        content.append({"type": "text", "text": prompt})
+        return json.dumps({"type": "user", "message": {"role": "user", "content": content}}) + "\n"
+
+    def _invoke(self, system: str, prompt: str, label: str, attempt: int,
+                images: list[Path] | None = None) -> str:
         # The system prompt goes via file and the user prompt via stdin.
         # Neither can be an argv entry: Windows caps a command line at ~32KB
         # and a three-hour docket transcript is well over 100KB.
@@ -603,6 +624,13 @@ class ClaudeCliBackend:
             fh.write(system)
             system_path = Path(fh.name)
 
+        # With images the prompt is a stream-json message carrying base64
+        # image blocks (measured 2026-09-28, CLI 2.1.284: the model describes
+        # the frame with tools: []). The reply is then a stream of events and
+        # the envelope is the final "result" event.
+        io_flags = (["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+                    if images else ["--output-format", "json"])
+        stdin = self._image_message(prompt, images) if images else prompt
         try:
             # ISOLATED (2026-09-28). Run from an empty folder with no settings
             # files, no tools and no MCP servers. Measured: from the repo folder
@@ -613,7 +641,7 @@ class ClaudeCliBackend:
             proc = subprocess.run(
                 [
                     "claude", "-p",
-                    "--output-format", "json",
+                    *io_flags,
                     "--model", self.model,
                     "--system-prompt-file", str(system_path),
                     "--setting-sources", "",
@@ -621,7 +649,7 @@ class ClaudeCliBackend:
                     "--strict-mcp-config",
                     "--no-session-persistence",
                 ],
-                input=prompt,
+                input=stdin,
                 cwd=_neutral_dir(),
                 capture_output=True,
                 text=True,
@@ -642,8 +670,13 @@ class ClaudeCliBackend:
             )
 
         try:
-            envelope = json.loads(proc.stdout)
-        except json.JSONDecodeError as exc:
+            if images:
+                events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
+                envelope = next(e for e in reversed(events)
+                                if isinstance(e, dict) and e.get("type") == "result")
+            else:
+                envelope = json.loads(proc.stdout)
+        except (json.JSONDecodeError, StopIteration) as exc:
             raise BackendError(
                 f"{label}: CLI did not return a JSON envelope: {proc.stdout[:300]!r}"
             ) from exc

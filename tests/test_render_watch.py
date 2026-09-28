@@ -1,0 +1,201 @@
+"""Watch the render: the plumbing around the vision brain call (the brain is mocked)."""
+
+from __future__ import annotations
+
+import base64
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from boydclips import llm, render_watch
+
+
+# ----------------------------------------------------------------- sampling
+
+
+def test_samples_cover_grid_open_cuts_sides_end_card_and_last_second():
+    samples = render_watch.sample_times(20.0, [6.0, 13.3], end_card_s=17.0, sides=[9.1])
+    times = [t for t, _ in samples]
+    tags = {tag: [t for t, ts in samples if tag in ts] for tag in ("OPEN", "CUT-", "CUT+", "SIDE", "END CARD", "LAST")}
+    assert times == sorted(times)
+    assert all(b - a >= 0.2 for a, b in zip(times, times[1:]))
+    assert tags["OPEN"][0] == 0.0 and max(tags["OPEN"]) >= 0.9
+    assert tags["CUT-"] == [5.88, 13.18] and tags["CUT+"] == [6.12, 13.42]
+    assert tags["SIDE"] == [9.1]                       # the tagged moment wins over the 9.0 grid frame
+    assert 9.0 not in times
+    assert tags["END CARD"] == [17.3]
+    assert max(tags["LAST"]) == 19.95
+    # one frame every 1.5 s at least
+    assert all(any(abs(t - g) < 0.2 for t in times) for g in [k * 1.5 for k in range(13)] if g != 9.0)
+
+
+def test_side_changes_only_where_the_caption_moves_half():
+    cards = [{"side": "below", "start_s": 0.0}, {"side": "below", "start_s": 1.0},
+             {"side": "above", "start_s": 2.0}, {"side": "above", "start_s": 3.0},
+             {"side": "below", "start_s": 4.0}]
+    assert render_watch.side_changes(cards) == [2.1, 4.1]
+    assert render_watch.side_changes([{"side": "below", "start_s": 0.0}] * 3) == []
+
+
+def test_cut_points_are_output_times_of_the_joins():
+    assert render_watch.cut_points([[100.0, 104.0], [200.0, 203.5], [300.0, 301.0]]) == [4.0, 7.5]
+
+
+def test_plan_lines_carry_output_time_and_speaker():
+    plan = {"beats": [{"start_s": 10.0, "end_s": 12.0, "speaker": "boyd", "text": "Why?", "key": True},
+                      {"start_s": 50.0, "end_s": 51.0, "speaker": "defendant", "text": "cut"}],
+            "word_stream": [{"src_t": 10.0, "t": 0.05, "e": 0.3}, {"src_t": 11.5, "t": 1.55, "e": 1.9}]}
+    assert render_watch.plan_lines(plan) == [{"t": [0.05, 1.9], "speaker": "boyd", "text": "Why?", "key_line": True}]
+
+
+# ------------------------------------------------------------------ verdict
+
+
+def test_a_critical_issue_holds_and_names_the_time():
+    res = render_watch.verdict({"issues": [{"t": 23.1, "what": "caption on Boyd's half for his words", "severity": "critical"},
+                                           {"t": 3.0, "what": "soft frame", "severity": "minor"}],
+                                "first_second": {"stops_scroll": True, "why": "jumpsuit"}, "summary": "no"})
+    assert res["ok"] is False
+    assert [i["t"] for i in res["critical"]] == [23.1] and [i["t"] for i in res["minor"]] == [3.0]
+    assert render_watch.hold_reason(res) == "render watch: 23.1s caption on Boyd's half for his words"
+    lines = render_watch.review_lines(res)
+    assert any("CRITICAL 23.1s" in ln for ln in lines) and any("minor 3.0s" in ln for ln in lines)
+
+
+def test_minor_issues_only_pass_and_are_listed():
+    res = render_watch.verdict({"issues": [{"t": 3.0, "what": "soft frame", "severity": "minor"}],
+                                "first_second": {"stops_scroll": False, "why": "slow"}, "summary": "ok"})
+    assert res["ok"] is True and res["critical"] == []
+    lines = render_watch.review_lines(res)
+    assert lines[0].startswith("  watch: PASS")
+    assert "does NOT stop" in lines[1]
+    assert any("minor 3.0s: soft frame" in ln for ln in lines)
+    assert render_watch.review_lines(None) == []
+
+
+# ----------------------------------------------------------- watch(), mocked
+
+
+def _clip(tmp_path: Path, seconds: float = 4.0) -> Path:
+    out = tmp_path / "short.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc=size=360x640:rate=10:duration={seconds}",
+                    "-pix_fmt", "yuv420p", str(out)], check=True)
+    return out
+
+
+class FakeAnalyzer:
+    def __init__(self, reply):
+        self.reply = reply
+        self.seen = None
+
+    def render_watch(self, user_text, sheets):
+        self.seen = (json.loads(user_text), [Path(s) for s in sheets])
+        assert all(Path(s).is_file() for s in sheets)
+        return self.reply
+
+
+PLAN = {"segments": [[100.0, 102.0], [200.0, 202.0]],
+        "beats": [{"start_s": 100.0, "end_s": 102.0, "speaker": "boyd", "text": "Why a crowbar?"}],
+        "word_stream": [{"src_t": 100.0, "t": 0.0, "e": 0.5}],
+        "captions": [{"side": "below", "start_s": 0.0}, {"side": "above", "start_s": 2.5}]}
+
+
+def test_watch_sends_sheets_and_plan_and_holds_on_critical(tmp_path):
+    video = _clip(tmp_path)
+    fake = FakeAnalyzer({"issues": [{"t": 2.6, "what": "caption on the wrong half", "severity": "critical"}],
+                         "first_second": {"stops_scroll": False, "why": "static"}, "summary": "bad"})
+    res = render_watch.watch(fake, video, PLAN, 4.0, tmp_path, end_card_s=3.0)
+    payload, sheets = fake.seen
+    assert payload["kept_lines"][0]["text"] == "Why a crowbar?"
+    assert payload["cuts_s"] == [2.0] and payload["layout"] == {"top": "defendant", "bottom": "boyd"}
+    assert len(sheets) == len(payload["sheets"]) >= 1
+    assert res["ok"] is False and res["critical"][0]["t"] == 2.6
+    saved = json.loads((tmp_path / "render_watch.json").read_text(encoding="utf-8"))
+    assert saved["ok"] is False and saved["frames"] == res["frames"]
+    assert not (tmp_path / "_watch_frames").exists()          # loose frames cleaned up
+
+
+def test_watch_clean_render_passes(tmp_path):
+    video = _clip(tmp_path)
+    fake = FakeAnalyzer({"issues": [], "first_second": {"stops_scroll": True, "why": "fine"}, "summary": "clean"})
+    res = render_watch.watch(fake, video, PLAN, 4.0, tmp_path)
+    assert res["ok"] is True and res["critical"] == [] and res["minor"] == []
+
+
+def test_watch_fails_loudly_when_no_frame_can_be_read(tmp_path):
+    bogus = tmp_path / "short.mp4"
+    bogus.write_bytes(b"not a video")
+    with pytest.raises(RuntimeError, match="could not extract a frame"):
+        render_watch.watch(FakeAnalyzer({}), bogus, PLAN, 4.0, tmp_path)
+
+
+# ------------------------------------------------------ the vision backend
+
+
+def _backend(monkeypatch):
+    monkeypatch.setattr(llm.shutil, "which", lambda name: "claude")
+    return llm.ClaudeCliBackend(model="claude-opus-5-5", attempts=1)
+
+
+def test_claude_cli_sends_images_as_base64_with_no_tools(monkeypatch, tmp_path):
+    img = tmp_path / "sheet.jpg"
+    img.write_bytes(b"\xff\xd8fakejpeg")
+    seen = {}
+
+    def run(cmd, input, **kw):  # noqa: A002
+        seen["cmd"], seen["input"] = cmd, input
+        out = "\n".join([json.dumps({"type": "system", "tools": []}),
+                         json.dumps({"type": "result", "is_error": False,
+                                     "result": json.dumps({"issues": [], "first_second": {"stops_scroll": True, "why": "x"},
+                                                           "summary": "ok"})})])
+        return subprocess.CompletedProcess(cmd, 0, out, "")
+
+    monkeypatch.setattr(llm.subprocess, "run", run)
+    data = _backend(monkeypatch).complete("sys", "look", render_watch.SCHEMA, "render_watch", images=[img])
+    assert data["summary"] == "ok"
+    cmd = seen["cmd"]
+    assert cmd[cmd.index("--tools") + 1] == ""
+    assert cmd[cmd.index("--input-format") + 1] == "stream-json"
+    assert cmd[cmd.index("--output-format") + 1] == "stream-json"
+    msg = json.loads(seen["input"])
+    blocks = msg["message"]["content"]
+    assert blocks[0]["type"] == "image" and blocks[0]["source"]["media_type"] == "image/jpeg"
+    assert base64.b64decode(blocks[0]["source"]["data"]) == img.read_bytes()
+    assert blocks[-1] == {"type": "text", "text": "look"}
+
+
+def test_claude_cli_text_call_is_unchanged(monkeypatch):
+    seen = {}
+
+    def run(cmd, input, **kw):  # noqa: A002
+        seen["cmd"], seen["input"] = cmd, input
+        return subprocess.CompletedProcess(cmd, 0, json.dumps({"is_error": False, "result": '{"summary": "t"}'}), "")
+
+    monkeypatch.setattr(llm.subprocess, "run", run)
+    schema = {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}
+    assert _backend(monkeypatch).complete("sys", "plain", schema, "x") == {"summary": "t"}
+    assert "--input-format" not in seen["cmd"] and seen["input"] == "plain"
+    assert seen["cmd"][seen["cmd"].index("--output-format") + 1] == "json"
+
+
+def test_image_call_refused_on_a_backend_without_vision(tmp_path):
+    from boydclips.analyze import Analyzer
+
+    class TextOnly:
+        name = "codex_cli"
+
+        def complete(self, *a, **k):
+            raise AssertionError("must not be called")
+
+    class Cfg:
+        def get(self, key, default=None):
+            return default
+
+    an = Analyzer.__new__(Analyzer)
+    an.cfg, an.backend, an.calls_used, an.usage_events, an.prompt_versions = Cfg(), TextOnly(), 0, [], {}
+    img = tmp_path / "s.jpg"
+    img.write_bytes(b"x")
+    with pytest.raises(llm.BackendError, match="cannot take images"):
+        an.render_watch("{}", [img])
