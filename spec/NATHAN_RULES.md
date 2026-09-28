@@ -94,6 +94,12 @@ additionally re-mattes after any move and REJECTS a move losing over 1% of area.
 > "you need to rememeber t5o make the red arrow actually make sense"
 > "how did you miss that???"
 
+**WHERE, decided 2026-09-28** (sources disagreed: handoff A only, accepted
+Porus set A+B, Moore recipe none). Nathan, asked directly: **"A only"** — the
+red arrow goes on the defendant in the A (Audit) landscape thumbnail only. B, C
+and the Short cover carry no arrow. `readiness.py`'s arrow-on-A-and-B check is
+therefore wrong and must follow this.
+
 CHECK: **NOT ENFORCED.** `tools/thumb.py` writes `arrow.on_face_px` and
 `arrow.on_any_face_px` to `_build_log.json` and prints a WARNING when they are
 non-zero — it does not refuse. Zero overlap is necessary and NOT sufficient — a
@@ -958,7 +964,15 @@ is his call - the checker names the tells he has already identified, nothing
 judges taste. Say so on every build.
 ---
 
-### R46 — The JUDGE is the top tile of a short, the defendant the bottom - by recognition, never by side
+### R46 — The DEFENDANT is the top tile of a short, Judge Boyd the bottom - by recognition, never by side
+
+**REVERSED 2026-09-28 by Nathan, asked directly:** "Short layout: which person
+goes on TOP?" -> **"Defendant on top"**. The recognition rule below still holds
+(find Boyd's tile by face, never by left/right); only the order flips: Boyd's
+tile goes on the BOTTOM, the defendant's on top. The 2026-09-02 text below is
+kept as history of why recognition is required; where it says judge-on-top it
+is superseded. Captions follow: defendant's just above the split, Boyd's just
+below (spec/SPEC.md §4).
 
 2026-09-02. **Not his verbatim words - measured from the reference.** The short
 he accepted as the reference (2026-08-31: *"Short that you made look nicer than

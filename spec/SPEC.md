@@ -131,8 +131,10 @@ safety.
 - **45-59 s.** *"Boyd grilling him, keep the argument, end on the jail
   sentence"* — or a teaser cut on the line itself, like Valdez's "five years".
 - No dead air at the head: start when Boyd starts talking.
-- Crop out the Zoom logo and the attorney box. Defendant on top, Boyd on the
-  bottom, both centred, same size.
+- Crop out the Zoom logo and the attorney box. **Defendant on top, Boyd on the
+  bottom** (confirmed 2026-09-28; reverses NATHAN_RULES R46's judge-on-top),
+  both centred, same size. Boyd's tile is found by face recognition, never by
+  left/right.
 - Captions: red karaoke highlight on the spoken word, 2-4 word cards; the
   defendant's just above the split, Boyd's just below; never shown before the
   word is spoken. Punch-ins ON.
@@ -165,7 +167,8 @@ Code: `locked_packaging.TITLE_PROMPT` and `check_titles()`.
 
 ### Thumbnails — A/B/C matched pairs, one upload, Test & Compare
 
-- **A Audit:** ≤5 words, 1-2 yellow, red arrow on the defendant.
+- **A Audit:** ≤5 words, 1-2 yellow, red arrow on the defendant. **The only
+  thumbnail with an arrow** (Nathan 2026-09-28: "A only").
 - **B Sentence:** the outcome huge, e.g. FOUR YEARS. Default to publish.
 - **C Roast:** a 2-3 word banner.
 

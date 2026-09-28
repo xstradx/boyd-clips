@@ -92,21 +92,34 @@ def _norm(text: str) -> list[str]:
     return re.findall(r"[a-z0-9']+", text.lower().replace("’", "'"))
 
 
-def _locate(quote: str, words: list, after: int = 0) -> int | None:
-    """Index of the first word of `quote` in `words` (exact token match), or None."""
-    q = _norm(quote)
-    if len(q) < 3:
-        return None
-    # captions split words oddly; match on the flattened token stream
+def _tokens(words: list) -> tuple[list[str], list[int]]:
+    """Captions put several words in one entry; match on the flat token stream."""
     flat, owner = [], []
     for i, w in enumerate(words):
         for t in _norm(w.w):
             flat.append(t)
             owner.append(i)
-    for i in range(0, len(flat) - len(q) + 1):
-        if owner[i] >= after and flat[i:i + len(q)] == q:
-            return owner[i]
+    return flat, owner
+
+
+def _find_span(quote: str, words: list, after_token: int = 0) -> tuple[int, int] | None:
+    """(first, last) token index of `quote` in the window, or None."""
+    q = _norm(quote)
+    if len(q) < 3:
+        return None
+    flat, _ = _tokens(words)
+    for i in range(after_token, len(flat) - len(q) + 1):
+        if flat[i:i + len(q)] == q:
+            return i, i + len(q) - 1
     return None
+
+
+def _locate(quote: str, words: list, after: int = 0) -> int | None:
+    """Index of the caption word holding the first token of `quote`, or None."""
+    flat, owner = _tokens(words)
+    start_tok = next((k for k, o in enumerate(owner) if o >= after), len(flat))
+    span = _find_span(quote, words, start_tok)
+    return owner[span[0]] if span else None
 
 
 def render_window(words: list) -> str:
@@ -136,15 +149,15 @@ def windows(transcript: Transcript, start_s: float = 0.0, end_s: float | None = 
 def ground(raw: dict, transcript: Transcript, a: float, b: float) -> Banger | None:
     """Keep a model pick only if both quotes are really in the window, in order."""
     words = transcript.slice(a, b)
-    i = _locate(raw.get("start_quote", ""), words)
-    if i is None:
+    _, owner = _tokens(words)
+    first = _find_span(raw.get("start_quote", ""), words)
+    if first is None:
         return None
-    j = _locate(raw.get("end_quote", ""), words, after=i)
-    if j is None:
+    last = _find_span(raw.get("end_quote", ""), words, first[0])
+    if last is None:
         return None
-    last = j + len(_norm(raw["end_quote"])) - 1
-    last = min(last, len(words) - 1)
-    return Banger(transcript.video_id, words[i].t, words[last].t + 0.8,
+    i, end_word = owner[first[0]], owner[last[1]]
+    return Banger(transcript.video_id, words[i].t, words[end_word].t + 0.8,
                   int(raw.get("score", 0)), str(raw.get("flavour", "")),
                   str(raw.get("why", "")), [str(x) for x in raw.get("exchange", [])][:6],
                   raw["start_quote"], raw["end_quote"])

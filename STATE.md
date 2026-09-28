@@ -7,15 +7,54 @@ Nathan: *"please make sure you dont miss any of the steps i know i just kept say
 - [x] Titles written by the brain, rule-checked (live on Moore: 2 calls, validates).
 - [x] Stop the pushy skills auto-loading — task-observer, recompile, unlazy, cavecrew now `disable-model-invocation: true` (backup `~/.claude/backups/skills-autoload-20260928/`).
 - [x] Parallel agents tested titles on 12 real cases — 4 ok / 1 correct reject / 4 false rejects / 4 no manifest.
-- [ ] Fix what that test found: replace the regex fact gates with quote-grounding; honest error when a clip has no ruling; titles lead with the most dramatic moment; kill dead thumbnail text (raw charge labels).
+- [x] Fix what that test found — facts proven by exact brain quotes (issue_quote/outcome_quote) instead of regex; `NoDecision` honest error, not retried; brain writes B_thumb + C_banner (no charge labels, no jargon); titles built around the most dramatic exchange. Live re-run: 8/9 real cases titled, 9th correctly "no court decision". 42 packaging tests.
 - [x] Spec rewritten, old AI slop archived (`docs/archive/codex-era/SPEC-before-2026-09-28-rewrite.md`); banger definition from Nathan + his Grok session is §2.
-- [ ] Banger finder (`src/boydclips/banger_finder.py`) — prove on the 12 known bangers + reject the known duds.
-- [ ] Wire the finder in as the picker; retire the case-ranking scorer (`prompts/score_cases.md`).
+- [x] Banger finder proven: `python tools/prove_banger_finder.py` -> 14/14 (12 known bangers found, late-lawyer + paperwork duds ignored). Visible-foolery exception added after Williams failed the 2-answer rule.
+- [x] Finder wired as the picker (`Pipeline._apply_bangers`): eligible = safety + audio + banger inside the hearing; ranked by banger score; banger's quote/time feed hook + titles. Rubric kept for safety only. Finder calls exempt from the 20-call ceiling.
 - [ ] Viral-seeded sourcing: already-viral Boyd moments -> original stream -> re-clip ourselves.
-- [ ] Auditor team (sourcing, Short editor, captions, long-form, thumbnails, orchestration) -> fix confirmed defects so it works consistently.
+- [x] Git save point `2f73037` (Nathan: yes). Clean checkout of HEAD imports. `.unlazy`, media, Codex config backups (one holds a live API key) ignored.
+- [x] Scheduled tasks "Boyd Local Daily Jobs" + "Ollama Serve (Boyd)" disabled (Nathan: turn off).
+- [x] Nathan's calls recorded: Short = defendant on top (R46 reversed); arrow on A only (R3). SPEC §4/§5 updated.
+- [x] Brain calls isolated (`llm.py`): neutral cwd, no settings files, no tools, no MCP. Measured leak before, none after; live Moore run OK.
 - [ ] Thumbnail generator from real frames + Moore recipe as the one default path (code only; generating needs Nathan's OK for credits).
 - [ ] One full case end to end, shown to Nathan before anything is automated.
-- [ ] Nathan's call pending: commit the untracked production code to git (locked_packaging.py etc. have no git history).
+
+### Auditor findings still to fix (6 auditors, 2026-09-28; evidence in scratchpad/audit)
+Pipeline wiring
+- [ ] Readiness can never pass a daily run: Short cover visual review is always `pending`, readiness demands `passed` (readiness.py ~1010); also demands the rejected compositor's layout name, exact 1080x1920, arrow on A AND B.
+- [ ] `boyd run --case` needs a rubric-eligible bank row; must accept banger-eligible / Nathan-approved windows.
+- [ ] `doctor` prints auth OK without checking the login.
+- [ ] Model-call budget miscounted (claude_cli retries x3 ignoring cli_attempts; reserve formula counts calls that never happen).
+- [ ] Dead routes to archive after save point: producer_brain, stage_context, thumbnail_copy/visible/text_test, shorts_editor v2, _short_legacy, short_wrapper, cta, momentrun; ~117 unreferenced scripts, ~60 tools; Codex-era docs; STATE.md 413 KB.
+- [ ] 2 stale tests (bare-run one-line fix; producer_brain seam goes with producer_brain).
+Short + captions
+- [ ] Default Short editor refuses any clip without a jail/sentence line -> visible-foolery bangers can't be cut.
+- [ ] End card "FULL VIDEO OUT NOW" + whoosh never renders (forced off in both live routes).
+- [ ] Captions show every word of a card before it's spoken (160/198 words early on Valdez).
+- [ ] No speaker-side placement anywhere in the live route; payoff_editor labels every word "unknown"; QC gate enforces captions ON the seam.
+- [ ] Card length 3-9 words in config vs 2-4 in spec; no gate.
+- [ ] Highlight timing = raw auto-caption starts, never aligned to audio (Mesa +0.2 s median late).
+- [ ] Segment-join breaks lost when the teaser is first.
+- [ ] Diarization failures silently fall back.
+- [ ] Censor: YouTube `[ __ ]` bleeps vanish instead of showing as censored; surnames masked (Hancock -> HANC***); mild words (ass/damn/hell) unmasked — Nathan's call on the mild ones.
+- [ ] layout.compose always stacks the LEFT tile on top — must stack the defendant (by recognition) on top.
+Long-form
+- [ ] Crop doesn't remove the Zoom logo on 15/17 sources.
+- [ ] Download re-encodes at CRF 23 before the final encode; YouTube randomly serves 360p, never checked.
+- [ ] ~9 long-form render paths with different rules (build_arc has an audio-drift bug).
+- [ ] "court is calling" searched only in first 90 s (23% hit rate).
+- [ ] Dead-air rule conflicts (spec: pauses stay; code: 25 s; scripts: 4 s).
+- [ ] Watermark lands on black bands; no post-render gate; no loudness mastering (-18..-21 LUFS).
+Sourcing
+- [ ] Discovery drops any stream older than 4 days (09-17/21/22/23 dockets lost); jury streams not filtered.
+- [ ] cleanup() deletes scored.json + transcript backups after 3 days.
+- [ ] Section-cache names round start time -> up to 1 s caption/cut misalignment.
+- [ ] Whisper fallback writes silence as "you" every 30 s; transcript cache ignores requested source.
+- [ ] Failed runs leave empty review folders with no FAILED record.
+- [ ] Model timestamps kept silently when a quote isn't found.
+Thumbnails
+- [ ] Live A/B/C + Short cover are the rejected compositor (faces Lanczos-upscaled 4-6x). Moore recipe exists nowhere in code.
+- [ ] short_cover_text can be 5-6 words; cover refuses >4 after the renders are done.
 
 ## 2026-09-28 (later) — handback steps 2, 4, 6 (Claude)
 

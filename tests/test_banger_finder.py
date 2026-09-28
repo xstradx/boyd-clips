@@ -94,3 +94,13 @@ def test_half_read_stream_fails_loudly(tmp_path, monkeypatch):
     pipe, docket = _pipe(tmp_path, None)
     with pytest.raises(RuntimeError, match="window"):
         pipe._apply_bangers(docket, _tr(), [_case(100, 200)])
+
+
+def test_end_time_uses_the_caption_entry_holding_the_last_word():
+    # auto-captions often hold several words per entry; the end must not overshoot
+    words = [Word(0.0, "why did you"), Word(1.0, "not report"), Word(2.0, "to probation"),
+             Word(3.0, "i don't believe"), Word(4.0, "that at all"), Word(5.0, "next case")]
+    raw = {"start_quote": "why did you not report", "end_quote": "i don't believe that",
+           "exchange": [], "flavour": "caught_lie", "why": "x", "score": 8}
+    b = bf.ground(raw, Transcript("v", words), 0, 10)
+    assert b.start_s == 0.0 and b.end_s == pytest.approx(4.0 + 0.8)

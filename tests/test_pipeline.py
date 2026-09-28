@@ -2874,7 +2874,10 @@ def test_run_case_refuses_an_ineligible_current_rubric_row(monkeypatch):
     the stale-rubric branch checked eligibility."""
     from unittest.mock import MagicMock
     from boydclips import analyze, pipeline
+    from boydclips.config import load_config
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
+    pipe.cfg = load_config()
+    pipe.cfg._data["analysis"]["banger_finder"]["enabled"] = False   # rubric-only path
     pipe.store = MagicMock()
     pipe.store.get_case.return_value = {
         "start_s": 10.0, "end_s": 610.0, "defendant_name": "X", "total_score": 71.0,
@@ -2887,3 +2890,39 @@ def test_run_case_refuses_an_ineligible_current_rubric_row(monkeypatch):
     pipe.produce = MagicMock(side_effect=AssertionError("produce must not run for an ineligible row"))
     assert pipe.run_case("vid:10") is None
     pipe.produce.assert_not_called()
+
+
+
+def test_run_case_refuses_a_hearing_with_no_banger(monkeypatch, tmp_path):
+    """2026-09-28: with the finder on, a rubric-eligible row with no banger
+    inside it is refused, and one with a banger is rendered."""
+    from unittest.mock import MagicMock
+    from boydclips import analyze, banger_finder, pipeline
+    from boydclips.config import load_config
+    from boydclips.transcribe import Transcript, Word
+    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
+    pipe.cfg = load_config()
+    pipe.work = tmp_path
+    pipe._analyzer = MagicMock()
+    row = {"start_s": 10.0, "end_s": 610.0, "defendant_name": "X", "total_score": 90.0,
+           analyze.RUBRIC_VERSION_KEY: analyze.current_rubric_version(), "audio_quality": 5,
+           "eligible": True, "ineligible_reason": "",
+           "safety": {"safety_pass": True, "safety_rule_violations": []}}
+    pipe.store = MagicMock()
+    pipe.store.get_case.side_effect = lambda _k: dict(row)
+    pipe.store.case_published.return_value = False
+    pipe.store.get_docket_row.return_value = {"video_id": "vid", "title": "t", "duration_s": 1000.0,
+                                             "docket_date": "2026-01-01"}
+    monkeypatch.setattr(pipeline, "get_transcript", lambda *a, **k: Transcript("vid", [Word(1.0, "x")]))
+    found = {"version": banger_finder.VERSION, "bangers": [], "ungrounded": [], "errors": []}
+    monkeypatch.setattr(banger_finder, "find", lambda *a, **k: found)
+    pipe.produce = MagicMock(return_value={"review_dir": "r"})
+    assert pipe.run_case("vid:10") is None
+    pipe.produce.assert_not_called()
+    (tmp_path / "vid" / "bangers.json").unlink()
+    found["bangers"] = [{"video_id": "vid", "start_s": 200.0, "end_s": 240.0, "score": 8,
+                         "flavour": "caught_lie", "why": "x", "exchange": [],
+                         "start_quote": "why did you", "end_quote": "q"}]
+    assert pipe.run_case("vid:10") == {"review_dir": "r"}
+    picked = pipe.produce.call_args.args[1]
+    assert picked["hook_start_s"] == 200.0 and picked["banger"]["score"] == 8

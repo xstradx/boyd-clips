@@ -56,6 +56,16 @@ def _ant_profile_active() -> bool:
         return False
 
 
+def _claude_logged_in() -> bool:
+    """`claude auth status` reports JSON with loggedIn; anything else is a MISS."""
+    try:
+        proc = subprocess.run(["claude", "auth", "status"], capture_output=True,
+                              text=True, encoding="utf-8", timeout=60)
+        return bool(json.loads(proc.stdout or "{}").get("loggedIn"))
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return False
+
+
 def _codex_login_active() -> bool:
     """The Codex CLI retains account auth even with --ignore-user-config."""
     if shutil.which("codex") is None:
@@ -119,7 +129,12 @@ def cmd_doctor(args: argparse.Namespace) -> int:
               f"{claude or '-- required by analysis.backend=claude_cli'}")
         ok &= bool(claude)
         if claude:
-            print(f"  [ok ] auth           via Claude Code login (no API key needed)")
+            # Checked, not assumed (2026-09-28: the login had expired and this
+            # line still printed ok).
+            logged_in = _claude_logged_in()
+            print(f"  [{'ok ' if logged_in else 'MISS'}] auth           "
+                  f"{'Claude Code login active' if logged_in else '-- run: claude auth login'}")
+            ok &= logged_in
     elif backend == "sdk":
         try:
             import anthropic  # noqa: F401

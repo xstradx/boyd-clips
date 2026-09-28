@@ -59,6 +59,13 @@ DISALLOWED_TOOLS = [
     "WebSearch", "WebFetch", "Task", "TodoWrite",
 ]
 
+def _neutral_dir() -> str:
+    """An empty folder for brain calls, so no project CLAUDE.md is discovered."""
+    path = Path(tempfile.gettempdir()) / "boydclips-brain-cwd"
+    path.mkdir(exist_ok=True)
+    return str(path)
+
+
 JSON_CONTRACT = """
 
 ---
@@ -589,16 +596,25 @@ class ClaudeCliBackend:
             system_path = Path(fh.name)
 
         try:
+            # ISOLATED (2026-09-28). Run from an empty folder with no settings
+            # files, no tools and no MCP servers. Measured: from the repo folder
+            # the brain's context also carried the working-directory
+            # environment block (and CLAUDE.md auto-discovery applies there);
+            # isolated it reports nothing but this system prompt. `--bare` is
+            # not usable - it refuses the subscription (OAuth) login.
             proc = subprocess.run(
                 [
                     "claude", "-p",
                     "--output-format", "json",
                     "--model", self.model,
                     "--system-prompt-file", str(system_path),
-                    "--exclude-dynamic-system-prompt-sections",
-                    "--disallowed-tools", *DISALLOWED_TOOLS,
+                    "--setting-sources", "",
+                    "--tools", "",
+                    "--strict-mcp-config",
+                    "--no-session-persistence",
                 ],
                 input=prompt,
+                cwd=_neutral_dir(),
                 capture_output=True,
                 text=True,
                 encoding="utf-8",

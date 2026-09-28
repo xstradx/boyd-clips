@@ -2630,9 +2630,9 @@ class Pipeline:
         # case still has to have been segmented and scored, and the safety
         # gate runs again.
         rubric_version = analyze.current_rubric_version()
-        if case.get(analyze.RUBRIC_VERSION_KEY) != rubric_version:
-            log.warning("case %s was scored under %r; re-scoring under %r before render",
-                        case_key, case.get(analyze.RUBRIC_VERSION_KEY), rubric_version)
+        use_finder = self.cfg.get("analysis.banger_finder.enabled", True)
+        transcript = None
+        if case.get(analyze.RUBRIC_VERSION_KEY) != rubric_version or use_finder:
             work = self.work / docket.video_id
             work.mkdir(parents=True, exist_ok=True)
             transcript = get_transcript(
@@ -2642,24 +2642,27 @@ class Pipeline:
                 whisper_fallback=self.cfg.get("transcription.whisper_fallback", True),
                 whisper_model=self.cfg.get("transcription.whisper_model", "medium"),
             )
+        if case.get(analyze.RUBRIC_VERSION_KEY) != rubric_version:
+            # Re-scored for SAFETY on the full transcript; the banger rule below
+            # decides eligibility (spec/SPEC.md §3).
+            log.warning("case %s was scored under %r; re-scoring under %r before render",
+                        case_key, case.get(analyze.RUBRIC_VERSION_KEY), rubric_version)
             meta = _docket_meta(docket)
             rescored = self.analyzer.score(transcript, [analyze.stage1_view(case)], meta, full_context=True)
             if not rescored:
                 log.error("case %s: re-score returned nothing — refusing to render", case_key)
                 return None
             case = rescored[0]
-            self.store.save_case(docket.video_id, case, case.get("rank"))
-            if not case["eligible"]:
-                log.error("case %s does not clear the current gates: %s — refusing to render",
-                          case_key, case["ineligible_reason"])
-                return None
+        if use_finder:
+            case = self._apply_bangers(docket, transcript, [case])[0]
+        self.store.save_case(docket.video_id, case, case.get("rank"))
 
         # A row scored under the CURRENT rubric can still be HOLD/SKIP (an
         # operator-bounded re-score, 2026-09-06: Miosek 71 = HOLD). The
         # re-score branch above checks eligibility; this one applies the same
         # gate to rows that arrive already current.
         if not case.get("eligible", True):
-            log.error("case %s is not eligible under the current rubric: %s — refusing to render",
+            log.error("case %s is not eligible: %s — refusing to render",
                       case_key, case.get("ineligible_reason"))
             return None
 
