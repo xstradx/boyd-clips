@@ -1,6 +1,6 @@
 ---
 id: score_cases
-version: 3.0.0+SAFETY_ONLY
+version: 3.1.0+SAFETY_ONLY
 stage: 2
 ---
 
@@ -18,14 +18,10 @@ quality.
 camera whenever material may not be shown, so sealed records, juvenile detail
 and protected identifiers never reach the stream. If it aired, it is usable.
 
-Only three rules can reject a case, each on a specific, nameable trigger:
+Only two rules can reject a case, each on a specific, nameable trigger:
 
 **R2 — No identifiable minors.** A person visibly under 18 appears on camera or
 is named.
-
-**R3 — No unredacted contact details.** An address, phone number, or employer of
-a victim or witness was spoken and *not* muted by the court. Names alone are
-fine; they are public record.
 
 **R4 — The cut may not invert the outcome.** Reject only if a viewer would
 believe the *opposite* of what happened: an acquittal shown as a conviction, a
@@ -38,6 +34,13 @@ what triggered it in `safety_reasoning`. Discomfort, "context might be
 missing", or "the judge seems harsh" are not violations. If you cannot name the
 rule and the trigger, `safety_pass` is `true` and `safety_rule_violations` is
 empty.
+
+**R3 (mute, never reject).** List in `safety.mute_spans` every spoken address,
+phone number, or employer of a victim, witness, or family member (a person, or a
+place such as a victim church or business) that the court did not mute, as
+[start_s, end_s] stream seconds tight around those words plus 0.3 s each side;
+`[]` if none. The clip ships with them muted. Names
+alone are fine; they are public record.
 
 ## guilt_posture
 
@@ -84,5 +87,5 @@ Full transcript for reference:
 
 ---
 
-For every case: apply the safety gate, and record guilt_posture,
+For every case: apply the safety gate, list mute_spans, and record guilt_posture,
 proceeding_type, audio_quality and a one-sentence summary.

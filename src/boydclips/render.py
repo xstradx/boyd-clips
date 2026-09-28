@@ -1330,6 +1330,32 @@ def map_words_to_timeline(
     return out
 
 
+def map_spans_to_timeline(
+    spans: Sequence[Sequence[float]], segments: Sequence[Segment]
+) -> list[tuple[float, float]]:
+    """Source-second spans -> output seconds of the concatenated `segments`.
+    A span outside every segment maps to nothing; one crossing a cut is split
+    into the parts that play. SAFETY_RULES R3: the scorer's mute_spans."""
+    out: list[tuple[float, float]] = []
+    elapsed = 0.0
+    for seg in segments:
+        for a, b in spans:
+            lo, hi = max(float(a), seg.start_s), min(float(b), seg.end_s)
+            if hi > lo:
+                out.append((round(elapsed + lo - seg.start_s, 3), round(elapsed + hi - seg.start_s, 3)))
+        elapsed += seg.duration
+    return sorted(out)
+
+
+def mute_filter(spans: Sequence[tuple[float, float]]) -> str:
+    """An audio filter prefix (ending in ',') that silences `spans` of the
+    stream it is applied to, in that stream's own seconds; '' for none."""
+    if not spans:
+        return ""
+    expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in spans)
+    return f"volume=0:enable='{expr}',"
+
+
 # --------------------------------------------------------------- acquisition
 
 
@@ -3191,6 +3217,7 @@ def render_longform(
     coldopen_label: str = COLDOPEN_LABEL,
     audio_master: dict[str, Any] | None = None,
     intro_master: dict[str, Any] | None = None,
+    mute_spans: Sequence[Sequence[float]] = (),
 ) -> float:
     """The case, trimmed, behind the branded sting. The low-level encoder:
     the live path reaches it only through longform.build_longform, which plans
@@ -3210,6 +3237,9 @@ def render_longform(
     concat, and the hearing lands at the Shorts' -14 LUFS.
     `intro_master` is measure_sting_loudness()'s record, applied to the sting
     the same way.
+
+    `mute_spans` (SOURCE seconds, SAFETY_RULES R3) are silenced wherever they
+    play, in the body and in the cold open.
 
     `coldopen` = (start_s, end_s) in SOURCE-absolute seconds (same frame of
     reference as `segments`): that span is rendered first - body treatment,
@@ -3318,7 +3348,7 @@ def render_longform(
                 f"anullsrc=channel_layout=stereo:sample_rate=48000:"
                 f"d={probe_duration(Path(intro)):.3f},{norm}[ia]"
             )
-        parts.append(f"[ac]{master}{norm}[ab]")
+        parts.append(f"[ac]{mute_filter(map_spans_to_timeline(mute_spans, segments))}{master}{norm}[ab]")
         if coldopen is None:
             parts.append("[iv][ia][vbody][ab]concat=n=2:v=1:a=1[vout][aout]")
         else:
@@ -3352,7 +3382,7 @@ def render_longform(
             )
             parts.append(
                 f"[{cold_idx}:a]atrim=start=0:end={cdur:.3f},asetpts=PTS-STARTPTS,"
-                f"{master}afade=t=in:st=0:d=0.015,"
+                f"{mute_filter(map_spans_to_timeline(mute_spans, [Segment(c0, c1)]))}{master}afade=t=in:st=0:d=0.015,"
                 f"afade=t=out:st={fade_st:.3f}:d={COLDOPEN_FADE_S:.3f},{norm}[ca]"
             )
             parts.append("[cv][ca][iv][ia][vbody][ab]concat=n=3:v=1:a=1[vout][aout]")
@@ -3413,6 +3443,7 @@ def render_short(
     duo_punch_post: tuple[str, str] | None = None,
     cta: dict[str, Any] | None = None,
     end_card: dict[str, Any] | None = None,
+    mute_spans: Sequence[Sequence[float]] = (),
 ) -> float:
     """Render the short. `duo_punch` (SHORTS_EDITOR_V2) gives per-segment
     (top, bottom) windows for the fixed 50/50 stack from layout.compose —
@@ -3427,7 +3458,10 @@ def render_short(
     "FULL VIDEO OUT NOW" card over the last seconds and the wrapper's real
     whoosh at its start, in the same pass. `end_card` is the plan from
     cta.end_card_plan; when omitted it is planned here from output.short
-    end_card on the planned duration. A missing whoosh raises."""
+    end_card on the planned duration. A missing whoosh raises.
+
+    `mute_spans` (SOURCE seconds, SAFETY_RULES R3) are silenced wherever
+    `segments` play them."""
     from . import cta as _cta_mod
     w, h = cfg.get("resolution", [1080, 1920])
     fps = cfg.get("fps", 30)
@@ -3606,14 +3640,16 @@ def render_short(
     # The call to action (src/boydclips/cta.py) rides on top of the marked
     # frame: last overlay in, so nothing grades or sharpens its edges. Its
     # sound is mixed under the concatenated dialogue at the measured gain.
+    mute = mute_filter(map_spans_to_timeline(mute_spans, segments))
+    dialogue = "acm" if mute else "ac"
     cta_in: list[str] = []
-    cta_filters = ""
-    audio_out = "[ac]"
+    cta_filters = f";[ac]{mute.rstrip(',')}[acm]" if mute else ""
+    audio_out = f"[{dialogue}]"
     if cta:
         from . import cta as _cta
         next_idx = 1 + len(wm_in) // 2
-        cta_in, cta_v, cta_a = _cta.ffmpeg_chain(cta, next_idx, "vwm", "vcta", "ac", "acta")
-        cta_filters = ";" + cta_v
+        cta_in, cta_v, cta_a = _cta.ffmpeg_chain(cta, next_idx, "vwm", "vcta", dialogue, "acta")
+        cta_filters += ";" + cta_v
         post = "[vcta]format=yuv420p[vout]"
         if cta_a:
             cta_filters += ";" + cta_a

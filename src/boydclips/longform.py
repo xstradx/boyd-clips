@@ -281,6 +281,7 @@ def build_longform(
     is_moment: bool = False,
     crop_override: str | None = None,
     download: dict[str, Any] | None = None,
+    mute_spans: Sequence[Sequence[float]] = (),
 ) -> dict[str, Any]:
     """Plan, render and gate one long-form. Returns the manifest record.
 
@@ -288,6 +289,8 @@ def build_longform(
     `offset` is the source time of `source`'s first decoded frame (the
     section sidecar's t0). Raises LongformHold (editorial: too short once cut)
     or LongformGateError (a SPEC §4 property is missing from the file).
+    `mute_spans` (SOURCE seconds) are silenced wherever they play
+    (SAFETY_RULES R3) and recorded under "mutes".
     """
     lf_cfg = dict(lf_cfg)
     case = dict(case or {})
@@ -408,7 +411,16 @@ def build_longform(
     duration = render.render_longform(
         source, offset, pieces, lf_cfg, out_path, crop=crop, intro=intro,
         watermark_y=wm.get("watermark_y"), watermark_right_x=wm.get("watermark_right_x"),
-        coldopen=coldopen, audio_master=master, intro_master=sting_master)
+        coldopen=coldopen, audio_master=master, intro_master=sting_master, mute_spans=mute_spans)
+    body_at = (coldopen[1] - coldopen[0] if coldopen else 0.0) + intro_s
+    mutes = {"rule": "SAFETY_RULES R3: contact details muted, not rejected",
+             "source_s": [[float(a), float(b)] for a, b in mute_spans],
+             "output_s": ([[a, b] for a, b in render.map_spans_to_timeline(mute_spans, [Segment(*coldopen)])]
+                          if coldopen else [])
+             + [[round(a + body_at, 3), round(b + body_at, 3)]
+                for a, b in render.map_spans_to_timeline(mute_spans, pieces)]}
+    if mutes["source_s"]:
+        log.info("  mutes: %d span(s) -> %s s in the file", len(mutes["source_s"]), mutes["output_s"])
 
     record: dict[str, Any] = {
         "file_path": str(out_path),
@@ -419,6 +431,7 @@ def build_longform(
         "coldopen_s": round(coldopen[1] - coldopen[0], 3) if coldopen else 0.0,
         "cap_fit": cap_plan.as_dict() if cap_plan else None,
         "court_call": court,
+        "mutes": mutes,
         "frame": _public(frame),
         "watermark": wm,
         "cuts": {"rule": "SPEC §4: pauses stay; only a black screen or an explicit call-back is cut",

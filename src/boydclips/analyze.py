@@ -68,9 +68,9 @@ SEGMENT_SCHEMA: dict[str, Any] = {
 
 SAFETY_RULE_IDS = ["R1", "R2", "R3", "R4", "R5", "R6", "R7"]   # every rule in spec/SAFETY_RULES.md
 # The rules the scorer may cite: the only ones that reject a case
-# (prompts/score_cases.md). R1 is a wording rule; R5-R7 govern cuts, titles
-# and takedowns, not the hearing.
-SCORER_RULE_IDS = ["R2", "R3", "R4"]
+# (prompts/score_cases.md). R1 is a wording rule; R3 mutes (safety.mute_spans)
+# instead of rejecting; R5-R7 govern cuts, titles and takedowns, not the hearing.
+SCORER_RULE_IDS = ["R2", "R4"]
 
 # The score pass is safety only (2026-09-28): the banger finder picks, so the
 # model returns only what the pipeline reads - safety, guilt posture,
@@ -102,9 +102,16 @@ SCORE_SCHEMA: dict[str, Any] = {
                                 "items": {"type": "string", "enum": SCORER_RULE_IDS},
                             },
                             "safety_reasoning": {"type": "string"},
+                            # R3: [start_s, end_s] stream-second spans muted in
+                            # every render (pipeline.mute_spans drops bad pairs)
+                            "mute_spans": {
+                                "type": "array",
+                                "items": {"type": "array", "items": {"type": "number"}},
+                            },
                         },
                         "required": [
                             "safety_pass", "safety_rule_violations", "safety_reasoning",
+                            "mute_spans",
                         ],
                         "additionalProperties": False,
                     },
