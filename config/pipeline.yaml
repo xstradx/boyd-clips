@@ -152,9 +152,11 @@ output:
     # Re-enabled 2026-09-28 (handback audit): Nathan asked for "the intro that
     # fades in" on the long-form and the flag had been left false.
     intro_enabled: true
-    # 2026-09-28: sting_v3 (research/blender/sting_v3.py, 3.0s) - Nathan asked
-    # for the intro "smoother and better". Blank this to fall back to sting_v2.
-    intro_path: 'D:\Boyd Clips\boyd-brand\sting_v3.mp4'
+    # 2026-09-28: Nathan approved the Remotion 'Topple' intro ("nice"): the first
+    # T tips left and double-strikes the star, which spins into its slot
+    # (research/remotion-sting/src/Variants.tsx, 3.2s). Rollbacks:
+    # sting_swing.mp4, sting_v3.mp4 (Blender v3), or blank = sting_v2.
+    intro_path: 'D:\Boyd Clips\boyd-brand\sting_topple.mp4'
     intro_fade_in_s: 0.5     # sting fades up from black; 0 = hard start
 
     # R49 (Nathan, 2026-09-02): "add a 5 second or so clip of the hook or drama
@@ -281,6 +283,10 @@ output:
       keep_gap_s: 0.3
       max_punch_ins: 3
     max_unknown_speaker_frac: 0.2   # more words without a speaker than this -> editorial hold
+    # Opus 5.5 chooses the Short's lines for retention (payoff_editor.EDIT_PROMPT);
+    # the rule cut is the guardrailed fallback. Nathan 2026-09-28: "as
+    # professionally edited for retention and with the smartest brain".
+    brain_edit: true
     align_model: large-v3           # faster-whisper word timestamps (tools/align_words.py)
     # THE END CARD (always on; cta.END_CARD_DEFAULTS): the approved Moore
     # wrapper's "FULL VIDEO OUT NOW" and its real whoosh.
@@ -771,8 +777,9 @@ analysis:
     min_score: 6
     workers: 4
     # ~50 window reads per stream. Sonnet 5 passed the same 16-clip proof set
-    # 16/16 as Opus (tools/prove_banger_finder.py --model). Blank = main brain.
-    model: claude-sonnet-5
+    # 16/16 as Opus, but Nathan 2026-09-28: "with the smartest brain" - so the
+    # finder runs on the main brain (Opus 5.5). Set a model here to save cost.
+    model: ""
 
   gates:
     # BOYD_EDITORIAL_V2 (2026-09-06). Order in analyze._check_gates: safety,

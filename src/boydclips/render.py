@@ -2933,6 +2933,7 @@ COLDOPEN_LABEL = "COMING UP..."
 COLDOPEN_LABEL_FONT = Path(__file__).resolve().parents[2] / "assets" / "fonts" / "Anton-Regular.ttf"
 COLDOPEN_FADE_S = 0.35          # video + audio fade to black at the cold open's end
 INTRO_FADE_IN_S = 0.5           # sting fades up from black (longform.intro_fade_in_s)
+LONGFORM_CEILING_MARGIN = 1.5   # long-form limiter ceiling = -1.5 - 1.5 = -3.0 dBFS
 COLDOPEN_MIN_S, COLDOPEN_MAX_S = 3.0, 9.0   # "5 second or so"
 # "later in the vid": the hook must come from at least this far into the body,
 # or it is the opening shown twice, not a tease.
@@ -3088,7 +3089,10 @@ def measure_body_loudness(source: Path, segments: list[Segment], offset_s: float
         raise RuntimeError("body loudness measurement failed: " + proc.stderr.strip()[-400:])
     meas = json.loads(m.group(0))
     gain = float(ma.TARGET_I) - float(meas["input_i"])
-    ceiling = float(ma.TARGET_TP) - float(ma.CEILING_MARGIN)
+    # One pass (the Shorts' master loops until it measures clean): the sample
+    # ceiling needs more room for AAC's inter-sample overshoot. Crowbar
+    # 2026-09-28 at margin 0.5 (-2.0): true peak -0.9 dBTP, gate wants <= -1.0.
+    ceiling = float(ma.TARGET_TP) - max(float(ma.CEILING_MARGIN), LONGFORM_CEILING_MARGIN)
     return {"input_i": float(meas["input_i"]), "input_tp": float(meas["input_tp"]),
             "input_lra": float(meas["input_lra"]), "target_i": float(ma.TARGET_I),
             "target_tp": float(ma.TARGET_TP), "gain_db": round(gain, 3),

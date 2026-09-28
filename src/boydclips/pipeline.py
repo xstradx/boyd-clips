@@ -1519,7 +1519,12 @@ class Pipeline:
                         (att.record.get("diarization") or {}).get("error"))
 
         # 5. the final plan: measured times, known speakers
-        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels)
+        # The brain's retention edit (output.short.brain_edit; the rule cut is
+        # the guardrailed fallback and is what the pre-plan above used).
+        choose = None
+        if sh_cfg.get("brain_edit", True) and callable(getattr(self.analyzer, "short_edit", None)):
+            choose = lambda rows, err: self.analyzer.short_edit(case, rows, err)  # noqa: E731
+        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels, choose=choose)
         plan.speakers_method = att.method
         if not plan.ok:
             return hold(plan.refusal, plan)

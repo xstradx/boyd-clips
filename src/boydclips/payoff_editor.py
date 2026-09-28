@@ -798,14 +798,51 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
+EDIT_VERSION = "brain-edit-2026-09-28-v1"
+EDIT_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
+                   "hook": {"type": "string"}, "reason": {"type": "string"}},
+    "required": ["keep", "hook", "reason"],
+}
+EDIT_PROMPT = """You are the best YouTube Shorts editor in the courtroom-clip niche.
+Your cut decides retention. You get the numbered transcript lines around one
+Judge Boyd moment, each with its speaker and duration. Choose which lines to
+KEEP. Kept lines play in their original order with the gaps between them cut.
+
+Edit for retention:
+- The first 2 seconds decide everything: open on Boyd's sharpest line - a
+  pointed question or callout - never on paperwork, a greeting or a name.
+- Keep the back-and-forth that makes people pick a side: the excuse, Boyd
+  putting a hole in it, the answer that makes it worse.
+- Cut filler, repeated points, procedure, lawyers talking over nothing, and any
+  line that doesn't move the fight forward. Every kept line must earn its seconds.
+- Keep short reactions that land ("No, ma'am.") when they sell the moment.
+- End on the punch: the catch, the consequence, or the sentence - the lines
+  marked "ending" MUST be kept and must be last.
+- Never reorder; you only choose a subset.
+The lines marked "opener" and "ending" must be kept. The kept lines' durations
+must add up to between 44 and 55 seconds (padding is added on top).
+Return JSON {"keep": [line numbers], "hook": "the first line in a few words",
+"reason": "one sentence on the edit"}.
+"""
+
+
 def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None = None,
                cap_style: dict | None = None, diar: Any = None, tile_map: dict | None = None,
-               speakers: dict | None = None) -> ShortPlan:
+               speakers: dict | None = None, choose: Any = None) -> ShortPlan:
     """THE Short plan, built around case["banger"] (see the module docstring).
 
     `words` may carry aligned timings (`.e` ends); `speakers` maps source
     word index -> "boyd" | "defendant" | "unknown" once attribution has run.
-    Refuses (plan.ok False, plan.refusal the reason) instead of padding."""
+    Refuses (plan.ok False, plan.refusal the reason) instead of padding.
+
+    `choose` (2026-09-28, Nathan: "as professionally edited for retention and
+    with the smartest brain"): a callable given the candidate lines around the
+    banger that returns the line numbers to keep - the brain's edit. It replaces
+    the rule fill (steps 5-6) only when its cut passes every guardrail here
+    (keeps the opener and the ending, 45-59 s, chronological); otherwise the
+    rule cut stands and the reason is recorded in plan.notes."""
     raw_cfg = dict(cfg or {})
     if raw_cfg.get("honor_locked_beats") and case.get("short_segments"):
         return plan_payoff_first(case, case_key, words, raw_cfg, cap_style, diar, tile_map)
@@ -1041,6 +1078,11 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                     and lines[nxt].end - lines[nxt].start <= 3.0 and dur(kept | {nxt}) <= hi_s
                     and _line_speaker(lines[nxt], speakers) != _line_speaker(lines[ending_last], speakers)):
                 kept.add(nxt)
+        if choose is not None:
+            kept, brain_note = _brain_cut(choose, lines, kept, opener, opener_last, ending, ending_last,
+                                          window, speakers, dur, lo_s, hi_s)
+            plan.notes.append(brain_note)
+            plan.caption_planner = plan.caption_planner  # unchanged; the edit is recorded in notes
         total = dur(kept)
         if total < lo_s:
             raise ShortPlanError(f"this hearing cannot reach {lo_s:.0f} s around its banger "
@@ -1123,6 +1165,41 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         plan.ok = False
         plan.refusal = str(exc)
     return plan
+
+
+def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
+               dur, lo_s, hi_s):
+    """Ask the brain for the cut; keep it only if every guardrail holds."""
+    lo_t = lines[opener].start - 30.0
+    hi_t = lines[ending_last].end + 10.0
+    cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t]
+    must = set(range(opener, opener_last + 1)) | set(range(ending, ending_last + 1))
+    rows = [{"n": k, "speaker": _line_speaker(lines[k], speakers),
+             "seconds": round(lines[k].end - lines[k].start, 1), "text": censor(lines[k].text),
+             "role": "opener" if k in range(opener, opener_last + 1)
+             else "ending" if k in range(ending, ending_last + 1) else "",
+             "in_rule_cut": k in rule_kept} for k in cands]
+    error = ""
+    for _ in range(2):
+        try:
+            picked = choose(rows, error)
+        except Exception as exc:  # noqa: BLE001 - the brain is optional; the rule cut stands
+            return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})"
+        keep = {int(k) for k in (picked or {}).get("keep") or [] if int(k) in cands}
+        keep |= must
+        problems = []
+        if max(keep) > ending_last:
+            problems.append("lines after the ending were kept - the ending must be last")
+        if min(keep) < opener and speakers and _line_speaker(lines[min(keep)], speakers) != _BOYD:
+            problems.append("the cut opens on someone other than Boyd")
+        d = dur(keep)
+        if not lo_s <= d <= hi_s:
+            problems.append(f"the kept lines play {d:.1f} s; it must be {lo_s:.0f}-{hi_s:.0f} s")
+        if not problems:
+            return keep, (f"Edit: brain ({EDIT_VERSION}) kept {len(keep)} line(s), {d:.1f} s; "
+                          f"hook: {picked.get('hook', '')}; {picked.get('reason', '')}")
+        error = "; ".join(problems)
+    return rule_kept, f"Edit: rule cut (brain cut rejected twice: {error})"
 
 
 def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict | None = None) -> list[dict]:

@@ -125,20 +125,32 @@ def fetch_captions(video_id: str, work_dir: Path, language: str = "en") -> Trans
     work_dir.mkdir(parents=True, exist_ok=True)
     stem = work_dir / video_id
 
-    proc = subprocess.run(
-        [
-            ytdlp_binary(), "--no-warnings", "--ignore-config",
-            "--skip-download",
-            "--write-auto-subs", "--write-subs",
-            "--sub-langs", f"{language}.*,{language}",
-            "--sub-format", "json3",
-            "-o", str(stem),
-            f"https://www.youtube.com/watch?v={video_id}",
-        ],
-        capture_output=True,
-        text=True,
-        timeout=600,
-    )
+    # YouTube's "Sign in to confirm you're not a bot" wall hits the default
+    # client after bursts of requests (2026-09-28: it blocked every caption
+    # fetch while mweb still answered). Try the default, then clients that
+    # still get through; stop at the first that writes a caption file.
+    proc = None
+    for client in CAPTION_CLIENTS:
+        extra = ["--extractor-args", f"youtube:player_client={client}"] if client else []
+        proc = subprocess.run(
+            [
+                ytdlp_binary(), "--no-warnings", "--ignore-config",
+                "--js-runtimes", "node", *extra,
+                "--skip-download",
+                "--write-auto-subs", "--write-subs",
+                "--sub-langs", f"{language}.*,{language}",
+                "--sub-format", "json3",
+                "-o", str(stem),
+                f"https://www.youtube.com/watch?v={video_id}",
+            ],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=600,
+        )
+        if glob.glob(str(stem) + f".{language}*.json3") or "not a bot" not in (proc.stderr or ""):
+            break
 
     matches = sorted(glob.glob(str(stem) + f".{language}*.json3"))
     if not matches:
@@ -156,6 +168,9 @@ def fetch_captions(video_id: str, work_dir: Path, language: str = "en") -> Trans
     if not words:
         return None
     return Transcript(video_id=video_id, words=words, source="auto_captions")
+
+
+CAPTION_CLIENTS = ("", "mweb", "web_safari", "tv")
 
 
 def parse_json3(raw: str) -> list[Word]:

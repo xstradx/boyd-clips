@@ -539,6 +539,18 @@ class Analyzer:
             json.dumps(payload, ensure_ascii=False), locked_packaging.FIELD_SCHEMA,
         )
 
+    def short_edit(self, case: dict[str, Any], rows: list[dict[str, Any]], previous_error: str = "") -> dict[str, Any]:
+        """The brain's retention edit of the Short: which numbered lines to keep."""
+        from . import payoff_editor
+        self.prompt_versions["short_edit"] = payoff_editor.EDIT_VERSION
+        banger = case.get("banger") or {}
+        payload = {"moment": {k: banger.get(k) for k in ("flavour", "why", "exchange")},
+                   "lines": rows}
+        if previous_error:
+            payload["previous_cut_rejected_because"] = previous_error
+        return self._complete("short_edit", payoff_editor.EDIT_VERSION, payoff_editor.EDIT_PROMPT,
+                              json.dumps(payload, ensure_ascii=False), payoff_editor.EDIT_SCHEMA)
+
     def find_bangers(self, window_text: str) -> dict[str, Any]:
         """One caption window -> banger picks (banger_finder grounds them)."""
         from . import banger_finder
