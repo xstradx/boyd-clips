@@ -726,14 +726,10 @@ analysis:
     env_key: DEEPSEEK_API_KEY
 
   cli_timeout_s: 1800       # CLI backends; a 3-hour docket is a long call
-  # 2026-09-16 (the DeepSeek switch): one docket came back as malformed JSON and
-  # this value — one attempt per call — left it unscored. The retry path in
-  # src/boydclips/llm.py now carries the rejection back into the prompt, so a
-  # second attempt would be a real repair instead of a repeat, but the count
-  # stays at 1: the contract's "one attempt per call" is Nathan's cost policy,
-  # not a model detail, so raising it is his call. The prompt hint is dormant
-  # until he raises it.
-  cli_attempts: 1
+  # Attempts per brain call; a malformed answer is retried with the rejection
+  # in the prompt. Nathan 2026-09-28: "im not trying to save cost rn" -> 3.
+  cli_attempts: 1           # codex_cli backend (not live)
+  claude_cli_attempts: 3    # claude_cli backend (live)
   max_model_calls_per_run: 20  # total model-call ceiling incl. analysis, Producer, and thumbnail sessions
   producer_brain:
     enabled: true           # one validated pre-edit plan; owns the A/B/C packaging pairs
