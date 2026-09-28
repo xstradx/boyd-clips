@@ -2631,6 +2631,8 @@ def duo_punch_filter(
 # unbranded with only a log line to say so. Candidates rather than one path,
 # newest location first, so a move costs a warning instead of the mark.
 _INTRO_CANDIDATES = [
+    Path(r"D:\Boyd Clips\boyd-brand\sting_v3.mp4"),   # 2026-09-28, 3.0s, "smoother and better"
+    Path(__file__).resolve().parents[2] / "research" / "blender" / "renders" / "sting_v3.mp4",
     Path(r"D:\Boyd Clips\boyd-brand\sting_v2.mp4"),
     Path(r"C:\Users\natha\OneDrive\Desktop\boyd-brand\sting_v2.mp4"),
     Path(__file__).resolve().parents[2] / "assets" / "brand" / "sting_v2.mp4",
