@@ -1472,7 +1472,13 @@ class Pipeline:
         src_len = render.probe_duration(source)
         lo = max(float(case["start_s"]), offset,
                  pre.segments[0].start_s - float(pcfg.get("opener_lookback_s", 60.0)) - 5.0)
-        hi = min(float(case["end_s"]), offset + src_len, pre.segments[-1].end_s + 15.0)
+        # The brain edit may reach anywhere in the hearing around the banger
+        # (payoff_editor._brain_cut: -90 s .. +480 s), so the measured region -
+        # tiles, word timing, speakers - covers the same span.
+        reach = 480.0 if sh_cfg.get("brain_edit", True) else 15.0
+        lo = max(float(case["start_s"]), offset, min(lo, pre.segments[0].start_s - 95.0))
+        hi = min(float(case["end_s"]), offset + src_len, max(pre.segments[-1].end_s + 15.0,
+                                                             pre.segments[0].start_s + reach))
         region = (lo, hi)
         rec["region"] = [round(lo, 3), round(hi, 3)]
 

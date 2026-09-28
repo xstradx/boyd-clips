@@ -550,6 +550,15 @@ as written.
 
 
 ## R34 — A caption word is NEVER readable before it is spoken
+
+**REFINED 2026-09-28** by Nathan: *"i like for it to be the kareoke type words so
+the line should already have evrrything then thered on just the word theyre
+currently saying"*. Within a card the whole line shows, red on the current
+word. The reason for R34 still holds at CARD level: a card appears on its first
+spoken word, and cards break at every speaker change and at pauses >= 0.35 s,
+so "exactly" after Boyd's pause is still not on screen early. Gate:
+`tools/check_reveal.gate` (full_line=True) - card-first word never early,
+red highlight never early.
 *Stated 2026-08-29, once.* His words:
 
 > "where it really matters is for example when Judge Boyd says because you're

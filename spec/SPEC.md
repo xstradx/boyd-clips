@@ -143,9 +143,12 @@ safety.
   bottom** (confirmed 2026-09-28; reverses NATHAN_RULES R46's judge-on-top),
   both centred, same size. Boyd's tile is found by face recognition, never by
   left/right.
-- Captions: red karaoke highlight on the spoken word, 2-4 word cards; the
-  defendant's just above the split, Boyd's just below; never shown before the
-  word is spoken. Punch-ins ON.
+- Captions: 2-4 word cards, the WHOLE line shown with red on the word being
+  said (Nathan 2026-09-28: *"the line should already have everything then red
+  on just the word theyre currently saying"*). A card appears on its first
+  spoken word, never before, and never spans a speaker change or a pause
+  (>= 0.35 s), so the next line is not readable early (R34). The defendant's
+  just above the split, Boyd's just below. Punch-ins ON.
 - Wrapper OFF (voiceover, circle, arrow — *"on the short can you remove the
   wrapper of the voice the circle and arrow"*).
 - End: **"FULL VIDEO OUT NOW" + whoosh.** On upload the long-form is set as the

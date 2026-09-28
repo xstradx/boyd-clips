@@ -113,6 +113,12 @@ def first_visible(ass_path):
     seen, prev_vis, prev_end = [], [], None
     for st, en, text in events:
         vis = visible_tokens(text)
+        # full-line karaoke (Nathan 2026-09-28): the same card re-drawn with
+        # the red moved on - identical words, contiguous - adds nothing new
+        if (prev_end is not None and abs(st - prev_end) < 0.011
+                and [_norm(w) for w in vis] == [_norm(w) for w in prev_vis]):
+            prev_end = en
+            continue
         same_card = (prev_end is not None and abs(st - prev_end) < 0.011
                      and len(vis) > len(prev_vis)
                      and [_norm(w) for w in vis[:len(prev_vis)]] ==
@@ -131,8 +137,12 @@ def check(ass_path, words_path, tol=None, verbose=True):
     return check_words(ass_path, words, tol)
 
 
-def check_words(ass_path, words, tol=None):
-    """`check` on an in-memory [{s, e, w}] list (the pipeline's aligned words)."""
+def check_words(ass_path, words, tol=None, full_line=False):
+    """`check` on an in-memory [{s, e, w}] list (the pipeline's aligned words).
+
+    full_line: the whole card is shown at once by design (Nathan 2026-09-28:
+    "the line should already have everything then red on just the word"), so
+    only each card's FIRST word may not be readable before it is spoken."""
     tol = TOL if tol is None else tol
     if not os.path.exists(ass_path):
         return False, "no .ass"
@@ -146,6 +156,8 @@ def check_words(ass_path, words, tol=None):
             continue
         for i, j in zip(range(i0, i1), range(j0, j1)):
             matched += 1
+            if full_line and j > 0 and abs(seen[j][1] - seen[j - 1][1]) < 1e-6:
+                continue                    # not the card's first word
             d = float(words[i]["s"]) - seen[j][1]
             if d > tol + 1e-9:
                 early.append((round(d, 2), words[i]["w"], float(words[i]["s"])))
@@ -178,13 +190,13 @@ def highlighted(ass_path, active="&H000000FF"):
     return out
 
 
-def check_karaoke(ass_path, words, active="&H000000FF", tol=None):
+def check_karaoke(ass_path, words, active="&H000000FF", tol=None, full_line=False):
     """Karaoke-aware reveal check: visibility (as `check`) AND the red
     highlight. Returns a dict with ok (None = unmeasured), early_visible,
     early_highlight, matched, lag stats (highlight start - spoken start)."""
     tol = TOL if tol is None else tol
     words = [w for w in words if _norm(w["w"])]
-    vis_ok, vis_detail = check_words(ass_path, words, tol)
+    vis_ok, vis_detail = check_words(ass_path, words, tol, full_line=full_line)
     early_vis = 0
     m = re.match(r"(\d+)/(\d+) words readable", vis_detail or "")
     if m:
@@ -216,9 +228,11 @@ def check_karaoke(ass_path, words, active="&H000000FF", tol=None):
     return res
 
 
-def gate(ass_path, words, active="&H000000FF", tol=None):
-    """(ok, record) for the Short route: ok only when measured and zero early."""
-    res = check_karaoke(ass_path, words, active, tol)
+def gate(ass_path, words, active="&H000000FF", tol=None, full_line=True):
+    """(ok, record) for the Short route: ok only when measured and zero early.
+    Default full_line: a card may show whole from its first spoken word; the
+    red highlight may never run ahead of the voice."""
+    res = check_karaoke(ass_path, words, active, tol, full_line=full_line)
     return res["ok"] is True, res
 
 
@@ -288,19 +302,20 @@ def selftest():
                 "start_s": kw[0]["s"], "clear_s": kw[-1]["e"] + 0.4, "x_left": 100, "side": "below"}
         style = {"mode": "karaoke", "active_color": "&H000000FF", "primary_color": "&H00FFFFFF",
                  "font": "Anton", "font_size": 82}
-        hold = os.path.join(d, "karaoke_hold.ass")
-        R.build_rail_ass([card], style, 5.0, R.Path(hold))
-        res = check_karaoke(hold, kw)
-        chk("karaoke hold build: 0 early visible, 0 early highlight", (res["ok"], res["visible"]["early"],
-                                                                        res["highlight"]["early"]), (True, 0, 0))
-        whole = os.path.join(d, "karaoke_whole.ass")
-        text = open(hold, encoding="utf-8").read().replace(" {\\alpha&HFF&}", " ")
-        open(whole, "w", encoding="utf-8").write(text)
-        res = check_karaoke(whole, kw)
-        chk("karaoke whole-card-per-event FAILS (words readable early)", (res["ok"], res["visible"]["early"] > 0),
-            (False, True))
+        # Full-line karaoke (Nathan 2026-09-28): the whole card from its first
+        # spoken word, red on the current word. PASS in full_line mode...
+        full = os.path.join(d, "karaoke_full.ass")
+        R.build_rail_ass([card], style, 5.0, R.Path(full))
+        res = check_karaoke(full, kw, full_line=True)
+        chk("full-line karaoke: card on its first word, red never early", (res["ok"], res["visible"]["early"],
+                                                                           res["highlight"]["early"]), (True, 0, 0))
+        # ...a card that appears before its FIRST word is spoken FAILS...
+        late = [dict(w, s=w["s"] + 0.5) for w in kw]
+        res = check_karaoke(full, late, full_line=True)
+        chk("a card shown 0.5s before its first word FAILS", (res["ok"], res["visible"]["early"] > 0), (False, True))
+        # ...and the red running ahead of the voice FAILS.
         early_hl = [dict(w, s=w["s"] + 0.2) for w in kw]
-        res = check_karaoke(hold, early_hl)
+        res = check_karaoke(full, early_hl, full_line=True)
         chk("a highlight 0.2s before the spoken word FAILS", (res["ok"], res["highlight"]["early"] > 0), (False, True))
     print("SELFTEST_PASS check_reveal" if ok else "SELFTEST_FAIL check_reveal")
     return 0 if ok else 1

@@ -798,7 +798,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-28-v3"
+EDIT_VERSION = "brain-edit-2026-09-28-v4"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {"keep": {"type": "array", "items": {"type": "integer"}},
@@ -812,14 +812,26 @@ Judge Boyd moment, each with its speaker and duration. Choose which lines to
 KEEP. Kept lines play in their original order with the gaps between them cut.
 
 Edit for retention:
-- The first 2 seconds decide everything: open on Boyd's sharpest line - a
-  pointed question or callout - never on paperwork, a greeting or a name.
+- The first 3 seconds decide everything AND must tell a stranger what this is:
+  who did what ("you went after hours and used a crowbar to go into a church").
+  Open on Boyd's sharpest line that carries that setup - a pointed callout or
+  question - never on paperwork, a greeting or a name. A punchy question with
+  no context ("does that require a crowbar?") is weaker than one that says what
+  happened.
+- Pull the best moments from ANYWHERE in the hearing you are given - other
+  callouts, his worst excuses, a laugh, Boyd's burn in the ruling - as long as
+  each one raises the stakes or gets a reaction. It should feel like one story
+  getting worse for him, not two clips glued together.
 - Keep the back-and-forth that makes people pick a side: the excuse, Boyd
   putting a hole in it, the answer that makes it worse.
 - Cut filler, repeated points, procedure, lawyers talking over nothing, and any
   line that doesn't move the fight forward. Every kept line must earn its seconds.
 - Keep short reactions that land ("No, ma'am.") when they sell the moment.
-- End on the punch: the catch, the consequence, or the sentence. NEVER end on
+- End on the punch: look through the WHOLE hearing you are given, including
+  Boyd's ruling, for the line that lands hardest - a burn, a zinger inside the
+  ruling ("no contact with any churches after hours"), the catch, the
+  consequence, or the sentence. The ending may come minutes after the exchange;
+  jumping there is fine. NEVER end on
   a hypothetical or one half of a choice ("I will sentence him to three years
   in prison or ...") - that states an outcome that did not happen.
 - Never reorder; you only choose a subset.
@@ -1198,9 +1210,16 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
                dur, lo_s, hi_s):
     """Ask the brain for the cut; keep it only if every guardrail holds."""
-    lo_t = lines[opener].start - 60.0
-    hi_t = lines[ending_last].end + 20.0
+    # The whole hearing around the banger, through Boyd's ruling: the best
+    # ending is often minutes later (crowbar 2026-09-28: "no contact with any
+    # churches after hours" came ~70 s after the rule editor's ending and the
+    # brain never saw it). Capped so the brief stays readable.
+    lo_t = lines[opener].start - 90.0
+    hi_t = max(lines[ending_last].end + 20.0, lines[opener].start + 480.0)
     cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t]
+    if len(cands) > 180:
+        cands = sorted(cands, key=lambda k: abs(lines[k].start - lines[opener].start))[:180]
+        cands.sort()
     must = set(range(opener, opener_last + 1)) | set(range(ending, ending_last + 1))
     rows = [{"n": k, "speaker": _line_speaker(lines[k], speakers),
              "seconds": round(lines[k].end - lines[k].start, 1), "text": censor(lines[k].text),

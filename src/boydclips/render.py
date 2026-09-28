@@ -2187,13 +2187,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 start, end = max(0.0, start), min(float(total_duration_s), end)
                 if _ass_time_up(end) <= _ass_time_up(start) or end <= start:
                     continue
-                spoken = [f"{{\\c{active}}}{word}{{\\c{primary}}}" if j == i else word
-                          for j, (_a, _b, word) in enumerate(timed[:i + 1])]
-                unspoken = [word for (_a, _b, word) in timed[i + 1:]]
-                text = " ".join(spoken)
-                if unspoken:
-                    # laid out, never readable: the line keeps its final shape
-                    text += " {\\alpha&HFF&}" + " ".join(unspoken)
+                # Nathan 2026-09-28: "the line should already have everything
+                # then red on just the word theyre currently saying". The whole
+                # card shows from its FIRST spoken word (never before); only the
+                # current word is red.
+                text = " ".join(f"{{\\c{active}}}{word}{{\\c{primary}}}" if j == i else word
+                                for j, (_a, _b, word) in enumerate(timed))
                 events.append(f"Dialogue: 0,{_ass_time_up(start)},{_ass_time_up(end)},Rail,,0,0,0,,{pos}{text}")
             continue
         if mode == "static":
