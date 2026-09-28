@@ -1,3 +1,18 @@
+## 2026-09-28 (night) — 6 audit-fix branches MERGED into main (tests 1198 pass, selftest 57/57, rules ALL_OK)
+- fac0de3 prompts cut (EDIT_PROMPT 593->366 words, finder v3, score_cases 2146->457 words SAFETY_ONLY; caches re-run).
+- 450c297 thumbnails: real Boyd only (style ref face blurred, boyd_from_source gate, identity_min 0.70, runner-notes
+  gate), R62 displeased profile (no "yelling"), OCR 9O=90, review sheet titles. Unverified until a paid generation.
+- 7a37434 posting: Desktop refreshed after --approve, .jpg names, readiness refuses stale/weak copy, approval
+  integrity, description line, tags, floor stamps, SHORT_DESCRIPTION.txt, sting -> -16 LUFS.
+- 64d7891 queue by banger score (+ `boyd bank --restamp`, `run --at VID:SEC`), GPU->CPU align fallback, remaps superseded.
+- 2b40264 Short first; long-form hold -> short-only (REVIEW.txt banner); thumbnail errors recorded; hearing locks;
+  atomic downloads; cleanup keeps files touched < 6 h.
+- ec6c741 Short timing on measured audio: cut edges in silence, dead air cut, voiced reveal gate, loudness gate,
+  end card after the last word.
+- Batch 2 running (3-wide): X4fifbLpvYs:4400, 2ke8yWbgfnk:920 then :5258, eWsve0icYUk:3135, bHAuH5U4NYI:8338,
+  oL6lV6gCyOc:5182. 2284 was stopped: the parallel session recorded Nathan's "bruh youve already made that short".
+  Its folder restored; partial run kept as `_killed-duplicate`. Duplicate check (story_rendered) did not catch 2284 - open.
+
 ## 2026-09-28 (evening) — audit + fixes in flight (read this first)
 Nathan on the crowbar thumbs: *"the only one i think would even work is the 90 days in custdy one i really dont
 think the others would get clicks i need you to find out why and fix the problem"*; then *"look into all the
@@ -20,8 +35,17 @@ Open for Nathan: claude_cli retries up to 3x per call (analysis.claude_cli_attem
 ## 2026-09-28 (evening) — "QUICKLY make a banger judge boyd short"
 - Batch findings (FAILED.json): bHAuH5U4NYI:8338 failed render_longform (228 s < 480 s long-form floor) -> good Short
   candidate (probation almost done, had a beer, extended). eWsve0icYUk:2284 failed thumbnail click check (B scored 5).
-- [ ] Running `.venv/Scripts/boyd.exe run --case bHAuH5U4NYI:8338 --short-only` (note: `python -m boydclips` does not
-  work; no __main__).
+- [x] 8338 short-only -> HOLD "no source-backed Short hook" (hook_line not verbatim in transcript).
+- ENV: `.venv` lacks PIL; Py3.12 `boyd.exe` lacks cublas64_12.dll (alignment HOLD) and face ID gives cosine -1.00
+  (3047 HOLD "Boyd not recognised"). Use default `python` (3.14) with
+  `python -c "import sys; from boydclips.cli import main; sys.exit(main())" run ...` (no `__main__`).
+- [x] 2284 short-only RENDERED under Py3.14: `out/review/2026-05-21_eWsve0icYUk_2284_short_only/short.mp4`, 57.9 s,
+  1080x1920, 5 cuts, visual_qc ok (contact sheet checked by eye: sides correct, end card). Sent to Nathan. Hook
+  "Did you even enroll in that?" -> phone-stolen GED excuse -> "run towards your local library" -> prison 3 yrs or ISF.
+  DUPLICATE - Nathan: "bruh youve already made that short" (2284 = the 2026-09-06 v2short + today's batch render;
+  ledger said NEW because the check did not match those). Discard. My --short-only runs also collided with the
+  parallel session's oL6 3047 download. Cover PENDING (no credits spent). Not uploaded. Unverified: "I did." is tagged [boyd] in short_plan.txt.
+- [x] 3047 refused: safety gate R2 (minors) - correct, drop it.
 
 ## 2026-09-28 (late) — defendant centred; crowbar v5 rendered, awaiting Nathan
 - [x] Centring (handoff step 1), commit 892355f: past the 1.15 zoom cap the window runs off the tile and the
