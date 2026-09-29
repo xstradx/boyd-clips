@@ -713,6 +713,7 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
         elif case.get("banger"):        # no Short to sell: the finder's pick
             context["best_moment"] = case["banger"]
         error, best, rule_error, off_angle = "", None, "", None
+        rounds: list = []
         rule_tries = click_rounds = 0
         while rule_tries < 3 and click_rounds < 3:   # rule fixes and click rewrites budgeted apart
             titles = analyzer.packaging_titles(context, error)
@@ -733,6 +734,7 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
             worst = min((int(v.get("score", 0)) for v in (clicks or {}).values()), default=10)
             if best is None or worst > best[2]:
                 best = (titles, clicks, worst)
+            rounds.append((titles, clicks or {}))
             if not low:
                 break
             error = f"Your last copy {json.dumps(titles, ensure_ascii=False)} - a stranger would not click: " + "; ".join(
@@ -742,6 +744,8 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
             raise ValueError(f"brain titles failed the title rules three times: {rule_error}")
         # Off the Short's angle only: kept, and held by angle_match below.
         titles, clicks, worst = best or (off_angle, None, 0)
+        if best is not None and len(rounds) > 1:
+            titles, clicks = _best_pieces(titles, clicks, rounds, shown, fields, text, forbidden, pkg)
     else:
         clicks = saved.get("click_check") if titles is not None else None
     if titles is not None:
@@ -763,6 +767,30 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
                       click_check=(pkg.get("click_check") or {}).get("scores"))
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
     return pkg
+
+
+_PIECES = {"A": ("A", "A_thumb"), "B": ("B", "B_thumb"), "C": ("C", "C_banner"), "cover": ("cover_text",)}
+
+
+def _best_pieces(titles, clicks, rounds, shown, fields, text, forbidden, pkg):
+    """Each piece (A, B, C pair, cover) from the round where it scored best:
+    bHAuH5U4NYI:8338 lost a passing cover because its round had a weak C.
+    The merged copy must still pass the title rules and the Short's angle."""
+    merged, scores = dict(titles), dict(clicks or {})
+    for key, names in _PIECES.items():
+        top = max(rounds, key=lambda r: int((r[1].get(key) or {}).get("score", 0)))
+        if int((top[1].get(key) or {}).get("score", 0)) > int((scores.get(key) or {}).get("score", 0)):
+            merged.update({n: top[0][n] for n in names if n in top[0]})
+            scores[key] = top[1][key]
+    if merged == titles:
+        return titles, clicks
+    try:
+        check_titles(merged, _durations_of(pkg), forbidden, text)
+        if shown and angle_miss(build(fields, text, titles=merged, forbidden=forbidden)["short_cover_text"], shown):
+            return titles, clicks
+    except ValueError:
+        return titles, clicks
+    return merged, scores
 
 
 def _click_check(analyzer, copy: dict, pkg: dict) -> dict | None:
