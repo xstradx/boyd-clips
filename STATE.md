@@ -1,3 +1,18 @@
+## 2026-09-29 — thumbnail faces: crowbar set "slop" traced to the Boyd profile (R62), fixed at the scorer
+- Nathan: "those thumbnails you just showed me are slop i need you to find out why and fix the source issue".
+- Cause, measured (MediaPipe, 2 fps, research/thumb_frames/scan_faces.py): `boyd_displeased` (450c297) scored pressed
+  lips/frown and vetoed any sideways glance. On crowbar it took the window's single most-pressed mouth (t5628.7,
+  mouthPress p100, lip gap 0.006, face turned) - blank stare. Both approved Moore frames scored 0 (their glance toward
+  the defendant, eyeLookOutLeft 0.57/0.72, tripped the veto). Defendant 'nervous' had the same fault (press 0.51 was
+  the whole score, t5645, staring off).
+- Fix: expression.boyd_look = 0.6 speaking (landmark lip gap, new `_lipGap`) + 0.4 brows down, x facing (new `_turned`
+  yaw ramp 10-40 deg), minus 4 x pressed lips; blink / eyes away from the defendant's tile = 0. `nervous` drops
+  mouthPress. boyd_displeased profile, inner-brow cost and symmetric gaze veto deleted.
+- Measured: Moore (1220 faces) approved t8288.5 top 6.5%, t7955 top 8.0%, t8287.0 #3; crowbar (880) rejected pick 0.
+  Crowbar re-run of expressive_frames: Boyd 0.915 at 5667.2 s (mid-sentence, facing lens), defendant nervous 0.232 at
+  5625.7 s (inner brows up, talking). Sheet: research/thumb_frames/crowbar_boyd_pick_2026-09-29.png (not in git).
+- Not done: no regeneration (credits). Open: the pick can land on a motion-blurred talking frame (sharpness is only a
+  tie-break); 'serious'/'stern' still reward pressed lips for a defendant whose title asks for them.
 ## 2026-09-29 — hook first (EDIT_PROMPT v13-hook), Nathan: "all of the shorts need a really strong hook"
 - Brain edit returns `hook_line`. payoff_editor._arrange_hook: story starts on it (setup <= 3 s before it dropped),
   else it is a COLD OPEN (one sentence, hard in/out on measured silence) then the story in order; repeated at its spot

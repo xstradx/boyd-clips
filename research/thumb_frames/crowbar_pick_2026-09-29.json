@@ -1,0 +1,58 @@
+{
+ "boyd": {
+  "score": 0.9152,
+  "video_s": 433.179,
+  "source_s": 5667.179,
+  "shapes": {
+   "_lipGap": 0.08,
+   "_turned": 0.06,
+   "browDownLeft": 0.041,
+   "browDownRight": 0.091,
+   "browInnerUp": 0.006,
+   "eyeLookOutLeft": 0.37,
+   "eyeLookOutRight": 0.005,
+   "mouthPressLeft": 0.007,
+   "mouthPressRight": 0.005
+  }
+ },
+ "defendant": {
+  "score": 0.2316,
+  "video_s": 391.679,
+  "source_s": 5625.679,
+  "shapes": {
+   "_lipGap": 0.061,
+   "_turned": 0.0,
+   "browDownLeft": 0.002,
+   "browDownRight": 0.001,
+   "browInnerUp": 0.301,
+   "eyeLookOutLeft": 0.039,
+   "eyeLookOutRight": 0.16,
+   "mouthPressLeft": 0.015,
+   "mouthPressRight": 0.003
+  }
+ },
+ "defendant_profile": "nervous",
+ "searched": [
+  5618.679,
+  5686.28
+ ],
+ "frames_scored": 135,
+ "runner_ups": [
+  {
+   "source_s": 5668.18,
+   "score": 0.8956
+  },
+  {
+   "source_s": 5670.18,
+   "score": 0.5984
+  },
+  {
+   "source_s": 5632.18,
+   "score": 0.5365
+  }
+ ],
+ "rejected_pick": {
+  "source_s": 5628.68,
+  "score": 0.0
+ }
+}

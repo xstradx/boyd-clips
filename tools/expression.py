@@ -105,21 +105,15 @@ PROFILES = {
                    ("mouthPressLeft", 0.5), ("mouthPressRight", 0.5),
                    ("noseSneerLeft", 0.4), ("noseSneerRight", 0.4),
                    ("eyeSquintLeft", 0.3), ("eyeSquintRight", 0.3)],
-    # Boyd's own displeasure (see boyd_displeased): her bangs hide her brows
-    # (crowbar hearing, 243 faces: browDown p90 0.055-0.068) so the mouth
-    # carries it - frown, pressed or rolled-in lips, sneer.
-    "boyd_displeased": [("mouthFrownLeft", 1.0), ("mouthFrownRight", 1.0),
-                        ("mouthPressLeft", 0.8), ("mouthPressRight", 0.8),
-                        ("noseSneerLeft", 0.5), ("noseSneerRight", 0.5),
-                        ("mouthRollLower", 0.5),
-                        ("eyeSquintLeft", 0.2), ("eyeSquintRight", 0.2)],
     # "defendant should be fitting to whatever the title is" - the looks the
     # title step can ask for that the profiles above did not cover.
     "smug": [("mouthSmileLeft", 0.6), ("mouthSmileRight", 0.6),
              ("eyeSquintLeft", 0.5), ("eyeSquintRight", 0.5),
              ("browDownLeft", 0.2), ("browDownRight", 0.2)],
+    # No pressed lips: on the crowbar defendant they were the whole score
+    # (t5645, mouthPress 0.51, browInnerUp 0.04 - a blank stare off camera).
+    # Worry lives in the raised inner brows (t5626.5, 0.37, talking to camera).
     "nervous": [("browInnerUp", 1.0),
-                ("mouthPressLeft", 0.5), ("mouthPressRight", 0.5),
                 ("mouthStretchLeft", 0.3), ("mouthStretchRight", 0.3)],
 }
 
@@ -254,11 +248,46 @@ def _pitch(m):
     return math.degrees(math.atan2(R[2, 1], R[2, 2]))
 
 
+def _yaw(m):
+    R = np.asarray(m, dtype=np.float64)[:3, :3]
+    return math.degrees(math.atan2(-R[2, 0], math.hypot(R[2, 1], R[2, 2])))
+
+
+# HEAD TURN, from the same matrix. Negative yaw = face turned toward screen
+# left. Boyd's chambers camera sits off to her side, so her resting face is
+# turned (Moore hearing p50 -27 deg, crowbar -25). The approved Moore frames
+# face the lens: -10.3 (t8288.5) and -19.1 (t7955). Turned to a profile, as
+# on t5708.5 (-46) or the Moore t8047.5 (-49), she is looking at something
+# else. 0 up to 10 deg, 1 at 40.
+TURN_FREE = 10.0
+TURN_FULL = 40.0
+
+
+def turned(yaw_deg):
+    """0 = facing the camera, 1 = turned to profile."""
+    return float(min(1.0, max(0.0, (abs(yaw_deg) - TURN_FREE) / (TURN_FULL - TURN_FREE))))
+
+
+def lip_gap(landmarks, W, H):
+    """Inner-lip opening (landmarks 13/14) over face height (10/152), in pixels.
+
+    On Boyd's small Zoom face jawOpen barely fires while she talks (Moore
+    hearing, 1220 faces: p50 0.002, p90 0.065). The gap reads speech directly:
+    p50 0.025, p90 0.079; the approved Moore sentence 1.5 s before its still
+    (t8287.0) 0.091; today's rejected crowbar pick (lips pressed) 0.006.
+    """
+    def pt(k):
+        return np.array([landmarks[k].x * W, landmarks[k].y * H])
+    face = float(np.linalg.norm(pt(10) - pt(152)))
+    return float(np.linalg.norm(pt(13) - pt(14))) / face if face > 0 else 0.0
+
+
 def blendshapes(bgr):
     """Every detected face's 52 blendshapes, with its bounding box.
 
-    Also writes one PSEUDO-SHAPE into `shapes`: "_headDown" (0..1, the pitch
-    ramp above). It rides inside the shapes dict on purpose: tools/library.py
+    Also writes PSEUDO-SHAPES into `shapes`: "_headDown" (0..1, the pitch
+    ramp above), "_turned" (0..1, the yaw ramp) and "_lipGap" (see lip_gap).
+    "_headDown" It rides inside the shapes dict on purpose: tools/library.py
     stores `shapes` in index.json and re-scores from them LIVE (score_entry),
     so the head penalty has to travel with the shapes or the library and the
     video search would be scored on different rules. An index seeded before
@@ -277,6 +306,8 @@ def blendshapes(bgr):
         d = {c.category_name: float(c.score) for c in bs}
         pitch = _pitch(mats[i]) if i < len(mats) else 0.0
         d["_headDown"] = head_down(pitch)
+        d["_lipGap"] = lip_gap(r.face_landmarks[i], W, H)
+        d["_turned"] = turned(_yaw(mats[i])) if i < len(mats) else 0.0
         xs = [p.x for p in r.face_landmarks[i]]
         ys = [p.y for p in r.face_landmarks[i]]
         out.append({
@@ -455,27 +486,39 @@ def score(shapes, profile):
 
 
 # R62, Nathan 2026-09-28: "the judge always looks upset angry or displeased".
-# On the crowbar hearing max(displeased, yelling) picked her TALKING (yelling
-# 0.202 is mostly jaw; displeased 0.024) with brows raised (browInnerUp 0.72)
-# and eyes turned off camera. Raised inner brows read worried/surprised, not
-# displeased, so they cost; a gaze turned well aside is vetoed. Cost measured
-# on the same hearing (243 faces, 5618.7-5740 s, 2 fps): at 0.15 a head turned
-# aside with a pout (t5710.2: frown 0.39, browInnerUp 0.73) still won; at 0.25
-# it and t5718.7 drop to 0 and the pressed-lips, facing-camera t5628.7 wins.
-BROW_INNER_UP_COST = 0.25
+# The frame he approved (Moore, thumbnail "really good") is Boyd MID-SENTENCE:
+# lips apart, facing the lens, eyes open, brows down, looking toward the
+# defendant's tile. The profile this replaced scored frowns and PRESSED lips
+# and vetoed any sideways glance, so on the crowbar hearing it picked the
+# window's single most-pressed mouth (t5628.7, mouthPress p100, lip gap 0.006)
+# - a blank closed-mouth stare Nathan called slop - and scored both approved
+# Moore frames 0 (their glance toward the defendant, eyeLookOutLeft 0.57 and
+# 0.72, tripped the veto).
+#
+# So: speaking is the core, brows down add to it, pressed lips cost, a face
+# turned to profile or eyes cast AWAY from the defendant's tile do not count.
+# Measured 2026-09-29 on both hearings at 2 fps (research/thumb_frames/):
+#   Moore 1220 faces: approved t8288.5 top 6.5%, t7955 top 8.0%, t8287.0 #3
+#   crowbar 880 faces: the rejected pick t5629 scores 0 (was the top)
+LIP_OPEN = 0.08       # lip gap p90 on both hearings (0.079 / 0.082)
+BROW_FULL = 0.06      # browDown p90-p95 on both (bangs hide most of it)
+PRESS_COST = 4.0      # crowbar pick mouthPress 0.141 -> -0.56; median 0.017 -> -0.07
 GAZE_AWAY = 0.35
 
 
-def gaze_away(shapes):
-    return max(float(shapes.get("eyeLookOutLeft", 0.0)), float(shapes.get("eyeLookOutRight", 0.0))) > GAZE_AWAY
-
-
-def boyd_displeased(shapes):
-    """Boyd's displeasure score: 'boyd_displeased' minus raised inner brows,
-    zero for a blink or a gaze turned aside."""
-    if gaze_away(shapes):
+def boyd_look(shapes, away_eye="eyeLookOutRight"):
+    """Boyd engaged and displeased: 0.6 x speaking + 0.4 x brows down, scaled
+    by how squarely she faces the camera, minus pressed lips and the usual
+    lids/head-down penalty. Zero for a blink or eyes turned away from the
+    defendant (`away_eye`: eyeLookOutRight when Boyd's tile is on the right)."""
+    g = lambda k: float(shapes.get(k, 0.0))
+    if eyes_shut(shapes) or g(away_eye) > GAZE_AWAY:
         return 0.0
-    return max(0.0, score(shapes, "boyd_displeased") - BROW_INNER_UP_COST * float(shapes.get("browInnerUp", 0.0)))
+    speak = min(1.0, g("_lipGap") / LIP_OPEN)
+    brows = min(1.0, (g("browDownLeft") + g("browDownRight")) / 2 / BROW_FULL)
+    press = (g("mouthPressLeft") + g("mouthPressRight")) / 2
+    raw = (0.6 * speak + 0.4 * brows) * (1.0 - g("_turned"))
+    return max(0.0, raw - PRESS_COST * press - penalty(shapes))
 
 
 def _matches(bgr, box, ref, thr):

@@ -1658,15 +1658,23 @@ title is"*.
 CHECK: **AUTOMATED (measured faces).** `thumbnail.expressive_frames` samples the
 whole banger exchange at 2 fps (max 150 frames) and scores each person's Zoom
 tile separately with MediaPipe blendshapes (tools/expression.py): Boyd on
-`boyd_displeased` (frown/pressed lips/sneer; raised inner brows cost, a gaze
-turned aside is vetoed - `yelling` was dropped 2026-09-28 because on the crowbar
-hearing it picked her talking); the defendant on the look the title step chose
-(`defendant_look`: shocked/scared/angry/smug/nervous/serious, falling back to the
-titles' words). Blinks and reading poses are vetoed. Each person's best moment
+`boyd_look` - mid-sentence (landmark lip gap), brows down, facing the lens;
+pressed lips cost; a face turned to profile or eyes cast away from the
+defendant's tile score 0. 2026-09-29, Nathan on the crowbar set: *"those
+thumbnails you just showed me are slop i need you to find out why and fix the
+source issue"*. The profile it replaced (`boyd_displeased`: frown/pressed lips,
+sideways glance vetoed) picked the window's most-pressed mouth - a blank stare -
+and scored both approved Moore frames 0. Measured on both hearings at 2 fps
+(research/thumb_frames/): approved Moore t8288.5 top 6.5%, t7955 top 8.0%;
+the rejected crowbar t5629 scores 0. The defendant is scored on the look the
+title step chose (`defendant_look`: shocked/scared/angry/smug/nervous/serious,
+falling back to the titles' words); `nervous` no longer counts pressed lips
+(on crowbar they were its whole score - a blank stare off camera). Blinks and reading poses are vetoed. Each person's best moment
 is taken separately and Boyd's tile is pasted into the defendant's frame (tiles
 are separate Zoom panels). Scores and times land in packaging-subjects.json
-`expression`. Moore: Boyd 0.167 (old approved floor 0.04) at 8001.8 s, defendant
-nervous 0.173 at 7985.6 s, vs the calm frame the old picker chose.
+`expression`. Crowbar re-run 2026-09-29 (research/thumb_frames/crowbar_pick.py):
+Boyd 0.915 at 5667.2 s (talking, facing the lens), defendant nervous 0.232 at
+5625.7 s (inner brows up, talking).
 NOT AUTOMATED: whether the look reads right to a person; a mild hearing may not
 contain an angry Boyd at all - the search takes the most displeased moment
 available.
