@@ -1020,6 +1020,15 @@ def probe_dimensions(path: Path) -> tuple[int, int]:
     return int(streams[0].get("width", 0)), int(streams[0].get("height", 0))
 
 
+def speed_up(src: Path, dst: Path, factor: float) -> None:
+    """dst = src played `factor`x faster: picture retimed, audio tempo-shifted
+    with its pitch kept (atempo), so Boyd sounds like Boyd, only quicker."""
+    _run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
+                "-filter_complex", f"[0:v]setpts=PTS/{factor:.4f}[v];[0:a]atempo={factor:.4f}[a]",
+                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "384k", "-movflags", "+faststart", str(dst)])
+
+
 def probe_duration(path: Path) -> float:
     proc = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",

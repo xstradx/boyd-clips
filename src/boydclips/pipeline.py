@@ -42,6 +42,9 @@ REVIEW_INBOX = desktop() / "Boyd Clips" / "01 - Ready to Review"
 BOYD_TODAY_INBOX = desktop() / "BOYD TODAY"
 
 
+SHORT_MAX_SPEED = 1.25   # Nathan 2026-09-29: "speed it up to 1.25 max"
+
+
 class TooShortError(longform.LongformHold):
     """The case is under the long-form floor once SPEC §4's cuts are made.
 
@@ -1705,6 +1708,20 @@ class Pipeline:
                 return hold(f"render watch could not run ({watched['error']})")
             if not watched["ok"]:
                 return hold(render_watch.hold_reason(watched))
+        # Speed-up is the LAST step, on the file every check above passed at
+        # 1x: a uniform time-stretch (pitch kept) cannot move a caption off
+        # its word. The 1x master stays beside it as short_1x.mp4. Nathan
+        # 2026-09-29: "speed it up to 1.25 max" (rivals ran x1.08-1.35).
+        speed = min(float(sh_cfg.get("speed", 1.0)), SHORT_MAX_SPEED)
+        if speed > 1.0:
+            one = sh_path.with_name("short_1x.mp4")
+            sh_path.replace(one)
+            render.speed_up(one, sh_path, speed)
+            loud = self._master_short_audio(sh_path, sh_cfg)
+            sh_duration = float((loud or {}).get("duration_s") or render.probe_duration(sh_path))
+            rec["speed"] = {"factor": speed, "duration_1x_s": round(float(render.probe_duration(one)), 3),
+                            "duration_s": round(sh_duration, 3), "loudness": loud}
+            log.info("  short: sped up x%.2f -> %.2fs (1x kept as short_1x.mp4)", speed, sh_duration)
         rec["ok"] = True
         rec["floor"] = render.stamp_floor(sh_path)
         log.info("  short: %.2fs PASS - Boyd bottom (cos %.2f), %d cards %s, sides %s, %d punch-in(s), "

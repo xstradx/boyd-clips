@@ -90,6 +90,9 @@ def check(folder):
     """[(item, status, evidence)]."""
     plan = _load(folder, "short_plan.json")
     short = os.path.join(folder, "short.mp4")
+    # a sped-up Short is checked on its 1x master (captions and plan are 1x)
+    if os.path.exists(os.path.join(folder, "short_1x.mp4")):
+        short = os.path.join(folder, "short_1x.mp4")
     ass = os.path.join(folder, "captions.ass")
     has_short, has_ass = os.path.exists(short), os.path.exists(ass)
     beats = (plan or {}).get("beats") or []

@@ -135,6 +135,7 @@ output:
     # face recognition; red karaoke 2-4 word cards on each speaker's side;
     # punch-ins on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
     max_duration_s: 180      # YouTube's Shorts maximum (3 min) - the only length limit
+    speed: 1.15              # final time-stretch, pitch kept; capped at 1.25 (Nathan 2026-09-29)
 
     # ONE editor: the banger route (payoff_editor.plan_short, BANGER_SHORT_V1),
     # for the full pair and --short-only alike.
