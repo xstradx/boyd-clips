@@ -10,6 +10,24 @@ Launcher: `python -m boydclips.cli ...` (pythoncore-3.14; the PATH `boyd` lacks
 cuBLAS, `.venv` lacks PIL). Commit named paths only — another session keeps
 bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
 
+## Session 2026-09-29 (morning) — where things stand (read before continuing)
+- SENT to Nathan (none posted): crowbar 2ke8yWbgfnk:5258 (86 s, hook-first) + thumb B "90 DAYS IN CUSTODY"
+  (real Boyd mid-sentence; side-by-side vs Moore sent, awaiting his verdict); bHAu 8338 (40 s); X4fi 4400 (77 s).
+- Nathan's latest asks: every Short needs a really strong hook (done: hook_line + cold open); cut Spanish-to-
+  interpreter dead air (done: wordless_s 1.5); thumbnails were "slop" (fixed: no comma headlines, Boyd frame
+  mid-sentence); after Boyd's question cut straight to the answer, no mumbling (done: _mumbled lines dropped,
+  commit "Mumbled lines are never offered"); endings must be statements (done: trim trailing question/fragment;
+  rule cut never ships filler opener / bad ending).
+- IN FLIGHT: bHAu re-render proving the mumble cut (scratchpad batch16/bHAu_mumble.log) -> check it goes
+  straight "why are you using drugs on this probation" -> "I was just a little stressed out", then send.
+  Queue renders: h0UH9b8ymco:6582 (handcuffs), Of3WRJrWw0U:3461, Pgm0q_csnVY:10740 (batch16 logs).
+  Full rival study running (reverse_edit run --top 0, ~288 Shorts) -> re-tune output.short.cut_craft after.
+- HELD / known issues: h0UH:2000 (garbled captions at the ending - dropped); X6UH:6317 ("From who?" speaker
+  repair missed); WQMM:4321, sB8Y:2943 (speaker/caption); 5OZS:816 (multi-tile Zoom, defendant tile ambiguous);
+  kL:3159 (headroom). tools/selftest_all.py has 2 rows pointing at archived tools (file has another session's
+  uncommitted edits - left alone).
+- Thumbnail spend: Nathan approved generating the passing (>=7 click) pairs for the Shorts ("yes approved hurry").
+
 ## Completed (with evidence)
 
 - **Brain back on Claude** (2026-09-28, `ed726e7`): `analysis.backend: claude_cli`,
@@ -51,6 +69,8 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   everything quickly ... correct and remove it dont make it over complicated").
 
 ## Next
+
+0. (2026-09-29) Post-now pick: crowbar Short `out/review/2026-09-22_2ke8yWbgfnk_5258/short.mp4` (render_watch PASS, 85.7 s, not in posted_videos.json; frames checked by eye). Sent to Nathan; he rejected it and X4fi as "so average" and wants a fresh, entertaining one. Rendering `boyd run --case 5OZS4uy5J84:5119 --short-only` (Solar: kids on probation + caught lying about other cases + prison); backup Pgm0q_csnVY:5819 (Zulak, 'your attorney hasn't gotten in trouble').
 
 1. Show Nathan the v13-hook renders above (phone-size) and record his verdicts in
    `docs/verdicts/team_A_verdicts.md`.
