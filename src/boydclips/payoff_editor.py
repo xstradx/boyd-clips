@@ -1498,6 +1498,11 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                 break
             story.add(nxt)
             order.append(nxt)
+        # Repair, don't reject: a trailing question or fragment is trimmed off
+        # the brain's otherwise good cut (h0UH9b8ymco:2000: the brain ended on
+        # a probation question three times and the unchecked rule cut shipped).
+        while len(order) > 1 and _bad_ending(lines[order[-1]].text):
+            story.discard(order.pop())
         d = dur(story) + (dur(set(cold)) if cold else 0.0)
         spans = ([dur(set(cold))] if cold else []) + stretches(story)
         cuts_at = [sum(spans[:i + 1]) for i in range(len(spans) - 1)]
@@ -1561,7 +1566,22 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         # to satisfy it made our cuts longer. It is recorded, never obeyed,
         # until it can tell winners from flops.
         return story, note + f"; viewer {score}/10 ({seen.get('why', '')})", strategy, cold
+    # The rule cut carries no hook or ending judgement; it never ships a Short
+    # that opens on filler or ends on a question/fragment - hold instead.
+    order = sorted(rule_kept)
+    bad = hook_problem([lines[order[0]]], speakers) or (
+        f"ends on '{lines[order[-1]].text[-40:]}'" if _bad_ending(lines[order[-1]].text) else None)
+    if bad:
+        raise ShortPlanError(f"no usable edit: the brain cut was rejected ({error}) and the rule cut {bad}")
     return rule_kept, f"Edit: rule cut (brain cut rejected: {error})", {}, []
+
+
+def _bad_ending(text: str) -> bool:
+    """A last line that is not a statement: a question, a dangling
+    connector/modal ("and you can't"), or under 3 words."""
+    text = text.strip()
+    return bool(text.endswith("?") or _QUESTION_START.match(text) or _DANGLING.search(text)
+                or _FRAGMENT_END.search(text) or len(text.split()) < 3)
 
 
 def _lead_len(line: _Line) -> int:
