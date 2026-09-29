@@ -37,7 +37,7 @@ BARE = {"all right", "alright", "okay", "ok", "all right all right"}
 CONNECTORS = {"and", "so", "but", "because", "or", "well", "then", "that's", "like", "um", "uh", "which"}
 QUESTION_OPENERS = {"why", "what", "how", "who", "where", "when", "which", "did", "do", "does", "are", "is",
                     "was", "were", "have", "has", "can", "could", "will", "would", "should"}
-HYPOTHETICAL = re.compile(r"\b(if|would|could|might|unless|whether)\b|\bor\b")
+HYPOTHETICAL = re.compile(r"\b(if|might|unless|whether)\b|\bor\b")
 CUT_DB = -30.0     # speech this loud straddling a cut point is a chopped word
 DEAD_AIR_S = 2.5
 OFF_CENTRE_PX = 40
@@ -108,7 +108,9 @@ def check(folder):
 
     # 2 stretch starts
     if plan and stream:
-        cased = any(w["w"][:1].isupper() and _words(w["w"])[:1] not in (["i"], ["i'm"]) for w in stream)
+        # capitals mean a sentence start only in a punctuated stream (YouTube
+        # auto-captions are lowercase with the odd capital: bHAu "Rehabilitation")
+        cased = sum(1 for w in stream if w["w"].rstrip()[-1:] in ".?!") >= max(3, len(stream) // 20)
         bad = []
         segs = plan["segments"]
         # a zero-gap join is continuous audio, not a cut (bHAu 8338 false alarm)
@@ -121,6 +123,12 @@ def check(folder):
             # "So why are you..." opening a Short is natural; a connector is a
             # fragment at an interior cut, or at the opening when no question follows
             spoken_question = k == 0 and nxt in QUESTION_OPENERS
+            # the previous kept word is the source word right before: only a
+            # pause was cut (h0UH 6582 "...you've | had three motions")
+            pause_only = (i is not None and i > 0 and "i" in w and "i" in stream[i - 1]
+                          and w["i"] == stream[i - 1]["i"] + 1)
+            if pause_only:
+                continue
             connector = first in CONNECTORS and not spoken_question
             lower = cased and w and w["w"][:1].islower() and not spoken_question
             if w and f"{w['t']:.2f}s starts on {w['w']!r}" not in bad and (connector or lower):
@@ -138,6 +146,11 @@ def check(folder):
 
     # 4 caption side
     sw = _speakers(folder, plan)
+    man = _load(folder, "manifest.json") or {}
+    for r in ((man.get("short_editor") or {}).get("render_watch_repair") or {}).get("relabelled") or []:
+        for w in stream or []:
+            if abs(w["t"] - r["t"]) < 1e-3 and "i" in w:
+                sw[w["i"]] = r["to"]
     if has_ass and stream:
         bad = []
         for t, half, text in _ass_events(ass):
