@@ -1317,6 +1317,12 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                     if s_i >= len(cold_segs) and seg.start_s + 0.3 < cut < seg.end_s - 0.3:
                         plan.segments[s_i:s_i + 1] = [Segment(seg.start_s, cut), Segment(cut, seg.end_s)]
                         break
+        # the last second is framed on its own: its final frame is held under
+        # the end card, and one lean there froze Boyd's face half out of the
+        # tile (Of3WRJrWw0U:3461, render watch 2026-09-29)
+        tail = plan.segments[-1]
+        if tail.duration > 2.5:
+            plan.segments[-1:] = [Segment(tail.start_s, tail.end_s - 1.0), Segment(tail.end_s - 1.0, tail.end_s)]
         plan.duration_s = sum(s.duration for s in plan.segments)
         if cold:
             plan.cold_open = {"start_s": cold_lines[0].start, "end_s": cold_lines[-1].end,
