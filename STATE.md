@@ -11,6 +11,9 @@ cuBLAS, `.venv` lacks PIL). Commit named paths only — another session keeps
 bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
 
 ## Session 2026-09-29 (late morning) - update
+- PUBLISHED public 2026-09-29: handcuffs Short https://youtube.com/shorts/l3TuDJT7Xjs - title "Judge Boyd Has a 20-Year-Old
+  Probationer Handcuffed and Sent to Lockup", cover HANDCUFFED IN COURT. Long-form for h0UH:6582 rendering; set its link
+  in the Short's description / related video when posted.
 - SENT (not posted): handcuffs Short h0UH9b8ymco:6582 v2 - opens on "Deputy Laura ... place the handcuffs on him
   please", loops at the end (Nathan asked); cover "HANDCUFFED IN COURT" generated earlier (new run proposes
   "HANDCUFFED AT 20", not generated). bHAu 8338 Short passes all checks; its cover is still weak ("PROBATION
