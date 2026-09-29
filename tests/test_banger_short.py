@@ -885,3 +885,14 @@ def test_a_stretch_after_a_cut_starts_on_a_real_word():
     assert pe._lead_len(line("and"), pe._CUT_LEAD) == 1          # connector-only: dropped next to a cut
     assert pe._trim_lead(line("and"), pe._CUT_LEAD).text == "and"  # never trimmed to nothing
     assert pe._trim_lead(line("well no"), None).text == "no"       # hook trim unchanged
+
+
+def test_majority_fill_never_overrides_a_locked_word():
+    """Of3WRJrWw0U:3461: the defendant's 'Okay.' had voice and lips on her and
+    a 2-word majority fill gave it to Boyd."""
+    from boydclips import diarize as d
+    labels = {0: d.BOYD, 1: d.BOYD, 2: d.DEFENDANT, 3: d.BOYD, 4: d.BOYD}
+    d._majority_fill(labels, [0, 1, 2, 3, 4], d.BOYD, frozenset({2}))
+    assert labels[2] == d.DEFENDANT
+    d._majority_fill(labels, [0, 1, 2, 3, 4], d.BOYD)
+    assert labels[2] == d.BOYD

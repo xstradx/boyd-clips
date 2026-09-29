@@ -70,6 +70,7 @@ lips are still is "other".
 from __future__ import annotations
 
 import logging
+import re
 import subprocess
 import sys
 import tempfile
@@ -555,15 +556,20 @@ class Attribution:
                 **self.record}
 
 
-def _majority_fill(labels: dict[int, str], group: Sequence[int], top: str) -> int:
+def _majority_fill(labels: dict[int, str], group: Sequence[int], top: str,
+                   locked: frozenset = frozenset()) -> int:
     """Give `top` (the group's majority) to its unknown words and to runs of
     at most 2 dissenting words - the 0.75 s voice windows smear a label a
     word or two across a turn. A longer dissenting run is a real speaker
     and is kept: eWsve0icYUk:2284 (2026-09-28) had auto-captions with few
     '>>' markers, so one "turn" held both people and the majority step
-    relabelled 249 of the defendant's words as Boyd. Returns words changed."""
+    relabelled 249 of the defendant's words as Boyd. A locked word (voice and
+    lips agree) is never relabelled. Returns words changed."""
     changed, run = 0, []
     for i in list(group) + [None]:
+        if i is not None and i in locked:
+            run = []
+            continue
         if i is not None and labels[i] not in (UNKNOWN, top):
             run.append(i)
             continue
@@ -670,6 +676,46 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
                     by_source["lips"] += 1
         labels[i] = lab
     first_pass = dict(labels)
+
+    def lip_mean(arr, t0, t1):
+        if not len(lip_t):
+            return None
+        sel = (lip_t >= t0 - 0.15) & (lip_t <= t1 + 0.15)
+        return round(float(arr[sel].mean()), 2) if sel.any() else None
+
+    # The voice and the speaker's own moving lips agreeing is the strongest
+    # evidence there is; no smoothing below overrides it. Of3WRJrWw0U:3461
+    # (2026-09-29): the defendant's "no. Okay." and "one night." had voice
+    # AND lips on her (lips 3.5 vs 0) and a 2-word majority fill gave them
+    # to Boyd - the same miss as X6UH's "From who?".
+    locked = set()
+    for i in idx:
+        lab = labels[i]
+        if lab not in (BOYD, DEFENDANT) or not len(lip_t) or (lab == DEFENDANT and not defendant_face):
+            continue
+        t0 = float(words[i].t)
+        e = getattr(words[i], "e", None)
+        t1 = float(e) if e is not None and float(e) > t0 else t0 + 0.35
+        own, other = ((lip_mean(lip_boyd, t0, t1), lip_mean(lip_def, t0, t1)) if lab == BOYD
+                      else (lip_mean(lip_def, t0, t1), lip_mean(lip_boyd, t0, t1)))
+        if own is not None and other is not None and own >= 1.0 and own >= other + 0.5:
+            locked.add(i)
+    # ...but only where it names most of the sentence: one agreeing word at
+    # the edge of a turn is the smear (her lips still moving from "Yes,
+    # ma'am." into Boyd's "All right." on X4fifbLpvYs:4400)
+    kept_locks, unit = set(), []
+    for n, i in enumerate(idx):
+        if unit and ">>" in str(words[i].w):
+            unit = []
+        unit.append(i)
+        if (getattr(words[i], "sent_end", False) or re.search(r"[.?!]$", str(words[i].w))
+                or n == len(idx) - 1 or ">>" in str(words[idx[n + 1]].w)):
+            for lab in (BOYD, DEFENDANT):
+                mine = [j for j in unit if j in locked and labels[j] == lab]
+                if len(mine) > len(unit) / 2:
+                    kept_locks.update(mine)
+            unit = []
+    locked = frozenset(kept_locks)
     # People change turns at a pause, not mid-breath: words joined by less
     # than 0.12 s of silence (measured starts/ends) take their group's
     # majority - the 0.75 s voice windows smear a label across a boundary.
@@ -678,7 +724,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
         if len(g) >= 3 and known:
             top = max(set(known), key=known.count)
             if known.count(top) >= 0.7 * len(known):
-                by_source["breath_group"] = by_source.get("breath_group", 0) + _majority_fill(labels, g, top)
+                by_source["breath_group"] = by_source.get("breath_group", 0) + _majority_fill(labels, g, top, locked)
     # A sentence the aligner heard (short_align.AWord.sent_end) is one
     # speaker's: a clear majority names it.
     sentence: list[int] = []
@@ -690,7 +736,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             if 3 <= len(sentence) <= 20 and known:
                 top = max(set(known), key=known.count)
                 if known.count(top) >= 0.6 * len(known):
-                    by_source["sentence"] = by_source.get("sentence", 0) + _majority_fill(labels, sentence, top)
+                    by_source["sentence"] = by_source.get("sentence", 0) + _majority_fill(labels, sentence, top, locked)
             sentence = []
     # a one-word flip between two runs of the same speaker is the 0.75 s
     # window smearing across a boundary, not a turn ("WHAT" alone on the
@@ -698,7 +744,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     order = [i for i in idx if labels.get(i) != UNKNOWN]
     for k in range(1, len(order) - 1):
         a, b, c = labels[order[k - 1]], labels[order[k]], labels[order[k + 1]]
-        if a == c and b != a:
+        if a == c and b != a and order[k] not in locked:
             labels[order[k]] = a
             by_source["smoothed"] = by_source.get("smoothed", 0) + 1
     # one speaker per '>>' turn when the turn has a clear majority
@@ -713,15 +759,10 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             if len(known) >= 2:
                 top = max(set(known), key=known.count)
                 if known.count(top) >= 0.65 * len(known):
-                    by_source["turn"] += _majority_fill(labels, turn, top)
+                    by_source["turn"] += _majority_fill(labels, turn, top, locked)
         rec["turn_markers"] = len(turns)
     att.labels = labels
-
-    def lip_mean(arr, t0, t1):
-        if not len(lip_t):
-            return None
-        sel = (lip_t >= t0 - 0.15) & (lip_t <= t1 + 0.15)
-        return round(float(arr[sel].mean()), 2) if sel.any() else None
+    by_source["locked"] = len(locked)
 
     for i in idx:
         t0 = float(words[i].t)
