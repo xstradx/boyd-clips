@@ -293,9 +293,9 @@ STYLE_FREEDOM = (" Style note: placement, size, colour split and treatment above
 
 def _faces_rule(frames: dict[str, Any], src: int) -> str:
     """Faces come from the hearing only, with the look the frame search picked
-    (R62: Boyd displeased, the defendant fitting the title)."""
+    (Boyd mid-sentence facing the lens, the defendant fitting the title)."""
     look = (frames.get("expression") or {}).get("defendant_profile")
-    why = f" Boyd's frame was picked for her sternest moment, the defendant's for looking {look}:" if look else ""
+    why = f" Boyd's frame was picked mid-sentence facing the camera, the defendant's for looking {look}:" if look else ""
     return (f"Faces, brows, mouths and gaze come ONLY from input {src}, never a style reference.{why} "
             f"{'keep' if look else 'Keep'} them exactly, never softened to neutral.")
 
@@ -307,21 +307,21 @@ def prompt_a_base(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: di
     quote_rule = "Include quotation marks as shown. " if a.get("quoted") else ""
     return f"""Use case: compositing / identity-preserve.
 Create one finished YouTube long-form thumbnail, exact 16:9 landscape, 1920x1080. Input {_n(inputs, 'source_frame')} is the actual hearing frame and is the ONLY source for the people and court. Input {_n(inputs, 'style_ref')} is STYLE ONLY: an Audit the Court thumbnail, for photographic treatment and typography; never copy its people, words, arrow or layout marks. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {_n(inputs, 'source_frame')} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {_n(inputs, 'source_frame')} showing Judge Stephanie Boyd. They only identify who is who.
-Recompose tight authentic closeups from input {_n(inputs, 'source_frame')}: the defendant on the left; Judge Stephanie Boyd, in her black robe, on the right; heads level. Only these two people; exclude attorneys, officers and background bystanders. {_faces_rule(frames, _n(inputs, 'source_frame'))} Keep each person's EXACT photographic likeness, age, skin texture, hair, clothing. No AI beautification, no synthetic replacement faces. Crop their actual photographs and modestly clarify exposure; natural colour, no pale or blue skin, no harsh white on faces. Both heads large, fully visible with breathing room, no hard crop through an arm. Honest courtroom photographic background from their original panels, clean edge-to-edge composition, no black letterbox, no Zoom/name labels, no bright green border.
+Recompose tight authentic closeups from input {_n(inputs, 'source_frame')}: the defendant on the left; Judge Stephanie Boyd, in her black robe, on the right; heads level. Only these two people; exclude attorneys, officers and background bystanders. {_faces_rule(frames, _n(inputs, 'source_frame'))} Keep each person's exact photographic likeness, age, skin, hair and clothing; no AI beautification. Crop their actual photographs and modestly clarify exposure; natural colour, no pale or blue skin, no harsh white on faces. Both heads large, fully visible with breathing room, no hard crop through an arm. Honest courtroom photographic background from their original panels, clean edge-to-edge composition, no black letterbox, no Zoom/name labels, no bright green border.
 Keep eyes and mouths clear. Put the following EXACT text in ONE horizontal line in {_band(s)}: {shown}. {quote_rule}Bold heavy sans-serif, {_colour_phrase(a['text'], a['yellow_words'])}, thick black outline and subtle black separation like the style reference. Large phone-readable text, at least 6% margin. No other words, no icons, no arrow, no circle, no watermark, no invented bars or props."""
 
 
 def prompt_text_edit(label: str, copy: dict[str, Any], s: dict[str, Any]) -> str:
     item = copy[label]
     return f"""Use case: text-localization, exact text-only edit.
-This is thumbnail {label} of a controlled three-thumbnail set. Edit the supplied finished landscape thumbnail (input 1). Preserve the entire photograph, the two people's identities, expressions, positions, clothing, backgrounds, color, lighting, crop, and all image details exactly. Do not redraw the faces. Keep exact 16:9 landscape.
+Edit the supplied finished landscape thumbnail (input 1). Preserve the entire photograph, the two people's identities, expressions, positions, clothing, backgrounds, color, lighting, crop, and all image details exactly. Do not redraw the faces. Keep exact 16:9 landscape.
 Remove the existing quotation and replace it with exactly: {_display(item['text'])}
-No quotation marks. One horizontal line, centered in the SAME text band, massive bold heavy sans-serif, {_colour_phrase(item['text'], item['yellow_words'])}, thick black outline and soft black separation matching the original style. The phrase should occupy about {_width_share(_display(item['text']))}% of the width, leaving a generous safe margin. Keep both faces fully clear. Do not add any other words, arrow, circle, label, logo, props or imagery. Text only change."""
+No quotation marks. One horizontal line, centered in the SAME text band, massive bold heavy sans-serif, {_colour_phrase(item['text'], item['yellow_words'])}, thick black outline and soft black separation matching the original style. The phrase should occupy about {_width_share(_display(item['text']))}% of the width, leaving a generous safe margin. Keep both faces fully clear. Do not add any other words, arrow, circle, logo or props. Text only change."""
 
 
 def prompt_arrow(frames: dict[str, Any], s: dict[str, Any]) -> str:
     return """Use case: exact single-element edit.
-This is thumbnail A of a controlled three-thumbnail set. Edit the supplied finished landscape thumbnail (input 1). Preserve the entire photograph, both people's identities, expressions, positions, clothing, backgrounds, color, lighting, crop, the existing text and all image details exactly. Do not redraw the faces or the text. Keep exact 16:9 landscape.
+Edit the supplied finished landscape thumbnail (input 1). Preserve the entire photograph, both people's identities, expressions, positions, clothing, backgrounds, color, lighting, crop, the existing text and all image details exactly. Do not redraw the faces or the text. Keep exact 16:9 landscape.
 Add exactly ONE simple arrow, vivid red with a fine black edge like the arrow in the style reference (input 2), placed in open background and pointing at the defendant - the person on the LEFT. The arrow tip stops just short of him. The arrow never touches or covers any face, eye or mouth, and never covers the text. Change nothing else: no circle, no second arrow, no words, labels, logos or props."""
 
 
@@ -343,12 +343,12 @@ def prompt_cover(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dic
               else f"Inputs {_style_numbers(inputs)} are sheets")
     return f"""Use case: compositing / identity-preserve.
 Create ONE finished vertical YouTube Shorts cover, exact 9:16 portrait, 1080x1920 or proportional high resolution. Input {src} is the real hearing and the ONLY source of people. {sheets} of saved Shorts cover STYLE references, not people or text to reuse. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {src} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {src} showing Judge Stephanie Boyd. Output one cover only, no grid or user interface.
-Match the Shorts style precisely: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, in her black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. {_faces_rule(frames, src)} Preserve their photographic likeness, hair, skin and clothing; no idealized portraits. Keep the source's honest softness, not AI-sharpened plastic texture.
+Layout: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, in her black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. {_faces_rule(frames, src)} Preserve their photographic likeness, hair, skin and clothing; no idealized portraits. Keep the source's honest softness, not AI-sharpened plastic texture.
 Use each subject's real courtroom background, no invented furniture or prison bars. Large fully visible faces, both eyes and mouths clear. Source screenshot crops reassembled vertically, no black letterbox bars, Zoom branding, green outlines or name labels.
 Place exactly this headline across the middle seam in {layout_lines}:
 {chr(10).join(lines)}
-Heavy uppercase bold sans serif, {colour}, thick black outline and modest black shadow. About the same relative size and placement as the style references. No quotation marks, no other words.
-{circle}No arrow anywhere on the cover. Match the reference treatment, no extra effects, badges, borders, logos or fake glowing skin. Compose with comfortable safe margins."""
+Heavy uppercase bold sans serif, {colour}, thick black outline and modest black shadow. No quotation marks, no other words.
+{circle}No arrow anywhere on the cover. No extra effects, badges, borders, logos or fake glowing skin. Compose with comfortable safe margins."""
 
 
 # ---------------------------------------------------------------- preparation
@@ -418,7 +418,7 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     style_land = _style_inputs(s, "landscape", inputs_dir) if landscape else []
     style_short = _style_inputs(s, "short", inputs_dir) if cover else []
     # The defendant's face should fit the titles (brain-chosen look); Boyd is
-    # always searched for displeasure (Nathan 2026-09-28).
+    # searched for mid-sentence facing the lens (2026-09-29).
     look_case = {**case, "defendant_look": pkg.get("defendant_look") or case.get("defendant_look"),
                  "look_headline": " ".join(p.get("title", "") for p in pkg.get("packaging_pairs") or [])}
     frames = thumbnail.prepare_packaging_frames(source, offset, look_case, inputs_dir, tcfg or {})
@@ -655,7 +655,7 @@ class CodexRunner:
 Attached input images, in order:
 {legend}
 Pass them to the image tool as reference/input images (referenced_image_paths) in exactly that order.{edit} Follow the brief below: its words, people and facts exactly; style as its style note allows.
-After the tool returns, copy the generated PNG to ./{job.out_name} in the current working directory with one shell command. Do not resize, crop, recompress or edit it. Generate no other images.
+After the tool returns, copy the generated PNG to ./{job.out_name} in the current working directory with one shell command. Do not resize, crop, recompress or edit it.
 Reply ONLY with the JSON object the output schema requires: file (the file name you saved), images_generated_total (how many images the image tool produced in this session), notes (one line).
 
 BRIEF

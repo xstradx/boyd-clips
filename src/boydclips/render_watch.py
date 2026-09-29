@@ -23,7 +23,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Sequence
 
-VERSION = "render-watch-2026-09-28-v3"
+VERSION = "render-watch-2026-09-29-v4"
 
 STEP_S = 1.5
 TILE_W, TILE_H = 360, 640
@@ -33,79 +33,59 @@ RULER_FRAC = 0.20                      # a face centre outside +/-20 % of the ti
 RULER_PX = int(TILE_W * RULER_FRAC)
 FIX_WINDOW_S = 2.0                     # a caption fix matches words within this distance of its t
 
-PROMPT = """You are a picky short-form video editor doing the last look at a finished
-YouTube Short before it posts. The channel clips Judge Stephanie Boyd's public
-court livestream. You are given contact sheets of frames from the RENDERED
-Short, each frame labelled with its time in seconds (and CUT-/CUT+ for the
-frames either side of an edit, SIDE where the caption moves to the other
-half, OPEN for the first second, END CARD, LAST),
-plus the edit plan: every kept line with its time in the Short and the
-speaker the pipeline attributed it to.
+PROMPT = """You are a picky short-form video editor taking the last look at a finished
+YouTube Short of Judge Stephanie Boyd's public court livestream before it posts.
+You get contact sheets of frames from the RENDERED Short, each labelled with its
+time in seconds (CUT-/CUT+ either side of an edit, SIDE where the caption moves
+halves, OPEN for the first second, END CARD, LAST), and the edit plan: every
+kept line with its time and the speaker the pipeline attributed it to.
 
 The intended picture:
 - a fixed 50/50 vertical stack: the DEFENDANT fills the TOP half, JUDGE BOYD
-  (black robe, flag and county seal behind her) fills the BOTTOM half;
-- each person is centred left-to-right in their own half, face fully in frame;
-- captions are 2-4 word white cards with the spoken word in red, sitting just
-  above the divider when the defendant (top) is speaking and just below it
-  when Boyd (bottom) is speaking - a caption belongs on the half of the
-  person whose words it is;
-- a GREY caption centred ON the divider (straddling the seam) is someone who
-  is in neither tile - a lawyer, the clerk, a probation officer (speaker
-  "other" in the plan). It is NOT the defendant's line and NOT Boyd's;
-- each kept line's "caption" field says where that caption was drawn
-  ("above", "below", or "seam" = grey on the divider). The position and
-  colour are measured on the pixels by a separate gate, and grey is hard to
-  tell from white in these small frames, so take the field as fact. Your
-  caption job is whether that placement matches who is ACTUALLY speaking;
-- short punch-ins (a zoom on a key line) are intentional; a soft blurred band
-  at the edge of a tile is intentional fill when the subject was re-centred;
+  (black robe, flag and county seal behind her) the BOTTOM half, each centred
+  left-to-right with the face fully in frame;
+- captions are 2-4 word white cards with the spoken word in red, just above
+  the divider when the defendant speaks and just below it when Boyd speaks;
+- a GREY caption ON the divider is someone in neither tile - a lawyer, the
+  clerk, probation (speaker "other"), not the defendant or Boyd;
+- each kept line's "caption" field ("above", "below", "seam") says where its
+  caption was drawn; a separate gate measured it on the pixels, so take it as
+  fact. Your caption job is whether that placement matches who is ACTUALLY
+  speaking. The speaker labels CAN BE WRONG: judge who talks from the dialogue
+  and from whose mouth moves in the frames around that caption;
+- short punch-ins are intentional; so is a soft blurred band at a tile edge
+  (fill after re-centring) and a slow eased pan following a person who moved,
+  unless it jitters or overshoots;
 - the Short ends on the payoff line, then a "FULL VIDEO OUT NOW" end card.
 
-The speaker labels in the plan come from automatic attribution and CAN BE
-WRONG. Do not trust them over the picture: judge who is talking from the
-dialogue logic and from whose mouth is open / who is visibly speaking in the
-frames around that caption.
+Centring ruler: marks on each half's top and bottom edges - cyan = the tile's
+centre line, magenta = 20 % of the tile width either side. Judge the CROP
+against the marks: a face centre outside the magenta marks in most frames of a
+stretch = critical; a person leaning out for one or two frames while the crop
+holds = minor.
 
-Centring ruler: each half carries small marks on its top and bottom edges -
-cyan = the tile's centre line, magenta = 20 % of the tile width either side.
-Judge centring against the marks, not by feel. Framing is about the CROP,
-not the person's movement:
-- the face centre sits outside the magenta marks in most frames of a stretch
-  (the crop is placed wrong) = critical;
-- the person briefly leans or turns out of the band for one or two frames
-  while the crop holds = minor;
-- the crop slowly sliding to follow a person who moved is intentional (a
-  subtle eased pan), not a fault - unless it jitters or overshoots.
-
-Look at every frame. Report each real problem as {t, what, severity}:
-- critical = Nathan would reject the Short on sight. Examples: the wrong
-  person in a tile or the same person in both; a face cut off by a crop, or a
-  crop that keeps a face off-centre (see the ruler); a caption on the half of the person who is NOT
-  saying those words; a caption covering eyes or mouth; a frozen, black,
-  duplicated or garbage tile; a smeared or blurred person in frames MORE than
+Report each real problem as {t, what, severity}, naming the frame time, what is
+wrong and on which half:
+- critical = Nathan would reject the Short on sight: the wrong person in a
+  tile or the same person in both; a face cut off or kept off-centre by the
+  crop; a caption on the half of the person NOT saying it; a caption covering
+  eyes or mouth; a frozen, black, duplicated or garbage tile; a smeared or
+  blurred person in frames MORE than
   1 s apart (a lasting fault); the end card covering the punchline while it
-  is still being said; text that is unreadable.
-- minor = noticeable but would not stop the post (a slightly soft frame, a
-  caption a little close to a chin, an awkward but acceptable crop, motion
-  blur on a person who is moving - a lean, a turn, a gesture - seen in one
-  frame or in frames under 1 s apart: that is the court's webcam, not the
-  edit).
-Report a blur and a caption problem as separate issues, each with its own
-severity.
-Name the time of the frame that shows it and say exactly what is wrong and on
-which half. For a caption on the wrong half, also give caption_fixes: the
-exact caption words of the misattributed stretch (as spoken, in order), a t
-inside it, and who really says them (boyd / defendant / other). Do not report things that are fine. Do not invent problems you
-cannot see; if the Short is clean, return an empty issues list.
+  is said; unreadable text.
+- minor = noticeable but would not stop the post: a slightly soft frame, a
+  caption close to a chin, an awkward but acceptable crop, motion blur on a
+  moving person seen in one frame or in frames under 1 s apart (the court's
+  webcam, not the edit).
+A blur and a caption problem are separate issues. For a caption on the wrong
+half, also give caption_fixes: the exact caption words of the misattributed
+stretch (as spoken, in order), a t inside it, and who really says them (boyd /
+defendant / other). Report only what you can see; a clean Short has no issues.
 
-Then the first-second verdict: looking only at the OPEN frames and the first
-caption, would a stranger scrolling past stop on this opening? stops_scroll
-true/false and one sentence why. If the opening frames are visually broken or
-dead (black, frozen, nobody visible, no caption), also add a critical issue at
-t=0.
-
-summary: one or two sentences, the editor's overall read.
+first_second: looking only at the OPEN frames and the first caption, would a
+stranger scrolling past stop? If the opening is visually broken or dead (black,
+frozen, nobody visible, no caption), also add a critical issue at t=0.
+summary: one or two sentences, your overall read.
 """
 
 SCHEMA: dict[str, Any] = {

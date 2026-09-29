@@ -219,8 +219,7 @@ def test_a_brain_that_never_names_the_act_falls_back_with_the_reason():
 
 def test_the_prompt_and_schema_ask_for_the_hook():
     assert "hook_line" in editor.EDIT_SCHEMA["required"]
-    assert "hook_line" in editor.EDIT_PROMPT and "crowbar" in editor.EDIT_PROMPT
-    assert editor.EDIT_VERSION.endswith("v13-hook")
+    assert "hook_line" in editor.EDIT_PROMPT and "OPENS on this line" in editor.EDIT_PROMPT
 
 
 def test_the_hook_opens_on_its_first_real_word_not_all_right():

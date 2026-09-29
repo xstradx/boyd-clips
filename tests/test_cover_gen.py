@@ -620,11 +620,11 @@ def test_prompts_take_faces_from_the_hearing_with_the_searched_look():
                    cover_gen.prompt_cover(copy, _prompt_inputs(), looked, settings())):
         assert "glasses" not in prompt                  # Moore's glasses; this hearing had none
         assert "never a style reference" in prompt and "ONLY from input 1" in prompt
-        assert "sternest moment" in prompt and "looking nervous" in prompt
+        assert "mid-sentence facing the camera" in prompt and "looking nervous" in prompt
         assert "never softened to neutral" in prompt
         assert "invent" not in prompt.lower().replace("invented bars", "").replace("invented furniture", "")
     unsearched = cover_gen.prompt_a_base(copy, _prompt_inputs(), {"defendant_side": "left"}, settings())
-    assert "sternest" not in unsearched and "Keep them exactly" in unsearched
+    assert "mid-sentence" not in unsearched and "Keep them exactly" in unsearched
 
 
 def test_codex_runner_prompt_matches_the_style_note():

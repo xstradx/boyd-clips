@@ -37,9 +37,7 @@ outcome_quote: the words Boyd says when she decides, copied EXACTLY (4-25 words)
 it must contain the outcome words.
 hook_line: Boyd's bluntest complete statement about this person, 2-5 words,
 copied exactly; not a question.
-Copy quotes character for character from the supplied transcript. If Boyd makes
-no decision in this clip, return outcome and outcome_quote as empty strings.
-No titles, puns, State v., essays or commentary.
+If Boyd makes no decision in this clip, return outcome and outcome_quote empty.
 """
 
 
@@ -51,7 +49,12 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
-TITLE_VERSION = "brain-titles-2026-09-29-v9"
+TITLE_VERSION = "brain-titles-2026-09-29-v10"
+# Saved packages from v1-v6 predate "B ships by default" (v7) and rebuild with
+# the old recommendation; every later revision uses the B default.
+_OLD_PICK_VERSIONS = tuple(f"brain-titles-2026-09-28-v{n}" for n in range(1, 7))
+_TITLE_VERSIONS = _OLD_PICK_VERSIONS + ("brain-titles-2026-09-28-v7", "brain-titles-2026-09-29-v8",
+                                        "brain-titles-2026-09-29-v9", TITLE_VERSION)
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -60,44 +63,37 @@ TITLE_SCHEMA = {
     "required": ["A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text", "defendant_look"],
 }
 TITLE_PROMPT = """Write the packaging for one Judge Boyd court clip. The audience skews
-older. Each title is A/B tested together with its own thumbnail words.
+older. Each title is A/B tested with its own thumbnail words.
 
-What clicks on this channel (the owner's verdicts on real thumbnails): big words
-that say what happens to the person, or Boyd's blunt verdict on them - "90 DAYS
-IN CUSTODY", "FOUR YEARS", "NOW YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS
-DOOMED!". What does not: questions ("WHY ARE YOU NOT REPORTING?"), jokes and
-quirky labels ("CROWBAR FOR SNACKS"), details that need the case ("SURGERY IN
-EUROPE"), a crime label with no consequence, fragments.
+What clicks on this channel (the owner's verdicts): big words that say what
+happens to the person, or Boyd's blunt verdict on them - "90 DAYS IN CUSTODY",
+"FOUR YEARS", "NOW YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS DOOMED!".
+What does not: questions, jokes and quirky labels ("CROWBAR FOR SNACKS"),
+details that need the case ("SURGERY IN EUROPE"), a crime label with no
+consequence, fragments, comma-joined headlines ("BROKE INTO CHURCH, JAILED").
+All thumbnail words read like something a person says out loud.
 
-short_story (else best_moment) is the exact story the Short tells; every title
-and thumbnail sells that story.
-A: what Boyd catches or calls out. A_thumb: Boyd's words copied exactly, 2-5
-  words: her verdict on the person or what happens to them; if she says none,
-  her bluntest line about them that stands alone.
-B: states the court's actual outcome, with the duration when there is one.
-  B_thumb: that outcome in 1-4 plain words, max 24 characters ("8 MONTHS IN JAIL").
-C: what the person did. C_banner: 2-4 words a person would say out loud about
-  it ("TEXTED HER AGAIN", "IN BED ON ZOOM"); different from B_thumb.
+short_story (else best_moment) is the story the Short tells; everything sells it.
+A: what Boyd catches or calls out. A_thumb: Boyd's exact words, 2-5 words: her
+  verdict on the person or what happens to them, else her bluntest line about
+  them that stands alone.
+B: the court's actual outcome, with the duration when there is one. B_thumb:
+  that outcome in 1-4 plain words, max 24 characters ("8 MONTHS IN JAIL").
+C: what the person did. C_banner: 2-4 words about it ("TEXTED HER AGAIN",
+  "IN BED ON ZOOM"); different from B_thumb.
 cover_text (the vertical Short's cover): 1-4 words, max 24 characters, from what
   the Short shows: the consequence ("8 MONTHS") or Boyd's cutting line when it
   stands on its own ("REPORTING IS SO EASY").
-All thumbnail words read like something a person says - never a comma-joined
-headline ("BROKE INTO CHURCH, JAILED", "CROWBARRED CHURCH, LOCKED UP" were
-rejected as slop), never a quote that needs the case ("I'M EXTENDING YOU").
 defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
 
-Titles: 15-70 characters, third person, present tense, strong verb, e.g. "Judge
-Boyd Owns Smug Lawyer Who Went After a Probation Officer". At most 3 ALL-CAPS
-words. Three different angles.
-Hard rules: facts only from the transcript. Numbers only from what the court
-actually ordered - never an offer, a choice ("three years or the program") or a
-maximum. Keep alleged/contested posture. No names except Judge Boyd. No puns,
-hashtags, emoji or "State v.". Censor profanity with asterisks.
+Titles: 15-70 characters, third person, present tense: Judge Boyd + a strong
+verb + who the person is + what happened. At most 3 ALL-CAPS words. Three
+different angles. Facts only from the transcript; numbers only from what the
+court actually ordered - never an offer, a choice or a maximum. Keep
+alleged/contested posture. No names except Judge Boyd. No puns.
 overrides: if breaking a length or caps limit makes one clearly better, break it
 and add "rule: why" (title_length, caps, a_thumb_length, b_thumb_length,
-c_banner_length, cover_length). Nothing else can be overridden.
-Return JSON {"A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text",
-"defendant_look", "overrides": [...]}.
+c_banner_length, cover_length).
 """
 # Nathan 2026-09-28 on the Moore C thumbnail ("SURGERY IN EUROPE"): "idek who
 # would click on that". The title rules can't decide clickability, so a second
@@ -114,26 +110,22 @@ CLICK_SCHEMA = {
 }
 CLICK_PROMPT = """You judge YouTube packaging for a Judge Boyd court-clip channel
 whose audience skews older. For each option you see ONLY a video title and the
-big words printed on its thumbnail (the cover option is a vertical Short: its big
-words with its short title). No transcript, no legal background. Would a
-stranger scrolling on a phone stop and click?
-Score each 1-10, strictly: most court clips are 3-5. Calibrate on the channel
-owner's real verdicts:
-  CLICKED / approved: "90 DAYS IN CUSTODY" and "FOUR YEARS" (a concrete
-  consequence), "NOW YOU'RE GOING TO PRISON" with an arrow on the defendant,
-  "YOUR RELATIONSHIP IS DOOMED!" (the judge's blunt verdict on the person).
-  REJECTED: "I'M EXTENDING YOU" (a quote with no act - a stranger can't tell
-  what happened), "BROKE INTO CHURCH, JAILED" and "CROWBARRED CHURCH, LOCKED UP"
-  (comma-joined headline-speak: nobody talks like that). REJECTED as "idek who would click": "SURGERY IN EUROPE" (a detail that needs
-  the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE PHONE
-  QUESTION", "NO TRUST LEFT", "WHY DO YOU NEED HER PHONE?".
-So: big words that state what happens to the person, or the judge's blunt
-judgment of them, score 7+. A question, a pun, a joke or quirky label about the
-case, a fragment, a legal term, or a line that could sit on any probation clip
-scores 2-5 however clever it sounds - a funny title does not rescue weak big
-words. Never mark an option down for revealing the outcome.
-One short reason each.
-Return JSON {"A": {"score", "reason"}, "B": {...}, "C": {...}, "cover": {...}}.
+big words on its thumbnail (the cover option is a vertical Short). No
+transcript, no legal background. Would a stranger scrolling on a phone stop and
+click? Score each 1-10, strictly: most court clips are 3-5.
+The channel owner's real verdicts:
+  CLICKED: "90 DAYS IN CUSTODY", "FOUR YEARS" (a concrete consequence), "NOW
+  YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS DOOMED!" (the judge's blunt
+  verdict on the person).
+  REJECTED: "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
+  "BROKE INTO CHURCH, JAILED" (headline-speak nobody says out loud), "SURGERY IN
+  EUROPE" (needs the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE
+  PHONE QUESTION", "NO TRUST LEFT".
+Big words that state what happens to the person, or the judge's blunt judgment
+of them, score 7+. A question, pun, joke, quirky label, fragment, legal term, or
+a line that could sit on any probation clip scores 2-5 however clever it sounds;
+a funny title does not rescue weak big words. Never mark an option down for
+revealing the outcome. One short reason each.
 """
 _STOP = set("a an the i you he she it we they me him her us them my your his its our "
             "their is am are was were be been do did does to of in on at for and or but "
@@ -690,7 +682,7 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         raise ValueError(f"packaging requires three distinct titles under {limit} characters")
     strong_custody = bool(durations and ("jail" in court_line.lower() or "prison" in court_line.lower()))
     spoken_consequence = bool(re.match(r"NOW YOU'RE GOING TO (?:JAIL|PRISON)$", visible[1]))
-    if brain_copy is not None and brain_copy.get("B_thumb") and title_version == TITLE_VERSION:
+    if brain_copy is not None and brain_copy.get("B_thumb") and title_version not in _OLD_PICK_VERSIONS:
         # SPEC 5: "B Sentence ... Default to publish"; Nathan 2026-09-28: only
         # "90 DAYS IN CUSTODY" would get clicks. The old branch below picked A
         # whenever the hook line was a question and shipped the weakest pair.
@@ -786,8 +778,9 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
     text = source_text(transcript, case)
     story = {k: (short_story or {}).get(k) for k in ("viewer_question", "hook_line", "payoff_line")}
     shown = str((short_story or {}).get("shown") or "")
-    # "quoted-fields-v1": caches from before the proof quotes are re-extracted.
-    signature = hashlib.sha256((VERSION + COPY_VERSION + "quoted-fields-v1" + case_key
+    # "quoted-fields-v2": bumped whenever FIELD_PROMPT changes (VERSION and
+    # COPY_VERSION stay fixed so saved receipts remain readable).
+    signature = hashlib.sha256((VERSION + COPY_VERSION + "quoted-fields-v2" + case_key
                                 + text).encode()).hexdigest()
     path = review_dir / "packaging_fields.json"
     saved = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -918,11 +911,7 @@ def validate(pkg: dict) -> dict[str, dict]:
     if not current:
         expected = _legacy_build(fields, source)
     elif pkg.get("title_source") is not None:
-        if pkg["title_source"] not in (TITLE_VERSION, "brain-titles-2026-09-28-v1",
-                                       "brain-titles-2026-09-28-v2", "brain-titles-2026-09-28-v3",
-                                       "brain-titles-2026-09-28-v4", "brain-titles-2026-09-28-v5",
-                                       "brain-titles-2026-09-28-v6", "brain-titles-2026-09-28-v7", "brain-titles-2026-09-29-v8") \
-                or not pkg.get("brain_titles"):
+        if pkg["title_source"] not in _TITLE_VERSIONS or not pkg.get("brain_titles"):
             raise ValueError("unknown or incomplete brain-title package")
         expected = build(fields, source, titles=pkg["brain_titles"],
                          forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()),

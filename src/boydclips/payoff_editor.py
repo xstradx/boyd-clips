@@ -986,7 +986,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v13-hook"
+EDIT_VERSION = "brain-edit-2026-09-29-v14-lean"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1020,37 +1020,34 @@ EDIT_SCHEMA = {
 # still plans the story first; the viewer pass (WATCH_PROMPT) still judges it.
 EDIT_PROMPT = """You cut a YouTube Short from Judge Boyd's courtroom livestream.
 
-`examples` are winning Shorts of this same judge, cut by rival channels from
-the same kind of hearing and picked as the most like ours. Each shows the
-source around the edit, every stretch marked [KEPT n s] or [CUT n s], and the
-finished length. They are the evidence of what holds a stranger to the end:
-where they open, where they stop, what they throw away. Cut ours the way they
-cut theirs, and beat them where they are sloppy (an opening that needs context
-they cut, a flat last line, a dead stretch left in).
+`examples` are winning Shorts of this judge, cut by rival channels from the
+same kind of hearing. Each shows the source around the edit, every stretch
+marked [KEPT n s] or [CUT n s], and the finished length: where they open,
+where they stop, what they throw away. Cut ours the way they cut theirs, and
+beat them where they are sloppy (an opening that needs context they cut, a
+flat last line, a dead stretch left in).
 
 `moment` is the exchange this Short exists for. `lines` are the numbered lines
 of the hearing around it, with speaker and seconds. Speaker "other" is counsel,
 the clerk, probation or family - never the defendant. Kept lines play in
-order; the gaps between them are cut. There is no set length: every line must
-earn its place, and a line a stranger would not miss is cut.
+order. No set length: keep one continuous stretch where you can and cut only
+what a stranger would skip (an aside, paperwork, crosstalk, a dead stretch, a
+second exchange).
 
-hook_line: strangers swipe in the first seconds, so the Short OPENS on this
-line wherever it was said. Pick Boyd's single strongest line that tells a
-stranger what this person did and makes them judge it - a pointed question or
-callout naming the act ("So why are you going to a church and thinking it's
-okay to use a crowbar to go in?"). Never a greeting, "all right", a name,
-paperwork, a lawyer, or a bare question without the act in it.
+hook_line: the Short OPENS on this line wherever it was said. Boyd's single
+strongest line that tells a stranger what this person did and makes them
+judge it - a pointed question or callout naming the act. Never a greeting,
+"all right", a name, paperwork, a lawyer, or a question without the act in it.
 
 1. strategy: viewer_question - what the hook makes a stranger need to know;
    beats in order, each {job, lines} (hook, excuse, catch, escalate, payoff -
    only the jobs this story needs); why_they_stay - one sentence.
-2. keep: exactly the lines of your beats, the story in order.
+2. keep: exactly the lines of your beats, in order.
 3. reason: which example you cut like, and what you cut that they kept.
 
-Code rejects a Short whose first 3 s are not Boyd naming the act, a stretch
-that starts mid-sentence, an ending mid-choice ("... or"), or more than 2 cuts
-in any 10 s. Return JSON {"strategy": {"viewer_question", "beats": [{"job",
-"lines"}], "why_they_stay"}, "hook_line": n, "keep": [...], "reason"}.
+Code rejects a cut whose first 3 s are not Boyd naming the act, a stretch that
+starts mid-sentence, an ending mid-choice ("... or"), or more than 2 cuts in
+any 10 s.
 """
 WATCH_SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -1061,12 +1058,10 @@ WATCH_SCHEMA = {
 WATCH_PROMPT = """You are a stranger scrolling YouTube Shorts. Below is exactly what a Short
 plays: the lines in order, who says each, and when. Would you watch it to the
 end? Score 1-10 (most court clips are 4-6). swipe_at: the line where you
-would swipe away, or "none". why: one sentence - what bored or lost you, or
-what kept you. Judge only what is on screen: a slow or confusing opening, a
-repeated beat, a stretch that drags (lawyers talking, procedure), a line that
-only makes sense with context you never got, an ending that doesn't pay off
-the opening.
-Return JSON {"score", "swipe_at", "why"}.
+would swipe away, or "none". why: one sentence - what lost you (a slow or
+confusing opening, a repeated beat, lawyers or procedure dragging, a line that
+needs context you never got, an ending that doesn't pay off the opening) or
+what kept you.
 """
 
 
