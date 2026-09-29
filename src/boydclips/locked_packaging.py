@@ -821,8 +821,36 @@ def _click_check(analyzer, copy: dict, pkg: dict) -> dict | None:
     result = analyzer.packaging_click_check(options)
     if not isinstance(result, dict):
         return None
-    return {k: {"score": int((result.get(k) or {}).get("score", 0)),
-                "reason": str((result.get(k) or {}).get("reason", ""))} for k in options}
+    scores = {k: {"score": int((result.get(k) or {}).get("score", 0)),
+                  "reason": str((result.get(k) or {}).get("reason", ""))} for k in options}
+    return _with_grok(analyzer, options, scores)
+
+
+def _with_grok(analyzer, options: dict, scores: dict) -> dict:
+    """analysis.grok_critic: Grok scores the same options cold and each piece
+    keeps the lower score, so a pair passes only when both critics would click.
+    Claude wrote the titles and judged them too; Grok is the outside stranger.
+    Grok down (login expired, timeout) = Claude's scores alone, noted."""
+    cfg = getattr(analyzer, "cfg", None)
+    if cfg is None or cfg.get("analysis.grok_critic") is not True:
+        return scores
+    from . import grok
+    try:
+        other = grok.click_check(CLICK_PROMPT, CLICK_SCHEMA, options)
+    except grok.GrokError as exc:
+        log = getattr(analyzer, "log", None)
+        if callable(getattr(log, "warning", None)):
+            log.warning("grok click critic skipped: %s", exc)
+        return {k: {**v, "grok": None} for k, v in scores.items()}
+    merged = {}
+    for k, v in scores.items():
+        g = other.get(k) or {}
+        g_score = int(g.get("score", 0))
+        low = g_score < v["score"]
+        merged[k] = {"score": min(v["score"], g_score),
+                     "reason": f"[grok] {g.get('reason', '')}" if low else v["reason"],
+                     "claude": v["score"], "grok": g_score}
+    return merged
 
 
 def _durations_of(pkg: dict) -> list[str]:

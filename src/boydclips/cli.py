@@ -603,6 +603,71 @@ def cmd_bank(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_buzz(args: argparse.Namespace) -> int:
+    """Is anyone already talking about a banked hearing? Grok searches news
+    and X for each case in the bank (advisory: it re-orders nothing).
+    Writes out/grok_buzz/<date>.json."""
+    from datetime import date
+    from . import grok
+    from .prior_work import PriorWork
+    cfg = load_config()
+    store = Store(cfg.path("paths.state_db"))
+    prior = PriorWork(store.conn, cfg.path("paths.out") / "review")
+    rows = store.banked_cases(args.limit, prior)
+    if not rows:
+        print("bank is empty")
+        store.close()
+        return 0
+    hearings = []
+    for row in rows:
+        case = json.loads(row["payload"])
+        docket = store.get_docket_row(row["video_id"])
+        hearings.append({"case_key": row["case_key"], "defendant": row["defendant"] or case.get("defendant_name"),
+                         "cause_number": row["cause_number"], "proceeding_type": row["proceeding_type"],
+                         "docket_date": docket["docket_date"] if docket else None,
+                         "summary": case.get("summary", "")})
+    store.close()
+    today = date.today().isoformat()
+    print(f"asking Grok about {len(hearings)} banked hearing(s) - takes a few minutes")
+    try:
+        result = grok.case_buzz(hearings, today)
+    except grok.GrokError as exc:
+        print(f"grok failed: {exc}")
+        return 1
+    out = cfg.path("paths.out") / "grok_buzz" / f"{today}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"version": grok.BUZZ_VERSION, "date": today, "hearings": hearings,
+                               **result}, ensure_ascii=False, indent=2), encoding="utf-8")
+    rank = {"national": 0, "local": 1, "none": 2}
+    heat = {"high": 0, "low": 1, "none": 2}
+    known = {h["case_key"] for h in hearings}
+    for c in sorted(result.get("cases", []), key=lambda c: (rank.get(c["coverage"], 3), heat.get(c["x_buzz"], 3))):
+        flag = "" if c["case_key"] in known else "  (unknown key - ignored)"
+        print(f"\n  {c['case_key']:28s} news {c['coverage']:8s} X {c['x_buzz']:4s}{flag}")
+        # dead links are dropped from the report (kept in the JSON): Grok invents them
+        shown = [h for h in c.get("headlines", []) if h.get("link") != "dead"]
+        for h in shown[:3]:
+            tag = "" if h.get("link") == "ok" else "  [could not open - check by hand]"
+            print(f"      {h['outlet']} {h['date']}: {h['headline']}{tag}\n        {h['url']}")
+        if c.get("dead_links"):
+            print(f"      {c['dead_links']} link(s) Grok gave are dead - dropped")
+        if c.get("headlines") and not c.get("verified"):
+            print("      UNVERIFIED: no link opened - treat this coverage as unconfirmed")
+        if c.get("note"):
+            print(f"      note: {c['note']}")
+    mentions = result.get("judge_mentions", [])
+    live = [m for m in mentions if m.get("link") != "dead"]
+    if mentions:
+        print("\n  Judge Boyd / 187th in the last 14 days:")
+        for m in live[:8]:
+            tag = "" if m.get("link") == "ok" else "  [could not open - check by hand]"
+            print(f"    {m['summary']}{tag}\n      {m['url']}")
+        if len(live) < len(mentions):
+            print(f"    {len(mentions) - len(live)} mention(s) dropped: link dead")
+    print(f"\nsaved {out}  (Grok invents links and stories - only [ok] links were opened)")
+    return 0
+
+
 def cmd_repeats(args: argparse.Namespace) -> int:
     """Defendants who appear across two or more dockets.
 
@@ -879,6 +944,10 @@ def build_parser() -> argparse.ArgumentParser:
     bank.add_argument("--restamp", action="store_true",
                       help="first re-apply each docket's cached bangers.json to all its hearings (no model call)")
     bank.set_defaults(func=cmd_bank)
+
+    buzz = sub.add_parser("buzz", help="Grok: is anyone already talking about a banked hearing (news, X)?")
+    buzz.add_argument("--limit", type=int, default=15)
+    buzz.set_defaults(func=cmd_buzz)
 
     auth = sub.add_parser("auth")
     auth.add_argument("platform", choices=["youtube", "tiktok", "instagram"])
