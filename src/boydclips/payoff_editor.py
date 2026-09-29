@@ -1293,7 +1293,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         shown_cold = dict(zip(cold, cold_lines))
         # the cold open is cut hard in and out on measured silence, like any cut
         # (a tail pad, not the final ring-out), then the story plays in order
-        cold_segs = _segments_for(cold_lines, words, {**c, "final_tail_s": c["tail_pad_s"]}) if cold else []
+        cold_segs = _segments_for(cold_lines, words, {**c, "final_tail_s": c["join_out_s"]}) if cold else []
         plan.segments = cold_segs + _segments_for(kept_lines, words, c)
         spk = {k: _line_speaker(lines[k], speakers) for k in set(order) | set(cold)}
 
