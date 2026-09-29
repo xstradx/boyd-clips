@@ -873,3 +873,15 @@ def test_mumbled_lines_are_never_offered_to_the_edit():
     assert not pe._mumbled(answer, ws)
     unheard, ws = line("the thing that happened", heard=False)       # the audio never heard these words
     assert pe._mumbled(unheard, ws)
+
+
+def test_a_stretch_after_a_cut_starts_on_a_real_word():
+    """bHAuH5U4NYI:8338: stretches after cuts opened on 'well' and 'and'."""
+    from boydclips import payoff_editor as pe
+
+    def line(text):
+        return pe._Line([pe._Token(i, i, i + 0.2, w) for i, w in enumerate(text.split())], 0, True)
+    assert pe._trim_lead(line("well no you know"), pe._CUT_LEAD).text == "no you know"
+    assert pe._lead_len(line("and"), pe._CUT_LEAD) == 1          # connector-only: dropped next to a cut
+    assert pe._trim_lead(line("and"), pe._CUT_LEAD).text == "and"  # never trimmed to nothing
+    assert pe._trim_lead(line("well no"), None).text == "no"       # hook trim unchanged

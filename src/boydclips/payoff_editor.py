@@ -645,6 +645,7 @@ _SENTENCING = re.compile(
     r"\b(?:sentenc\w*|send(?:ing)? you|give you|revok\w*|commit(?:ting)? you|assess\w*|"
     r"going to (?:give|send|put)|put you (?:in|on)|you(?:'re| are) going to)\b", re.I)
 _LEAD_FILLER = re.compile(r"^(?:all|right|okay|ok|alright|um+|uh+|well|now)[,.!?]*$", re.I)
+_CUT_LEAD = re.compile(r"^(?:all|right|okay|ok|alright|um+|uh+|well|now|and|so|but|or|because|then|like)[,.!?]*$", re.I)
 # The hook (Nathan 2026-09-29: "it should start with her saying why are you
 # going to a church thinking its okay to break in with a crowbar"): the brain
 # picks the line; code only rejects an opening that is plainly not one
@@ -975,7 +976,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v14-lean"
+EDIT_VERSION = "brain-edit-2026-09-29-v15-cutlead"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1265,7 +1266,19 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             raise ShortPlanError(f"the exchange runs {total:.1f} s - past the {hi_s:.0f} s Shorts limit")
 
         order = sorted(kept)
+        # a line that is only a connector ("and") says nothing; a stretch that
+        # starts after a cut starts on its first real word, not "well"/"and"
+        # (bHAuH5U4NYI:8338 check_short: stretches opened on "well" and "and")
+        def cut_between(a: int, b: int) -> bool:
+            return b != a + 1 or lines[b].start - lines[a].end >= float(c["wordless_s"])
+
+        order = [k for i, k in enumerate(order)
+                 if i in (0, len(order) - 1) or _lead_len(lines[k], _CUT_LEAD) < len(lines[k].words)
+                 or not (cut_between(order[i - 1], k) or cut_between(k, order[i + 1]))]
         kept_lines = [lines[k] for k in order]
+        for i in range(1, len(order)):
+            if cut_between(order[i - 1], order[i]):
+                kept_lines[i] = _trim_lead(kept_lines[i], _CUT_LEAD)
         cold_lines = [lines[k] for k in cold]
         # the brain's hook opens on its first real word, not "all right"
         if cold:
@@ -1612,16 +1625,17 @@ def _bad_ending(text: str) -> bool:
                 or _FRAGMENT_END.search(text) or len(text.split()) < 3)
 
 
-def _lead_len(line: _Line) -> int:
-    """Leading filler tokens ("all right", "okay", "well") before the first real word."""
-    n = 0
-    while n < len(line.words) - 1 and _LEAD_FILLER.match(line.words[n].w):
+def _lead_len(line: _Line, pattern: re.Pattern = None) -> int:
+    """Leading filler tokens ("all right", "okay", "well") before the first
+    real word. With a pattern, every token may match (a connector-only line)."""
+    n, stop = 0, len(line.words) - (pattern is None)
+    while n < stop and (pattern or _LEAD_FILLER).match(line.words[n].w):
         n += 1
     return n
 
 
-def _trim_lead(line: _Line) -> _Line:
-    n = _lead_len(line)
+def _trim_lead(line: _Line, pattern: re.Pattern = None) -> _Line:
+    n = min(_lead_len(line, pattern), len(line.words) - 1)
     return _Line(line.words[n:], line.window, line.complete) if n else line
 
 

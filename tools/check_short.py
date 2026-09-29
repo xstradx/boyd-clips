@@ -120,8 +120,10 @@ def check(folder):
             nxt = (_words(stream[i + 1]["w"]) or [""])[0] if i is not None and i + 1 < len(stream) else ""
             # "So why are you..." opening a Short is natural; a connector is a
             # fragment at an interior cut, or at the opening when no question follows
-            connector = first in CONNECTORS and not (k == 0 and nxt in QUESTION_OPENERS)
-            if w and f"{w['t']:.2f}s starts on {w['w']!r}" not in bad and (connector or (cased and w["w"][:1].islower())):
+            spoken_question = k == 0 and nxt in QUESTION_OPENERS
+            connector = first in CONNECTORS and not spoken_question
+            lower = cased and w and w["w"][:1].islower() and not spoken_question
+            if w and f"{w['t']:.2f}s starts on {w['w']!r}" not in bad and (connector or lower):
                 bad.append(f"{w['t']:.2f}s starts on {w['w']!r}")
         put(2, bad, "; ".join(bad), f"{len(plan['segments'])} stretches start clean")
     else:
