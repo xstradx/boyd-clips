@@ -1472,7 +1472,28 @@ class Pipeline:
         probe = [t for t in probe if offset <= t <= offset + src_len][:14]
 
         def speaking(boyd_face: Any, faces: dict[int, Any]) -> dict[int, float]:
-            # the same region as the attribution below, so the ECAPA pass is shared
+            # Who talks during the banger exchange itself first: over the whole
+            # region counsel arguing the plea out-talked the defendant
+            # (Of3WRJrWw0U:6925, 2026-09-29: 1.35 for counsel vs 0.65 over 141 s,
+            # and counsel was framed as the defendant). The region - the same one
+            # as the attribution below, so its ECAPA pass is shared - decides
+            # only when the exchange cannot (a margin under 0.15).
+            # the rule cut can be a few seconds of Boyd alone (Of3WRJrWw0U:6925:
+            # 9.8 s), so the banger's own exchange is always inside the window
+            named = getattr(self, "_defendant_x", None)
+            if named is not None:
+                # boyd run --defendant-x: the operator named the face; the one
+                # nearest that x speaks, the rest do not
+                pick = min(faces, key=lambda k: abs(float(faces[k][0]) + float(faces[k][2]) / 2 - named))
+                return {k: (1.0 if k == pick else 0.0) for k in faces}
+            bg = case.get("banger") or {}
+            a = min(span_a, float(bg.get("start_s", span_a)))
+            b = max(span_b, float(bg.get("end_s", span_b)))
+            span = (max(lo, a - 2.0), min(hi, b + 2.0))
+            near = diarize.speaking_scores(source, offset, span, boyd_face, faces) or {}
+            vals = sorted((v for v in near.values() if v is not None), reverse=True)
+            if len(vals) >= 2 and vals[0] - vals[1] >= 0.15:
+                return near
             return diarize.speaking_scores(source, offset, region, boyd_face, faces)
 
         tiles = short_tiles.identify(source, offset, probe, speech_activity=speaking)

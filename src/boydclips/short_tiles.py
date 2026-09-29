@@ -396,7 +396,9 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
         if len(ranked) >= 2 and ranked[0][0] - ranked[1][0] >= 0.15:
             res.defendant_face = people[ranked[0][1]]
             res.notes.append(f"defendant face: the lectern face that speaks while Boyd is silent "
-                             f"({ranked[0][0]:.2f} vs {ranked[1][0]:.2f}, {len(people)} faces)")
+                             f"({ranked[0][0]:.2f} vs {ranked[1][0]:.2f}, {len(people)} faces at x "
+                             + "/".join(str(round(p[0])) for p in people)
+                             + f", chose x {round(res.defendant_face[0])})")
     if res.defendant_face is None:
         picks = []
         for fi in sorted({b[5] for b in per_tile[kd]["boxes"]}):

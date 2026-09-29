@@ -1060,7 +1060,12 @@ what kept you.
 
 
 _DANGLING = re.compile(r"\b(?:or|and|but|if|unless|either|because)[,.]?\s*$", re.I)
-_FRAGMENT_END = re.compile(r"\b(?:can't|can|could|would|will|to|the|a|an|of|that|so|is|are|was|with|for),?\s*$", re.I)
+_FRAGMENT_END = re.compile(r"\b(?:can't|can|could|would|will|to|the|a|an|of|that|so|is|are|was|with|for"
+                           r"|not|any|maybe|being|been|my|your|their|gonna|just),?\s*$", re.I)
+# A set-up is not a payoff: W62cPKxSFt8:4616 ended on "...you know what ends up
+# happening" (2026-09-29), the explanation cut off.
+_SETUP_END = re.compile(r"\b(?:you know what(?: ends up happening| happens| I'm going to do)?|what ends up happening"
+                        r"|here's the thing|let me tell you|guess what)[.,]?\s*$", re.I)
 _QUESTION_START = re.compile(r"^(?:\S+ +){0,6}?(?:is there|are there|do you|did you|does he|does she|can you|will you|would you|have you|what|why|how come)\b", re.I)
 _OR_NEXT = re.compile(r"^or\b", re.I)
 
@@ -1565,6 +1570,15 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                     and lines[k].start - lines[p].end <= 1.0 and not _ends_sentence(lines[p], words)):
                 problems.append(f"line {k} starts mid-sentence ('{censor(lines[k].text)[:40]}'): "
                                 f"keep line {p} too or start elsewhere")
+        # ...and never STOP mid-sentence at an interior cut: D1KUxuqopi0:13006
+        # (2026-09-29) cut "I will not give you any" straight into the
+        # defendant's next line.
+        for k in order[:-1]:
+            n = k + 1
+            if (n not in story and n < len(lines) and lines[n].window == lines[k].window
+                    and lines[n].start - lines[k].end <= 1.0 and not _ends_sentence(lines[k], words)):
+                problems.append(f"line {k} ends mid-sentence at a cut ('{censor(lines[k].text)[-40:]}'): "
+                                f"keep line {n} too or end the stretch elsewhere")
         first = cold or [k for k in _hook_span(lines, order[0], speakers, words) if k in story]
         hook_bad = hook_problem([lines[k] for k in first], speakers)
         if hook_bad:
@@ -1576,7 +1590,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
             # captions without punctuation hide sentence ends (bHAuH5U4NYI:8338
             # ended on "and you can't")
             problems.append(f"the cut ends on a fragment '{last_text[-40:]}' - end on a complete statement")
-        if last_text.endswith("?") or _QUESTION_START.match(last_text):
+        if last_text.endswith("?") or _QUESTION_START.match(last_text) or _SETUP_END.search(last_text):
             # h0UH9b8ymco:2000 ended on "is there anything that you have not
             # been given by probation..." - a question is not a payoff
             problems.append(f"the cut ends on a question '{last_text[:40]}' - end on the consequence or Boyd's burn")
@@ -1647,7 +1661,7 @@ def _bad_ending(text: str) -> bool:
     connector/modal ("and you can't"), or under 3 words."""
     text = text.strip()
     return bool(text.endswith("?") or _QUESTION_START.match(text) or _DANGLING.search(text)
-                or _FRAGMENT_END.search(text) or len(text.split()) < 3)
+                or _FRAGMENT_END.search(text) or _SETUP_END.search(text) or len(text.split()) < 3)
 
 
 def _lead_len(line: _Line, pattern: re.Pattern = None) -> int:
