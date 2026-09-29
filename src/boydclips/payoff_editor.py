@@ -1495,6 +1495,16 @@ def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_las
             error = "keep holds nothing but the hook" if cold else how
             continue
         order = sorted(story)
+        # Never end mid-sentence: a last line that runs straight on (<= 1 s)
+        # into the next takes it too, up to 3 lines (h0UH9b8ymco:2000 ended
+        # on "...so far I haven't seen any studies that says").
+        for _ in range(3):
+            last, nxt = order[-1], order[-1] + 1
+            if (_ends_sentence(lines[last], words) or nxt not in cands or lines[nxt].window != lines[last].window
+                    or lines[nxt].start - lines[last].end > 1.0):
+                break
+            story.add(nxt)
+            order.append(nxt)
         d = dur(story) + (dur(set(cold)) if cold else 0.0)
         spans = ([dur(set(cold))] if cold else []) + stretches(story)
         cuts_at = [sum(spans[:i + 1]) for i in range(len(spans) - 1)]
