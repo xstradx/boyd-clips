@@ -131,12 +131,9 @@ def first_visible(ass_path):
     return seen
 
 
-def check(ass_path, words_path, tol=None, verbose=True):
+def check(ass_path, words_path, tol=None):
     """(ok, detail). ok is None when too few words could be matched to say."""
-    if not os.path.exists(ass_path):
-        return False, "no .ass"
-    words = json.load(open(words_path, encoding="utf-8"))
-    return check_words(ass_path, words, tol)
+    return check_words(ass_path, json.load(open(words_path, encoding="utf-8")), tol)
 
 
 def check_words(ass_path, words, tol=None, full_line=False):

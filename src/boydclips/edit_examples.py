@@ -50,10 +50,7 @@ def load(directory: Path | str | None = None) -> list[dict]:
     d = Path(directory) if directory else EXAMPLES_DIR
     out = []
     for path in sorted(d.glob("*.json")):
-        try:
-            ex = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
+        ex = json.loads(path.read_text(encoding="utf-8"))   # a broken example is a bug, not a skip
         s = ex.get("summary") or {}
         if (not ex.get("kept_intervals_src") or not ex.get("source_transcript")
                 or s.get("chronological") is False or float(s.get("duration_s") or 0) > MAX_EXAMPLE_S

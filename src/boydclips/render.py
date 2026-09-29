@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from .censor import censor, unbleep
-from .transcribe import Word
+from .transcribe import Word, loop_unit
 
 log = logging.getLogger("boydclips.render")
 
@@ -647,11 +647,7 @@ def _content_boxes(
     is the question actually being asked: is there a picture here, or is this
     padding with a highlight in it.
     """
-    try:
-        import numpy as np
-    except ImportError:                      # pragma: no cover - numpy is present
-        log.warning("numpy unavailable; tile detection falling back to bbox")
-        return []
+    import numpy as np
 
     proc = subprocess.run(
         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(source),
@@ -717,10 +713,7 @@ DEAD_TILE_ACTIVITY_RATIO = 0.25
 
 def _gray_stack(source: Path, samples_per_s: float):
     """Sampled luminance frames of the whole frame, as (stack, w, h)."""
-    try:
-        import numpy as np
-    except ImportError:                      # pragma: no cover - numpy is present
-        return None, 0, 0
+    import numpy as np
     src_w, src_h = probe_dimensions(source)
     if not src_w or not src_h:
         return None, 0, 0
@@ -785,10 +778,7 @@ def detect_tile_grid(
 
     Returns tiles as dicts of x/y/w/h/activity in SOURCE coordinates.
     """
-    try:
-        import numpy as np
-    except ImportError:                      # pragma: no cover - numpy is present
-        return []
+    import numpy as np
 
     stack, src_w, src_h = _gray_stack(source, samples_per_s)
     if stack is None or len(stack) < 2:
@@ -870,10 +860,7 @@ def _seam_ratio(source: Path, x: int, samples_per_s: float = 0.2) -> float | Non
     sampled frames (median). Two cameras meeting there: well above
     TILE_SEAM_RATIO; one continuous picture: close to 1. None when the file
     cannot be sampled or a band gutter already separates the halves."""
-    try:
-        import numpy as np
-    except ImportError:                      # pragma: no cover
-        return None
+    import numpy as np
     stack, w, h = _gray_stack(source, samples_per_s)
     if stack is None or len(stack) < 2 or not 45 <= x < w - 45:
         return None
@@ -1778,14 +1765,8 @@ def _collapse_loop(text: str) -> str:
     X4fifbLpvYs:4400 (2026-09-28): one token read "10 two 10 two ... 10"
     (21 words, 2192 px) and held a banger-8 Short at caption FIT."""
     words = text.split()
-    for n in (1, 2, 3):
-        if len(words) >= 3 * n and all(words[i] == words[i % n] for i in range(len(words))):
-            return " ".join(words[:n])
-        # a loop cut off mid-cycle ("10 two 10 two 10")
-        if len(words) >= 3 * n + 1 and all(words[i] == words[i % n] for i in range(len(words) - 1)) \
-                and words[-1] == words[(len(words) - 1) % n]:
-            return " ".join(words[:n])
-    return text
+    n = loop_unit(words)
+    return " ".join(words[:n]) if n else text
 
 
 def group_words(
@@ -2102,8 +2083,9 @@ def ass_font_scale(font: str) -> float:
     (measured 2026-09-06: cap height 42 px, ink widths 0.577 x the PIL
     widths the planner measured — which is also why the captions sat left
     of centre). The planner measures widths in em pixels; this factor turns
-    the intended em into the Fontsize libass needs. 1.0 when the font file
-    cannot be read."""
+    the intended em into the Fontsize libass needs. 1.0 when there is no
+    font file; a file that cannot be parsed raises (it used to read as 1.0
+    and mis-size every caption without a word)."""
     if font in _FONT_SCALE_CACHE:
         return _FONT_SCALE_CACHE[font]
     import struct
@@ -2112,26 +2094,23 @@ def ass_font_scale(font: str) -> float:
     for cand in (fonts_dir / f"{font}-Regular.ttf", fonts_dir / f"{font}.ttf", fonts_dir / f"{font}-Var.ttf"):
         if not cand.exists():
             continue
-        try:
-            data = cand.read_bytes()
-            num = struct.unpack(">H", data[4:6])[0]
-            tables = {}
-            for i in range(num):
-                off = 12 + 16 * i
-                tag = data[off:off + 4].decode("latin-1")
-                toff, tlen = struct.unpack(">II", data[off + 8:off + 16])
-                tables[tag] = toff
-            upem = struct.unpack(">H", data[tables["head"] + 18:tables["head"] + 20])[0]
-            os2 = tables["OS/2"]
-            win_asc, win_desc = struct.unpack(">HH", data[os2 + 74:os2 + 78])
-            if upem and (win_asc + win_desc):
-                k = (win_asc + win_desc) / float(upem)
-            else:
-                h = tables["hhea"]
-                asc, desc = struct.unpack(">hh", data[h + 4:h + 8])
-                k = (asc - desc) / float(upem)
-        except Exception:  # noqa: BLE001
-            k = 1.0
+        data = cand.read_bytes()
+        num = struct.unpack(">H", data[4:6])[0]
+        tables = {}
+        for i in range(num):
+            off = 12 + 16 * i
+            tag = data[off:off + 4].decode("latin-1")
+            toff, tlen = struct.unpack(">II", data[off + 8:off + 16])
+            tables[tag] = toff
+        upem = struct.unpack(">H", data[tables["head"] + 18:tables["head"] + 20])[0]
+        os2 = tables["OS/2"]
+        win_asc, win_desc = struct.unpack(">HH", data[os2 + 74:os2 + 78])
+        if upem and (win_asc + win_desc):
+            k = (win_asc + win_desc) / float(upem)
+        else:
+            h = tables["hhea"]
+            asc, desc = struct.unpack(">hh", data[h + 4:h + 8])
+            k = (asc - desc) / float(upem)
         break
     _FONT_SCALE_CACHE[font] = k
     return k
@@ -2569,10 +2548,7 @@ def _mean_abs(ms: Sequence[dict[str, Any]]) -> float:
 
 
 def _gray_frame(path: Path, t: float, vf: str) -> "np.ndarray | None":
-    try:
-        import numpy as np
-    except Exception:  # pragma: no cover - numpy is a hard dependency elsewhere
-        return None
+    import numpy as np
     proc = subprocess.run(
         ["ffmpeg", "-v", "error", "-ss", f"{max(0.0, t):.3f}", "-i", str(path), "-frames:v", "1",
          "-vf", vf, "-f", "rawvideo", "-pix_fmt", "gray", "-"],
@@ -2589,10 +2565,7 @@ def measure_divider_y(path: Path, t: float, w: int = 1080, h: int = 1920,
     measured on the OUTER columns only (the caption block sits in the
     middle of the frame and would otherwise dominate). None if the frame
     cannot be read."""
-    try:
-        import numpy as np
-    except Exception:  # pragma: no cover
-        return None
+    import numpy as np
     lo, hi = band
     buf = _gray_frame(path, t, f"scale={w}:{h}")
     if buf is None or buf.size < w * h:

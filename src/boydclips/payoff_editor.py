@@ -48,10 +48,11 @@ from .transcribe import Word
 RULESET = "BANGER_SHORT_V1"
 PAYOFF_RULESET = "PAYOFF_FIRST_V1"
 _END = re.compile(r'[.!?]["\u201d\u2019\']*$')
+# A spoken time ("eight months", "18 years", "twenty-four days").
+_TIME = (r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|"
+         r"eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ]\w+)? (?:months?|years?|days?)")
 _OUTCOME = re.compile(
-    r"\b(?:sentenc(?:e|ed|ing)|revok(?:e|ed|ing)|sending you|"
-    r"(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
-    r"eighteen|twenty|thirty|forty|sixty|ninety)(?:[- ]\w+)? (?:months?|years?|days?)|"
+    r"\b(?:sentenc(?:e|ed|ing)|revok(?:e|ed|ing)|sending you|" + _TIME + "|"
     r"(?:to|in|into) (?:the )?(?:county |state )?(?:jail|prison))\b", re.I)
 _HYPOTHETICAL = re.compile(
     r"\b(?:if|could|would|might|maximum|minimum|up to|facing|asking for|ask for|"
@@ -633,9 +634,7 @@ def packaging_evidence(case: dict, words: Sequence[Word]) -> dict:
 # THE BANGER EDITOR (BANGER_SHORT_V1) - the one live Short editor.
 
 _JAIL = re.compile(
-    r"\b(?:(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|"
-    r"eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ]\w+)? (?:months?|years?|days?)|"
-    r"(?:county |state )?(?:jail|prison)|isf|sending you (?:to|back))\b", re.I)
+    r"\b(?:" + _TIME + r"|(?:county |state )?(?:jail|prison)|isf|sending you (?:to|back))\b", re.I)
 _CONSEQUENCE = re.compile(
     r"\b(?:handcuffs?|cuff (?:him|her)|(?:in|into) custody|take (?:him|her) (?:into custody|back|in)|"
     r"remand(?:ed)?|under arrest|revok(?:e|ed|ing) (?:his|her|your) bond|bond (?:is )?revoked)\b", re.I)
@@ -647,19 +646,9 @@ _SENTENCING = re.compile(
     r"going to (?:give|send|put)|put you (?:in|on)|you(?:'re| are) going to)\b", re.I)
 _LEAD_FILLER = re.compile(r"^(?:all|right|okay|ok|alright|um+|uh+|well|now)[,.!?]*$", re.I)
 # The hook (Nathan 2026-09-29: "it should start with her saying why are you
-# going to a church thinking its okay to break in with a crowbar"): the first
-# HOOK_S of the Short must be Boyd saying a word that names what the person did
-# or calls it out. A greeting, a name, paperwork or "why are you here?" has none.
-_ACT = re.compile(
-    r"\b(?:crowbar|break(?:s|ing)? (?:in|into)|broke (?:in|into)|burglar\w*|trespass\w*|steal\w*|stole\w*|"
-    r"theft|thief|rob(?:bed|bing|bery)?|shoplift\w*|lock|locked|tak(?:e|es|ing)|took|belong\w*|not yours|"
-    r"children|kids?|taking care|neglect\w*|abandon\w*|"
-    r"drunk|drinking|alcohol|intoxicated|drugs?|meth\w*|cocaine|crack|marijuana|weed|fentanyl|heroin|pills|"
-    r"positive|urine|guns?|firearms?|weapons?|knife|shot|shoot\w*|stabb?\w*|assault\w*|hit|hitting|punch\w*|"
-    r"beat|beating|chok\w*|strangl\w*|kill\w*|threat\w*|driving|drove|dwi|dui|crash\w*|speeding|fled|flee\w*|"
-    r"evad\w*|ran|escap\w*|abscond\w*|warrants?|arrest\w*|violat\w*|report(?:ed|ing)?|curfew|monitor|"
-    r"lie|lied|lies|lying|liar|fake|forg\w*|fraud\w*|excuses?|believe|stalk\w*|harass\w*|victim|"
-    r"restitution|damag\w*|vandal\w*|burn\w*|fire|tattoo|stolen)\b", re.I)
+# going to a church thinking its okay to break in with a crowbar"): the brain
+# picks the line; code only rejects an opening that is plainly not one
+# (hook_problem).
 _PAPERWORK = re.compile(
     r"\b(?:state your name|for the record|raise your right hand|solemnly swear|cause number|"
     r"(?:we(?:'re| are)|here) on (?:a|the) motion|good (?:morning|afternoon))\b", re.I)
@@ -1141,10 +1130,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                 opener_obj = questions[-1]
             elif press:
                 opener_obj = press[0]
-        lead = 0
-        while lead < len(opener_obj.words) - 1 and _LEAD_FILLER.match(opener_obj.words[lead].w):
-            lead += 1
-        split = _split_before(lines, opener_obj, lead)
+        split = _split_before(lines, opener_obj, _lead_len(opener_obj))
         # the split replaces the line in the list: a reference to it must follow
         # (a banger that starts on "All right. Why ...?" raised StopIteration)
         first_obj = split if first_obj is opener_obj else first_obj
@@ -1180,7 +1166,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         ending_last = ending
         # complete the jail / consequence sentence the captions broke on a
         # pause; a catch ends exactly on the finder's end quote
-        while (ending_kind != "catch" and not _END.search(lines[ending_last].words[-1].w)
+        while (ending_kind != "catch" and not _ends_sentence(lines[ending_last], words)
                and ending_last + 1 < len(lines)
                and lines[ending_last + 1].window == window
                and lines[ending_last + 1].start - lines[ending_last].end <= 1.5
@@ -1263,7 +1249,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         cold: list[int] = []
         if choose is not None:
             kept, brain_note, strategy, cold = _brain_cut(
-                choose, lines, kept, opener, opener_last, ending, ending_last, window, speakers, dur, MIN_S, hi_s,
+                choose, lines, kept, opener, ending_last, window, speakers, dur, MIN_S, hi_s,
                 words=words, watch=watch)
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
@@ -1447,11 +1433,11 @@ def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None
     return out
 
 
-def _brain_cut(choose, lines, rule_kept, opener, opener_last, ending, ending_last, window, speakers,
+def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                dur, lo_s, hi_s, words=None, watch=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
     Each run of adjacent lines counts as one stretch. Returns (keep, note,
-    strategy); strategy is {} when the rule cut stands."""
+    strategy, cold open lines); strategy is {} when the rule cut stands."""
     # The whole hearing around the banger, through Boyd's ruling: the best
     # ending is often minutes after the rule editor's. Capped so the brief
     # stays readable.
@@ -1601,9 +1587,9 @@ def _hook_span(lines: list[_Line], k: int, speakers: dict | None, words: Sequenc
 
 
 def hook_problem(first: Sequence[_Line], speakers: dict | None) -> str | None:
-    """Why the Short's opening is not a hook, or None: the first HOOK_S s must
-    be Boyd speaking a line that names the act or calls it out (_ACT) - not a
-    greeting, a name, paperwork, an acknowledgment or a bare question."""
+    """Why the Short's opening is not a hook, or None. The brain picked the
+    line; this rejects only what is plainly not one: someone other than Boyd,
+    under a second of speech, a greeting, paperwork or an acknowledgment."""
     if not first:
         return "the Short has no opening line"
     first = [_trim_lead(first[0])] + list(first[1:])
@@ -1611,13 +1597,10 @@ def hook_problem(first: Sequence[_Line], speakers: dict | None) -> str | None:
     who = _line_speaker(first[0], speakers)
     if speakers and who != _BOYD:
         return f"the Short opens on {who}'s line ('{censor(text)[:50]}'), not Boyd naming the act"
-    if first[-1].end - first[0].start < min(HOOK_S, 1.0):
+    if first[-1].end - first[0].start < 1.0:
         return f"the opening line ('{censor(text)[:50]}') is too short to hook"
     if _ACK.fullmatch(text.strip()) or _PROCEDURE.search(text) or _PAPERWORK.search(text):
         return f"the Short opens on filler or paperwork ('{censor(text)[:50]}')"
-    if not _ACT.search(text.replace("’", "'")):
-        return (f"the Short opens on '{censor(text)[:60]}', which never says what the person did - "
-                f"the first {HOOK_S:.0f} s must be Boyd naming the act")
     return None
 
 

@@ -174,8 +174,8 @@ def test_only_the_first_segments_may_be_out_of_order():
 @pytest.mark.parametrize("text", [
     "Good morning, we are here on the motion to revoke your probation today.",   # greeting / paperwork
     "All right.",                                                                  # filler
-    "Why are you here today?",                                                     # bare question
-    "Tell me what happened at the church on Sunday night after they closed.",   # no act named
+    "Please call the office.",                                                     # reporting instructions
+    "No.",                                                                         # too short / acknowledgment
 ])
 def test_a_filler_opening_is_not_a_hook(text):
     lines = [("boyd", text)] + SCRIPT[1:]
@@ -184,36 +184,39 @@ def test_a_filler_opening_is_not_a_hook(text):
     assert editor.hook_problem([lns[0]], speakers)
 
 
-def test_the_act_named_by_boyd_is_a_hook_and_a_lawyer_naming_it_is_not():
+def test_boyds_line_is_a_hook_and_a_lawyers_is_not():
+    """The brain picks the hook; code does not second-guess it with a word
+    list (its "act" vocabulary had to be patched per case)."""
     case, words, speakers = script_case()
     lns = editor._banger_lines(case, words, speakers)
     by_text = {ln.text: ln for ln in lns}
     assert editor.hook_problem([by_text[HOOK]], speakers) is None
+    assert editor.hook_problem([by_text[SCRIPT[1][1]]], speakers) is None
     assert "not Boyd" in editor.hook_problem([by_text[SCRIPT[2][1]]], speakers)
 
 
 def test_the_brain_repicks_when_its_hook_is_filler():
     case, words, speakers = script_case()
     log: list[str] = []
-    hooks = iter([SCRIPT[0][1], SCRIPT[1][1], HOOK])
+    hooks = iter([SCRIPT[0][1], SCRIPT[2][1], HOOK])
 
     def choose(rows, err):
         return chooser(STORY, next(hooks), log)(rows, err)
 
     plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers, choose=choose)
     assert plan.ok, plan.refusal
-    assert log[0] == "" and ("filler or paperwork" in log[1] or "never says what" in log[1])
-    assert "never says what" in log[2]                                          # "Tell me what happened ..."
+    assert log[0] == "" and "filler or paperwork" in log[1]
+    assert "not Boyd" in log[2]                                                 # the lawyer's line
     assert plan.beats[0]["text"] == HOOK
 
 
-def test_a_brain_that_never_names_the_act_falls_back_with_the_reason():
+def test_a_brain_that_keeps_picking_filler_falls_back_with_the_reason():
     case, words, speakers = script_case()
     plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers,
-                             choose=chooser(STORY, SCRIPT[1][1]))
+                             choose=chooser(STORY, SCRIPT[0][1]))
     assert plan.ok, plan.refusal
     note = next(n for n in plan.notes if n.startswith("Edit:"))
-    assert "rule cut (brain cut rejected" in note and "never says what" in note
+    assert "rule cut (brain cut rejected" in note and "filler or paperwork" in note
     assert not plan.cold_open
 
 

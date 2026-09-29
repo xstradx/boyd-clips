@@ -114,14 +114,6 @@ def _find_span(quote: str, words: list, after_token: int = 0) -> tuple[int, int]
     return None
 
 
-def _locate(quote: str, words: list, after: int = 0) -> int | None:
-    """Index of the caption word holding the first token of `quote`, or None."""
-    flat, owner = _tokens(words)
-    start_tok = next((k for k, o in enumerate(owner) if o >= after), len(flat))
-    span = _find_span(quote, words, start_tok)
-    return owner[span[0]] if span else None
-
-
 def render_window(words: list) -> str:
     lines, cur, t0 = [], [], None
     for w in words:

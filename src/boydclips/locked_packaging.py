@@ -166,8 +166,9 @@ def _heard(term: str, text_norm: str) -> bool:
     return False
 
 
-_DUR = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
-                  r"eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ](one|two|three|four|five|"
+# Numbers from the one word map above (a separate copy here missed "thirteen" .. "nineteen").
+_NUM_ALT = "|".join(sorted(_NUMBER_WORDS, key=len, reverse=True))
+_DUR = re.compile(rf"\b(\d+|{_NUM_ALT})(?:[- ](one|two|three|four|five|"
                   r"six|seven|eight|nine))?[- ](day|month|year)s?\b", re.I)
 
 
