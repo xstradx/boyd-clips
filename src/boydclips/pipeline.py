@@ -13,18 +13,16 @@ from __future__ import annotations
 import contextlib
 import json
 import logging
-import math
 import os
 import re
 import shutil
 import time
 import traceback
-import tempfile
 from datetime import date
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, readiness, render, render_watch, thumbnail, short_thumbnail
+from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, readiness, render, render_watch
 from .analyze import Analyzer, RefusalError
 from .censor import censor
 from .config import SPEC_VERSION, Config, load_config
@@ -38,36 +36,10 @@ from .transcribe import get_transcript, hhmmss
 
 log = logging.getLogger("boydclips")
 
-VERTICAL_DIRECTIVE_FIELDS = {
-    "hook_text", "top_output_s", "bottom_output_s", "top_crop", "bottom_crop", "direction_model",
-}
-
 from .upload_packaging import desktop
 
 REVIEW_INBOX = desktop() / "Boyd Clips" / "01 - Ready to Review"
 BOYD_TODAY_INBOX = desktop() / "BOYD TODAY"
-
-
-def validate_vertical_directive(directive: Any, configured_model: str) -> dict[str, Any]:
-    """Accept a Short-thumbnail recipe only from the configured production brain.
-
-    2026-09-16: this compared against the literal "gpt-5.6-sol". That named an
-    unreachable brain, so a recipe the configured model actually produced was
-    refused before it could be built. The rule is "the configured model directed
-    it, and no stage substituted another one" — a record naming anything else
-    still refuses, Sol included.
-    """
-    data = dict(directive)
-    missing = sorted(VERTICAL_DIRECTIVE_FIELDS - set(data))
-    if missing:
-        raise ValueError(f"approved vertical thumbnail directive invalid; missing={missing}")
-    got = str(data.get("direction_model") or "")
-    if got != configured_model:
-        raise ValueError(
-            "approved vertical thumbnail directive was directed by "
-            f"{got or 'an unrecorded model'}, not the configured {configured_model}"
-        )
-    return data
 
 
 class TooShortError(longform.LongformHold):
@@ -1087,62 +1059,15 @@ class Pipeline:
 
     def _short_only_cover(self, source: Path, offset: float, case: dict[str, Any],
                           review_dir: Path, pkg: dict[str, Any], short_path: Path) -> dict[str, Any]:
-        """One vertical cover, prepared for generation (nothing generated here).
-
-        Default: the Moore-recipe cover step from the real frame, PENDING until
-        `boyd thumbs ... --approve`. The local compositor below it runs only
-        with packaging.thumbnail.local_compositor on (rejected 2026-09-24)."""
-        from PIL import Image
-        from . import packaging_art
-
+        """One vertical cover step from the real frame (the Moore recipe),
+        PENDING until `boyd thumbs ... --approve`; nothing is generated here."""
+        from . import cover_gen
         cfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
-        if not cfg.get("local_compositor"):
-            from . import cover_gen
-            try:
-                cover_gen.prepare(source, offset, case, pkg, review_dir, cfg,
-                                  landscape=False, cover=True)
-            except ValueError as exc:
-                raise EditorialHoldError(f"Short cover cannot be prepared: {exc}") from exc
-            return cover_gen.bind_cover(review_dir, pkg, short_path)
-        tiles = render.detect_tile_crops(source)
-        if tiles is None:
-            raise EditorialHoldError("Short cover needs identifiable Boyd and defendant tiles")
-        anchor = float(case.get("packaging_frame_s", case.get("hook_start_s", case["start_s"])))
-        with tempfile.TemporaryDirectory(prefix="short-cover-", dir=review_dir) as temp:
-            work = Path(temp)
-            frame = thumbnail._sharpest_frame(source, max(0, anchor - offset),
-                                               float(cfg.get("search_window_s", 6)),
-                                               int(cfg.get("frame_samples", 9)), work)
-            side, side_source = thumbnail._judge_tile_side(frame, tiles, cfg)
-            candidates = list(work.glob("cand_*.png")) or [frame]
-            try:
-                frame = packaging_art.choose_frame(candidates, tiles[0 if side == "left" else 1])
-            except ModuleNotFoundError as exc:
-                if exc.name != "mediapipe":
-                    raise
-                log.warning("  cover: expression ranking unavailable; using measured sharpest source frame")
-            crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
-            with Image.open(frame) as raw:
-                subjects = [raw.crop((x, y, x + w, y + h)).convert("RGB") for w, h, x, y in crops]
-            boyd, defendant = subjects if side == "left" else subjects[::-1]
-            boyd = boyd.crop((0, 0, boyd.width, round(boyd.height * .93)))
-            defendant = defendant.crop((0, 0, defendant.width, round(defendant.height * .93)))
-            faces = {role: packaging_art.subject_face(image, role)
-                     for role, image in (("boyd", boyd), ("defendant", defendant))}
-            paths = {}
-            for role, image in (("boyd", boyd), ("defendant", defendant)):
-                path = review_dir / f"packaging-{role}.png"
-                image.save(path)
-                paths[role] = str(path.resolve())
-            source_frame = review_dir / "packaging-source.png"
-            shutil.copy2(frame, source_frame)
-        subjects_record = {"faces": faces, "source_frame": str(source_frame.resolve()),
-                           "source_search_anchor_s": anchor, "boyd": paths["boyd"],
-                           "defendant": paths["defendant"], "subject_side": side,
-                           "side_source": side_source}
-        (review_dir / "packaging-subjects.json").write_text(
-            json.dumps(subjects_record, ensure_ascii=False, indent=2), encoding="utf-8")
-        return short_thumbnail.build_default(review_dir, pkg["short_cover_text"], short_path)
+        try:
+            cover_gen.prepare(source, offset, case, pkg, review_dir, cfg, landscape=False, cover=True)
+        except ValueError as exc:
+            raise EditorialHoldError(f"Short cover cannot be prepared: {exc}") from exc
+        return cover_gen.bind_cover(review_dir, pkg, short_path)
 
     def _write_short_only_manifest(self, review_dir: Path, docket: discover.Docket,
                                    case: dict[str, Any], source: Path, offset: float,
@@ -1150,34 +1075,15 @@ class Pipeline:
         short = result["short"]
         vertical = result["vertical_source"]
         cover = short["vertical_thumbnail"]
-        # Edit ranges are review pointers, not proof of a meaningful exchange.
-        # Only a person who reviews the finished cut can record an interaction PASS.
-        raw_ranges = (short.get("edit_plan") or {}).get("segments") or []
-        source_ranges: list[dict[str, float]] = []
-        for row in raw_ranges:
-            if not isinstance(row, (list, tuple)) or len(row) != 2:
-                continue
+        # The source ranges the Short keeps, for the reviewer to check against the stream.
+        source_ranges = []
+        for row in (short.get("edit_plan") or {}).get("segments") or []:
             try:
                 start_s, end_s = float(row[0]), float(row[1])
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, IndexError):
                 continue
-            if (math.isfinite(start_s) and math.isfinite(end_s)
-                    and float(case["start_s"]) <= start_s < end_s <= float(case["end_s"])):
-                source_ranges.append({"start_s": start_s, "end_s": end_s})
-        source_ranges_valid = bool(source_ranges) and len(source_ranges) == len(raw_ranges)
-        interaction_review = {
-            "status": "HOLD", "release_ready": False,
-            "reason": ("Awaiting reviewer PASS on the actual interaction, context, and payoff"
-                       if source_ranges_valid else
-                       "Missing or invalid edit-plan source timestamps; reviewer evidence cannot be verified"),
-            "pass_requires": ("Reviewer identifies a claim or question and response or decision "
-                              "in the finished Short, cites each source start_s/end_s, and confirms "
-                              "enough context and a complete payoff"),
-            "candidate_source_ranges": source_ranges,
-            "source_ranges_valid": source_ranges_valid,
-            "reviewer": None, "reviewed_at": None,
-            "claim_or_question": None, "response_or_decision": None,
-        }
+            if float(case["start_s"]) <= start_s < end_s <= float(case["end_s"]):
+                source_ranges.append((start_s, end_s))
         manifest = {"spec_version": SPEC_VERSION, "workflow": "short_only",
                     "status": "candidate", "review_required": True, "generated_at": _now(),
                     "source": {"video_id": docket.video_id, "url": docket.url,
@@ -1191,7 +1097,6 @@ class Pipeline:
                              "end_s": case["end_s"], "story_windows": case.get("story_windows")},
                     "packaging": pkg, "short_editor": result.get("short_editor"),
                     "packaging_held": result.get("packaging_held"),
-                    "interaction_review": interaction_review,
                     "presentation": {"wrapper": False, "narration": False,
                                      "added_sfx": "end card whoosh", "end_card": "FULL VIDEO OUT NOW",
                                      "karaoke": "red", "punch_ins": True},
@@ -1205,15 +1110,9 @@ class Pipeline:
         (review_dir / "manifest.json").write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         lines = [f"SHORT-ONLY REVIEW — {docket.video_id}",
-                  f"Case: {result['case_key']}", "Status: local candidate; editorial review required",
-                  "Interaction editorial status: HOLD; no reviewer PASS recorded.",
-                  "Technical QC does not establish a discussion-worthy courtroom interaction.",
-                  "Reviewer PASS requires a source-timestamped claim or question and response or decision, "
-                  "enough context and a complete payoff. HOLD a one-sided lecture or warning.",
-                  ("Candidate source ranges (review pointers, not editorial proof): "
-                   + ", ".join(f"{row['start_s']:.3f}-{row['end_s']:.3f}s" for row in source_ranges)
-                   if source_ranges_valid else
-                   "Source timestamp evidence missing or invalid; interaction stays HOLD."),
+                  f"Case: {result['case_key']}",
+                  ("Source ranges kept: " + ", ".join(f"{a:.3f}-{b:.3f}s" for a, b in source_ranges)
+                   if source_ranges else "Source ranges kept: none recorded in the edit plan"),
                   f"Source: {docket.url}", f"Source section: {source.resolve()} (offset {offset:.3f}s)",
                  f"Short: short.mp4 ({short['duration_s']:.3f}s)",
                  f"Title candidate: {short['title']}",
@@ -1224,10 +1123,7 @@ class Pipeline:
                  "Vertical source: vertical_source.mp4 (full downloaded case section)",
                  "Edit plan: short_plan.json and short_plan.txt",
                  f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
-                 *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch")),
-                 "Presentation: red karaoke, punch-ins, FULL VIDEO OUT NOW end card + whoosh; no wrapper narration",
-                 "Review complete Short and cover at phone size with audio before release.",
-                 "No upload or publication was performed."]
+                 *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch"))]
         (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def _copy_review_package(self, review_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
@@ -1401,22 +1297,13 @@ class Pipeline:
             f"THUMB_C: {pair_text('C', 'thumbnail_text')}",
             "FILES:",
             *(f"- {name}" for name in files),
-            f"RECOMMENDED_PAIR: {recommended} (review before approval)",
-            "LAYOUT_A: large closeups and red arrow on defendant",
-            f"YELLOW_A: {censor(', '.join((pairs.get('A') or {}).get('thumbnail_yellow_words') or []))}",
-            "LAYOUT_B: Boyd speaks; arrow identifies defendant",
-            "LAYOUT_C: red top banner; defendant dominant with Boyd inset",
-            "SHORT_COVER: Moore reference; Boyd top, defendant bottom, large faces, huge white/red 2-4 word stamp",
-            "MATCHED COPY: Keep each reviewed title with its source-backed image. "
-            "Reject unsupported claims, invented quotes, and missing legal context.",
-            "UPLOAD: ONE video. Test & Compare with matched A/B/C on that video. "
-            "If unavailable, use the approved selected pair and save the other images. "
-            "Never upload three videos to fake a test.",
+            f"RECOMMENDED_PAIR: {recommended}",
+            f"SHORT_COVER: {censor(str(pkg.get('short_cover_text') or 'UNKNOWN').strip())}",
         ]
         path = review_dir / "PACKAGING.txt"
         path.write_text("\n".join(lines), encoding="utf-8")
-        suggestion = (f"Recommendation: title {recommended} + {images[recommended] or recommended + ' image'} "
-                      "from PACKAGING.txt; " if recommended in pairs else "No A/B/C recommendation yet; ")
+        suggestion = (f"Recommended: title {recommended} + {images[recommended] or recommended + ' image'} "
+                      "(PACKAGING.txt).\n" if recommended in pairs else "No A/B/C recommendation yet.\n")
         short_steps = ""
         if (review_dir / "short.mp4").is_file():
             short_title = censor(str(pkg.get("short_title") or "UNKNOWN").strip())
@@ -1435,15 +1322,10 @@ class Pipeline:
                 "Description: SHORT_DESCRIPTION.txt - replace PASTE-LONG-FORM-URL-HERE "
                 "with the long-form's URL first.\n")
         (review_dir / "UPLOAD.txt").write_text(
-            "Upload longform.mp4 ONCE. Reuse its video ID on every retry.\n"
+            "Upload longform.mp4 once. Not Made for Kids.\n"
             + suggestion
-            + "approve the selected pair before upload. Not Made for Kids.\n"
-            "In YouTube Studio, check Test & Compare / A/B testing on that same video.\n"
-            "Use matched title + thumbnail variants A, B, C. Verify the saved/running test.\n"
-            "If unavailable (including thumbnail-only tests that cannot keep titles matched), "
-            "use the approved selected pair. Keep the other images in this Desktop case folder.\n"
-            "Never make three uploads, rotate thumbnails pretending it is a test, or rewrite titles.\n"
-            "A separately requested Short is a different asset, not an A/B/C test upload.\n"
+            + "Test & Compare on that one video with the matched title + thumbnail pairs A, B, C. "
+            "If it is unavailable, post the recommended pair.\n"
             + short_steps,
             encoding="utf-8")
         return path
@@ -1835,8 +1717,6 @@ class Pipeline:
             "description": "", "duration_s": sh_duration, "source_case_key": case_key,
             "edit_plan": plan.as_dict(), "vertical_thumbnail_required": True, "vertical_thumbnail": None,
         }
-        result["short"]["vertical_thumbnail"] = self._produce_short_vertical_thumbnail(
-            sh_path, case.get("approved_vertical_thumbnail"), review_dir)
 
     # ------------------------------------------------------- short: helpers
 
@@ -2007,35 +1887,6 @@ class Pipeline:
             gate("loudness", False, f"measure failed: {exc}")
         return gates
 
-    def _produce_short_vertical_thumbnail(self, short_path: Path, directive: Any,
-                                          review_dir: Path) -> dict[str, Any] | None:
-        """Consume an explicit configured-brain-approved local recipe; never spend credits.
-
-        This stacks two frames locally (short_thumbnail.build) - a compositor,
-        so it only runs with packaging.thumbnail.local_compositor on. By default
-        the cover is the generated one bound in _default_short_cover."""
-        if not (self.cfg.get("packaging.thumbnail", {}) or {}).get("local_compositor"):
-            return None
-        if (review_dir/'packaging-subjects.json').is_file():
-            return None  # The locked source-portrait cover is made after the Short.
-        if not directive:
-            return None
-        directive = validate_vertical_directive(
-            directive, str(self.cfg.require("packaging.thumbnail.direct.model"))
-        )
-        frames = review_dir / "short_thumbnail_frames"
-        frames.mkdir(parents=True, exist_ok=True)
-        top_t, bottom_t = float(directive["top_output_s"]), float(directive["bottom_output_s"])
-        top = render.extract_thumbnail(short_path, top_t, frames / "top.jpg")
-        bottom = render.extract_thumbnail(short_path, bottom_t, frames / "bottom.jpg")
-        record = short_thumbnail.build(top, bottom, str(directive["hook_text"]),
-                                       review_dir / "short_thumbnail_vertical.jpg", short_path=short_path,
-                                       top_crop=tuple(directive["top_crop"]), bottom_crop=tuple(directive["bottom_crop"]),
-                                       direction_model=str(directive["direction_model"]))
-        record["source_timecodes"] = {"top_output_s": top_t, "bottom_output_s": bottom_t}
-        Path(record["file_path"]).with_suffix(".json").write_text(json.dumps(record, indent=2), encoding="utf-8")
-        return record
-
     def _title_short(self, pkg: dict[str, Any], result: dict[str, Any]) -> None:
         """The Short takes the package's title. A cover that sells something the
         Short never shows (angle_match) holds the packaging, not the render."""
@@ -2059,13 +1910,6 @@ class Pipeline:
         validate(pkg)
         short = result['short']
         short['vertical_thumbnail_required'] = True
-        if (self.cfg.get("packaging.thumbnail", {}) or {}).get("local_compositor"):
-            # Rejected 2026-09-24 ("you ruined those short thumbnails"); comparison only.
-            from .packaging_art import COVER_LAYOUT
-            short['vertical_thumbnail_layout'] = COVER_LAYOUT
-            short['vertical_thumbnail'] = short_thumbnail.build_default(
-                review_dir, pkg['short_cover_text'], Path(short['file_path']))
-            return
         from . import cover_gen
         short['vertical_thumbnail'] = cover_gen.bind_cover(review_dir, pkg, Path(short['file_path']))
 
@@ -2132,22 +1976,15 @@ class Pipeline:
         log.warning("  already made (%s) - reopening: %s", why, revisit)
 
     def _produce_thumbnail(self, source: Path, offset: float, case: dict[str, Any],
-                           pkg: dict[str, Any], review_dir: Path) -> dict[str, str]:
-        """Build a fresh image; never accept an old file after a failed rebuild."""
+                           pkg: dict[str, Any], review_dir: Path) -> dict[str, Any]:
+        """Prepare the A/B/C generation from real frames (the Moore recipe).
+
+        Writes prompts, frames and hashes and STOPS at "generation pending";
+        `boyd thumbs ... --approve` generates, behind the spend gate."""
         from . import cover_gen, locked_packaging
         if pkg.get("packaging_mode") != locked_packaging.VERSION:
-            raise RuntimeError(f"thumbnails need locked A/B/C packaging, got "
-                               f"{pkg.get('packaging_mode')!r} (older packaging routes were removed 2026-09-29)")
+            raise RuntimeError("thumbnails are prepared only for a locked A/B/C package")
         tcfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
-        if tcfg.get("local_compositor"):
-            # Rejected 2026-09-24; only for side-by-side comparison. Publish
-            # refuses its output.
-            log.warning("  thumbnail: packaging.thumbnail.local_compositor is ON - "
-                        "compositor output is not publishable")
-            return thumbnail.build_locked_pairs(source, offset, case, pkg, review_dir, tcfg)
-        # Default: generation from real frames (the Moore recipe), behind
-        # the spend gate. This writes prompts, frames and hashes and STOPS
-        # at "generation pending"; `boyd thumbs ... --approve` generates.
         prepared = cover_gen.prepare(source, offset, case, pkg, review_dir, tcfg)
         return cover_gen.pending_block(prepared, pkg)
 
@@ -3069,49 +2906,6 @@ def nearest_face(inside: list[tuple[float, float, float, float, float]], ref: Se
     return min(near, key=lambda f: abs(f[1] - fx) + abs(f[2] - fy), default=None)
 
 
-def split_thumbnail_quote(pkg: dict[str, Any]) -> tuple[str, str]:
-    """Split the thumbnail quote into its white and yellow halves.
-
-    spec/PACKAGING.md §Thumbnails rule 4: "The emotionally loaded half of the
-    sentence goes yellow, the setup stays white — `This` / `cop was lying!`.
-    Split mid-sentence, not by line."
-
-    Which half is the loaded one is a judgement about meaning, so it comes from
-    the packaging model as `thumbnail_quote_yellow` and is accepted only when it
-    is a real suffix of the quote — otherwise the two fields disagree and the
-    rendered thumbnail would not be the quote the manifest records.
-
-    The fallback is a word-count midpoint. It is mechanical and will sometimes
-    colour the wrong clause, so it warns rather than passing itself off as the
-    house style.
-    """
-    quote = (pkg.get("thumbnail_quote") or "").strip()
-    if not quote:
-        raise ValueError("packaging produced no thumbnail_quote")
-
-    yellow = (pkg.get("thumbnail_quote_yellow") or "").strip()
-    if yellow and quote.endswith(yellow) and len(yellow) < len(quote):
-        return quote[: -len(yellow)].strip(), yellow
-
-    if yellow:
-        log.warning(
-            "  thumbnail: thumbnail_quote_yellow (%r) is not a suffix of "
-            "thumbnail_quote (%r) — falling back to a midpoint split", yellow, quote,
-        )
-    else:
-        log.warning(
-            "  thumbnail: packaging returned no thumbnail_quote_yellow — "
-            "splitting at the midpoint, which may colour the wrong clause "
-            "(spec/PACKAGING.md rule 4)"
-        )
-
-    words = quote.split()
-    cut = max(1, len(words) // 2)
-    return " ".join(words[:cut]), " ".join(words[cut:])
-
-
-# Schema enum values are machine tokens; naive title-casing put literal
-# "Other before Judge Stephanie Boyd" into a published description.
 PROCEEDING_LABELS = {
     "arraignment": "An arraignment",
     "plea": "A plea hearing",

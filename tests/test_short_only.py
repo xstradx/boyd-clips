@@ -189,25 +189,14 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
     assert manifest["presentation"]["added_sfx"] == "end card whoosh"
     assert manifest["presentation"]["end_card"] == "FULL VIDEO OUT NOW"
     assert manifest["presentation"]["wrapper"] is False and manifest["presentation"]["narration"] is False
-    interaction = manifest["interaction_review"]
-    assert interaction["status"] == "HOLD"
-    assert interaction["release_ready"] is False
-    assert interaction["source_ranges_valid"] is True
-    assert interaction["candidate_source_ranges"] == [{"start_s": 110.0, "end_s": 146.0}]
-    assert interaction["reviewer"] is None
-    assert interaction["claim_or_question"] is None
-    assert interaction["response_or_decision"] is None
-    assert "cites each source start_s/end_s" in interaction["pass_requires"]
     review_text = (review / "REVIEW.txt").read_text(encoding="utf-8")
-    assert "Interaction editorial status: HOLD; no reviewer PASS recorded" in review_text
-    assert "Technical QC does not establish" in review_text
-    assert "source-timestamped claim or question and response or decision" in review_text
+    assert "interaction_review" not in manifest
     assert "110.000-146.000s" in review_text
     assert not (review / "longform.mp4").exists()
     assert not list(review.glob("[ABC].png"))
 
 
-def test_short_only_missing_source_timestamps_remains_editorial_hold(tmp_path):
+def test_short_only_review_says_when_no_source_ranges_were_recorded(tmp_path):
     pipe = object.__new__(pipeline.Pipeline)
     review = tmp_path / "review"
     review.mkdir()
@@ -230,15 +219,7 @@ def test_short_only_missing_source_timestamps_remains_editorial_hold(tmp_path):
         review, docket, {"start_s": 100, "end_s": 160}, source, 90,
         {"short_cover_text": "REAL WORDS"}, result,
     )
-    manifest = json.loads((review / "manifest.json").read_text(encoding="utf-8"))
-    interaction = manifest["interaction_review"]
-    assert interaction["status"] == "HOLD"
-    assert interaction["release_ready"] is False
-    assert interaction["source_ranges_valid"] is False
-    assert interaction["candidate_source_ranges"] == []
-    assert "Missing or invalid edit-plan source timestamps" in interaction["reason"]
-    assert "Source timestamp evidence missing or invalid" in (
-        review / "REVIEW.txt").read_text(encoding="utf-8")
+    assert "Source ranges kept: none recorded" in (review / "REVIEW.txt").read_text(encoding="utf-8")
 
 
 def test_short_only_refuses_a_mid_thought_ending(tmp_path, monkeypatch):

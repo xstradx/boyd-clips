@@ -63,19 +63,11 @@ def case_tags(base: Iterable[str], case: dict[str, Any], package: dict[str, Any]
             candidates.append(tag)
 
     if not has_case_specific_tag(candidates):
-        name_tokens = set(re.findall(r"[a-z0-9]+", str(case.get("defendant_name") or "").lower()))
-        stop = {
-            "judge", "boyd", "court", "courtroom", "asked", "says", "said", "what", "when",
-            "where", "which", "with", "that", "this", "from", "into", "after", "before",
-            "their", "there", "about", "video", "hearing", "texas", "bexar", "county",
-        }
-        words = [
-            word for word in re.findall(r"[a-z0-9]+", str(package.get("longform_title") or "").lower())
-            if len(word) >= 4 and word not in stop and word not in name_tokens
-        ]
-        phrase = " ".join(dict.fromkeys(words[:2]))
-        if phrase:
-            candidates.append(phrase)
+        # The transcript-checked violation ("broke into a church"), never
+        # words lifted from the title ("puts blamed", "keeps failing").
+        violation = " ".join(str((package.get("fields") or {}).get("violation") or "").lower().split())
+        if violation:
+            candidates.append(violation)
 
     out: list[str] = []
     used = 0

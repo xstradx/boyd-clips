@@ -388,61 +388,6 @@ def test_sol_session_budget_stops_thumbnail_retries(tmp_path, monkeypatch):
     assert not m["complete"]
 
 
-def test_build_direct_resolves_the_quote_splitter(monkeypatch, tmp_path):
-    """build_direct referenced split_thumbnail_quote without importing it
-    (NameError on the first real run). It must resolve and hand a case dict
-    with the split quote to thumb_direct.run_case."""
-    import sys
-    import types
-    from boydclips import thumbnail as T
-    seen = {}
-
-    def fake_run_case(case, out_dir, work, args, runner=None, cfg=None, case_dict=None):
-        seen.update(case_dict)
-        out_dir.mkdir(parents=True, exist_ok=True)
-        finals = {}
-        for label in "ABC":
-            path = out_dir / f"{label}.jpg"
-            path.write_bytes(b"x")
-            finals[label] = str(path)
-        return {"finals": finals, "contact_sheet": None, "complete": True,
-                "images_generated_total": 3}
-    monkeypatch.setitem(sys.modules, "thumb_direct", types.SimpleNamespace(run_case=fake_run_case))
-    pkg = {"thumbnail_quote": "This cop was lying!", "thumbnail_quote_yellow": "was lying!", "description": "d"}
-    case = {"case_key": "vid:10", "start_s": 10.0, "end_s": 100.0, "hook_start_s": 40.0, "defendant_name": "X Y"}
-    res = T.build_direct(tmp_path / "src.mp4", 0.0, case, pkg, tmp_path, {"mode": "direct_gen", "direct": {}})
-    assert res and res["mode"] == "direct_gen" and res["file_path"].endswith("A.jpg")
-    assert res["complete"] and res["images_generated_total"] == 3
-    assert seen["white"] and seen["yellow"] and seen["defendant"] == "X Y"
-
-
-# ---- 2026-09-06: the extractor handed Boyd's tile over as the defendant ----
-
-def test_build_direct_work_key_is_unique_per_case(monkeypatch, tmp_path):
-    """Without a case_key every route case shared thumbwork/case and reused
-    the first case's extracted defendant. The source file's stem is unique."""
-    import sys
-    import types
-    from boydclips import thumbnail as T
-    seen = {}
-
-    def fake_run_case(case, out_dir, work, args, runner=None, cfg=None, case_dict=None):
-        seen["key"] = case
-        out_dir.mkdir(parents=True, exist_ok=True)
-        finals = {}
-        for label in "ABC":
-            path = out_dir / f"{label}.jpg"
-            path.write_bytes(b"x")
-            finals[label] = str(path)
-        return {"finals": finals, "contact_sheet": None, "complete": True,
-                "images_generated_total": 3}
-    monkeypatch.setitem(sys.modules, "thumb_direct", types.SimpleNamespace(run_case=fake_run_case))
-    pkg = {"thumbnail_quote": "This cop was lying!", "thumbnail_quote_yellow": "was lying!", "description": "d"}
-    case = {"start_s": 8340.0, "end_s": 9465.0, "hook_start_s": 8400.0, "defendant_name": "X Y"}
-    T.build_direct(tmp_path / "dAKO7myCd-g_8340_8296-9488.mp4", 0.0, case, pkg, tmp_path, {"direct": {}})
-    assert seen["key"] == "dAKO7myCd-g_8340_8296-9488"
-
-
 def test_boyd_tile_is_the_one_that_matches_her_reference():
     import thumb_direct as TD
     assert TD.boyd_tile_index([0.61, 0.12]) == 0

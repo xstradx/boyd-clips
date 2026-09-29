@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import pytest
 from PIL import Image
 
-from boydclips import locked_packaging as locked, thumbnail, readiness, upload_packaging
+from boydclips import locked_packaging as locked, readiness, upload_packaging
 from boydclips.transcribe import Transcript, Word
 
 
@@ -48,9 +48,6 @@ def test_porus_copy_keeps_context_and_legacy_receipt():
     assert 'Orders Prison Time After a protective order violation' in b['title']
     assert "Now You're Going to Prison" in c['title']
     assert pkg['short_cover_text']=='FOUR YEARS'
-    old=locked._legacy_build({'violation':'you kept contacting her',
-                              'outcome':'four years in prison','hook_line':'Why are you texting her?'},text)
-    assert locked.validate(old)['C']['thumbnail_text']=='VIOLATED NO-CONTACT ORDER'
     with pytest.raises(ValueError,match='2-5'):
         locked.build({**fields,'hook_line':'Then why are you texting her all those times?'},text)
 
@@ -144,24 +141,32 @@ def test_produce_uses_locked_packaging(tmp_path, monkeypatch):
     assert result["package"]["recommended_pair"] == "B"
 
 
+def locked_receipt(pkg, out_dir):
+    """The receipt shape readiness checks for a locked A/B/C set: three
+    different 1280x720 images, the locked layouts, the arrow on A only."""
+    from boydclips.readiness import sha256_file
+    paths, variants = {}, {}
+    for label, color in zip("ABC", ("navy", "maroon", "olive")):
+        pair = next(p for p in pkg["packaging_pairs"] if p["label"] == label)
+        path = out_dir / f"{label}.png"
+        Image.new("RGB", (1280, 720), color).save(path)
+        paths[label] = str(path.resolve())
+        variants[label] = {"layout": pair["layout"], "title": pair["title"],
+                           "thumbnail_text": pair["thumbnail_text"],
+                           "thumbnail_yellow": pair["thumbnail_yellow"],
+                           "thumbnail_yellow_words": pair["thumbnail_yellow_words"],
+                           "sha256": sha256_file(path),
+                           "geometry": {"arrow_on_defendant": label == "A", "banner_only": label == "C"}}
+    recommended = pkg["recommended_pair"]
+    return {"mode": locked.VERSION, "complete": True, "file_path": paths[recommended],
+            "recommended_pair": recommended, "candidates": paths, "variants": variants,
+            "status": "candidate", "review": "required"}
+
+
 @pytest.fixture
-def rendered(tmp_path, monkeypatch):
-    # Real compositor subprocesses, isolated synthetic source tiles. Different
-    # pixels above the caption band prove layout changes, not just word swaps.
-    frame = tmp_path / "frame.png"
-    image = Image.new("RGB", (1280, 720), "green")
-    image.paste(Image.new("RGB", (640,720), "blue"), (640,0))
-    image.save(frame)
-    monkeypatch.setattr(thumbnail, "_sharpest_frame", lambda *a: frame)
-    monkeypatch.setattr(thumbnail.render, "detect_tile_crops",
-                        lambda *a: ("crop=640:720:0:0", "crop=640:720:640:0"))
-    monkeypatch.setattr(thumbnail, "_judge_tile_side", lambda *a: ("right", "fixture identity"))
-    # Frame prep is shared (thumbnail.prepare_packaging_frames) since 2026-09-28.
-    monkeypatch.setattr(thumbnail, "subject_face", lambda *a: (210,160,160,180))
-    monkeypatch.setattr(thumbnail, "choose_frame", lambda candidates,*a: candidates[0])
+def rendered(tmp_path):
     pkg = locked.build(FIELDS, TEXT, titles=BRAIN)     # readiness needs the current title prompt
-    result = thumbnail.build_locked_pairs(tmp_path / "source.mp4", 0, {"hook_start_s": 0}, pkg, tmp_path, {})
-    return pkg, result
+    return pkg, locked_receipt(pkg, tmp_path)
 
 
 def test_three_actual_layouts_and_copy_binding(rendered):
@@ -173,17 +178,14 @@ def test_three_actual_layouts_and_copy_binding(rendered):
             assert im.size == (1280, 720)
             panels.append(im.crop((0, 0, 1280, 220)).tobytes())
     assert len(set(panels)) == 3
-    assert result['variants']['A']['geometry']['arrow_on_defendant']
-    assert result['variants']['C']['geometry']['banner_only']
     data = {"packaging": pkg, "outputs": {"thumbnail": result,
             "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
-    # The (disabled) compositor still draws an arrow on B. Nathan 2026-09-28:
-    # the arrow is on A ONLY, so readiness now refuses that B.
-    assert result['variants']['B']['geometry']['arrow_on_defendant']
+    assert set(readiness._require_packaging_pairs(data)) == set("ABC")
+    # Nathan 2026-09-28: the arrow is on A ONLY.
+    result['variants']['B']['geometry']['arrow_on_defendant'] = True
     with pytest.raises(readiness.ReadinessError, match="B must not carry an arrow"):
         readiness._require_packaging_pairs(data)
     result['variants']['B']['geometry']['arrow_on_defendant'] = False
-    assert set(readiness._require_packaging_pairs(data)) == set("ABC")
     result['variants']['A']['geometry']['arrow_on_defendant'] = False
     with pytest.raises(readiness.ReadinessError, match="A requires the defendant arrow"):
         readiness._require_packaging_pairs(data)
@@ -196,7 +198,6 @@ def test_three_actual_layouts_and_copy_binding(rendered):
 def test_readiness_refuses_stale_title_prompt_and_weak_click_copy(rendered):
     """2026-09-28 audit: a v4-prompt package whose A scored 5 said ready:true."""
     pkg, result = rendered
-    result['variants']['B']['geometry']['arrow_on_defendant'] = False
     data = {"packaging": pkg, "outputs": {"thumbnail": result,
             "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
     assert set(readiness._require_packaging_pairs(data)) == set("ABC")          # positive control
@@ -205,26 +206,14 @@ def test_readiness_refuses_stale_title_prompt_and_weak_click_copy(rendered):
         readiness._require_packaging_pairs(data)
     pkg["click_check"]["weak"] = []
     pkg["title_source"] = "brain-titles-2026-09-28-v4"
-    locked.validate(pkg)                           # validate() still accepts the old prompt ...
+    with pytest.raises(ValueError, match="stale copy - rebuild"):
+        locked.validate(pkg)          # an old prompt cannot be re-judged by today's rules
     with pytest.raises(readiness.ReadinessError, match="stale copy - rebuild"):
-        readiness._require_packaging_pairs(data)    # ... readiness does not
-
-
-def test_non_b_recommendation_sets_thumbnail_receipt_file_path(rendered, tmp_path):
-    text = "Why did you contact her? The protective order remains in place. I deny the motion."
-    fields = {"violation": "protective order contact", "outcome": "deny the motion",
-              "hook_line": "Why did you contact her?"}
-    pkg = locked.build(fields, text)
-    assert pkg["recommended_pair"] == "A"
-    result = thumbnail.build_locked_pairs(tmp_path / "source.mp4", 0,
-                                           {"hook_start_s": 0}, pkg, tmp_path, {})
-    assert result["file_path"] == result["candidates"]["A"]
-    assert result["recommended_pair"] == "A"
+        readiness._require_packaging_pairs(data)
 
 
 def test_old_or_word_swap_layouts_cannot_pass_as_locked(rendered):
     pkg, result = rendered
-    result["variants"]["B"]["geometry"]["arrow_on_defendant"] = False   # arrow is A only
     result["variants"]["C"]["layout"] = result["variants"]["A"]["layout"]
     with pytest.raises(readiness.ReadinessError, match="wrong locked layout"):
         readiness._require_candidates(result)

@@ -1,8 +1,5 @@
-"""Source-grounded A/B/C copy for the three existing thumbnail layouts.
-
-The September 22 template receipts remain verifiable, but new packages use
-distinct case concepts and an editorial recommendation rather than fixed labels.
-"""
+"""Source-grounded A/B/C copy: brain-written titles and thumbnail words,
+checked against the transcript, with an editorial recommendation."""
 from __future__ import annotations
 
 import hashlib
@@ -13,8 +10,6 @@ from pathlib import Path
 from .censor import censor
 
 VERSION = "locked-abc-2026-09-22-v2"
-# Keep the renderer mode stable so existing approved receipts remain readable.
-# New copy carries its own revision; receipts without it use the old templates.
 COPY_VERSION = "source-concepts-2026-09-23-v1"
 LAYOUTS = {"A": "audit_closeups_arrow", "B": "sentence_quote_defendant_arrow", "C": "roast_top_banner_defendant"}
 FIELD_KEYS = ("violation", "outcome", "hook_line")
@@ -50,11 +45,6 @@ class NoDecision(ValueError):
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
 TITLE_VERSION = "brain-titles-2026-09-29-v10"
-# Saved packages from v1-v6 predate "B ships by default" (v7) and rebuild with
-# the old recommendation; every later revision uses the B default.
-_OLD_PICK_VERSIONS = tuple(f"brain-titles-2026-09-28-v{n}" for n in range(1, 7))
-_TITLE_VERSIONS = _OLD_PICK_VERSIONS + ("brain-titles-2026-09-28-v7", "brain-titles-2026-09-29-v8",
-                                        "brain-titles-2026-09-29-v9", TITLE_VERSION)
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -363,39 +353,6 @@ def _normal(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9*]+", censor(text).lower().replace("’", "'")))
 
 
-def thumbnail_texts(violation: str, outcome: str, hook: str, transcript: str) -> list[str]:
-    """Short visible copy; titles retain the complete transcript-backed fields."""
-    outcome_match = re.search(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
-        r"eleven|twelve|eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?\s+(?:days?|months?|years?)\b", outcome, re.I)
-    duration = outcome_match.group(0) if outcome_match else outcome
-    dispositions=' '.join(s for s in _dispositions(transcript) if _normal(outcome) in _normal(s))
-    quote=re.search(r"\bnow you(?:'|’)re going to (?:prison|jail)\b",transcript,re.I)
-    if quote and quote.group(0).split()[-1].lower() not in dispositions.lower():quote=None
-    if quote:
-        sentence=quote.group(0)
-    elif re.search(r'\bprison\b',outcome,re.I):
-        sentence=outcome
-    elif re.search(r'\bjail\b',outcome,re.I):
-        sentence=outcome
-    elif re.search(r'\bprison\b',dispositions,re.I):
-        sentence=duration+' in prison'
-    elif re.search(r'\bjail\b',dispositions,re.I):
-        sentence=duration+' in jail'
-    else:
-        sentence='PROBATION REVOKED'
-    # Prefer the violation verb/object already spoken in the hook. This extracts
-    # 'texting her' without inventing a new model-generated style or claim.
-    action = re.search(r"\b([a-z*]+ing)\s+(her|him|them|me|us|you)\b", hook, re.I)
-    roast = action.group(0) if action else re.sub(r"^(?:you|he|she|they)\s+", "", violation, flags=re.I)
-    if re.search(r'\b(?:contact|contacting|texting)\b',violation+' '+hook,re.I) and re.search(r'\bprotective order\b|\bno.contact order\b',transcript,re.I):
-        roast='VIOLATED NO-CONTACT ORDER'
-    if not 2 <= len(roast.split()) <= 3:
-        raise ValueError("Roast banner requires a transcript-backed 2-3 word violation")
-    if not 2 <= len(sentence.split()) <= 6:
-        raise ValueError("Sentence thumbnail requires a 2-6 word disposition with context")
-    return [hook.upper(), sentence.upper(), roast.upper()]
-
-
 def source_text(transcript, case: dict) -> str:
     windows = case.get("story_windows") or [[case["start_s"], case["end_s"]]]
     return " ".join(w.w for w in transcript.words
@@ -413,63 +370,6 @@ def _dispositions(text: str) -> list[str]:
     hypothetical = re.compile(r"\b(?:if|could|would|might|maximum|minimum|up to|"
                               r"facing|previously|last time|was sentenced|were sentenced)\b", re.I)
     return [s for s in sentences if affirmative.search(_normal(s)) and not hypothetical.search(s)]
-
-
-def _legacy_build(fields: dict, transcript_text: str) -> dict:
-    """Reconstruct September 22 receipts without changing accepted case assets."""
-    if set(fields) != set(FIELD_KEYS):
-        raise ValueError("locked packaging accepts only violation, outcome and hook_line")
-    clean = {k: censor(" ".join(str(v).split())).strip(' "“”') for k, v in fields.items()}
-    for key, lo, hi in (("violation", 2, 4), ("outcome", 2, 4), ("hook_line", 2, 5)):
-        if not lo <= len(clean[key].split()) <= hi:
-            raise ValueError(f"locked packaging: {key} must contain {lo}-{hi} transcript words")
-        if key != "violation" and f" {_normal(clean[key])} " not in f" {_normal(transcript_text)} ":
-            raise ValueError(f"locked packaging: {key} is not a transcript excerpt")
-    acts = _dispositions(transcript_text)
-    outcome = clean["outcome"].rstrip(".!?,;")
-    supporting = [s for s in acts if f" {_normal(outcome)} " in f" {_normal(s)} "]
-    if not supporting:
-        raise ValueError("locked packaging: outcome is not an affirmative court disposition")
-    durations = re.findall(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
-                           r"eleven|twelve|eighteen|twenty|thirty|forty|fifty|sixty|ninety)"
-                           r"(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))? "
-                           r"(?:days?|months?|years?)\b", supporting[-1], re.I)
-    if durations and not any(_normal(d) in _normal(outcome) for d in durations):
-        raise ValueError("locked packaging: outcome dropped the court's sentence duration")
-    revoked = any(re.search(r"\b(?:revoke|revokes|revoked)\b", s, re.I) for s in acts)
-    custody = any(re.search(r"\b(?:jail|prison|tdcj|confinement|incarceration)\b", s, re.I)
-                  for s in supporting)
-    if not revoked and not custody:
-        raise ValueError("locked packaging: transcript does not establish revocation or jail")
-    violation = clean["violation"].rstrip(".!?,;")
-    hook = clean["hook_line"]
-    action = "Revokes Probation" if revoked else "Sends to Jail"
-    titles = [f"When Boyd finds out {violation}",
-              f"Judge Boyd {action} — {outcome}",
-              f'"{hook}" Judge Boyd — {outcome}']
-    if any(len(t) > 100 for t in titles):
-        raise ValueError("locked packaging title exceeds YouTube's 100 character limit")
-    texts = thumbnail_texts(violation, outcome, hook, transcript_text)
-    styles = ["Audit", "Sentence", "Roast"]
-    pairs = [
-        {"label": label, "style": style, "layout": LAYOUTS[label], "title": title,
-         "thumbnail_text": text, "thumbnail_yellow": " ".join(punch_words(text) if label=='A' else text.split()[-1:] if label=='B' else []),
-         "thumbnail_yellow_words": punch_words(text) if label=='A' else text.split()[-1:] if label=='B' else [],
-         "reason": f"{style}: {title} paired with {text}."}
-        for label, style, title, text in zip("ABC", styles, titles, texts)
-    ]
-    return {
-        "packaging_mode": VERSION, "recommended_pair": "B", "fields": clean,
-        "source_transcript": censor(transcript_text),
-        "packaging_pairs": pairs, "longform_title": titles[1], "short_title": titles[1],
-        "thumbnail_quote": texts[1], "thumbnail_quote_yellow": pairs[1]["thumbnail_yellow"],
-        "short_cover_text": (durations[-1] if durations else outcome).upper(),
-        "hook_line": hook, "hook_verified": True,
-        "summary": f'The court states: "{censor(supporting[-1]).strip()}"',
-        "upload_policy": {"video_count": 1, "test_and_compare": True,
-                          "matched_title_thumbnail_test": True, "fallback_pair": "B",
-                          "fallback_files": ["A.png", "C.png"]},
-    }
 
 
 def _root(word: str) -> str:
@@ -593,7 +493,7 @@ def _outcome_title(message: str) -> str:
 
 
 def build(fields: dict, transcript_text: str, titles: dict | None = None,
-          forbidden: tuple[str, ...] = (), title_version: str = TITLE_VERSION) -> dict:
+          forbidden: tuple[str, ...] = ()) -> dict:
     """Derive three different case concepts from verified transcript ingredients.
 
     `titles` = brain-written {"A","B","C"[, "B_thumb", "C_banner"]}; they replace
@@ -683,7 +583,7 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         raise ValueError(f"packaging requires three distinct titles under {limit} characters")
     strong_custody = bool(durations and ("jail" in court_line.lower() or "prison" in court_line.lower()))
     spoken_consequence = bool(re.match(r"NOW YOU'RE GOING TO (?:JAIL|PRISON)$", visible[1]))
-    if brain_copy is not None and brain_copy.get("B_thumb") and title_version not in _OLD_PICK_VERSIONS:
+    if brain_copy is not None and brain_copy.get("B_thumb"):
         # SPEC 5: "B Sentence ... Default to publish"; Nathan 2026-09-28: only
         # "90 DAYS IN CUSTODY" would get clicks. The old branch below picked A
         # whenever the hook line was a question and shipped the weakest pair.
@@ -903,28 +803,29 @@ def _title_signature(fields_signature: str, pkg: dict, story: dict | None = None
 
 
 def validate(pkg: dict) -> dict[str, dict]:
+    """Rebuild the package from its saved fields and titles and refuse any edit.
+
+    Only the current copy and title rules can be re-checked: a package made
+    under an older title prompt is stale and must be rebuilt, not re-judged by
+    rules it was never written against."""
     if pkg.get("packaging_mode") != VERSION:
         raise ValueError("A/B/C package mode does not match its thumbnail renderer")
-    current = pkg.get("copy_version") == COPY_VERSION
-    if pkg.get("copy_version") not in (None, COPY_VERSION):
-        raise ValueError("unknown A/B/C copy version")
+    if pkg.get("copy_version") != COPY_VERSION:
+        raise ValueError(f"stale copy - rebuild (copy_version {pkg.get('copy_version')}, current {COPY_VERSION})")
     fields, source = pkg.get("fields") or {}, pkg.get("source_transcript") or ""
-    if not current:
-        expected = _legacy_build(fields, source)
-    elif pkg.get("title_source") is not None:
-        if pkg["title_source"] not in _TITLE_VERSIONS or not pkg.get("brain_titles"):
-            raise ValueError("unknown or incomplete brain-title package")
+    if pkg.get("title_source") is not None:
+        if pkg["title_source"] != TITLE_VERSION:
+            raise ValueError(f"stale copy - rebuild (title_source {pkg['title_source']}, current {TITLE_VERSION})")
+        if not pkg.get("brain_titles"):
+            raise ValueError("incomplete brain-title package")
         expected = build(fields, source, titles=pkg["brain_titles"],
-                         forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()),
-                         title_version=pkg["title_source"])
+                         forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()))
     else:
         expected = build(fields, source)
-    checked = ["packaging_pairs", "recommended_pair", "upload_policy", "short_title", "short_cover_text"]
-    if current:
-        checked.append("recommendation_reason")
-    for key in checked:
+    for key in ("packaging_pairs", "recommended_pair", "upload_policy", "short_title", "short_cover_text",
+                "recommendation_reason"):
         if pkg.get(key) != expected[key]:
             raise ValueError(f"packaging was changed: {key}")
-    if current and pkg.get("claim_evidence") != expected["claim_evidence"]:
+    if pkg.get("claim_evidence") != expected["claim_evidence"]:
         raise ValueError("packaging claim evidence was changed")
     return {p["label"]: p for p in expected["packaging_pairs"]}

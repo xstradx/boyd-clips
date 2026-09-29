@@ -236,28 +236,6 @@ def test_short_only_cover_is_pending_then_generated_and_reviewed(tmp_path, frame
         assert im.size == (1080, 1920)
 
 
-def test_compositor_only_runs_with_the_flag(tmp_path, frames, monkeypatch):
-    pipe = object.__new__(pipeline.Pipeline)
-    called = []
-    monkeypatch.setattr(thumbnail, "build_locked_pairs", lambda *a: called.append("compositor") or {"mode": "x"})
-    monkeypatch.setattr(cover_gen, "prepare", lambda *a, **k: called.append("prepare") or
-                        {"record": {"approve_command": "c", "estimated_images": 5}, "path": "p", "sha256": "s"})
-    for flag, expected in ((False, "prepare"), (True, "compositor")):
-        config = {"packaging.thumbnail": {**tcfg(), "local_compositor": flag}}
-        pipe.cfg = SimpleNamespace(get=lambda key, default=None, c=config: c.get(key, default))
-        called.clear()
-        pipe._produce_thumbnail(tmp_path / "s.mp4", 0.0, {"hook_start_s": 1}, make_pkg(), tmp_path)
-        assert called == [expected]
-
-
-def test_pipeline_ignores_a_local_vertical_directive_by_default(tmp_path, monkeypatch):
-    pipe = object.__new__(pipeline.Pipeline)
-    pipe.cfg = SimpleNamespace(get=lambda key, default=None: {"packaging.thumbnail": tcfg()}.get(key, default))
-    monkeypatch.setattr(pipeline.short_thumbnail, "build",
-                        lambda *a, **k: pytest.fail("local stacked-frame cover built by default"))
-    assert pipe._produce_short_vertical_thumbnail(tmp_path / "short.mp4", {"hook_text": "X Y"}, tmp_path) is None
-
-
 def test_approval_budget_is_enforced_before_any_call(tmp_path, frames):
     manifest, _longform, _short = make_bundle(tmp_path, frames)
     runner = cover_gen.FakeRunner()
