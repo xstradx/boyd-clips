@@ -44,3 +44,9 @@ def test_title_may_state_a_spoken_time_but_not_as_the_sentence():
     # the thumbnail keeps the ordered-only rule: a spoken, unordered time fails
     with pytest.raises(ValueError, match="did not order"):
         lp.check_titles({**base, "B_thumb": "90 DAYS 5 YEARS"}, ["90 days"], (), src)
+
+
+def test_cover_angle_accepts_a_close_word_form_not_an_invented_one():
+    shown = "you know you are not supposed to drink alcohol i had a beer i am going to extend you"
+    assert lp.angle_miss("DRANK A BEER, GOT EXTENDED", shown) == ""        # bHAuH5U4NYI:8338
+    assert "robbed" in lp.angle_miss("ROBBED A BANK, GOT EXTENDED", shown)

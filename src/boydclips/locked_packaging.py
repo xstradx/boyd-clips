@@ -159,6 +159,19 @@ def _prefix_in(term: str, text_norm: str, n: int = 4) -> bool:
     return f" {term[:n]}" in f" {text_norm}"
 
 
+def _heard(term: str, text_norm: str) -> bool:
+    """The word, or a close form of it, is in the text: a shared 4-letter
+    prefix, or one letter apart ("drank" / "drink" - bHAuH5U4NYI:8338's cover
+    was held for saying "drank" of a Short that says "drink")."""
+    if _prefix_in(term, text_norm):
+        return True
+    for word in set(text_norm.split()):
+        if abs(len(word) - len(term)) <= 1 and len(term) >= 4:
+            if len(word) == len(term) and sum(a != b for a, b in zip(word, term)) <= 1:
+                return True
+    return False
+
+
 _DUR = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
                   r"eighteen|twenty|thirty|forty|fifty|sixty|ninety)(?:[- ](one|two|three|four|five|"
                   r"six|seven|eight|nine))?[- ](day|month|year)s?\b", re.I)
@@ -752,7 +765,7 @@ def angle_miss(cover: str, shown: str) -> str:
                 "but the Short never shows it; use what the Short shows")
     shown_norm = _normal(shown)
     lost = [w for w in _normal(cover).split() if len(w) >= 4 and w not in _STOP
-            and w not in _NUMBER_WORDS and not _prefix_in(w, shown_norm)]
+            and w not in _NUMBER_WORDS and not _heard(w, shown_norm)]
     if lost:
         return f"cover_text '{cover}' says {', '.join(lost)}, which the Short never shows; use what the Short shows"
     return ""
