@@ -58,7 +58,14 @@ one-line summary of what happens.
 - Transition in: **camera-shutter sound + flash**; the **mugshot pops first**,
   then each line **types out as the narrator says it** (*"it could start typing
   out the info as youre saying it"*).
-- Explained by an **AI voiceover** (voice to be picked from samples).
+- Explained by an **AI voiceover**: ElevenLabs v4 (Nathan: *"lets use the voice anyways"*). The web app
+  renders library voices on eleven_v4_exp; the API on the free plan only allows the built-in voices.
+  Voice not picked yet (rounds: v4 library voices with tags; natural round Rowan/Asher/Roger/Chris).
+  Script style: conversational, few or no delivery tags (*"super natural ... i dont want people
+  thinking its an ai"*).
+- **Police light bar behind the glass** (Nathan picked "light bar - quad flash, a bit softer"):
+  10 heads along the bottom edge, quad-flash red left / blue right, soft bloom, dimmed to 25%
+  behind the panel (scratchpad lights3.py, K_HEAD 0.75, K_BLOOM 0.30, K_POP 0.15).
 - Lines: charge + offense level, priors, what he's facing, why he's in court
   today + one-line summary. About **12 s**.
 - Mugshots: Nathan has a source; wired last (*"ik how to get the mug shots we
