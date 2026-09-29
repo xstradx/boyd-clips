@@ -15,9 +15,7 @@ livestream ([`@judgestephanieboyd4233`](https://www.youtube.com/@judgestephanieb
 
 The full-pair workflow targets **one long-form video** and **one vertical Short**
 from the same case. Short-only omits the long-form and A/B/C. Production remains
-in manual review mode. See the
-[September 12 build record](docs/DAILY-V1-BUILD-2026-09-12.md) for exact limits,
-proof, and what will happen on the next run.
+in manual review mode. Current state: `STATE.md`; the contract: `spec/SPEC.md`.
 
 ---
 
@@ -30,15 +28,17 @@ discover     list new original streams              metadata only
    ↓
 transcribe   YouTube auto-captions → word timings   free, no video downloaded
    ↓
-segment      split the docket into individual cases  DeepSeek V4.1 Flash
+segment      split the docket into individual cases  brain (claude_cli)
    ↓
-gate + score safety rules first, then the rubric     DeepSeek V4.1 Flash
+gate + find  safety rules first, then the banger finder  brain
    ↓
-select       global best eligible case or strongest unproduced bank case
+select       best banger among eligible hearings
    ↓
-plan         Producer/Shorts Brain + three paired title/thumbnail concepts
+plan         Short edit (brain, by rival examples) + A/B/C titles/words
    ↓
 render       download ONLY original court minutes, cut, caption, QC
+   ↓
+thumbnails   cover_gen from real frames — stops at PENDING until Nathan OKs spend
    ↓
 publish      long-form first → URL → short          gated by autonomy.mode
 ```
@@ -56,7 +56,7 @@ the other way round would mean ~15 GB/week of video to find one good case.
 cd C:\Users\natha\Projects\boyd-clips
 python -m pip install -e .
 
-codex login
+claude auth login
 
 python -m boydclips.cli doctor
 ```
@@ -64,19 +64,10 @@ python -m boydclips.cli doctor
 **Launcher (2026-09-28): use `python -m boydclips.cli ...`** (pythoncore-3.14, the only interpreter with both PIL and nvidia cuBLAS); the `boyd` on PATH (Python312) lacks cuBLAS (`doctor` warns; alignment falls back to slow CPU) and `.venv` lacks PIL (every command exits naming the interpreter).
 
 `doctor` checks yt-dlp, ffmpeg (including libass, needed for burned-in
-captions), the configured backend, credentials, and your config. Astra is the
-project orchestrator. Bounded workers run through `scripts/deepseek_worker.py`;
-isolated production calls use DeepSeek V4.1 Flash through API name
-`deepseek-flash`; no Anthropic key is needed. Image generation uses a separate
-tool and allowance. A healthy environment does not prove
-editorial or unattended production readiness; follow the audit's staged gates.
-
-For one bounded worker task, pipe the complete assignment to
-`python scripts/deepseek_worker.py`. For independent work, pass a JSON array of
-`id`, `task`, `effort`, and `sandbox` fields to
-`python scripts/deepseek_workers.py MANIFEST --output-dir OUTPUT`. The batch
-runner caps concurrency at eight, saves each final message and log, and requires
-Astra to inspect the live result. Eight is a ceiling, not a default.
+captions), the configured backend, credentials, and your config. The brain is
+the Claude CLI (`analysis.backend: claude_cli`, model in `config/pipeline.yaml`).
+Image generation is a separate, spend-gated step (`boyd thumbs`). A healthy
+environment does not prove editorial readiness.
 
 **Keep yt-dlp current.** An old build once returned only 360p while 720p was
 available. The daily driver does not upgrade software during a production run;
@@ -111,6 +102,9 @@ don't exist yet.
 | `boyd stats` | Reliability ledger and autonomy promotion readiness |
 | `boyd bank [--restamp]` | The queue: unrendered hearings holding a banger, best banger first (`--restamp` re-applies cached bangers.json first, no model call) |
 | `boyd run --at VIDEO_ID:SECONDS` | Analyse that stream if needed, then render the hearing holding that second (viral-seed picks) |
+| `boyd analyze` | Bank a stream's hearings; no download or render |
+| `boyd thumbs --case KEY [--approve \| --reviewed]` | Thumbnail status; `--approve` spends image credits (Nathan's OK); `--reviewed` records his look |
+| `boyd queue` / `boyd outcomes` | Posting order of Ready-locally folders / views and comments of posted videos |
 | `boyd auth youtube` | One-time OAuth |
 | `boyd release-check <packet>` | Verify the selected long-form and thumbnail for manual Studio release; no production or upload |
 
@@ -203,9 +197,10 @@ not the default for good reason.
 
 ## Limits and usage
 
-Each run is capped at one complete long-form/Short pair, 20 model calls,
-one attempt per call, six competitor leads, and nine generated thumbnail
-images. Starting another A/B/C set requires at least three images left. Exhausted
+Each run is capped at one complete long-form/Short pair, 20 model calls
+(`analysis.max_model_calls_per_run`) and six competitor leads. Thumbnail
+generation is never part of a run: it waits at PENDING for Nathan's OK
+(5 images per approval). Exhausted
 technical budgets return a failed-run signal; an honest editorial `HOLD` or weak
 case returns a clean skip. Every run writes the call records, prompt/input hashes,
 reported image count, candidates, failures, and output paths to
@@ -215,17 +210,8 @@ reported image count, candidates, failures, and output paths to
 
 ## Status
 
-The daily V1 control path is proved offline: global selection and fallback,
-competitor matching, one canonical case story, Producer/Shorts Brain handoff,
-three paired packaging candidates, readiness hashes/QC, resumable delivery,
-hard usage caps, zero-usage dry-run behavior, and a single-run process lock.
-
-**September 19 model routing:** `gpt-6-astra` orchestrates. Project workers,
-analysis, Producer Brain, and thumbnail direction use DeepSeek V4.1 Flash
-(`deepseek-flash`). No Claude or Sol fallback is enabled. A fresh unattended
-render on this exact routing is still unproven. `autonomy.mode` remains `manual`,
-the YouTube API audit flag remains false, and no schedule has been installed;
-therefore the next run can attempt a local review bundle but cannot public-post.
+See `STATE.md`. `autonomy.mode` is `manual`; no daily schedule is installed;
+nothing publishes without Nathan's OK.
 
 **Not implemented:** TikTok and Instagram publishing. Both need platform
 approval that hasn't happened yet, and Instagram additionally requires the video

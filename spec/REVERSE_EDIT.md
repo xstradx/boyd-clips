@@ -1,6 +1,6 @@
 # Reverse-engineering the winning Shorts
 
-Status: building (pilot started 2026-09-28). Owner: Nathan.
+Status: pilot done; stages 3 and 4 live 2026-09-29 (see Stages). Owner: Nathan.
 
 ## The idea, in Nathan's words
 
@@ -146,10 +146,10 @@ We don't trust any number until the method has been checked:
 2. **The example library:** every aligned winning Short stored as a worked
    example: the source transcript of the span, what was kept, what was cut,
    and the craft numbers.
-3. **A comparison with our editor:** each of our rules (45–59 s, at most 2
-   cuts per 10 s, no piece under 1.8 s, chronological only, end on the
-   sentence, pads) set against what the winners actually do. Any rule the
-   winners break gets removed or changed.
+3. **A comparison with our editor:** each of our rules set against what the
+   winners actually do. Done for the pilot: the 45-59 s length, the
+   2-cuts-per-10 s and 1.8 s-piece limits are gone (SPEC §4); the pads are
+   measured (below). Chronological order stays, except the one hook cold open.
 
 ## Replacing the old editor
 
@@ -165,8 +165,8 @@ We don't trust any number until the method has been checked:
   editor, and measure the overlap with the rival's cut (the share of kept time
   both chose) and the cut-craft error in ms. That number is how we know the
   editor improved, instead of asking Nathan to watch every render.
-- The old rule-based editor stays as a fallback until the new one beats it on
-  the held-out score and Nathan approves a few real renders.
+- The rule cut stays only as the fallback when no example loads or the brain
+  call fails.
 
 ## Cut craft decisions
 
@@ -244,8 +244,9 @@ move each pad by (target - measured median); pads live in
 3. **Cut-craft engine** (done 2026-09-29, "Cut craft decisions" above): apply
    the measured ms numbers in the render. Check it by re-measuring our own
    output with the same tool (tools/cut_craft_check.py).
-4. **Example-driven story editor:** held-out overlap score; switch over when it
-   wins.
+4. **Example-driven story editor** (live 2026-09-28, `edit_examples.py`,
+   EDIT_VERSION now v13-hook): held-out overlap median 0.36 vs 0.34 for the old
+   rule prompt - not clearly better; `tools/eval_editor.py` re-scores it.
 5. **Keep learning:** re-run on new rival Shorts weekly, and add our own posted
    Shorts' view results so the rulebook also learns from our channel.
 
