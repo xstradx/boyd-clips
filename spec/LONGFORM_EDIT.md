@@ -9,8 +9,10 @@ weak link. (out/outcomes/2026-09-28.md)
 
 ## Decisions (Nathan, 2026-09-29)
 
-- Editing means **tighten + structure**: cut paperwork, dead air and off-topic
-  chatter; keep the story in order; let the big moments breathe.
+- ~~Editing means tighten + structure~~ **Revised 2026-09-29 on body sample v2:** *"you too out too
+  much actually irs supposed to be real court still"*. Inside the story the hearing plays straight
+  through, pauses included; nothing inside a kept stretch is trimmed or frozen. What may still go is
+  whole off-story stretches (paperwork, scheduling, other cases) before and after it.
 - **Three formats**: one hearing, one defendant's saga, themed compilation.
 - **Opening: cold open on the best moment, then the sting, then the story.**
 - This replaces the SPEC §4 long-form rule *"only cut if the screen goes black
@@ -33,7 +35,7 @@ Reuse what the Short route already proved, not a second editor:
    and the ruling, and the natural pauses inside them (a long-form can breathe;
    a Short cannot).
 3. **Cut craft**: the Short's measured join pads and audio fades; hard picture
-   cuts. Dead air over 2.5 s inside a kept stretch is trimmed.
+   cuts. Pauses inside a kept stretch stay (real court, see Decisions).
 4. **Cold open**: the Short's hook or the payoff line (5-15 s), then the sting,
    then the story from its start. The existing R49 cold-open code is reused.
 5. **Speed**: 1.0x (the 1.15x Short speed is not applied; open question below).
@@ -115,7 +117,7 @@ After four designed directions missed (*"idk im not feeling them"*), Nathan chos
 crime-channel frames (research/style_refs/crime_channel_refs_2026-09-29.jpg: Code Blue Cam,
 Dr Insanity, Court Cam, JCS, Law&Crime) and liked all of them. The videos are edited in that
 language - small, quick, documentary moves layered on the real footage, not one big graphic card:
-- name + age tag beside the person, red arrow to them
+- name + age tag beside the person (**no arrow**: *"the arrow was kinda retarded"*, 2026-09-29)
 - red date / time cards
 - the court or police record on screen with the key line highlighted
 - red boxes, corner brackets and circles on who matters
@@ -131,7 +133,27 @@ with arrow -> evidence desk push with the charge highlighted -> pan to priors, r
 The case-file intro is built from these moves, each timed to a line of the voiceover; the same
 moves are available inside the tightened hearing (e.g. brackets on the defendant when caught out).
 
-## Phase 1: one hearing, tightened
+## Body edit (Nathan, 2026-09-29, samples v1-v3 in research/longform_style/)
+
+- **Style 2**: full screen on whoever is talking, reaction cutaways on the big lines; no shot under
+  1.5 s, reactions under 1.2 s dropped, slow push-in on every shot, graded footage (S-curve, vignette,
+  grain).
+- **No chapter cards** (*"i dont like how its the report and then the other one at the end"*).
+- **TTT colours** (*"use the ttt colors"*): ground #15181D, ink #F2EEE3, accent #D42B2B, muted #A8A49C,
+  TTT Headline for headings, Archivo for body text. The highlighter on the paper page stays yellow.
+- **Report page: split, key lines only** - the footage steps aside into a framed window and the page
+  comes in from the left only while Boyd reads the worst lines; the highlight follows her voice word
+  by word.
+- **Sounds: set D (courtroom)** - gavel tap (tags, brackets), typewriter ding (legal pop-ups), paper
+  out of an envelope (report page), gavel strike (the years banner). Generated with ElevenLabs
+  sound-generation; picked from a 4-set sampler (Nathan answered "d").
+- **Placement** (*"make sure you master the placements of everything because the wrong placement is
+  what makes it retarded"*): faces tracked on every shot (YuNet); each overlay is placed once for its
+  whole life by a solver; hard rules - never on a head (with margin), never on the subtitle band or
+  another overlay, never within 64 px of the frame edge; tags sit low beside the person; a frame-by-
+  frame QC re-checks what was drawn and the render is not shown with any issue.
+
+## Phase 1: one hearing
 
 - Input: a case the pipeline already renders.
 - Output: 8-20 min. A hearing that tightens to under 8 min is not padded; it

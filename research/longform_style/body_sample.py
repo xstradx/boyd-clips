@@ -36,11 +36,10 @@ def eo(x):
 
 
 # ---------------- the edit (source seconds) ----------------
-EDL = [("card", "THE REPORT", 1.6),
+EDL = [
        ("seg", 6691.6, 6703.6), ("seg", 6709.2, 6716.8),
        ("seg", 6721.67, 6726.43), ("seg", 6730.29, 6746.85), ("seg", 6750.67, 6765.40),
        ("freeze", "defendant", 1.7),
-       ("card", "THE RULING", 1.4),
        ("seg", 6774.4, 6799.7)]
 REACT = [(6697.0, 6698.5, "defendant"), (6716.1, 6716.9, "defendant"), (6735.4, 6736.45, "boyd"),
          (6752.3, 6753.7, "defendant"), (6761.5, 6763.1, "defendant"), (6764.2, 6765.4, "defendant"),
