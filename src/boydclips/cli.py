@@ -317,10 +317,18 @@ def cmd_docket(args: argparse.Namespace) -> int:
     try:
         rows = records.hearings(start, start + timedelta(days=args.days))
     except records.CaptchaWall as exc:
-        print(f"docket unavailable: {exc}\n"
-              "Open https://portal-txbexar.tylertech.cloud/Portal/ in a browser -> Search Hearings -> "
-              "Judicial Officer: Boyd, Stephanie to see it by hand.")
-        return 2
+        # Since 2026-09-29 a person has to pass the county's check in a browser;
+        # the docket pulled that way is saved under data/docket/. Use the newest.
+        saved = sorted((Path(__file__).resolve().parents[2] / "data" / "docket").glob("*.json"))
+        if not saved:
+            print(f"docket unavailable: {exc}\n"
+                  "Open https://portal-txbexar.tylertech.cloud/Portal/ in a browser -> Search Hearings -> "
+                  "Judicial Officer: Boyd, Stephanie to see it by hand.")
+            return 2
+        snap = json.loads(saved[-1].read_text(encoding="utf-8"))
+        print(f"live portal is behind a CAPTCHA - showing the copy pulled {snap.get('pulled')} "
+              f"({snap.get('from')} to {snap.get('to')}, {saved[-1].name})")
+        rows = snap["hearings"]
     if not rows:
         print("no hearings found — re-scrape the judicial officer id "
               "(see records.JUDGE_BOYD_ID)")
