@@ -676,17 +676,23 @@ BANGER_DEFAULTS: dict[str, Any] = {
     "consequence_tail_s": 10.0,    # consequence on camera: keep it landing (the cuffs go on)
     "opener_turn_s": 6.0,          # the opener keeps the rest of Boyd's turn up to this long
     # Natural pauses stay (the winning Shorts keep them); only a genuinely
-    # dead stretch longer than this is cut, down to keep_gap_s on each side.
+    # dead stretch longer than this is cut - and that cut is a join like any
+    # other (join_out_s / join_in_s below).
     "dead_air_s": 2.5,
     # Sound with no transcript words longer than this is cut like dead air:
     # speech the English captions cannot follow - a defendant answering the
     # interpreter in Spanish, crosstalk (Nathan 2026-09-29 on h0UH9b8ymco:2000:
     # "cut where the defendant is talking in spanish to the translator").
     "wordless_s": 1.5,
-    "keep_gap_s": 0.3,
-    "head_pad_s": 0.05,            # before the first word: no dead air at the head
-    "tail_pad_s": 0.18,
-    "final_tail_s": 0.5,           # the last word rings out before the end card
+    # CUT CRAFT (spec/REVERSE_EDIT.md "Cut craft decisions"; live values in
+    # config/pipeline.yaml output.short.banger). Pads from the edges of the
+    # measured silence: an end sits join_out_s after the silence starts, a
+    # start join_in_s before it ends, never past the middle of the silence
+    # (the other half belongs to the neighbouring, omitted sound).
+    "head_pad_s": 0.05,            # the Short's first frame, before the first sound
+    "join_out_s": 0.14,            # interior cut: after the kept line's sound stops
+    "join_in_s": 0.11,             # interior cut: before the next kept line's sound
+    "final_tail_s": 0.25,          # the last word rings out before the end card
     # Measured audio (2026-09-28): faster-whisper word times ran up to 2 s
     # early on the crowbar Short, so every cut edge is put in a MEASURED
     # silence (render.detect_silences at silence_db, >= min_silence_s long).
@@ -860,16 +866,18 @@ def _start_span(sil: list[tuple[float, float]], t: float, reach: float) -> tuple
 
 def _fit_to_audio(segs: list[Segment], sil: list[tuple[float, float]], cfg: dict) -> list[Segment]:
     """Every real cut edge moved into a measured silence, and every measured
-    pause longer than dead_air_s cut down to keep_gap_s on each side.
+    pause longer than dead_air_s cut out, leaving a join like any other.
 
-    An edge already in silence is pulled to the sound (start: head_pad_s
-    before it; end: tail_pad_s after it). An edge in sound is where the
-    transcript put a word boundary the audio does not have - the omitted
-    line's last word, or the kept line's, still ringing - so it moves FORWARD
-    to the next silence within snap_s (_start_span). With no silence in reach
-    the speech is continuous and the transcript boundary stands. A zero-gap
-    split is not a cut and is not moved."""
-    head, tail, keep = float(cfg["head_pad_s"]), float(cfg["tail_pad_s"]), float(cfg["keep_gap_s"])
+    An edge already in silence is pulled to the sound (start: join_in_s
+    before it, head_pad_s for the Short's first frame; end: join_out_s after
+    it, final_tail_s for the last), never past the middle of the silence: a
+    short gap in running speech is shared with the omitted sound on its other
+    side. An edge in sound is where the transcript put a word boundary the
+    audio does not have - the omitted line's last word, or the kept line's,
+    still ringing - so it moves FORWARD to the next silence within snap_s
+    (_start_span). With no silence in reach the speech is continuous and the
+    transcript boundary stands. A zero-gap split is not a cut and is not moved."""
+    j_in, j_out = float(cfg["join_in_s"]), float(cfg["join_out_s"])
     dead, reach = float(cfg["dead_air_s"]), float(cfg["snap_s"])
     out: list[Segment] = []
     for n, seg in enumerate(segs):
@@ -877,13 +885,14 @@ def _fit_to_audio(segs: list[Segment], sil: list[tuple[float, float]], cfg: dict
         if not (n and abs(segs[n - 1].end_s - s) <= 1e-3):
             span = _start_span(sil, s, reach)
             if span:
-                s = max(span[0], span[1] - head)
+                pad = float(cfg["head_pad_s"]) if n == 0 else j_in
+                s = max(span[1] - pad, (span[0] + span[1]) / 2.0 if n else span[0])
         last = n + 1 == len(segs)
         if last or abs(segs[n + 1].start_s - e) > 1e-3:
-            pad = float(cfg["final_tail_s"]) if last else tail
             span = _silence_at(sil, e) or next(iter(_silences_after(sil, e, reach)), None)
             if span:
-                e = min(span[0] + pad, span[1])
+                e = (min(span[0] + float(cfg["final_tail_s"]), span[1]) if last
+                     else min(span[0] + j_out, (span[0] + span[1]) / 2.0))
         if e - s > 0.05:
             out.append(Segment(s, e))
     merged: list[Segment] = []
@@ -897,8 +906,8 @@ def _fit_to_audio(segs: list[Segment], sil: list[tuple[float, float]], cfg: dict
         cur = seg.start_s
         for a, b in sil[bisect_right(sil, (seg.start_s, math.inf)):bisect_right(sil, (seg.end_s, math.inf))]:
             if b - a > dead and cur < a and b < seg.end_s:
-                carved.append(Segment(cur, a + keep))
-                cur = b - keep
+                carved.append(Segment(cur, a + j_out))
+                cur = b - j_in
         carved.append(Segment(cur, seg.end_s))
     return carved
 
@@ -923,16 +932,16 @@ def _output_pauses(segs: Sequence[Segment], sil: list[tuple[float, float]]) -> l
 
 def _segments_for(kept: list[_Line], words: Sequence[Word], cfg: dict) -> list[Segment]:
     """Source ranges for the kept lines: one range per run of consecutive
-    source words, a short head pad before the first word (never into the
-    previous, omitted word) and a tail pad after the last (never into the
-    next, omitted word). With the audio measured, the edges and the dead air
-    come from it (_fit_to_audio); without it, a word gap over dead_air_s is
-    cut down to keep_gap_s."""
+    source words, a lead before each run's first word (never into the
+    previous, omitted word) and a tail after its last (never into the next,
+    omitted word). With the audio measured, the edges and the dead air come
+    from it (_fit_to_audio); without it, a word gap over dead_air_s is cut
+    like any other join."""
     toks = sorted((t for line in kept for t in line.words), key=lambda t: t.i)
     if not toks:
         return []
-    dead, keep = float(cfg["dead_air_s"]), float(cfg["keep_gap_s"])
-    head, tail = float(cfg["head_pad_s"]), float(cfg["tail_pad_s"])
+    dead = float(cfg["dead_air_s"])
+    j_in, j_out = float(cfg["join_in_s"]), float(cfg["join_out_s"])
     sil = _silences(cfg)
 
     def spoken(j: int) -> bool:
@@ -960,15 +969,16 @@ def _segments_for(kept: list[_Line], words: Sequence[Word], cfg: dict) -> list[S
                 prev = tok
                 continue
             if adjacent:
-                segs[-1].end_s = prev.e + keep
-                segs.append(Segment(max(tok.t - keep, segs[-1].end_s), tok.e))
+                segs[-1].end_s = prev.e + j_out
+                segs.append(Segment(max(tok.t - j_in, segs[-1].end_s), tok.e))
                 prev = tok
                 continue
-            segs[-1].end_s = min(prev.e + tail, max(prev.e, next_start(prev.i) - 0.02))
-        start = max(tok.t - head, min(tok.t, prev_end(tok.i) + 0.02))
+            segs[-1].end_s = min(prev.e + j_out, max(prev.e, next_start(prev.i) - 0.02))
+        lead = j_in if segs else float(cfg["head_pad_s"])
+        start = max(tok.t - lead, min(tok.t, prev_end(tok.i) + 0.02))
         segs.append(Segment(max(0.0, start), tok.e))
         prev = tok
-    segs[-1].end_s = min(prev.e + tail, max(prev.e, next_start(prev.i) - 0.02))
+    segs[-1].end_s = min(prev.e + float(cfg["final_tail_s"]), max(prev.e, next_start(prev.i) - 0.02))
     return segs if sil is None else _fit_to_audio(segs, sil, cfg)
 
 
