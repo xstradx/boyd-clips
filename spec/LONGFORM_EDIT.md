@@ -144,9 +144,11 @@ moves are available inside the tightened hearing (e.g. brackets on the defendant
 - **Report page: split, key lines only** - the footage steps aside into a framed window and the page
   comes in from the left only while Boyd reads the worst lines; the highlight follows her voice word
   by word.
-- **Sounds: set D (courtroom)** - gavel tap (tags, brackets), typewriter ding (legal pop-ups), paper
-  out of an envelope (report page), gavel strike (the years banner). Generated with ElevenLabs
-  sound-generation; picked from a 4-set sampler (Nathan answered "d").
+- **Sounds: the v2 set** (Nathan picked "v2 sounds, TTT colors" after hearing set D in v3): typing
+  clicks under typed text, whoosh on pop-ups and page out, paper on page in, boom on the years banner,
+  shutter on "taken into custody".
+- **Edit length:** every line stays; only silences over 1 s are trimmed to 0.3 s each side (v4,
+  "v2 cut, a bit longer"). No freeze: the handcuffs moment stays live footage.
 - **Placement** (*"make sure you master the placements of everything because the wrong placement is
   what makes it retarded"*): faces tracked on every shot (YuNet); each overlay is placed once for its
   whole life by a solver; hard rules - never on a head (with margin), never on the subtitle band or
