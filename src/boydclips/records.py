@@ -47,6 +47,31 @@ class RecordsError(RuntimeError):
     pass
 
 
+class CaptchaWall(RecordsError):
+    """The county put an AWS WAF human-verification page in front of the
+    endpoint (observed 2026-09-29 on /Portal/Home/Dashboard/*: HTTP 405 with
+    x-amzn-waf-action: captcha). This is a bot check, and it is not worked
+    around - same policy as Smart Search. The JSON jail search is not walled."""
+
+
+def _portal_open(req: urllib.request.Request):
+    """urlopen for portal pages; a WAF CAPTCHA/challenge becomes CaptchaWall."""
+    try:
+        resp = urllib.request.urlopen(req, timeout=60)
+    except urllib.error.HTTPError as exc:
+        waf = exc.headers.get("x-amzn-waf-action") if exc.headers else None
+        if waf:
+            raise CaptchaWall(
+                f"Bexar County portal shows a human-verification CAPTCHA ({waf}) on {req.full_url} - "
+                "the hearing search now needs a person in a browser; scripts cannot read it") from exc
+        raise
+    if resp.headers.get("x-amzn-waf-action"):
+        resp.close()
+        raise CaptchaWall(f"Bexar County portal returned a WAF {resp.headers['x-amzn-waf-action']} "
+                          f"page for {req.full_url}")
+    return resp
+
+
 # Minimum gap between requests to the same host.
 #
 # Observed 2026-08-10: a burst of jail_search calls made the portal start
@@ -290,7 +315,7 @@ def hearings(date_from: date, date_to: date, judge_id: str = JUDGE_BOYD_ID) -> l
             hdrs["Cookie"] = _cookie_header()
         hdrs.update(extra or {})
         req = urllib.request.Request(url, data=data, headers=hdrs)
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with _portal_open(req) as resp:
             for header in resp.headers.get_all("Set-Cookie") or []:
                 name, _, rest = header.partition("=")
                 cookies[name.strip()] = rest.split(";")[0]
@@ -388,7 +413,7 @@ def case_detail(encrypted_case_id: str, case_load_url: str | None = None) -> dic
         hdrs.update(extra or {})
         _throttle(url)
         req = urllib.request.Request(url, data=data, headers=hdrs)
-        with urllib.request.urlopen(req, timeout=60) as resp:
+        with _portal_open(req) as resp:
             for header in resp.headers.get_all("Set-Cookie") or []:
                 name, _, rest = header.partition("=")
                 cookies[name.strip()] = rest.split(";")[0]

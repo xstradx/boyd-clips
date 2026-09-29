@@ -314,7 +314,13 @@ def cmd_docket(args: argparse.Namespace) -> int:
     from . import records
 
     start = date.today()
-    rows = records.hearings(start, start + timedelta(days=args.days))
+    try:
+        rows = records.hearings(start, start + timedelta(days=args.days))
+    except records.CaptchaWall as exc:
+        print(f"docket unavailable: {exc}\n"
+              "Open https://portal-txbexar.tylertech.cloud/Portal/ in a browser -> Search Hearings -> "
+              "Judicial Officer: Boyd, Stephanie to see it by hand.")
+        return 2
     if not rows:
         print("no hearings found — re-scrape the judicial officer id "
               "(see records.JUDGE_BOYD_ID)")
