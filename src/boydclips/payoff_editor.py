@@ -191,7 +191,9 @@ def _lines(case: dict, words: Sequence[Word]) -> list[_Line]:
             full_end = min(source_next_t, word.t + 0.6)
             token_end = min(end, next_t, word.t + 0.6)
             if token_end <= word.t:
-                raise ShortPlanError("transcript word has no usable duration")
+                # two caption words stamped at the same instant (h0UH9b8ymco:6582
+                # crashed here): give the first a sliver instead of refusing the case
+                token_end = min(end, word.t + 0.02)
             current.append(_Token(i, word.t, token_end, strip_caption_artifact(word.w)))
             if _END.search(current[-1].w):
                 lines.append(_Line(current, window, token_end >= full_end - 1e-6))
