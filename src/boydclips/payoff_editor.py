@@ -1055,6 +1055,8 @@ what kept you.
 
 
 _DANGLING = re.compile(r"\b(?:or|and|but|if|unless|either|because)[,.]?\s*$", re.I)
+_FRAGMENT_END = re.compile(r"\b(?:can't|can|could|would|will|to|the|a|an|of|that|so|is|are|was|with|for),?\s*$", re.I)
+_QUESTION_START = re.compile(r"^(?:\S+ +){0,6}?(?:is there|are there|do you|did you|does he|does she|can you|will you|would you|have you|what|why|how come)\b", re.I)
 _OR_NEXT = re.compile(r"^or\b", re.I)
 
 
@@ -1520,8 +1522,17 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         hook_bad = hook_problem([lines[k] for k in first], speakers)
         if hook_bad:
             problems.append(hook_bad)
-        if _DANGLING.search(lines[order[-1]].text):
-            problems.append(f"the cut ends mid-choice on '{lines[order[-1]].text[-40:]}' - finish the thought")
+        last_text = lines[order[-1]].text.strip()
+        if _DANGLING.search(last_text):
+            problems.append(f"the cut ends mid-choice on '{last_text[-40:]}' - finish the thought")
+        elif _FRAGMENT_END.search(last_text) or len(last_text.split()) < 3:
+            # captions without punctuation hide sentence ends (bHAuH5U4NYI:8338
+            # ended on "and you can't")
+            problems.append(f"the cut ends on a fragment '{last_text[-40:]}' - end on a complete statement")
+        if last_text.endswith("?") or _QUESTION_START.match(last_text):
+            # h0UH9b8ymco:2000 ended on "is there anything that you have not
+            # been given by probation..." - a question is not a payoff
+            problems.append(f"the cut ends on a question '{last_text[:40]}' - end on the consequence or Boyd's burn")
         if d < lo_s:
             problems.append(f"the kept lines play {d:.1f} s - too short to hold a hook and a payoff")
         if d > hi_s:

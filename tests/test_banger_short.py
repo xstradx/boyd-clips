@@ -845,3 +845,14 @@ def test_the_plan_records_the_story_packaging_sells():
     assert plan.story["hook_line"] == plan.beats[0]["text"]
     assert plan.story["payoff_line"] == plan.beats[-1]["text"]
     assert plan.as_dict()["story"] == plan.story
+
+
+def test_endings_are_statements_not_fragments_or_questions():
+    """bHAuH5U4NYI:8338 ended on "and you can't"; h0UH9b8ymco:2000 on a
+    probation question. Real payoffs pass."""
+    from boydclips import payoff_editor as pe
+    assert pe._FRAGMENT_END.search("and you can't")
+    assert pe._QUESTION_START.match("yes all right so again is there anything that you need")
+    for good in ("because I'm going to extend you", "Not when it's closed.",
+                 "So you're not doing anything except having children and breaking into apartments."):
+        assert not pe._FRAGMENT_END.search(good) and not pe._QUESTION_START.match(good)
