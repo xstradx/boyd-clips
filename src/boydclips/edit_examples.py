@@ -4,7 +4,7 @@ The rival Shorts of this judge that won, each aligned to the source stream by
 tools/reverse_edit.py (research/rival_shorts/examples/<short_id>.json). For a
 banger we pick the few most similar winning edits and render each one as a
 compact worked example - the source words around it, marked [KEPT] / [CUT],
-and the finished length - so the brain cuts ours the way they cut theirs.
+and the finished length - evidence for the brain to beat, not a template.
 
 Similarity is deliberately simple: TF-IDF cosine between the banger (its
 exchange and why) and each example's source words and title, a small bonus

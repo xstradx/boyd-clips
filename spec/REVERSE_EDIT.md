@@ -26,9 +26,8 @@ read back every decision their editor made, including:
 - when they zoom, when captions appear, and how they end
 
 Doing that across hundreds of Shorts, weighted by how many views each got,
-turns "what makes a good edit" from our guesses into measured facts. We then
-edit the way the proven winners edit, and we can score our own editor against
-theirs.
+turns "what makes a good edit" from our guesses into measured facts, and lets
+us score our own editor against theirs.
 
 We measure their editing only. We never reuse their files, graphics, captions
 or audio. Our Shorts are always cut from our own copy of the public stream.
@@ -147,8 +146,8 @@ We don't trust any number until the method has been checked:
    example: the source transcript of the span, what was kept, what was cut,
    and the craft numbers.
 3. **A comparison with our editor:** each of our rules set against what the
-   winners actually do. Done for the pilot: the 45-59 s length, the
-   2-cuts-per-10 s and 1.8 s-piece limits are gone (SPEC §4); the pads are
+   winners actually do. Done for the pilot: the 45-59 s length is gone
+   (SPEC §4); the pads are
    measured (below). Chronological order stays, except the one hook cold open.
 
 ## Replacing the old editor
@@ -156,15 +155,14 @@ We don't trust any number until the method has been checked:
 - **Story choices:** for a new banger, pull the 3–5 most similar winning edits
   from the library (same kind of exchange, similar length). Give them to the
   brain as worked examples ("from this source they kept these lines, dropped
-  these"), and have it cut ours the same way. The long rule list in
+  these") as evidence to beat. The long rule list in
   `EDIT_PROMPT` gets shorter as rules are replaced by examples.
 - **Cut craft:** deterministic code applies the measured millisecond numbers
   to every cut: out-point, in-point, fades, J/L-cuts, zoom timing, caption
   timing and end hold. No guessing.
 - **Scoring:** hold out a set of rival Shorts, cut the same moments with our
   editor, and measure the overlap with the rival's cut (the share of kept time
-  both chose) and the cut-craft error in ms. That number is how we know the
-  editor improved, instead of asking Nathan to watch every render.
+  both chose) and the cut-craft error in ms.
 - The rule cut stays only as the fallback when no example loads or the brain
   call fails.
 

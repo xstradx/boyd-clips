@@ -44,7 +44,7 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
-TITLE_VERSION = "brain-titles-2026-09-29-v10"
+TITLE_VERSION = "brain-titles-2026-09-29-v11"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -56,8 +56,7 @@ TITLE_PROMPT = """Write the packaging for one Judge Boyd court clip. The audienc
 older. Each title is A/B tested with its own thumbnail words.
 
 What clicks on this channel (the owner's verdicts): big words that say what
-happens to the person, or Boyd's blunt verdict on them - "90 DAYS IN CUSTODY",
-"FOUR YEARS", "NOW YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS DOOMED!".
+happens to the person, or Boyd's blunt verdict on them.
 What does not: questions, jokes and quirky labels ("CROWBAR FOR SNACKS"),
 details that need the case ("SURGERY IN EUROPE"), a crime label with no
 consequence, fragments, comma-joined headlines ("BROKE INTO CHURCH, JAILED").
@@ -103,10 +102,7 @@ whose audience skews older. For each option you see ONLY a video title and the
 big words on its thumbnail (the cover option is a vertical Short). No
 transcript, no legal background. Would a stranger scrolling on a phone stop and
 click? Score each 1-10, strictly: most court clips are 3-5.
-The channel owner's real verdicts:
-  CLICKED: "90 DAYS IN CUSTODY", "FOUR YEARS" (a concrete consequence), "NOW
-  YOU'RE GOING TO PRISON", "YOUR RELATIONSHIP IS DOOMED!" (the judge's blunt
-  verdict on the person).
+The channel owner's real rejections:
   REJECTED: "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
   "BROKE INTO CHURCH, JAILED" (headline-speak nobody says out loud), "SURGERY IN
   EUROPE" (needs the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE

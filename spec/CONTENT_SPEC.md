@@ -16,7 +16,7 @@ One docket day produces **one publishable pair**:
 | Piece | What it is | Where it goes |
 |---|---|---|
 | **Long-form** | The complete case, start to finish, lightly trimmed | YouTube (primary) |
-| **Short** | A 25–59s vertical hook cut from *inside* that case | Shorts, TikTok, Reels |
+| **Short** | A vertical hook cut from *inside* that case; no set length (spec/SPEC.md §4) | Shorts, TikTok, Reels |
 
 The short is not a standalone product. It is a **routing device**: its entire
 job is to make someone watch the long-form. Every short must therefore:
@@ -135,7 +135,6 @@ Rules for both forms:
   R8 violation the structure is meant to prevent.
 - If neither form can be built (no 25s of usable continuous audio), the case is
   **not shortable** — render the long-form only and bank it.
-- Target 45s. Hard ceiling 59s.
 
 **RETIRED 2026-09-29:** `shorts_editor.py` (V2 and legacy) is archived; the
 Short is spec/SPEC.md §4's banger route. The V2 notes below are history.

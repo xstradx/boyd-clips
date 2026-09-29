@@ -161,10 +161,9 @@ safety.
   first 3 s), else plays it first as a cold open, then the story in order. That
   one cold open is the only reordering (payoff_editor.verify_cold_open). The
   rivals never reorder (above); this is where we beat them, not copy them.
-- **The brain cuts by example**, not from a rule list: it gets the 3 most
-  similar winning rival Shorts as KEPT/CUT source text
-  (`edit_examples.py`, research/rival_shorts/examples) and cuts ours the same
-  way. Cut craft (pads, fades) is measured: spec/REVERSE_EDIT.md.
+- **The brain sees examples**, not a rule list: it gets the 3 most similar
+  rival Shorts as KEPT/CUT source text (`edit_examples.py`,
+  research/rival_shorts/examples) as evidence to beat, not a template. Cut craft (pads, fades) is measured: spec/REVERSE_EDIT.md.
 - No dead air at the head: start when Boyd starts talking.
 - Crop out the Zoom logo and the attorney box. **Defendant on top, Boyd on the
   bottom** (Nathan 2026-09-28: "Defendant on top"; NATHAN_RULES R46), both

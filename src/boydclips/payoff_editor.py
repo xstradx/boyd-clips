@@ -978,7 +978,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v15-cutlead"
+EDIT_VERSION = "brain-edit-2026-09-29-v16-noanchor"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1012,12 +1012,11 @@ EDIT_SCHEMA = {
 # still plans the story first; the viewer pass (WATCH_PROMPT) still judges it.
 EDIT_PROMPT = """You cut a YouTube Short from Judge Boyd's courtroom livestream.
 
-`examples` are winning Shorts of this judge, cut by rival channels from the
-same kind of hearing. Each shows the source around the edit, every stretch
-marked [KEPT n s] or [CUT n s], and the finished length: where they open,
-where they stop, what they throw away. Cut ours the way they cut theirs, and
-beat them where they are sloppy (an opening that needs context they cut, a
-flat last line, a dead stretch left in).
+`examples` are rival Shorts of this judge from the same kind of hearing.
+Each shows the source around the edit, every stretch marked [KEPT n s] or
+[CUT n s], and the finished length. They are evidence, not a template: beat
+them, especially where they are sloppy (an opening that needs context they
+cut, a flat last line, a dead stretch left in).
 
 `moment` is the exchange this Short exists for. `lines` are the numbered lines
 of the hearing around it, with speaker and seconds. Speaker "other" is counsel,
@@ -1035,7 +1034,7 @@ judge it - a pointed question or callout naming the act. Never a greeting,
    beats in order, each {job, lines} (hook, excuse, catch, escalate, payoff -
    only the jobs this story needs); why_they_stay - one sentence.
 2. keep: exactly the lines of your beats, in order.
-3. reason: which example you cut like, and what you cut that they kept.
+3. reason: what you cut and why a stranger stays to the end.
 
 Code rejects a cut whose first 3 s are not Boyd naming the act, a stretch that
 starts mid-sentence, an ending mid-choice ("... or"), or more than 2 cuts in
@@ -1074,8 +1073,8 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
 
     `choose` (2026-09-28, Nathan: "as professionally edited for retention and
     with the smartest brain"): a callable given the candidate lines around the
-    banger that returns the line numbers to keep - the brain's edit, cut like
-    the winning rival Shorts it is shown (edit_examples). It replaces the rule
+    banger that returns the line numbers to keep - the brain's edit, informed by
+    the rival Shorts it is shown (edit_examples). It replaces the rule
     cut (step 5) only when its cut passes every guardrail in _brain_cut (Boyd
     first, whole sentences, no dangling choice, pacing, fits a Short);
     otherwise the rule cut stands and the reason is recorded in plan.notes."""

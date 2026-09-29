@@ -4,8 +4,8 @@ Recovered 2026-08-22 from `spidermonkeyshort.mp4` (his CapCut export) by matchin
 its Whisper transcript against the source transcript. 16 of 16 lines located,
 match scores 0.86–1.00, so this is measured rather than inferred.
 
-This is the only ground truth we have for his taste. Where it disagrees with what
-the pipeline does, the pipeline is wrong.
+One dated example of his taste (2026-08-22), not a template; newer decisions in
+STATE.md win where they differ.
 
 ## The shape
 

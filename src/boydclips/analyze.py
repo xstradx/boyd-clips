@@ -360,7 +360,7 @@ class Analyzer:
     def short_edit(self, case: dict[str, Any], rows: list[dict[str, Any]], previous_error: str = "",
                    examples: list[str] | None = None) -> dict[str, Any]:
         """The brain's retention edit of the Short: which numbered lines to keep,
-        cut like the winning rival Shorts most similar to this banger
+        shown the rival Shorts most similar to this banger as evidence
         (edit_examples; `examples` overrides the pick, e.g. a held-out eval)."""
         from . import edit_examples, payoff_editor
         self.prompt_versions["short_edit"] = payoff_editor.EDIT_VERSION
