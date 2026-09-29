@@ -207,15 +207,6 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
         }
 
     pipe._short_banger = short  # the ONE live Short route (spec 4, 2026-09-28)
-    # This harness stubs every media renderer. Exercise the real cover renderer
-    # separately with measured faces, while checking produce invokes it here.
-    def cover(review, text, short_path):
-        output=review/'short_cover.png'
-        from PIL import Image
-        Image.new('RGB',(1080,1920),'navy').save(output)
-        seen['cover_text']=text
-        return {'file_path':str(output),'layout':'moore_large_faces_white_red_v1'}
-    monkeypatch.setattr(pipeline.short_thumbnail,'build_default',cover)
     return pipe
 
 
@@ -336,7 +327,7 @@ def test_produce_writes_a_full_case_vertical_source_from_the_downloaded_source(t
     assert f"TITLE_{recommended}: {pair['title']}" in packaging
     assert f"THUMB_{recommended}: {pair['thumbnail_text']}" in packaging
     assert "Rewrite" not in packaging
-    assert "UPLOAD: ONE video" in packaging
+    assert f"SHORT_COVER: {result['package']['short_cover_text']}" in packaging
 
 
 

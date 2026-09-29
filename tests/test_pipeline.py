@@ -900,39 +900,6 @@ def test_safety_rule_ids_match_the_spec():
 # ------------------------------------------------- packaging / thumbnail wire
 
 
-def test_thumbnail_quote_splits_on_a_real_suffix():
-    from boydclips.pipeline import split_thumbnail_quote
-
-    white, yellow = split_thumbnail_quote({
-        "thumbnail_quote": "This cop was lying!",
-        "thumbnail_quote_yellow": "cop was lying!",
-    })
-    assert (white, yellow) == ("This", "cop was lying!")
-
-
-def test_thumbnail_quote_rejects_a_non_suffix_and_still_returns_the_quote():
-    """A model that paraphrases the yellow half instead of copying it must not
-    put text on the thumbnail that the manifest does not record."""
-    from boydclips.pipeline import split_thumbnail_quote
-
-    white, yellow = split_thumbnail_quote({
-        "thumbnail_quote": "This cop was lying!",
-        "thumbnail_quote_yellow": "he lied",
-    })
-    assert f"{white} {yellow}" == "This cop was lying!"
-
-
-def test_thumbnail_quote_refuses_when_empty():
-    from boydclips.pipeline import split_thumbnail_quote
-
-    try:
-        split_thumbnail_quote({"thumbnail_quote": "  "})
-    except ValueError:
-        return
-    raise AssertionError("an empty thumbnail_quote should refuse, not render blank")
-
-
-# ------------------------------------------------------------ publish guards
 
 
 def test_publish_refuses_while_the_api_project_is_unaudited():

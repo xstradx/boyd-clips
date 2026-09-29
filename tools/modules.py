@@ -28,7 +28,7 @@ MODULES: dict[str, dict[str, list[str]]] = {
         "refusals": ["TooShortError", "ReadinessError"],
     },
     "short editor": {
-        "owns": ["payoff_editor.py", "cta.py", "short_thumbnail.py", "spotlight.py"],
+        "owns": ["payoff_editor.py", "cta.py", "spotlight.py"],
         "outputs": ["outputs.short", "short_editor", "outputs.short.vertical_thumbnail"],
         "refusals": ["ShortPlanError"],
     },

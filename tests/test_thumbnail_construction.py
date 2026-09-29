@@ -14,8 +14,6 @@ causes, both at this layer:
     it is not, because the single-plate construction already exists for exactly
     this "no usable cut-out" case.
 """
-import json
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,7 +23,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from boydclips import render, thumbnail  # noqa: E402
+from boydclips import thumbnail  # noqa: E402
 
 
 TILES = ("crop=612:338:18:190", "crop=620:338:644:190")
@@ -79,82 +77,6 @@ def test_missing_identity_stack_is_not_a_gate(monkeypatch, frame):
 
     assert side == "left"
     assert "unverified" in source
-
-
-def _q3_cmd(out: Path) -> list[str]:
-    return [sys.executable, str(thumbnail.Q3_BUILDER), "--video", "v.mp4",
-            "--judge-t", "1.00", "--judge-crop", "612:338:18:190",
-            "--plate-t", "1.00", "--plate-crop", "620:338:644:190",
-            "--white", "WHITE", "--yellow", "YELLOW", "--out", str(out)]
-
-
-def test_q3_refusal_ships_the_single_plate_construction(monkeypatch, frame, tmp_path):
-    """A correct refusal to isolate the defendant must not kill a rendered run."""
-    calls = []
-
-    def run(command, **kwargs):
-        calls.append(command)
-        if str(command[1]).endswith("thumb_Q3_detail.py"):
-            return subprocess.CompletedProcess(
-                command, 1, stdout="  defendant: no scrubs found\n",
-                stderr="cannot identify the defendant - pick another frame\n",
-            )
-        # make_thumbnail.py takes the output path positionally: frame, out.
-        out = Path(command[3])
-        Image.new("RGB", (1280, 720), "blue").save(out)
-        return subprocess.CompletedProcess(command, 0, stdout="", stderr="")
-
-    monkeypatch.setattr(thumbnail, "subprocess", SimpleNamespace(run=run))
-    monkeypatch.setattr(thumbnail.render, "detect_tile_crops", lambda source: TILES)
-    monkeypatch.setattr(thumbnail, "_sharpest_frame", lambda *a, **kw: frame)
-    monkeypatch.setattr(thumbnail, "_judge_tile_side", lambda *a, **kw: ("left", "identity, cosine 0.57"))
-
-    out = tmp_path / "thumbnail_quote.jpg"
-    assert thumbnail.build(Path("source.mp4"), 1.0, "WHITE", "YELLOW", out, {}) == out
-
-    assert len(calls) == 2
-    assert str(calls[0][1]).endswith("thumb_Q3_detail.py")
-    assert str(calls[1][1]).endswith("make_thumbnail.py")
-    # The Q3 call got the JUDGE on the left crop this time.
-    assert calls[0][calls[0].index("--judge-crop") + 1] == "612:338:18:190"
-    assert calls[0][calls[0].index("--plate-crop") + 1] == "620:338:644:190"
-
-    record = json.loads((tmp_path / "thumbnail_quote.jpg.construction.json").read_text(encoding="utf-8"))
-    assert record["construction"] == "single_plate"
-    assert record["subject_side"] == "left"
-    assert "cannot identify the defendant" in record["fallback_reason"]
-
-
-def test_q3_failures_that_are_not_a_refusal_still_raise(monkeypatch, frame, tmp_path):
-    def run(command, **kwargs):
-        return subprocess.CompletedProcess(command, 1, stdout="", stderr="ffmpeg: no such filter\n")
-
-    monkeypatch.setattr(thumbnail, "subprocess", SimpleNamespace(run=run))
-    monkeypatch.setattr(thumbnail.render, "detect_tile_crops", lambda source: TILES)
-    monkeypatch.setattr(thumbnail, "_sharpest_frame", lambda *a, **kw: frame)
-    monkeypatch.setattr(thumbnail, "_judge_tile_side", lambda *a, **kw: ("right", "config subject_side=right (unverified)"))
-
-    with pytest.raises(RuntimeError, match="no such filter"):
-        thumbnail.build(Path("source.mp4"), 1.0, "WHITE", "YELLOW", tmp_path / "out.jpg", {})
-
-
-def test_a_failed_builder_reports_both_streams(monkeypatch, tmp_path):
-    """The 2026-09-16 diagnosis cost an hour because stdout was dropped."""
-    def run(command, **kwargs):
-        return subprocess.CompletedProcess(
-            command, 1,
-            stdout="  judge tile (620, 338) @ src 271.0\n  defendant: no scrubs found\n",
-            stderr="cannot identify the defendant - pick another frame\n",
-        )
-
-    monkeypatch.setattr(thumbnail, "subprocess", SimpleNamespace(run=run))
-
-    with pytest.raises(RuntimeError) as raised:
-        thumbnail._run_builder(["python", str(thumbnail.Q3_BUILDER)], tmp_path / "out.jpg")
-
-    message = str(raised.value)
-    assert "defendant: no scrubs found" in message
-    assert "cannot identify the defendant" in message
 
 
 sys.path.insert(0, str(ROOT / "scripts"))

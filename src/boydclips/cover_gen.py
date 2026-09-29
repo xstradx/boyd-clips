@@ -4,10 +4,8 @@ Every cover Nathan loved was image-model generation from a real hearing frame
 plus a style reference - recipe
 `out/review/2026-09-21_Moore-final-package/evidence/thumbnail-prompts.md`,
 approved cover `assets/reference/short_cover_moore.png`. The local compositor
-that replaced it (packaging_art / short_thumbnail.build_default) was rejected
-2026-09-24: "you ruined those short thumbnails". This module is the default
-route; the compositor is only reachable through
-`packaging.thumbnail.local_compositor: true`.
+that replaced it was rejected 2026-09-24 ("you ruined those short thumbnails")
+and has been removed; this module is the only thumbnail route.
 
 Decided 2026-09-28 and encoded here: the red arrow goes on the A (Audit)
 thumbnail ONLY - B, C and the Short cover carry none; the Short cover puts the
@@ -194,10 +192,7 @@ def model_label(s: dict[str, Any]) -> str:
 
 
 def require_cover_text(text: Any) -> str:
-    """The Short cover stamp: 1-5 words, checked BEFORE any render or frame grab.
-
-    packaging_art.cover used to refuse >4 words only after the renders were done.
-    """
+    """The Short cover stamp: 1-5 words, checked BEFORE any render or frame grab."""
     words = str(text or "").split()
     if not 1 <= len(words) <= 5:
         raise CoverGenError(f"Short cover text must be 1-5 words, got {len(words)}: {text!r}")
