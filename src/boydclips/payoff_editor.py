@@ -1061,7 +1061,7 @@ what kept you.
 
 _DANGLING = re.compile(r"\b(?:or|and|but|if|unless|either|because)[,.]?\s*$", re.I)
 _FRAGMENT_END = re.compile(r"\b(?:can't|can|could|would|will|to|the|a|an|of|that|so|is|are|was|with|for"
-                           r"|not|any|maybe|being|been|my|your|their|gonna|just),?\s*$", re.I)
+                           r"|not|any|maybe|being|been|my|your|their|gonna|just|have|had|might),?\s*$", re.I)
 # A set-up is not a payoff: W62cPKxSFt8:4616 ended on "...you know what ends up
 # happening" (2026-09-29), the explanation cut off.
 _SETUP_END = re.compile(r"\b(?:you know what(?: ends up happening| happens| I'm going to do)?|what ends up happening"
