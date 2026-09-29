@@ -10,6 +10,20 @@ Launcher: `python -m boydclips.cli ...` (pythoncore-3.14; the PATH `boyd` lacks
 cuBLAS, `.venv` lacks PIL). Commit named paths only — another session keeps
 bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
 
+## Session 2026-09-29 (late morning) - update
+- SENT (not posted): handcuffs Short h0UH9b8ymco:6582 v2 - opens on "Deputy Laura ... place the handcuffs on him
+  please", loops at the end (Nathan asked); cover "HANDCUFFED IN COURT" generated earlier (new run proposes
+  "HANDCUFFED AT 20", not generated). bHAu 8338 Short passes all checks; its cover is still weak ("PROBATION
+  EXTENDED", click 5) - proposed "WOOHOO I'M FREE", awaiting Nathan.
+- New: `boyd run --case K --hook "words"` (Nathan names the opening line; loops when it is the ending).
+- Fixed: mumble lines, connector-start cuts, speaker smoothing vs voice+lips (locks), tail framing, same-instant
+  word crash, optional C banner dropped not held, age != sentence in title grounding, per-piece best packaging,
+  check_short false alarms. Anchor sweep 3d64d6a (edit prompt no longer "cut like the rivals"; punch_zoom 1.08).
+- HELD: Of3W:3461 (Boyd in profile at webcam edge at payoff); Pgm0:10740 (edit kept reporter dictation);
+  Pgm0:5819 (Boyd face ghosted at tail - source); WQMM:5612 (short-interjection speaker cards); W62c:4616
+  (layout QC top_subject_centered). Short interjections ("OKAY", "YES MA'AM") still mislabelled - top defect.
+- 7 packages stamped TITLE v10 need rebuild before posting (crowbar, X6UH, h0UH 2000, Of3W...).
+
 ## Session 2026-09-29 (morning) — where things stand (read before continuing)
 - SENT to Nathan (none posted): crowbar 2ke8yWbgfnk:5258 (86 s, hook-first) + thumb B "90 DAYS IN CUSTODY"
   (real Boyd mid-sentence; side-by-side vs Moore sent, awaiting his verdict); bHAu 8338 (40 s); X4fi 4400 (77 s).
@@ -69,6 +83,10 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   everything quickly ... correct and remove it dont make it over complicated").
 
 ## Next
+
+0c. (2026-09-29 10:15) Handcuffs Short rejected ("a brand new clip weve never seen"). New: meth-lie Short sB8Y8G05m2k:2943; brain cut rejected by Nathan (verdicts file); continuous re-cut hand-trimmed to `short_trim73.mp4`. Open defects: cold open can start/end mid-sentence; off-mic defendant answers are cut as wordless gaps; karaoke off-by-one reported, not reproduced. D1KUxuqopi0:13006 (mechanic) render in progress.
+
+0b. (2026-09-29) Nathan passed on crowbar + X4fi ("so average"). Post-now pick: handcuffs Short `out/review/2023-08-14_h0UH9b8ymco_6582_short_only` (viral seed #4, rival 891k views; render_watch PASS; frames checked). Long-form render started: `boyd run --case h0UH9b8ymco:6582`. Fix: pre-brain plans no longer refuse a rule cut past 180 s (`plan_short(brain_trims=)`, `verify_banger(length_checked=)`); the brain's final plan still enforces the limit. W62cPKxSFt8:4616 then held on layout QC (top_subject_centered) and a 179 s mostly-monologue cut - dropped.
 
 0. (2026-09-29) Post-now pick: crowbar Short `out/review/2026-09-22_2ke8yWbgfnk_5258/short.mp4` (render_watch PASS, 85.7 s, not in posted_videos.json; frames checked by eye). Sent to Nathan; he rejected it and X4fi as "so average" and wants a fresh, entertaining one. Rendering `boyd run --case 5OZS4uy5J84:5119 --short-only` (Solar: kids on probation + caught lying about other cases + prison); backup Pgm0q_csnVY:5819 (Zulak, 'your attorney hasn't gotten in trouble').
 
