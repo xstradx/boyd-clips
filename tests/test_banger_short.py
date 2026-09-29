@@ -924,3 +924,10 @@ def test_a_requested_hook_spans_its_lines():
     assert pe._requested_lines("deputy laura could you do me a favor could you place the handcuffs",
                                lines, [0, 1, 2]) == [1, 2]
     assert pe._requested_lines("something never said", lines, [0, 1, 2]) == []
+
+
+def test_an_age_is_not_a_sentence_length():
+    """h0UH9b8ymco:6582: '20-Year-Old' was refused as a 20-year sentence."""
+    from boydclips import locked_packaging as lp
+    assert lp._durations_in("Judge Boyd Calls Out 20-Year-Old Doing Nothing") == set()
+    assert lp._durations_in("gets 20 years in prison") == {(20, "year")}

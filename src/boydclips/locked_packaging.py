@@ -165,7 +165,10 @@ _SENTENCE_WORDS = re.compile(r"\b(jail|prison|custody|sentenc\w*|probation|gets?
 
 def _durations_in(text: str) -> set[tuple[int, str]]:
     out = set()
-    for m in _DUR.finditer(text.replace("\u2011", "-")):
+    text = text.replace("\u2011", "-")
+    for m in _DUR.finditer(text):
+        if re.match(r"[-\s]*olds?\b", text[m.end():], re.I):
+            continue                    # an age ("20-Year-Old"), not a sentence
         head = m.group(1).lower()
         n = int(head) if head.isdigit() else _NUMBER_WORDS.get(head, 0)
         if m.group(2):
