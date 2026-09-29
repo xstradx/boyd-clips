@@ -38,6 +38,54 @@ Reuse what the Short route already proved, not a second editor:
    then the story from its start. The existing R49 cold-open code is reused.
 5. **Speed**: 1.0x (the 1.15x Short speed is not applied; open question below).
 
+## The case file intro (Nathan, 2026-09-29: the main idea)
+
+*"a motion intro where the defendants mug shot comes up and we explain their
+charges and show if they have any priors, what theyre facing, and a summery"*
+
+Order: cold open -> sting -> **case file** (~10-15 s) -> the story.
+
+The case file is an animated card (Remotion, like the sting):
+mugshot, name, the charge(s) in plain words, priors, what they're facing, a
+one-line summary of what happens.
+
+Where each fact comes from (every fact on screen must have a source record):
+
+| Shows | Source | Status |
+|---|---|---|
+| Charges, offense level | Bexar court portal case detail (`records.case_detail`) | wired, needs the case found |
+| Priors | same person's other cases / bookings: jail search + court portal, matched on SO number AND date of birth, never name alone | search wired; matching rule to build |
+| What they're facing | Texas punishment range for the offense level (Penal Code 12.21-12.35, e.g. state jail felony 180 days-2 years, third degree 2-10 years), plus what the State asked for if said in court | table to build |
+| Summary | the brain, from the transcript; checked against it | to build |
+| Mugshot | NOT FOUND YET: the jail search returns no photo field. The jailing detail page may carry one - unverified | must verify first |
+
+Accuracy rules (these are real people, and a wrong prior on screen is
+defamation-grade wrong):
+- A prior is shown only when the record's SO number or date of birth matches
+  this case's defendant. A name match alone is never shown.
+- Arrests are labelled as arrests; only a disposition says "convicted".
+- Charges read "charged with" unless the hearing shows a conviction or plea.
+- No fact without a source record; a card with a missing fact drops that line
+  rather than guessing. The source of every line is written to the review
+  folder.
+- Profanity censored, as everywhere.
+
+## Legal-term pop-ups
+
+When Boyd or a lawyer says a technical term, a small card explains it in
+plain words, timed to the word (the Short's word alignment gives the time):
+"motion to revoke" -> "the State is asking to end his probation and send him
+to jail"; "deferred adjudication" -> "probation where a clean finish means no
+conviction"; "state jail felony", "MTR", "adjudicate", "time served",
+"concurrent" ...
+
+- A fixed glossary written once and reviewed by Nathan, not definitions the
+  brain invents per video (they must be right every time).
+- One pop-up per term per video (the first time it is said), bottom-left,
+  3-4 s, never over a face or a caption.
+- Check: every pop-up's term is actually said within 0.5 s of it (aligned
+  words), and no term appears twice.
+
 ## Phase 1: one hearing, tightened
 
 - Input: a case the pipeline already renders.
@@ -97,5 +145,7 @@ consent click from Nathan). Without it we are judging by views alone.
 
 ## Order of work
 
-Phase 1 (editor + checks + two side-by-side renders) -> Nathan's verdict ->
-Phase 2 on Saul Lacuna -> Phase 3.
+0. Verify the mugshot source (the rest of the case file does not depend on it).
+1. Phase 1: tightened editor + checks + case file + term pop-ups, two
+   side-by-side renders -> Nathan's verdict.
+2. Phase 2 on Saul Lacuna. 3. Phase 3.
