@@ -122,6 +122,12 @@ language - small, quick, documentary moves layered on the real footage, not one 
 - REC / CCTV viewfinder framing and a location lower third
 - an evidence desk (mugshot, charge sheet, booking record as photos and papers) with a camera push
 - freeze-frame with a shutter on the key moment
+**Approved prototype (2026-09-29):** research/longform_style/crimestyle_prototype.py (render:
+casefile_crimestyle.mp4, sample data). Nathan: *"this is insanly fire theres a few things that could be
+better but yes u finally understand"*. Beats, timed to the voiceover: REC viewfinder + court lower third +
+red date card -> court record with the key line highlighted -> freeze + shutter + red brackets + name/age tag
+with arrow -> evidence desk push with the charge highlighted -> pan to priors, red circle -> big red
+"UP TO N YEARS" card -> live footage, red box + tags. Police lights left out (not in the references).
 The case-file intro is built from these moves, each timed to a line of the voiceover; the same
 moves are available inside the tightened hearing (e.g. brackets on the defendant when caught out).
 
