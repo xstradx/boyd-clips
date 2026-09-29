@@ -1,3 +1,15 @@
+## 2026-09-29 — cut craft from the rival Shorts (spec/REVERSE_EDIT.md "Cut craft decisions", stage 3)
+- payoff_editor: `tail_pad_s`/`keep_gap_s` removed; interior cuts use `join_out_s` 0.14 / `join_in_s` 0.11, head
+  `head_pad_s` 0.05, `final_tail_s` 0.5 -> 0.25; an edge never goes past the middle of its silence; a dead-air trim
+  is a normal join. Live values in config/pipeline.yaml output.short.banger; `output.short.join_fade_ms` 15 reaches
+  render_short (was hard-coded); `output.short.cut_craft` holds the targets.
+- tools/cut_craft_check.py cuts the crowbar hearing with the live code, renders audio only, measures BLIND with
+  reverse_edit.analyze_pair. 31 pause cuts: out 107 -> 61 ms, in 40 -> 98, join 143 -> 162, tail 485 -> 240; targets
+  50/100/150 +-30 OK; 0 audible clips. Fades measured: hard cuts click (12/43 joins within 40 dB of speech), 5 ms 5,
+  15 ms 2 -> 15 ms kept (a 5 ms micro-fade was rejected on the numbers).
+- Finding: reverse_edit's voice class counts gate-open room tone as voice (floor -76..-90 dBFS), so rival
+  "clipped into the word" rows are partly cuts in running speech; their 13 clean cuts: out +41, in +138, join 215.
+- Open: brain cut edge at 5606.4 s (crowbar) is a transcript boundary in continuous speech at speech level.
 ## 2026-09-28 (night) — example-driven Short editor (spec/REVERSE_EDIT.md stage 4), branch worktree-agent-a27b745fdec3be319
 - NEW src/boydclips/edit_examples.py: loads research/rival_shorts/examples (drops >90 s, reordered, >2 cuts/10 s: 32 of 34
   usable), picks the 3 most similar (TF-IDF over exchange+why vs the source words, ending-kind + views_rel bonus, one per

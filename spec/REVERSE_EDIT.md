@@ -168,14 +168,82 @@ We don't trust any number until the method has been checked:
 - The old rule-based editor stays as a fallback until the new one beats it on
   the held-out score and Nathan approves a few real renders.
 
+## Cut craft decisions
+
+Stage 3, decided 2026-09-29 from the pilot (research/rival_shorts, 63 interior
+cuts across 34 aligned winning Shorts; the ~290-Short run will replace these
+numbers). Nathan: *"youre sopposed to mog still"* - their numbers are evidence,
+not a template - and *"when correcting stuff dont just add take away the bs"*.
+All numbers are reverse_edit's own measures (tools/reverse_edit.py `acoustic`,
+`cut_craft`, `edge_fit`), so ours and theirs are the same ruler.
+
+**Read the rival numbers with this in mind.** Boyd's stream is noise-gated
+Zoom audio: 8-49 % of every source is digital silence, so reverse_edit's floor
+sits at -76..-90 dBFS and "voice" is anything 24 dB above it (-52..-66 dBFS),
+including gate-open room tone between words. A cut between two words of
+running speech therefore measures as "inside the word" by up to seconds (their
+-1104, -1142, -977 ms rows; our own brain cut: -2217 ms). The unweighted
+medians (out -12 ms, in +22, join 127) mix those with real pause cuts. Their 13
+cuts with a pause on both sides - the craft we can compare - measure out +41 ms
+(IQR 25..153), in +138 (56..246), join 215 (117..399). The views-weighted join
+(1024 ms) is one 3.2 M-view Short's single 60 s skip; one cut is not a rule.
+
+| Parameter | Rivals | Verdict | Ours (target) | Config |
+|---|---|---|---|---|
+| Out-point after the kept word's voice | -12 ms all; +41 clean; 37/63 "inside" | **REJECT** the clip; keep the decay | +50 ms | `join_out_s: 0.14` |
+| In-point before the next word's onset | +22 ms all; +138 clean; 29/63 "inside" | **ADOPT** a real lead, not their clip | +100 ms | `join_in_s: 0.11` |
+| Pause heard at the join | 127 ms all; 215 clean | **ADOPT** tight (their range) | 150 ms | the two pads |
+| Dead stretch > 2.5 s | trimmed pauses heard ~190 ms | **ADOPT**: the cut is a join like any other | out + in pads, as planned (was 2 x 300 ms; not separately measured) | `keep_gap_s` removed |
+| Short gap in running speech | cut anywhere in it | **BEAT**: never past the middle of the gap, so the edge is not on the omitted word's attack | edge level at the out-point -24.8 -> -40.4 dB under speech (crowbar cut 1) | code |
+| First frame vs first sound | -18 ms (27/34 start in a word) | **REJECT** | +40 ms | `head_pad_s: 0.05` |
+| Last sample vs last sound | -3 ms (19/34 end in a word) | **REJECT**: the payoff rings out | ~+200 ms, then the end card | `final_tail_s: 0.25` (was 0.5) |
+| Fade at a join | 0/0 ms at 47/63 | **BEAT**, but not with the 5-10 ms micro-fade first proposed: measured, it leaves clicks | 15 ms (kept) | `output.short.join_fade_ms: 15` |
+
+**Fade measurement** (tools/cut_craft_check.py `--fades`, 43 joins of the
+crowbar hearing, high-band > 3 kHz energy in the 4 ms at the splice): joins
+with a click within 40 dB of the speech - hard 12 (worst -1.3 dB, as loud as
+the speech's own highs), 5 ms 5 (worst -17), 10 ms 3, 15 ms 2 (worst -27),
+20 ms 2 (-29). 15 ms is where the gain stops; it sits inside the pads, so it
+takes nothing audible. Rival hard cuts click; ours do not.
+
+**Verified** (tools/cut_craft_check.py: the live `_segments_for` ->
+`_fit_to_audio` and the Short's audio join, rendered audio-only from
+work/2ke8yWbgfnk/2ke8yWbgfnk_5258_5234.00-6163.00.mp4, then measured BLIND by
+`reverse_edit.analyze_pair`). Every other line of the hearing, 43 planned
+cuts, 40 measured, 31 with a source pause both sides:
+
+| Median over pause cuts | before (0.18 / 0.05 / keep 0.3 / tail 0.5) | after | target |
+|---|---:|---:|---:|
+| out-point ms | 107 | 61 | 50 +- 30 |
+| in-point ms | 40 | 98 | 100 +- 30 |
+| pause heard at the join ms | 143 | 162 | 150 +- 30 |
+| last sample after the last voice ms | 485 | 240 | ~200 |
+| audible clips (tool says inside AND within 30 dB of speech) | 0 of 29 | 0 of 31 | 0 |
+
+Before, the join pause was already ~143 ms: the "our keep_gap is much longer"
+guess held only for dead-air trims (600 ms heard). What changed is where the
+pause sits - less dead tail after the word, a real lead before the next one -
+plus the dead-air join and the short-gap cap. The brain's 4 cuts of the
+rendered crowbar Short all fall in running speech (no source pause), so the
+tool cannot score them; the cap moved two out-points off the next word's
+attack (edge -24.8 -> -40.4 dB, -23.5 -> -37.3 dB under speech). One edge
+(5606.4 s) is a transcript boundary in continuous speech at speech level,
+before and after - a line-choice problem, not a pad problem.
+
+**Re-tune from the new data without code:** edit `output.short.cut_craft`
+(targets) in config/pipeline.yaml, run `python tools/cut_craft_check.py`, and
+move each pad by (target - measured median); pads live in
+`output.short.banger`, the fade in `output.short.join_fade_ms`.
+
 ## Stages
 
 1. **Pilot** (running): about 20 top rival Shorts, the controls, and a first
    report.
 2. **Full run:** every Boyd Short on every rival channel, weighted report, and
    the example library.
-3. **Cut-craft engine:** apply the measured ms numbers in the render. Check it
-   by re-measuring our own output with the same tool.
+3. **Cut-craft engine** (done 2026-09-29, "Cut craft decisions" above): apply
+   the measured ms numbers in the render. Check it by re-measuring our own
+   output with the same tool (tools/cut_craft_check.py).
 4. **Example-driven story editor:** held-out overlap score; switch over when it
    wins.
 5. **Keep learning:** re-run on new rival Shorts weekly, and add our own posted

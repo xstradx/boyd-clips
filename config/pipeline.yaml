@@ -258,9 +258,30 @@ output:
       opener_lookback_s: 60   # Boyd's press line before the banger may open the Short
       outcome_lookahead_s: 240
       consequence_tail_s: 10
-      dead_air_s: 2.5         # natural pauses stay; only a dead stretch longer than this is cut to keep_gap_s
-      keep_gap_s: 0.3
+      dead_air_s: 2.5         # natural pauses stay; only a dead stretch longer than this is cut (a join like any other)
       max_punch_ins: 3
+      # CUT CRAFT - spec/REVERSE_EDIT.md "Cut craft decisions". Pads from the
+      # edge of the -45 dB measured silence (silence_db); reverse_edit's voice
+      # class ends ~51 ms after that edge (IQR 20..81) and starts ~7 ms before
+      # it on this stream's gated Zoom audio. Rival Shorts (research/rival_shorts,
+      # 63 interior cuts / 34 Shorts, 2026-09-28, unweighted medians): out-point
+      # -12 ms (into the word; their 13 clean cuts +41), in-point +22 ms (clean
+      # +138), pause heard at the join 127 ms (clean 215), head -18 ms, tail -3 ms.
+      # Re-tune: change output.short.cut_craft, run tools/cut_craft_check.py,
+      # move each pad by (target - measured median).
+      head_pad_s: 0.05        # first frame ~40 ms before the first sound (REJECT their -18 ms clip)
+      join_out_s: 0.14        # measured +61 ms after the kept word's voice (REJECT their -12 ms)
+      join_in_s: 0.11         # measured +98 ms before the next word (ADOPT their +22..138 ms lead)
+      final_tail_s: 0.25      # the last word rings ~200 ms, then the end card (REJECT their -3 ms)
+    # Audio fade at every join, ms (render.render_short). BEAT: rivals cut hard
+    # (47/63 joins 0/0 ms). Measured on 43 of our joins: hard cuts put a click
+    # within 40 dB of the speech at 12 joins (worst -1 dB), 5 ms at 5, 15 ms at 2
+    # (worst -27 dB); 20 ms adds little. spec/REVERSE_EDIT.md "Cut craft decisions".
+    join_fade_ms: 15
+    # What tools/cut_craft_check.py holds our cut to (reverse_edit medians over
+    # cuts with a source pause both sides, +- tolerance_ms; audible_db: an edge
+    # the tool calls inside the word counts as a clip only this close to the speech).
+    cut_craft: {out_ms: 50, in_ms: 100, join_pause_ms: 150, tolerance_ms: 30, audible_db: -30}
     max_unknown_speaker_frac: 0.2   # more words without a speaker than this -> editorial hold
     # Opus 5.5 chooses the Short's lines for retention (payoff_editor.EDIT_PROMPT);
     # the rule cut is the guardrailed fallback. Nathan 2026-09-28: "as

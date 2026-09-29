@@ -3191,15 +3191,23 @@ def master_audio_module():
 
 def _audio_concat_filter(segments: list[Segment], offset_s: float,
                          join_fade_s: float = 0.015) -> str:
-    """The audio half of _concat_filter, ending in [ac]. Same trims, same
-    15 ms join fades, so the measured audio is the rendered audio."""
+    """The audio half of the Short's picture chain (duo_punch_filter), ending
+    in [ac]: the same trims and the same join fades - none at a zero-gap
+    split, none when join_fade_s is 0 - so the measured audio is the rendered
+    audio."""
     parts = []
+    n = len(segments)
     for i, seg in enumerate(segments):
         a = max(0.0, seg.start_s - offset_s)
         b = max(a + 0.05, seg.end_s - offset_s)
-        d = min(join_fade_s, (b - a) / 4.0)
-        parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS,"
-                     f"afade=t=in:st=0:d={d:.3f},afade=t=out:st={b - a - d:.3f}:d={d:.3f}[a{i}]")
+        fade = ""
+        if join_fade_s > 0:
+            d = min(join_fade_s, (b - a) / 4.0)
+            cont_in = i > 0 and abs(seg.start_s - segments[i - 1].end_s) <= 1e-3
+            cont_out = i + 1 < n and abs(segments[i + 1].start_s - seg.end_s) <= 1e-3
+            fade = (("" if cont_in else f",afade=t=in:st=0:d={d:.3f}")
+                    + ("" if cont_out else f",afade=t=out:st={b - a - d:.3f}:d={d:.3f}"))
+        parts.append(f"[0:a]atrim=start={a:.3f}:end={b:.3f},asetpts=PTS-STARTPTS{fade}[a{i}]")
     pairs = "".join(f"[a{i}]" for i in range(len(segments)))
     return ";".join(parts) + f";{pairs}concat=n={len(segments)}:v=0:a=1[ac]"
 
@@ -3516,7 +3524,10 @@ def render_short(
     fps = cfg.get("fps", 30)
     if end_card is None:
         end_card = _cta_mod.end_card_plan(cfg, sum(s.duration for s in segments))
-    trims, concat, vlabel = _concat_filter(segments, offset_s)
+    # the audio fade at every join, from output.short join_fade_ms
+    # (spec/REVERSE_EDIT.md "Cut craft decisions")
+    join_fade_s = float(cfg.get("join_fade_ms", 15)) / 1000.0
+    trims, concat, vlabel = _concat_filter(segments, offset_s, join_fade_s)
     # Strip the source's baked-in letterbox first, or the participants end up
     # occupying a fraction of the vertical canvas.
     pre = f"{crop}," if crop else ""
@@ -3620,7 +3631,8 @@ def render_short(
         if len(duo_punch) != len(segments):
             raise ValueError("duo_punch needs one (top, bottom) window per segment")
         clarity_cfg = cfg.get("clarity") or {}
-        punch_chain = duo_punch_filter(segments, offset_s, duo_punch, w, h, tile_filters=duo_punch_filters,
+        punch_chain = duo_punch_filter(segments, offset_s, duo_punch, w, h, join_fade_s=join_fade_s,
+                                       tile_filters=duo_punch_filters,
                                        scale_flags=str(clarity_cfg.get("scale_flags", "") or ""),
                                        tile_post=duo_punch_post)
 

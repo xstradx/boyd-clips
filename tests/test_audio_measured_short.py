@@ -37,8 +37,9 @@ def test_an_edge_in_sound_moves_forward_into_the_silence_it_belongs_to():
     # start 10.0 is in the omitted word's ring-out: past it, over the 50 ms
     # release at 10.40, to just before the kept word's sound at 10.90
     assert out[0].start_s == pytest.approx(10.85)
-    assert out[0].end_s == pytest.approx(11.60 + 0.18)            # end in sound -> the next silence + tail
-    assert out[1].start_s == pytest.approx(12.95)                 # start in silence: head_pad before the sound
+    # end in sound -> the next silence + join_out_s, capped at its middle (11.775)
+    assert out[0].end_s == pytest.approx(min(11.60 + C["join_out_s"], 11.775))
+    assert out[1].start_s == pytest.approx(13.0 - C["join_in_s"])  # start in silence: join_in_s before the sound
     assert out[1].end_s == pytest.approx(14.70)                   # the last word rings out (final_tail_s)
     # control: continuous speech (no silence within snap_s) keeps the transcript edge
     cont = editor._fit_to_audio([Segment(20.0, 21.0), Segment(30.0, 31.0)], [(25.0, 26.0)], C)
@@ -70,10 +71,13 @@ def test_the_plan_cuts_only_in_measured_silence_and_verify_refuses_a_cut_in_soun
 
 def test_natural_pauses_stay_and_only_a_dead_stretch_is_cut():
     """Winners keep their pauses (research/rival_shorts): a 1.9 s pause plays
-    whole; only a stretch over dead_air_s (2.5 s) is cut, to keep_gap_s a side."""
+    whole; only a stretch over dead_air_s (2.5 s) is cut, and that cut is a
+    join like any other (join_out_s after the sound stops, join_in_s before it
+    starts)."""
     assert C["dead_air_s"] == 2.5
     out = editor._fit_to_audio([Segment(0.0, 10.0)], [(3.0, 6.0), (7.0, 8.9)], C)
-    assert [(s.start_s, s.end_s) for s in out] == [(0.0, pytest.approx(3.3)), (pytest.approx(5.7), 10.0)]
+    assert [(s.start_s, s.end_s) for s in out] == [(0.0, pytest.approx(3.0 + C["join_out_s"])),
+                                                   (pytest.approx(6.0 - C["join_in_s"]), 10.0)]
     pauses = editor._output_pauses(out, [(3.0, 6.0), (7.0, 8.9)])
     assert max(b - a for a, b in pauses) == pytest.approx(1.9)    # the natural 1.9 s pause is not trimmed
     # the whole cut: a 3 s gap between lines is measured silence over dead_air_s
