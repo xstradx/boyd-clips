@@ -856,3 +856,20 @@ def test_endings_are_statements_not_fragments_or_questions():
     for good in ("because I'm going to extend you", "Not when it's closed.",
                  "So you're not doing anything except having children and breaking into apartments."):
         assert not pe._FRAGMENT_END.search(good) and not pe._QUESTION_START.match(good)
+
+
+def test_mumbled_lines_are_never_offered_to_the_edit():
+    """bHAuH5U4NYI:8338: 'this this curent um positive testing' sat between
+    Boyd's question and 'I was just a little stressed out'."""
+    from types import SimpleNamespace as W
+    from boydclips import payoff_editor as pe
+
+    def line(text, heard=True):
+        ws = [W(t=i, e=i + 0.2, w=w, aligned=heard) for i, w in enumerate(text.split())]
+        return pe._Line([pe._Token(i, w.t, w.e, w.w) for i, w in enumerate(ws)], 0, True), ws
+    mumble, ws = line("this this curent um positive testing")
+    assert pe._mumbled(mumble, ws)
+    answer, ws = line("I was just a little stressed out so I did take a")
+    assert not pe._mumbled(answer, ws)
+    unheard, ws = line("the thing that happened", heard=False)       # the audio never heard these words
+    assert pe._mumbled(unheard, ws)

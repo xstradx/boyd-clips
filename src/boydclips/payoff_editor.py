@@ -1445,7 +1445,11 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     # stays readable.
     lo_t = lines[opener].start - 90.0
     hi_t = max(lines[ending_last].end + 20.0, lines[opener].start + 480.0)
-    cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t]
+    # the audio matcher ran when any word carries aligned=True; without it a
+    # word's "not heard" means nothing
+    heard_known = any(getattr(w, "aligned", False) for w in words or [])
+    cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t
+             and not _mumbled(lines[k], words, heard_known)]
     if len(cands) > 180:
         cands = sorted(cands, key=lambda k: abs(lines[k].start - lines[opener].start))[:180]
         cands.sort()
@@ -1574,6 +1578,30 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     if bad:
         raise ShortPlanError(f"no usable edit: the brain cut was rejected ({error}) and the rule cut {bad}")
     return rule_kept, f"Edit: rule cut (brain cut rejected: {error})", {}, []
+
+
+_FILLER = {"um", "uh", "er", "ah", "hmm", "mm", "mhm", "like"}
+
+
+def _mumbled(line: _Line, words: Sequence[Word] | None, heard_known: bool = True) -> bool:
+    """A short line that is mostly mumble: fillers, stammered repeats, and
+    words the audio matcher never heard (AWord.aligned False - the caption
+    guessed them). Nathan 2026-09-29 on bHAuH5U4NYI:8338: after Boyd's "why
+    are you using drugs on this probation" it should cut straight to "I was
+    just a little stressed out"; the Short kept "this this curent um positive
+    testing". Such lines are never offered to the edit."""
+    toks = line.words
+    if not toks or len(toks) > 10:
+        return False
+    bad, prev = 0, None
+    for t in toks:
+        w = t.w.lower().strip(".,?!'\"")
+        heard = (not heard_known or words is None or t.i >= len(words)
+                 or bool(getattr(words[t.i], "aligned", True)))
+        if w in _FILLER or w == prev or not heard:
+            bad += 1
+        prev = w
+    return bad >= 2 and bad / len(toks) >= 0.33
 
 
 def _bad_ending(text: str) -> bool:
