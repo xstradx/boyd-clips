@@ -1,49 +1,39 @@
 # ============================================================================
 #  BOYD CLIPS — PIPELINE CONFIGURATION
-#  Single source of truth for every knob in the system.
-#  Nothing in src/ hardcodes a value that belongs here.
+#  Single source of truth for every knob in the system. spec/SPEC.md governs
+#  what the values mean; history lives in git and backups/, not here.
 # ============================================================================
 
 source:
   # The court's YouTube channel. /streams is the reliable listing tab —
   # the /videos tab returns duplicate entries under some yt-dlp versions.
   channel_url: "https://www.youtube.com/@judgestephanieboyd4233/streams"
-  channel_name: "Judge Stephanie Boyd"
   court: "187th District Court, Bexar County, Texas"
 
-  # How many recent streams to list on each discovery run. One flat-playlist
-  # request whatever the depth; it must reach back to the backlog floor (a
-  # note is logged when it does not).
+  # How many recent streams to list on each discovery run (one request).
+  # It must reach back to the backlog floor; a note is logged when it does not.
   scan_depth: 40
 
   # Ignore streams shorter than this (test streams, aborted sessions).
   min_duration_s: 900
 
-  # BACKLOG (replaces max_age_days: 4, which silently dropped every stream
-  # older than four days - 2026-09-17..25 were never looked at). Discovery
-  # keeps every stream from the newest docket analysis has reached onward,
-  # oldest first, and logs every skipped stream with its reason.
+  # Backlog: discovery keeps every stream from the newest docket analysis has
+  # reached onward, oldest first, and logs every skipped stream with its reason.
   backlog_max_streams: 20      # at most this many kept per run; the rest wait, logged
   backlog_max_days: 40         # never reach further back than this, however old the floor
   # Nathan 2026-09-28 "yes pull them in too": the 08-24..09-03 streams that
   # were never stored. Clear this once they have been analysed.
   backlog_from: "2026-08-24"   # ISO date: override the floor to reach back over a gap on purpose
 
-  # The yt-dlp binary every stage runs, logged with its version on first use.
-  # Pinned because three installs exist (miniconda 2026.08.19, Python312
-  # 2026.08.04, and this one beside the pipeline's Python 3.14, 2026.08.19) and
-  # a bare "yt-dlp" resolved by whatever PATH the caller had. "" = the yt-dlp
-  # beside the running interpreter, else the first on PATH.
+  # The yt-dlp binary every stage runs (pinned: several installs exist on this
+  # PC). "" = the yt-dlp beside the running interpreter, else the first on PATH.
   yt_dlp: "C:/Users/natha/AppData/Local/Python/pythoncore-3.14-64/Scripts/yt-dlp.exe"
 
 autonomy:
   # manual   -> render everything, publish nothing. Files land in out/review/.
   # assisted -> upload as PRIVATE/draft on each platform; you flip to public.
   # auto     -> publish public with no human in the loop.
-  #
-  # PROMOTION PATH: do not move to "auto" on a hunch. state/ledger tracks
-  # approve/reject per clip. `boyd stats` prints the approval rate. The
-  # documented gate is >= 30 consecutive approvals with zero safety rejects.
+  # Do not move to "auto" without the promotion gate (`boyd stats`).
   mode: manual
 
   promotion_gate:
@@ -51,84 +41,24 @@ autonomy:
     max_safety_rejects: 0
 
 output:
-  # ---- The daily funnel -------------------------------------------------
-  # One long-form video (the full case) + one short (hook clip) that points
-  # back at it. The long-form MUST publish first so its URL can be baked
-  # into the short's description. This ordering is enforced in publish.py.
+  # One long-form (the full case) + one Short that points back at it. The
+  # long-form publishes first so its URL goes in the Short's description.
   clips_per_day: 1
-  # Global run budget. A failed case cannot silently start another full image
-  # batch after this many generated images have already been reported.
+  # Global per-run image budget (config.py requires >= 3 for A/B/C).
   max_thumbnail_images_per_run: 9
   bank_extras: true          # qualifying runners-up go to out/bank/ for slow days
 
   longform:
-    # The full case, trimmed. Horizontal, source aspect preserved.
-    #
-    # BOTH bounds are enforced in pipeline.produce(), before the encode.
-    # They were documented here and enforced nowhere until 2026-08-17: a 33.9
-    # minute long-form went through a 1200s cap. Under the floor the case is
-    # skipped; over the cap the STORY-PRESERVING planner (cap_fit below,
-    # src/boydclips/capfit.py, 2026-09-06) protects setup, money moment and
-    # ending and drops the material farthest from them — it no longer walks
-    # from the front and cuts the tail. (A dead `min_duration_s: 120` sat here until
-    # 2026-09-01; PyYAML kept the later 360 silently. tools/hearing_measure.py
-    # now refuses duplicate keys.)
-    # 3480s = 58 min.
-    #
-    # RE-MEASURED 2026-08-18 against the FULL catalogues of all 7 channels
-    # clipping this docket (3,645 videos), not a filtered era of one. The
-    # earlier figures in this block were wrong in two different ways and both
-    # are recorded here so they are not re-derived.
-    #
-    # WRONG #1 — "0-10m 0.57x ... 30-35m 1.69x, monotonic". Measured on 1,785
-    # videos from 3 channels. The 1.69x does not replicate; on 3,645 videos the
-    # 30-35m band is 1.23x.
-    #
-    # WRONG #2 — "@courtroomtime 50-58m 1.35x" was n=89 from a hand-picked
-    # pre-Oct-2025 era. Across all 553 of their videos the 50-58m band is
-    # 1.06x and 58-70m is 1.04x. The 1.35x was an artefact of the filter.
-    #
-    # WRONG #3 (mine, same day) — pooling all 7 channels showed duration flat
-    # past 20m (1.04x). That pooling was itself the error: it averages across
-    # channels whose house runtimes differ by 4x. WITHIN each channel the
-    # effect is real and large. Do not pool channels for duration again.
-    #
-    # WITHIN-CHANNEL, decile-normalised, full catalogues:
-    #   Court Trials TV (n=899, the #1 channel in this niche, 134K subs):
-    #     0-10m 0.55x | 10-20m 0.92x | 20-30m 1.62x | 30-40m 2.53x
-    #     raw medians 6.2K | 11K | 20K | 32K | 40m+ 47K  — monotonic, no ceiling
-    #     found inside their catalogue.
-    #   Courtroom Time (n=553, 46K subs, median runtime 56m):
-    #     10-20m 0.66x | 20-30m 1.21x | 30-40m 0.65x | 40-58m ~1.06x | 58-70m 1.04x
-    #
-    # WHAT ACTUALLY HOLDS: the FLOOR. Under 20 minutes is punished on 6 of 7
-    # channels. The CEILING is not established by any channel's own data — no
-    # band above 20m is punished anywhere. 3480 is kept because nothing
-    # contradicts it, NOT because 58 minutes was shown to be the peak.
-    #
-    # CONFOUND, measured and material (see analysis.repeat_defendant below):
-    # on Court Trials TV the share of videos that are RETURN APPEARANCES rises
-    # with duration — 33% at 0-20m, 51% at 20-30m, 62% at 30-40m — and the
-    # repeat format out-performs one-offs INSIDE every band (1.20x / 1.24x /
-    # 1.84x). Part of what reads as "longer is better" on the biggest channel
-    # is "multi-hearing episodes are better". Treat duration as a floor and the
-    # repeat format as the lever.
-    # 2026-08-21, Nathan: "8min to 20 ... but 50 min is way too long", with
-    # 6-7 minutes as the floor below which a hearing is too thin. The old 3480
-    # came from a channel whose house style is hour-long compilations; Court
-    # Trials TV, which outperforms it two to one, runs a 16-minute median.
-    # SPEC §4 (2026-09-28): "8-20 minutes". Both bounds are on the FINISHED
-    # file, sting included; src/boydclips/longform.py clamps them to 480-1200
-    # and its post-render gate measures the file against them. A hearing
-    # under the floor is an editorial hold with the reason, not a crash.
+    # SPEC §4 (2026-09-28): "8-20 minutes", measured on the FINISHED file,
+    # sting included. src/boydclips/longform.py clamps to these and its
+    # post-render gate measures the file against them. Under the floor is an
+    # editorial hold with the reason, not a crash. Over the cap, cap_fit below
+    # (src/boydclips/capfit.py) keeps the story and drops the material
+    # farthest from it.
     min_duration_s: 480
     max_duration_s: 1200
 
-    # Story-preserving cap (2026-09-06, src/boydclips/capfit.py). When the
-    # dead-air-trimmed case is longer than max_duration_s, these regions are
-    # PROTECTED and survive whole; the rest of the budget goes to the material
-    # nearest the story (the money moment from editorial.money_moment_s, the
-    # short beats, the setup, the ending). If the protected regions alone
+    # Protected regions when the case is over max_duration_s. If these alone
     # exceed the cap the case is refused with the reason, never truncated.
     cap_fit:
       setup_s: 90              # first 90 s of the case: the call, who, why
@@ -139,114 +69,71 @@ output:
     pad_before_s: 4.0        # start slightly before the first word
     pad_after_s: 3.0
 
-    # Branded sting in front of the case. render_longform accepted an `intro`
-    # from the start and nothing ever passed one, so every automated long-form
-    # shipped unbranded.
-    #
-    # Defaults to boyd-brand/sting_v2.mp4 — 2.6s, 1920x1080, WITH audio. The
-    # _SLOW variants are 5.1-7.7s and silent, and a silent intro forces a
-    # synthesised audio branch just to keep concat happy.
-    #
-    # CONTENT_SPEC §2 asks for a cold open with "no intro, no branding".
-    # Nathan's 2026-08-17 instruction governs; the spec should be amended.
-    # Re-enabled 2026-09-28 (handback audit): Nathan asked for "the intro that
-    # fades in" on the long-form and the flag had been left false.
+    # Branded sting in front of the case. Nathan approved the Remotion
+    # 'Topple' intro 2026-09-28 (research/remotion-sting, 3.2 s). Rollbacks:
+    # sting_swing.mp4, sting_v3.mp4, or blank = sting_v2.
     intro_enabled: true
-    # 2026-09-28: Nathan approved the Remotion 'Topple' intro ("nice"): the first
-    # T tips left and double-strikes the star, which spins into its slot
-    # (research/remotion-sting/src/Variants.tsx, 3.2s). Rollbacks:
-    # sting_swing.mp4, sting_v3.mp4 (Blender v3), or blank = sting_v2.
     intro_path: 'D:\Boyd Clips\boyd-brand\sting_topple.mp4'
     intro_fade_in_s: 0.5     # sting fades up from black; 0 = hard start
 
-    # R49 (Nathan, 2026-09-02): "add a 5 second or so clip of the hook or drama
-    # later in the vid in the beginning of long form and put 'Coming up...'".
-    # The daily route derives the span from the case's money moment
-    # (render.coldopen_span) and renders it before the sting. Skipped with a
-    # logged reason when the moment is inside the first 30 s or no 3-9 s
-    # sentence fits. tools/check_coldopen.py measures the rendered file.
+    # R49 "Coming up..." teaser before the sting, cut from the money moment
+    # (render.coldopen_span; tools/check_coldopen.py measures it). Off.
     coldopen_enabled: false
 
-    # SPEC §4: after the sting, "start at 'court is calling'". The search runs
-    # from the first kept second to the earliest of: this many seconds, the
-    # end of the first sitting, and the start of the defendant's exchange
-    # (money moment / hook / first Short beat) - the body never opens after
-    # the exchange. Measured 2026-09-28 over 967 stored cases: 90 s found the
-    # call on 22.3%, 600 s on 25.4%, the whole case on 26.0% (IDGfe1rPUQo:8024
-    # calls at +402 s). A miss keeps the planned start and is RECORDED in the
-    # manifest (outputs.longform.court_call) with the bound that stopped it.
+    # SPEC §4: after the sting, "start at 'court is calling'". The search stops
+    # at the earliest of this many seconds, the end of the first sitting, and
+    # the start of the defendant's exchange. A miss keeps the planned start
+    # and is recorded in the manifest (outputs.longform.court_call).
     start_at_court_call: true
     court_call_max_wait_s: 600
     court_call_lead_s: 0.08
 
     # SPEC §4 - PAUSES STAY. Nathan, 2026-08-21: "only cut if the screen goes
-    # black or she says shes gonna call them back in a couple min". Those are
-    # the only two interior cuts (src/boydclips/render.py plan_spec_cuts):
-    #   - black screen: ffmpeg blackdetect inside the long-form crop, runs of
-    #     at least black_min_s;
-    #   - an explicit in-session call-back ("call them back in a couple
-    #     minutes"), cut from the end of her sentence to the recall ("court is
-    #     calling") in the same piece; with no recall in the piece, nothing is
-    #     cut and the manifest says so.
-    # The 4 s and then 25 s silence cutters that stood in for this rule
-    # (trim_dead_air / dead_air_s / silence_*) are gone from the live path.
+    # black or she says shes gonna call them back in a couple min". The only
+    # two interior cuts (render.plan_spec_cuts): a black screen of at least
+    # black_min_s, and an explicit in-session call-back up to the recall.
     black_min_s: 2.0
     resolution: [1920, 1080]
     fps: 30
-    # Preserve the already-soft 720p Zoom source through the 1080p delivery
-    # encode. Lanczos plus a restrained CAS pass recovers edge definition
-    # without plastic skin or halos; CRF 16 avoids adding visible softness.
+    # Lanczos plus a restrained CAS pass on the soft 720p Zoom source; CRF 16
+    # slow (render.encode_args reads these when no encode block is given).
     crf: 16
     preset: slow
-    # Shared upload encode policy. Long-form keeps the existing high-quality
-    # CRF 16 / slow path; render.encode_args also accepts average_bitrate for
-    # any future video format that needs a measured bitrate floor.
-    encode:
-      mode: crf
-      preset: slow
-      crf: 16
     watermark: "D:/Boyd Clips/boyd-brand/watermarks_v2/wm_brand_halo_40.png"
     watermark_opacity: 0.45
     scale_flags: lanczos+accurate_rnd+full_chroma_int
     clarity_filter: cas=strength=0.12
-    # Loudness: the body is mastered in the render graph to the Shorts'
-    # target (tools/master_audio.py: -14 LUFS, -1.5 dBTP, measured gain then
-    # a limiter). Long-forms measured -18 to -21 LUFS before this. 384k is
-    # master_audio's bitrate (YouTube's AAC-LC stereo upload spec), at which
-    # the encoder re-grows ~0 dB of the peaks the limiter removed.
+    # Body mastered to -14 LUFS / -1.5 dBTP (tools/master_audio.py); 384k is
+    # YouTube's AAC-LC stereo upload spec.
     audio_bitrate: "384k"
 
-    # Post-render gate (src/boydclips/longform.py post_render_gate), run on
-    # the finished file inside the live path; any failure raises.
+    # Post-render gate (longform.post_render_gate), run on the finished file
+    # inside the live path; any failure raises.
     gate:
       loudness_tolerance_lu: 1.0     # integrated -14 +/- 1 LUFS
       true_peak_max_dbtp: -1.0
-      # Measured 2026-09-28 on 90 s of bHAuH5U4NYI:5782 through the same
-      # crop/scale/clarity chain: CRF 16 slow 2525 kbps (the full 664 s
-      # render: 2469), CRF 23 veryfast 716, CRF 28 veryfast 362. The floor
-      # sits between the production encode and a lossy one.
+      # Measured 2026-09-28: CRF 16 slow ~2500 kbps, CRF 23 veryfast 716.
+      # The floor sits between the production encode and a lossy one.
       min_video_kbps: 1500
       fade_black_luma: 8.0
       sting_match_mad: 6.0           # offset-corrected MAD vs the sting file
       sting_box_p90: 10.0            # the mark's box on the sting (a burned-on mark reads 30+)
       watermark_ring_picture_frac: 0.6
 
-    # Source download (render.download_section). Stream copy with a margin,
-    # no re-encode; a section under min_height is refused and the next client
-    # is tried (default before the 360p-only ones).
+    # Source download (render.download_section). Stream copy with a margin;
+    # a section under min_height is refused and the next client is tried.
     download:
       min_height: 720
       margin_s: 20.0
       player_clients: [web_embedded, default, mweb, tv_simply, android]
 
   short:
-    # spec/SPEC.md §4 governs the Short: built around the banger (case["banger"]
-    # from banger_finder), ONE continuous stretch from Boyd's line through the
-    # jail/sentence line (or the catch / the consequence), no set length -
-    # Nathan 2026-09-28: "if it fits it fits but you dont have to force it to a
-    # certain length". DEFENDANT ON TOP, BOYD ON THE BOTTOM by face recognition;
-    # red karaoke 2-4 word cards on each speaker's side of the split; punch-ins
-    # on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
+    # spec/SPEC.md §4 governs the Short: built around the banger, one
+    # continuous stretch from Boyd's line through the consequence, no set
+    # length - Nathan 2026-09-28: "if it fits it fits but you dont have to
+    # force it to a certain length". Defendant on top, Boyd on the bottom by
+    # face recognition; red karaoke 2-4 word cards on each speaker's side;
+    # punch-ins on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
     max_duration_s: 180      # YouTube's Shorts maximum (3 min) - the only length limit
 
     # ONE editor: the banger route (payoff_editor.plan_short, BANGER_SHORT_V1),
@@ -255,38 +142,25 @@ output:
       opener_lookback_s: 60   # Boyd's press line before the banger may open the Short
       outcome_lookahead_s: 240
       consequence_tail_s: 10
-      dead_air_s: 2.5         # natural pauses stay; only a dead stretch longer than this is cut (a join like any other)
+      dead_air_s: 2.5         # natural pauses stay; only a dead stretch longer than this is cut
       max_punch_ins: 3
-      # CUT CRAFT - spec/REVERSE_EDIT.md "Cut craft decisions". Pads from the
-      # edge of the -45 dB measured silence (silence_db); reverse_edit's voice
-      # class ends ~51 ms after that edge (IQR 20..81) and starts ~7 ms before
-      # it on this stream's gated Zoom audio. Rival Shorts (research/rival_shorts,
-      # 63 interior cuts / 34 Shorts, 2026-09-28, unweighted medians): out-point
-      # -12 ms (into the word; their 13 clean cuts +41), in-point +22 ms (clean
-      # +138), pause heard at the join 127 ms (clean 215), head -18 ms, tail -3 ms.
-      # Re-tune: change output.short.cut_craft, run tools/cut_craft_check.py,
-      # move each pad by (target - measured median).
-      head_pad_s: 0.05        # first frame ~40 ms before the first sound (REJECT their -18 ms clip)
-      join_out_s: 0.14        # measured +61 ms after the kept word's voice (REJECT their -12 ms)
-      join_in_s: 0.11         # measured +98 ms before the next word (ADOPT their +22..138 ms lead)
-      final_tail_s: 0.25      # the last word rings ~200 ms, then the end card (REJECT their -3 ms)
-    # Audio fade at every join, ms (render.render_short). BEAT: rivals cut hard
-    # (47/63 joins 0/0 ms). Measured on 43 of our joins: hard cuts put a click
-    # within 40 dB of the speech at 12 joins (worst -1 dB), 5 ms at 5, 15 ms at 2
-    # (worst -27 dB); 20 ms adds little. spec/REVERSE_EDIT.md "Cut craft decisions".
-    join_fade_ms: 15
-    # What tools/cut_craft_check.py holds our cut to (reverse_edit medians over
-    # cuts with a source pause both sides, +- tolerance_ms; audible_db: an edge
-    # the tool calls inside the word counts as a clip only this close to the speech).
+      # Cut craft (spec/REVERSE_EDIT.md "Cut craft decisions"): pads from the
+      # edge of the measured silence. Re-tune with tools/cut_craft_check.py
+      # against cut_craft below.
+      head_pad_s: 0.05        # first frame ~40 ms before the first sound
+      join_out_s: 0.14        # after the kept word's voice
+      join_in_s: 0.11         # before the next word
+      final_tail_s: 0.25      # the last word rings, then the end card
+    join_fade_ms: 15          # audio fade at every join (hard cuts clicked at 12 of 43 joins)
+    # What tools/cut_craft_check.py holds our cuts to (+- tolerance_ms).
     cut_craft: {out_ms: 50, in_ms: 100, join_pause_ms: 150, tolerance_ms: 30, audible_db: -30}
     max_unknown_speaker_frac: 0.2   # more words without a speaker than this -> editorial hold
-    # Opus 5.5 chooses the Short's lines for retention (payoff_editor.EDIT_PROMPT);
-    # the rule cut is the guardrailed fallback. Nathan 2026-09-28: "as
-    # professionally edited for retention and with the smartest brain".
+    # The brain chooses the Short's lines for retention (payoff_editor.EDIT_PROMPT);
+    # the rule cut is the fallback. Nathan 2026-09-28: "as professionally
+    # edited for retention and with the smartest brain".
     brain_edit: true
     align_model: large-v3           # faster-whisper word timestamps (tools/align_words.py)
-    # THE END CARD (always on; cta.END_CARD_DEFAULTS): the approved Moore
-    # wrapper's "FULL VIDEO OUT NOW" and its real whoosh.
+    # THE END CARD (always on; cta.END_CARD_DEFAULTS).
     end_card:
       text: "FULL VIDEO OUT NOW"
       duration_s: 5.0
@@ -304,12 +178,11 @@ output:
     # as such); a punch-in is a zoom inside the speaker's tile around that
     # anchor. src/boydclips/layout.py.
     recenter_frac: 0.06
-    punch_zoom: 1.05          # rival winners 1.048x median, instant, on a word onset (research/rival_shorts, 2026-09-28)
+    punch_zoom: 1.05          # rival winners 1.048x median, instant, on a word onset
     punch_ins:
-      enabled: true         # presentation only; false disables zooms without changing the edit
-      max_count: 3           # grill/callout/sentence beats, never per word
-    center_max_zoom: 1.15     # conservative: a slightly off-centre sharp face beats a centred 4x upscale
-                              #   (Nathan, 2026-09-06); the residual is reported in the plan
+      enabled: true
+      max_count: 3            # grill/callout/sentence beats, never per word
+    center_max_zoom: 1.15     # a slightly off-centre sharp face beats a centred upscale
     center_tolerance_px: 40   # residual accepted once the zoom cap is reached (recorded)
     target_y_frac: 0.42       # face centre sits above the slot's middle: natural headroom
     master_audio: true        # tools/master_audio.py after the render: -14 LUFS,
@@ -317,8 +190,8 @@ output:
 
     resolution: [1080, 1920]
     fps: 30
-    # Shared by Shorts and clean vertical_source exports. Framing is unchanged.
-    # Capped CRF avoids forcing static court footage to a 12 Mbps floor.
+    # Capped CRF (render.encode_args uses the encode block; crf/preset above it
+    # are the same values, kept for the render log and tests).
     crf: 22
     preset: veryfast
     encode:
@@ -331,14 +204,8 @@ output:
     watermark: "D:/Boyd Clips/boyd-brand/watermarks_v2/wm_brand_halo_40.png"
     watermark_opacity: 0.45
 
-    # Clarity (visual polish 2026-09-06): the tiles are 3x upscales of soft
-    # Zoom footage. Better scaler first (lanczos with accurate rounding and
-    # full chroma), then a restrained contrast-adaptive sharpen (cas) AFTER
-    # the scale, per camera - the defendant tile carries the larger upscale.
-    # Measured on Flores (tools: clarity_experiment/): cas 0.3-0.5 doubles
-    # the Laplacian variance of the eye region with no visible halo; unsharp
-    # 0.5 matches it but edges harder. Captions burn in after the stack, so
-    # they never pass through this. null/"" disables a role.
+    # Clarity: lanczos scale, then a restrained per-camera CAS sharpen after
+    # the scale and before captions. null/"" disables a role.
     clarity:
       enabled: true
       scale_flags: lanczos+accurate_rnd+full_chroma_int
@@ -346,119 +213,54 @@ output:
       boyd: cas=strength=0.30
       default: cas=strength=0.30
 
-    # Zoom court is 16:9 with multiple participants, and the court's encoder
-    # bakes black bars into its own frame. Cropping to 9:16 cuts people out;
-    # naively letterboxing leaves them tiny.
-    #
-    #   auto        detect the real content rectangle, then pick:
-    #                 side-by-side 2-up  -> split the tiles and stack them
-    #                 anything else      -> blurred-fill letterbox
-    #   split_stack force tile stacking
-    #   blur_pad    force blurred-fill letterbox
-    #   center_crop force a hard 9:16 crop (will cut participants off)
+    #   auto        detect the real content rectangle, then split a 2-up into
+    #               stacked tiles, anything else -> blurred-fill letterbox
+    #   split_stack | blur_pad | center_crop  force one
     vertical_mode: auto
     autocrop: true            # strip the source's baked-in letterbox first
     blur_sigma: 28
     blur_darken: 0.55
 
-    # Burned-in captions, driven by word-level timings from the transcript.
-    # CURRENT: Nathan, 2026-09-21 — red current word, all other words white.
-    # Keep the existing phrase cards and rail. Historical style notes below
-    # do not override the active karaoke settings.
-    #
-    # These numbers are MEASURED off 12 current high-view vertical shorts
-    # (yt-dlp + frame differencing at native fps), not chosen. The headline
-    # finding is negative and drove the whole style: caption state changes take
-    # exactly ONE frame in 340+ of ~350 measured transitions. No scale ramp, no
-    # fade, no slide. Per-word karaoke highlight appeared in 1 of 9 captioned
-    # winners and was the weakest performer in the set.
-    #
-    # Geometry from lawbyMike (4 videos, 12-19M views each, the leader in the
-    # legal niche): x-height 37-39px at 1080x1920, outline 12-14px black plus a
-    # small hard shadow, 2-4 words per card (mode 3), median card 500-567ms.
-    # THE THOMPSON CAPTION STYLE (short_v3), which Nathan approved.
-    #
-    # This block used to hold Montserrat at 64 with max_lines 1. That was never
-    # what shipped in the approved short — that came from
-    # scripts/build_thompson_v3.py, which carried its own caption dict. So the
-    # daily path and the approved reference had silently diverged, and every
-    # automated short was captioned in a style nobody signed off on.
-    #
-    # Cap height is MEASURED, not chosen: rendered cap = 0.514 x font_size,
-    # identical for Arial Black and Anton. The old 74px font put 38px of
-    # visible letter against a 72px floor (BBC/EBU-TT-D vertical 3.75%,
-    # cross-checked against W3C IMSC1.3). Anton at 140 clears it. At that size
-    # Arial Black overflows the safe band at ~9 chars/line and Anton at ~13,
-    # which is where max_chars_per_line comes from.
+    # Burned-in captions. LIVE: the rail block below - red current word, all
+    # other words white (Nathan, 2026-09-21). The keys directly under
+    # `captions` (Anton 140, slot_margins) feed the historical_legacy editor.
     captions:
       enabled: true
       font: "Anton"                  # assets/fonts/Anton-Regular.ttf
       font_size: 140
       primary_color: "&H00FFFFFF"    # ASS BGR order: white
-      highlight_color: "&H000000FF" # ASS BGR: red
+      highlight_color: "&H000000FF"  # ASS BGR: red
       outline_color: "&H00000000"
       outline: 6
       shadow: 2
-      margin_v: 700                  # overridden per-layout by produce()
-      max_chars_per_line: 13         # Anton overflows the safe band past this
+      margin_v: 700
+      max_chars_per_line: 13
       max_words_per_card: 3
       max_lines: 2
       uppercase: true
-      # Colour-only per-word emphasis. MEASURED: scaling one word inside a line
-      # makes libass re-lay out the whole block — pop_color drifts 33px left and
-      # 65px wide on every word, colour-only drifts 0/0/0.
-      animation: pop_color
+      animation: pop_color           # colour-only emphasis; scaling a word re-lays out the block
       pop_scale: 115
       pop_ms: 60
-      card_fade_ms: 0                # hard cut — 340+ of ~350 measured
-                                     # transitions in the winner set are a
-                                     # single frame. No fade, no slide.
-
-      # Speaker-anchored captions — the text sits beside whoever is talking.
-      #
-      # Margins are px from the bottom of the 1920 canvas, measured against the
-      # safe band (text must stay inside y 288..1248). In duo_fill the
-      # defendant owns the TOP half and Boyd the BOTTOM half, so the defendant's
-      # slot is the larger margin.
-      #
-      # Turns come from src/boydclips/diarize.py (SpeechBrain ECAPA speaker
-      # embeddings). Note "defendant" here means "not Boyd" — an attorney
-      # speaking lands in the same slot, which is correct for placement even
-      # though it is not literally the defendant.
-      slot_margins:             # LEGACY path only; V2 captions live on the rail below
+      card_fade_ms: 0                # hard cut
+      slot_margins:
         defendant: 1020
         boyd: 700
 
-      # Historical SHORTS_EDITOR_V2 KINETIC style (2026-09-06, fifth pass):
-      # premium short-form captions, not subtitles. One line only, anchored
-      # on the divider (540, 960); a phrase never holds two speakers (the
-      # verified speaker label is an input constraint to the planner, so a
-      # cross-speaker card cannot exist); the phrase BUILDS word by word as
-      # it is spoken — the newest word warm yellow with a short pop-in
-      # (88 -> 105 -> 100 % over ~110 ms), earlier words white and never
-      # moving (the phrase is left-anchored, pre-centred on its measured
-      # width); a completed phrase holds briefly and clears; a speaker change
-      # starts from empty. Widths are measured with assets/fonts/Anton;
-      # a phrase wider than safe_width is split, never shrunk or wrapped.
-      # src/boydclips/captions.py, render.build_rail_ass. No end card.
+      # THE LIVE CAPTION RAIL (src/boydclips/captions.py, render.build_rail_ass).
       rail:
-        preset: clean_phrase           # three named presets live in captions.py
+        preset: clean_phrase
         mode: karaoke                  # same phrase blocks; only the current spoken word turns red
         rail_x: 540
         rail_y: 960
         font: "Anton"
-        font_size: 82                  # restrained, phone-readable phrase block
-                                       #   phrase like "YOU DON'T DO ANYTHING" is 840 px, 5 short words still fit
-        safe_width: 980                # 1080 - 2 x 50 px side margins (was 960); wider phrases split, never shrink
+        font_size: 82
+        safe_width: 980                # wider phrases split, never shrink
         max_lines: 1
         outline: 6
         shadow: 2
         primary_color: "&H00FFFFFF"
         active_color: "&H000000FF"     # ASS BGR: red #FF0000
         speaker_colors: {}             # all other words stay white for every speaker
-        # The new chunk's entrance (visual polish 2026-09-06): an eased overshoot,
-        # 92 % -> 106 % at 55 ms (ease-out) -> 100 % at 110 ms (ease-in), with a
-        # 0 -> 100 % opacity rise over the first 60 ms. Only the new chunk moves.
         pop_ms: 110
         pop_from: 92
         pop_peak: 106
@@ -469,135 +271,70 @@ output:
         ease_fade: 0.7
         hold_s: 1.0
         gap_ms: 60
-        # spec §4 (2026-09-28): 2-4 word cards; no one-word fallback cards
-        # except a genuinely lone word (captions._single_ok); gate CARD_WORDS.
+        # spec §4 (2026-09-28): 2-4 word cards; no one-word cards except a
+        # genuinely lone word (captions._single_ok).
         target_words: 3.0
         min_words: 2
         max_words: 4
         hard_max_words: 4
         forbid_single_word_cards: true
-        # the defendant's cards bottom-anchored just ABOVE the split, Boyd's
-        # top-anchored just BELOW it; anyone else (counsel, clerk, probation -
-        # diarize "other") and unattributed words straddle the seam in grey,
-        # never on a person's half (captions.caption_side enforces it)
+        # Defendant's cards just ABOVE the split, Boyd's just BELOW it; anyone
+        # else (counsel, clerk, probation - diarize "other") and unattributed
+        # words straddle the seam in grey (captions.caption_side).
         side_by_speaker: {defendant: above, boyd: below}
         side_gap_px: 16
-        seam_color: "&H00BEBEBE"     # ASS BGR: neutral grey #BEBEBE for seam (other-speaker) cards
-        # karaoke words appear only once spoken (measured starts, short_align);
-        # a highlight 40 ms late is invisible, one early shows the word before it is said
+        seam_color: "&H00BEBEBE"       # ASS BGR: neutral grey #BEBEBE
+        # Words appear only once spoken (measured starts, short_align).
         reveal_lag_s: 0.04
-        # Chunk build (sixth pass): a phrase is revealed in 1-3 natural
-        # micro-phrases, the new chunk yellow with the pop, about 1-2 visual
-        # changes per second on average; QC ceiling density_max.
         max_chunks: 1
         min_chunk_words: 2
         density_target: 1.5
         density_max: 2.5
-        # Display-only disfluency cleanup (audio untouched, audited per word
-        # in the plan): fillers, immediate repeats, pronoun restarts, a
-        # trailing abandoned stumble. Negation, numbers, names, answers and
-        # intentional emphasis are never omitted.
+        # Display-only disfluency cleanup (audio untouched, audited per word).
         clean_disfluencies: true
-        planner: deterministic         # a registered provider name swaps the phrase planner;
-                                       #   unavailable/invalid -> deterministic
+        planner: deterministic         # a registered provider name swaps the phrase planner
 
-    # Colour grade, applied to the PICTURE only — before the captions burn in,
-    # so caption white is never lifted or clipped.
-    #
-    # `eq=brightness` raises every pixel including the ones already near white,
-    # so the jail scrubs and the overhead lights blow out and the frame reads
-    # washed rather than bright. The curve lifts shadows and midtones instead
-    # and pulls the top end down to 0.97, so highlights roll off and the whites
-    # survive.
+    # Colour grade on the PICTURE only, before captions burn in.
+    #   short_floor                config/short_floor.json grade.eq
+    #   short_floor_no_brightness  the same without its global brightness term
+    #                              (Nathan 2026-09-06, "b": it darkened faces)
+    #   curve                      the curve/saturation/contrast below
+    #   none                       no grade
     color:
       enabled: true
-      # 2026-09-06: the daily renderer graded with the curve below while the
-      # shorts Nathan shipped came off the manual chain with the SHORT FLOOR
-      # grade (config/short_floor.json grade.eq, solved against
-      # SANCHEZ_SHORT_FINAL by tools/solve_grade.py). He read the first
-      # SHORTS_EDITOR_V2 render as "colour correction disappeared": the daily
-      # curve was there, the floor grade never was — in either daily path.
-      #   short_floor  read grade.eq from the floor (the one source for the
-      #                manual chain, the legacy daily path and V2); a missing
-      #                key fails, it does not default
-      #   short_floor_no_brightness
-      #                the floor's contrast and saturation without its global
-      #                brightness=-0.10 — Nathan, 2026-09-06 ("b"): the per-
-      #                camera curves below handle the highlights; the global
-      #                term only darkened the faces (measured 134 -> 105)
-      #   curve        the old daily block below, for reproducing old renders
-      #   none         no grade
       source: short_floor_no_brightness
       curve: "0/0.02 0.25/0.31 0.5/0.57 0.75/0.80 1/0.97"
       saturation: 1.10
       contrast: 1.05
-      # PER-CAMERA correction (Nathan, 2026-09-06), applied to each tile
-      # BEFORE the 50/50 assembly (render.camera_grade_filter ->
-      # duo_punch_filter); the floor grade above runs on the assembled frame
-      # after. The defendant camera's fluorescent ceiling blows out: a luma
-      # curve holds shadows and midtones and rolls off the top ~15-20 % of
-      # the range with no hard clip. Boyd's camera is graded on its own
-      # numbers (tools/grade_probe.py measured both).
+      # Per-camera correction before the 50/50 assembly (render.camera_grade_filter):
+      # the defendant camera's fluorescent ceiling rolls off with no hard clip.
       defendant:
         curve: "0/0 0.25/0.25 0.5/0.49 0.65/0.62 0.75/0.69 0.85/0.75 1/0.82"
       boyd:
         curve: null
 
 transcription:
-  # YouTube auto-captions are free and available on this channel. Whisper is
-  # only a fallback for the rare stream published without them.
-  # The cache is keyed by source: whisper is cached per model in
-  # work/<vid>/<vid>.transcript.whisper-<model>.json and never answered from the
-  # auto-caption cache. Whisper always runs with its silence (VAD) filter.
+  # YouTube auto-captions first; Whisper (with its VAD filter) only for a
+  # stream published without them, cached per model under work/<vid>/.
   source: auto_captions        # auto_captions | whisper | auto_captions_then_whisper
   language: "en"
   whisper_fallback: true
   whisper_model: "medium"      # only used if the fallback fires
 
 analysis:
-  # See prompts/ for the actual instructions and spec/CONTENT_SPEC.md for the
-  # format contract. Model IDs live here so you can swap tiers without edits.
-  #
-  # backend:
-  #   codex_cli   Runs authenticated `codex exec` with an explicit model,
-  #               read-only sandbox, tools disabled, and an output schema.
-  #   claude_cli  Runs `claude -p` headless against your existing Claude Code
-  #               login. No API key, no separate bill. Schema conformance is
-  #               enforced client-side with a retry loop (see llm.py).
-  #   sdk         Anthropic SDK. Needs ANTHROPIC_API_KEY or an `ant auth`
-  #               profile. Gains API-enforced structured outputs and `effort`.
-  backend: claude_cli          # 2026-09-28 handback from Codex -> Claude Code. Rollback: backups/codex-handback-20260928/pipeline.yaml
+  # Prompts are in prompts/. backend: claude_cli (`claude -p`, schema enforced
+  # client-side with retries) | sdk (Anthropic SDK) | codex_cli (retired
+  # 2026-09-28; rollback: backups/codex-handback-20260928/pipeline.yaml).
+  backend: claude_cli
+  model: "claude-opus-5-5"     # swap to claude-sonnet-5 to stretch usage
 
-  # WHICH BRAIN ANSWERS (updated 2026-09-19, Nathan: Astra orchestrates and
-  # DeepSeek 4.1 does the production work as cheaply as practical).
-  #
-  # gpt-5.6-sol is UNREACHABLE from this PC. Two independent checks:
-  #   - `codex login` -> "ChatGPT login is disabled. Use API key login instead."
-  #     so the ChatGPT-plan route that used to carry Sol is closed by the build;
-  #   - this machine's Codex CLI is configured for the deepseek provider, and
-  #     that endpoint answers gpt-5.6-sol with
-  #     "The supported API model names are deepseek-flash, deepseek-v4-pro".
-  # Claude Code is not an option either: `claude -p` returns
-  #   "Your organization has disabled Claude subscription access for Claude
-  #    Code" (403).
-  #
-  # Official DeepSeek docs expose V4.1 Flash through the stable API name
-  # `deepseek-flash`. The pipeline reaches it through the SAME isolated
-  # `codex exec` call with the same read-only sandbox, disabled tools and
-  # output-schema enforcement; only the provider and model name change. The
-  # provider block below is opt-in: delete it and the backend behaves exactly as
-  # it did before this date. Restore Sol by putting an OpenAI credential back on
-  # this machine and setting model back to "gpt-5.6-sol".
-  model: "claude-opus-5-5"     # was "deepseek-flash" under codex_cli; swap to claude-sonnet-5 to stretch usage
-
-  # Non-default API provider for the isolated Codex CLI session. The key is
-  # read from the environment variable named here; config/.env (gitignored)
-  # supplies it. It is never written into the command line.
+  # codex_cli backend only (not live): its API provider and attempt count.
   provider:
     name: deepseek
     base_url: "https://api.deepseek.com/"
     wire_api: responses
     env_key: DEEPSEEK_API_KEY
+  cli_attempts: 1
 
   cli_timeout_s: 1800       # CLI backends; a 3-hour docket is a long call
   # Attempts per brain call; a malformed answer is retried with the rejection
@@ -606,165 +343,45 @@ analysis:
   claude_cli_attempts: 3    # claude_cli backend (live)
   max_model_calls_per_run: 20  # total model-call ceiling incl. analysis, packaging and Short edit
 
-  effort: "high"            # DeepSeek Flash supports low/high/max; high is its documented default
+  effort: "high"            # sdk / codex_cli only; recorded in the manifest
   max_tokens: 32000         # sdk only
 
-  # Cases scored per call. Each scored case emits five justifications, safety
-  # reasoning, a summary and segment ranges.
-  #
-  # CORRECTION 2026-08-10 — the earlier note here blamed truncation. That was
-  # wrong. stop_reason never came back as max_tokens, and the saved responses in
-  # logs/rejected/ close cleanly at the end. The real failures were malformed
-  # JSON mid-response: `undefined` in value position, `\'` escapes, invented
-  # `*_note` fields, and on one occasion a dropped closing brace. The first
-  # three are now repaired in llm.repair_json(); a dropped brace is not safely
-  # repairable and must retry. Smaller batches shrink the response and with it
-  # the chance of a structural break — 6 -> 4 on that basis, not on truncation.
-  # Trade-off: smaller batches show the model less context per call, which
-  # analyze.confirm_selection() exists to compensate for.
+  # Cases scored per call. Smaller batches shrink the response and with it the
+  # chance of malformed JSON (llm.repair_json fixes the common breaks).
   score_batch_size: 4
 
   # spec/SPEC.md §3 (2026-09-28): the picker. The brain reads the stream's
   # captions in 5-min windows against Nathan's banger test; a hearing is
   # eligible only if it passes safety, has usable audio and contains a banger
   # >= min_score. Proof: python tools/prove_banger_finder.py.
-  # prompts/score_cases.md is safety / posture / proceeding / audio only.
   banger_finder:
     enabled: true
     min_score: 6
     workers: 4
-    # ~50 window reads per stream. Sonnet 5 passed the same 16-clip proof set
-    # 16/16 as Opus, but Nathan 2026-09-28: "with the smartest brain" - so the
-    # finder runs on the main brain (Opus 5.5). Set a model here to save cost.
+    # "" = the main brain (Nathan 2026-09-28: "with the smartest brain").
+    # Set a model here to save cost.
     model: ""
 
   gates:
     # analyze._check_gates: safety, then audio (scale in prompts/score_cases.md).
     safety_must_pass: true
     min_audio_quality: 3       # 1-5; 3 = the exchange can be followed
-
     # Re-run the gate on the day's pick alone, against the full transcript,
-    # before anything is downloaded. Batch scoring shows each batch only its
-    # own cases' span, and safety judgements were measured moving between runs
-    # because of it — three of six previously-passing cases were rejected on a
-    # re-score. One extra call, placed where a wrong answer costs the most.
+    # before anything is downloaded.
     recheck_selection: true
 
-  # ---- Notoriety re-ranking --------------------------------------------
-  # Does an audience for this case already exist BEFORE we publish?
-  #
-  # The rubric below reads the docket transcript, so it cannot tell a case the
-  # city is following from a status conference. Measured on this channel
-  # (2026-08-17, yt-dlp against @TexasTrialTracker/videos): every video over
-  # 10K views is a named, press-covered capital murder trial — 72K, 62K, 37K —
-  # while routine docket clips, which is what this pipeline makes, sit at
-  # 1.4K–4.6K. About 20x between the two.
-  #
-  # Deliberately NOT a rubric weight: the weights sum to 100 and are mirrored
-  # in prompts/score_cases.md, so adding one silently dilutes the rest, and
-  # notoriety is a property of the AUDIENCE rather than of the clip. It ranks
-  # cases that have ALREADY passed safety and the rubric. It cannot promote
-  # anything past a gate — SAFETY_RULES stays in front of it, because this axis
-  # points at the most sensational cases about real presumed-innocent people.
-  #
-  # !! NOT IMPLEMENTED !! Verified 2026-08-18: the string "notoriety" appears
-  # in this file and NOWHERE else in the repository. Zero call sites in
-  # src/boydclips/. `enabled: true` does nothing; check_coverage makes no
-  # network call; rubric_weight is never read. This block is a note, not a
-  # rule. Either wire it into analyze.score() or delete it.
-  #
-  # Its underlying claim IS supported and got stronger on 2026-08-18: this
-  # channel's 7 named-trial videos have a median of 16,000 views against
-  # 3,000 for its 7 Boyd docket clips (5.3x), and the trial coverage carries
-  # 90% of all channel views. That is the strongest signal measured on OUR
-  # OWN data. It is also still only 14 videos.
-  notoriety:
-    enabled: false   # was true, which was misleading — nothing reads it
-
-    # One YouTube search per eligible case. Local news coverage is the primary
-    # signal — KSAT/KENS sending a camera means the city is already watching.
-    # Turn off to rank on charge severity alone (no network calls).
-    check_coverage: true
-
-    # Toward 1.0 trusts the rubric; toward 0.0 chases notoriety.
-    #
-    # 0.7 — deliberately rubric-heavy, corrected down from 0.5 on 2026-08-17.
-    # The Boyd-only rows say fame is NOT the discriminator: the one clip with a
-    # genuinely famous local defendant (IZZY93, named in the title) did 3.0K
-    # and lost 3x to an anonymous "Drug Dealer BEGS" at 9.8K. What separates
-    # 9.8K from 1.4K is liberty decided on camera and a defendant reacting —
-    # which human_stakes and dramatic_turn already measure. This axis breaks
-    # ties; it does not run the selection.
-    rubric_weight: 0.7
-
-  # ---- Repeat-defendant lane -------------------------------------------
-  # The highest-leverage format measured anywhere in this niche, and the only
-  # one that needs NO new source material — the docket already contains the
-  # same people two, five, nineteen times.
-  #
-  # MEASURED 2026-08-18 on Court Trials TV Network (899 videos, 134K subs, the
-  # #1 channel in the niche and holder of 29 of the top 40 videos):
-  #   return-appearance titles ("BACK AGAIN", "Watch Both Cases", "UPDATE",
-  #   "N Hearings"): median 15,000 views, n=348
-  #   one-off titles:                       median 11,000 views, n=551
-  #   = 1.36x overall, at essentially the same runtime (17m vs 15m), and it
-  #   holds INSIDE every duration band: 1.20x (0-20m), 1.24x (20-30m),
-  #   1.84x (30-40m). So it is not a duration proxy.
-  #   Their #2, #3, #8, #9, #10 and #15 videos are all return appearances.
-  #
-  # NOT universal: on Courtroom Time only 3% of the catalogue is this format
-  # and it shows no lift (1.01x). It is a Court-Trials-TV play. They are the
-  # channel worth copying, so it is adopted deliberately, not by default.
-  #
-  # INVENTORY ALREADY ON DISK (state/pipeline.db, 727 cases / 50 dockets):
-  #   48 defendants appear across 2+ dockets = 155 cases
-  #   33 of those clear the gate today (best score >= 50, every hearing
-  #      safety_pass) = ~430 minutes of already-scored, already-cleared material
-  #   Robert Castillo alone: 19 hearings across 12 dockets, 1,304 minutes
-  #
-  # `boyd repeats` lists them. Selection prefers a qualifying repeat episode
-  # over a same-score one-off; it never promotes anything past the safety gate.
+  # Repeat-defendant episodes (`boyd repeats`). Selection may prefer a repeat
+  # episode only as a tie-break; it never promotes anything past safety.
   repeat_defendant:
     enabled: true
-
-    # A defendant must appear in at least this many DISTINCT dockets to
-    # qualify. Two separate hearings on the same day are one appearance —
-    # the format's value is the return, not the runtime.
-    min_dockets: 2
-
-    # At least one of their hearings must clear the normal score gate. The
-    # weak hearings are still included in the episode as setup; they just
-    # cannot be the reason it was picked.
-    min_best_score: 50
-
-    # Every hearing in the episode must have passed safety independently.
-    # A single failing hearing drops that hearing, not the episode — unless
-    # it is the one that carries the score.
+    min_dockets: 2               # distinct dockets; two hearings one day = one appearance
+    min_best_score: 50           # one hearing must clear the normal score gate
     require_all_safety_pass: true
+    tie_break_window: 3          # a repeat wins only within this many points (editorial.prefer_repeat)
+    chronological: true          # never reorder hearings across dockets
 
-    # DEPRECATED, inert (verified 2026-09-06: no code reads it). Kept so old
-    # configs still load. BOYD_EDITORIAL_V2 PART 5 replaces the multiplier
-    # with a TIE-BREAK: a repeat defendant may win only when the two totals
-    # are within tie_break_window points (editorial.prefer_repeat). A 79
-    # repeat never beats an 88 one-off.
-    rank_multiplier: 1.0
-    tie_break_window: 3
-
-    # Hearings are always concatenated in chronological order across dockets.
-    # Never reorder — the whole point of the format is watching someone come
-    # back worse, and a reordered episode manufactures a story arc.
-    chronological: true
-
-  # BOYD_EDITORIAL_V2 rubric (2026-09-06). Each dimension is scored on its
-  # own scale (0..max) and the total is the plain sum; the numbers below are
-  # the MAXIMA and must sum to 100. The single definition is
-  # src/boydclips/editorial.py DIMENSIONS; prompts/score_cases.md quotes the
-  # same maxima and tests/test_pipeline.py fails if any of the three drift.
-  #
-  # Replaced the winner/loser-count weights (pushback 30 / boyd_register 25 /
-  # receipt 20 / consequence 15 / hook_strength 10): they equated loud
-  # defendant, angry judge and serious charge with a good video. Nathan,
-  # 2026-09-06: the case needs a STORY ENGINE.
+  # BOYD_EDITORIAL_V2 rubric maxima; must sum to 100 and match
+  # src/boydclips/editorial.py DIMENSIONS (config.py and tests enforce both).
   rubric_weights:
     story_engine: 20           # setup -> escalation/reveal -> payoff, one-sentence explainable
     payoff: 20                 # the footage delivers the receipt ON CAMERA
@@ -775,8 +392,8 @@ analysis:
     thumbnail: 5               # a reaction / compact verified line; never rescues a dull case
 
 competitor:
-  # Daily lead feeds verified 2026-09-12. Leads never become source media:
-  # exact transcript overlap must resolve them to the original court stream.
+  # Daily lead feeds. Leads never become source media: exact transcript
+  # overlap must resolve them to the original court stream.
   enabled: true
   per_channel: 4
   max_leads_per_run: 6
@@ -790,16 +407,6 @@ competitor:
       url: "https://www.youtube.com/channel/UCAwJ5TfKqjDMYxEQxPR0whw/videos"
 
 packaging:
-  # ---- Thumbnail --------------------------------------------------------
-  # The construction Nathan approved on Thompson, 2026-08-17: the secondary
-  # subject over the courtroom plate on the left, the judge traced out and
-  # composited on the right with a feathered, UNSTROKED edge, a red arrow from
-  # empty space down into the secondary subject, and the quote in a top band
-  # split white -> yellow. Pixel constants are in scripts/make_thumbnail_v2.py,
-  # measured from research/reference/competitor/THUMBNAILS.md.
-  #
-  # src/boydclips/thumbnail.py builds this from the video itself, so the daily
-  # run reproduces the approved construction rather than a frame grab.
   thumbnail:
     direct:
       # 2026-09-16 (Nathan: "make DeepSeek the production brain"): the direction
@@ -808,34 +415,23 @@ packaging:
       # until an image route is restored, which is why `mode` above is legacy.
       model: claude-opus-5-5   # must equal analysis.model (readiness checks it); was deepseek-flash
       effort: high
-      budget: 9                  # also the global per-run image ceiling
+      budget: 9
       retries: 2                 # per concept
       identity_min: 0.55         # SFace cosine vs the source crop (measured 0.73-0.91 on real outputs)
-      min_variant_diff: 12.0     # feed-size difference between the three (he could not see 10.5, saw 12.5)
+      min_variant_diff: 12.0     # feed-size difference between the three
       text_min_height_frac: 0.09
-      max_text_words: 12        # complete meaningful copy, including attribution; never cut a thought to fit seven
+      max_text_words: 12
       ocr_min_recall: 0.6
       hero_face_min_frac: 0.28
 
-    # 2026-09-28 - THE DEFAULT ROUTE for locked A/B/C packages (every produce
-    # route): src/boydclips/cover_gen.py, image-model generation from the real
-    # hearing frame + style references, the recipe Nathan approved on Moore
-    # (out/review/2026-09-21_Moore-final-package/evidence/thumbnail-prompts.md).
-    # The daily/case run only PREPARES: prompts, the chosen frame (native
-    # pixels, never upscaled), copy and hashes, and a PENDING record. Nothing is
-    # generated until `boyd thumbs --case KEY --approve`. Arrow on A only; the
-    # Short cover puts the defendant on top.
-    #
-    # local_compositor: true brings back packaging_art / short_thumbnail -
-    # rejected 2026-09-24 ("you ruined those short thumbnails"). Comparison only;
-    # approval and publish refuse compositor output.
+    # true brings back packaging_art / short_thumbnail - rejected 2026-09-24
+    # ("you ruined those short thumbnails"). Comparison only; approval and
+    # publish refuse compositor output.
     local_compositor: false
     generate:
       runner: codex_cli          # codex_cli | fake (fake spends nothing; tests/dry runs)
-      # Passed to `codex exec -m`. null = the Codex CLI default. NOT
-      # direct.model above: that is the Claude brain, which codex rejects.
-      # gpt-6-astra: the model the 2026-09-21 Moore sessions generated with.
-      # The Codex default (gpt-6-sol) is refused on a ChatGPT login (400).
+      # Image model passed to `codex exec -m` (the one the 2026-09-21 Moore
+      # sessions generated with). Not direct.model: codex rejects Claude models.
       codex_model: gpt-6-astra
       effort: medium
       timeout_s: 900
@@ -849,56 +445,27 @@ packaging:
       # that keeps the text off both faces (lower when both are open).
       text_band: auto
       # OPEN for Nathan: the approved Moore cover circles the defendant;
-      # only the arrow was decided (none on the cover). Recipe value.
+      # only the arrow was decided (none on the cover).
       cover_circle: true
       min_size: {landscape: [1280, 720], cover: [900, 1600]}
       aspect_tolerance: 0.02
-      arrow_min_frac: 0.002       # largest red blob the A arrow edit adds (320x180 grid); Audit ref arrow = 0.0037
+      arrow_min_frac: 0.002       # largest red blob the A arrow edit adds (320x180 grid)
       arrow_absent_max_frac: 0.0008  # B, C: Moore B/C vs A measured 0.0000
 
-    # Which half of the 2-up holds the judge. ASSUMPTION, not a measurement:
-    # taken from JgvW7oCQxuI, where the right tile is the taller one (640x500
-    # vs 640x360) and holds Boyd. If the court's Zoom layout ever flips, this
-    # silently puts the wrong person in the hero slot — check a render after
-    # any layout change.
+    # Local compositor (mode: legacy) and frame picking. subject_side is an
+    # assumption from one stream (JgvW7oCQxuI), not a measurement.
     subject_side: right
-
-    # Arrow tip, in frame fractions. Held at the value used on the approved
-    # Thompson render: empty space above the defendant, pointing down-left
-    # into him, with his face clear.
-    #
-    # Measured caveat, deliberately recorded: across 60 thumbnails the red
-    # arrow is NOISE — 4/6 winners and 4/4 losers have one. It is here because
-    # it is the chosen style, not because the data supports it.
     arrow_tip: [0.30, 0.46]
-
-    # Automatic arrow placement, off deliberately. Tried and measured: the
-    # matte traces every person in the plate, and the topmost head belonged to
-    # a standing bystander rather than the defendant, which put the arrow in
-    # the headline and then on the judge's hair. It needs face detection to be
-    # trustworthy. Turn on only to experiment.
-    measure_arrow: false
-
-    # A single grab at the hook lands on a motion-blurred frame often enough to
-    # matter. Sample this window and keep the sharpest by edge energy.
+    measure_arrow: false       # off: without face detection it hit bystanders
+    # Sample this window around the hook and keep the sharpest frame.
     search_window_s: 6.0
     frame_samples: 9
 
-  # Title/description/hashtag templates. {placeholders} are filled by the LLM
-  # packaging step against the schema in prompts/package_post.md.
-  #
-  # HOUSE STYLE, Nathan 2026-08-12: spec/PACKAGING.md, measured from Audit the
-  # Court. Titles sit in a 50-65 character band with a hard 70 ceiling. The old
-  # 100/90 limits here predate that decision and were letting the model ship
-  # 122-character titles; analyze.package() now also warns below the floor,
-  # which truncation cannot fix.
+  # Titles come from the model (prompts/package_post.md). spec/PACKAGING.md:
+  # 50-65 characters, hard 70 ceiling; analyze.package() warns below the floor.
   title_min_chars: 50
 
   longform:
-    # NOTE: title_template is not read by any code path — the title comes from
-    # the model via prompts/package_post.md. Kept only as documentation of the
-    # pre-2026-08-12 format.
-    title_template: "{hook_line} | Judge Boyd, {court_short}"
     title_max_chars: 70
     description_template: |
       {summary}
@@ -923,10 +490,9 @@ packaging:
       - zoom court
 
   short:
-    title_template: "{hook_line}"
     title_max_chars: 70
-    # {longform_url} is injected AFTER the long-form publishes. This is the
-    # funnel — the short exists to route viewers to the full case.
+    # {longform_url} is injected AFTER the long-form publishes: the Short
+    # exists to route viewers to the full case.
     description_template: |
       {hook_line}
 
@@ -937,6 +503,8 @@ packaging:
 
       {hashtags}
     hashtags: "#judgeboyd #courtroom #court #bexarcounty"
+    # historical_legacy editor's caption end card only; the live Short uses
+    # output.short.end_card ("FULL VIDEO OUT NOW").
     end_card:
       enabled: true
       text: "FULL CASE IN DESCRIPTION"
@@ -944,43 +512,26 @@ packaging:
 
 publish:
   # Per-platform switches. Credentials come from config/.env — never here.
+  # Uploads always declare Not Made for Kids (hardcoded in publish.py).
   youtube:
     enabled: true
-
-    # HAS THIS GOOGLE CLOUD PROJECT PASSED THE YOUTUBE API COMPLIANCE AUDIT?
-    #
-    # Leave false until the audit is actually granted. It is not a formality
-    # and it is not the same thing as OAuth working.
-    #
-    # developers.google.com/youtube/v3/docs/videos/insert:
-    #   "All videos uploaded via the videos.insert endpoint from unverified API
-    #    projects created after 28 July 2020 will be restricted to private
-    #    viewing mode."
-    #
-    # support.google.com/youtube/answer/7300965:
-    #   "For videos that have been locked as private due to upload via an
-    #    unverified API service, you will not be able to appeal."
-    #
-    # So the failure is not "it uploads as private and you flip it" — the video
-    # is LOCKED private, cannot be appealed, and cannot be made public by hand.
-    # The only remedies are to re-upload through the site or to pass the audit.
-    # Uploading from an unaudited project therefore spends a case to produce a
-    # video nobody can ever see, and publish.py's duplicate guard then refuses
-    # to re-upload it. publish_pair() hard-refuses while this is false.
+    # Has this Google Cloud project passed the YouTube API compliance audit?
+    # Videos uploaded from an unaudited project are LOCKED private with no
+    # appeal (developers.google.com/youtube/v3/docs/videos/insert). publish_pair()
+    # hard-refuses while this is false. Uploads go through YouTube Studio
+    # (youtube-channel skill) instead.
     api_audited: false
 
     privacy_manual: "private"
     privacy_assisted: "private"
     privacy_auto: "public"
     category_id: "25"          # News & Politics
-    made_for_kids: false
   tiktok:
     enabled: false             # flip on once the Content Posting API is approved
     privacy_manual: "SELF_ONLY"
     privacy_auto: "PUBLIC_TO_EVERYONE"
   instagram:
     enabled: false             # needs Business account + linked FB Page
-    share_to_feed: true
 
 paths:
   work: "work"                 # per-run scratch, safe to delete
@@ -989,11 +540,8 @@ paths:
   logs: "logs"
 
 retention:
-  # Housekeeping so a daily job doesn't fill the disk. `boyd cleanup` (and the
-  # end of every run) deletes MEDIA under work/ only - sections, full dockets,
-  # audio, partial downloads - by each file's age. Analysis caches (transcripts
-  # and their whisper/splice variants, scored.json, bangers.json, plans) stay
-  # until keep_transcripts_days.
+  # `boyd cleanup` (and the end of every run) deletes MEDIA under work/ only,
+  # by each file's age. Analysis caches stay until keep_transcripts_days.
   work_days: 3                 # media age limit for a docket with nothing posted
   posted_days: 90              # media age limit for a docket with a published clip
   keep_transcripts_days: 365   # analysis caches; 0 keeps them forever
