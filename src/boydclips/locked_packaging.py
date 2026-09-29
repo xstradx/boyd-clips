@@ -718,7 +718,16 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
         while rule_tries < 3 and click_rounds < 3:   # rule fixes and click rewrites budgeted apart
             titles = analyzer.packaging_titles(context, error)
             try:
-                copy = check_titles(titles, _durations_of(pkg), forbidden, text)
+                try:
+                    copy = check_titles(titles, _durations_of(pkg), forbidden, text)
+                except ValueError as exc:
+                    # the C banner is optional: a bad one is dropped, not a held
+                    # Short (h0UH9b8ymco:6582 held on 'TESTED POSITIVE FOR COCAINE',
+                    # one character over, three times)
+                    if not str(exc).startswith("C_banner") or not titles.get("C_banner"):
+                        raise
+                    titles = {k: v for k, v in titles.items() if k != "C_banner"}
+                    copy = check_titles(titles, _durations_of(pkg), forbidden, text)
                 miss = shown and angle_miss(
                     build(fields, text, titles=titles, forbidden=forbidden)["short_cover_text"], shown)
                 if miss:
