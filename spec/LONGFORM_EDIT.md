@@ -109,6 +109,22 @@ conviction"; "state jail felony", "MTR", "adjudicate", "time served",
 - Check: every pop-up's term is actually said within 0.5 s of it (aligned
   words), and no term appears twice.
 
+## House style (Nathan, 2026-09-29): "thats really how i want my videos edited in that style"
+
+After four designed directions missed (*"idk im not feeling them"*), Nathan chose from real
+crime-channel frames (research/style_refs/crime_channel_refs_2026-09-29.jpg: Code Blue Cam,
+Dr Insanity, Court Cam, JCS, Law&Crime) and liked all of them. The videos are edited in that
+language - small, quick, documentary moves layered on the real footage, not one big graphic card:
+- name + age tag beside the person, red arrow to them
+- red date / time cards
+- the court or police record on screen with the key line highlighted
+- red boxes, corner brackets and circles on who matters
+- REC / CCTV viewfinder framing and a location lower third
+- an evidence desk (mugshot, charge sheet, booking record as photos and papers) with a camera push
+- freeze-frame with a shutter on the key moment
+The case-file intro is built from these moves, each timed to a line of the voiceover; the same
+moves are available inside the tightened hearing (e.g. brackets on the defendant when caught out).
+
 ## Phase 1: one hearing, tightened
 
 - Input: a case the pipeline already renders.
