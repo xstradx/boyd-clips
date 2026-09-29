@@ -1,3 +1,18 @@
+## 2026-09-29 — hook first (EDIT_PROMPT v13-hook), Nathan: "all of the shorts need a really strong hook"
+- Brain edit returns `hook_line`. payoff_editor._arrange_hook: story starts on it (setup <= 3 s before it dropped),
+  else it is a COLD OPEN (one sentence, hard in/out on measured silence) then the story in order; repeated at its spot
+  only when the next kept line starts within 2 s. hook_problem rejects a brain cut whose opening is not Boyd naming
+  the act (_ACT lexicon; filler/paperwork/lawyer/bare question) and the brain re-picks. Leading "all right" trimmed.
+- verify_cold_open: exactly one backward jump, only as the declared first segments; a 2nd reorder, an undeclared one,
+  a cold open not first, or hook words replayed without `repeated` are refused. Word stream, caption breaks, mutes,
+  punch-ins, beats follow played order. tests/test_hook_cold_open.py (14, +/- controls).
+- Measured (plan only, real words/speakers/silences, out/hook_run/): crowbar 5258 cold open "So, why are you going to a
+  church and thinking it's okay to use a crowbar to go in to obtain food?" (repeated), 63.4 s; X4fi 4400 cold open
+  "So why are you going into places that are not yours and taking items...", 70.7 s; h0UH 2000 cold open "if you
+  have diabetes you will not test positive for cocaine ...", 37.4 s. ffmpeg concat of the first 3 segments matched
+  source audio in plan order (corr >= 0.997). Not rendered as full Shorts; not reviewed by Nathan.
+- Open: _ACT is a lexicon (misses unlisted acts -> brain re-pick / rule-cut fallback); the rule-cut fallback has no
+  hook check. Speaker attribution still mislabels some lines (X4fi "I was just" as boyd).
 ## 2026-09-28 (night) — example-driven Short editor (spec/REVERSE_EDIT.md stage 4), branch worktree-agent-a27b745fdec3be319
 - NEW src/boydclips/edit_examples.py: loads research/rival_shorts/examples (drops >90 s, reordered, >2 cuts/10 s: 32 of 34
   usable), picks the 3 most similar (TF-IDF over exchange+why vs the source words, ending-kind + views_rel bonus, one per

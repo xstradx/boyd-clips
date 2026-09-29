@@ -151,6 +151,15 @@ safety.
   aside or a second exchange. So: cut only what a viewer would skip (aside,
   paperwork, crosstalk, a dead stretch, a second exchange). Natural pauses
   stay; only a dead stretch over 2.5 s is cut.
+- **Hook first** (Nathan 2026-09-29: *"the crow bar one the hook needs to be
+  str0onger for example it should start with her saying why are you going to a
+  church thinking its okay to break in with a crowbar ... all of the shorts need
+  a really strong hook or people instantly swipe away"*). The first 3 s are Boyd
+  naming what the person did (payoff_editor.hook_problem). The brain names
+  `hook_line`; the Short starts on it where the story starts (or within its
+  first 3 s), else plays it first as a cold open, then the story in order. That
+  one cold open is the only reordering (payoff_editor.verify_cold_open). The
+  rivals never reorder (above); this is where we beat them, not copy them.
 - No dead air at the head: start when Boyd starts talking.
 - Crop out the Zoom logo and the attorney box. **Defendant on top, Boyd on the
   bottom** (confirmed 2026-09-28; reverses NATHAN_RULES R46's judge-on-top),
