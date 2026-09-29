@@ -1439,7 +1439,7 @@ class Pipeline:
                                            render.detect_silences(source, noise_db=silence_db, min_silence_s=min_sil)]
         rec["silences"] = {"count": len(pcfg["verified_audio_silences"]), "noise_db": silence_db, "min_s": min_sil}
         # 1. the transcript-only plan: which stretch of the hearing
-        pre = editor.plan_short(case, case_key, words, pcfg)
+        pre = editor.plan_short(case, case_key, words, pcfg, brain_trims=bool(sh_cfg.get("brain_edit", True)))
         rec["transcript_plan"] = {"ok": pre.ok, "refusal": pre.refusal, "duration_s": round(pre.duration_s, 3)}
         if not pre.ok:
             return hold(pre.refusal, pre)
@@ -2128,6 +2128,8 @@ class Pipeline:
         if case is None:
             log.error("unknown case %s — run `boyd bank` to list available cases", case_key)
             return None
+        if getattr(self, "_hook_request", None):
+            case = {**case, "hook_request": self._hook_request}
 
         # Before any transcript, model call or download. produce() asks again
         # on the final window, in case re-scoring below moves it.

@@ -278,6 +278,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                           workflow="short_only" if short_only else "full_pair")
         results = [one] if one else []
     elif args.case:
+        pipe._hook_request = getattr(args, "hook", None)
         one = pipe.run_case(args.case, dry_run=args.dry_run,
                             revisit_reason=getattr(args, "revisit_reason", None),
                             workflow="short_only" if short_only else "full_pair")
@@ -806,6 +807,8 @@ def build_parser() -> argparse.ArgumentParser:
                      help="analyse that stream if needed, then render the hearing holding that second")
     run.add_argument("--short-only", action="store_true",
                      help="with --case, render one Short, one cover and a vertical source; skip long-form and A/B/C")
+    run.add_argument("--hook", default=None, metavar="TEXT",
+                     help="words of the line the Short must open on (a cold open; loops when it is the ending)")
     run.add_argument("--revisit-reason", default=None, metavar="WHY",
                      help="state why a story the ledger already holds is being "
                           "reopened; without it a finished story is refused")

@@ -911,3 +911,16 @@ def test_a_payoff_hook_opens_and_closes_the_short():
     cold, story, how = pe._arrange_hook(3, {0, 1, 2, 3}, [0, 1, 2, 3], lines, None, None,
                                         lambda ks: 5.0 * len(ks))
     assert cold == [3] and 3 in story and "repeated" in how
+
+
+def test_a_requested_hook_spans_its_lines():
+    from boydclips import payoff_editor as pe
+
+    def line(i, text):
+        return pe._Line([pe._Token(i * 20 + j, i * 5.0 + j * 0.3, i * 5.0 + j * 0.3 + 0.2, w)
+                         for j, w in enumerate(text.split())], 0, True)
+    lines = [line(0, "to 10 years in the prison"), line(1, "Deputy Laura could you do me a favor"),
+             line(2, "could you place the handcuffs on him please")]
+    assert pe._requested_lines("deputy laura could you do me a favor could you place the handcuffs",
+                               lines, [0, 1, 2]) == [1, 2]
+    assert pe._requested_lines("something never said", lines, [0, 1, 2]) == []

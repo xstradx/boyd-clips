@@ -1257,7 +1257,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         if choose is not None:
             kept, brain_note, strategy, cold = _brain_cut(
                 choose, lines, kept, opener, ending_last, window, speakers, dur, MIN_S, hi_s,
-                words=words, watch=watch)
+                words=words, watch=watch, hook_request=case.get("hook_request"))
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
                 # the brain chose its own ending (an override): its last line is the ending
@@ -1463,7 +1463,7 @@ def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None
 
 
 def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
-               dur, lo_s, hi_s, words=None, watch=None):
+               dur, lo_s, hi_s, words=None, watch=None, hook_request=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
     Each run of adjacent lines counts as one stretch. Returns (keep, note,
     strategy, cold open lines); strategy is {} when the rule cut stands."""
@@ -1508,13 +1508,22 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
             return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})", {}, []
         picked = picked or {}
         keep = {int(k) for k in picked.get("keep") or [] if int(k) in cands}
+        if hook_request and keep:
+            # Nathan named the hook (boyd run --hook): it opens the Short
+            span = _requested_lines(hook_request, lines, cands)
+            if not span:
+                return rule_kept, f"Edit: requested hook {hook_request!r} is not a line near the banger", {}, []
+            picked["hook_line"], picked["hook_end"] = span[0], span[-1]
+            if span[-1] > max(keep):
+                keep |= {j for j in cands if max(keep) < j <= span[-1]}
         planned = {int(k) for beat in (picked.get("strategy") or {}).get("beats") or []
                    for k in beat.get("lines") or [] if int(k) in cands}
         if not keep:
             error = "no lines kept"
             continue
         problems = []
-        cold, story, how = _arrange_hook(picked.get("hook_line"), keep, cands, lines, speakers, words, dur)
+        cold, story, how = _arrange_hook(picked.get("hook_line"), keep, cands, lines, speakers, words, dur,
+                                         picked.get("hook_end"))
         if not story:
             error = "keep holds nothing but the hook" if cold else how
             continue
@@ -1673,6 +1682,23 @@ def _hook_span(lines: list[_Line], k: int, speakers: dict | None, words: Sequenc
     return span
 
 
+def _requested_lines(text: str, lines: list[_Line], cands: list[int]) -> list[int]:
+    """The consecutive candidate lines that say the requested words, in
+    order (a request can span a line break: "Deputy Laura ... handcuffs")."""
+    want = re.findall(r"[a-z']+", text.lower())
+    words_of = {k: re.findall(r"[a-z']+", lines[k].text.lower()) for k in cands}
+    for k in cands:
+        if not want or words_of[k][:1] != want[:1]:
+            continue
+        span, got = [k], list(words_of[k])
+        while len(got) < len(want) and span[-1] + 1 in words_of:
+            span.append(span[-1] + 1)
+            got += words_of[span[-1]]
+        if got[:len(want)] == want:
+            return span
+    return []
+
+
 def hook_problem(first: Sequence[_Line], speakers: dict | None) -> str | None:
     """Why the Short's opening is not a hook, or None. The brain picked the
     line; this rejects only what is plainly not one: someone other than Boyd,
@@ -1692,7 +1718,7 @@ def hook_problem(first: Sequence[_Line], speakers: dict | None) -> str | None:
 
 
 def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[_Line], speakers: dict | None,
-                  words: Sequence[Word] | None, dur) -> tuple[list[int], set[int], str]:
+                  words: Sequence[Word] | None, dur, hook_end: int | None = None) -> tuple[list[int], set[int], str]:
     """(cold open lines, story lines, how). The hook plays first:
       * already where the story starts, or within its first HOOK_S s: the
         story starts exactly on it (the setup before it is dropped);
@@ -1710,6 +1736,8 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
     if k is None or k not in cands:
         return [], set(), f"hook_line {hook_line!r} is not one of the numbered lines"
     span = _hook_span(lines, k, speakers, words)
+    if hook_end is not None and hook_end > span[-1]:
+        span = list(range(k, hook_end + 1))
     before = {j for j in keep if j < span[0]}
     if not before:
         return [], keep | set(span), f"line {k}, the story starts on it"
