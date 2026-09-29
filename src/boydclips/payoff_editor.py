@@ -652,6 +652,11 @@ BANGER_DEFAULTS: dict[str, Any] = {
     # Natural pauses stay (the winning Shorts keep them); only a genuinely
     # dead stretch longer than this is cut, down to keep_gap_s on each side.
     "dead_air_s": 2.5,
+    # Sound with no transcript words longer than this is cut like dead air:
+    # speech the English captions cannot follow - a defendant answering the
+    # interpreter in Spanish, crosstalk (Nathan 2026-09-29 on h0UH9b8ymco:2000:
+    # "cut where the defendant is talking in spanish to the translator").
+    "wordless_s": 1.5,
     "keep_gap_s": 0.3,
     "head_pad_s": 0.05,            # before the first word: no dead air at the head
     "tail_pad_s": 0.18,
@@ -924,7 +929,7 @@ def _segments_for(kept: list[_Line], words: Sequence[Word], cfg: dict) -> list[S
     for tok in toks:
         if prev is not None:
             adjacent = all(not spoken(j) for j in range(prev.i + 1, tok.i))
-            if adjacent and (sil is not None or tok.t - prev.e < dead):
+            if adjacent and tok.t - prev.e < (float(cfg["wordless_s"]) if sil is not None else dead):
                 segs[-1].end_s = max(segs[-1].end_s, tok.e)
                 prev = tok
                 continue

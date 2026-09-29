@@ -52,3 +52,18 @@ def test_speech_floor_follows_the_room_tone():
     assert check_reveal.speech_floor(quiet_room) == -60.0        # -47 dB speech counts here
     noisy_room = [-50.0] * 90 + [-30.0] * 10
     assert check_reveal.speech_floor(noisy_room) == -45.0        # never looser than the cap
+
+
+def test_wordless_sound_is_cut_like_dead_air():
+    """h0UH9b8ymco:2000: the defendant answering the interpreter in Spanish is
+    sound with no English words; it is cut, a normal pause is kept."""
+    from types import SimpleNamespace as W
+    from boydclips import payoff_editor as pe
+    words = [W(t=10.0, e=10.4, w="because"), W(t=10.5, e=10.9, w="diabetes"),
+             W(t=14.5, e=14.9, w="okay"), W(t=15.8, e=16.2, w="so")]
+    line = pe._Line([pe._Token(i, w.t, w.e, w.w) for i, w in enumerate(words)], 0, True)
+    cfg = {**pe.BANGER_DEFAULTS, "verified_audio_silences": [(9.0, 9.95), (16.3, 20.0)]}
+    segs = pe._segments_for([line], words, cfg)
+    assert len(segs) == 2                                   # 3.6 s of Spanish (sound, no words) removed
+    assert segs[0].end_s < 11.5 and segs[1].start_s > 14.0
+    assert all(not (s.start_s < 15.3 < s.end_s) for s in segs) is False   # the 0.9 s pause is kept inside
