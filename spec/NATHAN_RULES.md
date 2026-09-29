@@ -1,5 +1,11 @@
-> **Build numbers live in `spec/THUMBNAIL_SPEC.md`.** This file is the record
-> of what he said and how often. That file is what the builder must obey.
+> **Live thumbnail route (2026-09-28): image generation from real frames,
+> `cover_gen` (spec/SPEC.md §5), checked by readiness, R61 and R62.** The local
+> compositor (`tools/thumb_pipeline.py`) and its gates (`verify_build`,
+> `verify_thumb`, `spec/THUMBNAIL_SPEC.md` numbers) apply only when
+> `packaging.thumbnail.local_compositor` is on; Nathan rejected it 2026-09-24
+> (*"you ruined those short thumbnails"*). The live Short route is
+> `src/boydclips` (payoff_editor / render), not the manual `tools/short_engine.py`
+> chain. The rules below still bind whichever route builds the image.
 
 # Nathan's rules — every one he has had to state, and what checks it
 
@@ -19,8 +25,8 @@ that decides it and the count of how many times he has had to say it. A rule
 without a runnable check is marked NOT AUTOMATED and that is itself a defect to
 close, not a note to leave.
 
-**Nothing ships until `tools/verify_build.py <work> <out.jpg>` prints
-`BUILD_GATES PASS` and `tools/verify_thumb.py <out.jpg>` is clean.** Until
+**A compositor build ships only when `tools/verify_build.py <work> <out.jpg>`
+prints `BUILD_GATES PASS` and `tools/verify_thumb.py <out.jpg>` is clean.** Until
 2026-09-01 this line named `verify_set.py --check all`, which never ran once on
 a shipped build — see the checker registry at the end of this file, verified
 by `tools/check_rules_refs.py`. A rule leaving this file requires him to say so
@@ -810,9 +816,14 @@ CHECK: `tools/floor_stamp.py`. Every thumbnail build writes the SHA-256 of
 the current hash, and the youtube-channel skill runs it before anything is
 posted (§1d).
 
-### R41 — RETIRED 2026-09-06. Titles are governed by `spec/PACKAGING.md` (BOYD_EDITORIAL_V2)
+### R41 — RETIRED 2026-09-06. Titles are brain-written (spec/SPEC.md §5)
 
-**There is one live title system and it is not this section.** The rules are
+**Superseded again 2026-09-28:** the live titles and thumbnail words are
+written by the brain (`locked_packaging.TITLE_PROMPT`), gated by
+`check_titles()` and the R61 click check. BOYD_EDITORIAL_V2 below is the
+2026-09-06 system, kept as history.
+
+**There was one live title system and it was not this section.** The rules were
 in `spec/PACKAGING.md` § Titles — BOYD_EDITORIAL_V2 (one story only · promise a
 real payoff · specific curiosity · "Judge Boyd" when her action is the hook ·
 plain spoken English · hard max 70, target 45–65 · no empty hype · title
@@ -1015,8 +1026,9 @@ bottom) and is wired into the gate tuple as `judge on top`; a renderer crash is
 now a failed `render` gate, not an escape. Controls in `--selftest` G11:
 `tools/fixtures/tile_boyd_sanchez.jpg` + `tile_defendant_sanchez.jpg` (the
 reference's own halves at 5.0 s) stacked judge-top -> PASS (0.797 / 0.228),
-swapped -> FAIL (0.136 / 0.798). **NOT AUTOMATED:** whether he wants the order
-the other way round - he has never said; this is the reference's order.
+swapped -> FAIL (0.136 / 0.798). This manual-chain gate still asserts the OLD
+judge-on-top order; the live route (`short_tiles`, by recognition) puts the
+defendant on top as he decided 2026-09-28.
 
 ### R47 — The loudness a short ships at is proved on the encoded file, and the gain is one fixed number
 
@@ -1108,6 +1120,10 @@ and stays inside the clip; the CONTROL fixed tail cuts inside audible audio.
 everything audible; he has not said it should cut earlier).
 
 ### R49 — A long-form opens on the hook, labelled "COMING UP...", before the sting
+
+**Status 2026-09-29: OFF in the live route** (`output.longform.coldopen_enabled:
+false`; spec/SPEC.md §4 opens on the sting). Not reversed by Nathan - open for
+his call (STATE.md). The Short's cold open is a separate rule (SPEC §4 "Hook first").
 
 2026-09-02: *"Also I think you should add a 5 second or so clip of the hook or
 drama later in the vid in the beginning of long form and put "Coming up…" or
@@ -1648,7 +1664,7 @@ ground truth (docs/verdicts/team_A_verdicts.md).
 
 ---
 
-### R62 - Boyd displeased, the defendant's face fitting the title
+### R62 - Boyd mid-sentence facing the camera, the defendant's face fitting the title
 
 2026-09-28: *"it would be a whole lot better if the pictures it got of the judge
 and defendant were better like if the judge always looks upset angry or
@@ -1676,6 +1692,20 @@ are separate Zoom panels). Scores and times land in packaging-subjects.json
 Boyd 0.915 at 5667.2 s (talking, facing the lens), defendant nervous 0.232 at
 5625.7 s (inner brows up, talking).
 NOT AUTOMATED: whether the look reads right to a person; a mild hearing may not
-contain an angry Boyd at all - the search takes the most displeased moment
-available.
+contain an angry Boyd at all - the search takes her strongest talking,
+facing moment available.
 
+---
+
+### R63 - thumbnail words read like something a person says
+
+2026-09-29, on "BROKE INTO CHURCH, JAILED" / "CROWBARRED CHURCH, LOCKED UP":
+*"those thumbnails you just showed me are slop i need you to find out why and
+fix the source issue"*. The cause was the act+outcome cover rule, which
+produced comma-joined headline-speak. Covers are back to Moore's form: the
+consequence ("8 MONTHS") or Boyd's cutting line when it stands alone.
+
+CHECK: **AUTOMATED.** `locked_packaging.check_titles` refuses a comma-joined
+C_banner or cover_text, a question as cover, and a cover with no word from the
+hearing; both rejected texts are in `TITLE_PROMPT` as bad examples.
+NOT AUTOMATED: whether the words sound natural beyond the comma test.

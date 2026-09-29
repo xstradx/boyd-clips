@@ -142,7 +142,8 @@ safety.
   a set limit thats literally limiting you if it fits it fits but you dont
   have to force it to a certain length"*). The only limits: YouTube's Shorts
   maximum (3 minutes), and a Short must hold a hook and a payoff. The viewer
-  pass (payoff_editor.WATCH_PROMPT) judges whether a length works.
+  pass (payoff_editor.WATCH_PROMPT) is advisory only: recorded, never obeyed.
+  It scored the rivals' own winners 5/10 (a 6.3M-view Short 3/10).
 - **One continuous stretch first.** 25 rival Shorts aligned to the source
   (research/rival_shorts/REPORT.md, views-weighted): 18/25 are one uncut piece;
   median 35.8 s (3/25 inside the old 45-59 s); they open on a Boyd line ~5 s
@@ -160,17 +161,22 @@ safety.
   first 3 s), else plays it first as a cold open, then the story in order. That
   one cold open is the only reordering (payoff_editor.verify_cold_open). The
   rivals never reorder (above); this is where we beat them, not copy them.
+- **The brain cuts by example**, not from a rule list: it gets the 3 most
+  similar winning rival Shorts as KEPT/CUT source text
+  (`edit_examples.py`, research/rival_shorts/examples) and cuts ours the same
+  way. Cut craft (pads, fades) is measured: spec/REVERSE_EDIT.md.
 - No dead air at the head: start when Boyd starts talking.
 - Crop out the Zoom logo and the attorney box. **Defendant on top, Boyd on the
-  bottom** (confirmed 2026-09-28; reverses NATHAN_RULES R46's judge-on-top),
-  both centred, same size. Boyd's tile is found by face recognition, never by
+  bottom** (Nathan 2026-09-28: "Defendant on top"; NATHAN_RULES R46), both
+  centred, same size. Boyd's tile is found by face recognition, never by
   left/right.
 - Captions: 2-4 word cards, the WHOLE line shown with red on the word being
   said (Nathan 2026-09-28: *"the line should already have everything then red
   on just the word theyre currently saying"*). A card appears on its first
   spoken word, never before, and never spans a speaker change or a pause
   (>= 0.35 s), so the next line is not readable early (R34). The defendant's
-  just above the split, Boyd's just below. Punch-ins ON.
+  just above the split, Boyd's just below. Anyone else (lawyers, clerk,
+  probation, family) is "other": grey captions on the seam. Punch-ins ON.
 - Wrapper OFF (voiceover, circle, arrow — *"on the short can you remove the
   wrapper of the voice the circle and arrow"*).
 - End: **"FULL VIDEO OUT NOW" + whoosh.** On upload the long-form is set as the
@@ -208,13 +214,21 @@ Code: `locked_packaging.TITLE_PROMPT` and `check_titles()`.
 Decided 2026-09-28: text top or bottom — *"depends"*: the band that is open
 and keeps every letter off both faces (bottom when both are open;
 `packaging.thumbnail.generate.text_band: auto`). Short cover words —
-*"depends"*: the brain picks per case between Boyd's own line ("REPORTING IS
-SO EASY") and the outcome ("8 MONTHS"), checked as her exact words or the
-sentence (`cover_text`).
+*"depends"*: the brain picks per case between the consequence ("8 MONTHS")
+and Boyd's cutting line when it stands on its own ("REPORTING IS SO EASY"),
+from what the Short shows (`cover_text`).
+
+Every thumbnail word reads like something a person says: no comma-joined
+headline, no quote that needs the case. Nathan 2026-09-29 on "BROKE INTO
+CHURCH, JAILED" / "CROWBARRED CHURCH, LOCKED UP": *"those thumbnails you just
+showed me are slop"* (`locked_packaging.TITLE_PROMPT`, refused in
+`check_titles`).
 
 Rules: text never on faces; defendant left, Boyd right, heads level; arrow
 last, never over a face; natural colour (no pale or blue Boyd, no harsh white on
-faces); clean cutouts, no hard crops that cut off arms. Frame by expression.
+faces); clean cutouts, no hard crops that cut off arms. Faces by expression: Boyd
+mid-sentence, brows down, facing the camera (never a pressed-lip stare); the
+defendant's look fits the titles (R62).
 
 Every cover he loved was **image-model generation from real hearing frames plus
 style references** — recipe
