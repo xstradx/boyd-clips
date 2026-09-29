@@ -195,49 +195,42 @@ safety.
 
 ## 5. PACKAGING
 
-### Titles
+**Replaced 2026-09-29.** Nathan: *"yeah i like that do that from now on with the
+thumbnails"* / *"and titles"*, after the case-file thumbnails
+(`out/review/_casefile_thumbs_2026-09-29/`). The earlier template rules
+(A Audit / B Sentence / C Roast, brain TITLE_PROMPT, click-check scores) are
+superseded - he: *"do not use the pipeline as a anchor ... it was so narrow and
+thats why it kept making slop"*. Research behind this: `docs/reference/PACKAGING_PLAYBOOK.md`.
 
-Brain-written from the transcript (*"titles are retarded"* about the old
-templates; *"with a good title not some bs title"*). Boomers respond to *"a big
-sentance in the title and thumbnail"*. Third person, Judge Boyd + a strong verb
-+ who the person is in the story + what happened. No defendant names, no puns.
-Code: `locked_packaging.TITLE_PROMPT` and `check_titles()`.
+### Method (titles and thumbnails, every long-form)
 
-### Thumbnails — A/B/C matched pairs, one upload, Test & Compare
+1. **Know the case.** `CASE_FILE.md` from the WHOLE hearing: story, exact
+   outcome, the shocking facts with timestamps, what we SEE (clothes, chains,
+   envelope, pregnancy, custody), Boyd's reactions, what the rival sold and got
+   wrong. Frames are looked at, not guessed (R64).
+2. **Title + thumbnail words as one pair a normal person understands.** Look at
+   the thumbnail and title together: do you know what you're about to watch?
+   Plain YouTube language, not headline-speak, not a clever quote that needs the
+   case. The thumbnail is 2-4 plain words (a fact or Boyd's plainest line); the
+   title tells the story. Approved examples: YOU ARE EXTREMELY HIGH / She Showed
+   Up to Court High on Meth; WANTS A NEW LAWYER / Inmate Tries to Fire His Lawyer
+   on the Day of His Trial; HE'S NOT A LAWYER / Rich Dad Tries to Teach Judge Boyd
+   the Law; STOLE A CAR; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and Now
+   She's Pregnant Again. Every word true to the hearing (no "fired" when he only
+   tried, no "high" when she only admitted smoking).
+3. **Three different looks for Test & Compare:** A = two faces in the winner
+   style (`D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg`: one line
+   of tall condensed heavy type, lower band, both faces big); B = the defendant
+   ALONE (Audit the Court style); C = a genuinely different style (red boxed
+   caption top-left with one red circle on the key detail, or a stark
+   desaturated close-up). Real frames only; the defendant is the person the
+   Short tracked, never counsel.
+4. **Honest gate (R65).** Only show Nathan a title+thumbnail you would click
+   yourself. If it is weak, fix it or drop it - no pipeline check overrides this.
 
-- **A Audit:** ≤5 words, 1-2 yellow, red arrow on the defendant. **The only
-  thumbnail with an arrow** (Nathan 2026-09-28: "A only").
-- **B Sentence:** the outcome huge, e.g. FOUR YEARS. Default to publish.
-- **C Roast:** a 2-3 word banner.
-
-Decided 2026-09-28: text top or bottom — *"depends"*: the band that is open
-and keeps every letter off both faces (bottom when both are open;
-`packaging.thumbnail.generate.text_band: auto`). Short cover words —
-*"depends"*: the brain picks per case between the consequence ("8 MONTHS")
-and Boyd's cutting line when it stands on its own ("REPORTING IS SO EASY"),
-from what the Short shows (`cover_text`).
-
-Every thumbnail word reads like something a person says: no comma-joined
-headline, no quote that needs the case. Nathan 2026-09-29 on "BROKE INTO
-CHURCH, JAILED" / "CROWBARRED CHURCH, LOCKED UP": *"those thumbnails you just
-showed me are slop"* (`locked_packaging.TITLE_PROMPT`, refused in
-`check_titles`).
-
-Rules: text never on faces; defendant left, Boyd right, heads level; arrow
-last, never over a face; natural colour (no pale or blue Boyd, no harsh white on
-faces); clean cutouts, no hard crops that cut off arms. Faces by expression: Boyd
-mid-sentence, brows down, facing the camera (never a pressed-lip stare); the
-defendant's look fits the titles (R62).
-
-Every cover he loved was **image-model generation from real hearing frames plus
-style references** — recipe
-`out/review/2026-09-21_Moore-final-package/evidence/thumbnail-prompts.md`,
-approved cover `assets/reference/short_cover_moore.png`. The local compositor
-that replaced it was rejected 2026-09-24: *"you ruined those short thumbnails"*.
-Generation spends credits — his approval first. `spec/NATHAN_RULES.md` holds
-every thumbnail rule with its checker.
-
----
+Tool: `tools/package_case.py` (case file -> concepts -> PENDING -> `--approve`
+spends image credits). Profanity censored in all text; no defendant names; no
+invented expressions or events.
 
 ## 6. WHAT GOVERNS WHAT
 

@@ -690,3 +690,33 @@ pictures it got of the judge and defendant were better like if the judge always
 looks upset angry or displeased thats good and then defendant should be fitting
 to whatever the title is"* -> expression-based frame choice.
 
+
+## 2026-09-29 sB8Y8G05m2k:2943 meth Short (brain edit v15, out/review/..._short_only_brain_v1)
+Nathan: "the intro doesnt make sense how it goes into the other parts and then it just hard cuts mid sentance and then in the middle of the vid the kareoke words were off by 1"
+Measured: cold open = "no that means you were dishonest ... you said marijuana nothing" ending mid-sentence ("else" follows), then a jump back 80 s; interior cut 3656.9->3687.2 dropped 58 words incl. the lead-in to her (off-mic, untranscribed) meth admission. Karaoke off-by-one: NOT yet reproduced from files.
+Rebuilt: brain_edit off in memory (continuous rule cut), trimmed to 73.4 s ending on "so now you're telling me it's going to be meth" -> short_trim73.mp4 (hand trim, no end card).
+
+## 2026-09-29 13:30 covers for the top-10 batch
+- zHchVGBX9iA:3129 cover "SPRAY-PAINTED HER RIMS" (click check 7). Nathan: "the spray painted her rims thumbnail is retarded and makes no sense".
+  Cause: "her rims" are the car OWNER's, read as the defendant's; the click check passed it. Replaced by "SMOKED WEED IN STOLEN CAR" (not click-checked).
+  UNAUTOMATED: the click check does not test whether the words make sense next to the circled face with no context.
+- WQMMqJp9s0g:4321 first cover circled defence counsel (thumbnail.subject_face "leftmost of two"). Caught before sending; fixed in 1a3e834
+  (cover uses the Short's measured defendant face). Same class: Of3WRJrWw0U:6925 Short top tile shows counsel, render watch passed it.
+
+## 2026-09-29 16:20 long-form thumbnail A/B/C (hand-worded, out/review/*_lf_thumbs)
+- WIN: Of3WRJrWw0U_6925_lf_thumbs/MINE_1.jpg "YOU ARE EXTREMELY HIGH". Nathan: "the very first you are extreamly high is a winning thumbnail idk what it is about it but i just see it".
+  Measured traits: ONE line, condensed tall heavy type (Anton-like) spanning ~96% width, ~16% of height, lower band; both faces big, Boyd looking straight at camera.
+- REJECT: jumpsuit set (3S7qk31dXdU_1_lf_thumbs MINE_1/LOUD_B/LOUD_C). Nathan: "the guys thumbnail is retarded" (wide rounded font, two stacked lines).
+- RULE: B = the defendant ONLY. Nathan: "i wanted them to be just the defendant like how the other channels do it ir how audit the court does it".
+- RULE: fix arrows, word placement, sizing and font. Arrows floated at neck/ear.
+
+## 2026-09-29 16:45 thumbnail method
+- Nathan: "the guys thumbnail just doesnt have good context or hook no ones gonna click on that" (jumpsuit, THEN THIS IS YOUR ATTORNEY).
+- Nathan: "its retarded that youre going so strictly off the words ... youre supposed to knmow everything about the video like the back of your hand then you make the thumbnail" -> R64, CASE_FILE.md per hearing before any thumbnail.
+- Nathan: "those abc of the girl is fire" (nurse: MINE_1 winner, V2_B defendant-only, V2_C winner+arrow).
+
+## 2026-09-29 18:00 APPROVED method (titles + thumbnails)
+- Nathan on out/review/_casefile_thumbs_2026-09-29/FINAL_*: "yeah i like that do that from now on with the thumbnails" / "and titles".
+- Before that: "you have to be a normal person, look at the thumbnail, and title and understand what youre about to watch"; "theyre all just retarded like youre almost trying to hard"; "i asked for a different STYLE thumbnail for atleast one of them".
+- R65: "dont even present me a thumbnail if you think its ass or retarded idc what the pipeline rules say judge it and be honest and if you would click on it".
+- Encoded: spec/SPEC.md §5 rewritten, NATHAN_RULES R64/R65, boyd-thumbnail skill header, tools/package_case.py.

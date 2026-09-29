@@ -1709,3 +1709,45 @@ CHECK: **AUTOMATED.** `locked_packaging.check_titles` refuses a comma-joined
 C_banner or cover_text, a question as cover, and a cover with no word from the
 hearing; both rejected texts are in `TITLE_PROMPT` as bad examples.
 NOT AUTOMATED: whether the words sound natural beyond the comma test.
+
+### R64 - know the whole case before making a thumbnail; the words must explain the picture
+
+Nathan, 2026-09-29, after hand-worded long-form thumbnails built from the Short's
+quotable lines: *"its retarded that youre going so strictly off the words like thats
+your ownly context of the video?? youre supposed to knmow everything about the video
+like the back of your hand then you make the thumbnail"* / *"because then you could
+actually make it make sense"*. Earlier the same day: *"the guys thumbnail ... just
+doesnt have good context or hook no ones gonna click on that"* ("THEN THIS IS YOUR
+ATTORNEY"), and the winner he picked: *"the very first you are extreamly high is a
+winning thumbnail"* - a line that tells the whole situation on its own.
+
+Also that day: *"i wanted them to be just the defendant like how the other channels do
+it ir how audit the court does it"* - the B slot is the defendant ALONE.
+
+RULE: before any thumbnail, a CASE_FILE.md for the hearing (whole hearing transcript +
+frames looked at: story, outcome, shocking facts with timestamps, what we SEE, Boyd's
+reactions, what the rival sold). Concepts come from the case file, not from a single
+transcript window. Words may be a true caption, not only a quote. Every concept passes:
+a stranger who never saw the video understands the situation from the image + words.
+Style reference: `D:\Boyd Clips\boyd-brand\thumb_style_winner_2026-09-29.jpg` (one line
+of tall condensed heavy type across ~90% width, lower band, two big faces).
+
+CHECK: **NOT AUTOMATED.** Whether the words make sense to a stranger is judged by eye
+and reported out loud every time. The existence of CASE_FILE.md next to the package is
+checkable but not yet wired.
+
+Approved 2026-09-29: *"yeah i like that do that from now on with the thumbnails"* / *"and titles"* -
+the case-file method in spec/SPEC.md §5 is the default for every long-form title and thumbnail.
+
+### R65 - only show a thumbnail you would click yourself
+
+Nathan, 2026-09-29: *"dont even present me a thumbnail if you think its ass or retarded idc what the
+pipeline rules say judge it and be honest and if you would click on it based off of that title and
+thumbnail"*. Also: *"you have to be a normal person, look at the thumbnail, and title and understand
+what youre about to watch"*; *"theyre all just retarded like youre almost trying to hard"*.
+
+RULE: before presenting, look at each title+thumbnail at full and sidebar size as a stranger would.
+Would you click? Do you know what you're about to watch? If not, fix or drop it; say out loud what was
+dropped and why. Pipeline scores (click check, QC) are evidence only, never the verdict.
+
+CHECK: **NOT AUTOMATED** - my honest judgement, stated every time.
