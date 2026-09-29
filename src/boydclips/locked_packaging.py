@@ -51,7 +51,7 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
-TITLE_VERSION = "brain-titles-2026-09-28-v7"
+TITLE_VERSION = "brain-titles-2026-09-29-v8"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -78,9 +78,11 @@ B: states the court's actual outcome, with the duration when there is one.
   B_thumb: that outcome in 1-4 plain words, max 24 characters ("8 MONTHS IN JAIL").
 C: what the person did. C_banner: 2-5 plain words, max 26 characters, what they
   did plus what it cost them ("TEXTED HER, GOT 8 MONTHS"); different from B_thumb.
-cover_text (the vertical Short's cover): 1-4 words, max 24 characters: the
-  custody/jail time when the Short's payoff states it (may repeat B_thumb), else
-  Boyd's blunt statement from the Short copied exactly. Never a question.
+cover_text (the vertical Short's cover): 2-5 plain words, max 28 characters,
+  that tell a stranger what the person did and what happened to him ("DRANK A
+  BEER, GOT EXTENDED", "CROWBAR INTO CHURCH, JAILED"), using what the Short
+  shows. Never a bare quote without the act ("I'M EXTENDING YOU" was rejected),
+  never a question.
 defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
 
 Titles: 15-70 characters, third person, present tense, strong verb, e.g. "Judge
@@ -119,7 +121,8 @@ owner's real verdicts:
   CLICKED / approved: "90 DAYS IN CUSTODY" and "FOUR YEARS" (a concrete
   consequence), "NOW YOU'RE GOING TO PRISON" with an arrow on the defendant,
   "YOUR RELATIONSHIP IS DOOMED!" (the judge's blunt verdict on the person).
-  REJECTED as "idek who would click": "SURGERY IN EUROPE" (a detail that needs
+  REJECTED: "I'M EXTENDING YOU" (a quote with no act - a stranger can't tell
+  what happened). REJECTED as "idek who would click": "SURGERY IN EUROPE" (a detail that needs
   the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE PHONE
   QUESTION", "NO TRUST LEFT", "WHY DO YOU NEED HER PHONE?".
 So: big words that state what happens to the person, or the judge's blunt
@@ -297,18 +300,22 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
                 raise ValueError(f"C_banner '{c_banner}' has no word from the hearing")
     cover = None
     if titles.get("cover_text"):
-        # Nathan 2026-09-28, Boyd's line or the outcome on the cover: "depends".
-        # The brain picks per case; either way it must be real.
+        # Nathan 2026-09-29 on "I'M EXTENDING YOU": "idk what bs is in the
+        # pipeline that would produce that". The cover says the act and what
+        # happened; a quote with no act meant nothing to a stranger.
         cover = censor(" ".join(str(titles["cover_text"]).split())).strip(' "“”').upper()
-        if (not 1 <= len(cover.split()) <= 4 or len(cover) > 24) and not ov("cover_length"):
-            raise ValueError(f"cover_text '{cover}' must be 1-4 words, max 24 chars")
+        if (not 2 <= len(cover.split()) <= 5 or len(cover) > 28) and not ov("cover_length"):
+            raise ValueError(f"cover_text '{cover}' must be 2-5 words, max 28 chars")
         names("cover_text", cover)
         if cover.endswith("?"):
             raise ValueError(f"cover_text '{cover}' is a question")
         grounded("cover_text", cover)
-        if transcript_text and not _durations_in(cover) \
-                and f" {_normal(cover)} " not in f" {_normal(transcript_text)} ":
-            raise ValueError(f"cover_text '{cover}' is neither the ordered time nor Boyd's exact words")
+        if transcript_text:
+            source = _normal(transcript_text)
+            content = [w for w in _normal(cover).split() if len(w) >= 4 and w not in _STOP
+                       and not re.fullmatch(r"(?:day|month|year)s?", w)]     # times: grounded() above
+            if content and not any(_prefix_in(w, source) for w in content):
+                raise ValueError(f"cover_text '{cover}' has no word from the hearing")
     look = None
     if titles.get("defendant_look"):
         look = str(titles["defendant_look"]).strip().lower()
@@ -895,7 +902,7 @@ def validate(pkg: dict) -> dict[str, dict]:
         if pkg["title_source"] not in (TITLE_VERSION, "brain-titles-2026-09-28-v1",
                                        "brain-titles-2026-09-28-v2", "brain-titles-2026-09-28-v3",
                                        "brain-titles-2026-09-28-v4", "brain-titles-2026-09-28-v5",
-                                       "brain-titles-2026-09-28-v6") \
+                                       "brain-titles-2026-09-28-v6", "brain-titles-2026-09-28-v7") \
                 or not pkg.get("brain_titles"):
             raise ValueError("unknown or incomplete brain-title package")
         expected = build(fields, source, titles=pkg["brain_titles"],

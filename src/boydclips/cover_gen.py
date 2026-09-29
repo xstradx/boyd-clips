@@ -194,13 +194,13 @@ def model_label(s: dict[str, Any]) -> str:
 
 
 def require_cover_text(text: Any) -> str:
-    """The Short cover stamp: 1-4 words, checked BEFORE any render or frame grab.
+    """The Short cover stamp: 2-5 words, checked BEFORE any render or frame grab.
 
     packaging_art.cover used to refuse >4 words only after the renders were done.
     """
     words = str(text or "").split()
-    if not 1 <= len(words) <= 4:
-        raise CoverGenError(f"Short cover text must be 1-4 words, got {len(words)}: {text!r}")
+    if not 2 <= len(words) <= 5:
+        raise CoverGenError(f"Short cover text must be 2-5 words, got {len(words)}: {text!r}")
     return " ".join(words).upper()
 
 
