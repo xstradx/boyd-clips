@@ -427,10 +427,16 @@ def is_caption_loop(text: str) -> bool:
     same instant). Nobody says that; the real words sit around it, so the
     token is dropped before the finder, the editor or the captions see it."""
     words = text.replace(">>", " ").split()
+    return len(words) >= 4 and loop_unit(words) is not None
+
+
+def loop_unit(words: list[str]) -> int | None:
+    """n when `words` are one 1-3 word phrase repeated 3+ times (the last
+    pass may be cut off: "10 two 10 two 10"), else None."""
     for n in (1, 2, 3):
         if len(words) >= 3 * n and all(words[i].lower() == words[i % n].lower() for i in range(len(words))):
-            return len(words) >= 4
-    return False
+            return n
+    return None
 
 
 def load_cached(path: Path, video_id: str, *, persist: bool = False) -> Transcript:

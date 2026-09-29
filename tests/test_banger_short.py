@@ -750,8 +750,8 @@ def test_the_brain_picks_its_own_opening_and_ending():
     lines = _mk_lines()
     seen = []
     pick = {"keep": list(range(4, 14)), "hook_line": 4, "reason": "cut like example 1"}
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: seen.extend(rows) or pick, lines, set(range(2, 20)), 2, 2,
-                                  19, 19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: seen.extend(rows) or pick, lines, set(range(2, 20)), 2,
+                                  19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == set(range(4, 14)) and "brain (" in note
     assert seen and all(set(r) == {"n", "speaker", "seconds", "text"} for r in seen)
 
@@ -762,11 +762,11 @@ def test_pacing_counts_story_cuts_not_trimmed_pauses():
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
     adjacent = {"keep": list(range(2, 17)), "hook_line": 2, "reason": "y", "overrides": []}
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: adjacent, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: adjacent, lines, set(range(2, 20)), 2, 19, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert "brain (" in note
     choppy = {"keep": [2, 4, 6, 8, 10, 12, 14, 16], "hook_line": 2, "reason": "y", "overrides": []}
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: choppy, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: choppy, lines, set(range(2, 20)), 2, 19, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert "cuts inside 10 s" in note
 
@@ -777,7 +777,7 @@ def test_a_stretch_never_starts_mid_sentence():
     lines = _mk_lines()
     lines[18].words[-1].w = "there is"                               # no sentence end, 1 s before 19
     pick = {"keep": list(range(2, 17)) + [19], "hook_line": 2, "reason": "y"}
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 19, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == set(range(2, 20)) and "mid-sentence" in note
 
@@ -788,7 +788,7 @@ def test_brain_cut_out_of_length_falls_back_to_rules():
     rule = set(range(2, 20))
     kept, note, _, _cold = pe._brain_cut(lambda rows, err: {"keep": [2, 3], "hook_line": 2, "reason": "", "overrides":
                                                   ["ending: short"]},
-                               lines, rule, 2, 2, 19, 19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
+                               lines, rule, 2, 19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == rule and "rule cut (brain cut rejected" in note
 
 
@@ -799,7 +799,7 @@ def test_dangling_choice_is_never_an_ending():
     lines = _mk_lines()
     lines[19].words[-1].w = "or"
     pick = {"keep": list(range(2, 20)), "hook_line": 2, "reason": "y", "overrides": []}
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 2, 17, 17, 0,
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 18)), 2, 17, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     # the thought is finished with the next line instead of ending on "or"
     assert (max(kept) > 19 and "brain" in note) or (kept == set(range(2, 18)) and "mid-choice" in note)
@@ -829,13 +829,13 @@ def test_brain_plans_first_and_the_viewer_pass_is_advisory():
              "beats": [{"job": "hook", "lines": [2, 3]}, {"job": "payoff", "lines": list(range(4, 17))}]}
     good = {"strategy": beats, "keep": list(range(2, 17)), "hook_line": 2, "reason": "y", "overrides": []}
     calls = []
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: calls.append(err) or good, lines, set(range(2, 20)), 2, 2, 19, 19,
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: calls.append(err) or good, lines, set(range(2, 20)), 2, 19,
                                0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S,
                                watch=lambda rows: {"score": 3, "swipe_at": "3", "why": "slow"})
     assert "viewer 3/10" in note and len(calls) == 1          # recorded, not obeyed
     missing = dict(good, strategy=dict(beats, beats=[{"job": "hook", "lines": [2, 3, 17]}]),
                    keep=list(range(2, 17)))
-    kept, note, _, _cold = pe._brain_cut(lambda rows, err: missing, lines, set(range(2, 20)), 2, 2, 19, 19, 0,
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: missing, lines, set(range(2, 20)), 2, 19, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert "rule cut" in note and "your own beats" in note
 

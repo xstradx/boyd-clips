@@ -128,8 +128,8 @@ class TileID:
                 "top": {"role": "defendant", **(self.defendant.as_dict() if self.defendant else {})},
                 "bottom": {"role": "boyd", **(self.boyd.as_dict() if self.boyd else {})},
                 "boyd_identity": {"median_cosine": round(self.boyd_score, 3), "frames": self.boyd_frames,
-                                  "of": self.frames, "threshold": _cosine_same(),
-                                  "verified": bool(self.ok and self.boyd_score >= _cosine_same())},
+                                  "of": self.frames, "threshold": _identity().COSINE_SAME,
+                                  "verified": bool(self.ok and self.boyd_score >= _identity().COSINE_SAME)},
                 "defendant_method": self.defendant_method, "candidates": self.tiles,
                 "logo_box": self.logo_box, "notes": self.notes}
 
@@ -140,13 +140,6 @@ def _identity():
         sys.path.insert(0, tools)
     import identity  # noqa: WPS433
     return identity
-
-
-def _cosine_same() -> float:
-    try:
-        return float(_identity().COSINE_SAME)
-    except Exception:  # noqa: BLE001
-        return 0.363
 
 
 def grab_frames(source: Path, times: Sequence[float]):
@@ -242,16 +235,15 @@ def measure_tiles(source: Path, grays: Sequence[Any]) -> tuple[list[Tile], str, 
     return tiles, layout, notes
 
 
+_OCR = None
+
+
 def _label_text(frame, tile: Tile) -> str:
-    """OCR of the tile's name label (bottom strip), '' when unavailable."""
-    try:
-        from rapidocr_onnxruntime import RapidOCR  # noqa: WPS433
-    except Exception:  # noqa: BLE001
-        return ""
+    """OCR of the tile's name label (bottom strip). An OCR failure raises: an
+    empty label silently let an attorney's tile pass as the defendant's."""
     global _OCR
-    try:
-        _OCR  # noqa: B018
-    except NameError:
+    if _OCR is None:
+        from rapidocr_onnxruntime import RapidOCR  # noqa: WPS433
         _OCR = RapidOCR()
     # Zoom draws the name at the bottom-left of the participant's SLOT, which
     # for a narrow (portrait) camera lies left of the picture itself.
@@ -259,10 +251,7 @@ def _label_text(frame, tile: Tile) -> str:
     y0, y1 = max(0, tile.y + tile.h - 34), min(fh, tile.y + tile.h + 4)
     x0 = max(0, tile.x - (tile.w if tile.w < 0.6 * tile.h else 0))
     strip = frame[y0:y1, x0: min(fw, tile.x + tile.w)]
-    try:
-        res, _ = _OCR(strip)
-    except Exception:  # noqa: BLE001
-        return ""
+    res, _ = _OCR(strip)
     text = " ".join(str(r[1]) for r in (res or []))
     return re.sub(r"[^\x20-\x7e]", "", text).strip()     # Zoom labels are Latin; drop OCR noise
 
