@@ -978,7 +978,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v16-noanchor"
+EDIT_VERSION = "brain-edit-2026-09-29-v17-loop"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1027,7 +1027,9 @@ second exchange).
 
 hook_line: the Short OPENS on this line wherever it was said. Boyd's single
 strongest line that tells a stranger what this person did and makes them
-judge it - a pointed question or callout naming the act. Never a greeting,
+judge it - a pointed question or callout naming the act - or the payoff
+itself when it happens on camera (Boyd ordering the handcuffs, the sentence):
+open cold on it and end on it again so the Short loops. Never a greeting,
 "all right", a name, paperwork, a lawyer, or a question without the act in it.
 
 1. strategy: viewer_question - what the hook makes a stranger need to know;
@@ -1064,7 +1066,8 @@ _OR_NEXT = re.compile(r"^or\b", re.I)
 
 def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None = None,
                cap_style: dict | None = None, diar: Any = None, tile_map: dict | None = None,
-               speakers: dict | None = None, choose: Any = None, watch: Any = None) -> ShortPlan:
+               speakers: dict | None = None, choose: Any = None, watch: Any = None,
+               brain_trims: bool = False) -> ShortPlan:
     """THE Short plan, built around case["banger"] (see the module docstring).
 
     `words` may carry aligned timings (`.e` ends); `speakers` maps source
@@ -1263,7 +1266,11 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         total = dur(kept) + (dur(set(cold)) if cold else 0.0)
         if total < MIN_S:
             raise ShortPlanError(f"the cut plays {total:.1f} s - too short to hold a hook and a payoff")
-        if total > hi_s + 1e-6:
+        # brain_trims: a transcript-only plan made before the brain edit. The brain
+        # picks its own cut from the whole hearing, and its plan still fails here
+        # when too long, so a long rule cut is no reason to refuse the case
+        # (W62cPKxSFt8:4616, 184 s, was refused before the brain ever saw it).
+        if total > hi_s + 1e-6 and not brain_trims:
             raise ShortPlanError(f"the exchange runs {total:.1f} s - past the {hi_s:.0f} s Shorts limit")
 
         order = sorted(kept)
@@ -1400,7 +1407,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                           for k in range(len(lines))
                           if k not in kept and k not in cold and lo_t <= lines[k].start <= hi_t]
         verify_same_case(plan, case_key, case)
-        plan.interior_cuts = verify_banger(plan, words, case, c)
+        plan.interior_cuts = verify_banger(plan, words, case, c, length_checked=not brain_trims)
         plan.qc = [{"gate": g, "ok": True} for g in
                    ("banger_inside", "opens_on_boyd" if speakers else "opens_on_banger_start",
                     "ends_on_" + ending_kind, "cold_open_then_chronological" if cold else "chronological",
@@ -1428,7 +1435,7 @@ def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None
     start inside the first HOOK_S of the Short, and the ending must say
     something. Speakers are unknown here; the render still requires Boyd's opener.
     """
-    plan = plan_short(case, case_key, words, cfg)
+    plan = plan_short(case, case_key, words, cfg, brain_trims=bool((cfg or {}).get("brain_edit", True)))
     out = {"ruleset": RULESET, "ok": False, "reason": plan.refusal,
            "duration_s": round(plan.duration_s, 1), "hook": None, "payoff": None}
     if not plan.ok:
@@ -1690,8 +1697,11 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
       * already where the story starts, or within its first HOOK_S s: the
         story starts exactly on it (the setup before it is dropped);
       * otherwise it is a COLD OPEN - just the hook sentence - and the story
-        follows in order. It stays at its own place too only when the next kept
-        line comes within 2 s of it (that line answers or finishes it).
+        follows in order. It stays at its own place too when the next kept
+        line comes within 2 s of it (that line answers or finishes it), or when
+        it is the ending: the payoff opens the Short and closes it, so it loops
+        (Nathan 2026-09-29 on h0UH9b8ymco:6582: start on "Deputy Laura ...
+        could you place the handcuffs on him please" and loop at the end).
     A hook that is not a line returns ([], set(), reason)."""
     try:
         k = int(hook_line)
@@ -1707,7 +1717,7 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
         return [], {j for j in keep if j >= span[0]} | set(span), f"line {k}, setup before it dropped"
     rest = keep - set(span)
     nxt = min((j for j in rest if j > span[-1]), default=None)
-    repeat = bool(keep & set(span)) and nxt is not None and lines[nxt].start - lines[span[-1]].end <= 2.0
+    repeat = bool(keep & set(span)) and (nxt is None or lines[nxt].start - lines[span[-1]].end <= 2.0)
     story = keep | set(span) if repeat else rest
     return span, story, f"line {k}, cold open" + (" (repeated where it was said)" if repeat else "")
 
@@ -1751,7 +1761,8 @@ def verify_cold_open(plan: ShortPlan, words: Sequence[Word]) -> None:
                                  "but the hook is not declared repeated")
 
 
-def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict | None = None) -> list[dict]:
+def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict | None = None,
+                  length_checked: bool = True) -> list[dict]:
     """Recompute the banger cut from the source words: chronological, inside
     the case, within the Shorts limit, no word chopped at any boundary, the head on the first
     word (no dead air), nothing reordered - except one declared cold open (the
@@ -1764,7 +1775,8 @@ def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict 
     verify_cold_open(plan, words)
     verify_same_case(plan, plan.case_key, case)
     total = sum(s.duration for s in segs)
-    if not MIN_S - 1e-6 <= total <= min(MAX_S, float(c["max_duration_s"])) + 1e-6:
+    hi = min(MAX_S, float(c["max_duration_s"])) if length_checked else math.inf   # pre-brain plan: see plan_short
+    if not MIN_S - 1e-6 <= total <= hi + 1e-6:
         raise ShortPlanError(f"Short is {total:.2f} s; a Short is {MIN_S:.0f}-{MAX_S:.0f} s")
     joins = {round(a.end_s, 6) for a, b in zip(segs, segs[1:]) if abs(b.start_s - a.end_s) <= 1e-3}
     sil = _silences({**c, "verified_audio_silences": (cfg or {}).get("verified_audio_silences")})

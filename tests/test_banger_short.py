@@ -896,3 +896,18 @@ def test_majority_fill_never_overrides_a_locked_word():
     assert labels[2] == d.DEFENDANT
     d._majority_fill(labels, [0, 1, 2, 3, 4], d.BOYD)
     assert labels[2] == d.BOYD
+
+
+def test_a_payoff_hook_opens_and_closes_the_short():
+    """h0UH9b8ymco:6582 (Nathan 2026-09-29): open on the handcuffs order and
+    loop back to it at the end."""
+    from boydclips import payoff_editor as pe
+
+    def line(i, t):
+        return pe._Line([pe._Token(i * 5 + j, t + j * 0.3, t + j * 0.3 + 0.25, w)
+                         for j, w in enumerate("could you place the handcuffs".split())], 0, True)
+    lines = [line(i, i * 10.0) for i in range(4)]
+    lines[3].words[-1].w = "please."
+    cold, story, how = pe._arrange_hook(3, {0, 1, 2, 3}, [0, 1, 2, 3], lines, None, None,
+                                        lambda ks: 5.0 * len(ks))
+    assert cold == [3] and 3 in story and "repeated" in how
