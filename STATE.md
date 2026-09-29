@@ -10,6 +10,18 @@ Launcher: `python -m boydclips.cli ...` (pythoncore-3.14; the PATH `boyd` lacks
 cuBLAS, `.venv` lacks PIL). Commit named paths only — another session keeps
 bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
 
+## STRATEGIC (2026-09-29, verified): the source ends Dec 31, 2026
+- Judge Boyd LOST the March 3, 2026 Democratic primary to Stephanie Franco, who ran against the livestream; Franco is
+  unopposed in November; Boyd's term ends 2026-12-31. After that, new 187th footage very likely stops, and her court
+  channel (1,789 videos) may be deleted (OCA: "may be deleted immediately"). Sources + niche brief:
+  docs/reference/niche/README.md. Decision for Nathan: archive the back catalogue now? Plan the Jan 2027 pivot.
+- Big Boyd clip channels are dormant (Crimes & Courtrooms, Law & Justice USA, Time Served: ~0 uploads in 14 days) -
+  the lane is open for the next 3 months.
+- ARCHIVE started 2026-09-29 17:05 (Nathan: yes): all 1,789 court-channel videos -> D:\Boyd Clips\source-archive\
+  captions\<date>_<id>.en-orig.json3 (word-timed auto-captions, the format transcribe.fetch_captions reads) + meta.jsonl
+  (title, date, duration, views, description). ~2.3 MB/video, ~4 GB, ~2.5 h. Resumable: rerun run_archive.sh
+  (done.txt skips finished IDs); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
+
 ## Session 2026-09-29 (late morning) - update
 - PUBLISHED public 2026-09-29: handcuffs Short https://youtube.com/shorts/l3TuDJT7Xjs - title "Judge Boyd Has a 20-Year-Old
   Probationer Handcuffed and Sent to Lockup", cover HANDCUFFED IN COURT. Long-form for h0UH:6582 rendering; set its link
@@ -87,6 +99,46 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
 
 ## Next
 
+0i. (2026-09-29 18:30) APPROVED packaging method (commit 95f94cd): SPEC §5, R64/R65, tools/package_case.py
+   (casefile -> prepare -> generate --approve). Approved long-form set + TITLES.txt on Desktop
+   `BOYD READY 2026-09-29/Long-form thumbnails`. Tool test on 3S7qk31dXdU:1: run 1 picked the rejected
+   "THIS IS YOUR ATTORNEY" -> rejections added to its prompt; run 2 picked WANTS A NEW LAWYER (but that
+   answer is in its examples - first real test is a case it has never seen). Not wired into `boyd run` yet.
+
+0h. (2026-09-29 17:30) Packaging rebuilt from knowledge, not the pipeline (R64). CASE_FILE.md per hearing in each out/review/*_lf_thumbs/.
+   Playbook from 3,004 rival videos / 18 channels: docs/reference/PACKAGING_PLAYBOOK.md (+ research/packaging_2026-09-29/).
+   Thumbnails: nurse set (MINE_1 / V2_B / V2_C, Nathan: "fire"); jumpsuit / law school / stolen car / seven kids A-B-C in
+   out/review/_casefile_thumbs_2026-09-29/ (SHEET_*.jpg) - awaiting Nathan. Known risk: faces are 20-100 px in the Zoom tile, so the
+   generator reconstructs them; stolen-car B side-eye is largely invented. Pipeline packaging not yet rewritten to this method.
+
+0g. (2026-09-29 16:00) Long-form thumbnails WITHOUT long-form renders (Nathan: "you dont have to make the videos fully yet just the thumbnails").
+   Audit of the brain A/B/C copy (Nathan: "im pretty sure theyre retarded"): B slot is always the sentence (scores 3-5), thumb repeats the
+   title, report-style titles, arrow pointed at ceiling, identity QC failure still delivered, click check blind to the image. Built instead:
+   out/review/*_lf_thumbs/MINE_*.jpg (Boyd's own line, no arrow) + LOUD_B (zoom+circle) / LOUD_C (arrow) for nurse + jumpsuit,
+   AB_sheet_*.jpg. Scripts (session scratchpad): lfthumbs.py, mythumbs.py, myloud.py. Nathan approved exaggerated treatment, same words OK.
+   Remaining: law school, stolen car, seven kids (inputs preparing).
+
+0f. (2026-09-29 15:15) READY folder on Desktop: `BOYD READY 2026-09-29` (5 Shorts + covers + title txt): #1 nurse Of3WRJrWw0U:6925 (re-framed with
+   `--defendant-x 245`), #5, #8, #9, #10. Not uploaded. Remaining 5 still blocked: #2 W62cPKxSFt8:4616 (counsel at tile edge, 179 s monologue cut),
+   #3 X6UHdjrHx0c:6317 (Boyd's 'from who?' captioned on defendant half; 139 s), #4 5OZS4uy5J84:816 (right tile with --defendant-x 860, but brain
+   cut fails the cut rules x3), #6 D1KUxuqopi0:13006 (admission mumbled; strict endings make the brain fail; prior render ends 'I might have'),
+   #7 kL-bERpmFww:3159 (lying in bed, headroom). Commits 1a3e834, 8e1f538 + ending words.
+
+0e. (2026-09-29 13:30) Covers generated + sent (1 image each, Codex): #5 3S7qk31dXdU:1 "NO NEW ATTORNEY", #8 dKkp-5UvZQs:9795
+   "YOU'RE NOT AN ATTORNEY" (Short sent too), #9 zHchVGBX9iA:3129 "SMOKED WEED IN STOLEN CAR" (rims version rejected), #10 WQMMqJp9s0g:4321
+   "SHE LOST ALL 7 KIDS" (wrong-person version discarded). Titles changed in each manifest to the higher click-score option (backups manifest.json.bak-*).
+   Fixes committed 1a3e834. One image wasted (rims regenerated when a 6-word prepare failed). Still unfixed: #1 top tile = counsel, #2/#3/#6 cut problems
+   (brain edit is cached - re-running gives the same cut), #4 ambiguous tile, #7 headroom.
+
+0d. (2026-09-29 13:00) Top-10 breakout batch on editor v18 (`--at ... --short-only`), results:
+   SENT to Nathan (render watch ok + frames checked): #5 jumpsuit `2023-07-18_3S7qk31dXdU_1_short_only` (cover step failed: no forward Boyd frame),
+   #9 stolen car/weed `2025-08-19_zHchVGBX9iA_3129_short_only`, #10 seven kids `2023-08-01_WQMMqJp9s0g_4321_short_only`.
+   NOT sent: #1 nurse (top tile is a man in a suit, not the defendant - watch passed it wrongly), #2 YouTube lawyer (cold open + ends on a question),
+   #3 babies (140 s, ends mid-sentence 'you are not'), #6 mechanic (cut mid-sentence 'I will not give you any', ends 'being maybe'),
+   HELD: #4 crystal ball (ambiguous defendant tile), #7 clothes (top_subject_headroom, she is lying in bed). #8 law school rendering.
+   Changes: pre-brain plan no longer refuses a too-SHORT rule cut either (payoff_editor brain_trims; tests pass); viral-seed bangers
+   added to work/3S7qk31dXdU and work/dKkp-5UvZQs bangers.json (backups *.bak-20260929-viralseed) - finder had scored them 5 / missed.
+
 0c. (2026-09-29 10:15) Handcuffs Short rejected ("a brand new clip weve never seen"). New: meth-lie Short sB8Y8G05m2k:2943; brain cut rejected by Nathan (verdicts file); continuous re-cut hand-trimmed to `short_trim73.mp4`. Open defects: cold open can start/end mid-sentence; off-mic defendant answers are cut as wordless gaps; karaoke off-by-one reported, not reproduced. D1KUxuqopi0:13006 (mechanic) render in progress.
 
 0b. (2026-09-29) Nathan passed on crowbar + X4fi ("so average"). Post-now pick: handcuffs Short `out/review/2023-08-14_h0UH9b8ymco_6582_short_only` (viral seed #4, rival 891k views; render_watch PASS; frames checked). Long-form render started: `boyd run --case h0UH9b8ymco:6582`. Fix: pre-brain plans no longer refuse a rule cut past 180 s (`plan_short(brain_trims=)`, `verify_banger(length_checked=)`); the brain's final plan still enforces the limit. W62cPKxSFt8:4616 then held on layout QC (top_subject_centered) and a 179 s mostly-monologue cut - dropped.
@@ -101,6 +153,8 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
 4. Nathan picks on the viral-seed page (https://claude.ai/artifact/PpKR4idtJGgbZrxELRTANt).
 
 ## Blocked / open for Nathan
+
+- (2026-09-29 11:20) Karaoke "off by 1" (Nathan, meth Short). MEASURED on out/review/2024-10-22_sB8Y8G05m2k_2943_short_only_continuous_v2 with faster-whisper on the rendered audio: 20/225 highlights off > 0.25 s, mostly the first word after a pause lit 0.6-1.4 s EARLY (and 8.15 +1.27, all 33.93 +1.11, all 53.27 +0.87) plus a few 1-1.5 s LATE. Tried and REVERTED (made it 29/225): aligner VAD off + silent-head onset snap + stacked-word spreading (diff kept in session scratchpad caption_onset_attempt.diff). Unfixed. Also: off-mic defendant answers are cut as wordless gaps; cold open can start/end mid-sentence (brain edit).
 
 - Image credits: every thumbnail generation needs his OK.
 - Long-form cold open (R49 "COMING UP...") is off (`output.longform.coldopen_enabled:
@@ -144,3 +198,22 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   before cutting a case again.
 - Output: *"we reaslly need to start putting videos out"*; parallel agents OK
   (*"idc if it cost more"*).
+
+## Session 2026-09-29 (afternoon) - Grok second critic + case buzz
+- NEW `src/boydclips/grok.py` (installed Grok CLI, Nathan's login, no credits; headless, read-only, Claude-compat scan
+  switched off so Grok judges cold). `analysis.grok_critic: true`: every click check is re-scored by Grok and each piece
+  keeps the LOWER score. Live 2026-09-29 on two saved packages: Grok gave WQMM:4321 C "LIED TO JUDGE, LOCKED UP" 3 (Claude 8;
+  "headline-speak like BROKE INTO CHURCH, JAILED") and B "4 YEARS PROBATION" 3 (Claude 7). ~65 s per check. Grok down =
+  Claude scores alone, logged.
+- NEW `boyd buzz [--limit N]`: Grok searches news + X for each banked hearing -> `out/grok_buzz/<date>.json`. Advisory,
+  re-orders nothing. Every link is opened by script (X via oEmbed); dead links dropped. First run: 3 banked cases, no
+  coverage (same-name people correctly rejected). Its 4 "Judge Boyd in the news" items: 3 links dead incl. an invented
+  story about a named attorney threatening Boyd; KENS5 link 403 (unconfirmed). Never use a buzz fact without an [ok] link.
+- Docket portal: the 405 is an AWS WAF human-verification CAPTCHA (header x-amzn-waf-action: captcha) the county put on
+  /Portal/Home/Dashboard/* (hearing search + case_detail ROA). Not worked around (bot check). No other public Bexar docket
+  feed found (bexar.org Online Court Dockets / Criminal Records pages all point to this portal). `boyd docket` now prints
+  the reason + how to view it by hand (exit 2), `records.CaptchaWall` (abdbe7c). JSON jail_search is NOT walled (priors
+  OK; case_detail already falls back). Legit route to automate again: ask the District Clerk for data access.
+  WORKAROUND 2026-09-29: Nathan passes the check in the Claude browser pane, Claude runs the search there and saves
+  data/docket/<from>_<to>.json (53 hearings 9/29-10/3 saved); `boyd docket` falls back to the newest saved copy.
+- Tests: tests/test_grok.py 4 passed; full suite 1047 passed, 2 skipped.
