@@ -49,6 +49,22 @@ The case file is an animated card (Remotion, like the sting):
 mugshot, name, the charge(s) in plain words, priors, what they're facing, a
 one-line summary of what happens.
 
+### Case file: decided (Nathan, 2026-09-29, from mockups T1-T4 and A-D)
+
+- Look: **T1 frosted glass** - translucent panel over the hearing footage, which
+  keeps playing behind as B-roll (*"translucent so the court footage could be in
+  the background like b roll"*). Brand colours from the sting.
+- B-roll: the courtroom camera, the defendant standing at the podium.
+- Transition in: **camera-shutter sound + flash**; the **mugshot pops first**,
+  then each line **types out as the narrator says it** (*"it could start typing
+  out the info as youre saying it"*).
+- Explained by an **AI voiceover** (voice to be picked from samples).
+- Lines: charge + offense level, priors, what he's facing, why he's in court
+  today + one-line summary. About **12 s**.
+- Mugshots: Nathan has a source; wired last (*"ik how to get the mug shots we
+  could do that last"*). The county portal's HasMugshot flags were False on
+  every booking tried, 2005-2026.
+
 Where each fact comes from (every fact on screen must have a source record):
 
 | Shows | Source | Status |
