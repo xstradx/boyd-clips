@@ -898,9 +898,9 @@ def test_majority_fill_never_overrides_a_locked_word():
     assert labels[2] == d.BOYD
 
 
-def test_a_payoff_hook_opens_and_closes_the_short():
-    """h0UH9b8ymco:6582 (Nathan 2026-09-29): open on the handcuffs order and
-    loop back to it at the end."""
+def test_a_payoff_hook_opens_the_short_once():
+    """h0UH9b8ymco:6582 (Nathan 2026-09-29): open on the handcuffs order; it
+    is not repeated at the end - the replay loops into it."""
     from boydclips import payoff_editor as pe
 
     def line(i, t):
@@ -910,7 +910,7 @@ def test_a_payoff_hook_opens_and_closes_the_short():
     lines[3].words[-1].w = "please."
     cold, story, how = pe._arrange_hook(3, {0, 1, 2, 3}, [0, 1, 2, 3], lines, None, None,
                                         lambda ks: 5.0 * len(ks))
-    assert cold == [3] and 3 in story and "repeated" in how
+    assert cold == [3] and 3 not in story        # opens on it, never plays it twice
 
 
 def test_a_requested_hook_spans_its_lines():

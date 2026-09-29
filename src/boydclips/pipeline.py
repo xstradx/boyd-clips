@@ -1830,7 +1830,8 @@ class Pipeline:
                 _sys.path.insert(0, str(tools))
             import master_audio  # noqa: WPS433
             dst = sh_path.with_name("short_mastered.mp4")
-            before, after, _meas = master_audio.master(str(sh_path), str(dst))
+            before, after, _meas = master_audio.master(str(sh_path), str(dst),
+                                                       level_speech=bool(sh_cfg.get("level_speech", True)))
             raw = sh_path.with_name("short_raw.mp4")
             if raw.exists():
                 raw.unlink()

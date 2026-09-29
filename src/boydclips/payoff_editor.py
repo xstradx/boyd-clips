@@ -978,7 +978,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v17-loop"
+EDIT_VERSION = "brain-edit-2026-09-29-v18-loopinto"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1029,7 +1029,8 @@ hook_line: the Short OPENS on this line wherever it was said. Boyd's single
 strongest line that tells a stranger what this person did and makes them
 judge it - a pointed question or callout naming the act - or the payoff
 itself when it happens on camera (Boyd ordering the handcuffs, the sentence):
-open cold on it and end on it again so the Short loops. Never a greeting,
+open cold on it and end the story on the line just before it, so the replay
+loops straight into it. Never a greeting,
 "all right", a name, paperwork, a lawyer, or a question without the act in it.
 
 1. strategy: viewer_question - what the hook makes a stranger need to know;
@@ -1723,11 +1724,11 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
       * already where the story starts, or within its first HOOK_S s: the
         story starts exactly on it (the setup before it is dropped);
       * otherwise it is a COLD OPEN - just the hook sentence - and the story
-        follows in order. It stays at its own place too when the next kept
-        line comes within 2 s of it (that line answers or finishes it), or when
-        it is the ending: the payoff opens the Short and closes it, so it loops
-        (Nathan 2026-09-29 on h0UH9b8ymco:6582: start on "Deputy Laura ...
-        could you place the handcuffs on him please" and loop at the end).
+        follows in order. It stays at its own place too only when the next kept
+        line comes within 2 s of it (that line answers or finishes it). A payoff
+        hook is not played twice: the story ends on the line before it and the
+        replay loops into it (Nathan 2026-09-29 on h0UH9b8ymco:6582: "since you
+        put [the handcuffs] in the beginning you dont need to add it to the end").
     A hook that is not a line returns ([], set(), reason)."""
     try:
         k = int(hook_line)
@@ -1745,7 +1746,7 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
         return [], {j for j in keep if j >= span[0]} | set(span), f"line {k}, setup before it dropped"
     rest = keep - set(span)
     nxt = min((j for j in rest if j > span[-1]), default=None)
-    repeat = bool(keep & set(span)) and (nxt is None or lines[nxt].start - lines[span[-1]].end <= 2.0)
+    repeat = bool(keep & set(span)) and nxt is not None and lines[nxt].start - lines[span[-1]].end <= 2.0
     story = keep | set(span) if repeat else rest
     return span, story, f"line {k}, cold open" + (" (repeated where it was said)" if repeat else "")
 

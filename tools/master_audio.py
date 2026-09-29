@@ -64,6 +64,12 @@ import subprocess
 import sys
 
 TARGET_I, TARGET_TP, TARGET_LRA = -14.0, -1.5, 7.0
+# Speech leveller for Shorts: a quiet speaker comes up to the loud one.
+# h0UH9b8ymco:6582 (Nathan 2026-09-29, "the defendant was talking really
+# low"): defendant words sat 9.5 dB under Boyd's; with this 1.4 dB, and the
+# pauses stayed near silent (-80 -> -70 dBFS). 200 ms frames, 1 s window,
+# at most 8x (18 dB) of lift.
+LEVEL_SPEECH = "dynaudnorm=f=200:g=5:p=0.9:m=8"
 CEILING_MARGIN = 0.5      # alimiter sample ceiling sits this far under TARGET_TP
 AUDIO_BITRATE = "384k"    # YouTube upload spec, stereo AAC-LC
 MAX_PASSES = 4
@@ -94,11 +100,11 @@ def measure(path):
             g(r"Peak:\s*(-?[\d.]+) dBFS"))
 
 
-def analyse(path):
-    """Pass one: loudnorm's own measurement, as JSON."""
+def analyse(path, pre=""):
+    """Pass one: loudnorm's own measurement, as JSON (after `pre`, if any)."""
     r = subprocess.run(
         ["ffmpeg", "-hide_banner", "-i", path, "-af",
-         f"loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}:print_format=json",
+         pre + f"loudnorm=I={TARGET_I}:TP={TARGET_TP}:LRA={TARGET_LRA}:print_format=json",
          "-f", "null", "-"], capture_output=True, text=True)
     m = re.search(r"\{[^{}]*input_i[^{}]*\}", r.stderr, re.S)
     if not m:
@@ -107,32 +113,33 @@ def analyse(path):
     return json.loads(m.group(0))
 
 
-def _chain(gain_db, ceiling_db):
+def _chain(gain_db, ceiling_db, pre=""):
     """Pass two: fixed gain, then the limiter. Point 1 and 2 of the docstring."""
     limit = 10 ** (ceiling_db / 20.0)
-    return (f"volume={gain_db:.3f}dB,"
+    return (pre + f"volume={gain_db:.3f}dB,"
             f"alimiter=limit={limit:.4f}:attack=5:release=50:level=disabled")
 
 
-def _encode(src, dst, gain_db, ceiling_db):
+def _encode(src, dst, gain_db, ceiling_db, pre=""):
     """One fixed-gain -> limiter -> AAC pass. Video is copied."""
     _run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", src,
-          "-af", _chain(gain_db, ceiling_db), "-c:v", "copy",
+          "-af", _chain(gain_db, ceiling_db, pre), "-c:v", "copy",
           "-c:a", "aac", "-b:a", AUDIO_BITRATE,
           "-ar", "48000", "-ac", "2", "-movflags", "+faststart", dst])
 
 
-def master(src, dst, verbose=False):
+def master(src, dst, verbose=False, level_speech=False):
     """Master src -> dst. Returns (before, after, meas); `after` is measured on
     the ENCODED dst, and dst's true peak is <= TARGET_TP when this returns
     normally (point 3). Raises if MAX_PASSES cannot get there."""
+    pre = LEVEL_SPEECH + "," if level_speech else ""
     before = measure(src)
-    meas = analyse(src)
+    meas = analyse(src, pre)
     gain = TARGET_I - float(meas["input_i"])
     ceiling = TARGET_TP - CEILING_MARGIN
     after = None
     for n in range(1, MAX_PASSES + 1):
-        _encode(src, dst, gain, ceiling)
+        _encode(src, dst, gain, ceiling, pre)
         after = measure(dst)
         if verbose:
             print(f"       pass {n}: gain {gain:+.2f} dB, ceiling {ceiling:.1f} dBFS"
@@ -231,7 +238,7 @@ def selftest():
     real = _encode
     calls = []
 
-    def growing(src, dst, gain_db, ceiling_db):
+    def growing(src, dst, gain_db, ceiling_db, pre=""):
         calls.append(ceiling_db)
         extra = ",volume=3dB" if len(calls) == 1 else ""
         limit = 10 ** (ceiling_db / 20.0)
