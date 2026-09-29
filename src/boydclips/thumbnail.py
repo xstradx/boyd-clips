@@ -299,17 +299,45 @@ def choose_frame(candidates, judge_crop):
     return min(ranked, key=lambda row: row[:2])[2]
 
 
-def _tile_faces(frame_img, crop, expression, role):
-    """Blendshapes of the subject in one Zoom tile (defendant: leftmost of the
-    two largest faces, the same rule as subject_face)."""
+def _defendant_box(boxes, near=None):
+    """Which of a courtroom tile's faces (x, y, w, h, tile pixels) is the
+    defendant. `near`: the defendant's face centre the Short measured (tile
+    pixels) - the face that speaks while Boyd is silent. Without it, the
+    leftmost of the two largest faces. That fallback put defence counsel on
+    the WQMMqJp9s0g:4321 cover (2026-09-29: counsel stood left, the defendant
+    at the mic on the right - Nathan: the wrong person on the thumbnail)."""
+    ranked = sorted(boxes, key=lambda b: b[2] * b[3], reverse=True)
+    if near is not None:
+        nx, ny = near
+        return min(ranked[:4], key=lambda b: (b[0] + b[2] / 2 - nx) ** 2 + (b[1] + b[3] / 2 - ny) ** 2)
+    return min(ranked[:2], key=lambda b: b[0])
+
+
+def near_in_tile(case: dict, crop) -> tuple[float, float] | None:
+    """The Short's measured defendant face centre (source pixels, case key
+    defendant_face_px) in the tile's own pixels, or None."""
+    box = case.get("defendant_face_px")
+    if not box:
+        return None
+    w, h, x, y = crop
+    cx, cy = float(box[0]) + float(box[2]) / 2 - x, float(box[1]) + float(box[3]) / 2 - y
+    return (cx, cy) if 0 <= cx <= w and 0 <= cy <= h else None
+
+
+def _tile_faces(frame_img, crop, expression, role, near=None):
+    """Blendshapes of the subject in one Zoom tile (defendant: _defendant_box,
+    the same rule as subject_face)."""
     import numpy as np
     w, h, x, y = crop
     tile = frame_img.crop((x, y, x + w, round(y + h * .93))).convert('RGB')
     faces = expression.blendshapes(np.asarray(tile)[:, :, ::-1].copy())
     if not faces:
         return None, tile
-    faces.sort(key=lambda f: f['box'][2] * f['box'][3], reverse=True)
-    face = min(faces[:2], key=lambda f: f['box'][0]) if role == 'defendant' else faces[0]
+    if role == 'defendant':
+        pick = _defendant_box([tuple(f['box'][:4]) for f in faces], near)
+        face = next(f for f in faces if tuple(f['box'][:4]) == pick)
+    else:
+        face = max(faces, key=lambda f: f['box'][2] * f['box'][3])
     return face['shapes'], tile
 
 
@@ -362,7 +390,8 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
         with Image.open(path) as raw:
             frame_img = raw.convert('RGB')
         for role in ('boyd', 'defendant'):
-            shapes, tile = _tile_faces(frame_img, crops[role], expression, role)
+            near = near_in_tile(case, crops[role]) if role == 'defendant' else None
+            shapes, tile = _tile_faces(frame_img, crops[role], expression, role, near)
             if shapes is None:
                 continue
             if role == 'boyd':
@@ -386,7 +415,7 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
             'frames_scored': len(paths)}
 
 
-def subject_face(image: "Image.Image", role: str) -> tuple[float, float, float, float]:
+def subject_face(image: "Image.Image", role: str, near=None) -> tuple[float, float, float, float]:
     """Reuse the local identity detector; refuse distant-face geometric guesses."""
     import numpy as np
     tool_dir = str(ROOT / "tools")
@@ -398,9 +427,9 @@ def subject_face(image: "Image.Image", role: str) -> tuple[float, float, float, 
              if .06 < (row[0] + row[2] / 2) / image.width < .94]
     if not faces:
         raise ValueError(f"Packaging needs a measured {role} face; choose another source frame")
-    faces.sort(key=lambda f: f[2] * f[3], reverse=True)
-    # The defendant stands at the left lectern; counsel is the other large face.
-    return min(faces[:2], key=lambda f: f[0]) if role == 'defendant' else faces[0]
+    if role == 'defendant':
+        return _defendant_box(faces, near)
+    return max(faces, key=lambda f: f[2] * f[3])
 
 
 def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: Path,
@@ -428,12 +457,19 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
             raise ValueError("A/B/C layouts need identifiable Boyd and defendant tiles")
         side, side_source = _judge_tile_side(frame, tiles, cfg)
         candidates = list(work.glob('cand_*.png')) or [frame]
+        no_boyd_here = None
         try:
             frame = choose_frame(candidates, tiles[0 if side == 'left' else 1])
         except ModuleNotFoundError as exc:
             if exc.name != "mediapipe":
                 raise
             log.warning("  packaging: expression ranking unavailable; using the sharpest source frame")
+        except ValueError as exc:
+            # Only this few-second window: the expression search below scans
+            # the whole exchange for Boyd's frame and pastes it in, so it gets
+            # the say (3S7qk31dXdU:1, 2026-09-29: her hand on her chin for the
+            # whole window, her best look minutes later).
+            no_boyd_here = exc
         # Where the chosen candidate sits in the video, so the frame is traceable.
         start = max(0.0, around - window / 2)
         step = window / max(1, samples - 1) if samples > 1 else 0.0
@@ -443,6 +479,8 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
             frame_video_s = round(around, 3)
         crops = [tuple(map(int, crop.removeprefix("crop=").split(":"))) for crop in tiles]
         expr = None
+        if no_boyd_here is not None and not cfg.get("expression_search", True):
+            raise no_boyd_here
         if cfg.get("expression_search", True):
             role_crops = dict(zip(("boyd", "defendant"), crops if side == "left" else crops[::-1]))
             try:
@@ -450,6 +488,8 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
             except ModuleNotFoundError as exc:
                 if exc.name != "mediapipe":
                     raise
+            if expr is None and no_boyd_here is not None:
+                raise no_boyd_here
             if expr is None:
                 log.warning("  packaging: no scorable faces in the exchange; keeping the sharpest frame")
             else:
@@ -476,7 +516,7 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
         # Crop the source name labels off the bottom of each tile.
         boyd = boyd.crop((0, 0, boyd.width, round(boyd.height * .93)))
         defendant = defendant.crop((0, 0, defendant.width, round(defendant.height * .93)))
-        faces = {role: subject_face(im, role)
+        faces = {role: subject_face(im, role, near_in_tile(case, defendant_tile) if role == 'defendant' else None)
                  for role, im in [('boyd', boyd), ('defendant', defendant)]}
         for role, im in [('boyd', boyd), ('defendant', defendant)]:
             im.save(out_dir / f'packaging-{role}.png')

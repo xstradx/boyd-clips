@@ -980,7 +980,8 @@ class Pipeline:
                     self._default_short_cover(review_dir, pkg, result)
             else:
                 result["short"]["vertical_thumbnail"] = self._short_only_cover(
-                    source, offset, story_case, review_dir, pkg, Path(result["short"]["file_path"]))
+                    source, offset, {**story_case, "defendant_face_px": result.get("defendant_face_px")},
+                    review_dir, pkg, Path(result["short"]["file_path"]))
         except Exception as exc:
             log.error("  thumbnail failed (recorded; the renders stand): %s: %s", type(exc).__name__, exc)
             result["thumbnail"] = {"error": f"{type(exc).__name__}: {exc}"[:4000]}
@@ -1052,7 +1053,8 @@ class Pipeline:
         self._title_short(pkg, result)
         result["short"]["vertical_thumbnail"] = (
             {"held": result["packaging_held"]["reason"]} if result.get("packaging_held") else
-            self._short_only_cover(source, offset, story_case, review_dir, pkg, Path(result["short"]["file_path"])))
+            self._short_only_cover(source, offset, {**story_case, "defendant_face_px": result.get("defendant_face_px")},
+                                   review_dir, pkg, Path(result["short"]["file_path"])))
         result["vertical_source"] = self._vertical_source(source, review_dir, short_cfg)
         if not (result["vertical_source"] or {}).get("file_path"):
             raise RuntimeError("Short-only vertical source failed; review bundle is incomplete")
@@ -1495,6 +1497,8 @@ class Pipeline:
 
         # 4. who says each word
         idx = [i for i, w in enumerate(aligned) if region[0] <= w.t <= region[1]]
+        # the cover picks the same person (thumbnail.near_in_tile)
+        result["defendant_face_px"] = list(tiles.defendant_face) if tiles.defendant_face else None
         att = diarize.attribute_words(source, offset, aligned, idx, region, tiles.boyd_face, tiles.defendant_face)
         rec["speakers"] = att.as_dict()
         (review_dir / "speakers_words.json").write_text(json.dumps(att.evidence, indent=0), encoding="utf-8")

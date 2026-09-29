@@ -1265,12 +1265,13 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                 ending = ending_last = max(kept)
                 ending_kind = "brain_ending"
         total = dur(kept) + (dur(set(cold)) if cold else 0.0)
-        if total < MIN_S:
-            raise ShortPlanError(f"the cut plays {total:.1f} s - too short to hold a hook and a payoff")
         # brain_trims: a transcript-only plan made before the brain edit. The brain
-        # picks its own cut from the whole hearing, and its plan still fails here
-        # when too long, so a long rule cut is no reason to refuse the case
-        # (W62cPKxSFt8:4616, 184 s, was refused before the brain ever saw it).
+        # picks its own cut from the whole hearing (-90 s .. +480 s), and its plan
+        # still fails here when too short or too long, so the rule cut's length is
+        # no reason to refuse the case (W62cPKxSFt8:4616 ran 184 s,
+        # Of3WRJrWw0U:6925 9.8 s - both refused before the brain ever saw them).
+        if total < MIN_S and not brain_trims:
+            raise ShortPlanError(f"the cut plays {total:.1f} s - too short to hold a hook and a payoff")
         if total > hi_s + 1e-6 and not brain_trims:
             raise ShortPlanError(f"the exchange runs {total:.1f} s - past the {hi_s:.0f} s Shorts limit")
 
@@ -1804,8 +1805,9 @@ def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict 
     verify_cold_open(plan, words)
     verify_same_case(plan, plan.case_key, case)
     total = sum(s.duration for s in segs)
-    hi = min(MAX_S, float(c["max_duration_s"])) if length_checked else math.inf   # pre-brain plan: see plan_short
-    if not MIN_S - 1e-6 <= total <= hi + 1e-6:
+    lo, hi = ((MIN_S, min(MAX_S, float(c["max_duration_s"]))) if length_checked
+              else (0.0, math.inf))                          # pre-brain plan: see plan_short
+    if not lo - 1e-6 <= total <= hi + 1e-6:
         raise ShortPlanError(f"Short is {total:.2f} s; a Short is {MIN_S:.0f}-{MAX_S:.0f} s")
     joins = {round(a.end_s, 6) for a, b in zip(segs, segs[1:]) if abs(b.start_s - a.end_s) <= 1e-3}
     sil = _silences({**c, "verified_audio_silences": (cfg or {}).get("verified_audio_silences")})
