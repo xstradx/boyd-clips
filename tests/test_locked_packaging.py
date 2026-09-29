@@ -434,7 +434,7 @@ def test_cover_text_is_boyds_line_or_the_outcome(cover, expect):
 
 
 @pytest.mark.parametrize("cover, msg", [
-    ("he skipped every single check in", "2-5 words"),
+    ("he skipped every single check in", "1-5 words"),
     ("GOLDFISH PARADE BANANAS", "no word from the hearing"),
 ])
 def test_cover_text_rejects_invented_or_long(cover, msg):

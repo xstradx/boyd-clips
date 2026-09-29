@@ -516,12 +516,12 @@ def test_cover_text_is_b_thumb_and_at_most_four_words_before_any_frame(tmp_path,
     locked.validate(make_pkg())
     assert cover_gen.require_cover_text("four years") == "FOUR YEARS"
     for bad in ("", "ONE TWO THREE FOUR FIVE SIX"):
-        with pytest.raises(cover_gen.CoverGenError, match="2-5 words"):
+        with pytest.raises(cover_gen.CoverGenError, match="1-5 words"):
             cover_gen.require_cover_text(bad)
     monkeypatch.setattr(thumbnail, "prepare_packaging_frames",
                         lambda *a, **k: pytest.fail("frames extracted before the cover text was checked"))
     long_pkg = dict(make_pkg(), short_cover_text="HE GOT EIGHT MONTHS IN THE JAIL")
-    with pytest.raises(cover_gen.CoverGenError, match="2-5 words"):
+    with pytest.raises(cover_gen.CoverGenError, match="1-5 words"):
         cover_gen.prepare(tmp_path / "s.mp4", 0.0, {"hook_start_s": 1}, long_pkg, tmp_path, tcfg())
 
 

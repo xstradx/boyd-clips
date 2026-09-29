@@ -50,3 +50,14 @@ def test_cover_angle_accepts_a_close_word_form_not_an_invented_one():
     shown = "you know you are not supposed to drink alcohol i had a beer i am going to extend you"
     assert lp.angle_miss("DRANK A BEER, GOT EXTENDED", shown) == ""        # bHAuH5U4NYI:8338
     assert "robbed" in lp.angle_miss("ROBBED A BANK, GOT EXTENDED", shown)
+
+
+def test_comma_joined_headlines_are_refused():
+    """Nathan 2026-09-29 on 'BROKE INTO CHURCH, JAILED': 'those thumbnails ... are slop'."""
+    src = "You broke into a church. No, you used a crowbar. Why are you not reporting? Not when it's closed."
+    ok = lp.check_titles({**BASE, "C_banner": "BROKE INTO CHURCH"}, ["90 days"], (), src)
+    assert ok["C_banner"] == "BROKE INTO CHURCH"
+    with pytest.raises(ValueError, match="comma-joined"):
+        lp.check_titles({**BASE, "C_banner": "BROKE INTO CHURCH, JAILED"}, ["90 days"], (), src)
+    with pytest.raises(ValueError, match="comma-joined"):
+        lp.check_titles({**BASE, "cover_text": "CROWBAR CHURCH, LOCKED UP"}, ["90 days"], (), src)
