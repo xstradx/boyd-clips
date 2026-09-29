@@ -12,6 +12,8 @@
     boyd archive                snapshot the county's expiring 7-day jail data
     boyd approve <case_key> --concept A|B|C
                                 approve one exact title-thumbnail pair
+    boyd package <review_dir>   title + thumbnail plan, case-file method (no spend)
+    boyd package <review_dir> --approve   generate A/B/C (spends credits)
     boyd thumbs --case <key>    generated-thumbnail status (no spend)
     boyd thumbs --case <key> --approve    generate the PENDING prompts (spends credits)
     boyd thumbs --case <key> --reviewed   record the full-size + phone-size review
@@ -461,6 +463,27 @@ def _thumbs_manifest(args: argparse.Namespace) -> Path:
         if manifest.is_file():
             return manifest
     raise FileNotFoundError(f"no review manifest found for case {args.case}; pass --manifest PATH")
+
+
+def cmd_package(args: argparse.Namespace) -> int:
+    """boyd package DIR: case file + concepts + frames (free); --approve generates A/B/C."""
+    import importlib.util
+    from .config import ROOT
+    spec = importlib.util.spec_from_file_location("package_case", ROOT / "tools" / "package_case.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    review = Path(args.review_dir).resolve()
+    if not review.is_dir():
+        print(f"no review folder {review}")
+        return 2
+    if args.redo or not (mod._package_dir(review) / "concepts.json").is_file():
+        mod.casefile(review)
+    mod.prepare(review)
+    if args.approve:
+        mod.generate(review, [x.strip().upper() for x in args.only.split(",") if x.strip()])
+    else:
+        print("no images generated; add --approve to spend image credits on A/B/C")
+    return 0
 
 
 def cmd_thumbs(args: argparse.Namespace) -> int:
@@ -940,6 +963,15 @@ def build_parser() -> argparse.ArgumentParser:
     thumbs.add_argument("--accept-qc-failures", dest="accept_qc_failures", action="store_true",
                         help="with --reviewed: record the review even though automated QC flagged something")
     thumbs.set_defaults(func=cmd_thumbs)
+
+    package = sub.add_parser(
+        "package", help="title + thumbnails by the case-file method (spec section 5); --approve spends image credits")
+    package.add_argument("review_dir", help="the case's review folder (out/review/<date>_<vid>_<start>[_short_only])")
+    package.add_argument("--approve", action="store_true",
+                         help="Nathan's go-ahead: generate A (two faces), B (defendant alone), C (other style)")
+    package.add_argument("--only", default="", help="with --approve: comma list of A,B,C")
+    package.add_argument("--redo", action="store_true", help="rebuild the case file and concepts first")
+    package.set_defaults(func=cmd_package)
 
     release_check = sub.add_parser("release-check", help="check existing selected files; no production or upload")
     release_check.add_argument("packet", help="path to the existing manual release JSON packet")

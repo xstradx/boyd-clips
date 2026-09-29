@@ -986,6 +986,7 @@ class Pipeline:
             log.error("  thumbnail failed (recorded; the renders stand): %s: %s", type(exc).__name__, exc)
             result["thumbnail"] = {"error": f"{type(exc).__name__}: {exc}"[:4000]}
         self._write_manifest(review_dir, docket, story_case, pkg, result)
+        self._case_package(review_dir, case_key, docket.video_id, source, offset, result)
         self._copy_review_package(review_dir, result)
         return result
 
@@ -1059,6 +1060,7 @@ class Pipeline:
         if not (result["vertical_source"] or {}).get("file_path"):
             raise RuntimeError("Short-only vertical source failed; review bundle is incomplete")
         self._write_short_only_manifest(review_dir, docket, story_case, source, offset, pkg, result)
+        self._case_package(review_dir, case_key, docket.video_id, source, offset, result)
         self._copy_review_package(review_dir, result)
         return result
 
@@ -1131,6 +1133,33 @@ class Pipeline:
                  *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch"))]
         (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
+    def _case_package(self, review_dir: Path, case_key: str, video_id: str, source: Path, offset: float,
+                      result: dict[str, Any]) -> None:
+        """Title + thumbnail plan by the approved case-file method (spec/SPEC.md section 5):
+        tools/package_case.py reads the whole hearing and writes CASE_FILE.md, concepts.json,
+        the chosen frames and PACKAGE.txt. Spends no image credits - generation waits for
+        `boyd package DIR --approve`. Non-fatal: the renders stand if it fails."""
+        if not self.cfg.get("packaging.case_package.enabled", True):
+            return
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("package_case", Path(__file__).resolve().parents[2]
+                                                      / "tools" / "package_case.py")
+        try:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            plan = mod.run_after_render(Path(review_dir), case_key, video_id, Path(source), float(offset))
+            result["case_package"] = {"title": plan["concepts"]["title"], "thumb_text": plan["concepts"]["thumb_text"],
+                                      "dir": str(mod._package_dir(Path(review_dir)))}
+            upload = Path(review_dir) / "UPLOAD.txt"
+            if upload.is_file():
+                head = ("TITLE + THUMBNAILS: use PACKAGE.txt (case-file method); the A/B/C lines "
+                        "below are the old packaging.")
+                upload.write_text(head + "\n\n" + upload.read_text(encoding="utf-8"), encoding="utf-8")
+            log.info("  package: %s | %s", plan["concepts"]["thumb_text"], plan["concepts"]["title"])
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - recorded, the renders stand
+            log.error("  case package failed (recorded; renders stand): %s: %s", type(exc).__name__, exc)
+            result["case_package"] = {"error": f"{type(exc).__name__}: {exc}"[:2000]}
+
     def _copy_review_package(self, review_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
         """Best-effort copy of the finished review files to the desktop inbox.
 
@@ -1146,6 +1175,7 @@ class Pipeline:
             ("short.mp4", review_dir / "short.mp4"),
             ("vertical_source.mp4", review_dir / "vertical_source.mp4"),
             ("PACKAGING.txt", review_dir / "PACKAGING.txt"),
+            ("PACKAGE.txt", review_dir / "PACKAGE.txt"),
         ]
         thumbnail = result.get("thumbnail") or {}
         thumb_path = thumbnail.get("file_path") if isinstance(thumbnail, dict) else None

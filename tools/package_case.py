@@ -45,11 +45,43 @@ def _package_dir(review: Path) -> Path:
 
 
 def _load(review: Path) -> dict:
+    """Case facts for a review folder. The pipeline writes them to package_input.json when it
+    calls run_after_render(); a Short-only manifest carries them itself."""
+    given = review / "package_input.json"
+    if given.is_file():
+        return json.loads(given.read_text(encoding="utf-8"))
     m = json.loads((review / "manifest.json").read_text(encoding="utf-8"))
     src = m["source"]
+    if not src.get("file_path"):
+        raise SystemExit(f"{review}: manifest has no source file; re-run the case through `boyd run`")
     return {"case_key": m["case"]["case_key"], "video": src["video_id"], "section": src["file_path"],
             "offset": float(src["offset_s"]), "short_plan": str(review / "short_plan.txt"),
             "transcript": str(ROOT / "work" / src["video_id"] / f"{src['video_id']}.transcript.json")}
+
+
+def run_after_render(review: Path, case_key: str, video_id: str, section: Path, offset: float) -> dict:
+    """Called by the pipeline when a render finishes: case file + concepts + frames. Spends no
+    image credits (generation waits for `boyd package ... --approve`). Returns the plan and
+    writes PACKAGE.txt into the review folder for Nathan."""
+    review = Path(review)
+    (review / "package_input.json").write_text(json.dumps({
+        "case_key": case_key, "video": video_id, "section": str(section), "offset": float(offset),
+        "short_plan": str(review / "short_plan.txt"),
+        "transcript": str(ROOT / "work" / video_id / f"{video_id}.transcript.json")}, indent=1), encoding="utf-8")
+    casefile(review)
+    plan = prepare(review)
+    c = plan["concepts"]
+    note = [
+        "TITLE + THUMBNAIL (case-file method, spec/SPEC.md section 5 - replaces the older A/B/C lines in PACKAGING.txt)",
+        f"Title:     {c['title']}",
+        f"Thumbnail: {c['thumb_text']}",
+        f"Why click: {c.get('why_click')}",
+        f"Case file: {_package_dir(review) / 'CASE_FILE.md'}",
+        f"Images (A two faces, B defendant alone, C {c.get('c_style')}): not generated yet -",
+        f'  boyd package "{review}" --approve   (spends image credits; judge them before showing, R65)',
+    ]
+    (review / "PACKAGE.txt").write_text("\n".join(note) + "\n", encoding="utf-8")
+    return plan
 
 
 def _rival(video_id: str) -> str:
