@@ -238,3 +238,33 @@ def test_the_hook_opens_on_its_first_real_word_not_all_right():
     assert plan.word_stream[0]["w"] == "so"
     first = next(w for w in words if w.w == "so")
     assert abs(plan.segments[0].start_s - first.t) < 0.1
+
+
+# ------------------------------------------------ the brain sees the whole hearing
+
+def test_a_catch_minutes_before_the_moment_reaches_the_brain():
+    """Of3WRJrWw0U:6925 (2026-09-29): the brain saw 90 s back, so the "Drugs."
+    exchange 3 minutes before the custody explanation never reached it and the
+    Short shipped at 19 s. Nathan: "why was it so short"."""
+    catch = ("boyd", "So what are you going to be positive for today when we test you?")
+    filler = [("other", f"Condition number {i} is standard community supervision paperwork.") for i in range(40)]
+    lines = [catch] + filler + SCRIPT[1:]
+    case, words, speakers = script_case(lines, first=len(lines) - 9, last=len(lines) - 2, gap=5.0)
+    case["start_s"] = 90.0
+    seen = []
+
+    def choose(rows, err):
+        seen.append({r["text"] for r in rows})
+        n = {r["text"]: r["n"] for r in rows}
+        return {"strategy": {"viewer_question": "x", "why_they_stay": "x", "beats": []},
+                "hook_line": n[HOOK], "keep": [n[t] for t in STORY], "reason": "y"}
+    t_catch = words[0].t
+    t_moment = case["banger"]["start_s"]
+    assert t_moment - t_catch > 180                      # control: the catch is > 3 min before
+    editor.plan_short(case, "fx:90", words, {}, speakers=speakers, choose=choose)
+    assert seen and catch[1] in seen[0]
+
+
+def test_the_prompt_tells_the_brain_to_keep_the_catch():
+    assert "Read the WHOLE hearing" in editor.EDIT_PROMPT
+    assert "second exchange" not in editor.EDIT_PROMPT

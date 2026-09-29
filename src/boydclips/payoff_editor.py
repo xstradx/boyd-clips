@@ -656,6 +656,7 @@ _PAPERWORK = re.compile(
     r"\b(?:state your name|for the record|raise your right hand|solemnly swear|cause number|"
     r"(?:we(?:'re| are)|here) on (?:a|the) motion|good (?:morning|afternoon))\b", re.I)
 HOOK_S = 3.0
+MAX_BRIEF_LINES = 320
 _LABEL = re.compile(r"^\s*(?:boyd|judge(?: boyd)?|defendant|attorney|def|court)\s*:\s*", re.I)
 _BOYD = "boyd"
 _CATCH_FLAVOURS = {"visible_foolery"}
@@ -664,6 +665,7 @@ _CONSEQUENCE_FLAVOURS = {"consequence_on_camera"}
 BANGER_DEFAULTS: dict[str, Any] = {
     "max_duration_s": MAX_S,       # YouTube's Shorts ceiling; there is no target length
     "opener_lookback_s": 60.0,     # how far before the banger Boyd's press line may open the Short
+    "story_lookback_s": 900.0,     # how far back the brain sees: the catch that earns the payoff
     "outcome_lookahead_s": 240.0,  # how far after the exchange the jail line may be fetched from
     "consequence_tail_s": 10.0,    # consequence on camera: keep it landing (the cuffs go on)
     "opener_turn_s": 6.0,          # the opener keeps the rest of Boyd's turn up to this long
@@ -978,7 +980,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v18-loopinto"
+EDIT_VERSION = "brain-edit-2026-09-29-v19-wholehearing"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1019,11 +1021,20 @@ them, especially where they are sloppy (an opening that needs context they
 cut, a flat last line, a dead stretch left in).
 
 `moment` is the exchange this Short exists for. `lines` are the numbered lines
-of the hearing around it, with speaker and seconds. Speaker "other" is counsel,
+of the whole hearing, with speaker and seconds. Speaker "other" is counsel,
 the clerk, probation or family - never the defendant. Kept lines play in
 order. No set length: keep one continuous stretch where you can and cut only
-what a stranger would skip (an aside, paperwork, crosstalk, a dead stretch, a
-second exchange).
+what a stranger would skip (an aside, paperwork, crosstalk, a dead stretch).
+
+Read the WHOLE hearing before you cut, not just the moment. The payoff lands
+only if the viewer saw what earned it: the lie, the dodge, the ridiculous
+answer, the admission - often minutes earlier. And if the consequence happens
+on camera (Boyd orders custody, the deputy steps in, they are led out), keep
+it. When the catch is minutes before the payoff, keep both and jump-cut over
+the paperwork between them. A Short that is only the payoff, with the catch
+that earned it left out, is half a story - the nurse Short (2026-09-29) was
+19 s of Boyd explaining custody while "what are you going to be positive
+for? ... Drugs." sat three minutes earlier, unused.
 
 hook_line: the Short OPENS on this line wherever it was said. Boyd's single
 strongest line that tells a stranger what this person did and makes them
@@ -1474,18 +1485,22 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     """Ask the brain for the cut; keep it only if every guardrail holds.
     Each run of adjacent lines counts as one stretch. Returns (keep, note,
     strategy, cold open lines); strategy is {} when the rule cut stands."""
-    # The whole hearing around the banger, through Boyd's ruling: the best
-    # ending is often minutes after the rule editor's. Capped so the brief
-    # stays readable.
-    lo_t = lines[opener].start - 90.0
+    # The whole hearing, not just the banger: the best ending is often minutes
+    # after the rule editor's, and the catch that earns the payoff is often
+    # minutes before it. Of3WRJrWw0U:6925 (2026-09-29) saw only 90 s back, so
+    # the "Drugs." / meth-yesterday exchange 3 minutes earlier never reached
+    # the brain and the Short shipped at 19 s. Nathan: "why was it so short
+    # there wasnt anything else u could have added". Capped by distance from
+    # the opener so the brief stays readable.
+    lo_t = lines[opener].start - float(BANGER_DEFAULTS["story_lookback_s"])
     hi_t = max(lines[ending_last].end + 20.0, lines[opener].start + 480.0)
     # the audio matcher ran when any word carries aligned=True; without it a
     # word's "not heard" means nothing
     heard_known = any(getattr(w, "aligned", False) for w in words or [])
     cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t
              and not _mumbled(lines[k], words, heard_known)]
-    if len(cands) > 180:
-        cands = sorted(cands, key=lambda k: abs(lines[k].start - lines[opener].start))[:180]
+    if len(cands) > MAX_BRIEF_LINES:
+        cands = sorted(cands, key=lambda k: abs(lines[k].start - lines[opener].start))[:MAX_BRIEF_LINES]
         cands.sort()
     # No rule-editor hints on the rows: the examples teach where to open and
     # stop, and the rule cut is only the fallback when the brain's fails.
