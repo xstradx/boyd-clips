@@ -40,7 +40,12 @@ def _fake_expression(boyd_peak, def_peak, def_profile_seen):
         peak = boyd_peak if shapes["role"] == "boyd" else def_peak
         return 0.5 if shapes["i"] == peak else 0.05
     mod.score = score
-    mod.boyd_displeased = lambda shapes: score(shapes, "boyd_displeased")
+
+    def boyd_look(shapes, away_eye):
+        mod.away_eyes.add(away_eye)
+        return score(shapes, "boyd_look")
+    mod.away_eyes = set()
+    mod.boyd_look = boyd_look
     return mod
 
 
@@ -57,6 +62,8 @@ def test_each_person_gets_their_own_best_moment(tmp_path, video, monkeypatch):
     assert got["boyd"]["video_s"] == pytest.approx(0.0 + 3 / 2)    # frame 3 at 2 fps from t=0
     assert got["defendant"]["video_s"] == pytest.approx(8 / 2)
     assert got["boyd"]["video_s"] != got["defendant"]["video_s"]
+    # Boyd's tile is the LEFT one here, so eyes away from the defendant are screen-left
+    assert sys.modules["expression"].away_eyes == {"eyeLookOutLeft"}
 
 
 def test_unknown_look_falls_back_to_the_title_words(tmp_path, video, monkeypatch):
@@ -70,26 +77,47 @@ def test_unknown_look_falls_back_to_the_title_words(tmp_path, video, monkeypatch
     assert got["defendant_profile"] == "serious"
 
 
-# Measured on the crowbar hearing (2ke8yWbgfnk, Boyd tile, MediaPipe), 2026-09-28.
-# BEFORE_PICK is what max(displeased, yelling) chose (t5714.7): talking, inner
-# brows up, eyes turned aside. TALKING is t5668.7, the old top score (yelling
-# 0.212). PRESSED is t5628.7: lips pressed, facing the camera.
-BEFORE_PICK = {"browDownLeft": 0.004, "browDownRight": 0.002, "browInnerUp": 0.526, "eyeBlinkLeft": 0.096,
-               "eyeBlinkRight": 0.009, "eyeLookOutLeft": 0.455, "eyeLookOutRight": 0.013, "eyeSquintLeft": 0.068,
-               "eyeSquintRight": 0.129, "jawOpen": 0.028, "mouthFrownLeft": 0.022, "mouthFrownRight": 0.027,
-               "mouthLowerDownLeft": 0.184, "mouthLowerDownRight": 0.162, "mouthPressLeft": 0.013,
-               "mouthPressRight": 0.004, "mouthRollLower": 0.002, "mouthStretchLeft": 0.271,
-               "mouthStretchRight": 0.147}
-TALKING = {"browDownLeft": 0.068, "browDownRight": 0.093, "browInnerUp": 0.004, "eyeBlinkLeft": 0.169,
-           "eyeBlinkRight": 0.102, "eyeLookOutLeft": 0.053, "eyeLookOutRight": 0.069, "eyeSquintLeft": 0.257,
-           "eyeSquintRight": 0.445, "jawOpen": 0.106, "mouthLowerDownLeft": 0.678, "mouthLowerDownRight": 0.674,
-           "mouthPressLeft": 0.018, "mouthPressRight": 0.023, "mouthRollLower": 0.001, "mouthStretchLeft": 0.092,
-           "mouthStretchRight": 0.125}
-PRESSED = {"browDownLeft": 0.031, "browDownRight": 0.041, "browInnerUp": 0.017, "eyeBlinkLeft": 0.16,
-           "eyeBlinkRight": 0.066, "eyeLookOutLeft": 0.215, "eyeLookOutRight": 0.047, "eyeSquintLeft": 0.109,
-           "eyeSquintRight": 0.34, "jawOpen": 0.001, "mouthFrownLeft": 0.001, "mouthFrownRight": 0.002,
-           "mouthLowerDownRight": 0.001, "mouthPressLeft": 0.195, "mouthPressRight": 0.057, "mouthRollLower": 0.008,
-           "mouthStretchLeft": 0.028, "mouthStretchRight": 0.397}
+# Saved vectors, measured 2026-09-29 (research/thumb_frames/scan_faces.py, 2 fps,
+# MediaPipe on the Boyd / defendant tile). Only the shapes the scorers read.
+# APPROVED: the Moore frames behind the thumbnail Nathan called "really good".
+MOORE_SENTENCE = {'_lipGap': 0.006, '_turned': 0.011, 'browDownLeft': 0.095, 'browDownRight': 0.028,
+                  'browInnerUp': 0.021, 'eyeBlinkLeft': 0.04, 'eyeBlinkRight': 0.047, 'eyeLookOutLeft': 0.568,
+                  'eyeLookOutRight': 0.003, 'mouthPressLeft': 0.012, 'eyeSquintLeft': 0.301,
+                  'eyeSquintRight': 0.204, 'jawOpen': 0.003}                               # t8288.5
+MOORE_HOOK = {'_lipGap': 0.055, '_turned': 0.302, 'browDownLeft': 0.051, 'browDownRight': 0.012,
+              'browInnerUp': 0.025, 'eyeBlinkLeft': 0.321, 'eyeBlinkRight': 0.071, 'eyeLookOutLeft': 0.721,
+              'eyeLookOutRight': 0.002, 'mouthPressLeft': 0.025, 'mouthPressRight': 0.002,
+              'mouthStretchLeft': 0.088, 'mouthStretchRight': 0.336, 'jawOpen': 0.007}   # t7955
+MOORE_MIDWORD = {'_lipGap': 0.091, '_turned': 0.061, 'browDownLeft': 0.041, 'browDownRight': 0.079,
+                 'browInnerUp': 0.005, 'eyeBlinkLeft': 0.105, 'eyeBlinkRight': 0.285, 'eyeLookOutLeft': 0.527,
+                 'eyeLookOutRight': 0.004, 'mouthPressLeft': 0.011, 'mouthPressRight': 0.017,
+                 'jawOpen': 0.03}                                                          # t8287.0
+# REJECTED 2026-09-29 as slop: the crowbar pick - lips pressed, blank, face turned.
+CROWBAR_BLANK = {'_lipGap': 0.006, '_turned': 0.577, 'browDownLeft': 0.047, 'browDownRight': 0.028,
+                 'browInnerUp': 0.037, 'eyeBlinkLeft': 0.209, 'eyeBlinkRight': 0.067, 'eyeLookOutLeft': 0.083,
+                 'eyeLookOutRight': 0.109, 'mouthPressLeft': 0.233, 'mouthPressRight': 0.048,
+                 'mouthStretchRight': 0.376, 'mouthRollLower': 0.009, 'jawOpen': 0.001}    # t5629
+# Other negatives: turned to profile while talking; eyes cast screen-right.
+CROWBAR_PROFILE = {'_lipGap': 0.085, '_turned': 1.0, 'browDownLeft': 0.266, 'browDownRight': 0.004,
+                   'eyeBlinkLeft': 0.361, 'eyeBlinkRight': 0.03, 'eyeLookOutLeft': 0.665,
+                   'mouthPressLeft': 0.013, 'mouthPressRight': 0.028}                      # t5708.5
+MOORE_GLANCE_AWAY = {'_lipGap': 0.035, '_turned': 1.0, 'browDownLeft': 0.016, 'browDownRight': 0.022,
+                     'eyeBlinkLeft': 0.121, 'eyeBlinkRight': 0.006, 'eyeLookOutLeft': 0.032,
+                     'eyeLookOutRight': 0.381, 'mouthPressLeft': 0.023}                    # t7926
+CROWBAR_TALKING = {'_lipGap': 0.079, '_turned': 0.033, 'browDownLeft': 0.043, 'browDownRight': 0.049,
+                   'eyeBlinkLeft': 0.107, 'eyeBlinkRight': 0.073, 'eyeLookOutLeft': 0.404,
+                   'eyeLookOutRight': 0.005, 'mouthPressLeft': 0.012, 'mouthPressRight': 0.005,
+                   'jawOpen': 0.273}                                                        # t5667.0
+# Defendant, same crowbar window: the 'nervous' pick (pressed lips, staring off)
+# and the worried face 19 s earlier (inner brows up, talking to the camera).
+DEF_BLANK = {'_lipGap': 0.003, 'browDownLeft': 0.047, 'browDownRight': 0.017, 'browInnerUp': 0.042,
+             'eyeBlinkLeft': 0.106, 'eyeBlinkRight': 0.053, 'eyeLookOutLeft': 0.161, 'mouthPressLeft': 0.728,
+             'mouthPressRight': 0.29, 'mouthStretchLeft': 0.017, 'mouthStretchRight': 0.03,
+             'mouthRollLower': 0.395}                                                       # t5645
+DEF_WORRIED = {'_lipGap': 0.032, 'browDownLeft': 0.004, 'browDownRight': 0.001, 'browInnerUp': 0.373,
+               'eyeBlinkLeft': 0.137, 'eyeBlinkRight': 0.034, 'eyeLookOutRight': 0.115,
+               'mouthPressLeft': 0.024, 'mouthPressRight': 0.008, 'mouthStretchLeft': 0.024,
+               'mouthStretchRight': 0.042}                                                  # t5626.5
 
 
 def _real_expression():
@@ -99,18 +127,29 @@ def _real_expression():
     return importlib.reload(expression)
 
 
-def test_boyd_displeased_prefers_pressed_lips_over_talking_and_looking_away():
+def test_boyd_look_ranks_the_approved_moore_faces_over_the_rejected_blank_stare():
     E = _real_expression()
-    old = lambda s: max(E.score(s, "displeased"), E.score(s, "yelling"))
-    assert old(TALKING) > old(PRESSED)                         # the old scorer rewarded speech
-    assert E.boyd_displeased(PRESSED) > E.boyd_displeased(TALKING) > 0
-    assert E.boyd_displeased(BEFORE_PICK) == 0.0              # eyeLookOutLeft 0.455 > 0.35: vetoed
-    assert E.boyd_displeased({**PRESSED, "eyeLookOutLeft": 0.36}) == 0.0
+    assert E.boyd_look(CROWBAR_BLANK) == 0.0                    # pressed lips, no speech, turned
+    for approved in (MOORE_SENTENCE, MOORE_HOOK, MOORE_MIDWORD):
+        assert E.boyd_look(approved) > 0.3                      # hearing p90: Moore 0.33, crowbar 0.42
+    assert E.boyd_look(MOORE_MIDWORD) > 0.8
+    assert E.boyd_look(CROWBAR_TALKING) > 0.8
 
 
-def test_raised_inner_brows_cost_boyd_displeased():
+def test_boyd_look_refuses_profile_blink_and_eyes_away_from_the_defendant():
     E = _real_expression()
-    pout = {**PRESSED, "mouthFrownLeft": 0.39, "mouthFrownRight": 0.39}
-    assert E.boyd_displeased(pout) > E.boyd_displeased({**pout, "browInnerUp": 0.73})
-    # a pout under raised inner brows (t5710.2's shape) no longer outranks pressed lips
-    assert E.boyd_displeased({**pout, "browInnerUp": 0.73}) < E.boyd_displeased(PRESSED)
+    assert E.boyd_look(CROWBAR_PROFILE) == 0.0                  # talking, but turned to profile
+    facing = {**MOORE_GLANCE_AWAY, "_turned": 0.0}
+    assert E.boyd_look(facing) == 0.0                           # eyes screen-right, away from his tile
+    assert E.boyd_look(facing, "eyeLookOutLeft") > 0.0          # Boyd's tile on the left: toward him
+    assert E.boyd_look({**MOORE_MIDWORD, "eyeBlinkLeft": 0.6, "eyeBlinkRight": 0.6}) == 0.0
+    # pressing the lips shut on an otherwise identical face costs it the pick
+    assert E.boyd_look({**MOORE_MIDWORD, "mouthPressLeft": 0.23, "mouthPressRight": 0.05}) \
+        < 0.5 * E.boyd_look(MOORE_MIDWORD)
+
+
+def test_nervous_defendant_is_worried_brows_not_pressed_lips():
+    E = _real_expression()
+    assert E.score(DEF_WORRIED, "nervous") > 0.1
+    assert E.score(DEF_BLANK, "nervous") < 0.05
+    assert E.score(DEF_WORRIED, "nervous") > 3 * E.score(DEF_BLANK, "nervous")

@@ -739,7 +739,9 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
     thats good and then defendant should be fitting to whatever the title is".
 
     Samples the whole banger exchange (or the anchor +-15 s) at `expression_fps`
-    and scores each person's tile separately: Boyd on expression.boyd_displeased,
+    and scores each person's tile separately: Boyd on expression.boyd_look
+    (mid-sentence, facing the lens, brows down; eyes turned away from the
+    defendant's tile do not count),
     the defendant on the look the title step chose (fallback: the profile the
     titles' words imply). Blinks and reading poses are vetoed by
     expression.score. Returns each person's best frame, or None when no face
@@ -771,6 +773,9 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
         return None
     look = str(case.get('defendant_look') or '').lower()
     def_profile = look if look in expression.PROFILES else expression.profile_for(case.get('look_headline', ''))
+    # Eyes turned AWAY from the defendant's tile: screen-right when Boyd's tile
+    # is the right-hand one (eyeLookOutLeft reads screen-left on this camera).
+    away_eye = 'eyeLookOutRight' if crops['boyd'][2] > crops['defendant'][2] else 'eyeLookOutLeft'
     best = {'boyd': None, 'defendant': None}
     for i, path in enumerate(paths):
         t_video = start_v + i / fps
@@ -781,7 +786,7 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
             if shapes is None:
                 continue
             if role == 'boyd':
-                score = expression.boyd_displeased(shapes)
+                score = expression.boyd_look(shapes, away_eye)
             else:
                 score = expression.score(shapes, def_profile)
             if score <= 0:
@@ -792,12 +797,12 @@ def expressive_frames(source: Path, offset: float, case: dict, crops: dict, work
                 best[role] = {'key': key, 'path': path, 'score': round(score, 4),
                               'video_s': round(t_video, 3), 'source_s': round(t_video + float(offset), 3),
                               'shapes': {k: round(float(shapes.get(k, 0.0)), 3) for k in (
-                                  'browInnerUp', 'eyeLookOutLeft', 'eyeLookOutRight', 'jawOpen',
-                                  'mouthFrownLeft', 'mouthFrownRight', 'mouthPressLeft', 'mouthPressRight')}}
+                                  '_lipGap', '_turned', 'browDownLeft', 'browDownRight', 'browInnerUp',
+                                  'eyeLookOutLeft', 'eyeLookOutRight', 'mouthPressLeft', 'mouthPressRight')}}
     if not best['boyd'] or not best['defendant']:
         return None
     return {'boyd': best['boyd'], 'defendant': best['defendant'], 'defendant_profile': def_profile,
-            'boyd_profile': 'boyd_displeased', 'searched': [round(lo, 3), round(hi, 3)],
+            'boyd_profile': 'boyd_look', 'searched': [round(lo, 3), round(hi, 3)],
             'frames_scored': len(paths)}
 
 
