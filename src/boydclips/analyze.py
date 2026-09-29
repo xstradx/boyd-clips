@@ -13,10 +13,7 @@ import re
 from pathlib import Path
 from typing import Any, Sequence
 
-from .censor import censor
 from .config import Config, prompt_text
-from . import editorial
-from . import stage_context as stage_rules
 from .llm import BackendError, RefusalError, build_backend  # noqa: F401  (re-exported)
 from .transcribe import Transcript, hhmmss
 
@@ -130,44 +127,8 @@ SCORE_SCHEMA: dict[str, Any] = {
     "additionalProperties": False,
 }
 
-PACKAGE_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "hook_line": {"type": "string"},
-        "summary": {"type": "string"},
-        "longform_title": {"type": "string"},
-        "short_title": {"type": "string"},
-        "thumbnail_quote": {"type": "string"},
-        # spec/PACKAGING.md §Thumbnails rule 4 — the emotionally loaded half of
-        # the quote is yellow and the setup stays white, split mid-sentence.
-        # Which half is loaded is a judgement about meaning, so the model makes
-        # it here rather than the renderer guessing with a word count. Must be
-        # a verbatim SUFFIX of thumbnail_quote; pipeline.split_thumbnail_quote
-        # rejects anything else and says so.
-        "thumbnail_quote_yellow": {"type": "string"},
-        "title_support_quote": {"type": "string"},
-        "guilt_posture_check": {"type": "string"},
-        # BOYD_EDITORIAL_V2 PART 15: the title finalists, why the winner won,
-        # and why the thumbnail quote complements the title. Additive — it
-        # rides into the manifest under `packaging` and nothing downstream
-        # reads it by name.
-        "packaging_rationale": {"type": "string"},
-    },
-    "required": [
-        "hook_line", "summary", "longform_title", "short_title",
-        "thumbnail_quote", "thumbnail_quote_yellow", "title_support_quote",
-        "guilt_posture_check", "packaging_rationale",
-    ],
-    "additionalProperties": False,
-}
-
-
 class ModelCallLimitError(RuntimeError):
     """The configured per-run Sol call budget is exhausted."""
-
-
-class ProducerPlanError(RuntimeError):
-    """Producer Brain returned a plan that failed deterministic evidence gates."""
 
 
 class Analyzer:
@@ -199,11 +160,10 @@ class Analyzer:
         prompt_name: str,
         user_text: str,
         schema: dict[str, Any],
-        stage_context: stage_rules.StageContext | None = None,
     ) -> dict[str, Any]:
         version, system, _ = prompt_text(prompt_name)
         self.prompt_versions[prompt_name] = version
-        return self._complete(prompt_name, version, system, user_text, schema, stage_context)
+        return self._complete(prompt_name, version, system, user_text, schema)
 
     def _complete(
         self,
@@ -212,23 +172,10 @@ class Analyzer:
         system: str,
         user_text: str,
         schema: dict[str, Any],
-        stage_context: stage_rules.StageContext | None = None,
         reserve: bool = True,
         backend: Any = None,
         images: list[Path] | None = None,
     ) -> dict[str, Any]:
-        # The current production rules are not in the prompt files; they are
-        # rendered from the canonical sources here, fresh on every call, so an
-        # edit landing mid-run is reflected rather than frozen at import. A
-        # stage that needs rules it cannot load fails before spending a call.
-        if stage_context is None and label in {"producer_brain_v1", "package_post", "thumbnail_copy_review"}:
-            loader = getattr(self, "stage_context_loader", None)
-            if loader is not None:
-                stage_context = loader()
-            else:
-                stage_context = stage_rules.load_context()
-        block = stage_context.blocks_for(label) if stage_context is not None else ""
-        request_text = f"{block}\n\n{user_text}" if block else user_text
         if reserve:
             self._reserve_call(label)
         else:
@@ -253,12 +200,6 @@ class Analyzer:
             "token_usage": None,
             "status": "started",
         }
-        if block:
-            # Provenance for the rule handoff: the hash of the exact text sent,
-            # the hash of the context block, and the digest of every source it
-            # was quoted from. `input_sha256` stays the stage's own user text.
-            event["request_sha256"] = hashlib.sha256(request_text.encode("utf-8")).hexdigest()
-            event["stage_context"] = stage_context.provenance(label)
         events = getattr(self, "usage_events", None)
         if events is None:
             self.usage_events = events = []
@@ -273,9 +214,9 @@ class Analyzer:
             if images:
                 if not getattr(backend, "supports_images", False):
                     raise BackendError(f"{label}: the {getattr(backend, 'name', '?')} backend cannot take images")
-                result = backend.complete(system, request_text, schema, label, images=list(images))
+                result = backend.complete(system, user_text, schema, label, images=list(images))
             else:
-                result = backend.complete(system, request_text, schema, label)
+                result = backend.complete(system, user_text, schema, label)
         except Exception as exc:
             event["status"] = "failed"
             event["error"] = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
@@ -285,45 +226,6 @@ class Analyzer:
         # Actual model runs behind this request (JSON-repair retries included).
         event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
         return result
-
-    def producer_plan(self, material: dict[str, Any], transcript: Transcript) -> dict[str, Any]:
-        """One bounded Sol call through the existing backend, then local validation."""
-        from . import producer_brain
-
-        request = producer_brain.prepare_request(material, transcript)
-        self.prompt_versions[producer_brain.PROMPT_NAME] = request["version"]
-        # Producer planning is isolated: without this the plan is made from the
-        # material alone, with no sight of the current production contract or
-        # the learned Shorts profile. Loaded here, before the call, so a missing
-        # canonical source stops the run instead of silently thinning the plan.
-        rules = stage_rules.load_context()
-        self.last_producer_context = rules
-        plan = self._complete(
-            producer_brain.PROMPT_NAME,
-            request["version"],
-            request["system"],
-            request["user"],
-            request["schema"],
-            rules,
-        )
-        plan = producer_brain.normalise_source_ids(plan)
-        plan = producer_brain.align_transcript_ranges(plan, material, transcript)
-        errors = producer_brain.validate_plan(plan, material, transcript)
-        if errors:
-            payload = json.dumps(plan, ensure_ascii=False, indent=2, sort_keys=True)
-            digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
-            rejected = Path("logs") / "rejected" / f"producer_brain_plan_{digest}.json"
-            try:
-                rejected.parent.mkdir(parents=True, exist_ok=True)
-                rejected.write_text(payload + "\n", encoding="utf-8")
-                rejected.with_suffix(".errors.txt").write_text(
-                    "\n".join(errors) + "\n", encoding="utf-8"
-                )
-                location = f"; rejected plan saved to {rejected}"
-            except OSError:
-                location = ""
-            raise ProducerPlanError("; ".join(errors[:12]) + location)
-        return plan
 
     # ---------------------------------------------------------------- stage 1
 
@@ -531,76 +433,6 @@ class Analyzer:
             json.dumps(payload, ensure_ascii=False), locked_packaging.TITLE_SCHEMA,
         )
 
-    def package(
-        self, transcript: Transcript, case: dict[str, Any], meta: dict[str, Any], spec_version: str
-    ) -> dict[str, Any]:
-        _, _, template = prompt_text("package_post")
-        # The legacy one-pair packager writes the same titles and thumbnail copy
-        # the Producer plans elsewhere, so it carries the same current rules.
-        rules = stage_rules.load_context()
-        user = template.format(
-            spec_version=spec_version,
-            court=self.cfg.require("source.court"),
-            docket_date=meta.get("docket_date", "unknown"),
-            source_url=meta["url"],
-            start_timestamp=hhmmss(case["start_s"]),
-            case_json=json.dumps(case, ensure_ascii=False, indent=2),
-            case_transcript=transcript.text_between(case["start_s"], case["end_s"]),
-        )
-        pkg = self._call("package_post", user, PACKAGE_SCHEMA, rules)
-
-        # CONTENT_SPEC §9 — every string returned here is a text surface, and
-        # text surfaces are censored even though the audio is not. Done before
-        # the length checks so the asterisks are inside the character count.
-        for field in (
-            "hook_line", "summary", "longform_title", "short_title",
-            "thumbnail_quote", "title_support_quote", "packaging_rationale",
-        ):
-            if isinstance(pkg.get(field), str):
-                pkg[field] = censor(pkg[field])
-
-        # BOYD_EDITORIAL_V2 advisory checks, logged never enforced: the title
-        # families/hype/docket flags and the title<->thumbnail overlap.
-        if self.log:
-            for flag in editorial.title_flags(pkg["longform_title"]):
-                self.log.info("    title flag: %s", flag)
-            for flag in editorial.quote_flags(pkg["thumbnail_quote"]):
-                self.log.info("    thumbnail quote flag: %s", flag)
-            if editorial.quote_repeats_title(pkg["thumbnail_quote"], pkg["longform_title"]):
-                self.log.info("    thumbnail quote repeats the title — they should be two halves of one idea")
-            fam = editorial.title_family(pkg["longform_title"])
-            self.log.info("    title family: %s | %s", fam or "unrecognised", pkg["longform_title"])
-
-        lf_max = self.cfg.get("packaging.longform.title_max_chars", 70)
-        sh_max = self.cfg.get("packaging.short.title_max_chars", 70)
-        pkg["longform_title"] = _trim_title(pkg["longform_title"], lf_max)
-        pkg["short_title"] = _trim_title(pkg["short_title"], sh_max)
-
-        # PACKAGING.md band is 50-65, hard ceiling 70. Trimming already enforces
-        # the ceiling; a short title is the model ignoring the floor and cannot
-        # be fixed by truncation, so surface it rather than silently shipping it.
-        floor = self.cfg.get("packaging.title_min_chars", 50)
-        pkg["title_lengths"] = {
-            "longform": len(pkg["longform_title"]),
-            "short": len(pkg["short_title"]),
-        }
-        pkg["title_band_ok"] = all(
-            floor <= n <= 70 for n in pkg["title_lengths"].values()
-        )
-        if not pkg["title_band_ok"] and self.log:
-            self.log.warning(
-                "title outside the 50-70 band: longform=%d short=%d",
-                pkg["title_lengths"]["longform"], pkg["title_lengths"]["short"],
-            )
-
-        # CONTENT_SPEC §6: the hook must be a line actually spoken. Verify it
-        # against the transcript rather than trusting the model's own claim.
-        pkg["hook_verified"] = _quote_appears(
-            pkg["hook_line"], transcript.text_between(case["start_s"], case["end_s"])
-        )
-        return pkg
-
-
 # --------------------------------------------------------------------- utils
 
 
@@ -699,18 +531,6 @@ def _check_gates(case: dict[str, Any], gates: dict[str, Any]) -> tuple[bool, str
     if case["audio_quality"] < gates.get("min_audio_quality", 0):
         return False, f"audio quality {case['audio_quality']} below minimum"
     return True, ""
-
-
-def _indent(block: str, pad: str = "      ") -> str:
-    return "\n".join(pad + line for line in block.splitlines())
-
-
-def _trim_title(title: str, limit: int) -> str:
-    title = " ".join(title.split())
-    if len(title) <= limit:
-        return title
-    cut = title[:limit].rsplit(" ", 1)[0]
-    return cut.rstrip(" ,;:-") or title[:limit]
 
 
 _APOSTROPHES = "'’ʼ`´"
@@ -872,20 +692,3 @@ def ground_case_times(case: dict[str, Any], words: Sequence[Any], pad_s: float =
     return notes
 
 
-def _quote_appears(quote: str, haystack: str) -> bool:
-    """Loose containment check.
-
-    Auto-captions punctuate inconsistently, and apostrophes are the worst
-    offender: the same utterance appears as "that's" or "thats" depending on
-    the segment. Apostrophes are therefore *deleted* rather than turned into
-    separators — splitting "that's" into "that s" would fail to match "thats"
-    and mark almost every genuine verbatim hook as unverified.
-    """
-    def norm(s: str) -> str:
-        stripped = "".join(ch for ch in s if ch not in _APOSTROPHES)
-        flattened = "".join(
-            ch.lower() if (ch.isalnum() or ch.isspace()) else " " for ch in stripped
-        )
-        return " ".join(flattened.split())
-
-    return norm(quote) in norm(haystack)

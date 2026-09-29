@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from boydclips import cli, producer_brain, readiness
+from boydclips import cli, readiness
 from boydclips.config import load_config
 from boydclips.state import Store
 
@@ -195,25 +195,15 @@ def test_candidate_bundle_requires_configured_reasoning_and_thumbnail_models(tmp
         readiness.validate_candidate_bundle(manifest_path, probe=False)
 
 
-def test_producer_short_must_match_rendered_source_timeline(tmp_path, monkeypatch):
+def test_legacy_producer_bundle_is_refused_by_name_not_an_import_error(tmp_path, monkeypatch):
     allow_video_probe(monkeypatch)
     manifest_path, _longform, _short = make_bundle(tmp_path)
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    data["short_editor"]["producer_brain_source"] = {
-        "decision": "MAKE", "hook_start_s": 30.0,
-        "sequence": [{"edit_order": 1, "role": "hook", "start_s": 30.0, "end_s": 35.0}],
-    }
-    data["short_editor"]["producer_alignment"] = {"ok": True}
-    data["short_editor"]["source_segments"] = [[10.0, 20.0]]
-    # The version here is incidental setup: pin it to the CURRENT prompt so the
-    # refusal under test is the source-timeline one, not the version gate.
-    # (Left at 1.3.0 when the prompt moved to 1.3.1 on 2026-09-13, which made
-    # this test fail on the wrong message.)
-    data["models"]["prompt_versions"]["producer_brain_v1"] = producer_brain.PROMPT_VERSION
+    data["short_editor"]["producer_brain_source"] = {"decision": "MAKE"}
     manifest_path.write_text(json.dumps(data), encoding="utf-8")
     readiness.stamp_manifest(manifest_path)
 
-    with pytest.raises(readiness.ReadinessError, match="does not execute"):
+    with pytest.raises(readiness.ReadinessError, match="route removed 2026-09-29"):
         readiness.validate_candidate_bundle(manifest_path)
 
 

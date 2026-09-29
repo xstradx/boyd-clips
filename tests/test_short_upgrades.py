@@ -1,5 +1,4 @@
 import copy
-import json
 from unittest.mock import Mock
 
 from boydclips import render
@@ -84,47 +83,3 @@ def test_review_quote_snaps_to_source_or_stays_unknown():
     assert inside["quote_status"] == "exact" and inside["hook_verified"]
 
 
-def test_copy_reuse_preserves_pairs_by_label_and_keeps_current_overrides(tmp_path):
-    from boydclips.pipeline import Pipeline
-    pipe = Pipeline.__new__(Pipeline)
-    pairs = [{"label": label, "title": f"Title {label}", "thumbnail_text": f"Text {label}"}
-             for label in "CAB"]
-    (tmp_path / "manifest.json").write_text(json.dumps({"source": {"video_id": "synthetic"},
-        "case": {"start_s": 100}, "packaging": {"packaging_pairs": pairs}}))
-    pkg = {}
-    override = {"label": "B", "title": "Locked B title", "thumbnail_text": "LOCKED B TEXT"}
-    pipe._payoff_packaging_copy(pkg, {"packaging_pairs": [override]}, "synthetic:100", tmp_path, None)
-    assert pkg["packaging_pairs"] == [pairs[1], override, pairs[0]]
-    assert pkg["longform_title"] == "Title A" and pkg["thumbnail_quote"] == "Text A"
-    assert pkg["short_title"] == "Title C"
-    assert "producer_brain" not in pkg
-
-
-def test_copy_cannot_leak_from_other_case_or_mix_incomplete_pair(tmp_path):
-    from boydclips.pipeline import Pipeline
-    pipe = Pipeline.__new__(Pipeline)
-    other = {"case_source": {"internal_case_id": "other:100", "video_id": "other"},
-             "title_angles": [{"title": f"Title {label}"} for label in "ABC"],
-             "thumbnail_plan": [{"concept": label, "text": f"Text {label}"} for label in "ABC"]}
-    (tmp_path / "producer_plan.json").write_text(json.dumps(other))
-    pkg = {}
-    pipe._payoff_packaging_copy(pkg, {}, "synthetic:100", tmp_path, other)
-    assert all(row["title"] == row["thumbnail_text"] == "UNKNOWN" for row in pkg["packaging_pairs"])
-    matching = copy.deepcopy(other)
-    matching["case_source"] = {"internal_case_id": "synthetic:100", "video_id": "synthetic"}
-    matching["thumbnail_plan"].reverse()
-    pipe._payoff_packaging_copy(pkg, {"packaging_pairs": [{"label": "A", "title": "New A"}]},
-                               "synthetic:100", tmp_path, matching)
-    assert pkg["packaging_pairs"][0]["title"] == pkg["packaging_pairs"][0]["thumbnail_text"] == "UNKNOWN"
-    assert pkg["packaging_pairs"][1]["title"] == "Title B"
-    assert pkg["packaging_pairs"][1]["thumbnail_text"] == "Text B"
-
-
-def test_malformed_copy_sidecar_and_unlabelled_rows_do_not_abort(tmp_path):
-    from boydclips.pipeline import Pipeline
-    (tmp_path / "manifest.json").write_text('{"source": []}')
-    (tmp_path / "producer_plan.json").write_text('{"case_source": "broken"}')
-    pkg = {}
-    Pipeline.__new__(Pipeline)._payoff_packaging_copy(
-        pkg, {"packaging_pairs": [{"title": "Unlabelled"}]}, "synthetic:100", tmp_path, None)
-    assert all(row["title"] == "UNKNOWN" for row in pkg["packaging_pairs"])

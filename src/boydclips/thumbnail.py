@@ -96,59 +96,6 @@ def _sharpest_frame(source: Path, around_s: float, window_s: float,
     return best[1]
 
 
-def producer_visual_evidence(
-    source: Path,
-    offset: float,
-    case: dict[str, Any],
-    out_dir: Path,
-) -> list[dict[str, Any]]:
-    """Extract bounded same-hearing frames for Producer Brain references."""
-    windows = [
-        (float(window[0]), float(window[1]))
-        for window in (case.get("story_windows") or [[case["start_s"], case["end_s"]]])
-    ]
-    moments: list[float] = []
-    hook = float(case.get("hook_start_s") or windows[0][0])
-    if any(start <= hook <= end for start, end in windows):
-        moments.append(hook)
-    for start, end in windows:
-        duration = end - start
-        for fraction in (0.25, 0.5, 0.75):
-            moments.append(start + duration * fraction)
-    unique: list[float] = []
-    for moment in moments:
-        if not any(abs(moment - existing) < 1.0 for existing in unique):
-            unique.append(moment)
-        if len(unique) == 3:
-            break
-    if not unique:
-        raise RuntimeError("no timestamp available for Producer Brain visual evidence")
-
-    out_dir.mkdir(parents=True, exist_ok=True)
-    evidence: list[dict[str, Any]] = []
-    for index, source_time in enumerate(unique, start=1):
-        work = out_dir / f"sample_{index}"
-        work.mkdir(parents=True, exist_ok=True)
-        picked = _sharpest_frame(
-            source,
-            max(0.0, source_time - float(offset)),
-            window_s=3.0,
-            samples=3,
-            work=work,
-        )
-        target = out_dir / f"producer_frame_{index}.png"
-        shutil.copy2(picked, target)
-        evidence.append({
-            "id": f"same-hearing-frame-{index}",
-            "timestamp_s": source_time,
-            "source_path": str(target.resolve()),
-            "subject": "two_shot",
-            "description": "Original same-hearing courtroom frame; identity is rechecked by thumbnail QC.",
-            "same_hearing": True,
-        })
-    return evidence
-
-
 def _crop_to(frame: Path, crop_arg: str, out: Path) -> Path:
     """Apply an ffmpeg `crop=w:h:x:y` argument to a still, with PIL."""
     w, h, x, y = (int(v) for v in crop_arg.split("=")[1].split(":"))
@@ -976,51 +923,12 @@ def build_locked_pairs(source: Path, offset: float, case: dict, pkg: dict,
     return receipt
 
 
-def build_for_mode(cfg: dict[str, Any] | None, direct, legacy):
-    """Run `direct` when cfg.mode == direct_gen and return its result; on
-    None or any exception fall back to `legacy`. Both are zero-arg callables
-    so the caller decides what each one does."""
-    mode = str((cfg or {}).get("mode", "legacy")).lower()
-    if mode == "direct_gen":
-        try:
-            r = _direct_build(direct)
-            if r:
-                return r
-            log.warning("thumbnail direct_gen produced no accepted set; falling back to legacy")
-        except Exception as exc:  # noqa: BLE001
-            log.warning("thumbnail direct_gen failed (%s); falling back to legacy", exc)
-        # Under direct_gen the legacy compositor is only the fallback. When it
-        # raises too (2026-09-06: "cannot identify the defendant - pick another
-        # frame" on Alonzo, after the long-form had rendered), the case keeps
-        # its renders and the manifest records the missing thumbnail for the
-        # direct_gen re-run (scripts/thumb_direct_rerun.py). In legacy mode the
-        # exception still propagates: there a crash is the only signal.
-        try:
-            return _legacy_build(legacy)
-        except Exception as exc:  # noqa: BLE001
-            log.error("thumbnail legacy fallback failed too (%s); thumbnail MISSING, case continues", exc)
-            return {"file_path": None, "status": "missing", "review": "required",
-                    "mode": "none", "error": f"direct_gen and legacy both failed: {exc}"}
-    return _legacy_build(legacy)
-
-
-def _direct_build(direct):
-    return direct()
-
-
-def _legacy_build(legacy):
-    return legacy()
-
-
 def build_direct(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, Any],
                  out_dir: Path, cfg: dict[str, Any] | None = None, *, resume: bool = False) -> dict[str, Any] | None:
     """The daily route's entry to direct_gen: a case dict assembled from the
     run (video, hook, packaging quote/description) instead of cases.json.
     Returns {file_path (the A control), candidates, manifest} or None."""
     from .pipeline import split_thumbnail_quote  # lazy: pipeline imports this module
-    if pkg.get("producer_brain"):
-        from .thumbnail_copy import require_review
-        require_review(pkg)
     sys.path.insert(0, str(ROOT / "tools"))
     import thumb_direct as TD  # noqa: E402
     white, yellow = split_thumbnail_quote(pkg)

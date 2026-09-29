@@ -817,8 +817,9 @@ in `spec/PACKAGING.md` § Titles — BOYD_EDITORIAL_V2 (one story only · promis
 real payoff · specific curiosity · "Judge Boyd" when her action is the hook ·
 plain spoken English · hard max 70, target 45–65 · no empty hype · title
 families · generate-score-select), with the machine-readable copy in
-`src/boydclips/editorial.py`, applied by `prompts/package_post.md` and
-validated by `tools/check_title.py`. Nathan, 2026-09-06: the title communicates
+`src/boydclips/editorial.py`, validated by `tools/check_title.py` (the
+old `prompts/package_post.md` packager was archived 2026-09-29; titles
+are written by `locked_packaging`). Nathan, 2026-09-06: the title communicates
 the most interesting change, conflict, reveal, decision, consequence or
 behaviour; the EVENT creates the excitement, not adjectives.
 
@@ -1601,7 +1602,6 @@ the selftest suite when a row lies.
 | `tools/skin_colour_fix.py` | WIRED | R56 - `tools/thumb_pipeline.py` (between HYPIR and the matte, writes `<who>_colour.png` and never overwrites `<who>_hypir.png`), `tools/verify_build.py` gate F (residual target), `tools/selftest_all.py` |
 | `tools/check_rules_refs.py` | WIRED | `tools/selftest_all.py` |
 | `tools/selftest_all.py` | WIRED | boyd-thumbnail skill; the runner itself |
-| `tools/check_thumbnail_text_workflow.py` | WIRED | `tools/selftest_all.py`; current semantic/hook review on daily legacy/direct/text-only routes, fixed-title and actual-pixel text-only experiment bindings, with missing, stale, weak-copy and artifact-drift negative controls. Semantic review is model judgment, not a measured CTR result or Nathan's taste approval. |
 | `tools/thumbeng/variety.py` | WIRED | boyd-thumbnail skill (R39). Its 0.30 limit rejects all five accepted builds (max pair 0.455) — a report, not a ship gate |
 | `tools/sidebar_sheet.py` | WIRED | boyd-thumbnail skill - the 168 px sheet is read into the chat with every build he is shown |
 | `tools/floor_stamp.py` | WIRED | `tools/thumb_pipeline.py` (`build()` stamps `_build_log.json["floor"]`), `tools/short_engine.py` (`build()` writes `<short>.floor.json`), `tools/selftest_all.py`; youtube-channel skill §1d runs `check` before posting |

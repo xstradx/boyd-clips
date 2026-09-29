@@ -238,8 +238,8 @@ every thumbnail rule with its checker.
 
 `docs/**` binds nothing. Codex-era documents (`AGENTS.md`, `docs/SOL-*.md`,
 `.unlazy/`, `docs/archive/codex-era/`) are history.
-`docs/SOL-PRODUCTION-CONTRACT.md` stays in place only because
-`src/boydclips/stage_context.py` loads its §4/§5 into prompts at runtime.
+`docs/SOL-PRODUCTION-CONTRACT.md` is history too; its loader
+(`stage_context.py`) was archived 2026-09-29.
 
 ### Standing rules
 

@@ -23,7 +23,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from boydclips import captions, censor, cta, diarize, layout, payoff_editor as editor, pipeline, readiness, render
+from boydclips import captions, censor, cta, diarize, layout, payoff_editor as editor, readiness, render
 from boydclips import short_align, short_tiles, short_validator
 from boydclips.config import load_config
 from boydclips.short_align import AWord
@@ -710,25 +710,6 @@ def test_mild_words_are_left_as_they_were_for_nathan_to_decide():
     """Recorded current behaviour, not a policy: these are NOT censored."""
     for word in ("ass", "damn", "hell", "piss", "hoe"):
         assert censor.censor(word) == word
-
-
-# ================================================================ 12. one live editor
-
-@pytest.mark.parametrize("value,route", [
-    (None, "banger"), ("banger", "banger"), ("payoff_first", "banger"), ("v2", "banger"), ("legacy", "banger"),
-    ("historical_v2", "v2"), ("historical_payoff_first", "v2"), ("historical_legacy", "legacy"),
-])
-def test_the_short_route_is_the_banger_editor_unless_an_old_one_is_named(value, route):
-    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
-    seen = []
-    pipe._short_banger = lambda *a: seen.append("banger")
-    pipe._short_v2 = lambda *a: seen.append(("v2", a[6].get("editor")))
-    pipe._short_legacy = lambda *a: seen.append("legacy")
-    cfg = {} if value is None else {"editor": value}
-    pipe._route_short(Path("s.mp4"), 0.0, {}, "k", {}, Path("."), cfg, None, None, None, {})
-    got = seen[0][0] if isinstance(seen[0], tuple) else seen[0]
-    assert got == route
-    assert CFG.require("output.short")["editor"] == "banger"
 
 
 # --- the example-driven brain edit (spec/REVERSE_EDIT.md stage 4) -------------

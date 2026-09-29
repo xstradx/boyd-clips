@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 import os
@@ -15,13 +14,10 @@ from typing import Any
 from .artifacts import require_file, require_thumbnail
 from .metadata import has_case_specific_tag
 
-# 2026-09-19 (Nathan: "make the thumbnail ... audit the court does them and
-# then a/b test what it says on the thumbnail"): a fourth thumbnail mode that
-# holds ONE picture and ONE video title constant and varies only the words.
-# The image and the title are the control, so the three pairs legitimately
-# share a single title — and only this explicitly verified mode, whose
-# wording was built into real files and re-checked, may do that.
-THUMBNAIL_TEXT_ONLY_MODE = "thumbnail_text_only"
+# Bundles from routes removed 2026-09-29 (Producer Brain, the V2/legacy Short
+# editors, the wording-only thumbnail experiment) are refused by name: rebuild
+# them on the current route rather than validate them against deleted code.
+LEGACY_ROUTE = "built by a route removed 2026-09-29 ({what}); rebuild it on the current route"
 
 # The rejected local compositor's cover layout name (packaging_art.COVER_LAYOUT),
 # kept as a string so readiness does not import the compositor. Its records
@@ -272,13 +268,13 @@ def _case_key(longform: dict[str, Any] | None, short: dict[str, Any]) -> str:
     return case_key
 
 
-def _require_qc(data: dict[str, Any], *, allow_historical_models: bool = False) -> None:
+def _require_qc(data: dict[str, Any]) -> None:
     blockers = (data.get("editorial_review") or {}).get("blockers") or []
     if blockers:
         raise ReadinessError("editorial review has unresolved blockers: " + "; ".join(map(str, blockers)))
     want_model = _configured_model("analysis.model")
     got_model = str((data.get("models") or {}).get("analysis_model") or "")
-    if got_model != want_model and not allow_historical_models:
+    if got_model != want_model:
         raise ReadinessError(
             f"production reasoning model is {got_model or 'unrecorded'}, "
             f"but this project is configured for {want_model}"
@@ -290,52 +286,8 @@ def _require_qc(data: dict[str, Any], *, allow_historical_models: bool = False) 
     short_editor = data.get("short_editor") or {}
     if not bool(short_editor.get("ok")):
         raise ReadinessError("Short editor did not pass")
-    producer_source = short_editor.get("producer_brain_source")
-    if producer_source:
-        from .producer_brain import PROMPT_NAME, PROMPT_VERSION
-        from .shorts_editor import producer_alignment
-
-        versions = (data.get("models") or {}).get("prompt_versions") or {}
-        if versions.get(PROMPT_NAME) != PROMPT_VERSION:
-            raise ReadinessError("bundle did not use the current Producer Brain prompt")
-        alignment = short_editor.get("producer_alignment") or {}
-        source_segments = short_editor.get("source_segments") or []
-        if not source_segments:
-            raise ReadinessError("rendered Short is missing its source edit timeline")
-        words = None
-        producer = (data.get("packaging") or {}).get("producer_brain") or {}
-        evidence = producer.get("case_source") or {}
-        if evidence:
-            from .transcribe import Transcript
-
-            transcript_path = Path(str(evidence.get("transcript_path") or ""))
-            if not transcript_path.is_absolute():
-                transcript_path = Path(__file__).resolve().parents[2] / transcript_path
-            if sha256_file(transcript_path) != evidence.get("transcript_sha256"):
-                raise ReadinessError("Producer transcript hash changed")
-            transcript = Transcript.from_json(transcript_path.read_text(encoding="utf-8"))
-            if transcript.video_id != (data.get("source") or {}).get("video_id"):
-                raise ReadinessError("Producer transcript belongs to a different source")
-            if producer_source.get("sequence") != (producer.get("short_plan") or {}).get("sequence"):
-                raise ReadinessError("Short source sequence differs from the Producer plan")
-            words = transcript.words
-        recomputed = producer_alignment(source_segments, producer_source, words)
-        if not bool(alignment.get("ok")) or not recomputed["ok"]:
-            raise ReadinessError("rendered Short does not execute the approved Producer Short plan")
-        if words is not None:
-            from . import render, shorts_editor
-
-            audio = short_editor.get("silence_evidence") or {}
-            source_path = Path(str(audio.get("source_path") or ""))
-            if sha256_file(source_path) != audio.get("source_sha256"):
-                raise ReadinessError("Short audio source hash changed")
-            silences = render.detect_silences(source_path, noise_db=-30.0, min_silence_s=0.30)
-            checks = shorts_editor.producer_silence_checks(
-                [render.Segment(float(a), float(b)) for a, b in source_segments],
-                producer_source, silences, float(audio.get("offset_s", 0.0)),
-            )
-            if any(not check["ok"] for check in checks):
-                raise ReadinessError("Short cut removes unverified audio from a transcript gap")
+    if short_editor.get("producer_brain_source"):
+        raise ReadinessError(LEGACY_ROUTE.format(what="Producer Brain Short plan"))
     render_qc = short_editor.get("render_qc") or []
     if not render_qc or any(not bool(check.get("ok")) for check in render_qc):
         raise ReadinessError("Short render QC did not pass")
@@ -360,143 +312,7 @@ def _thumbnail_mode(data: dict[str, Any]) -> str:
     return str(thumbnail.get("mode") or "")
 
 
-def _text_only_receipt_path(thumbnail: dict[str, Any], manifest_dir: Path | None) -> Path:
-    """Where the built text-only experiment receipt lives, per the manifest.
-
-    The manifest records a PATH, not the receipt body: readiness re-opens the
-    actual JSON and the actual images rather than trusting a copy embedded in
-    the bundle.
-    """
-    raw: Any = None
-    for key in ("receipt_path", "receipt", "manifest_path", "manifest", "experiment_receipt"):
-        value = thumbnail.get(key)
-        if isinstance(value, dict):
-            value = value.get("path")
-        if value:
-            raw = value
-            break
-    if not raw:
-        raise ReadinessError(
-            "thumbnail_text_only mode requires the manifest to record its experiment "
-            "receipt path (thumbnail.receipt_path)"
-        )
-    path = Path(str(raw))
-    if not path.is_absolute() and manifest_dir is not None:
-        beside = Path(manifest_dir) / path
-        if beside.is_file():
-            return beside
-    return path
-
-
-def _read_text_only_receipt(
-    thumbnail: dict[str, Any], manifest_dir: Path | None,
-) -> tuple[Path, dict[str, Any]]:
-    from .thumbnail_text_test import RECEIPT_TYPE
-
-    path = _text_only_receipt_path(thumbnail, manifest_dir)
-    if not path.is_file():
-        raise ReadinessError(f"text-only experiment receipt is missing: {path}")
-    try:
-        receipt = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ReadinessError(f"text-only experiment receipt is not readable JSON: {path}") from exc
-    if not isinstance(receipt, dict):
-        raise ReadinessError(f"text-only experiment receipt must be a JSON object: {path}")
-    if receipt.get("receipt_type") != RECEIPT_TYPE:
-        raise ReadinessError(
-            f"thumbnail receipt {path} is {receipt.get('receipt_type')!r}, not {RECEIPT_TYPE!r}"
-        )
-    return path, receipt
-
-
-def _text_only_model(thumbnail: dict[str, Any]) -> str:
-    for key in ("model", "direction_model", "orchestration_model"):
-        value = thumbnail.get(key)
-        if value:
-            return str(value)
-    return ""
-
-
-def _problem_summary(problems: Any) -> str:
-    parts: list[str] = []
-    for row in list(problems or [])[:5]:
-        if isinstance(row, dict):
-            parts.append(f"{row.get('code')}: {row.get('detail')}")
-        else:
-            parts.append(str(row))
-    return "; ".join(parts)
-
-
-def _pair_yellow(pair: dict[str, Any]) -> str:
-    """The substring the pair renders in the house key-phrase yellow."""
-    for key in ("thumbnail_yellow", "thumbnail_emphasis", "emphasis", "yellow"):
-        value = pair.get(key)
-        if value:
-            return str(value).strip()
-    return ""
-
-
-def _require_text_only_candidates(
-    thumbnail: dict[str, Any], *,
-    allow_historical_models: bool = False,
-    manifest_dir: Path | None = None,
-) -> dict[str, str]:
-    """One shared image, three wordings: verify the block and the printed files.
-
-    The heavy re-validation of the experiment itself (base, font, editable
-    layers, fresh re-render of each headline) runs in
-    `_require_packaging_pairs`, which also owns the binding between the
-    receipt's words and the packaging pairs. Here readiness proves the block
-    is complete, names this project's configured model, has a real receipt,
-    and points at the exact three images that receipt rendered.
-    """
-    if thumbnail.get("complete") is not True:
-        raise ReadinessError("thumbnail output is not a complete text-only A/B/C session")
-    want_model = _configured_model("packaging.thumbnail.direct.model")
-    got_model = _text_only_model(thumbnail)
-    if got_model != want_model and not allow_historical_models:
-        raise ReadinessError(
-            f"thumbnail session was orchestrated by {got_model or 'an unrecorded model'}, "
-            f"but this project is configured for {want_model}"
-        )
-    _receipt_file, receipt = _read_text_only_receipt(thumbnail, manifest_dir)
-    candidates = thumbnail.get("candidates") or {}
-    if set(candidates) != {"A", "B", "C"}:
-        raise ReadinessError("text-only thumbnail bundle requires A, B and C candidates")
-    variants: dict[str, dict[str, Any]] = {
-        str(record.get("label")): record
-        for record in (receipt.get("variants") or [])
-        if isinstance(record, dict)
-    }
-    if set(variants) != {"A", "B", "C"}:
-        raise ReadinessError("the experiment receipt does not carry exactly A, B and C variants")
-    resolved: dict[str, str] = {}
-    for label in "ABC":
-        try:
-            path = require_thumbnail(Path(candidates[label])).resolve()
-        except RuntimeError as exc:
-            raise ReadinessError(str(exc)) from exc
-        recorded = str(variants[label].get("png_path") or "")
-        if not recorded or Path(recorded).resolve() != path:
-            raise ReadinessError(
-                f"thumbnail candidate {label} is {path}, but the experiment receipt "
-                f"rendered {recorded or 'no recorded path'} — the manifest is not "
-                "pointing at the images that were tested"
-            )
-        if variants[label].get("png_sha256") != sha256_file(path):
-            raise ReadinessError(
-                f"thumbnail candidate {label} is not the file the experiment receipt recorded"
-            )
-        resolved[label] = str(path)
-    if len(set(resolved.values())) != 3:
-        raise ReadinessError("text-only A/B/C candidates must be three different images")
-    return resolved
-
-
-def _require_candidates(
-    thumbnail: dict[str, Any], *, allow_historical_models: bool = False,
-    manifest_dir: Path | None = None,
-) -> dict[str, str]:
+def _require_candidates(thumbnail: dict[str, Any]) -> dict[str, str]:
     mode = str(thumbnail.get("mode") or "")
     from . import cover_gen, locked_packaging
     if mode == cover_gen.MODE:
@@ -530,7 +346,7 @@ def _require_candidates(
             raise ReadinessError("thumbnail output is not a complete direct A/B/C session")
         want_model = _configured_model("packaging.thumbnail.direct.model")
         got_model = str(thumbnail.get("model") or "")
-        if got_model != want_model and not allow_historical_models:
+        if got_model != want_model:
             raise ReadinessError(
                 f"thumbnail session was orchestrated by {got_model or 'an unrecorded model'}, "
                 f"but this project is configured for {want_model}"
@@ -547,11 +363,8 @@ def _require_candidates(
             resolved[label] = str(path)
         return resolved
 
-    if mode == THUMBNAIL_TEXT_ONLY_MODE:
-        return _require_text_only_candidates(
-            thumbnail, allow_historical_models=allow_historical_models,
-            manifest_dir=manifest_dir,
-        )
+    if mode == "thumbnail_text_only":
+        raise ReadinessError(LEGACY_ROUTE.format(what="wording-only thumbnail experiment"))
 
     # Local compositor (`packaging.thumbnail.mode: legacy`). It produces ONE
     # finished image from the video itself and no A/B/C generated candidates —
@@ -642,168 +455,7 @@ def _require_cover_review(short: dict[str, Any]) -> None:
         raise ReadinessError("Short vertical thumbnail needs full-size and phone-size visual review")
 
 
-def _review_package_for_copy(
-    packaging: dict[str, Any], *, allow_historical_models: bool = False,
-) -> dict[str, Any]:
-    """The package body the meaning review is hashed against.
-
-    The historical receipt is the current semantic review. Keep the recorded
-    copy review and all of its content/rendered-byte checks, but do not require
-    its historical model name to equal today's.
-    """
-    if not allow_historical_models:
-        return packaging
-    package_for_copy = copy.deepcopy(packaging)
-    report = package_for_copy.get("thumbnail_copy_review") or {}
-    if report:
-        from .config import load_config
-
-        report["model"] = str(load_config().require("packaging.thumbnail.direct.model"))
-    return package_for_copy
-
-
-def _require_semantic_copy_review(
-    packaging: dict[str, Any], *, allow_historical_models: bool = False,
-) -> None:
-    """The mechanical experiment receipt is not the semantic review.
-
-    `thumbnail_text_test` records that source evidence was SUPPLIED, explicitly
-    never that it was verified. The words still have to clear the current
-    meaning/hook review before the bundle can move.
-    """
-    from .thumbnail_copy import CopyReviewError, require_review
-
-    if not isinstance(packaging.get("thumbnail_copy_review"), dict) or not packaging.get("thumbnail_copy_review"):
-        raise ReadinessError(
-            "thumbnail_text_only requires the current semantic copy review "
-            "(packaging.thumbnail_copy_review): the word-experiment receipt only "
-            "records that source evidence was supplied, never that it was verified"
-        )
-    try:
-        require_review(
-            _review_package_for_copy(packaging, allow_historical_models=allow_historical_models)
-        )
-    except CopyReviewError as exc:
-        raise ReadinessError(str(exc)) from exc
-
-
-def _require_text_only_experiment(
-    data: dict[str, Any], packaging: dict[str, Any], *,
-    manifest_dir: Path | None = None,
-) -> dict[str, Any]:
-    """Re-open the Audit-the-Court wording experiment and bind it to the packaging."""
-    from .thumbnail_text_test import validate_experiment
-
-    thumbnail = _outputs(data)[2]
-    receipt_path, receipt = _read_text_only_receipt(thumbnail, manifest_dir)
-    experiment = packaging.get("thumbnail_experiment")
-    if not isinstance(experiment, dict) or not experiment:
-        raise ReadinessError(
-            "thumbnail_text_only requires packaging.thumbnail_experiment to name the "
-            "fixed title and the shared base image"
-        )
-    if str(experiment.get("type") or "") != THUMBNAIL_TEXT_ONLY_MODE:
-        raise ReadinessError(
-            "packaging.thumbnail_experiment.type is "
-            f"{experiment.get('type')!r}, not {THUMBNAIL_TEXT_ONLY_MODE!r}"
-        )
-    fixed_title = " ".join(str(experiment.get("fixed_title") or "").split())
-    if not fixed_title:
-        raise ReadinessError(
-            "packaging.thumbnail_experiment is missing the fixed video title the test held constant"
-        )
-    if fixed_title.lower() != " ".join(str(receipt.get("fixed_title") or "").split()).lower():
-        raise ReadinessError(
-            f"the experiment receipt was built with title {receipt.get('fixed_title')!r}, "
-            f"not the recorded fixed title {experiment.get('fixed_title')!r}"
-        )
-    base_sha = str(experiment.get("base_sha256") or "").strip().lower()
-    if len(base_sha) != 64 or any(char not in "0123456789abcdef" for char in base_sha):
-        raise ReadinessError(
-            "packaging.thumbnail_experiment.base_sha256 must be the sha256 of the shared base image"
-        )
-    receipt_base = receipt.get("base") if isinstance(receipt.get("base"), dict) else {}
-    if str(receipt_base.get("sha256") or "").strip().lower() != base_sha:
-        raise ReadinessError(
-            "the experiment receipt was built on a different base image than "
-            "packaging.thumbnail_experiment records (base_sha256 does not match)"
-        )
-    report = validate_experiment(receipt_path)
-    if not isinstance(report, dict):
-        raise ReadinessError("text-only thumbnail experiment validation returned no verdict")
-    problems = report.get("errors") or report.get("failures") or []
-    if report.get("ok") is not True or problems:
-        raise ReadinessError(
-            "text-only thumbnail experiment failed re-validation against its own files: "
-            + (_problem_summary(problems) or "no detail")
-        )
-    return receipt
-
-
-def _require_text_only_pairs(
-    data: dict[str, Any], packaging: dict[str, Any], pairs: dict[str, dict[str, Any]],
-    titles: list[str], *, allow_historical_models: bool = False,
-    manifest_dir: Path | None = None,
-) -> None:
-    """Bind the packaging pairs to the wording that was actually rendered.
-
-    Nathan, 2026-09-19: hold the picture and the video title, vary the words.
-    The three pairs therefore share the one fixed title, and the words they
-    ship must be the words re-verified in the tested images — not a parallel
-    description of them.
-    """
-    from .thumbnail_copy import copy_words
-
-    _require_semantic_copy_review(packaging, allow_historical_models=allow_historical_models)
-    receipt = _require_text_only_experiment(data, packaging, manifest_dir=manifest_dir)
-    experiment = packaging["thumbnail_experiment"]
-    fixed_title = " ".join(str(experiment.get("fixed_title") or "").split()).lower()
-    variants: dict[str, dict[str, Any]] = {
-        str(record.get("label")): record
-        for record in (receipt.get("variants") or [])
-        if isinstance(record, dict)
-    }
-    for index, label in enumerate("ABC"):
-        if titles[index] != fixed_title:
-            raise ReadinessError(
-                f"packaging pair {label} title {pairs[label].get('title')!r} is not the one "
-                f"fixed title of the text-only experiment ({experiment.get('fixed_title')!r})"
-            )
-        pair_text = str(pairs[label].get("thumbnail_text") or "")
-        delivered = str(variants.get(label, {}).get("text") or "")
-        if not copy_words(pair_text):
-            raise ReadinessError(f"packaging pair {label} is missing its thumbnail wording")
-        if copy_words(pair_text) != copy_words(delivered):
-            raise ReadinessError(
-                f"packaging pair {label} wording {pair_text!r} is not the wording rendered "
-                f"and re-verified in the tested image ({delivered!r})"
-            )
-        yellow = _pair_yellow(pairs[label])
-        if not yellow:
-            raise ReadinessError(
-                f"packaging pair {label} is missing the yellow key-phrase substring it renders"
-            )
-        if yellow not in pair_text:
-            if yellow.lower() in pair_text.lower():
-                raise ReadinessError(
-                    f"packaging pair {label} yellow {yellow!r} matches only case-insensitively; "
-                    "pass the exact substring that is rendered"
-                )
-            raise ReadinessError(
-                f"packaging pair {label} yellow {yellow!r} is not part of its thumbnail wording"
-            )
-        rendered_yellow = " ".join(str(variants.get(label, {}).get("emphasis") or "").split())
-        if " ".join(yellow.split()) != rendered_yellow:
-            raise ReadinessError(
-                f"packaging pair {label} yellow {yellow!r} is not the yellow run rendered in the "
-                f"tested image ({rendered_yellow!r})"
-            )
-
-
-def _require_packaging_pairs(
-    data: dict[str, Any], *, allow_historical_models: bool = False,
-    manifest_dir: Path | None = None,
-) -> dict[str, dict[str, Any]]:
+def _require_packaging_pairs(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     packaging = data.get("packaging") or {}
     thumbnail_mode = _thumbnail_mode(data)
     from . import locked_packaging
@@ -824,7 +476,7 @@ def _require_packaging_pairs(
         from . import cover_gen
         if thumbnail_mode not in (locked_packaging.VERSION, cover_gen.MODE):
             raise ReadinessError("locked packaging cannot use an old or wording-only thumbnail layout")
-        _require_candidates(thumbnail, manifest_dir=manifest_dir)
+        _require_candidates(thumbnail)
         fields = ("title", "thumbnail_text", "thumbnail_yellow", "thumbnail_yellow_words")
         if thumbnail_mode == locked_packaging.VERSION:
             fields += ("layout",)
@@ -834,37 +486,8 @@ def _require_packaging_pairs(
                 if record.get(field) != pair[field]:
                     raise ReadinessError(f"thumbnail {label} does not match its locked {field}")
         return pairs
-    # The text-only route requires the semantic review unconditionally (below),
-    # so it does not depend on a Producer Brain plan being present; packages
-    # that do carry one keep the existing scoped behaviour.
-    if packaging.get("producer_brain") and thumbnail_mode != THUMBNAIL_TEXT_ONLY_MODE:
-        from .thumbnail_copy import CopyReviewError, require_rendered_copy
-        thumbnail = _outputs(data)[2]
-        package_for_copy = _review_package_for_copy(
-            packaging, allow_historical_models=allow_historical_models,
-        )
-        if str(thumbnail.get("mode") or "") == "direct_gen":
-            try:
-                require_rendered_copy(package_for_copy, thumbnail)
-            except CopyReviewError as exc:
-                raise ReadinessError(str(exc)) from exc
-        else:
-            # Bind the reviewed words to image bytes only where generated images
-            # exist. The legacy compositor writes ONE image and no per-concept
-            # candidates, so there are no A/B/C bytes to bind; the three pairs
-            # are still required in full below, and validate_candidate_bundle
-            # reports the missing generated set as a note instead of passing it
-            # off as a complete direct session. The review itself is NOT
-            # optional here (2026-09-19, Nathan: "the words in the thumbnail
-            # kinda suck you need to make a permament fix for that"): the
-            # pipeline now runs it before the legacy compositor too, so an absent
-            # or stale report is a live contradiction rather than a recorded gap.
-            from .thumbnail_copy import CopyReviewError, require_review
-
-            try:
-                require_review(package_for_copy)
-            except CopyReviewError as exc:
-                raise ReadinessError(str(exc)) from exc
+    if packaging.get("producer_brain"):
+        raise ReadinessError(LEGACY_ROUTE.format(what="Producer Brain packaging"))
     rows = packaging.get("packaging_pairs") or []
     if not isinstance(rows, list) or len(rows) != 3:
         raise ReadinessError("packaging requires exactly three A/B/C title-thumbnail pairs")
@@ -874,15 +497,7 @@ def _require_packaging_pairs(
     titles = [" ".join(str(pairs[label].get("title") or "").lower().split()) for label in "ABC"]
     if any(not title for title in titles):
         raise ReadinessError("A/B/C titles must be present and genuinely distinct")
-    if thumbnail_mode == THUMBNAIL_TEXT_ONLY_MODE:
-        # Scoped override: the verified text-only experiment holds the video
-        # title constant, so its three pairs carry ONE fixed title. Every other
-        # mode still owes three genuinely distinct titles (below).
-        _require_text_only_pairs(
-            data, packaging, pairs, titles,
-            allow_historical_models=allow_historical_models, manifest_dir=manifest_dir,
-        )
-    elif len(set(titles)) != 3:
+    if len(set(titles)) != 3:
         raise ReadinessError("A/B/C titles must be present and genuinely distinct")
     short_title = " ".join(str(packaging.get("short_title") or "").split())
     if not 50 <= len(short_title) <= 70:
@@ -968,8 +583,8 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
     if longform is None:
         raise ReadinessError("approval requires a long-form output")
     _require_qc(data)
-    candidates = _require_candidates(thumbnail, manifest_dir=manifest_path.parent)
-    pairs = _require_packaging_pairs(data, manifest_dir=manifest_path.parent)
+    candidates = _require_candidates(thumbnail)
+    pairs = _require_packaging_pairs(data)
     _require_publishable_thumbnails(data)
     selected_label = str(selected_label or "").upper()
     if set(candidates) != {"A", "B", "C"}:
@@ -1000,37 +615,16 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
             "thumbnail": candidates[selected_label], "manifest_path": str(manifest_path.resolve())}
 
 
-def validate_candidate_bundle(
-    manifest_path: Path, *, probe: bool = True,
-    historical_receipt: dict[str, Any] | None = None,
-) -> dict[str, Any]:
+def validate_candidate_bundle(manifest_path: Path, *, probe: bool = True) -> dict[str, Any]:
     """Prove a rendered review candidate is complete without approving it."""
     manifest_path = Path(manifest_path)
     data = _read(manifest_path)
-    allow_historical_models = historical_receipt is not None
-    if allow_historical_models:
-        from . import historical_review
-
-        try:
-            historical = historical_review.require_receipt(
-                manifest_path, historical_receipt, data=data,
-            )
-        except historical_review.HistoricalReviewError as exc:
-            raise ReadinessError(str(exc)) from exc
     longform, short, thumbnail = _outputs(data)
-    _require_qc(data, allow_historical_models=allow_historical_models)
-    candidates = _require_candidates(
-        thumbnail, allow_historical_models=allow_historical_models,
-        manifest_dir=manifest_path.parent,
-    )
-    _require_packaging_pairs(
-        data, allow_historical_models=allow_historical_models,
-        manifest_dir=manifest_path.parent,
-    )
+    _require_qc(data)
+    candidates = _require_candidates(thumbnail)
+    _require_packaging_pairs(data)
     _verify_integrity(data)
-    _require_vertical_short_thumbnail(
-        short, allow_historical_models=allow_historical_models,
-    )
+    _require_vertical_short_thumbnail(short)
     if probe:
         if longform is not None:
             probe_video(Path(longform["file_path"]))
@@ -1055,30 +649,12 @@ def validate_candidate_bundle(
             "thumbnail mode is legacy: one composited image was produced "
             f"({candidates.get('L', 'unknown')}); no A/B/C generated candidates exist"
         )
-    if _thumbnail_mode(data) == THUMBNAIL_TEXT_ONLY_MODE:
-        notes.append(
-            "thumbnail experiment is wording-only against one shared base and one fixed "
-            "video title; preparing the three images is not a live YouTube Studio A/B "
-            "test, and no platform experiment state or result has been verified here"
-        )
-    if not ((data.get("packaging") or {}).get("thumbnail_copy_review")):
-        notes.append(
-            "no thumbnail meaning review (it is written by the direct A/B/C session); "
-            "the three title-thumbnail pairs are transcript-checked but their wording "
-            "was not reviewed by a model"
-        )
-    if allow_historical_models:
-        notes.append(
-            "historical model provenance is retained; candidate use is covered by "
-            "an exact current-review receipt, not human editorial approval"
-        )
     return {
         "ready": True,
         "case_key": case_key,
         "manifest_path": str(manifest_path.resolve()),
         "thumbnails": candidates,
         "notes": notes,
-        **({"historical_review": historical} if allow_historical_models else {}),
     }
 
 
@@ -1099,7 +675,7 @@ def _require_editorial_clearance(short: dict[str, Any]) -> None:
 
 
 def _require_vertical_short_thumbnail(
-    short: dict[str, Any], *, allow_historical_models: bool = False,
+    short: dict[str, Any],
 ) -> None:
     """Candidate-stage checks for the Short cover: technical, not the human look.
 
@@ -1138,7 +714,7 @@ def _require_vertical_short_thumbnail(
         raise ReadinessError("Short vertical thumbnail is not bound to the current Short")
     want_model = _configured_model("packaging.thumbnail.direct.model")
     fixed_reference = vertical.get('layout') == LEGACY_COVER_LAYOUT and bool(vertical.get('source_faces'))
-    if not fixed_reference and vertical.get("direction_model") != want_model and not allow_historical_models:
+    if not fixed_reference and vertical.get("direction_model") != want_model:
         raise ReadinessError(
             f"Short vertical thumbnail direction model is "
             f"{vertical.get('direction_model') or 'unrecorded'}, not the configured {want_model}"
@@ -1168,8 +744,8 @@ def validate_publish_bundle(
     if str(saved_short.get("clip_id")) != str(short.get("clip_id")):
         raise ReadinessError("requested Short clip id does not match manifest")
     _require_qc(data)
-    candidates = _require_candidates(thumbnail, manifest_dir=manifest_path.parent)
-    pairs = _require_packaging_pairs(data, manifest_dir=manifest_path.parent)
+    candidates = _require_candidates(thumbnail)
+    pairs = _require_packaging_pairs(data)
     _require_publishable_thumbnails(data)
     selection = thumbnail.get("selection") or {}
     selected_label = str(selection.get("label") or "")

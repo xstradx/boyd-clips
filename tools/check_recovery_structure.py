@@ -68,7 +68,6 @@ REQUIRED_FILES = (
     "docs/SOL-PRODUCTION-CONTRACT.md",
     "docs/SOL-CLOSEOUT-QUEUE.md",
     "bench/bench.json",
-    "src/boydclips/stage_context.py",
     "docs/PIPELINE-ARCHITECTURE-AND-LEARNING-LAYER.md",
     ".codex/config.toml",
 )

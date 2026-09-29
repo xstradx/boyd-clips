@@ -131,12 +131,9 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
 
     def fake_short(source, offset, case, key, pkg, review_dir, cfg, crop, bg_crop, transcript, result):
         # reaching _short_banger IS the check: one editor, no sentencing-regex pick (2026-09-28)
-        assert cfg["wrapper"] == {"enabled": False}
-        assert cfg.get("cta") != {"enabled": False}   # no force-disable; the end card is render_short's own stage
         assert cfg["captions"]["rail"]["mode"] == "karaoke"
         assert cfg["captions"]["rail"]["active_color"] == "&H000000FF"
         assert cfg["punch_ins"]["enabled"] is True
-        assert "approved_narrated_intro" not in case
         assert "approved_vertical_thumbnail" not in case
         short_path.write_bytes(b"short")
         result["short"] = {"file_path": str(short_path), "title": pkg.get("short_title"),

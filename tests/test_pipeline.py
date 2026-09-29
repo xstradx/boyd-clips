@@ -40,7 +40,7 @@ UNSUPPORTED_SCHEMA_KEYS = {
 
 
 def test_prompts_parse_and_version():
-    for name in ("segment_cases", "score_cases", "package_post"):
+    for name in ("segment_cases", "score_cases"):
         version, system, user = prompt_text(name)
         assert version != "unknown", f"{name} has no version in front matter"
         assert len(system) > 500, f"{name} system section suspiciously short"
@@ -57,11 +57,6 @@ def test_prompt_templates_format_without_raising():
         "score_cases": dict(
             video_title="t", docket_date="2026-08-06", source_url="u",
             cases_json="[]", transcript="[00:00:00] hello",
-        ),
-        "package_post": dict(
-            spec_version="1.0.0", court="c", docket_date="2026-08-06",
-            source_url="u", start_timestamp="00:01:00",
-            case_json="{}", case_transcript="hello",
         ),
     }
     for name, kwargs in fields.items():
@@ -89,7 +84,6 @@ def test_rubric_weights_match_prompt():
     from boydclips import editorial
     weights = CFG.require("analysis.rubric_weights")
     assert dict(weights) == dict(editorial.DIMENSIONS), "config rubric_weights != editorial.DIMENSIONS"
-    assert editorial.RULESET in prompt_text("package_post")[0]
     assert editorial.RULESET in prompt_text("judge_moments")[0]
 
 
@@ -110,7 +104,6 @@ def test_schemas_use_only_supported_keywords():
     for name, schema in (
         ("SEGMENT", analyze.SEGMENT_SCHEMA),
         ("SCORE", analyze.SCORE_SCHEMA),
-        ("PACKAGE", analyze.PACKAGE_SCHEMA),
     ):
         for path, node in _walk(schema):
             bad = UNSUPPORTED_SCHEMA_KEYS & set(node.keys())
@@ -123,7 +116,6 @@ def test_schema_objects_are_strict():
     for name, schema in (
         ("SEGMENT", analyze.SEGMENT_SCHEMA),
         ("SCORE", analyze.SCORE_SCHEMA),
-        ("PACKAGE", analyze.PACKAGE_SCHEMA),
     ):
         for path, node in _walk(schema):
             if node.get("type") != "object":
@@ -140,7 +132,7 @@ def test_schema_objects_are_strict():
 
 
 def test_schemas_are_json_serializable():
-    for schema in (analyze.SEGMENT_SCHEMA, analyze.SCORE_SCHEMA, analyze.PACKAGE_SCHEMA):
+    for schema in (analyze.SEGMENT_SCHEMA, analyze.SCORE_SCHEMA):
         json.loads(json.dumps(schema))
 
 
@@ -201,25 +193,6 @@ def test_repeat_defendant_is_only_a_tie_breaker():
     from boydclips import editorial
     assert not editorial.prefer_repeat(88, 79), "an 88 one-off must beat a 79 repeat"
     assert editorial.prefer_repeat(80, 78)
-
-
-def test_title_trimming():
-    assert len(analyze._trim_title("word " * 60, 90)) <= 90
-    assert analyze._trim_title("short title", 90) == "short title"
-    assert not analyze._trim_title("a" * 50 + " bbbb", 52).endswith(",")
-
-
-def test_quote_verification_ignores_punctuation():
-    body = "well thats just trifling and why are eight"
-    # Auto-captions drop apostrophes inconsistently; both spellings must match.
-    assert analyze._quote_appears("That's just trifling!", body)
-    assert analyze._quote_appears("thats just trifling", body)
-    assert analyze._quote_appears("That’s just trifling", body), "curly apostrophe"
-    # And the reverse: apostrophe in the transcript, none in the quote.
-    assert analyze._quote_appears("dont do that", "you dont do that again")
-    assert analyze._quote_appears("don't do that", "you don't do that again")
-    # A hallucinated quote must still be caught.
-    assert not analyze._quote_appears("I sentence you to ten years", body)
 
 
 # ---------------------------------------------------------------- segments
@@ -925,37 +898,6 @@ def test_safety_rule_ids_match_the_spec():
 
 
 # ------------------------------------------------- packaging / thumbnail wire
-
-
-def test_package_schema_carries_the_yellow_split():
-    """publish.py attaches thumbnail_quote.jpg and the renderer needs to know
-    which half is yellow. If the schema loses the field the renderer silently
-    falls back to a midpoint split and the house style quietly stops being the
-    house style."""
-    props = analyze.PACKAGE_SCHEMA["properties"]
-    assert "thumbnail_quote_yellow" in props
-    assert "thumbnail_quote_yellow" in analyze.PACKAGE_SCHEMA["required"]
-
-
-def test_package_prompt_states_the_thumbnail_contract():
-    """The thumbnail pair has a relationship JSON Schema cannot express —
-    `thumbnail_quote_yellow` must be a verbatim SUFFIX of `thumbnail_quote`.
-    Structure alone will not get that right, so the prompt has to say it. If
-    this drifts, the split silently degrades to a word-count midpoint.
-
-    Scoped to that pair deliberately. `longform_title`, `short_title` and
-    `guilt_posture_check` are not named in the prompt either — they are carried
-    by the schema and described in prose, which has worked — so asserting a
-    naming convention across every field would be inventing a standard this
-    repo does not hold.
-    """
-    # prompt_text returns only the USER half; this contract lives in SYSTEM.
-    text = (ROOT / "prompts" / "package_post.md").read_text(encoding="utf-8")
-    assert "thumbnail_quote_yellow" in text
-    assert "suffix" in text.lower(), (
-        "package_post.md no longer states that the yellow half must be a "
-        "verbatim suffix — split_thumbnail_quote will fall back to a midpoint"
-    )
 
 
 def test_thumbnail_quote_splits_on_a_real_suffix():
@@ -1783,427 +1725,6 @@ _LEGACY_CAP_STYLE = {"slot_margins": {"defendant": 1020, "boyd": 700}, "margin_v
                      "max_lines": 2, "max_words_per_card": 3, "max_chars_per_line": 13, "uppercase": True,
                      "animation": "pop_color"}
 _TILES = {"boyd": "bottom", "defendant": "top"}
-
-
-def _v2_plan(script=_EXCHANGE, money_word="library,", cfg=None, case_over=None, t0=100.0, gaps=None,
-             tiles=_TILES, quote=None):
-    from boydclips import shorts_editor as se
-    words, end = _script_words(script, t0=t0, gaps=gaps)
-    case = {"start_s": t0 - 5.0, "end_s": end + 5.0, "shortable": True, "editorial": {}}
-    if money_word:
-        mm = next(w.t for w in words if w.w.lstrip(">") == money_word)
-        case["editorial"] = {"money_moment_s": mm, "money_moment": quote or "run towards your local library"}
-    case.update(case_over or {})
-    c = {"min_score": 40}
-    c.update(cfg or {})
-    plan = se.plan_short(case, "vid:95", words, c, _CAP_STYLE, tile_map=tiles)
-    return plan, words, case
-
-
-def test_short_v2_plan_is_bound_to_its_case():
-    from boydclips import shorts_editor as se
-    plan, _w, case = _v2_plan()
-    assert plan.ok, plan.refusal
-    assert plan.case_key == plan.source_case_key == "vid:95"
-    lo, hi = case["start_s"], case["end_s"]
-    assert all(lo <= s.start_s and s.end_s <= hi for s in plan.segments)
-    se.verify_same_case(plan, "vid:95", case)
-    with pytest.raises(se.ShortPlanError):
-        se.verify_same_case(plan, "vid:4000", case)
-    with pytest.raises(se.ShortPlanError):
-        se.verify_same_case(plan, "vid:95", {"start_s": 1000.0, "end_s": 2000.0})
-    assert plan.as_dict()["source_case_key"] == "vid:95"
-
-
-def test_short_v2_executes_validated_producer_sequence_before_keyword_search():
-    from boydclips import shorts_editor as se
-    words, _end = _script_words(_EXCHANGE, wps=0.5)
-    start_s = next(word.t for word in words if word.w == ">>So")
-    end_s = words[-1].t
-    case = {
-        "start_s": start_s,
-        "end_s": end_s,
-        "shortable": True,
-        "editorial": {},
-        "producer_short_plan": {
-            "decision": "MAKE",
-            "chronology_strategy": "chronological",
-            "hook_start_s": start_s,
-            "hook_end_s": end_s,
-            "sequence": [{
-                "edit_order": 1,
-                "source_order": 1,
-                "role": "hook_context_turn_payoff",
-                "start_s": start_s,
-                "end_s": end_s,
-                "quote": " ".join(word.w for word in words if start_s <= word.t <= end_s),
-            }],
-        },
-    }
-
-    plan = se.plan_short(case, "vid:95", words, {"min_score": 40}, _CAP_STYLE, tile_map=_TILES)
-
-    assert plan.ok, plan.refusal
-    assert "executed validated Producer Brain sequence" in " ".join(plan.notes)
-    assert "alternatives:" in se.describe(plan)
-    assert next(g for g in plan.qc if g["gate"] == "producer_alignment")["ok"]
-    assert plan.segments[0].start_s <= start_s + 0.2
-    assert plan.segments[-1].end_s >= end_s - 0.8
-    assert next(beat for beat in plan.beats if beat["role"] == "payoff")
-
-    # The Producer path honours the hook floor too — it used to run QC without
-    # any per-dimension floor, so an approved-but-weak opening shipped.
-    floor = next(g for g in plan.qc if g["gate"] == "hook_floor")
-    assert floor["ok"] and floor["critical"], floor
-    strict = se.plan_short(case, "vid:95", words, {"min_score": 40, "hook_min_score": 25},
-                           _CAP_STYLE, tile_map=_TILES)
-    assert not strict.ok and "hook_floor" in strict.refusal, strict.refusal
-
-
-def test_short_v2_flores_question_is_followed_by_its_real_answer():
-    """THE FLORES REGRESSION. The first render cut Boyd's phone question
-    straight to 'and she told me that she was…' — a line about something
-    else, 20 s later. The body must be contiguous: the question is followed
-    by the answer that followed it, and the bad join is refused by QC."""
-    from boydclips import shorts_editor as se
-    plan, words, case = _v2_plan(_FLORES, money_word="library,", quote=_QUOTE, t0=200.0)
-    assert plan.ok, plan.refusal
-    body = plan.body_text
-    q = _PHONE_Q[1]
-    assert q in body
-    after = body[body.index(q) + len(q):].strip()
-    assert after.startswith("Well, I mean, as soon as I enrolled"), after[:80]
-    assert "and she told me that she was" in body      # kept too, in its place, after the real answer
-    assert all(x["ok"] for x in plan.question_answer), plan.question_answer
-    assert all(x["ok"] for x in plan.interior_cuts), plan.interior_cuts
-    assert next(g for g in plan.qc if g["gate"] == "continuity_gaps")["ok"]
-    assert next(g for g in plan.qc if g["gate"] == "question_answer")["ok"]
-    # the payoff riff is whole
-    payoff = next(b for b in plan.beats if b["role"] == "payoff")
-    assert "last time I checked" in payoff["text"] and "You had a chance" in payoff["text"]
-
-    # The exact bad sequence, rebuilt by hand, must fail — deterministically.
-    ws = [w for w in words]
-    def t_of(token): return next(w.t for w in ws if w.w.lstrip(">") == token)
-    q_start, q_end = t_of("Explain") - 0.12, t_of("GED.") + 0.4
-    later_start, later_end = t_of("and") - 0.12, t_of("didn't.") + 0.4
-    riff_start = t_of("Well,") - 0.12
-    riff_end = t_of("stolen.") + 0.4
-    bad = {"case_key": "vid:95", "source_case_key": "vid:95", "teaser": None,
-           "segments": [[q_start, q_end], [later_start, later_end], [riff_start, riff_end]]}
-    with pytest.raises(se.ShortPlanError, match="skips substantive dialogue"):
-        se.verify_continuity(bad, words, case)
-    audit = se.audit_interior_cuts([render.Segment(a, b) for a, b in bad["segments"]],
-                                   se.timed_words(words, case["start_s"], case["end_s"]), [], False, 0.6)
-    assert not audit[0]["ok"] and "SUBSTANTIVE" in audit[0]["classes"]
-    assert "as soon as I enrolled" in audit[0]["skipped_text"]
-    # and the question/answer check names the substitution
-    tw = se.timed_words(words, case["start_s"], case["end_s"])
-    sents = se.case_sentences(se.label_speakers(se.split_turns(tw)), 0.6)
-    q_sent = next(x for x in sents if x.text.startswith("Explain to me"))
-    later = next(x for x in sents if x.text.startswith("and she told me"))
-    pairs = se.question_answer_pairs([q_sent, later], sents)
-    assert pairs and not pairs[0]["ok"]
-    assert pairs[0]["source_next"].startswith("Well, I mean, as soon as I enrolled")
-
-
-def test_short_v2_only_allowed_material_is_cut():
-    """Inside the body only dead air, acknowledgments, repeated wording and
-    clearly procedural filler may go — and every cut is recorded."""
-    script = [
-        ("boyd", "So you stopped reporting for four months. Why did you stop reporting? What is your date of birth?"),
-        ("dfd",  "March 3rd 2005. My phone got stolen your honor so I didn't know where I was supposed to be."),
-        ("boyd", "You had a chance to commit an evading on foot. You had a chance to commit an evading on foot. "
-                 "So why you couldn't evade, run towards your local library, and get on the computer?"),
-        ("dfd",  "Yes ma'am. I understand."),
-    ]
-    plan, words, case = _v2_plan(script, gaps={2: 4.0})
-    assert plan.ok, plan.refusal
-    cuts_text = " ".join(d for b in plan.beats for d in b["dropped"])
-    assert "date of birth" in cuts_text, plan.beats
-    assert "March 3rd 2005." in cuts_text              # the clerical one-line answer went with its question
-    assert cuts_text.count("You had a chance to commit an evading on foot.") == 1   # the repeat, once
-    classes = {c for cut in plan.interior_cuts for c in cut["classes"]}
-    assert classes <= {"silence", "acknowledgment", "procedural", "clerical answer", "duplicate", "filler", "fragment"}, classes
-    assert all(cut["ok"] for cut in plan.interior_cuts)
-    for cut in plan.interior_cuts:
-        if cut["skipped_text"]:
-            assert cut["classes"] and "SUBSTANTIVE" not in cut["classes"]
-    # the 4 s pause is not in the short
-    raw = plan.segments[-1].end_s - plan.segments[0].start_s
-    assert plan.duration_s < raw - 2.5
-    assert "Why did you stop reporting?" in plan.body_text and "My phone got stolen" in plan.body_text
-
-
-def test_short_v2_over_ceiling_moves_the_start_never_the_payoff():
-    long_story = [
-        ("boyd", "Let me ask you about the last four months. Where were you? " * 4),
-        ("dfd",  "Well I was working and my ride fell through and then my mom got sick. " * 4),
-        _PHONE_Q, _REAL_ANSWER, _LATER_LINE, _RIFF, ("dfd", "Yes, ma'am."),
-    ]
-    free, _w, _c = _v2_plan(long_story, money_word="library,", quote=_QUOTE, cfg={"max_duration_s": 200.0})
-    assert free.ok and free.duration_s > 59.0
-    plan, _w2, _c2 = _v2_plan(long_story, money_word="library,", quote=_QUOTE)
-    assert plan.ok, plan.refusal
-    assert plan.duration_s <= 59.0 + 1e-6
-    payoff = next(b for b in plan.beats if b["role"] == "payoff")
-    assert "You had a chance to commit a failure to identify" in payoff["text"]
-    assert "that doesn't mean your email has been stolen." in payoff["text"]
-    assert plan.segments[0].start_s > free.segments[0].start_s          # started later, not cut inside
-    assert all(x["ok"] for x in plan.interior_cuts)
-    assert all(x["ok"] for x in plan.question_answer)
-
-
-def test_short_v2_does_not_pad_a_complete_short_story():
-    short_story = [
-        _EXCHANGE[2], _EXCHANGE[3],
-        ("boyd", "Guess what? Last time I checked the library is free."),
-        _EXCHANGE[5],
-    ]
-    plan, _w, _c = _v2_plan(short_story, money_word="library", t0=200.0)
-    assert plan.ok, plan.refusal
-    assert 15.0 <= plan.duration_s <= 21.0, plan.duration_s
-    assert plan.segments[0].start_s >= 199.0
-
-
-def test_short_v2_cuts_on_word_boundaries_only():
-    from boydclips import shorts_editor as se
-    plan, words, case = _v2_plan(gaps={4: 4.0})
-    tw = se.timed_words(words, case["start_s"], case["end_s"])
-    for seg in plan.segments:
-        for t in (seg.start_s, seg.end_s):
-            inside = [w for w in tw if w.t + 0.01 < t < w.e - 0.01]
-            assert not inside, f"boundary {t} inside {inside[0].w!r}"
-    assert next(g for g in plan.qc if g["gate"] == "no_mid_word_cuts")["ok"]
-
-
-def test_short_v2_teaser_is_declared_and_repeated_in_place():
-    from boydclips import shorts_editor as se
-    script = [
-        ("dfd",  "I got the paperwork from the office and I brought it with me today."),
-        ("boyd", "Okay."),
-        ("dfd",  "My phone got stolen your honor so I didn't know where I was supposed to be."),
-        ("boyd", "Guess what? Last time I checked the library is free. That doesn't mean your email has been stolen."),
-        ("dfd",  "Yes ma'am."),
-    ]
-    plan, _w, _c = _v2_plan(script, money_word="library", cfg={"hook_teaser_below": 30})
-    assert plan.ok, plan.refusal
-    assert plan.nonlinear and plan.teaser, plan.notes
-    ta, tb = plan.teaser["start_s"], plan.teaser["end_s"]
-    payoff = next(b for b in plan.beats if b["role"] == "payoff")
-    assert payoff["start_s"] - 0.2 <= ta and tb <= payoff["end_s"] + 0.2
-    assert plan.segments[0].start_s == ta and plan.segments[0].end_s == tb
-    body = plan.segments[1:]
-    assert all(b.start_s >= a.end_s - 1e-6 for a, b in zip(body, body[1:]))
-    assert next(g for g in plan.qc if g["gate"] == "teaser_declared_and_repeated")["ok"]
-    se.verify_chronology(plan)
-    # the teased words carry captions at BOTH output occurrences
-    times = sorted(t for c in plan.captions for t, w in c["words"] if w == "checked")
-    assert len(times) == 2 and times[0] < tb - ta < times[1], (times, plan.captions[:6])
-
-
-def test_short_v2_declared_teaser_satisfies_the_hook_floor():
-    """A cold-open teaser IS the editor's answer to a weak natural hook, so it
-    satisfies the hook floor: the line the viewer hears first is the strongest
-    one, and it appears again in place. Set the floor above the dimension's own
-    maximum so only a declared teaser can pass."""
-    script = [
-        ("dfd",  "I got the paperwork from the office and I brought it with me today."),
-        ("boyd", "Okay."),
-        ("dfd",  "My phone got stolen your honor so I didn't know where I was supposed to be."),
-        ("boyd", "Guess what? Last time I checked the library is free. That doesn't mean your email has been stolen."),
-        ("dfd",  "Yes ma'am."),
-    ]
-    plan, _w, _c = _v2_plan(script, money_word="library",
-                            cfg={"hook_teaser_below": 30, "hook_min_score": 30})
-    assert plan.ok, plan.refusal
-    assert plan.nonlinear and plan.teaser, plan.notes
-    assert plan.scores["hook"] < 30, plan.scores
-    floor = next(g for g in plan.qc if g["gate"] == "hook_floor")
-    assert floor["ok"] and "teaser" in floor["detail"], floor
-
-
-def test_short_v2_ending_must_complete_its_line():
-    """THE 2725 ENDING. The saved bHAuH5U4NYI:2725 Short stops on
-    "...all right and here's the thing I" and the rest of that sentence never
-    plays; every technical gate passed. The ending is now checked against the
-    source: the last kept word must end a sentence, be followed by a real
-    pause, or be the last word of the case."""
-    from boydclips import shorts_editor as se
-
-    def tw(items):
-        return [se.TWord(i=i, t=t, e=t + 0.4, w=w) for i, (t, w) in enumerate(items)]
-
-    # the recorded 2725 boundary, rebuilt: "...here's the thing I" then "understand" 0.28 s later
-    source = tw([(3571.40, "check"), (3571.80, "all"), (3571.92, "right"), (3572.08, "and"),
-                 (3572.24, "here's"), (3572.48, "the"), (3572.64, "thing"), (3573.64, "I"),
-                 (3574.20, "understand"), (3574.48, "because")])
-    kept = source[:8]
-    ok, detail = se.last_word_completes_a_line(kept, source, {"sentence_gap_s": 0.6})
-    assert not ok, detail
-    assert "mid-sentence" in detail and "'I'" in detail, detail
-
-    # control 1: the same words, but the line really did end there (a real pause)
-    paused = tw([(3571.40, "check"), (3573.64, "now."), (3576.20, "Next")])
-    assert se.last_word_completes_a_line(paused[:2], paused, {"sentence_gap_s": 0.6})[0]
-
-    # control 2: sentence-final punctuation alone is enough without a pause
-    ended = tw([(1.0, "you"), (1.4, "understand?")])
-    assert se.last_word_completes_a_line(ended[:2], ended, {"sentence_gap_s": 0.6})[0]
-
-    # control 3: the last word of the case cannot be "chopped"
-    tail = tw([(1.0, "court"), (1.4, "adjourned")])
-    assert se.last_word_completes_a_line(tail[:2], tail, {"sentence_gap_s": 0.6})[0]
-
-    # and every planned Short carries the gate as a critical check
-    plan, _w, _c = _v2_plan()
-    assert plan.ok, plan.refusal
-    gate = next(g for g in plan.qc if g["gate"] == "ending_is_a_complete_line")
-    assert gate["ok"] and gate["critical"], gate
-
-
-def test_short_v2_reordered_segments_are_refused():
-    from boydclips import shorts_editor as se
-    plan, _w, _c = _v2_plan()
-    d = plan.as_dict()
-    d["segments"] = list(reversed(d["segments"]))
-    with pytest.raises(se.ShortPlanError, match="out of order"):
-        se.verify_chronology(d)
-    d = plan.as_dict()
-    d["teaser"] = {"start_s": d["segments"][-1][0], "end_s": d["segments"][-1][1], "text": "x", "source": "x"}
-    d["segments"] = [d["segments"][-1]] + d["segments"][:-1]
-    with pytest.raises(se.ShortPlanError, match="not repeated"):
-        se.verify_chronology(d)
-
-
-def test_short_v2_captions_are_kinetic_phrases_over_kept_words():
-    """The plan's captions come from the authoritative word stream (kept
-    words, output times, verified speakers): one line each, one speaker
-    each, in transcript order, every word at its mapped time; 'um' is
-    verbatim and the cut sentence never reaches the screen."""
-    from boydclips import captions as cap
-    from boydclips import shorts_editor as se
-    script = list(_EXCHANGE)
-    script[3] = ("dfd", "Um my phone uh got stolen your honor so I didn't know where I was supposed to be.")
-    script[2] = ("boyd", "So you stopped reporting for four months. What is your date of birth? Why did you stop reporting?")
-    plan, words, case = _v2_plan(script)
-    assert plan.ok and plan.captions and plan.word_stream, plan.refusal
-    display = [a for a in plan.caption_audit if a["kept"]]
-    for c in plan.captions:
-        assert len(c["lines"]) == 1 and c["width_px"] <= 960
-        assert len({display[i]["speaker"] for i in range(c["start"], c["end"])}) == 1
-        assert " ".join(c["tokens"]) == c["text"]
-    text = " ".join(c["text"] for c in plan.captions)
-    assert "UM" not in text.split() and "UH" not in text.split()          # fillers omitted for display...
-    omitted = [a for a in plan.caption_audit if not a["kept"]]
-    assert {a["reason"] for a in omitted} <= {"filler", "repeat", "restart", "abandoned_fragment"}
-    assert {a["w"].lower().strip(",.") for a in omitted} >= {"um", "uh"}       # ...and audited
-    assert all(a["kept"] for a in plan.caption_audit if a["w"].lower().strip(",.") in ("stolen", "didn't", "know"))
-    assert "DATE OF BIRTH" not in text
-    joined = [c["text"] for c in plan.captions]
-    assert not any(t.endswith(" YOUR") for t in joined), joined
-    tw = se.timed_words(words, case["start_s"], case["end_s"])
-    kept = [w for seg in plan.segments for w in tw if seg.start_s - 1e-6 <= w.t <= seg.end_s + 1e-6]
-    out_words = render.map_words_to_timeline([Word(t=w.t, w=w.w) for w in kept], plan.segments, absorb_gap_s=0.0)
-    assert [(round(w.t, 2), render.strip_caption_artifact(w.w)) for w in out_words] ==         [(round(x["t"], 2), render.strip_caption_artifact(x["w"])) for x in plan.word_stream]
-    for g in ("captions_from_kept_words", "ONE_LINE_ONLY", "SPEAKER_PURITY", "NO_CROSS_SPEAKER_CARD",
-              "SPEAKER_RESET", "WORD_ORDER", "DISPLAY_AUDIT", "FIT", "TIMING", "SEGMENT_JOINS", "DENSITY", "caption_rail"):
-        assert next(x for x in plan.qc if x["gate"] == g)["ok"], g
-    assert all(1 <= len(c["events"]) <= 3 for c in plan.captions)
-
-
-def test_short_v2_focus_follows_the_speaker_within_budget():
-    plan, _w, _c = _v2_plan()
-    assert plan.ok
-    for b in plan.beats:
-        want = {"boyd": "boyd", "defendant": "defendant", "counsel": "defendant"}.get(b["speaker"], "duo")
-        assert b["focus"] == want, b
-    punches = [b for b in plan.beats if b["punch_in"]]
-    assert 1 <= len(punches) <= 2 and all(b["role"] in ("payoff", "hook") for b in punches)
-    assert next(b for b in plan.beats if b["role"] == "payoff")["punch_in"]
-    rapid = _EXCHANGE[2:3] + [("dfd", "No."), ("boyd", "No?"), ("dfd", "No ma'am."), ("boyd", "Why not?"), ("dfd", "I just didn't.")] + _EXCHANGE[4:6]
-    plan2, _w2, _c2 = _v2_plan(rapid)
-    assert plan2.ok, plan2.refusal
-    short_beats = [b for b in plan2.beats if b["end_s"] - b["start_s"] <= 3.0 and b["role"] in ("setup", "turn", "hook")]
-    assert short_beats and all(b["focus"] == "duo" for b in short_beats), [(b["role"], b["focus"]) for b in plan2.beats]
-    plan3, _w3, _c3 = _v2_plan(tiles=None)
-    assert plan3.ok and all(b["focus"] == "duo" and not b["punch_in"] for b in plan3.beats)
-
-
-def test_short_v2_qc_invariants_hold():
-    plan, _w, _c = _v2_plan()
-    assert plan.ok
-    assert plan.duration_s <= 59.0
-    assert all(s.duration >= 0.2 for s in plan.segments)
-    ranges = [(s.start_s, s.end_s) for s in plan.segments]
-    for (a0, b0), (a1, b1) in zip(ranges, ranges[1:]):
-        assert a1 >= b0 - 1e-6
-    assert all(g["ok"] for g in plan.qc if g["critical"]), [g for g in plan.qc if not g["ok"]]
-    d = plan.as_dict()
-    assert d["ruleset"] == "SHORTS_EDITOR_V2" and d["chronological_except_teaser"]
-    assert set(d["scores"]) == {"hook", "clarity", "payoff", "escalation", "quote", "visual"}
-    assert d["total"] == sum(d["scores"].values())
-    assert "interior_cuts" in d and "question_answer" in d and "body_text" in d
-
-
-def test_short_v2_refuses_a_routine_case_explicitly():
-    routine = [
-        ("boyd", "All right. State your name for the record."),
-        ("dfd",  "John Smith."),
-        ("boyd", "We'll reset it to the next setting. Sign the paperwork with the clerk. Anything further?"),
-        ("cns",  "No your honor. Thank you your honor."),
-        ("boyd", "Calling the next case."),
-    ]
-    plan, _w, _c = _v2_plan(routine, money_word=None)
-    assert not plan.ok
-    assert "no valid mini-story" in plan.refusal, plan.refusal
-    plan2, _w2, _c2 = _v2_plan(cfg={"min_score": 99})
-    assert not plan2.ok and "score_floor" in plan2.refusal, plan2.refusal
-    plan3, _w3, _c3 = _v2_plan(money_word=None, case_over={"editorial": {"money_moment_s": 99999.0}})
-    assert plan3.anchor.get("kind") != "money_moment"
-    # an isolated loud line two minutes after the exchange, past max_window_s, has no story of its own
-    script = _EXCHANGE + [("boyd", "Get out of my courtroom!")]
-    plan4, _w4, _c4 = _v2_plan(script, money_word=None, gaps={6: 120.0})
-    assert plan4.ok and "library" in plan4.body_text
-    assert not any(a["anchor"] == "tell" and "custody" in a["note"] and a["passes_qc"] for a in plan4.alternatives)
-
-
-def _hook_dimension_max() -> int:
-    from boydclips import shorts_editor as se
-    return se.SCORE_DIMENSIONS["hook"]
-
-
-def test_short_v2_weak_hook_is_refused_even_when_the_total_passes():
-    """THE 8929 REGRESSION. The rejected dAKO7myCd-g:8929 cut scored hook 7/25
-    and escalation 7/15 but 65/100 total, so it passed the only acceptance test
-    there was — a floor on the TOTAL — and shipped an opening that was the
-    setup half of the money moment. The opening beat is now floored on its own
-    dimension, so a strong payoff cannot buy a preamble."""
-    plan, _w, _c = _v2_plan()
-    assert plan.ok, plan.refusal
-    floor = next(g for g in plan.qc if g["gate"] == "hook_floor")
-    assert floor["ok"] and floor["critical"], floor
-    assert f"hook {plan.scores['hook']}/{_hook_dimension_max()}" in floor["detail"], floor
-
-    # Bad control: a floor no candidate can reach (above the dimension's own
-    # maximum) refuses the same script. The total is untouched, so only the new
-    # per-dimension floor can produce this refusal.
-    unreachable, _w2, _c2 = _v2_plan(cfg={"hook_min_score": _hook_dimension_max() + 1})
-    assert not unreachable.ok, unreachable.refusal
-    assert "hook_floor" in unreachable.refusal, unreachable.refusal
-
-    # The old behaviour is recoverable from configuration, not by editing code:
-    # with the floor at zero the identical script passes on its total alone.
-    off, _w3, _c3 = _v2_plan(cfg={"hook_min_score": 0})
-    assert off.ok, off.refusal
-    assert next(g for g in off.qc if g["gate"] == "hook_floor")["ok"]
-
-    # And the floor steers the search: demanding a full-marks opening picks a
-    # different window rather than accepting the preamble on a strong payoff.
-    strict, _w4, _c4 = _v2_plan(cfg={"hook_min_score": _hook_dimension_max()})
-    assert strict.ok, strict.refusal
-    assert strict.scores["hook"] == _hook_dimension_max(), strict.scores
-    assert strict.total < plan.total, (strict.total, plan.total)
 
 
 def test_render_punch_graph_is_fixed_50_50_and_parses():

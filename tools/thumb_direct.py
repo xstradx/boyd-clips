@@ -111,6 +111,29 @@ def _norm(s: str) -> str:
     return re.sub(r"[^a-z0-9$.%, ]+", " ", s.lower().replace("’", "'")).strip()
 
 
+# copy_words / fragment_errors moved here from the removed thumbnail_copy.py (2026-09-29).
+def copy_words(text: str) -> list[str]:
+    """Ignore typography, but preserve word order, contractions and numbers."""
+    return re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", str(text).replace("’", "'").lower())
+
+
+def fragment_errors(text: str) -> list[str]:
+    """Catch incomplete constructions even if a model mistakenly approves them."""
+    errors = []
+    if len(copy_words(text)) > 12:
+        errors.append("thumbnail copy exceeds the 12-word ceiling including attribution")
+    for line in re.split(r"\s*/\s*|\n|\b(?:BOYD|HE|SHE|DEFENDANT)\s*:", text, flags=re.I):
+        line = re.sub(r"[^a-z0-9' ]", " ", line.replace("’", "'").lower())
+        line = " ".join(line.split())
+        if not line:
+            continue
+        if re.fullmatch(r"(?:and )?you being (?:the |an? )?\w+(?: \w+)?", line):
+            errors.append(f"incomplete thought: {line}")
+        if re.search(r"\b(?:you|he|she|they|i|we) (?:shouldn't|should not|should|must|wouldn't|couldn't)\s*$", line):
+            errors.append(f"missing action or object: {line}")
+    return errors
+
+
 def _norm_tokens(s: str) -> list[str]:
     return [t.strip(".,!?\"'“”:;") for t in _norm(s).split() if t.strip(".,!?\"'“”:;")]
 
@@ -762,7 +785,6 @@ def text_grounded(text: str, brief: dict[str, Any], transcript: list[str], cfg: 
     if has_profanity(t):
         return False, "profanity"
     toks = _norm_tokens(t)
-    from boydclips.thumbnail_copy import copy_words
     word_count = len(copy_words(t))
     if word_count > int(cfg["max_text_words"]):
         return False, f"{word_count} words > {cfg['max_text_words']}"
@@ -861,7 +883,6 @@ def qc_concept(png: Path, family: str, reported: dict[str, Any], brief: dict[str
     recall = len(recovered) / len(want) if want else 0.0
     report["ocr_recall"] = round(recall, 2)
     if "thumbnail_text" in direction:
-        from boydclips.thumbnail_copy import copy_words, fragment_errors
         expected = copy_words(direction["thumbnail_text"])
         actual = copy_words(str(reported.get("text", "")))
         gate("reviewed_copy_unchanged", actual == expected,

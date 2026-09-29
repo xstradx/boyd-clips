@@ -134,7 +134,6 @@ def _build(tmp_path: Path) -> Fixture:
             }
         ),
     )
-    _write(repo / "src" / "boydclips" / "stage_context.py", "def rules():\n    return []\n")
     _write(repo / "config" / "pipeline.yaml", PIPELINE_YAML)
     _write(repo / ".codex" / "config.toml", 'model = "gpt-6-astra"\n')
     _rewrite_automation(fixture, model="gpt-6-astra", prompt=CLEAN_PROMPT)

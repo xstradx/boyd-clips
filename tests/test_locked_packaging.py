@@ -136,21 +136,12 @@ def test_case_bound_cache_reuses_fields_but_never_saved_writer_pairs(tmp_path):
         locked.validate(bad)
 
 
-@pytest.mark.parametrize("editor,enabled", [("payoff_first", True), ("v2", True), ("legacy", False)])
-def test_every_produce_route_uses_locked_packaging(tmp_path, monkeypatch, editor, enabled):
+def test_produce_uses_locked_packaging(tmp_path, monkeypatch):
     from test_vertical_source import _harness, _case, _docket
     pipe = _harness(tmp_path, monkeypatch, [], {}, vertical="ok")
-    pipe.cfg._data["output"]["short"]["editor"] = editor
-    pipe.cfg._data["analysis"]["producer_brain"]["enabled"] = enabled
-    pipe._short_legacy = pipe._short_v2
-    pipe._analyzer.producer_plan.side_effect = AssertionError("writer brain called")
-    pipe._analyzer.package.side_effect = AssertionError("creative packager called")
-    result = pipe.produce(_docket(), {**_case(), "packaging_pairs": [{"label": "B", "title": "Movie joke"}]},
-                          prepared_plan={"packaging": {"title": "Old creative title"}})
+    result = pipe.produce(_docket(), {**_case(), "packaging_pairs": [{"label": "B", "title": "Movie joke"}]})
     assert result["package"]["packaging_mode"] == locked.VERSION
     assert result["package"]["recommended_pair"] == "B"
-    pipe._analyzer.producer_plan.assert_not_called()
-    pipe._analyzer.package.assert_not_called()
 
 
 @pytest.fixture

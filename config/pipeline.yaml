@@ -249,11 +249,8 @@ output:
     # on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
     max_duration_s: 180      # YouTube's Shorts maximum (3 min) - the only length limit
 
-    # ONE live editor: "banger" (payoff_editor.plan_short, BANGER_SHORT_V1),
-    # for the full pair and --short-only alike. The old editors are reached
-    # only by naming them: historical_payoff_first | historical_v2 |
-    # historical_legacy. The wrapper below is historical and stays off.
-    editor: banger
+    # ONE editor: the banger route (payoff_editor.plan_short, BANGER_SHORT_V1),
+    # for the full pair and --short-only alike.
     banger:                   # payoff_editor.BANGER_DEFAULTS
       opener_lookback_s: 60   # Boyd's press line before the banger may open the Short
       outcome_lookahead_s: 240
@@ -298,29 +295,6 @@ output:
       x: 540
       y: 780
       whoosh: {path: "assets/sfx/user_2P6QerHOCGE/whoosh.wav", trim_start_s: 0.076, trim_end_s: 0.284, gain_db: -2}
-    # Continuous presentation only: hook once, moving muted B-roll under VO,
-    # then resume audio/captions at the current point. No freeze or replay.
-    # Off switch: wrapper.enabled: false (red karaoke and punch-ins stay on).
-    wrapper:
-      enabled: false
-      lead_in:
-        path: "assets/narration/moore_elevenlabs_2026-09-21/explanation_lead_in.mp4"
-        source_start_s: 8027.573333333333
-        source_end_s: 8033.04
-      cta_s: 5.0
-      narration:
-        case_key: "Y3UGSc7Cx3Q:7723"
-        path: "assets/narration/moore_elevenlabs_2026-09-21/voice_1p12.wav"
-        text: "This defendant says probation told him not to turn himself in. Judge Boyd challenges that explanation."
-        defendant_s: 0.257143
-        boyd_s: 3.728571
-        gain_db: 4
-      # Remove measured leading silence so each sound lands on its visual cue.
-      sfx:
-        hit: {path: "assets/sfx/user_2P6QerHOCGE/hit.wav", trim_start_s: 0.126, trim_end_s: 1.900, gain_db: -14}
-        ding: {path: "assets/sfx/user_2P6QerHOCGE/ding.wav", trim_start_s: 0.035, gain_db: -10}
-        click: {path: "assets/sfx/user_2P6QerHOCGE/click.wav", trim_start_s: 0.526, gain_db: -9}
-        whoosh: {path: "assets/sfx/user_2P6QerHOCGE/whoosh.wav", trim_start_s: 0.076, trim_end_s: 0.284, gain_db: -2}
     # THE FIXED COURTROOM LAYOUT (Nathan, 2026-09-06, third pass). A stable
     # 50/50 split - defendant top, Boyd bottom per the case's tile map -
     # with the divider at y=960 for the whole Short; each person centred in
@@ -338,114 +312,9 @@ output:
                               #   (Nathan, 2026-09-06); the residual is reported in the plan
     center_tolerance_px: 40   # residual accepted once the zoom cap is reached (recorded)
     target_y_frac: 0.42       # face centre sits above the slot's middle: natural headroom
-    judge_tile: auto          # HISTORICAL editors only. The live route finds Boyd's
-                              #   tile by face recognition (short_tiles) and refuses
-                              #   when unverified; there is no default side.
     master_audio: true        # tools/master_audio.py after the render: -14 LUFS,
                               #   -1.5 dBTP, video copied; short_raw.mp4 kept beside
 
-    # THE "FULL VIDEO OUT NOW" CALL TO ACTION (Nathan, 2026-09-07, third
-    # brief - rebuilt from scratch). A compact lower-third, about 15-20 % of
-    # the frame width, low in the frame: two lines of small semi-condensed
-    # bold caps (Archivo 800 / width 75, off-white, one soft shadow) and a
-    # short clean stroke that leaves the side of the block, curves and
-    # points down at the related-video row; the small head eases in with a
-    # tiny overshoot, then ONE 2.5 px nudge toward the button. No end card,
-    # no freeze, no loop, no glow. src/boydclips/cta.py; composited after
-    # the watermark in the SAME ffmpeg pass (one encode); its box is part of
-    # the overlay layout's collision check.
-    #
-    # Placement: lower-left or lower-right of the BOTTOM slot, whichever the
-    # measured face (YuNet anchor grown by face_margin_frac - a hard veto),
-    # the body under it, the caption rail, the watermark, YouTube's own UI
-    # and the sampled picture leave clearest. Stable for the whole CTA. The
-    # decision and its scores are recorded in the build (cta.scores).
-    #
-    # Timing (output seconds): start_s auto = end-anchored so the CTA is on
-    # screen through the last frame with no fade (the video does not
-    # continue). A numeric start_s earlier than that fades out after the hold.
-    # Text ~280 ms (fade + 10 px rise + 98 -> 100 % scale, ease-out) ->
-    # stroke draws ~500 ms from 180 ms in -> head settles ~220 ms with a
-    # small overshoot -> ONE nudge -> hold ~3.7 s (about five seconds total).
-    #
-    # Sound: a soft UI tone as the text lands, a light swish under the draw,
-    # a tiny tick as the head settles - synthesised per render and
-    # level-matched by measurement to the kept dialogue (relative_db; the
-    # master's fixed gain keeps that relation).
-    cta:
-      enabled: false
-      text: "FULL VIDEO OUT NOW"
-      lines: 2                 # balanced wrap: FULL VIDEO / OUT NOW
-      start_s: auto            # auto | seconds (output time)
-      tail_s: 0.0              # auto: seconds between the CTA's end and the last frame (>0.05 fades)
-      enter_s: 0.28
-      rise_px: 10
-      scale_from: 0.98
-      arrow_delay_s: 0.18
-      draw_s: 0.50
-      head_settle_s: 0.22
-      head_overshoot_px: 3.0
-      nudge_delay_s: 0.12
-      nudge_s: 0.26
-      nudge_px: 2.5
-      hold_s: 3.7
-      fade_s: 0.35
-      side: auto               # auto | left | right
-      edge_margin_px: 56
-      text_top_frac: 0.75      # readable block above YouTube's lower-left related-video row
-      face_margin_frac: 0.30
-      scale: 1.0
-      opacity: 0.95
-      font: assets/fonts/Archivo-Var.ttf
-      font_weight: 800
-      font_width: 75           # semi-condensed
-      font_size: 52
-      tracking_em: 0.08
-      line_gap_frac: 0.30
-      color: "#F2EFE9"         # off-white
-      shadow: {opacity: 0.45, blur_px: 5, dy_px: 2}
-      backing: {opacity: 0.58, pad_x_px: 9, pad_y_px: 7, radius_px: 10}
-      arrow:                   # a short stroke beside the block that curves down to the button row
-        stroke_px: 6
-        head_len_px: 20
-        head_angle_deg: 30
-        gap_px: 18             # between the block and the stroke's start
-        reach_px: 28           # fallback sideways travel
-        drop_px: 110           # fallback drop to the tip
-        target: [0.36, 0.855]  # centre of YouTube's lower-left related-video pill
-      ui_reserved:
-        right_col_x: 0.815     # YouTube's like / comment / share column
-        right_col_y: [0.52, 0.93]
-        bottom_band_y: 0.885   # chip, channel row, title
-      sound:
-        enabled: true
-        relative_db: -20.0     # SFX loudness vs the measured dialogue
-        ui: true               # soft tone as the text lands
-        swish: true            # light swish under the draw
-        tick: true             # tiny tick as the head settles
-    planner:
-      min_duration_s: 15      # a complete story may be this short; nothing is padded
-      target_min_s: 45        # Nathan: aim around 50 seconds, preserving key story beats.
-      target_max_s: 55        # End on a truthful cliffhanger when it serves the full video.
-      min_score: 55           # under this a candidate is refused as weak, with the reason
-      allow_teaser: true      # cold open: the payoff line first, then in place —
-      teaser_max_s: 3.0       #   declared in the plan with its source range
-      # 2026-09-19: the TOTAL is no longer the only acceptance test. The opening
-      # beat is floored on its own dimension (hook/25), because the rejected
-      # dAKO7myCd-g:8929 cut shipped hook 7/25 on the back of payoff 20/25 and
-      # still passed every gate. A declared teaser satisfies the floor. 0 disables.
-      hook_min_score: 14
-      dead_gap_s: 1.2         # a pause longer than this inside the body is removed...
-      keep_gap_s: 0.35        #   ...down to this much on each side of the cut
-      max_window_s: 95        # how far back from the payoff the body may start (raw)
-      max_punch_ins: null     # editorially driven; meaningful beats and spacing govern use
-      punch_in_min_spacing_s: 3.0  # avoid adjacent push-ins and visual jitter
-      max_accents: 2          # flagged in the plan only — no accent assets exist yet
-      # THE CONTINUITY RULE (Nathan, 2026-09-06): the body is one contiguous
-      # stretch of the source; only dead air, acknowledgments, repeated
-      # wording and clearly procedural filler may be removed inside it, every
-      # interior join is audited (plan.interior_cuts) and a kept question is
-      # always followed on screen by its actual answer (plan.question_answer).
     resolution: [1080, 1920]
     fps: 30
     # Shared by Shorts and clean vertical_source exports. Framing is unchanged.
@@ -735,10 +604,7 @@ analysis:
   # in the prompt. Nathan 2026-09-28: "im not trying to save cost rn" -> 3.
   cli_attempts: 1           # codex_cli backend (not live)
   claude_cli_attempts: 3    # claude_cli backend (live)
-  max_model_calls_per_run: 20  # total model-call ceiling incl. analysis, Producer, and thumbnail sessions
-  producer_brain:
-    enabled: true           # one validated pre-edit plan; owns the A/B/C packaging pairs
-    skip_for_payoff_first: true  # transcript-only review copy; false restores Producer for this editor
+  max_model_calls_per_run: 20  # total model-call ceiling incl. analysis, packaging and Short edit
 
   effort: "high"            # DeepSeek Flash supports low/high/max; high is its documented default
   max_tokens: 32000         # sdk only
@@ -935,33 +801,12 @@ packaging:
   # src/boydclips/thumbnail.py builds this from the video itself, so the daily
   # run reproduces the approved construction rather than a frame grab.
   thumbnail:
-    # thumbnail.mode (Nathan, 2026-09-06):
-    #   direct_gen  the finished thumbnails are GENERATED by the image model
-    #               from the real assets + the story through Codex orchestration
-    #               (tools/thumb_direct.py): three concept families per
-    #               case (A defendant-only control, B defendant + Judge Boyd
-    #               reaction, C strongest story-prop), bounded self-review,
-    #               deterministic QC, 3 x 1280x720 JPEG + manifest + sheet.
-    #               An incomplete session is refused by readiness checks.
-    #   legacy      the compositor construction below.
-    #
-    # 2026-09-16: direct_gen is OFF because it needs the Codex built-in
-    # `image_gen` tool, and the reachable brain (deepseek-flash) has no image
-    # generation. Running it would spend a full edit and then fail at the
-    # packaging stage. `legacy` is the local compositor in
-    # src/boydclips/thumbnail.py — the construction Nathan approved on
-    # Thompson, 2026-08-17 — built from the video itself, no image model. The
-    # direct block below is kept intact so flipping back is one line once an
-    # image route exists again.
-    # 2026-09-28: `mode` only applies to packages that are NOT locked A/B/C
-    # (none of the current produce routes); locked packages use `generate` below.
-    mode: legacy
     direct:
       # 2026-09-16 (Nathan: "make DeepSeek the production brain"): the direction
       # model is the reachable brain. It writes the Short-thumbnail recipe and
       # the A/B/C meaning review. Image generation itself stays unavailable
       # until an image route is restored, which is why `mode` above is legacy.
-      model: claude-opus-5-5   # must equal analysis.model (thumbnail_visible gate); was deepseek-flash
+      model: claude-opus-5-5   # must equal analysis.model (readiness checks it); was deepseek-flash
       effort: high
       budget: 9                  # also the global per-run image ceiling
       retries: 2                 # per concept

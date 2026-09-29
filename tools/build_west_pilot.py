@@ -141,7 +141,6 @@ def main() -> None:
         ass_path,
         short_path,
         tile_crops=("crop=405:360:757:0", "crop=405:360:0:0"),
-        cta=None,
     )
 
     long_cfg = dict(cfg.require("output.longform"))

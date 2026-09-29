@@ -210,8 +210,6 @@ def test_daily_run_reserves_enough_sol_calls_for_complete_bundle(tmp_path):
         def get(self, key, default=None):
             return {
                 "analysis.gates.recheck_selection": True,
-                "analysis.producer_brain.enabled": True,
-                "packaging.thumbnail.mode": "direct_gen",
             }.get(key, base.get(key, default))
 
         def path(self, key):

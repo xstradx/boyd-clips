@@ -335,16 +335,6 @@ def test_identity_gate_on_a_real_generated_thumbnail():
     assert all(not f["cut_by_frame"] for f in fi["faces"])
 
 
-def test_thumbnail_mode_dispatch(monkeypatch, tmp_path):
-    from boydclips import thumbnail as T
-    calls = []
-    monkeypatch.setattr(T, "_direct_build", lambda *a, **k: calls.append("direct") or None)
-    monkeypatch.setattr(T, "_legacy_build", lambda *a, **k: calls.append("legacy") or tmp_path / "x.jpg")
-    T.build_for_mode({"mode": "legacy"}, lambda: None, lambda: None)
-    T.build_for_mode({"mode": "direct_gen"}, lambda: None, lambda: None)
-    assert calls == ["legacy", "direct", "legacy"]        # direct returned None -> legacy fallback
-
-
 def test_usage_limit_is_reported_as_such(tmp_path, monkeypatch):
     """A refused session must surface the platform's reason and retry time,
     not a generic 'no output' error (the daily route falls back on it)."""
@@ -396,20 +386,6 @@ def test_sol_session_budget_stops_thumbnail_retries(tmp_path, monkeypatch):
     assert calls == [1]
     assert m["model_calls_used"] == 1
     assert not m["complete"]
-
-
-def test_legacy_failure_under_direct_gen_records_missing_thumbnail(monkeypatch):
-    """2026-09-06: the Q3 fallback raised after the long-form had rendered and
-    took the whole case down. Under direct_gen the case continues with the
-    thumbnail recorded as missing; legacy mode still raises."""
-    from boydclips import thumbnail as T
-
-    def boom():
-        raise RuntimeError("cannot identify the defendant - pick another frame")
-    r = T.build_for_mode({"mode": "direct_gen"}, lambda: None, boom)
-    assert r["file_path"] is None and r["status"] == "missing" and "defendant" in r["error"]
-    with pytest.raises(RuntimeError):
-        T.build_for_mode({"mode": "legacy"}, lambda: None, boom)
 
 
 def test_build_direct_resolves_the_quote_splitter(monkeypatch, tmp_path):

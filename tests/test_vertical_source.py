@@ -90,7 +90,6 @@ def test_make_vertical_source_measures_the_tiles_then_renders_once_without_text(
     assert cfg_arg["fps"] == 30                               # caller config rides along
     assert cfg == {"fps": 30}                                 # and is not mutated
     assert kwargs["ass_path"] is None                         # no captions
-    assert kwargs["cta"] is None                              # no call to action
     assert kwargs["crop"] == "crop=1274:470:3:183"
     assert kwargs["tile_crops"] == planned
     assert kwargs["out_path"] == out
@@ -131,7 +130,7 @@ def test_make_vertical_source_falls_back_to_auto_when_the_tiles_are_not_measurab
     assert seen["args"][3]["vertical_mode"] == "auto"
     assert seen["args"][3]["resolution"] == [1080, 1920]
     assert seen["kwargs"]["tile_crops"] is None
-    assert seen["kwargs"]["ass_path"] is None and seen["kwargs"]["cta"] is None
+    assert seen["kwargs"]["ass_path"] is None
 
 
 def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
@@ -140,8 +139,6 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
     (tmp_path / "source.mp4").write_bytes(b"source fixture; rendering is mocked")
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
     pipe.cfg = load_config()
-    pipe.cfg._data["analysis"]["producer_brain"]["enabled"] = False
-    pipe.cfg._data["analysis"]["producer_brain"]["skip_for_payoff_first"] = False
     pipe.cfg._data["output"]["short"]["autocrop"] = False
     pipe.work = tmp_path / "work"
     pipe.out = tmp_path / "out"
@@ -226,18 +223,13 @@ def _docket():
     return Docket("story", "Story docket", 3600, "2026-09-12", "morning")
 
 
-def test_payoff_produce_skips_both_large_producer_and_legacy_packager(tmp_path, monkeypatch):
+def test_produce_writes_the_checked_packaging(tmp_path, monkeypatch):
     from boydclips.transcribe import Word
     pipe = _harness(tmp_path, monkeypatch, [], {}, vertical="ok")
-    pipe.cfg._data["analysis"]["producer_brain"].update(enabled=True, skip_for_payoff_first=True)
     text = "Why did you never report? I sentence you to eight months in state jail."
     transcript = Transcript("story", [Word(20 + i * .3, w) for i, w in enumerate(text.split())])
     monkeypatch.setattr(pipeline, "get_transcript", lambda *a, **k: transcript)
-    pipe._analyzer.producer_plan.side_effect = AssertionError("large plan called")
-    pipe._analyzer.package.side_effect = AssertionError("legacy packager called")
     result = pipe.produce(_docket(), _case())
-    pipe._analyzer.producer_plan.assert_not_called()
-    pipe._analyzer.package.assert_not_called()
     assert result["short"]
     packaging = next(pipe.out.rglob("PACKAGING.txt")).read_text(encoding="utf-8")
     assert 'BEST LINE: "Why did you never report?"' in packaging
@@ -265,7 +257,6 @@ def test_quote_mismatch_continues_produce_and_desktop_copy(tmp_path, monkeypatch
     from boydclips.transcribe import Word
     order = []
     pipe = _harness(tmp_path, monkeypatch, order, {}, vertical="ok")
-    pipe.cfg._data["analysis"]["producer_brain"].update(enabled=True, skip_for_payoff_first=True)
     text = "Why did you never report? I sentence you to eight months in state jail."
     transcript = Transcript("story", [Word(20 + i * .3, w) for i, w in enumerate(text.split())])
     monkeypatch.setattr(pipeline, "get_transcript", lambda *a, **k: transcript)
@@ -282,7 +273,6 @@ def test_quote_mismatch_continues_produce_and_desktop_copy(tmp_path, monkeypatch
     assert len(copied) == 1
     assert 'BEST LINE: "Why did you never report?"' in copied[0].read_text(encoding="utf-8")
     assert copied[0].with_name("short.mp4").read_bytes() == b"offline render fixture"
-    pipe._analyzer.producer_plan.assert_not_called()
     assert result["short"]
 
 

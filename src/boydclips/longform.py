@@ -277,7 +277,6 @@ def build_longform(
     lf_cfg: dict[str, Any],
     out_path: Path,
     case: dict[str, Any] | None = None,
-    producer_cold_open: dict[str, Any] | None = None,
     is_moment: bool = False,
     crop_override: str | None = None,
     download: dict[str, Any] | None = None,
@@ -385,16 +384,9 @@ def build_longform(
     coldopen = None
     coldopen_note = "disabled"
     if coldopen_on:
-        if producer_cold_open:
-            coldopen = (float(producer_cold_open["start_s"]), float(producer_cold_open["end_s"]))
-            if not any(a <= coldopen[0] < coldopen[1] <= b for a, b in windows):
-                raise LongformGateError("Producer cold open leaves the authorized hearing")
-            lf_cfg = {**lf_cfg, "coldopen_min_s": 5.0, "coldopen_max_s": 12.0}
-            coldopen_note = "validated Producer Brain cold_open"
-        else:
-            mm, mm_src = capfit.resolve_money_moment(case, pieces[0].start_s, hi)
-            coldopen, coldopen_note = render.coldopen_span(words, mm, pieces)
-            coldopen_note = f"{coldopen_note} (moment from {mm_src})"
+        mm, mm_src = capfit.resolve_money_moment(case, pieces[0].start_s, hi)
+        coldopen, coldopen_note = render.coldopen_span(words, mm, pieces)
+        coldopen_note = f"{coldopen_note} (moment from {mm_src})"
 
     # 6. Loudness, pass one: measure exactly the body audio.
     master = render.measure_body_loudness(source, pieces, offset)

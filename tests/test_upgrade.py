@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'tools'))
 from boydclips import longform, pipeline, publish, render
 from boydclips.artifacts import require_thumbnail
-from boydclips.config import Config, load_config
+from boydclips.config import load_config
 from boydclips.discover import Docket
 from boydclips.transcribe import Transcript
 import check_thumb_grade
@@ -37,45 +37,10 @@ def test_valid_thumbnail_accepted(tmp_path):
     assert require_thumbnail(target) == target
 
 
-@pytest.mark.parametrize('failure', ['exception', 'missing', 'corrupt'])
-def test_failed_rebuild_preserves_previous_but_does_not_pass(tmp_path, monkeypatch, failure):
-    target = tmp_path / 'thumbnail_quote.jpg'
-    Image.new('RGB', (32, 18), 'red').save(target)
-    before = target.read_bytes()
-    def build(source, at, white, yellow, out, cfg):
-        if failure == 'exception':
-            raise RuntimeError('builder failed')
-        if failure == 'corrupt':
-            out.write_bytes(b'bad JPEG')
-    monkeypatch.setattr(pipeline.thumbnail, 'build', build)
-    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
-    pipe.cfg = Config({})
-    with pytest.raises(RuntimeError):
-        pipe._produce_thumbnail(tmp_path/'source.mp4', 0, {'hook_start_s': 2},
-                                {'thumbnail_quote': 'REAL WORDS', 'thumbnail_quote_yellow': 'WORDS'}, tmp_path)
-    assert target.read_bytes() == before
-
-
-def test_successful_rebuild_replaces_old_image(tmp_path, monkeypatch):
-    target = tmp_path / 'thumbnail_quote.jpg'
-    target.write_bytes(b'old invalid output')
-    def build(source, at, white, yellow, out, cfg):
-        assert not out.exists()
-        Image.new('RGB', (1280, 720), 'blue').save(out)
-    monkeypatch.setattr(pipeline.thumbnail, 'build', build)
-    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
-    pipe.cfg = Config({})
-    result = pipe._produce_thumbnail(tmp_path/'source.mp4', 0, {'hook_start_s': 2},
-                                   {'thumbnail_quote': 'REAL WORDS', 'thumbnail_quote_yellow': 'WORDS'}, tmp_path)
-    assert result['status'] == 'candidate'
-    assert require_thumbnail(target) == target
-
-
 def _production(tmp_path, monkeypatch):
     (tmp_path / 'source.mp4').write_bytes(b'source fixture; rendering is mocked')
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
     pipe.cfg = load_config()
-    pipe.cfg._data['analysis']['producer_brain']['enabled'] = False
     pipe.cfg._data['output']['short']['autocrop'] = False
     pipe.work = tmp_path / 'work'
     pipe.out = tmp_path / 'out'
@@ -86,9 +51,6 @@ def _production(tmp_path, monkeypatch):
     pipe.store.next_case_start.return_value = None
     pipe.store.save_clip.return_value = 1
     pipe._analyzer = Mock()
-    pipe._analyzer.package.return_value = {
-        'hook_verified': True, 'summary': 'summary', 'longform_title': 'title',
-        'thumbnail_quote': 'REAL WORDS', 'thumbnail_quote_yellow': 'WORDS'}
     # Locked packaging reads real words (2026-09-28: the empty transcript left
     # packaging_fields as a bare Mock and all three tests died before their seam).
     pipe._analyzer.packaging_fields.return_value = {

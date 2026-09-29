@@ -16,7 +16,6 @@ import logging
 import math
 import os
 import re
-import subprocess
 import shutil
 import time
 import traceback
@@ -25,9 +24,8 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, producer_brain, readiness, render, render_watch, stage_context, thumbnail, short_thumbnail, narrated_short_intro
+from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, readiness, render, render_watch, thumbnail, short_thumbnail
 from .analyze import Analyzer, RefusalError
-from .artifacts import require_thumbnail
 from .censor import censor
 from .config import SPEC_VERSION, Config, load_config
 from .publish import publish_pair
@@ -36,7 +34,7 @@ from .prior_work import PriorWork
 from .state import Store
 from .stories import StoryLedger
 from . import transcribe
-from .transcribe import Word, get_transcript, hhmmss
+from .transcribe import get_transcript, hhmmss
 
 log = logging.getLogger("boydclips")
 
@@ -48,28 +46,6 @@ from .upload_packaging import desktop
 
 REVIEW_INBOX = desktop() / "Boyd Clips" / "01 - Ready to Review"
 BOYD_TODAY_INBOX = desktop() / "BOYD TODAY"
-
-
-def producer_cache_is_current(
-    cached_material: Any,
-    cached_plan: Any,
-    cached_signature: Any,
-    material: dict[str, Any],
-    context: stage_context.StageContext,
-    transcript: Transcript,
-) -> bool:
-    """Whether a saved Producer plan may be reused for this run.
-
-    The plan is keyed by the source material *and* by the current rule context.
-    A plan written before the rule handoff existed has no signature, so it is a
-    miss rather than being restamped with today's rules; the cache records what
-    this run actually planned against, and nothing older.
-    """
-    if cached_material != material:
-        return False
-    if cached_signature != context.cache_signature():
-        return False
-    return not producer_brain.validate_plan(cached_plan, material, transcript)
 
 
 def validate_vertical_directive(directive: Any, configured_model: str) -> dict[str, Any]:
@@ -165,8 +141,7 @@ _FAILURE_STAGES = {
     "render.render_longform": "render_longform",
     "pipeline._vertical_source": "vertical_source",
     "pipeline._produce_thumbnail": "thumbnail",
-    "pipeline._short_v2": "short",
-    "pipeline._short_legacy": "short",
+    "pipeline._short_banger": "short",
     "pipeline._default_short_cover": "short_cover",
     "pipeline._produce_short_only": "short_only",
     "pipeline._write_manifest": "manifest",
@@ -257,10 +232,6 @@ class Pipeline:
         self.work = self.cfg.path("paths.work")
         self.out = self.cfg.path("paths.out")
         self._analyzer: Analyzer | None = None
-        self._thumbnail_images_remaining = int(
-            self.cfg.require("output.max_thumbnail_images_per_run")
-        )
-        self._thumbnail_model_calls_used = 0
         # One yt-dlp for every stage and every entry point (daily, --case,
         # --moment), logged; see discover.configure_ytdlp. A missing configured
         # binary is logged here and raised by the first stage that needs it.
@@ -577,7 +548,6 @@ class Pipeline:
         return stamped
 
     def produce(self, docket: discover.Docket, case: dict[str, Any], *,
-                prepared_plan: dict[str, Any] | None = None,
                 source_media: tuple[Path, float] | None = None,
                 workflow: str = "full_pair") -> dict[str, Any]:
         """Download, cut, caption, and package one selected case.
@@ -596,7 +566,7 @@ class Pipeline:
         self._manifest_transcript = None
         with self._hearing_lock(docket.video_id, case["start_s"]):
             try:
-                return self._produce_attempt(docket, case, attempt, prepared_plan=prepared_plan,
+                return self._produce_attempt(docket, case, attempt,
                                              source_media=source_media, workflow=workflow)
             except Exception as exc:
                 review_dir = attempt.get("review_dir")
@@ -731,7 +701,6 @@ class Pipeline:
 
     def _produce_attempt(self, docket: discover.Docket, case: dict[str, Any],
                          attempt: dict[str, Any], *,
-                         prepared_plan: dict[str, Any] | None = None,
                          source_media: tuple[Path, float] | None = None,
                          workflow: str = "full_pair") -> dict[str, Any]:
         if workflow not in {"full_pair", "short_only"}:
@@ -904,14 +873,12 @@ class Pipeline:
         # bHAuH5U4NYI:8338 lost its Short to a LongformHold and GUOzwzGiPYU:4661
         # to a thumbnail CoverGenError when the Short came last.
         #
-        # ONE live editor (spec §4, 2026-09-28): the banger route. The older
-        # editors stay in the tree for historical manifests and are reached
-        # only by naming them explicitly in output.short.editor.
+        # ONE editor (spec §4, 2026-09-28): the banger route.
         # The Short is edited BEFORE the titles: one plan. The packaging sells
         # the story the Short's edit tells (its question, hook and payoff); the
         # Short needs nothing from the package but its title, set after.
-        self._route_short(source, offset, story_case, case_key, {"short_title": ""}, review_dir,
-                          sh_cfg, crop, bg_crop, transcript, result)
+        self._short_banger(source, offset, story_case, case_key, {"short_title": ""}, review_dir,
+                           sh_cfg, crop, bg_crop, transcript, result)
 
         from . import locked_packaging
         log.info("  package: three source-backed A/B/C concepts selling the Short's story")
@@ -952,12 +919,10 @@ class Pipeline:
         # long-form floor does not apply to it; the ceiling and every other
         # check still do.
         is_moment = case.get("source") == "moments"
-        producer = pkg.get("producer_brain") or {}
         try:
             lf_record = longform.build_longform(
                 source=source, offset=offset, windows=lf_windows, words=transcript.words,
                 lf_cfg=lf_cfg, out_path=review_dir / "longform.mp4", case=story_case,
-                producer_cold_open=(producer.get("cold_open") if producer else None),
                 is_moment=is_moment, mute_spans=mute_spans(case),
             )
         except Exception as exc:
@@ -1062,19 +1027,15 @@ class Pipeline:
         for unused in ("longform_title", "thumbnail_quote", "thumbnail_quote_yellow", "packaging_pairs"):
             pkg.pop(unused, None)
 
-        # ONE editor (spec §4): the banger route, whatever the transcript
-        # says. (This used to pick payoff_first vs V2 by a sentencing regex.)
-        # The wrapper stays off by spec; the end card is render_short's own
-        # always-on stage, so nothing here switches it off.
+        # ONE editor (spec §4): the banger route. The end card is
+        # render_short's own always-on stage.
         short_cfg = dict(sh_cfg)
-        short_cfg["wrapper"] = {"enabled": False}
         short_cfg["punch_ins"] = {**dict(short_cfg.get("punch_ins") or {}), "enabled": True}
         captions_cfg = dict(short_cfg.get("captions") or {})
         captions_cfg["rail"] = {**dict(captions_cfg.get("rail") or {}),
                                 "mode": "karaoke", "active_color": "&H000000FF"}
         short_cfg["captions"] = captions_cfg
         short_case = dict(story_case)
-        short_case.pop("approved_narrated_intro", None)
         short_case.pop("approved_vertical_thumbnail", None)
         result: dict[str, Any] = {"workflow": "short_only", "case_key": case_key,
                                   "review_dir": review_dir, "package": pkg,
@@ -1082,7 +1043,7 @@ class Pipeline:
         crop = render.detect_content_crop(source) if short_cfg.get("autocrop", True) else None
         bg_crop = crop or (render.detect_content_crop(source, min_agreement=0.25)
                            if short_cfg.get("autocrop", True) else None)
-        self._route_short(source, offset, short_case, case_key, pkg, review_dir,
+        self._short_banger(source, offset, short_case, case_key, pkg, review_dir,
                           short_cfg, crop, bg_crop, transcript, result)
         if not result.get("short"):
             reason = (result.get("short_editor") or {}).get("refusal") or "no complete Short story"
@@ -1268,78 +1229,6 @@ class Pipeline:
                  "Review complete Short and cover at phone size with audio before release.",
                  "No upload or publication was performed."]
         (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    def _payoff_packaging_copy(self, pkg: dict[str, Any], case: dict[str, Any], case_key: str,
-                              review_dir: Path, prepared_plan: dict[str, Any] | None) -> None:
-        """Carry existing A/B/C copy as atomic pairs without invoking the image planner."""
-        vid, start = case_key.split(":", 1)
-        pairs: dict[str, dict[str, Any]] = {}
-        provenance: dict[str, str] = {}
-
-        def apply(rows: Any, source: str) -> None:
-            if not isinstance(rows, list):
-                return
-            labels = [row.get("label") for row in rows if isinstance(row, dict)]
-            for row in rows:
-                if not isinstance(row, dict) or row.get("label") not in ("A", "B", "C"):
-                    continue
-                label = row["label"]
-                # Never repair a half-pair by borrowing text from another arm.
-                if labels.count(label) != 1 or not row.get("title") or not row.get("thumbnail_text"):
-                    pairs[label] = {"label": label, "title": "UNKNOWN", "thumbnail_text": "UNKNOWN"}
-                    provenance[label] = f"{source}: incomplete or duplicate pair"
-                    continue
-                pairs[label] = {**row, "title": censor(str(row["title"])),
-                                "thumbnail_text": censor(str(row["thumbnail_text"]))}
-                provenance[label] = source
-
-        def from_plan(plan: Any, source: str) -> None:
-            if not isinstance(plan, dict):
-                return
-            binding = plan.get("case_source") or {}
-            if (not isinstance(binding, dict) or binding.get("internal_case_id") != case_key
-                    or binding.get("video_id") != vid):
-                return
-            titles, thumbs = plan.get("title_angles"), plan.get("thumbnail_plan")
-            if not isinstance(titles, list) or len(titles) != 3 or not isinstance(thumbs, list):
-                return
-            # Producer's schema orders titles A/B/C and labels thumbnails by concept.
-            rows = []
-            for label, title in zip("ABC", titles):
-                matches = [row for row in thumbs if isinstance(row, dict) and row.get("concept") == label]
-                if not isinstance(title, dict) or len(matches) != 1:
-                    continue
-                rows.append({"label": label, "title": title.get("title"),
-                             "thumbnail_text": matches[0].get("text")})
-            apply(rows, source)
-
-        # Reuse only the same case's copy. Missing/broken sidecars do not block editing.
-        for name in ("producer_plan.json", "manifest.json"):
-            path = review_dir / name
-            if not path.is_file():
-                continue
-            try:
-                saved = json.loads(path.read_text(encoding="utf-8"))
-                if name == "producer_plan.json":
-                    from_plan(saved, name)
-                elif (isinstance(saved, dict) and (saved.get("source") or {}).get("video_id") == vid
-                      and float((saved.get("case") or {}).get("start_s", -1)) == float(start)):
-                    apply((saved.get("packaging") or {}).get("packaging_pairs"), name)
-            except (ValueError, TypeError, AttributeError, OSError):
-                log.warning("  package: could not reuse %s copy; continuing with available evidence", name)
-        from_plan(prepared_plan, "prepared_plan")
-        apply(case.get("packaging_pairs"), "case_override")
-        pkg["packaging_pairs"] = [pairs.get(label, {"label": label, "title": "UNKNOWN",
-                                                   "thumbnail_text": "UNKNOWN"}) for label in "ABC"]
-        pkg["packaging_copy_source"] = provenance
-        primary = pairs.get("A") or {}
-        if primary.get("title") and primary["title"] != "UNKNOWN":
-            pkg["longform_title"] = primary["title"]
-            pkg["thumbnail_quote"] = primary["thumbnail_text"]
-            pkg["thumbnail_quote_yellow"] = censor(str(primary.get("thumbnail_yellow") or ""))
-        short_pair = pairs.get("C") or primary
-        if short_pair.get("title") and short_pair["title"] != "UNKNOWN":
-            pkg["short_title"] = short_pair["title"]
 
     def _copy_review_package(self, review_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
         """Best-effort copy of the finished review files to the desktop inbox.
@@ -1605,24 +1494,6 @@ class Pipeline:
             return {"error": str(exc)}
 
     # ------------------------------------------------------- short: THE route
-
-    def _route_short(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
-                     pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
-                     crop: str | None, bg_crop: str | None, transcript: Any,
-                     result: dict[str, Any]) -> None:
-        """The banger editor unless an old one is NAMED in output.short.editor
-        ("historical_legacy" / "historical_v2" / "historical_payoff_first");
-        the old values "legacy" / "v2" / "payoff_first" no longer select them."""
-        editor = str(sh_cfg.get("editor", "banger")).lower()
-        if editor == "historical_legacy":
-            return self._short_legacy(source, offset, case, case_key, pkg, review_dir,
-                                      sh_cfg, crop, bg_crop, transcript, result)
-        if editor in ("historical_v2", "historical_payoff_first"):
-            old = dict(sh_cfg, editor="v2" if editor == "historical_v2" else "payoff_first")
-            return self._short_v2(source, offset, case, case_key, pkg, review_dir,
-                                  old, crop, bg_crop, transcript, result)
-        return self._short_banger(source, offset, case, case_key, pkg, review_dir,
-                                  sh_cfg, crop, bg_crop, transcript, result)
 
     def _short_banger(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
                       pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
@@ -1967,481 +1838,7 @@ class Pipeline:
         result["short"]["vertical_thumbnail"] = self._produce_short_vertical_thumbnail(
             sh_path, case.get("approved_vertical_thumbnail"), review_dir)
 
-    # ------------------------------------------------------------ short: V2
-
-    def _short_v2(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
-                  pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
-                  crop: str | None, bg_crop: str | None, transcript: Any,
-                  result: dict[str, Any]) -> None:
-        """Run the selected transcript editor and reuse the existing renderer:
-        render on the FIXED 50/50 courtroom layout with subject-centred tiles
-        and punch-ins inside the tile, captions on the divider rail, no end
-        card, then QC the file and its composition.
-
-        SAME-CASE GUARANTEE. The plan is built from this case's own span of
-        the transcript and bound to `case_key`; verify_same_case(),
-        verify_chronology() and verify_continuity() re-check the binding,
-        the ranges, the order and every interior join right before the
-        render, and the manifest carries outputs.short.source_case_key plus
-        the whole edit plan.
-        """
-        from . import captions, layout
-        payoff_first = str(sh_cfg.get("editor", "v2")).lower() == "payoff_first"
-        if payoff_first:
-            from . import payoff_editor as shorts_editor
-        else:
-            from . import shorts_editor
-        sh_cfg = dict(sh_cfg)
-        pcfg = {} if payoff_first else dict(sh_cfg.get("planner") or {})
-        pcfg.setdefault("max_duration_s", sh_cfg.get("max_duration_s", SHORTS_MAX_S))
-        w_px, h_px = sh_cfg.get("resolution", [1080, 1920])
-        pcfg["canvas_h"] = int(h_px)
-        # the V2 caption style: the shared caption keys, overridden by `rail`
-        cap_cfg = dict(sh_cfg.get("captions", {}))
-        cap_cfg.update(dict(cap_cfg.pop("rail", {}) or {}))
-        cap_cfg = captions.resolve_style(cap_cfg)
-        short_case = dict(case)
-        # The new editor must see the entire case, including an outcome the
-        # Producer's earlier Short selection may have omitted.
-        brain_plan = {} if payoff_first else (case.get("producer_short_plan") or {})
-        brain_sequence = list(brain_plan.get("sequence") or [])
-        if brain_sequence:
-            pcfg["producer_preserve_ranges"] = [
-                [float(row["start_s"]), float(row["end_s"])] for row in brain_sequence
-            ]
-            short_case["start_s"] = min(float(row["start_s"]) for row in brain_sequence)
-            short_case["end_s"] = max(float(row["end_s"]) for row in brain_sequence)
-            short_case["short_segments"] = [
-                {
-                    "beat": str(row.get("role") or "moment"),
-                    "start_s": float(row["start_s"]),
-                    "end_s": float(row["end_s"]),
-                    "quote": str(row.get("quote") or ""),
-                }
-                for row in brain_sequence
-            ]
-            short_case["hook_quote"] = str(brain_plan.get("hook") or "")
-            short_case["hook_start_s"] = float(brain_plan.get("hook_start_s") or short_case["start_s"])
-            short_case["editorial"] = dict(short_case.get("editorial") or {})
-            payoff_row = next(
-                (row for row in reversed(brain_sequence)
-                 if str(row.get("role") or "").lower() in {"payoff", "decision", "outcome", "consequence"}),
-                brain_sequence[-1],
-            )
-            short_case["editorial"]["money_moment"] = str(
-                payoff_row.get("quote") or brain_plan.get("payoff") or short_case["hook_quote"]
-            )
-            short_case["editorial"]["money_moment_s"] = float(payoff_row["start_s"])
-            result.setdefault("short_editor", {})["producer_brain_source"] = {
-                "decision": brain_plan.get("decision"),
-                "chronology_strategy": brain_plan.get("chronology_strategy"),
-                "hook": brain_plan.get("hook"),
-                "hook_start_s": brain_plan.get("hook_start_s"),
-                "hook_end_s": brain_plan.get("hook_end_s"),
-                "payoff": brain_plan.get("payoff"),
-                "sequence": brain_sequence,
-            }
-
-        def _record(plan: Any, tile_map: dict[str, Any]) -> None:
-            plan_data = plan.as_dict()
-            (review_dir / "short_plan.txt").write_text(shorts_editor.describe(plan), encoding="utf-8")
-            (review_dir / "short_plan.json").write_text(
-                json.dumps(plan_data, ensure_ascii=False, indent=2), encoding="utf-8")
-            result.setdefault("short_editor", {})
-            result["short_editor"].update({
-                "ruleset": shorts_editor.RULESET, "ok": plan.ok, "refusal": plan.refusal,
-                "total": plan.total, "scores": plan.scores, "case_key": case_key,
-                "anchor": plan.anchor, "tile_map": tile_map,
-                "source_segments": plan_data.get("segments") or [],
-            })
-            if brain_plan:
-                result["short_editor"]["producer_alignment"] = shorts_editor.producer_alignment(plan, brain_plan, transcript.words)
-            if case.get("shortable") and not plan.ok:
-                log.warning("  short: MISMATCH — the scorer marked the case shortable; %s found no valid mini-story",
-                            shorts_editor.RULESET)
-                result["short_editor"]["mismatch_with_scorer"] = "scorer said shortable; planner refused"
-            elif plan.mismatch_with_scorer:
-                log.info("  short: %s", plan.mismatch_with_scorer)
-                result["short_editor"]["mismatch_with_scorer"] = plan.mismatch_with_scorer
-
-        # 1. Plan on the transcript alone first. This touches no media, so a
-        #    case with no mini-story costs nothing.
-        pre = shorts_editor.plan_short(short_case, case_key, transcript.words, pcfg, cap_cfg)
-        if not pre.ok:
-            # Auto-captions with no '>>' markers and no punctuation (the 2024
-            # dockets) give the text splitter one turn; the diarised pass below
-            # can still read the hearing, so the refusal is deferred to it.
-            case_words = [
-                w for w in transcript.words
-                if short_case["start_s"] <= w.t <= short_case["end_s"]
-            ]
-            if payoff_first or shorts_editor.has_speaker_structure(case_words):
-                _record(pre, {})
-                log.info("  render: no short — %s", pre.refusal)
-                return
-            log.info("  short: transcript has no speaker structure (no '>>' markers, no punctuation) — "
-                     "deferring the plan to diarisation (%s)", pre.refusal)
-
-        # 2. The two tiles and which one is hers. The fixed layout NEEDS both
-        #    tiles; a source they cannot be measured on is refused with the
-        #    reason (the long-form still ships).
-        tiles = None
-        tile_map: dict[str, Any] = {}
-        try:
-            tiles = render.detect_tile_crops(source)
-        except Exception as exc:
-            log.warning("  framing: tile detection failed (%s)", exc)
-        if tiles:
-            tile_map = self._judge_tile_map(source, offset, case, tiles, sh_cfg, review_dir)
-            if not tile_map.get("boyd"):
-                pre.ok = False
-                pre.refusal = f"Boyd's tile is not verified ({tile_map.get('source')}) - no guessed side"
-                _record(pre, tile_map)
-                log.info("  render: no short — %s", pre.refusal)
-                return
-            sh_cfg["vertical_mode"] = "duo_fill"
-            log.info("  framing: fixed 50/50 — top %s | bottom %s; Boyd tile=%s (%s)",
-                     tiles[0], tiles[1], tile_map.get("boyd"), tile_map.get("source"))
-        else:
-            pre.ok = False
-            pre.refusal = "the two Zoom tiles could not be measured on this source; the fixed 50/50 layout needs both"
-            _record(pre, {})
-            log.info("  render: no short — %s", pre.refusal)
-            return
-
-        # 3. Speaker turns. Diarisation is advisory: the planner labels turns
-        #    from the transcript and lets the ECAPA turns override Boyd /
-        #    not-Boyd when they exist.
-        diar = None
-        result.setdefault("short_editor", {})["diarization"] = {
-            "ok": None, "skipped": "payoff_first editor has no speaker step" if payoff_first else None}
-        try:
-            raw = [] if payoff_first else diarize.diarize(source)
-            if not payoff_first:
-                result["short_editor"]["diarization"] = {"ok": True, "turns": len(raw)}
-            if raw:
-                absolute_turns = [(t + offset, who) for t, who in raw]
-                relevant_speakers = {
-                    who for index, (start, who) in enumerate(absolute_turns)
-                    if start < short_case["end_s"] and
-                    (absolute_turns[index + 1][0] if index + 1 < len(absolute_turns) else float("inf")) > short_case["start_s"]
-                }
-                if len(relevant_speakers) <= 1 and shorts_editor.has_speaker_structure(
-                    transcript.slice(short_case["start_s"], short_case["end_s"])
-                ):
-                    log.warning("  speakers: audio labels collapse this exchange to one speaker; using transcript turns")
-                else:
-                    diar = absolute_turns
-                    log.info("  speakers: %d diarised turns", len(diar))
-        except Exception as exc:
-            # recorded in the manifest, never silently skipped (2026-09-28)
-            result["short_editor"]["diarization"] = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
-            log.warning("  speakers: diarisation unavailable (%s) — transcript labels only", exc)
-
-        # 4. The plan, now with the tile map, diarised turns and measured silence.
-        silences = []
-        if brain_plan or payoff_first:
-            silences = render.detect_silences(source, noise_db=-30.0, min_silence_s=0.30)
-            pcfg["verified_audio_silences"] = [[a + offset, b + offset] for a, b in silences]
-        plan = shorts_editor.plan_short(
-            short_case, case_key, transcript.words, pcfg, cap_cfg, diar=diar,
-            tile_map=tile_map if tile_map.get("boyd") else None,
-        )
-        _record(plan, tile_map)
-        if not plan.ok:
-            log.info("  render: no short — %s (%s)", plan.refusal,
-                     "the transcript-only plan had passed; diarisation changed the read" if pre.ok
-                     else "transcript-only plan refused too; diarisation did not rescue it")
-            return
-        # 2026-09-16: this is how a Short nobody wanted got rendered. When the
-        # scorer calls a case shortable but the planner finds no mini-story in
-        # it, a Producer plan can still hand over ranges that pass QC — the
-        # ranges are exact, the captions are clean, and the result is lame,
-        # because the case never had a Short in it. That now needs an explicit
-        # override recorded on the plan itself; without one the run stops before
-        # anything is rendered.
-        forced = (not pre.ok and bool(case.get("shortable"))) or \
-            result.get("short_editor", {}).get("mismatch_with_scorer") == "scorer said shortable; planner refused"
-        if forced and not str(brain_plan.get("override") or "").strip():
-            plan.ok = False
-            plan.refusal = ("forced Producer plan: the planner found no mini-story for this case — "
-                            "set short_plan.override to the reason this cut is still right, or pick another case")
-            _record(plan, tile_map)
-            log.error("  short: %s", plan.refusal)
-            return
-        shorts_editor.verify_same_case(plan, case_key, case)   # raises on any drift
-        shorts_editor.verify_chronology(plan.as_dict())        # raises on any reorder
-        cuts = shorts_editor.verify_continuity(plan, transcript.words, short_case, pcfg)  # raises on a false join
-        if brain_plan:
-            audio_checks = shorts_editor.producer_silence_checks(plan.segments, brain_plan, silences, offset)
-            result["short_editor"]["silence_evidence"] = {
-                "source_path": str(source.resolve()), "source_sha256": readiness.sha256_file(source),
-                "offset_s": offset, "noise_db": -30.0, "min_silence_s": 0.30,
-                "checks": audio_checks,
-            }
-            if any(not check["ok"] for check in audio_checks):
-                plan.ok = False
-                plan.refusal = "transcript gap is not verified audio silence; preserve or repair the source passage"
-                _record(plan, tile_map)
-                log.error("  short: %s", plan.refusal)
-                return
-        log.info("  continuity: %d interior join(s) audited, none skips substantive dialogue", len(cuts))
-        log.info("  render: short (%s @%.0fs, %d beats, %.1fs, %s, %s)",
-                 plan.anchor.get("kind"), plan.anchor.get("t", 0.0), len(plan.beats),
-                 plan.duration_s, "payoff-first selection" if payoff_first else f"score {plan.total}/100",
-                 "declared teaser" if plan.nonlinear else "chronological")
-
-        # 5. Subject anchors (measured faces) -> the composition, then the ONE
-        #    overlay layout; a collision refuses the render before ffmpeg runs.
-        anchors = self._subject_anchors(source, offset, plan, tiles, review_dir, tile_map)
-        focus, punch = (layout.presentation_punch_plan(plan.as_dict(), sh_cfg) if payoff_first
-                        else (plan.focus_plan, plan.punch_plan))
-        comp = layout.compose(focus, punch, tiles, tile_map, anchors, sh_cfg, tracks=anchors.get("tracks"),
-                              segments=[(s.start_s, s.end_s) for s in plan.segments])
-        result["short_editor"]["presentation"] = {"segment_focus": focus, "segment_punch": punch}
-        # The "FULL VIDEO" call to action (src/boydclips/cta.py) is planned
-        # here so its box is part of the ONE overlay layout: a collision with
-        # the caption rail or the watermark refuses the render like any other.
-        cta_place = self._plan_cta(source, offset, plan, comp, cap_cfg, sh_cfg, w_px, review_dir)
-        overlay = layout.overlay_layout(cap_cfg, sh_cfg, self._watermark_size(sh_cfg, w_px),
-                                        extra=[cta_place.box] if cta_place else None)
-        checks = layout.composition_checks(comp, overlay)
-        result["short_editor"]["composition"] = {k: v for k, v in comp.items() if not k.startswith("_")}
-        result["short_editor"]["overlay"] = overlay
-        result["short_editor"]["cta"] = cta_place.as_dict() if cta_place else {"enabled": False}
-        result["short_editor"]["composition_checks"] = checks
-        log.info("  layout: divider y=%d; top subject x=%.0f (%s); bottom subject x=%.0f (%s); punch %.2f on %s",
-                 comp["divider_y"], comp["base"]["top"]["subject_x"], comp["anchors"]["top"]["source"],
-                 comp["base"]["bottom"]["subject_x"], comp["anchors"]["bottom"]["source"], comp["punch_zoom"],
-                 [s["punch"] for s in comp["segments"] if s["punch"]])
-        log.info("  overlays: caption centre %s, boxes %s -> overlay_collision %s",
-                 overlay["caption_center"], [(b["name"], b["x"], b["y"], b["w"], b["h"]) for b in overlay["boxes"]],
-                 overlay["overlay_collision"])
-        bad_layout = [c for c in checks if not c["ok"]]
-        if not overlay["ok"] or bad_layout:
-            result["short_editor"]["ok"] = False
-            result["short_editor"]["refusal"] = "layout QC failed: " + "; ".join(
-                [f"overlay {overlay['collisions']}"] if not overlay["ok"] else [] + [c["check"] for c in bad_layout])
-            log.error("  short: %s", result["short_editor"]["refusal"])
-            return
-
-        # 6. Captions on the rail, from the EXACT words that survive the edit:
-        #    transcript words mapped through the same segment list the
-        #    renderer cuts (one timeline map), phrased as indices by
-        #    captions.plan_phrases (deterministic, or a registered provider
-        #    whose proposal is validated and otherwise ignored).
-        ass_path = None
-        stream = plan.word_stream                     # kept words + output times + verified speakers
-        mapped = render.map_words_to_timeline(transcript.words, plan.segments, absorb_gap_s=0.0)
-        if len([w for w in mapped if render.strip_caption_artifact(w.w)]) != len(stream):
-            log.warning("  captions: word stream (%d) differs from the transcript mapped through the segments (%d)",
-                        len(stream), len(mapped))
-        # caption_hard_breaks locates cuts as POSITIONS in the edited stream,
-        # which is what the caption planner maps (by position, so a teaser
-        # that comes first cannot misplace the body's cuts - 2026-09-28).
-        hard = set(shorts_editor.caption_hard_breaks(plan, stream))
-        cres = captions.plan_captions(stream, cap_cfg, sorted(hard),
-                                     None if payoff_first else self._caption_provider(cap_cfg))
-        cards, planner_used = cres["cards"], cres["planner_used"]
-        cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
-        plan.captions = cards
-        plan.caption_planner = planner_used
-        plan.caption_hard_breaks = list(cres["hard_breaks"])
-        plan.caption_audit = cres["audit"]
-        plan.caption_density = cres["density"]
-        result["short_editor"]["captions"] = {"planner": planner_used, "phrases": len(cards),
-                                              "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
-                                              "primary_color": cap_cfg["primary_color"],
-                                              "words": len(stream), "displayed": len(cres["display"]),
-                                              "omitted": [{"i": a["i"], "w": a["w"], "reason": a["reason"]} for a in cres["omitted"]],
-                                              "reveals": sum(len(c["events"]) for c in cards),
-                                              "density": cres["density"],
-                                              "qc": cap_qc, "width_source": captions.width_source(cap_cfg)}
-        bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
-        log.info("  captions: %d kept words, %d displayed (%d disfluencies omitted), %d one-line phrases (%s), "
-                 "%d reveals, %.2f changes/s, rail %s, QC %s",
-                 len(stream), len(cres["display"]), len(cres["omitted"]), len(cards), planner_used,
-                 sum(len(c["events"]) for c in cards), cres["density"]["per_second"],
-                 overlay["caption_center"], "PASS" if not bad_caps else "FAIL " + ",".join(bad_caps))
-        if bad_caps:
-            result["short_editor"]["ok"] = False
-            result["short_editor"]["refusal"] = "caption QC failed: " + ", ".join(bad_caps)
-            _record(plan, tile_map)
-            log.error("  short: %s", result["short_editor"]["refusal"])
-            return
-        if cap_cfg.get("enabled", True):
-            ass_path = review_dir / "captions.ass"
-            # TRUE VISUAL CENTRING: predicted origins, then measured on a
-            # black canvas with the real libass + fonts and corrected
-            centering = render.calibrate_caption_positions(cards, cap_cfg, plan.duration_s, ass_path)
-            result["short_editor"]["captions"]["visual_center"] = {
-                k: centering[k] for k in ("predicted_max_error_px", "measured_before", "measured_after",
-                                           "max_error_px", "mean_error_px", "rounds", "measured_phrases")}
-            result["short_editor"]["captions"]["caption_visual_center_error_px"] = centering["max_error_px"]
-            result["short_editor"]["captions"]["visual_center"]["vertical"] = centering["vertical_error_px"]
-            result["short_editor"]["captions"]["visual_center"]["rail_y_offset"] = centering["rail_y_offset"]
-            result["short_editor"]["captions"]["per_phrase_center"] = [
-                {"text": m["text"], "center": m["center"], "error_px": m["error_px"]} for m in centering["per_card"]]
-            log.info("  captions: visual centre error max %.1f px, mean %.2f px over %d phrases "
-                     "(predicted max %.1f, before calibration max %.1f, %d correction round(s))",
-                     centering["max_error_px"], centering["mean_error_px"], centering["measured_phrases"],
-                     centering["predicted_max_error_px"], centering["measured_before"]["max_error_px"], centering["rounds"])
-        _record(plan, tile_map)
-
-        # 7. Render on the fixed stack — each camera graded on its own before
-        #    assembly (output.short.color.<role>), the floor grade after.
-        windows = [(seg.top.spec, seg.bottom.spec) for seg in comp["_segments"]]
-        color_cfg = dict(sh_cfg.get("color") or {})
-        role_top = "defendant" if tile_map.get("defendant") == "top" else "boyd"
-        role_bottom = "boyd" if role_top == "defendant" else "defendant"
-        tile_filters = (render.camera_grade_filter(color_cfg, role_top),
-                        render.camera_grade_filter(color_cfg, role_bottom))
-        result["short_editor"]["camera_grades"] = {
-            "top": {"role": role_top, "filter": tile_filters[0] or "(none)"},
-            "bottom": {"role": role_bottom, "filter": tile_filters[1] or "(none)"},
-            "final": render.short_grade_filter(sh_cfg) or "(none)",
-        }
-        log.info("  grade: top=%s %s | bottom=%s %s | after assembly %s", role_top, tile_filters[0] or "(none)",
-                 role_bottom, tile_filters[1] or "(none)", render.short_grade_filter(sh_cfg) or "(none)")
-        # Visual polish (2026-09-06): a better tile scaler and a restrained
-        # post-scale clarity pass per camera (output.short.clarity), applied
-        # after each tile's scale and before the stack; captions burn in
-        # after the stack so the text never passes through it.
-        clarity_cfg = dict(sh_cfg.get("clarity") or {})
-        tile_post = (render.camera_clarity_filter(clarity_cfg, role_top),
-                     render.camera_clarity_filter(clarity_cfg, role_bottom))
-        result["short_editor"]["clarity"] = {
-            "scale_flags": clarity_cfg.get("scale_flags") or "(swscale default: bicubic)",
-            "top": {"role": role_top, "filter": tile_post[0] or "(none)"},
-            "bottom": {"role": role_bottom, "filter": tile_post[1] or "(none)"},
-            "captions_after_clarity": True,
-        }
-        encode_policy = dict(sh_cfg.get("encode") or {"mode": "crf", "crf": sh_cfg.get("crf", 20)})
-        result["short_editor"]["encode"] = {"codec": "libx264", "preset": str(encode_policy.get("preset", sh_cfg.get("preset", "medium"))),
-                                            "policy": encode_policy, "pix_fmt": "yuv420p",
-                                            "fps": sh_cfg.get("fps", 30), "resolution": sh_cfg.get("resolution", [1080, 1920])}
-        log.info("  clarity: scale flags %s | top=%s %s | bottom=%s %s | encode libx264 %s crf %s",
-                 clarity_cfg.get("scale_flags") or "bicubic", role_top, tile_post[0] or "(none)",
-                 role_bottom, tile_post[1] or "(none)", sh_cfg.get("preset", "medium"), sh_cfg.get("crf", 20))
-        # The CTA's frames and sound, built for THIS plan (cta/ beside the
-        # render), then composited in the same ffmpeg pass.
-        cta_rec = None
-        if cta_place:
-            cta_rec = cta.build_assets(cta_place, sh_cfg.get("cta"), review_dir / "cta", int(sh_cfg.get("fps", 30)),
-                                       source=source, offset_s=offset, segments=plan.segments)
-            result["short_editor"]["cta"]["assets"] = {k: v for k, v in cta_rec.items() if k in ("frames", "sound")}
-            log.info("  cta: %s side, %.2f-%.2fs (%s), sfx gain %s dB",
-                     cta_place.side, cta_place.start_s, cta_place.end_s,
-                     "fades out" if cta_place.fade else "holds to the last frame",
-                     (cta_rec.get("sound") or {}).get("gain_db", "off"))
-        narration_directive = None if payoff_first else case.get("approved_narrated_intro")
-        wrapper_enabled = payoff_first and bool((sh_cfg.get("wrapper") or {}).get("enabled"))
-        sh_path = review_dir / "short.mp4"
-        body_path = review_dir / "short_body.mp4" if narration_directive or wrapper_enabled else sh_path
-        sh_duration = render.render_short(
-            source, offset, plan.segments, sh_cfg, None if wrapper_enabled else ass_path, body_path,
-            crop=crop, bg_crop=bg_crop, tile_crops=windows[0] if windows else None, duo_punch=windows,
-            duo_punch_filters=tile_filters, duo_punch_post=tile_post, cta=cta_rec,
-        )
-        concat_body_path = body_path
-        if narration_directive:
-            concat_body_path = review_dir / "short_body_48k.mp4"
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(body_path), "-c:v", "copy",
-                            "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
-                            str(concat_body_path)], check=True)
-            sh_duration = render.probe_duration(concat_body_path)
-
-        # 8. Loudness (tools/master_audio.py: -14 LUFS / -1.5 dBTP, video copied).
-        loud = None if narration_directive else self._master_short_audio(body_path, sh_cfg)
-        if loud and loud.get("duration_s"):
-            sh_duration = float(loud["duration_s"])
-
-        # 9. Render QC + visual QC — the file must match the plan, and the
-        #    composition must be what the layout said (divider measured on
-        #    the frames, normal and punched).
-        qc = self._short_render_qc(concat_body_path, sh_duration, plan, sh_cfg,
-                                   loudness=not narration_directive)      # the narrated body is not the final mix
-        visual_plan = dict(plan.as_dict(), segment_focus=focus, segment_punch=punch)
-        vqc = render.visual_qc(concat_body_path, visual_plan, comp, overlay, checks, review_dir,
-                               extra_frames=cta.review_frame_times(cta_place) if cta_place else None)
-        result["short_editor"]["render_qc"] = qc
-        result["short_editor"]["loudness"] = loud
-        result["short_editor"]["visual_qc"] = {"contact_sheet": vqc.get("contact_sheet"), "ok": vqc.get("ok"),
-                                               "checks": vqc.get("checks"), "frames": vqc.get("frames")}
-        failed = [g["gate"] for g in qc if not g["ok"]] + [c["check"] for c in vqc.get("checks", []) if not c["ok"]]
-        if failed:
-            log.error("  short: QC failed — %s", "; ".join(failed))
-            result["short_editor"]["ok"] = False
-            result["short_editor"]["refusal"] = "render/visual QC failed: " + "; ".join(failed)
-            return
-
-        if narration_directive:
-            intro_path, intro_record = self._render_approved_narrated_intro(
-                source, offset, narration_directive, review_dir, sh_cfg
-            )
-            concat_file = review_dir / "narrated_short_concat.txt"
-            hook_paths = [Path(row["normalized_path"]) for row in intro_record.get("source_hooks", [])]
-            concat_parts = [*hook_paths, intro_path, concat_body_path]
-            concat_file.write_text("\n".join(f"file '{part.as_posix()}'" for part in concat_parts) + "\n",
-                                   encoding="utf-8")
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(concat_file),
-                            "-c", "copy", "-movflags", "+faststart", str(sh_path)], check=True)
-            transition_record = None
-            hook_duration = sum(float(row["duration_s"]) for row in intro_record.get("source_hooks", []))
-            body_output_start = hook_duration + float(intro_record["duration_s"])
-            if intro_record.get("transition_sfx"):
-                transition = intro_record["transition_sfx"]
-                mixed_path = review_dir / "narrated_short_with_handoff_sfx.mp4"
-                transition_record = narrated_short_intro.mix_transition_sfx(
-                    sh_path,
-                    mixed_path,
-                    Path(transition["path"]),
-                    body_output_start,
-                    float(transition["gain_db"]),
-                )
-                mixed_path.replace(sh_path)
-            sh_duration = render.probe_duration(sh_path)
-            if sh_duration > float(sh_cfg.get("max_duration_s", SHORTS_MAX_S)):
-                raise ValueError(f"narrated Short is {sh_duration:.3f}s, exceeds configured maximum")
-            loud = self._master_short_audio(sh_path, sh_cfg)
-            if loud and loud.get("duration_s"):
-                sh_duration = float(loud["duration_s"])
-            subprocess.run(["ffmpeg", "-v", "error", "-i", str(sh_path), "-f", "null", "NUL"], check=True)
-            result["short_editor"]["approved_narrated_intro"] = {
-                **intro_record, "body_path": str(concat_body_path), "final_duration_s": sh_duration,
-                "transition_sfx_mix": transition_record,
-                "final_sha256": readiness.sha256_file(sh_path),
-                "output_timeline": {"source_hooks_start_s": 0.0, "narration_start_s": hook_duration,
-                                    "body_output_start_s": body_output_start,
-                                    "final_end_s": sh_duration},
-                "source_timeline": {"source_path": str(source.resolve()), "offset_s": offset,
-                                    "body_segments": [[s.start_s, s.end_s] for s in plan.segments]},
-            }
-
-        if wrapper_enabled:
-            from . import short_wrapper
-            wrapper_record = short_wrapper.render_wrapper(body_path, sh_path, plan.as_dict(), comp, sh_cfg,
-                                                           captions_path=ass_path)
-            sh_duration = wrapper_record["duration_s"]
-            result["short_editor"]["wrapper"] = wrapper_record
-
-        sh_clip_id = self.store.save_clip(
-            case_key, "short", sh_path, sh_duration, pkg["short_title"], "", SPEC_VERSION
-        )
-        result["short"] = {
-            "clip_id": sh_clip_id,
-            "file_path": str(sh_path),
-            "title": pkg["short_title"],
-            "description": "",  # filled after the long-form URL exists
-            "duration_s": sh_duration,
-            "source_case_key": case_key,
-            "edit_plan": plan.as_dict(),
-            "vertical_thumbnail_required": True,
-            "vertical_thumbnail": None,
-        }
-        result["short"]["vertical_thumbnail"] = self._produce_short_vertical_thumbnail(
-            sh_path, case.get("approved_vertical_thumbnail"), review_dir
-        )
+    # ------------------------------------------------------- short: helpers
 
     def _subject_anchors(self, source: Path, offset: float, plan: Any, tiles: tuple[str, str],
                          review_dir: Path, tile_map: dict[str, Any] | None = None,
@@ -2522,36 +1919,6 @@ class Pipeline:
         out["tracks"] = tracks
         return out
 
-    def _plan_cta(self, source: Path, offset: float, plan: Any, comp: dict[str, Any], cap_cfg: dict[str, Any],
-                  sh_cfg: dict[str, Any], w_px: int, review_dir: Path) -> Any:
-        """Where and when the "FULL VIDEO" call to action goes (cta.plan_cta):
-        lower-left or lower-right of the bottom slot, whichever the measured
-        face, the caption rail, the watermark, YouTube's UI and the sampled
-        picture leave clearest; end-anchored by default. None when disabled."""
-        from . import layout
-        cta_cfg = sh_cfg.get("cta")
-        if not cta.enabled(cta_cfg):
-            return None
-        wm = self._watermark_size(sh_cfg, w_px)
-        wm_box = layout.watermark_box(sh_cfg, *wm) if wm else None
-        cap_box = layout.caption_box(cap_cfg, sh_cfg)
-        fps = int(sh_cfg.get("fps", 30))
-        # a dry plan for the timing, then the picture under that window
-        dry = cta.plan_cta(cta_cfg, plan.duration_s, comp, cap_box, wm_box, None, fps)
-        times = [dry.start_s, (dry.start_s + dry.end_s) / 2.0, max(dry.start_s, dry.end_s - 0.1)]
-        frames = []
-        try:
-            frames = cta.sample_canvas_frames(source, offset, plan.segments, comp, times, review_dir)
-        except Exception as exc:
-            log.info("  cta: frame sampling unavailable (%s) — geometry only", exc)
-        place = cta.plan_cta(cta_cfg, plan.duration_s, comp, cap_box, wm_box, frames, fps)
-        log.info("  cta: %s (scores left %.1f / right %.1f%s); text box %s; %.2f-%.2fs",
-                 place.side, place.scores["left"]["score"], place.scores["right"]["score"],
-                 "; " + "; ".join(place.notes) if place.notes else "",
-                 (round(place.text_box.x), round(place.text_box.y), round(place.text_box.w), round(place.text_box.h)),
-                 place.start_s, place.end_s)
-        return place
-
     def _watermark_size(self, sh_cfg: dict[str, Any], w_px: int) -> tuple[float, float] | None:
         """The rendered watermark's size (width = watermark_width_frac of the
         canvas, height from the image), for the overlay layout. None when
@@ -2567,60 +1934,6 @@ class Pipeline:
             return (float(width), float(width) * ih / max(1, iw))
         except Exception:
             return (float(width), float(width) * 0.6)
-
-    def _caption_provider(self, cap_cfg: dict[str, Any]):
-        """The phrase planner provider named in captions.rail.planner, if one
-        is registered; deterministic otherwise. Providers propose indices,
-        never text (captions.plan_phrases validates them)."""
-        from . import captions
-        name = str(cap_cfg.get("planner", "deterministic")).lower()
-        if name in ("", "deterministic", "none"):
-            return None
-        provider = captions.PROVIDERS.get(name)
-        if provider is None:
-            log.warning("  captions: planner provider %r is not registered — deterministic", name)
-        return provider
-
-    def _judge_tile_map(self, source: Path, offset: float, case: dict[str, Any],
-                        tiles: tuple[str, str], sh_cfg: dict[str, Any],
-                        review_dir: Path) -> dict[str, Any]:
-        """Which stacked tile is Judge Boyd's. The left source tile is stacked
-        on TOP (see render_short duo_fill). `output.short.judge_tile`:
-        auto -> recognise her with tools/identity.py on a frame from the
-        case's own span; left/right -> forced. Falls back to
-        judge_tile_default, and says so — a guessed map is recorded as
-        unverified rather than presented as a measurement."""
-        pref = str(sh_cfg.get("judge_tile", "auto")).lower()
-
-        def mapping(boyd_tile: str, source_note: str) -> dict[str, Any]:
-            return {"boyd": boyd_tile, "defendant": "bottom" if boyd_tile == "top" else "top",
-                    "source": source_note}
-
-        if pref in ("left", "right"):
-            return mapping("top" if pref == "left" else "bottom", f"config judge_tile={pref}")
-        try:
-            import sys as _sys
-            tools = Path(__file__).resolve().parents[2] / "tools"
-            if str(tools) not in _sys.path:
-                _sys.path.insert(0, str(tools))
-            import cv2  # noqa: WPS433
-            import identity  # noqa: WPS433
-            at = (case.get("editorial") or {}).get("money_moment_s")
-            if not isinstance(at, (int, float)):
-                at = (float(case["start_s"]) + float(case["end_s"])) / 2.0
-            frame = render.extract_thumbnail(source, max(0.0, float(at) - offset), review_dir / "tile_probe.jpg")
-            bgr = cv2.imread(str(frame))
-            row, score = identity.find_judge(bgr)
-            if row is not None and score >= identity.COSINE_SAME:
-                cx = float(row[0]) + float(row[2]) / 2.0
-                lw, _lh, lx, _ly = (int(v) for v in tiles[0].split("=")[1].split(":"))
-                return mapping("top" if cx < lx + lw else "bottom", f"identity (cosine {score:.2f})")
-            log.info("  framing: Boyd not recognised in the probe frame (best cosine %.2f)", score)
-        except Exception as exc:
-            log.info("  framing: identity check unavailable (%s)", exc)
-        # No silent "right" default (2026-09-28): an unrecognised judge is an
-        # unverified map, and the caller refuses the Short.
-        return {"boyd": None, "defendant": None, "source": "unverified: Boyd not recognised"}
 
     def _master_short_audio(self, sh_path: Path, sh_cfg: dict[str, Any]) -> dict[str, Any] | None:
         """Loudness-normalise the rendered short in place with the manual
@@ -2693,198 +2006,6 @@ class Pipeline:
         except Exception as exc:  # noqa: BLE001
             gate("loudness", False, f"measure failed: {exc}")
         return gates
-
-    # -------------------------------------------------------- short: legacy
-
-    def _short_legacy(self, source: Path, offset: float, case: dict[str, Any], case_key: str,
-                      pkg: dict[str, Any], review_dir: Path, sh_cfg: dict[str, Any],
-                      crop: str | None, bg_crop: str | None, transcript: Any,
-                      result: dict[str, Any]) -> None:
-        """The pre-SHORTS_EDITOR_V2 short: the model's beats through
-        plan_short_segments, static duo_fill, grouped captions. Kept verbatim
-        for rollback via `output.short.editor: legacy`."""
-        segments = render.plan_short_segments(case, sh_cfg)
-        if not case.get("shortable") or segments is None:
-            # Don't print shortable_reasoning when the model said the case IS
-            # shortable — that text argues the opposite of what happened and
-            # hides which check actually failed.
-            why = (
-                case.get("shortable_reasoning") or "model marked it unshortable"
-                if not case.get("shortable")
-                else "beat plan rejected by plan_short_segments (order, "
-                     "case bounds, or duration budget)"
-            )
-            log.info("  render: no short — %s", why)
-            return
-
-        log.info("  render: short (%d beats, %.1fs)", len(segments),
-                 sum(s.duration for s in segments))
-
-        # THE THOMPSON LOOK (short_v3): full-bleed duo, no black anywhere.
-        #
-        # Each tile is cropped to the exact aspect of the half-canvas it fills
-        # (1080x960 = 1.125:1) and centred on its subject, rather than being
-        # letterboxed into the slot. render_short has had a `duo_fill` mode and
-        # a `tile_crops` argument since that build; the daily path never
-        # selected it, so every automated short came out as split_stack — the
-        # tiles floating on a blurred backdrop with black above and below,
-        # which is the thing Nathan asked to get rid of.
-        #
-        # Falls back to the old behaviour when the two tiles cannot be measured
-        # (a Zoom grid, a screen-share): a duo_fill built from a bad rectangle
-        # is worse than a letterbox.
-        sh_cfg = dict(sh_cfg)
-        tile_windows = None
-        tiles = render.detect_tile_crops(source)
-        if tiles:
-            w_px, h_px = sh_cfg.get("resolution", [1080, 1920])
-            slot_aspect = w_px / (h_px / 2)
-            focus = sh_cfg.get("tile_focus", [0.5, 0.5])
-            zoom = float(sh_cfg.get("tile_zoom", 1.0))
-            tile_windows = (
-                render.plan_fill_window(tiles[0], slot_aspect, tuple(focus), zoom),
-                render.plan_fill_window(tiles[1], slot_aspect, tuple(focus), zoom),
-            )
-            sh_cfg["vertical_mode"] = "duo_fill"
-            log.info("  framing: duo_fill — %s | %s (slot aspect %.3f)",
-                     tile_windows[0], tile_windows[1], slot_aspect)
-        else:
-            log.info("  framing: tiles not measurable — falling back from duo_fill")
-
-        # choose_vertical_layout honours an explicit vertical_mode, so the
-        # margin always matches the layout render_short will actually build.
-        mode, caption_margin = render.choose_vertical_layout(source, crop, sh_cfg)
-        log.info("  framing: vertical mode=%s, caption margin=%dpx", mode, caption_margin)
-
-        ass_path = None
-        cap_cfg = dict(sh_cfg.get("captions", {}))
-        cap_cfg["margin_v"] = caption_margin
-        if cap_cfg.get("enabled", True):
-            words: list[Any] = []
-            elapsed = 0.0
-            for seg in segments:
-                for w in transcript.slice(seg.start_s, seg.end_s):
-                    shifted = type(w)(t=elapsed + (w.t - seg.start_s), w=w.w)
-                    words.append(shifted)
-                elapsed += seg.duration
-            # Speaker-anchored captions: the text sits beside whoever is
-            # talking, which is the last piece of the approved Thompson short.
-            # v3 hand-wrote the turns for four beats; diarize.py derives them.
-            turns = None
-            if cap_cfg.get("slot_margins"):
-                try:
-                    raw = diarize.diarize(source)
-                    if raw:
-                        # diarize works in the downloaded file's timeline;
-                        # segments and map_words_to_timeline are in SOURCE
-                        # time, so shift before mapping or every turn lands
-                        # `offset` seconds early.
-                        mapped = render.map_words_to_timeline(
-                            [Word(t=t + offset, w=who) for t, who in raw], segments
-                        )
-                        if mapped:
-                            turns = [(0.0, mapped[0].w)] + [
-                                (m.t, m.w) for m in mapped[1:]
-                            ]
-                            log.info("  captions: %d speaker turns anchored", len(turns))
-                except Exception as exc:
-                    # A caption in the wrong slot is cosmetic; losing the short
-                    # is not. Fall back to a single margin - but RECORD it
-                    # (2026-09-28: failures were skipped with a log line).
-                    result.setdefault("short_editor", {})["diarization"] = {
-                        "ok": False, "error": f"{type(exc).__name__}: {exc}"}
-                    log.warning("  captions: diarisation unavailable (%s)", exc)
-
-            ass_path = render.build_ass(
-                words, 0.0, elapsed, cap_cfg,
-                self.cfg.get("packaging.short.end_card"),
-                review_dir / "captions.ass",
-                turns=turns,
-            )
-
-        sh_path = review_dir / "short.mp4"
-        sh_duration = render.render_short(
-            source, offset, segments, sh_cfg, ass_path, sh_path,
-            crop=crop, bg_crop=bg_crop, tile_crops=tile_windows,
-        )
-        sh_clip_id = self.store.save_clip(
-            case_key, "short", sh_path, sh_duration, pkg["short_title"], "", SPEC_VERSION
-        )
-        result["short"] = {
-            "clip_id": sh_clip_id,
-            "file_path": str(sh_path),
-            "title": pkg["short_title"],
-            "description": "",  # filled after the long-form URL exists
-            "duration_s": sh_duration,
-            "vertical_thumbnail_required": True,
-            "vertical_thumbnail": None,
-        }
-        result["short"]["vertical_thumbnail"] = self._produce_short_vertical_thumbnail(
-            sh_path, case.get("approved_vertical_thumbnail"), review_dir
-        )
-
-    def _render_approved_narrated_intro(self, source: Path, offset: float, directive: Any,
-                                        review_dir: Path, sh_cfg: dict[str, Any]) -> tuple[Path, dict[str, Any]]:
-        """Render an already approved local intro spec; never acquire media."""
-        directive = dict(directive or {})
-        required = {"voice_path", "text", "shots", "caption_cues"}
-        missing = sorted(required - set(directive))
-        if missing:
-            raise ValueError(f"approved narrated intro missing {missing}")
-        source_hooks: list[narrated_short_intro.SourceHookSpec] = []
-        for row in directive.get("source_hooks") or []:
-            row = dict(row)
-            hook_path = Path(row.pop("path"))
-            if not hook_path.is_absolute():
-                hook_path = self.cfg.root / hook_path
-            source_hooks.append(narrated_short_intro.SourceHookSpec(path=hook_path, **row))
-        narrated_short_intro.validate_source_hooks(tuple(source_hooks))
-        voice = Path(directive["voice_path"])
-        if not voice.is_absolute():
-            voice = self.cfg.root / voice
-        freeze_circle = None
-        if directive.get("freeze_circle"):
-            freeze_row = dict(directive["freeze_circle"])
-            ding_path = Path(freeze_row.pop("ding_path"))
-            if not ding_path.is_absolute():
-                ding_path = self.cfg.root / ding_path
-            freeze_circle = narrated_short_intro.FreezeCircleCue(
-                ding_path=ding_path,
-                circle_box=tuple(freeze_row.pop("circle_box")),
-                **freeze_row,
-            )
-        transition_sfx = None
-        if directive.get("transition_sfx_path"):
-            transition_sfx = Path(directive["transition_sfx_path"])
-            if not transition_sfx.is_absolute():
-                transition_sfx = self.cfg.root / transition_sfx
-        spec = narrated_short_intro.NarratedIntroSpec(
-            voice_path=voice, text=str(directive["text"]),
-            shots=tuple(narrated_short_intro.Shot(**row) for row in directive["shots"]),
-            caption_cues=tuple(tuple(row) for row in directive["caption_cues"]),
-            narrator_label=str(directive.get("narrator_label") or ""),
-            freeze_circle=freeze_circle,
-            transition_sfx_path=transition_sfx,
-            transition_sfx_gain_db=float(directive.get("transition_sfx_gain_db", -24.0)),
-        )
-        target = review_dir / "approved_narrated_intro.mp4"
-        evidence = review_dir / "approved_narrated_intro.json"
-        record = narrated_short_intro.render_moving_broll(source, offset, spec, target, sh_cfg, evidence)
-        record["voice_sha256"] = readiness.sha256_file(voice)
-        record["source_hooks"] = []
-        for index, hook in enumerate(source_hooks):
-            normalized = review_dir / f"approved_source_hook_{index + 1}_48k.mp4"
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(hook.path), "-c:v", "copy",
-                            "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2",
-                            str(normalized)], check=True)
-            record["source_hooks"].append({
-                "path": str(hook.path.resolve()), "normalized_path": str(normalized.resolve()),
-                "sha256": hook.sha256, "source_start_s": hook.source_start_s,
-                "source_end_s": hook.source_end_s, "text": hook.text, "speaker": hook.speaker,
-                "duration_s": render.probe_duration(normalized),
-            })
-        evidence.write_text(json.dumps(record, indent=2), encoding="utf-8")
-        return target, record
 
     def _produce_short_vertical_thumbnail(self, short_path: Path, directive: Any,
                                           review_dir: Path) -> dict[str, Any] | None:
@@ -3013,197 +2134,22 @@ class Pipeline:
     def _produce_thumbnail(self, source: Path, offset: float, case: dict[str, Any],
                            pkg: dict[str, Any], review_dir: Path) -> dict[str, str]:
         """Build a fresh image; never accept an old file after a failed rebuild."""
-        from . import locked_packaging
-        if pkg.get("packaging_mode") == locked_packaging.VERSION:
-            tcfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
-            if tcfg.get("local_compositor"):
-                # Rejected 2026-09-24; only for side-by-side comparison. Publish
-                # refuses its output.
-                log.warning("  thumbnail: packaging.thumbnail.local_compositor is ON - "
-                            "compositor output is not publishable")
-                return thumbnail.build_locked_pairs(source, offset, case, pkg, review_dir, tcfg)
-            # Default: generation from real frames (the Moore recipe), behind
-            # the spend gate. This writes prompts, frames and hashes and STOPS
-            # at "generation pending"; `boyd thumbs ... --approve` generates.
-            from . import cover_gen
-            prepared = cover_gen.prepare(source, offset, case, pkg, review_dir, tcfg)
-            return cover_gen.pending_block(prepared, pkg)
-        hook_at = max(0.0, case["hook_start_s"] - offset)
-        white, yellow = split_thumbnail_quote(pkg)
-        target = review_dir / "thumbnail_quote.jpg"
+        from . import cover_gen, locked_packaging
+        if pkg.get("packaging_mode") != locked_packaging.VERSION:
+            raise RuntimeError(f"thumbnails need locked A/B/C packaging, got "
+                               f"{pkg.get('packaging_mode')!r} (older packaging routes were removed 2026-09-29)")
         tcfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
-        # 2026-09-19: this ran only under `direct_gen`, so the configured
-        # `legacy` compositor — which renders pkg["thumbnail_quote"] onto the
-        # finished image — spent the render with no review of its words at all.
-        # The review is now a precondition of BOTH builders: it is one cached
-        # call, it happens before any image exists, and a refusal here stops
-        # the case instead of shipping a bland factual label.
-        if pkg.get("producer_brain"):
-            from . import thumbnail_copy
-            worker = self.analyzer
-            reserved = int(getattr(worker, "reserved_calls", 0))
-            worker.reserved_calls = reserved + int(getattr(self, "_thumbnail_model_calls_used", 0))
-            # The copy review judges titles and thumbnail wording against the
-            # packaging rules; it runs through the same analyzer, so the loader
-            # supplies the current context to that one call and nothing else.
-            previous_loader = getattr(worker, "stage_context_loader", None)
-            worker.stage_context_loader = stage_context.load_context
-            try:
-                thumbnail_copy.ensure_review(worker, pkg, review_dir / "thumbnail_copy_review.json")
-            finally:
-                worker.reserved_calls = reserved
-                worker.stage_context_loader = previous_loader
-        experiment = pkg.get("thumbnail_experiment") or {}
-        if experiment.get("type") == "thumbnail_text_only":
-            # An operator-supplied, source-reviewed common base is required.
-            # This branch cannot silently create a base or switch image providers.
-            from .thumbnail_text_test import build_text_only_experiment, validate_experiment, Typography
-            if not pkg.get("producer_brain"):
-                raise RuntimeError("text-only experiment requires source-grounded packaging")
-            base = Path(str(experiment.get("base_path") or ""))
-            if not base.is_file() or readiness.sha256_file(base) != experiment.get("base_sha256"):
-                raise RuntimeError("text-only common base is missing or changed")
-            pairs = pkg.get("packaging_pairs") or []
-            title = str(experiment.get("fixed_title") or "")
-            if not title or any(pair.get("title") != title for pair in pairs):
-                raise RuntimeError("text-only experiment must keep every video title fixed")
-            receipt = build_text_only_experiment(
-                base=base, title=title,
-                variants=[{"label": p["label"], "text": p["thumbnail_text"],
-                           "emphasis": p["thumbnail_yellow"]} for p in pairs],
-                evidence=json.dumps(thumbnail_copy.review_input(pkg), ensure_ascii=False),
-                outdir=review_dir / "text_test",
-                rectangle=experiment.get("text_rectangle"),
-                typography=Typography(**(experiment.get("typography") or {})),
-            )
-            manifest = review_dir / "text_test" / "thumbnail-text-only.json"
-            validation = validate_experiment(manifest)
-            if not validation["ok"]:
-                raise RuntimeError(f"text-only thumbnail validation failed: {validation['failures']}")
-            paths = {v["label"]: v["png_path"] for v in receipt["variants"]}
-            for path in paths.values():
-                require_thumbnail(Path(path))
-            return {"mode": "thumbnail_text_only", "complete": True,
-                    "model": self.cfg.get("packaging.thumbnail.direct.model"),
-                    "file_path": paths["A"], "candidates": paths,
-                    "manifest": str(manifest), "status": "candidate", "review": "required",
-                    "images_generated_total": 0, "model_calls_used": 0}
-        cache_path = review_dir / "thumbnail_cache.json"
-        cache_key = {
-            "source_sha256": readiness.sha256_file(source), "offset_s": offset,
-            "case_start_s": case["start_s"], "hook_start_s": case["hook_start_s"],
-            "packaging_pairs": pkg.get("packaging_pairs"),
-        } if tcfg.get("mode") == "direct_gen" else None
-        if tcfg.get("mode") == "direct_gen" and cache_path.is_file():
-            cached = json.loads(cache_path.read_text(encoding="utf-8"))
-            if cached.get("key") == cache_key:
-                candidate = cached.get("output") or {}
-                paths = candidate.get("candidates") or {}
-                hashes = cached.get("hashes") or {}
-                if (candidate.get("complete") is True and set(paths) == set(hashes) == {"A", "B", "C"}
-                        and all(readiness.sha256_file(Path(paths[k])) == hashes[k] for k in paths)):
-                    for path in paths.values():
-                        require_thumbnail(Path(path))
-                    if pkg.get("producer_brain"):
-                        thumbnail_copy.require_rendered_copy(pkg, candidate)
-                    log.info("  thumbnail: reusing three unchanged hash-verified candidates")
-                    return candidate
-        dcfg = dict(tcfg.get("direct") or {})
-        dcfg["budget"] = min(
-            int(dcfg.get("budget", 9)),
-            int(getattr(
-                self,
-                "_thumbnail_images_remaining",
-                self.cfg.get("output.max_thumbnail_images_per_run", 9),
-            )),
-        )
-        model_limit = int(self.cfg.get("analysis.max_model_calls_per_run", 20))
-        analysis_worker = getattr(self, "_analyzer", None)
-        analysis_calls = int(getattr(analysis_worker, "calls_used", 0)) if analysis_worker else 0
-        dcfg["model_call_budget"] = max(
-            0,
-            model_limit
-            - analysis_calls
-            - int(getattr(self, "_thumbnail_model_calls_used", 0)),
-        )
-        tcfg["direct"] = dcfg
-
-        def legacy() -> dict[str, str]:
-            # Same filesystem permits atomic replacement and preserves the last
-            # usable image when a builder crashes or writes an invalid result.
-            with tempfile.TemporaryDirectory(prefix="thumbnail-", dir=review_dir) as stage:
-                staged = Path(stage) / target.name
-                thumbnail.build(source, hook_at, white, yellow, staged, tcfg)
-                require_thumbnail(staged)
-                # Which construction shipped, and why: the builder records it
-                # beside the image (Q3 cut-out vs the single-plate fallback) so
-                # the manifest carries the answer instead of a log line.
-                construction = staged.with_name(staged.name + ".construction.json")
-                record = {}
-                if construction.is_file():
-                    try:
-                        record = json.loads(construction.read_text(encoding="utf-8"))
-                    except (OSError, ValueError):
-                        record = {}
-                staged.replace(target)
-                if record:
-                    # The staging dir dies with the block; keep the same record
-                    # beside the shipped image for the reviewer.
-                    target.with_name(target.name + ".construction.json").write_text(
-                        json.dumps(record, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                        encoding="utf-8",
-                    )
-            log.info("  thumbnail: validated candidate -> %s", target.name)
-            return {"file_path": str(target), "status": "candidate", "review": "required",
-                    **record}
-
-        def direct() -> dict[str, Any] | None:
-            # thumbnail.mode: direct_gen (2026-09-06) - three generated concepts,
-            # the A control is the file_path; all three are candidates for the test
-            res = thumbnail.build_direct(source, offset, case, pkg, review_dir, tcfg)
-            if res:
-                used = int(res.get("images_generated_total") or 0)
-                self._thumbnail_model_calls_used = int(
-                    getattr(self, "_thumbnail_model_calls_used", 0)
-                ) + int(res.get("model_calls_used") or 0)
-                self._thumbnail_images_remaining = max(
-                    0,
-                    int(getattr(self, "_thumbnail_images_remaining", dcfg["budget"])) - used,
-                )
-                if res.get("file_path"):
-                    require_thumbnail(Path(res["file_path"]))
-                log.info(
-                    "  thumbnail: direct_gen %s candidates -> %s (%d image(s), %d Sol call(s) remain this run)",
-                    "complete" if res.get("complete") else "incomplete",
-                    ", ".join(Path(p).name for p in res.get("candidates", {}).values()) or "none",
-                    self._thumbnail_images_remaining,
-                    max(0, model_limit - analysis_calls - self._thumbnail_model_calls_used),
-                )
-            return res
-
-        output = thumbnail.build_for_mode(tcfg, direct, legacy)
-        if output.get("mode") == "direct_gen" and output.get("complete") is True and pkg.get("producer_brain"):
-            thumbnail_copy.require_rendered_copy(pkg, output)
-        if output.get("mode") == "direct_gen" and output.get("complete") is True:
-            candidates = output.get("candidates") or {}
-            if set(candidates) == {"A", "B", "C"}:
-                cache_path.write_text(json.dumps({
-                    "key": cache_key, "output": output,
-                    "hashes": {k: readiness.sha256_file(Path(v)) for k, v in candidates.items()},
-                }, ensure_ascii=False, indent=2), encoding="utf-8")
-        if tcfg.get("mode") == "direct_gen" and output.get("mode") != "direct_gen":
-            # A direct session failed before it could report usage. Consume the
-            # remaining allowance conservatively so another case cannot start
-            # an unbounded second image session in the same run.
-            self._thumbnail_images_remaining = 0
-            # The failed subprocess may have called Sol before losing its
-            # structured result. Consume the remaining call allowance rather
-            # than guess low and permit another case to exceed the ceiling.
-            self._thumbnail_model_calls_used = max(
-                int(getattr(self, "_thumbnail_model_calls_used", 0)),
-                model_limit - analysis_calls,
-            )
-        return output
+        if tcfg.get("local_compositor"):
+            # Rejected 2026-09-24; only for side-by-side comparison. Publish
+            # refuses its output.
+            log.warning("  thumbnail: packaging.thumbnail.local_compositor is ON - "
+                        "compositor output is not publishable")
+            return thumbnail.build_locked_pairs(source, offset, case, pkg, review_dir, tcfg)
+        # Default: generation from real frames (the Moore recipe), behind
+        # the spend gate. This writes prompts, frames and hashes and STOPS
+        # at "generation pending"; `boyd thumbs ... --approve` generates.
+        prepared = cover_gen.prepare(source, offset, case, pkg, review_dir, tcfg)
+        return cover_gen.pending_block(prepared, pkg)
 
     def _bank_candidates(
         self,
@@ -3314,14 +2260,7 @@ class Pipeline:
             "failures": list(failures),
             "usage": {
                 "model_calls": list(getattr(self._analyzer, "usage_events", [])) if self._analyzer else [],
-                "thumbnail_model_calls": int(getattr(self, "_thumbnail_model_calls_used", 0)),
-                "sol_calls_total": (
-                    int(getattr(self._analyzer, "calls_used", 0)) if self._analyzer else 0
-                ) + int(getattr(self, "_thumbnail_model_calls_used", 0)),
-                "thumbnail_images_reported": (
-                    int(self.cfg.get("output.max_thumbnail_images_per_run", 9))
-                    - int(getattr(self, "_thumbnail_images_remaining", self.cfg.get("output.max_thumbnail_images_per_run", 9)))
-                ),
+                "sol_calls_total": int(getattr(self._analyzer, "calls_used", 0)) if self._analyzer else 0,
                 "token_usage": None,
                 "estimated_cost": None,
             },
@@ -3589,11 +2528,10 @@ class Pipeline:
             per_day = min(configured_daily_limit, max(1, int(limit)))
         candidates: list[tuple[discover.Docket, dict[str, Any], str, int]] = []
 
-        bundle_call_reserve = (
-            int(bool(self.cfg.get("analysis.gates.recheck_selection", True)))
-            + int(bool(self.cfg.get("analysis.producer_brain.enabled", True)))
-            + int(self.cfg.get("packaging.thumbnail.mode") == "direct_gen")
-        )
+        # Calls a winner still needs after selection: the selection re-check
+        # and two more for its packaging (the reserve the old Producer Brain
+        # and copy-review calls held).
+        bundle_call_reserve = int(bool(self.cfg.get("analysis.gates.recheck_selection", True))) + 2
         if new:
             # Selection may use the rest of the Sol allowance, but it cannot
             # consume the minimum needed to turn a winner into a full bundle.
@@ -3714,21 +2652,8 @@ class Pipeline:
                 break
             if not dry_run and self._analyzer is not None:
                 model_limit = int(self.cfg.get("analysis.max_model_calls_per_run", 20))
-                used_total = int(getattr(self._analyzer, "calls_used", 0)) + int(
-                    getattr(self, "_thumbnail_model_calls_used", 0)
-                )
-                minimum_needed = (
-                    int(bool(self.cfg.get("analysis.gates.recheck_selection", True)))
-                    + int(bool(self.cfg.get("analysis.producer_brain.enabled", True)))
-                    + int(self.cfg.get("packaging.thumbnail.mode") == "direct_gen")
-                    # 2026-09-19: the thumbnail copy review is no longer a
-                    # direct_gen-only call — the legacy compositor runs it too
-                    # before its render — so a legacy producer bundle needs
-                    # this third call reserved or it would start work it
-                    # cannot finish inside the run limit.
-                    + int(bool(self.cfg.get("analysis.producer_brain.enabled", True))
-                          and self.cfg.get("packaging.thumbnail.mode") != "direct_gen")
-                )
+                used_total = int(getattr(self._analyzer, "calls_used", 0))
+                minimum_needed = bundle_call_reserve
                 if used_total >= model_limit:
                     log.error("daily Sol limit is exhausted; remaining candidates stay banked")
                     budget_blocked = f"Sol call limit exhausted ({model_limit}/{model_limit})"
@@ -3740,14 +2665,6 @@ class Pipeline:
                     )
                     log.error("%s; remaining candidates stay banked", budget_blocked)
                     break
-            if (
-                not dry_run
-                and self.cfg.get("packaging.thumbnail.mode") == "direct_gen"
-                and int(getattr(self, "_thumbnail_images_remaining", 9)) < 3
-            ):
-                log.error("daily thumbnail-image limit cannot fund another complete A/B/C set")
-                budget_blocked = "thumbnail-image limit cannot fund another A/B/C set"
-                break
             key = self.store.case_key(docket.video_id, case["start_s"])
             if dry_run:
                 log.info(
@@ -3907,14 +2824,7 @@ class Pipeline:
             },
             "usage": {
                 "model_calls": list(getattr(self.analyzer, "usage_events", [])),
-                "thumbnail_model_calls": int(getattr(self, "_thumbnail_model_calls_used", 0)),
-                "sol_calls_total": int(getattr(self.analyzer, "calls_used", 0)) + int(
-                    getattr(self, "_thumbnail_model_calls_used", 0)
-                ),
-                "thumbnail_images_reported": (
-                    int(self.cfg.get("output.max_thumbnail_images_per_run", 9))
-                    - int(getattr(self, "_thumbnail_images_remaining", self.cfg.get("output.max_thumbnail_images_per_run", 9)))
-                ),
+                "sol_calls_total": int(getattr(self.analyzer, "calls_used", 0)),
                 "token_usage": None,
                 "estimated_cost": None,
             },

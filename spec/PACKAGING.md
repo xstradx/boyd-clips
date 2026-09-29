@@ -78,7 +78,7 @@ A trait present in both is noise and is labelled as such.
 Nathan's ruleset. The measured notes that follow this section are kept as
 background about the niche; where they conflict with these rules, these rules
 win. The single machine-readable copy is `src/boydclips/editorial.py`;
-`prompts/package_post.md` and `tools/check_title.py` read it.
+`tools/check_title.py` reads it.
 
 **Objective.** A title communicates the most interesting CHANGE, CONFLICT,
 REVEAL, DECISION, CONSEQUENCE or BEHAVIOR in the hearing. It is not a case

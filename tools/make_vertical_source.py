@@ -66,7 +66,6 @@ def make_vertical_source(source: Path, out_path: Path, cfg: dict | None = None) 
         out_path=out_path,
         crop=crop,
         tile_crops=tile_crops,
-        cta=None,         # no call to action
     )
     return out_path
 

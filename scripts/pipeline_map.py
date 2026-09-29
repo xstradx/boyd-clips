@@ -109,7 +109,7 @@ STAGES = [
      "warn"),
     ("package", "BUILD", "12 · Titles + description",
      "Claude writes the title, description and thumbnail quote AFTER the sittings are merged — it used to run before, so descriptions stopped at the recess.",
-     "Analyzer.package() ← prompts/package_post.md",
+     "locked_packaging.produce()",
      "title 50-65 chars · quote 3-6 words · names Judge Boyd",
      "fixed"),
     ("publish", "OUT", "13 · Publish",

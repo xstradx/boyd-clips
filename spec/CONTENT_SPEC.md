@@ -137,6 +137,9 @@ Rules for both forms:
   **not shortable** — render the long-form only and bank it.
 - Target 45s. Hard ceiling 59s.
 
+**RETIRED 2026-09-29:** `shorts_editor.py` (V2 and legacy) is archived; the
+Short is spec/SPEC.md §4's banger route. The V2 notes below are history.
+
 **AMENDED 2026-09-06 — SHORTS_EDITOR_V2 (implemented, awaiting Nathan's
 review of rendered output).** With `output.short.editor: v2` (the default)
 the daily short is planned by `src/boydclips/shorts_editor.py` instead of

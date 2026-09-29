@@ -25,8 +25,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from boydclips import pipeline, render, thumbnail  # noqa: E402
-from boydclips.config import Config  # noqa: E402
+from boydclips import render, thumbnail  # noqa: E402
 
 
 TILES = ("crop=612:338:18:190", "crop=620:338:644:190")
@@ -156,31 +155,6 @@ def test_a_failed_builder_reports_both_streams(monkeypatch, tmp_path):
     message = str(raised.value)
     assert "defendant: no scrubs found" in message
     assert "cannot identify the defendant" in message
-
-
-def test_legacy_thumbnail_carries_the_construction_into_the_result(tmp_path, monkeypatch):
-    target = tmp_path / "thumbnail_quote.jpg"
-
-    def build(source, at, white, yellow, out, cfg):
-        Image.new("RGB", (1280, 720), "blue").save(out)
-        out.with_name(out.name + ".construction.json").write_text(
-            json.dumps({"construction": "q3", "subject_side": "left",
-                        "side_source": "identity, cosine 0.57"}),
-            encoding="utf-8",
-        )
-
-    monkeypatch.setattr(pipeline.thumbnail, "build", build)
-    pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
-    pipe.cfg = Config({})
-    result = pipe._produce_thumbnail(
-        tmp_path / "source.mp4", 0, {"hook_start_s": 2},
-        {"thumbnail_quote": "REAL WORDS", "thumbnail_quote_yellow": "WORDS"}, tmp_path,
-    )
-
-    assert result["status"] == "candidate"
-    assert result["construction"] == "q3"
-    assert result["subject_side"] == "left"
-    assert (tmp_path / "thumbnail_quote.jpg.construction.json").is_file()
 
 
 sys.path.insert(0, str(ROOT / "scripts"))

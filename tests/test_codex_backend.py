@@ -194,7 +194,6 @@ def test_production_config_explicitly_pins_the_brain_route():
     # brain. It stays a pinned config value — no stage picks a model at runtime.
     assert cfg.require("packaging.thumbnail.direct.model") == model
     assert cfg.require("packaging.thumbnail.direct.effort") in {"low", "high", "max"}
-    assert cfg.require("packaging.thumbnail.mode") in {"direct_gen", "legacy"}
 
 
 def test_codex_backend_passes_provider_flags_when_configured(monkeypatch):

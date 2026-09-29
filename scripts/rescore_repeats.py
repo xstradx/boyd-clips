@@ -1,7 +1,7 @@
 """
 LEGACY — 2026-08-18 repeat-shortlist workflow. NOT on the daily path and not
 the current scoring definition. The live editorial layer is BOYD_EDITORIAL_V2
-(src/boydclips/editorial.py, prompts/score_cases.md); use tools/editorial_eval.py
+(src/boydclips/editorial.py, prompts/score_cases.md); use archive/2026-09-29/tools/editorial_eval.py
 to re-score stored cases and `tools/banger_digest.py --editorial` on the manual
 path. Rows in the `rescores` table are keyed by rubric_version, so anything this
 workflow stored under the retired rubric is ignored under the current version.

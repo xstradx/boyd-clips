@@ -2612,7 +2612,6 @@ def visual_qc(
     overlay: dict[str, Any],
     checks: list[dict[str, Any]],
     out_dir: Path,
-    extra_frames: Sequence[tuple[str, float]] | None = None,
 ) -> dict[str, Any]:
     """The review contact sheet and the deterministic composition record for
     ONE short: frames at the opening, the first speaker change, the first
@@ -2657,8 +2656,6 @@ def visual_qc(
         if ot is not None:
             frames.append(("payoff", ot + 0.4))
     frames.append(("final", max(0.0, duration - 0.15)))
-    # e.g. the CTA's before / entrance / mid-draw / hold (cta.review_frame_times)
-    frames += [(str(lab), float(t)) for lab, t in (extra_frames or [])]
     frames = [(lab, min(max(0.0, t), max(0.0, duration - 0.05))) for lab, t in frames]
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -3498,7 +3495,6 @@ def render_short(
     duo_punch: Sequence[tuple[str, str]] | None = None,
     duo_punch_filters: tuple[str, str] | None = None,
     duo_punch_post: tuple[str, str] | None = None,
-    cta: dict[str, Any] | None = None,
     end_card: dict[str, Any] | None = None,
     mute_spans: Sequence[Sequence[float]] = (),
 ) -> float:
@@ -3506,10 +3502,6 @@ def render_short(
     (top, bottom) windows for the fixed 50/50 stack from layout.compose —
     subject-centred, with the speaker's tile zoomed on a punched segment.
     Without it the render is exactly the static duo_fill / legacy path.
-
-    `cta` is the record cta.build_assets returned: the "FULL VIDEO" call to
-    action's PNG sequence (and its sound) composited AFTER the watermark in
-    this same pass — one encode, no second re-encode of the picture.
 
     THE END CARD is an always-on stage (spec/SPEC.md §4, 2026-09-28): the
     "FULL VIDEO OUT NOW" card over the last seconds and the wrapper's real
@@ -3706,28 +3698,14 @@ def render_short(
                                         y=wm_y)
     post = "[vwm]format=yuv420p[vout]"
 
-    # The call to action (src/boydclips/cta.py) rides on top of the marked
-    # frame: last overlay in, so nothing grades or sharpens its edges. Its
-    # sound is mixed under the concatenated dialogue at the measured gain.
     mute = mute_filter(map_spans_to_timeline(mute_spans, segments))
     dialogue = "acm" if mute else "ac"
-    cta_in: list[str] = []
     cta_filters = f";[ac]{mute.rstrip(',')}[acm]" if mute else ""
-    audio_out = f"[{dialogue}]"
-    if cta:
-        from . import cta as _cta
-        next_idx = 1 + len(wm_in) // 2
-        cta_in, cta_v, cta_a = _cta.ffmpeg_chain(cta, next_idx, "vwm", "vcta", dialogue, "acta")
-        cta_filters += ";" + cta_v
-        post = "[vcta]format=yuv420p[vout]"
-        if cta_a:
-            cta_filters += ";" + cta_a
-            audio_out = "[acta]"
 
     # the whoosh under the card's first frames (the approved wrapper's file,
-    # trims and gain), mixed after any CTA sound
-    card_idx = 1 + len(wm_in) // 2 + sum(1 for x in cta_in if x == "-i")
-    card_in, card_af = _cta_mod.end_card_audio(end_card, card_idx, audio_out.strip("[]"), "aend")
+    # trims and gain)
+    card_idx = 1 + len(wm_in) // 2
+    card_in, card_af = _cta_mod.end_card_audio(end_card, card_idx, dialogue, "aend")
     cta_filters += ";" + card_af
     audio_out = "[aend]"
 
@@ -3739,7 +3717,7 @@ def render_short(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cwd = card_dir
     _run([
-        "ffmpeg", "-y", "-i", str(source.resolve()), *wm_in, *cta_in, *card_in,
+        "ffmpeg", "-y", "-i", str(source.resolve()), *wm_in, *card_in,
         "-filter_complex", filter_complex,
         "-map", "[vout]", "-map", audio_out,
         *encode_args(cfg),
