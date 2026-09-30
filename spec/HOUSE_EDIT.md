@@ -2,7 +2,7 @@
 
 Nathan 2026-09-29, after the handcuffs and nurse long-forms: *"okay so every video from now on will be made like
 that?"* -> *"okay then can you do that surgecily?"*, and *"there were still mistakes in there ... just dont
-anchor"*. The nurse and handcuffs builds are the approved LOOK, not a template: every case is planned fresh from its
+anchor"*. The nurse and handcuffs builds are the approved editing style, not a template: every case is planned fresh from its
 own CASE_FILE.md and transcript.
 
 Pipeline (all new files; the old `longform.build_longform` path is untouched and stays the fallback):

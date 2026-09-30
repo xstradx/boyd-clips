@@ -128,7 +128,7 @@ language - small, quick, documentary moves layered on the real footage, not one 
 casefile_crimestyle.mp4, sample data). Nathan: *"this is insanly fire theres a few things that could be
 better but yes u finally understand"*. Beats, timed to the voiceover: REC viewfinder + court lower third +
 red date card -> court record with the key line highlighted -> freeze + shutter + red brackets + name/age tag
-with arrow -> evidence desk push with the charge highlighted -> pan to priors, red circle -> big red
+-> evidence desk push with the charge highlighted -> pan to priors, red circle -> big red
 "UP TO N YEARS" card -> live footage, red box + tags. Police lights left out (not in the references).
 The case-file intro is built from these moves, each timed to a line of the voiceover; the same
 moves are available inside the tightened hearing (e.g. brackets on the defendant when caught out).
@@ -136,8 +136,7 @@ moves are available inside the tightened hearing (e.g. brackets on the defendant
 ## Body edit (Nathan, 2026-09-29, samples v1-v3 in research/longform_style/)
 
 - **Style 2**: full screen on whoever is talking, reaction cutaways on the big lines; no shot under
-  1.5 s, reactions under 1.2 s dropped, slow push-in on every shot, graded footage (S-curve, vignette,
-  grain).
+  1.5 s, reactions under 1.2 s dropped, slow push-in on every shot, natural colour (2026-09-30: no tint, vignette or grain).
 - **No chapter cards** (*"i dont like how its the report and then the other one at the end"*).
 - **TTT colours** (*"use the ttt colors"*): ground #15181D, ink #F2EEE3, accent #D42B2B, muted #A8A49C,
   TTT Headline for headings, Archivo for body text. The highlighter on the paper page stays yellow.
@@ -145,10 +144,11 @@ moves are available inside the tightened hearing (e.g. brackets on the defendant
   comes in from the left only while Boyd reads the worst lines; the highlight follows her voice word
   by word.
 - **Sounds: the v2 set** (Nathan picked "v2 sounds, TTT colors" after hearing set D in v3): typing
-  clicks under typed text, whoosh on pop-ups and page out, paper on page in, boom on the years banner,
-  shutter on "taken into custody".
-- **Edit length:** every line stays; only silences over 1 s are trimmed to 0.3 s each side (v4,
-  "v2 cut, a bit longer"). No freeze: the handcuffs moment stays live footage.
+  clicks under typed text, whoosh on pop-ups and page out, paper on page in, boom on the years banner.
+  2026-09-30: *"a little loud ... could be more refined"* - all effects lowered and softened.
+- **Edit length:** the hearing plays in order; silences over 1 s are trimmed to 0.3 s each side (v4,
+  "v2 cut, a bit longer"). A stretch that only repeats (the same conditions read again for a second case) or is
+  pure paperwork may be left out (plan key "cuts", spec/HOUSE_EDIT.md). No freeze: the handcuffs moment stays live footage.
 - **Placement** (*"make sure you master the placements of everything because the wrong placement is
   what makes it retarded"*): faces tracked on every shot (YuNet); each overlay is placed once for its
   whole life by a solver; hard rules - never on a head (with margin), never on the subtitle band or

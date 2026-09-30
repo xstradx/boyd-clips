@@ -57,7 +57,7 @@ true:
 
 1. **Download** the case's minutes from the source stream.
 2. **Edit** — pauses stay; only a black screen or an explicit "call them back"
-   is cut (spec/SPEC.md §4), chronological, nothing reordered.
+   is cut (spec/SPEC.md §4), chronological, nothing reordered. House-style long-forms: spec/HOUSE_EDIT.md.
 3. **Intro** — the branded sting on the front (`boyd-brand/sting_topple.mp4`, 3.2s, Remotion "Topple" in `research/remotion-sting/`, approved 2026-09-28; sting_swing / sting_v3 / sting_v2 are rollbacks).
    `output.longform.intro_enabled`.
 4. **Watermark** — burned into the body, not the intro.
