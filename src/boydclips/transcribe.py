@@ -317,6 +317,10 @@ CASE_PHRASE_FIXES: dict[str, dict[str, str]] = {
 # speaker or case saying "would" never inherits this correction.
 CASE_WORD_FIXES: dict[str, tuple[tuple[float, str, str], ...]] = {
     "IDGfe1rPUQo": ((6536.239, "would", "wouldn't"),),
+    # Her answer to "So what type of drugs?" (2026-09-29). Auto-captions:
+    # "math and veteran."; local large-v3 on the source audio: "for meth and
+    # vitamins", and Boyd's next line is "when's the last time you used meth?".
+    "Of3WRJrWw0U": ((7648.56, "math", "meth"), (7649.04, "veteran.", "vitamins.")),
 }
 
 

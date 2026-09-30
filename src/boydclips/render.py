@@ -3479,6 +3479,7 @@ def render_short(
     duo_punch_post: tuple[str, str] | None = None,
     end_card: dict[str, Any] | None = None,
     mute_spans: Sequence[Sequence[float]] = (),
+    engage_starts: Sequence[float] = (),
 ) -> float:
     """Render the short. `duo_punch` (SHORTS_EDITOR_V2) gives per-segment
     (top, bottom) windows for the fixed 50/50 stack from layout.compose —
@@ -3678,7 +3679,19 @@ def render_short(
         wm_y = [wm_margin, h // 2 + wm_margin]
     wm_in, wm_filter = _watermark_chain(cfg, w, h, "vbase", "vwm", 0.11,
                                         y=wm_y)
-    post = "[vwm]format=yuv420p[vout]"
+    # The like + subscribe nudge (engage.py, Nathan 2026-09-29), over
+    # everything but under nothing: added after the watermark.
+    eg_in: list[str] = []
+    if engage_starts:
+        from . import engage as _engage
+        eg_cfg = _engage.cfg_of(cfg)
+        eg_frames = _engage.build_frames(eg_cfg)
+        n_before = 1 + wm_in.count("-i") + _cta_mod.end_card_audio(end_card, 0, "x", "y")[0].count("-i")
+        eg_in, eg_chain = _engage.ffmpeg_parts(engage_starts, eg_frames, eg_cfg, n_before, "vwm", "veg")
+        wm_filter += ";" + eg_chain
+        post = "[veg]format=yuv420p[vout]"
+    else:
+        post = "[vwm]format=yuv420p[vout]"
 
     mute = mute_filter(map_spans_to_timeline(mute_spans, segments))
     dialogue = "acm" if mute else "ac"
@@ -3699,7 +3712,7 @@ def render_short(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cwd = card_dir
     _run([
-        "ffmpeg", "-y", "-i", str(source.resolve()), *wm_in, *card_in,
+        "ffmpeg", "-y", "-i", str(source.resolve()), *wm_in, *card_in, *eg_in,
         "-filter_complex", filter_complex,
         "-map", "[vout]", "-map", audio_out,
         *encode_args(cfg),

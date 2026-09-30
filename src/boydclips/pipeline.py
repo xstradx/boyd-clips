@@ -1703,6 +1703,18 @@ class Pipeline:
                                       for b in plan.beats if b.get("key")]}
         rec["overlay"] = overlay
         rec["composition_checks"] = checks
+        # the like + subscribe nudge after the good lines (engage.py, Nathan
+        # 2026-09-29); never while the top tile is punched in
+        from . import engage
+        top_punched, t_out = [], 0.0
+        for seg_layout, seg in zip(comp["segments"], plan.segments):
+            d_seg = float(seg.end_s) - float(seg.start_s)
+            if seg_layout.get("punch") == "top":
+                top_punched.append((t_out, t_out + d_seg))
+            t_out += d_seg
+        engage_starts = engage.plan(plan.beats, plan.segments, plan.duration_s, end_card.get("start_s"),
+                                    top_punched, sh_cfg)
+        rec["engage"] = {"starts_s": engage_starts, "box": engage.box(engage.cfg_of(sh_cfg)).as_dict()}
         bad = [c["check"] for c in checks if not c["ok"]]
         if not overlay["ok"] or bad:
             return hold("layout QC failed: " + "; ".join(([f"overlay {overlay['collisions']}"]
@@ -1774,7 +1786,7 @@ class Pipeline:
                     source, offset, plan.segments, sh_cfg, ass_path, sh_path,
                     crop=crop, bg_crop=bg_crop, tile_crops=windows[0], duo_punch=windows,
                     duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
-                    mute_spans=mutes,
+                    mute_spans=mutes, engage_starts=engage_starts,
                 )
                 loud = self._master_short_audio(sh_path, sh_cfg)
                 if loud and loud.get("duration_s"):

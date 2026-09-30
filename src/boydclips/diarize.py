@@ -604,6 +604,24 @@ def _breath_groups(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
     return groups
 
 
+def _sentences(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
+    """Sentences for the one-speaker-per-sentence step. A sentence ends where
+    the aligner marked one (sent_end) OR the caption word carries . ? ! - the
+    same end the lock step above uses. Of3WRJrWw0U:6925 (2026-09-29): with
+    sent_end unset, "...use more meth. No. And who knows what will end up
+    happening." ran together past 20 words, the step skipped it, and Boyd's
+    "And who" stayed on the defendant's half of the Short."""
+    out: list[list[int]] = []
+    cur: list[int] = []
+    for n, i in enumerate(idx):
+        cur.append(i)
+        if (getattr(words[i], "sent_end", False) or re.search(r"[.?!]$", str(words[i].w))
+                or n == len(idx) - 1):
+            out.append(cur)
+            cur = []
+    return out
+
+
 def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: Sequence[int],
                     region: tuple[float, float], boyd_face, defendant_face) -> Attribution:
     """A speaker for every word in `indices`: "boyd" | "defendant" | "other"
@@ -727,24 +745,30 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
                 by_source["breath_group"] = by_source.get("breath_group", 0) + _majority_fill(labels, g, top, locked)
     # A sentence the aligner heard (short_align.AWord.sent_end) is one
     # speaker's: a clear majority names it.
-    sentence: list[int] = []
-    for n, i in enumerate(idx):
-        sentence.append(i)
-        if getattr(words[i], "sent_end", False) or n == len(idx) - 1:
-            known = [labels[j] for j in sentence if labels[j] != UNKNOWN]
-            # only a real sentence: a run the aligner never punctuated is not one
-            if 3 <= len(sentence) <= 20 and known:
-                top = max(set(known), key=known.count)
-                if known.count(top) >= 0.6 * len(known):
-                    by_source["sentence"] = by_source.get("sentence", 0) + _majority_fill(labels, sentence, top, locked)
-            sentence = []
+    # `settled`: words a sentence majority decided, and one-word sentences
+    # ("Marilyn.", "No.") - a whole answer, not a smear. The one-word flip
+    # and the '>>' turn step below may not overrule them: on Of3WRJrWw0U:6925
+    # (2026-09-29) the flip moved her "Marilyn." and "No." to Boyd once the
+    # sentence step had given his next words to him, and a misplaced '>>'
+    # kept Boyd's "And when you're drug tested..." opening on her half.
+    settled: set[int] = set()
+    for sentence in _sentences(words, idx):
+        known = [labels[j] for j in sentence if labels[j] != UNKNOWN]
+        if len(sentence) == 1 and known and re.search(r"[.?!]$", str(words[sentence[0]].w)):
+            settled.add(sentence[0])
+        # only a real sentence: a run the aligner never punctuated is not one
+        if 3 <= len(sentence) <= 20 and known:
+            top = max(set(known), key=known.count)
+            if known.count(top) >= 0.6 * len(known):
+                by_source["sentence"] = by_source.get("sentence", 0) + _majority_fill(labels, sentence, top, locked)
+                settled.update(j for j in sentence if labels[j] == top)
     # a one-word flip between two runs of the same speaker is the 0.75 s
     # window smearing across a boundary, not a turn ("WHAT" alone on the
     # other side of the split)
     order = [i for i in idx if labels.get(i) != UNKNOWN]
     for k in range(1, len(order) - 1):
         a, b, c = labels[order[k - 1]], labels[order[k]], labels[order[k + 1]]
-        if a == c and b != a and order[k] not in locked:
+        if a == c and b != a and order[k] not in locked and order[k] not in settled:
             labels[order[k]] = a
             by_source["smoothed"] = by_source.get("smoothed", 0) + 1
     # one speaker per '>>' turn when the turn has a clear majority
@@ -759,7 +783,7 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             if len(known) >= 2:
                 top = max(set(known), key=known.count)
                 if known.count(top) >= 0.65 * len(known):
-                    by_source["turn"] += _majority_fill(labels, turn, top, locked)
+                    by_source["turn"] += _majority_fill(labels, turn, top, locked | frozenset(settled))
         rec["turn_markers"] = len(turns)
     att.labels = labels
     by_source["locked"] = len(locked)
