@@ -85,7 +85,7 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
   "context_prompt": "<court, charge terms, program names for whisper>",
   "intro": {
     "date": "JULY 18, 2023", "name": "", "name_verified": false,
-    "vo_script": "<documentary narration, 14-20 s, plain facts, ends on a true tension line>",
+    "vo_script": "<~12 s, 30-40 words: the story in everyday words, then a hook into the hearing; no legal jargon>",
     "beats": {"freeze": "<word>", "desk": "<word>", "paper": "<word>", "hl1": "<word>", "hl2": "<word>", "card": "<word>"},
     "file_lines": [[null, "187TH DISTRICT COURT"], ["key", "LINE TO CIRCLE"]], "circle": "key",
     "paper_title": "<record title>", "paper_lines": [[null, "AS READ IN COURT:"], ["z1", "..."], ["z2", "..."], ["c1", "..."], ["c2", "..."]],

@@ -35,9 +35,9 @@ SPEAKERS = [{"t": x["t"], "label": x["label"]} for x in WORDS]
 def good_intro():
     return {
         "date": "JUNE 3, 2025", "name": "", "name_verified": False,
-        "vo_script": ("A man stands before Judge Stephanie Boyd, charged with driving while intoxicated for the third "
-                      "time. The state offers five years of probation and a two thousand dollar fine. But the charge "
-                      "is a third degree felony, and he could face up to ten years in prison if the judge rejects the deal."),
+        "vo_script": ("A man stands before Judge Boyd, charged with driving while intoxicated again. The state "
+                      "offers five years of probation and a two thousand dollar fine. But he could face up to ten "
+                      "years in prison."),
         "beats": {"freeze": "man", "desk": "charged", "paper": "offers", "hl1": "probation", "hl2": "dollar",
                   "card": "prison"},
         "file_lines": [[None, "187TH DISTRICT COURT"], [None, "BEXAR COUNTY, TEXAS"], [None, "HEARING: JUNE 3, 2025"],
@@ -231,7 +231,7 @@ def test_beats_letters_only_order_and_no_question_mark():
     hp.check_beats(it, n)
     assert any("order" in b for b in n.blockers)
     it = good_intro()
-    it["vo_script"] = it["vo_script"].replace("rejects the deal.", "rejects the deal?").replace(" prison ", " prison? ")
+    it["vo_script"] = it["vo_script"].replace("in prison.", "in prison?")
     n = hp.Notes()
     hp.check_beats(it, n)
     assert any("'prison?'" in b for b in n.blockers)
@@ -243,7 +243,7 @@ def test_vo_script_length_is_checked():
     it["beats"]["paper"] = "offers"
     n = hp.Notes()
     hp.check_beats(it, n)
-    assert any("14-20 s" in b for b in n.blockers)
+    assert any("about 12 s" in b for b in n.blockers)
 
 
 def test_intro_fact_needs_matching_words_at_its_time():

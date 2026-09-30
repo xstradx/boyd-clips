@@ -69,7 +69,7 @@ TRIM_EDGE_DB = -50.0          # new plans: the renderer moves cut edges out of s
 SPEAKER_GAP_OK = 5.0          # seconds of the edit speakers_words.json may leave uncovered before it is flagged
 # ElevenLabs Eric (eleven_v4, no speed-up): 53 words in 17.76 s on the nurse intro (vo_intro.mp3, measured 2026-09-29)
 VO_WPS = 2.98
-VO_MIN_S, VO_MAX_S = 13.0, 21.0            # rule 14-20 s, with the estimate's slack
+VO_MIN_S, VO_MAX_S = 9.5, 14.5             # rule ~12 s (Nathan 2026-09-30), with the estimate's slack
 BEATS = ("freeze", "desk", "paper", "hl1", "hl2", "card")
 BOYD_TAG = ["boyd", "JUDGE STEPHANIE BOYD", "187TH DISTRICT COURT"]
 ALLOWED_NAMES = {"stephanie", "boyd"}       # the judge's name is on screen by design
@@ -896,7 +896,7 @@ def check_beats(intro: dict, n: Notes):
     est = words_n / VO_WPS
     intro["_vo_est_s"] = round(est, 1)
     if not VO_MIN_S <= est <= VO_MAX_S:
-        n.blockers.append(f"vo_script is ~{est:.1f} s ({len(toks)} words at {VO_WPS} words/s); it must read in 14-20 s")
+        n.blockers.append(f"vo_script is ~{est:.1f} s ({len(toks)} words at {VO_WPS} words/s); it must read in about 12 s (10-14 s)")
     if len(got) == len(BEATS):
         tt = {k: pos[k] / VO_WPS for k in BEATS}
         for k1, k2, gap in (("freeze", "desk", 1.2), ("desk", "paper", 2.0), ("paper", "hl1", 0.4),
@@ -1286,7 +1286,7 @@ from this case's story.
 THE VIDEO (fixed format; you decide what goes in it):
 1. Cold open: 3-10 s cut from the hearing - the line that hooks a stranger (usually the climax line).
 2. Channel sting.
-3. Case-file intro: 14-20 s of narration by a calm documentary narrator (described under "intro" below).
+3. Case-file intro: about 12 s of narration that tells the story simply and teases what is coming (see "intro").
 4. The hearing from edit.a to edit.b, in order. Silences over 1 s are trimmed automatically. Shots follow whoever
    speaks automatically (Boyd full screen, the defendant full screen, a quick answer as a two-shot with the defendant
    LEFT and Boyd RIGHT). You add react ranges, two-shot ranges, one push-in, report pages and overlays.
@@ -1337,14 +1337,21 @@ beat the choice serves, in a few plain words.
   the camera moves to a second paper titled paper_title (paper_lines): lines z1+z2 highlight at `hl1`, c1+c2 at `hl2`.
   At `card` a slam card reads card[0] (a small lead-in line) / card[1] (huge, red) / card[2]. A sticky note (note)
   lies on the desk.
-  - vo_script: calm documentary narration, present tense, plain facts, one per sentence, no quips, no rhetorical
-    questions, no jokes, no names; 42-58 words (14-20 s); it ends on a true tension line (what is at stake as the
-    hearing begins). Every fact in it is said in the hearing.
+  - vo_script: about 12 s, 30-40 words. Nathan 2026-09-30 wants "a mix" of explaining the story simply and teasing what
+    is coming, "to make it feel more entertaining"; he rejected the old narration for all of: too much legal talk, too
+    long, boring with no story, robotic. So: tell it the way a person would tell a friend - who this is, what they
+    did, in everyday words (a stolen car, not "unauthorized use of a vehicle"; probation, not "deferred
+    adjudication"; no cause numbers, no punishment ranges read out), then one line that hooks into the hearing (the
+    excuse they give, the question Boyd is about to ask, what goes wrong) WITHOUT giving away the outcome. Vary the
+    sentence length; a short question like "His story?" is fine; a little attitude is fine, jokes and insults are
+    not. No names. Every fact in it is said in the hearing. Example (8BpyYIAS6b8:5127): "This 18-year-old got caught
+    driving a stolen car. His story? He was just joyriding. But Judge Boyd has one question: where did he get the
+    car? And every answer makes it worse."
   - beats: six different single words from vo_script, letters only (no digits, no $, no hyphens), each appearing EXACTLY
     ONCE in vo_script and not followed by ? ! : or ;, in this spoken order: freeze < desk < paper < hl1 < hl2 < card.
     freeze = the word introducing the defendant (first sentence); desk = where the charge is said; paper = where the
     narration turns to what the second paper shows; hl1 / hl2 = words naming what the highlighted lines say; card = in
-    the last sentence, on the stake the card shows. Leave at least 4 words between consecutive beats and at least 4
+    the last sentence, on the stake the card shows. Leave at least 3 words between consecutive beats and at least 2
     words after card.
   - file_lines: 8-16 lines, capitals, <= 44 characters each: the court, the county, "HEARING: <date>", the charge, the
     level and the punishment range ONLY if said in the hearing, "BEFORE: JUDGE STEPHANIE BOYD". key "" on every line
