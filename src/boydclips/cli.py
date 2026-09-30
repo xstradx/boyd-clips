@@ -14,6 +14,9 @@
                                 approve one case-file title-thumbnail pair (default A)
     boyd package <review_dir>   long-form title + thumbnails, three angles (no spend)
     boyd package <review_dir> --approve   generate the long-form A/B/C (spends credits)
+    boyd house <dir> --stage prep|plan|check|render|all [--out NAME] [--workdir DIR] [--approve-voice]
+                                house-style long-form (spec/HOUSE_EDIT.md); all = prep + plan, then
+                                STOP for the PLAN_REVIEW.txt read; render only after that review
     boyd thumbs --case <key>    Short cover + package status (no spend)
     boyd thumbs --case <key> --approve    generate the Short cover (spends credits)
     boyd thumbs --case <key> --reviewed   record the full-size + phone-size review
@@ -493,6 +496,105 @@ def cmd_package(args: argparse.Namespace) -> int:
             print(f'Look at A/B/C full size and at phone size, then: boyd thumbs --manifest "{manifest}" --reviewed')
     else:
         print("no images generated; add --approve to spend image credits on A/B/C")
+    return 0
+
+
+def cmd_house(args: argparse.Namespace) -> int:
+    """boyd house DIR --stage prep|plan|check|render|all: the house-style long-form (spec/HOUSE_EDIT.md).
+
+    DIR is the review, package or house folder; the house folder is <date>_<vid>_<start>_house beside it.
+    "all" is prep + plan and then stops on purpose: a person reads PLAN_REVIEW.txt (the cut, the overlays and
+    every caption line) before anything renders. A reviewed or edited plan is never re-planned without --replan.
+    "render" re-checks the plan first (blockers stop it) and checks the disk before the paid intro step. Each tool
+    runs as its own process; the first non-zero exit stops the command with that step named."""
+    from . import house
+    given = Path(args.dir).resolve()
+    try:
+        hdir = house.house_dir(given)
+    except ValueError as exc:
+        print(f"boyd house: {exc}")
+        return 2
+    out = args.out or house.DEFAULT_OUT
+    if Path(out).name != out or not out.lower().endswith(".mp4"):
+        print(f"boyd house: --out is a file name ending in .mp4, written into {hdir} (got {out!r})")
+        return 2
+    plan = hdir / house.PLAN_NAME
+    replan = getattr(args, "replan", False)
+    if args.stage in ("plan", "all") and not replan:
+        kept = house.reviewed_plan(hdir)
+        if kept:                                      # the review stop is the point: never plan over it silently
+            print(f"boyd house: {plan} exists and was reviewed ({kept}); NOT re-planned. Re-check it with\n"
+                  f"  boyd house \"{hdir}\" --stage check\nor replace it (a backup is kept) with --replan.")
+            return house.PLAN_KEPT_RC
+    try:
+        if args.stage in ("prep", "all"):
+            if not given.is_dir():
+                print(f"boyd house: no folder {given}")
+                return 2
+            house.run_step("prep", house.prep_cmd(given))
+        if args.stage in ("plan", "all"):
+            if not hdir.is_dir():
+                print(f"boyd house: no house folder {hdir}; run --stage prep first")
+                return 2
+            house.run_step("plan", house.plan_cmd(hdir, replan))
+        if args.stage == "all":
+            print(f"\nPlanned, NOT rendered. Read {hdir / house.REVIEW_NAME} (story beats, overlays, every caption "
+                  f"line) and fix {plan.name} if needed, then:\n  boyd house \"{hdir}\" --stage render")
+            return 0
+        if args.stage == "check":
+            if not plan.is_file():
+                print(f"boyd house: no {plan}; run --stage plan first")
+                return 2
+            house.run_step("check", house.check_cmd(hdir))
+            print(f"\nNo blockers. {hdir / house.REVIEW_NAME} rewritten for the plan as it is now.")
+            return 0
+        if args.stage == "render":
+            if not plan.is_file():
+                print(f"boyd house: no {plan}; run --stage plan (and read {house.REVIEW_NAME}) first")
+                return 2
+            workdir = getattr(args, "workdir", None)
+            try:
+                wdir = house.sync_workdir(hdir, workdir) if workdir else hdir
+            except (OSError, RuntimeError) as exc:
+                print(f"boyd house render: {exc}")
+                return 2
+            for step, cmd in house.render_cmds(hdir, out, wdir, getattr(args, "approve_voice", False)):
+                house.run_step(step, cmd)
+            final = wdir / out
+            if not final.is_file():
+                print(f"boyd house render: the chain exited 0 but {final} is missing")
+                return 1
+            if wdir != hdir:
+                house.sync_back(wdir, hdir, final)
+            st = house.media_stats(final)
+
+            def num(v, fmt):
+                return "?" if v is None else format(v, fmt)
+            print(f"\n{final}\n  duration {num(st['duration_s'], '.1f')} s | loudness "
+                  f"{num(st['integrated_lufs'], '.1f')} LUFS integrated, LRA {num(st['lra_lu'], '.1f')} LU, "
+                  f"true peak {num(st['true_peak_dbtp'], '.1f')} dBTP")
+    except house.HouseStepError as exc:
+        print(f"boyd house {args.stage}: {exc}")
+        if house.is_plan_blockers(exc) or (exc.step == "check" and exc.returncode == house.PLAN_BLOCKERS_RC):
+            print(f"BLOCKERS remain in the plan - they are listed at the top of {hdir / house.REVIEW_NAME}. "
+                  f"Fix them in {plan.name}, then:\n  boyd house \"{hdir}\" --stage render")
+            return house.PLAN_BLOCKERS_RC
+        if house.is_plan_kept(exc):
+            print(f"{plan} was reviewed or edited by a person; not re-planned (pass --replan to replace it)")
+            return house.PLAN_KEPT_RC
+        if exc.step == "intro" and exc.returncode == house.VOICE_RC:
+            print("The intro narration has to be generated (ElevenLabs credits; the character count is printed "
+                  f"above). Once that spend is approved:\n  boyd house \"{hdir}\" --stage render --approve-voice"
+                  + (f" --workdir \"{args.workdir}\"" if getattr(args, "workdir", None) else ""))
+            return house.VOICE_RC
+        if exc.step == "preflight":
+            print("Not enough disk for the render there (see the disk line above). Render in a work folder on a "
+                  f"bigger drive:\n  boyd house \"{hdir}\" --stage render --workdir \"D:/Boyd Clips/house_work\"")
+            return 1
+        refusal = house.prep_refusal(hdir) if exc.step == "prep" and exc.returncode == 2 else None
+        if refusal:
+            print(f"house_prep refused this case (nothing is guessed): {refusal}")
+        return 1
     return 0
 
 
@@ -1023,6 +1125,26 @@ def build_parser() -> argparse.ArgumentParser:
     package.add_argument("--only", default="", help="with --approve: comma list of A,B,C")
     package.add_argument("--redo", action="store_true", help="rebuild the case file and concepts first")
     package.set_defaults(func=cmd_package)
+
+    house_p = sub.add_parser(
+        "house", help="house-style long-form (spec/HOUSE_EDIT.md): prep, plan, then render after the plan review")
+    house_p.add_argument("dir", help="the case's review, package or house folder "
+                                     "(house folder: out/review/<date>_<vid>_<start>_house)")
+    house_p.add_argument("--stage", choices=("prep", "plan", "check", "render", "all"), default="all",
+                         help="all = prep + plan, then stop for the PLAN_REVIEW.txt read (default); check = re-check "
+                              "an edited plan and rewrite PLAN_REVIEW.txt (no brain call); render = check, disk "
+                              "preflight, intro, overlay layers, chunked body + finish")
+    house_p.add_argument("--out", default=None, metavar="NAME",
+                         help="finished file name in the house folder (default house_longform.mp4)")
+    house_p.add_argument("--replan", action="store_true",
+                         help="plan/all: replace a reviewed or hand-edited EDIT_PLAN.json (it is backed up)")
+    house_p.add_argument("--approve-voice", action="store_true",
+                         help="render: allow the ElevenLabs call when the intro narration must be (re)generated "
+                              "(spends credits; without it the render stops and prints the character count)")
+    house_p.add_argument("--workdir", default=None, metavar="DIR",
+                         help="render: render in DIR/<house folder name> (the ~20 GB of intermediates go there; "
+                              "e.g. \"D:/Boyd Clips/house_work\"); the plan stays in the house folder")
+    house_p.set_defaults(func=cmd_house)
 
     release_check = sub.add_parser("release-check", help="check existing selected files; no production or upload")
     release_check.add_argument("packet", help="path to the existing manual release JSON packet")

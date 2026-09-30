@@ -1,0 +1,91 @@
+"""Where the house long-form cuts silence: tools/house_longform.py builds its SEGS here and tools/house_plan.py's caption
+mirror uses the same code, so the planner's body times match the render.
+
+The hearing plays in order; only a silence over GAP s between transcript words is cut, with KEEP s of air left on
+each side (spec/HOUSE_EDIT.md, "Real court"). That trusts one model's word times. 2026-09-30, jumpsuit case
+(3S7qk31dXdU:1): large-v3 missed a quiet "No, ma'am"-like reply at 612.6-613.1 and timed the end of "segregation" early
+(speech to 535.15, cut at 534.88), so the render dropped the reply and said "admin segregate".
+
+With the plan's "trim_edge_db" (tools/house_plan.py writes -50.0 into new plans; older plans keep the word-only rule and
+render exactly as before), each cut edge then moves outward while the source audio there is still above that level
+(or 12 dB over the span's own noise floor, whichever is higher), at most MAX_EXT s, plus PAD s of air. A cut that
+shrinks under MIN_CUT s is not made at all.
+"""
+from __future__ import annotations
+
+import subprocess
+
+import numpy as np
+
+GAP, KEEP = 1.0, 0.3          # tools/house_longform.py: a silence over GAP s is cut, KEEP s of air kept each side
+HOP = 0.02                    # loudness frame, s
+SR = 16000
+MAX_EXT = 0.8                 # an edge moves at most this far into the silence
+PAD = 0.08                    # air kept past the last loud frame
+MIN_CUT = 0.25                # a cut shorter than this after widening is not worth the jump
+FLOOR_MARGIN = 12.0           # dB over the span's 5th-percentile level: a hissy line never counts as speech
+
+
+def segments(words: list[dict], e0: float, e1: float, gap: float = GAP, keep: float = KEEP) -> list[tuple]:
+    """[(a, b)] source spans to keep: the edit, cut only inside silences over `gap` s between its words."""
+    segs, a_ = [], e0
+    ew = [x for x in words if e0 <= x["t"] < e1]
+    for x, y in zip(ew, ew[1:]):
+        if y["t"] - x["e"] > gap:
+            segs.append((a_, x["e"] + keep))
+            a_ = y["t"] - keep
+    segs.append((a_, e1))
+    return segs
+
+
+def loudness(src, offset: float, s0: float, s1: float) -> np.ndarray:
+    """dBFS of the source audio in HOP s frames from source second s0 to s1 (mono, 16 kHz)."""
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{s0 - offset:.3f}", "-t", f"{s1 - s0:.3f}",
+                          "-i", str(src), "-vn", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(np.float64)
+    n = int(round(SR * HOP))
+    k = len(x) // n
+    if k == 0:
+        raise RuntimeError(f"no audio decoded from {src} at {s0}-{s1}")
+    fr = x[: k * n].reshape(k, n)
+    return 10 * np.log10(np.mean(fr * fr, 1) + 1e-12)
+
+
+def threshold(db: np.ndarray, edge_db: float) -> float:
+    return max(float(edge_db), float(np.percentile(db, 5)) + FLOOR_MARGIN)
+
+
+def widen(segs: list[tuple], db: np.ndarray, s0: float, edge_db: float) -> list[tuple]:
+    """Move every interior cut edge out of audio still above the threshold (see the module doc). The edit's own start
+    and end never move."""
+    if len(segs) < 2:
+        return list(segs)
+    thr = threshold(db, edge_db)
+
+    def loud(t):
+        i = int(np.floor((t - s0) / HOP + 1e-9))
+        return 0 <= i < len(db) and db[i] > thr
+
+    out = [[a, b] for a, b in segs]
+    for i in range(len(out) - 1):
+        b0, a0 = out[i][1], out[i + 1][0]
+        b = b0
+        while b < a0 and b - b0 < MAX_EXT and loud(b):          # the kept part runs on while it is still speech
+            b += HOP
+        if b > b0:
+            b = min(a0, b + PAD)
+        a = a0
+        while a > b and a0 - a < MAX_EXT and loud(a - HOP):     # the next part starts where its speech starts
+            a -= HOP
+        if a < a0:
+            a = max(b, a - PAD)
+        out[i][1] = round(b, 3) if b != b0 else b0              # an edge that did not move keeps its exact value
+        out[i + 1][0] = round(a, 3) if a != a0 else a0
+    merged = []
+    for a, b in out:
+        if merged and a - merged[-1][1] < MIN_CUT:              # widened into each other: the silence just plays
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+    return [tuple(s) for s in merged]

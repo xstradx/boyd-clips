@@ -1297,12 +1297,23 @@ class Pipeline:
         try:
             if self.cfg.get("output.longform.house_edit", False) is not True:
                 return
+            # each house tool is bounded: prep + plan took ~37 min on a 10-minute case (2026-09-30); a hung
+            # faster-whisper, ffmpeg or brain call must not stall every later case of the run
+            timeout = float(self.cfg.get("output.longform.house_step_timeout_s", 7200))
         except Exception:  # noqa: BLE001 - a config stub without a two-argument .get: treat as off
             return
-        from . import house
         review_dir = Path(review_dir)
+        house = None
         try:
-            if not readiness.case_package_block(result):
+            from . import house                  # inside the try: a broken or missing house.py is recorded, not raised
+            kept = house.reviewed_plan(house.house_dir(review_dir)) if readiness.case_package_block(result) else None
+            if kept:
+                hdir = house.house_dir(review_dir)
+                block = {"status": "kept_reviewed", "reason": kept, "house_dir": str(hdir),
+                         "plan": str(hdir / house.PLAN_NAME), "plan_review": str(hdir / house.REVIEW_NAME)}
+                line = (f"House long-form plan exists and was reviewed ({kept}); not re-planned: "
+                        f"{hdir / house.PLAN_NAME} - boyd house {hdir} --stage render")
+            elif not readiness.case_package_block(result):
                 why = (result.get("case_package") or {}).get("error") or "not run"
                 block = {"status": "skipped", "reason": f"no case-file package ({why})"[:2000]}
                 line = (f"House long-form plan: not made - no case-file package ({why})"[:600]
@@ -1310,24 +1321,30 @@ class Pipeline:
             else:
                 hdir = house.house_dir(review_dir)
                 log.info("  house long-form: prep + plan -> %s (logs there; no render)", hdir)
-                blockers = False
+                blockers = kept_now = False
                 try:
-                    house.prep_and_plan(review_dir, log_dir=hdir)
+                    house.prep_and_plan(review_dir, log_dir=hdir, timeout=timeout)
                 except house.HouseStepError as exc:
-                    if not house.is_plan_blockers(exc):
+                    if house.is_plan_blockers(exc):
+                        blockers = True              # plan written; checks it could not repair are listed
+                    elif house.is_plan_kept(exc):
+                        kept_now = True              # house_plan found a reviewed plan and left it alone
+                    else:
                         raise
-                    blockers = True                  # plan written; checks it could not repair are listed
-                block = {"status": "planned_with_blockers" if blockers else "planned", "house_dir": str(hdir),
-                         "plan": str(hdir / house.PLAN_NAME), "plan_review": str(hdir / house.REVIEW_NAME)}
-                line = (f"House long-form plan ready WITH BLOCKERS: {hdir / house.REVIEW_NAME} - fix the blockers "
+                block = {"status": "kept_reviewed" if kept_now else "planned_with_blockers" if blockers else "planned",
+                         "house_dir": str(hdir), "plan": str(hdir / house.PLAN_NAME),
+                         "plan_review": str(hdir / house.REVIEW_NAME)}
+                line = (f"House long-form plan exists and was reviewed; not re-planned: {hdir / house.PLAN_NAME} - "
+                        f"boyd house {hdir} --stage render" if kept_now else
+                        f"House long-form plan ready WITH BLOCKERS: {hdir / house.REVIEW_NAME} - fix the blockers "
                         f"listed at its top, then: boyd house {hdir} --stage render" if blockers else
                         f"House long-form plan ready: {hdir / house.REVIEW_NAME} - review, then: "
                         f"boyd house {hdir} --stage render")
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - recorded; the Short and the package stand
             log.error("  house long-form plan failed (recorded; the Short stands): %s: %s", type(exc).__name__, exc)
             refusal = (house.prep_refusal(house.house_dir(review_dir))
-                       if isinstance(exc, house.HouseStepError) and exc.step == "prep" and exc.returncode == 2
-                       else None)
+                       if house is not None and isinstance(exc, house.HouseStepError) and exc.step == "prep"
+                       and exc.returncode == 2 else None)
             block = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"[:2000],
                      **({"prep_refusal": refusal} if refusal else {})}
             line = (f"House long-form plan FAILED - {type(exc).__name__}: {exc}"[:600]

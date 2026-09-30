@@ -11,9 +11,16 @@ import subprocess
 _real_run = subprocess.run
 
 
+_HOUSE_TOOLS = ("house_prep.py", "house_plan.py", "house_intro.py", "house_longform.py", "run_chunks.py")
+
+
 def _guarded_run(cmd, *args, **kwargs):
     if isinstance(cmd, (list, tuple)) and cmd and "claude" in str(cmd[0]).lower() and "-p" in cmd:
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="headless claude blocked in tests")
+    # The house long-form tools (pipeline._house_plan with output.longform.house_edit on) transcribe, track and
+    # render for minutes; pipeline tests driven by the real config would start them. Refused like claude -p.
+    if isinstance(cmd, (list, tuple)) and any(str(x).replace("\\", "/").endswith(_HOUSE_TOOLS) for x in cmd[1:3]):
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="house long-form tools blocked in tests")
     return _real_run(cmd, *args, **kwargs)
 
 

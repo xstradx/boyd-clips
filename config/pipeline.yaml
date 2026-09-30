@@ -69,6 +69,17 @@ output:
     pad_before_s: 4.0        # start slightly before the first word
     pad_after_s: 3.0
 
+    # House-style long-form (spec/HOUSE_EDIT.md). Nathan 2026-09-29, after the
+    # nurse and handcuffs builds: "okay so every video from now on will be made
+    # like that?" -> "okay then can you do that surgecily?". On: after the
+    # case-file package, a run also preps + plans the case's house cut
+    # (tools/house_prep.py, tools/house_plan.py into <date>_<vid>_<start>_house)
+    # and adds a REVIEW.txt line. It NEVER renders: a person reads
+    # PLAN_REVIEW.txt, then `boyd house DIR --stage render`. A failure is
+    # recorded and never fails the Short; the old long-form above still renders.
+    # Backup: backups/pipeline.yaml.pre-house-20260929.
+    house_edit: true
+
     # Branded sting in front of the case. Nathan approved the Remotion
     # 'Topple' intro 2026-09-28 (research/remotion-sting, 3.2 s). Rollbacks:
     # sting_swing.mp4, sting_v3.mp4, or blank = sting_v2.

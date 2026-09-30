@@ -22,6 +22,20 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   (title, date, duration, views, description). ~2.3 MB/video, ~4 GB, ~2.5 h. Resumable: run resume_archive.sh
   (skips IDs already in captions/; yt-dlp never writes done.txt on --skip-download); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
 
+## House long-form pipeline (2026-09-30; spec/HOUSE_EDIT.md)
+- Jumpsuit case 3S7qk31dXdU:1 re-rendered after three reviews: `D:\Boyd Clips\house_work\2023-07-18_3S7qk31dXdU_1_house\
+  house_longform_v2.mp4` (609.9 s, -14.1 LUFS, LRA 3.3, TP -4.3; body -14.0, intro -14.8; 0 QC issues; no one-frame
+  brightness spike in the body). NOT uploaded. The E2E's first final (house_longform.mp4) is kept beside it.
+- Plan (reviewed, pass 2): edit from 24.6 (the lawyer's "he feels I'm not representing him"), Boyd full screen until he
+  walks in at 51, cold open 486.56-491.56 ("...then this is your attorney. Do you understand?"), REPEATER COUNT pop-up
+  dropped (implied priors), card "IF HE DOESN'T DRESS FOR TRIAL / RED JUMPSUIT / HE GOES TO TRIAL IN IT", 10 caption
+  fixes. Ear-check still owed: the quiet reply at 612.65 (captioned "[inaudible]."), "age issue" at 532.
+- New: `boyd house DIR --stage check`; render = check -> disk preflight -> intro -> layers -> chunks; `--workdir`
+  (C: cannot hold a render: ~21 GB scratch), `--approve-voice` (ElevenLabs), `--replan` (reviewed plans are never
+  re-planned silently). Tile cache writes atomically and ignores truncated JPEGs; cut edges follow the audio
+  (`trim_edge_db`, tools/house_trim.py). Tests: 1243 passed, 3 skipped (full suite).
+- The nurse regression plan now fails `--check` (3 blockers from rules newer than it); the direct tools still render it.
+
 ## Session 2026-09-29 (late morning) - update
 - PUBLISHED public 2026-09-29: handcuffs Short https://youtube.com/shorts/l3TuDJT7Xjs - title "Judge Boyd Has a 20-Year-Old
   Probationer Handcuffed and Sent to Lockup", cover HANDCUFFED IN COURT. Long-form for h0UH:6582 rendering; set its link
