@@ -55,9 +55,9 @@ try:                                                      # every sound effect a
 except Exception as _exc:  # noqa: BLE001 - named and fatal: the intro never renders without its sound
     sys.exit(f"house_intro: {type(_exc).__name__}: {_exc}")
 VOICE_ID = IN.get("voice_id", "I2Bmtfv6Pn2HPGzJkVTz")   # "TTT Narrator": designed for the channel, Nathan picked it 2026-09-30
-import house_voice                                         # the take-and-stitch narration (tools/house_voice.py)
+import house_voice                                         # whole takes, measured, the most human kept (tools/house_voice.py)
 VO_MODEL = house_voice.MODEL
-VO_SETTINGS = {**house_voice.SETTINGS, "takes": house_voice.TAKES, "method": "takes-stitched-v1"}
+VO_SETTINGS = {**house_voice.SETTINGS, "takes": house_voice.TAKES, "method": "whole-takes-measured-v2"}
 ASSETS = _P("intro_assets.json")
 CARD = list(IN["card"])                                   # [lead-in line, big line, line under it]
 
@@ -102,8 +102,8 @@ def _tts(rec, save, vo):
                   f"for {len(IN['vo_script'])} characters of vo_script - that spends credits. Rerun with "
                   "--approve-voice once the spend is approved.")
             sys.exit(4)
-        print(f"narration: {why} -> ElevenLabs, {len(IN['vo_script'])} characters x {house_voice.TAKES} takes per "
-              "sentence (approved with --approve-voice)")
+        print(f"narration: {why} -> ElevenLabs, {len(IN['vo_script'])} characters x {house_voice.TAKES} whole takes, "
+              "the most human one kept (approved with --approve-voice)")
         _keep_old("vo_intro.mp3")
         house_voice.make_narration(IN["vo_script"], VOICE_ID, "vo_intro.new.mp3", ".")
         os.replace("vo_intro.new.mp3", vo)
