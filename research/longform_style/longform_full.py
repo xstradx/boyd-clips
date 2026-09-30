@@ -120,9 +120,15 @@ except FileNotFoundError:
 lab = [x for x in WORDS if x["label"] in TILE]
 
 
+DEF_LINES = [(6812.9, 6813.9), (6888.7, 6889.6), (6893.5, 6894.0), (6906.5, 6907.6), (6915.8, 6917.2)]
+OTHER_LINES = [(6820.6, 6825.4), (6833.0, 6836.2), (6838.8, 6840.0)]         # the probation officer, off camera
+
+
 def label_at(t):
-    if any(a <= t < b for a, b in DEF_EARLY):
+    if any(a <= t < b for a, b in DEF_EARLY + DEF_LINES):
         return "defendant"
+    if any(a <= t < b for a, b in OTHER_LINES):
+        return "other"
     if t < WORDS[0]["t"] - 0.5:
         return "boyd"
     near = min(lab, key=lambda x: abs(x["t"] - t))
@@ -132,13 +138,25 @@ def label_at(t):
 # whisper-medium words, with two measured fixes at the start (checked against the pipeline transcript):
 # it heard his answer as a repeat of "I'm doing great" (he says "sometimes hearing for coming out positive"),
 # and it dropped "what does that mean?" while pulling "Hello" 8 s early. Bracketed noise tags are dropped.
-FIX = [(6587.9, 6588.4, "What"), (6588.5, 6588.7, "does"), (6588.7, 6588.8, "that"), (6588.8, 6589.3, "mean?"),
+FIX = [(6612.3, 6612.6, "That"), (6612.6, 6612.9, "should"), (6612.9, 6613.0, "be"), (6613.0, 6613.3, "it."),
+       (6614.2, 6614.45, "Well,"), (6906.6, 6907.0, "Yes,"), (6907.0, 6907.5, "ma'am."),
+       (6587.9, 6588.4, "What"), (6588.5, 6588.7, "does"), (6588.7, 6588.8, "that"), (6588.8, 6589.3, "mean?"),
        (6597.3, 6597.9, "Hello,"),
-       (6604.9, 6605.5, "Sometimes,"), (6605.6, 6606.1, "hearing"), (6606.2, 6606.4, "for"), (6606.5, 6606.7, "coming"),
+       (6604.9, 6605.5, "Compliance"), (6605.6, 6606.1, "hearing"), (6606.2, 6606.4, "for"), (6606.5, 6606.7, "coming"),
        (6606.8, 6607.2, "out"), (6607.3, 6607.8, "positive.")]
 twords = [x for x in twords if not (6603.9 <= x["t"] < 6608.4) and not (6588.5 <= x["t"] < 6597.0)
-          and "[" not in x["w"]]
+          and not (6612.0 <= x["t"] < 6614.1) and "[" not in x["w"]]
+# re-listened with whisper large-v3 + the hearing's context (Nathan 2026-09-29: "you literally know the context
+# ... determine what word they were saying"): his short answers, the probation officer, the drug patch
+LARGE = json.load(open(SCR / "large_words.json"))
+LARGE_SPANS = [(6812.1, 6813.95), (6820.5, 6840.15), (6888.5, 6889.7), (6893.3, 6894.65), (6915.6, 6917.4)]
+DROP = {(6822.0, "we,"), (6831.8, "Are"), (6832.3, "you?"), (6894.4, "That's")}                 # false starts / unintelligible
+twords = [x for x in twords if not any(a <= x["t"] < b for a, b in LARGE_SPANS)]
+twords += [x for x in LARGE if any(a <= x["t"] < b for a, b in LARGE_SPANS)
+           and not any(abs(x["t"] - t) < 0.15 and x["w"] == w_ for t, w_ in DROP)]
 twords = sorted(twords + [{"t": a, "e": b, "w": w_, "p": 1.0} for a, b, w_ in FIX], key=lambda x: x["t"])
+for x in twords:
+    x["w"] = x["w"].replace("Twenty", "20").replace("twenty", "20")
 HIDE = (6583.0, 6584.5)                                      # his name as the case is called: audio only
 for x in twords:
     x["label"] = label_at(x["t"])
@@ -209,7 +227,7 @@ def base_state(s, last):
         return "defendant"
     if any(a <= s < b for a, b in BOTH):
         return "both"
-    near = [x for x in twords if x["t"] - 0.15 <= s <= x["e"] + 0.35]
+    near = [x for x in twords if x["t"] - 0.15 <= s <= x["e"] + 0.35 and x["label"] in TILE]
     return near[0]["label"] if near else last
 
 
@@ -288,14 +306,37 @@ def zoom_at(n):
 
 
 # ---------------- subtitles ----------------
-subs, chunk = [], []
+# captions: whole sentences first (break at . ? !, a speaker change or a real pause), then a long sentence is
+# split into even lines of at most 8 words, preferring a comma near each split, so no word is left alone
+def _lines(sent):
+    n = len(sent)
+    k = -(-n // 8)
+    cuts, start = [], 0
+    for j in range(1, k):
+        ideal = round(n * j / k)
+        near = [i for i in range(max(start + 2, ideal - 2), min(n - 2, ideal + 2) + 1) if sent[i - 1]["w"][-1:] == ","]
+        cut = min(near, key=lambda i: abs(i - ideal)) if near else ideal
+        cuts.append(cut)
+        start = cut
+    bounds = [0] + cuts + [n]
+    return [sent[bounds[i]:bounds[i + 1]] for i in range(len(bounds) - 1)]
+
+
+sents, cur = [], []
 for x in [x for x in twords if E0 <= x["t"] < E1 and not HIDE[0] <= x["t"] < HIDE[1]]:
-    if chunk and (len(chunk) >= 7 or x["t"] - chunk[-1]["e"] > 0.45 or x["label"] != chunk[-1]["label"]):
-        subs.append((chunk[0]["t"], chunk[-1]["e"] + 0.15, " ".join(y["w"] for y in chunk)))
-        chunk = []
-    chunk.append(x)
-if chunk:
-    subs.append((chunk[0]["t"], chunk[-1]["e"] + 0.15, " ".join(y["w"] for y in chunk)))
+    gap = x["t"] - cur[-1]["e"] if cur else 0
+    if cur and (gap > 1.5 or cur[-1]["w"][-1:] in ".?!" or (x["label"] != cur[-1]["label"] and gap > 0.3)):
+        sents.append(cur)
+        cur = []
+    cur.append(x)
+if cur:
+    sents.append(cur)
+subs = []
+for sent in sents:
+    sent[0] = dict(sent[0], w=sent[0]["w"][:1].upper() + sent[0]["w"][1:])     # a caption sentence starts capitalised
+    for ln in _lines(sent):
+        subs.append((ln[0]["t"], ln[-1]["e"] + 0.15, " ".join(y["w"] for y in ln)))
+subs = [(a_, min(b_, subs[i + 1][0]) if i + 1 < len(subs) else b_, t_) for i, (a_, b_, t_) in enumerate(subs)]
 SUB_Y = 978
 SUB_BAND = (W * 0.08, 925, W * 0.92, 1035)
 SAFE = 64
@@ -675,8 +716,8 @@ def tile(frame, who, z=1.0):
 
 def compose(frame, tr, n):
     if in_fullcam(n):                                        # the court camera fills the Zoom frame: show it whole
-        # 90% crop from the top: cuts Zoom's own "zoom" logo and "187th DC" label off the bottom edge
-        small = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(np.asarray(frame)[0:648, 64:1216]), None, 3, 3, 5, 13)
+        # 85% crop from the top: cuts Zoom's own "zoom" logo and "187th DC" label off the bottom edge
+        small = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(np.asarray(frame)[0:612, 96:1184]), None, 3, 3, 5, 13)
         return Image.fromarray(small).resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 80, 3)).convert("RGBA")
     parts = layout(tr, n)
     if len(parts) == 1:
