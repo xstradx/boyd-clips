@@ -190,10 +190,11 @@ def test_production_config_explicitly_pins_the_brain_route():
         assert provider.get("name")
         assert provider.get("base_url")
         assert provider.get("env_key")
-    # 2026-09-16: the Short-thumbnail direction model follows the production
-    # brain. It stays a pinned config value — no stage picks a model at runtime.
-    assert cfg.require("packaging.thumbnail.direct.model") == model
-    assert cfg.require("packaging.thumbnail.direct.effort") in {"low", "high", "max"}
+    # 2026-09-29: packaging.thumbnail.direct (the direct_gen A/B/C route's model
+    # pin) was removed with that route; the image model is its own pinned key,
+    # never the brain (codex would reject a Claude model).
+    assert cfg.get("packaging.thumbnail.direct") is None
+    assert cfg.require("packaging.thumbnail.generate.codex_model") != model
 
 
 def test_codex_backend_passes_provider_flags_when_configured(monkeypatch):

@@ -193,7 +193,8 @@ moves are available inside the tightened hearing (e.g. brackets on the defendant
 
 ## Packaging
 
-The existing A/B/C title + thumbnail pairs and click check apply, with the
+The case-file package applies (`tools/package_case.py`, three angles; the old
+A/B/C pairs were retired 2026-09-29), with the
 channel's own results as evidence: the quote + concrete sentence titles
 ("Sentences Him to 4 Years", 3.7k views/day) beat vague ones. The Short is
 linked to its long-form (Related video) when both exist.

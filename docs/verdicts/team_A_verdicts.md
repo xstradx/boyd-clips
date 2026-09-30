@@ -722,3 +722,5 @@ Rebuilt: brain_edit off in memory (continuous rule cut), trimmed to 73.4 s endin
 - Encoded: spec/SPEC.md §5 rewritten, NATHAN_RULES R64/R65, boyd-thumbnail skill header, tools/package_case.py.
 
 - 2026-09-29 nurse long-form A/B/C (redesign + judge pass + real 7679 eyes-rolled-up face on A): Nathan "yeah looks good". A "YOU ARE EXTREMELY HIGH" (quoted), B SHOWED UP HIGH / LEFT IN CUSTODY, C USED METH YESTERDAY. Approach he accepted: for a "looks high" face, use a real frame where she looks it, never an edited expression.
+
+- 2026-09-29 handcuffs long-form A/B/C (PLACE THE HANDCUFFS ON HIM / WALKED IN FREE-LEFT IN CUFFS / COCAINE AND METH): Nathan "fire, i need every future thumbnail to come out like this". Locked as the method.

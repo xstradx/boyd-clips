@@ -32,6 +32,8 @@ def test_default_cover_is_pending_generation_not_the_rejected_compositor(tmp_pat
     from boydclips import cover_gen
     from test_vertical_source import _harness,_case,_docket
     seen={};pipe=_harness(tmp_path,monkeypatch,[],seen,vertical='ok')
+    del pipe._default_short_cover                       # the real step; its frame prep is stubbed
+    monkeypatch.setattr(cover_gen,'prepare',lambda *a,**k:{})
     result=pipe.produce(_docket(),_case())
     vertical=result['short']['vertical_thumbnail']
     assert 'cover_text' not in seen                     # compositor never ran

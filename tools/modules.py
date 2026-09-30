@@ -32,15 +32,17 @@ MODULES: dict[str, dict[str, list[str]]] = {
         "outputs": ["outputs.short", "short_editor", "outputs.short.vertical_thumbnail"],
         "refusals": ["ShortPlanError"],
     },
+    # 2026-09-29: long-form titles + thumbnails are the case-file package only
+    # (tools/package_case.py); the old A/B/C route is archived.
     "thumbnail": {
-        "owns": ["cover_gen.py", "thumbnail.py", "locked_packaging.py"],
-        "outputs": ["outputs.thumbnail", "packaging.packaging_pairs"],
-        "refusals": ["no A/B/C generated candidates exist"],
+        "owns": ["cover_gen.py", "thumbnail.py", "image_gen.py", "readiness.py"],
+        "outputs": ["outputs.thumbnail", "case_package", "outputs.short.vertical_thumbnail"],
+        "refusals": ["no successful case-file package", "old A/B/C packaging route"],
     },
     "title": {
-        "owns": ["metadata.py", "locked_packaging.py"],
-        "outputs": ["packaging.longform_title", "packaging.short_title", "packaging.tags"],
-        "refusals": ["case-specific tag"],
+        "owns": ["metadata.py", "locked_packaging.py", "case_names.py"],
+        "outputs": ["case_package.title", "packaging.short_title", "packaging.tags"],
+        "refusals": ["defendant's name"],
     },
     "publisher": {
         "owns": ["publish.py"],

@@ -29,6 +29,8 @@ STATES (declared in the rules file's checker registry, verified here)
     STALE    ORPHAN whose thresholds are known to contradict the current floor
     MISSING  named in the rules file, not on disk
     MANUAL   a human runs it on purpose (sheet builders, this audit)
+    ARCHIVED retired on purpose: gone from the live tree, kept under archive/
+             (2026-09-29: the old compositor / A/B/C thumbnail checkers)
 
 The registry is the table under "## Checker registry" in NATHAN_RULES.md:
     | `scripts/verify_set.py` | ORPHAN | ... |
@@ -51,8 +53,12 @@ RULES = os.path.join(ROOT, "spec", "NATHAN_RULES.md")
 # a build - thumb_Q3_detail.py called verify_set.py and thumb_Q3_detail.py is
 # itself called by nothing.
 BUILD_PATH = (
-    "tools/thumb_pipeline.py", "tools/thumb.py", "tools/verify_build.py",
-    "tools/verify_thumb.py", "tools/make_short.py", "tools/short_engine.py",
+    # 2026-09-29: the long-form title + thumbnail path is tools/package_case.py
+    # (three angles) through cover_gen's runner; the old compositor build path
+    # (thumb_pipeline, thumb, verify_build, verify_thumb, thumbnail direct_gen,
+    # thumb_recaption, check_thumb_grade, vs_accepted) is archived.
+    "tools/package_case.py", "src/boydclips/cover_gen.py",
+    "tools/make_short.py", "tools/short_engine.py",
     "tools/selftest_all.py", "tools/floor_stamp.py",
     # R48 (2026-09-02): the one short render entry - raw -> words -> tight ->
     # engine. What it invokes is on the shorts path by construction.
@@ -61,21 +67,29 @@ BUILD_PATH = (
     "scripts/build_case_longform.py",
     # R50 (2026-09-02): selftest_all runs the digest; the picker path is manual.
     "tools/banger_digest.py",
-    # R51 (2026-09-02): the grade gate, run per build and in selftest_all.
-    "tools/check_thumb_grade.py",
-    # R52 (2026-09-02): the comparison sheet, read before any build is shown.
-    "tools/vs_accepted.py",
-    # thumbnail.mode direct_gen (2026-09-06) + R60 (2026-09-07): the daily
-    # route's first thumbnail path, and the in-place re-caption that re-runs
-    # its gates. What they invoke is on the thumbnail path by construction.
-    "src/boydclips/thumbnail.py", "tools/thumb_recaption.py",
+    # the Short cover's frame prep (cover_gen.prepare -> prepare_packaging_frames).
+    "src/boydclips/thumbnail.py",
 )
 # The publish path lives in the skills, outside the repo. Read if present.
 PUBLISH_PATH = (
     os.path.expanduser("~/.claude/skills/youtube-channel/SKILL.md"),
     os.path.expanduser("~/.claude/skills/boyd-thumbnail/SKILL.md"),
 )
-STATES = ("WIRED", "ORPHAN", "STALE", "MISSING", "MANUAL")
+STATES = ("WIRED", "ORPHAN", "STALE", "MISSING", "MANUAL", "ARCHIVED")
+ARCHIVE = os.path.join(ROOT, "archive")
+
+
+def archived_copy(name):
+    """A copy of this checker under archive/<dated folder>/, if any."""
+    import glob
+    base = name if "/" in name else None
+    pats = ([os.path.join(ARCHIVE, "*", base)] if base else
+            [os.path.join(ARCHIVE, "*", d, name) for d in ("tools", "scripts")])
+    for pat in pats:
+        hits = glob.glob(pat)
+        if hits:
+            return hits[0]
+    return None
 
 _SPAN = re.compile(r"`([^`\n]+)`")
 # one package level is allowed (tools/thumbeng/variety.py); a bare name is
@@ -219,7 +233,11 @@ def audit(rules_path=RULES, verbose=True):
             problems.append(f"BAD STATE   {dpath}: '{dstate}' not in {STATES}")
         elif dstate == "MISSING" and state != "MISSING":
             problems.append(f"NOT MISSING {dpath}: declared MISSING but it exists ({state})")
-        elif dstate != "MISSING" and state == "MISSING":
+        elif dstate == "ARCHIVED" and state != "MISSING":
+            problems.append(f"NOT ARCHIVED {dpath}: declared ARCHIVED but it is still in the live tree ({state})")
+        elif dstate == "ARCHIVED" and not archived_copy(dpath):
+            problems.append(f"LOST        {dpath}: declared ARCHIVED but no copy exists under archive/")
+        elif dstate not in ("MISSING", "ARCHIVED") and state == "MISSING":
             problems.append(f"PHANTOM     {dpath}: declared {dstate}, not on disk")
         elif dstate == "WIRED" and state != "WIRED":
             problems.append(f"NOT WIRED   {dpath}: declared WIRED, nothing on the build path invokes it")
@@ -234,7 +252,8 @@ def audit(rules_path=RULES, verbose=True):
         print(f"  {len(rows)} checker(s) named in {os.path.relpath(rules_path, ROOT)}")
         for name, dstate, state, callers in rows:
             agree = (dstate == state or (dstate == "STALE" and state == "ORPHAN")
-                     or (dstate == "MANUAL" and state != "MISSING"))
+                     or (dstate == "MANUAL" and state != "MISSING")
+                     or (dstate == "ARCHIVED" and state == "MISSING"))
             flag = "" if agree else "  <-- "
             print(f"    {dstate:8} {state:8} {name:32} {', '.join(callers)}{flag}")
         for p in problems:
@@ -253,23 +272,29 @@ def selftest():
         ("phantom declared MISSING must pass",
          "\n| `tools/no_such_checker.py` | MISSING | x |\n\nsee `tools/no_such_checker.py`\n", False),
         ("wired checker declared ORPHAN must fail",
-         "\n| `tools/verify_build.py` | ORPHAN | x |\n\nsee `tools/verify_build.py`\n", True),
+         "\n| `tools/check_coldopen.py` | ORPHAN | x |\n\nsee `tools/check_coldopen.py`\n", True),
         ("cited but undeclared must fail",
          "\n\nsee `tools/undeclared_thing.py`\n", True),
+        ("live checker declared ARCHIVED must fail",
+         "\n| `tools/check_coldopen.py` | ARCHIVED | x |\n\nsee `tools/check_coldopen.py`\n", True),
+        ("archived without an archive copy must fail",
+         "\n| `tools/no_such_checker.py` | ARCHIVED | x |\n\nsee `tools/no_such_checker.py`\n", True),
     ]
     for label, extra, want_fail in cases:
         # strip any real row/mention of the same stem so the case is isolated
         fd, tmp = tempfile.mkstemp(suffix=".md")
         os.close(fd)
         txt = base
-        if "verify_build" in extra:
-            txt = "\n".join(ln for ln in base.splitlines() if "verify_build.py" not in ln)
+        for stem in ("check_coldopen",):
+            if stem in extra:
+                txt = "\n".join(ln for ln in txt.splitlines() if f"{stem}.py" not in ln)
         open(tmp, "w", encoding="utf-8").write(txt + extra)
         probs = audit(tmp, verbose=False)
         os.remove(tmp)
         # only the problems about THIS case count - the live file may have its own
         mine = [p for p in probs
-                if any(k in p for k in ("no_such_checker", "verify_build", "undeclared_thing"))]
+                if any(k in p for k in ("no_such_checker", "undeclared_thing",
+                                        "check_coldopen"))]
         failed = bool(mine)
         print(f"  {'ok  ' if failed == want_fail else 'FAIL'} {label}: "
               f"{mine[0] if mine else 'no problem raised'}")

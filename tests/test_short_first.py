@@ -52,8 +52,10 @@ def _pipe(tmp_path, monkeypatch, windows):
         rest[-1]["short"] = {"file_path": str(review_dir / "short.mp4"), "title": "t", "duration_s": 40.0}
 
     pipe._short_banger = short
-    pipe._produce_thumbnail = Mock(side_effect=lambda *a: order.append("thumbnail") or {"status": "candidate"})
-    pipe._default_short_cover = Mock()
+    # The long-form's title + thumbnails come from the case-file package (a headless
+    # Claude run, stubbed); "thumbnail" in `order` is the Short cover being prepared.
+    pipe._case_package = Mock()
+    pipe._default_short_cover = Mock(side_effect=lambda *a: order.append("thumbnail"))
     pipe._short_only_cover = Mock(return_value={"generation_status": "PENDING"})
     return pipe, order
 
@@ -122,7 +124,7 @@ def test_packaging_is_written_after_the_short_from_its_story(tmp_path, monkeypat
         pipe._default_short_cover.assert_called_once()
     else:
         assert "thumbnail" not in order and "angle_match" in result["packaging_held"]["reason"]
-        assert result["thumbnail"]["error"].startswith("packaging held")
+        assert result["thumbnail"]["error"].startswith("no case-file package")
         pipe._default_short_cover.assert_not_called()
 
 
@@ -178,7 +180,8 @@ def test_held_longform_is_written_into_manifest_and_review(tmp_path, monkeypatch
     assert manifest["outputs"]["thumbnail"] == {"error": "CoverGenError: no frame"}
     review = (tmp_path / "REVIEW.txt").read_text(encoding="utf-8")
     assert review.splitlines()[3].startswith("!!! LONG-FORM HELD")
-    assert "FULL VIDEO OUT NOW" in review and "THUMBNAIL\n  FAILED — CoverGenError" in review
+    assert "FULL VIDEO OUT NOW" in review
+    assert "TITLE + THUMBNAILS (case-file package)\n  MISSING — CoverGenError" in review
 
 
 def test_under_the_floor_before_download_goes_short_only(tmp_path, monkeypatch):

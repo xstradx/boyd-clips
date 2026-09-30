@@ -47,6 +47,11 @@ def moment_to_case(judged: dict[str, Any]) -> dict[str, Any]:
 
     `judged` is one value from state/moments_judged.json: the model's verdict
     plus the mined candidate under "_c".
+
+    A moment carries no banger, so its Short is anchored on the case file:
+    once case["case_file"] holds CASE_FILE.md, payoff_editor.plan_short builds
+    around its strongest line that is really in this window
+    (payoff_editor.case_file_banger); without one the Short is refused.
     """
     c = judged.get("_c") or {}
     if not c:

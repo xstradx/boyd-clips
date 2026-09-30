@@ -1,3 +1,9 @@
+> **SUPERSEDED 2026-09-29 for the long-form.** Titles + thumbnails come ONLY from
+> `tools/package_case.py`, three angles (spec/SPEC.md section 5). Nathan: *kill the older version your version is it ... remove any other old bs you see*.
+> The A/B/C pair route, locked layouts and A.png/B.png/C.png delivery described
+> below are archived (`archive/2026-09-29-old-packaging/`). Research sections stay
+> as evidence; do not build from the route sections.
+
 # Packaging spec — titles and thumbnails
 
 ## Current full-package direction — Nathan, 2026-09-23

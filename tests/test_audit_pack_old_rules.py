@@ -47,14 +47,16 @@ def _record(orientations):
                       "prompt_file": "p.txt", "orientation": o} for i, o in enumerate(orientations)]}
 
 
-def test_pending_note_marks_landscape_abc_as_old_packaging(tmp_path):
+def test_pending_note_is_the_short_cover_and_points_long_form_to_the_package(tmp_path):
+    """2026-09-29: the landscape A/B/C plan is gone from cover_gen; the note that
+    reaches the Desktop offers only the Short cover and names PACKAGE.txt."""
     md = tmp_path / "PENDING.md"
-    cover_gen._write_pending_md(md, _record(["landscape", "landscape", "portrait"]))
+    cover_gen._write_pending_md(md, _record(["portrait"]))
     text = md.read_text(encoding="utf-8")
-    assert text.startswith("# THUMBNAILS - GENERATION PENDING")      # existing contract kept
-    assert "OLD PACKAGING" in text and "PACKAGE.txt" in text and "boyd package" in text
-    cover_gen._write_pending_md(md, _record(["portrait"]))            # Short cover only: no note
-    assert "OLD PACKAGING" not in md.read_text(encoding="utf-8")
+    assert text.startswith("# SHORT COVER - GENERATION PENDING")
+    assert "PACKAGE.txt" in text and "package_case" in text
+    assert "A_base" not in text and "arrow" not in text.lower()
+    assert not hasattr(cover_gen, "prompt_a_base") and not hasattr(cover_gen, "verify_landscape")
 
 
 def test_package_case_censors_and_refuses_defendant_name(tmp_path):

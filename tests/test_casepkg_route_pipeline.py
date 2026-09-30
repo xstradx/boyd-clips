@@ -1,5 +1,6 @@
 """Pipeline, upload packaging and CLI on the case-file route (Nathan 2026-09-29:
-the posting gate uses "the one that works best" - the case-file package)."""
+the posting gate uses "the one that works best" - the case-file package - and
+"kill the older version your version is it": it is the only long-form route)."""
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,8 +17,9 @@ from test_daily_v1_readiness import allow_video_probe, make_bundle
 from test_short_first import CASE, DOCKET, LONG, _longform_ok, _pipe
 
 PAIRS = [{"label": x, "title": f"Old title {x}", "thumbnail_text": f"OLD {x}"} for x in "ABC"]
-PKG = {"summary": "summary", "longform_title": "Old long title", "short_title": "Short title here",
-       "hook_line": "hook", "packaging_pairs": PAIRS, "recommended_pair": "A", "short_cover_text": "COVER"}
+PKG = {"summary": "summary", "short_title": "Short title here", "hook_line": "hook", "short_cover_text": "COVER"}
+# What locked_packaging.produce() returns before pipeline._short_copy_only strips the A/B/C.
+RAW = {**PKG, "longform_title": "Old long title", "packaging_pairs": PAIRS, "recommended_pair": "A"}
 
 
 def _bare_pipe():
@@ -53,25 +55,37 @@ def test_packaging_and_upload_txt_lead_with_the_case_package(tmp_path):
     assert "pairs A, B, C" not in upload and "boyd package" in upload       # not generated yet
 
 
-def test_old_route_packaging_txt_unchanged_without_a_package(tmp_path):
+@pytest.mark.parametrize("pkg", [PKG, RAW])
+def test_without_a_package_no_old_abc_is_printed_or_offered(tmp_path, pkg):
     review = tmp_path / "2026-09-29_vid_10"
     review.mkdir()
     _bare_pipe()._write_packaging_txt(review, Docket("vid", "d", 3600, "2026-09-29", "morning"),
-                                      {"start_s": 10.0, "proceeding_type": "plea"}, PKG, {})
+                                      {"start_s": 10.0, "proceeding_type": "plea"}, pkg,
+                                      {"case_package": {"error": "SystemExit: no concepts.json"}})
     packaging = (review / "PACKAGING.txt").read_text(encoding="utf-8")
-    assert "TITLE_A: Old title A" in packaging and "LONG TITLE: Old long title" in packaging
-    assert "pairs A, B, C" in (review / "UPLOAD.txt").read_text(encoding="utf-8")
+    assert packaging.startswith("TITLE + THUMBNAILS: case-file package missing (SystemExit: no concepts.json)")
+    assert "boyd package" in packaging and "LONG TITLE: PENDING - case-file package" in packaging
+    for old in ("TITLE_A", "THUMB_A", "Old title", "Old long title", "RECOMMENDED_PAIR", "OLD A"):
+        assert old not in packaging
+    upload = (review / "UPLOAD.txt").read_text(encoding="utf-8")
+    assert "boyd package" in upload and "pairs A, B, C" not in upload and "Recommended" not in upload
 
 
-def test_thumbnail_prep_skips_old_landscape_when_the_package_succeeded(tmp_path, monkeypatch):
-    from boydclips import locked_packaging
+def test_only_the_short_cover_is_prepared_from_a_frame(tmp_path, monkeypatch):
     calls = []
-    monkeypatch.setattr(cover_gen, "prepare", lambda *a, **k: calls.append(k) or {})
+    monkeypatch.setattr(cover_gen, "prepare", lambda *a, **k: calls.append((a, k)) or {})
+    monkeypatch.setattr(cover_gen, "bind_cover", lambda *a: {"generation_status": cover_gen.PENDING})
     review = tmp_path / "2026-09-29_vid_10"
-    block = _bare_pipe()._produce_thumbnail(tmp_path / "s.mp4", 0.0, {}, {"packaging_mode": locked_packaging.VERSION},
-                                            review, _case_block(review))
-    assert calls == [{"landscape": False, "cover": True}]
-    assert block["mode"] == readiness.CASE_PACKAGE_MODE and block["candidates"] == {}
+    result = {"short": {"file_path": str(review / "short.mp4")}}
+    _bare_pipe()._default_short_cover(tmp_path / "s.mp4", 0.0, {}, review, PKG, result)
+    assert len(calls) == 1 and calls[0][1] == {}                     # no landscape / A/B/C switches
+    assert result["short"]["vertical_thumbnail_required"] is True
+    assert result["short"]["vertical_thumbnail"]["generation_status"] == cover_gen.PENDING
+    assert not hasattr(pipeline.Pipeline, "_produce_thumbnail")
+
+
+def test_short_copy_drops_the_old_abc_fields():
+    assert pipeline._short_copy_only(RAW) == PKG
 
 
 def test_full_run_stores_the_case_title_and_records_the_package(tmp_path, monkeypatch):
@@ -142,3 +156,41 @@ def test_thumbs_reviewed_records_the_package_look(tmp_path, monkeypatch, capsys)
     assert code == 0, capsys.readouterr()
     items = json.loads(manifest_path.read_text(encoding="utf-8"))["case_package"]["visual_review"]["items"]
     assert set(items) == set("ABC") and all(i["phone_size"] == "passed" for i in items.values())
+
+
+def test_upload_apply_runs_the_native_test_or_falls_back_on_one_video(tmp_path, monkeypatch):
+    """Moved from the archived locked-route tests: Test & Compare runs on the ONE
+    uploaded video with the package's A/B/C; unavailable = the selected pair, the
+    other two saved; never a second upload."""
+    from unittest.mock import Mock
+    allow_video_probe(monkeypatch)
+    review = tmp_path / "2026-09-29_vid_10"
+    review.mkdir()
+    manifest_path, longform_out, short_out = make_bundle(review)
+    add_case_package(manifest_path)
+    Image.new("RGB", (941, 1672), "black").save(review / "short_cover.jpg")
+    readiness.approve_manifest(manifest_path, "C")
+    checked = readiness.validate_publish_bundle(longform_out, short_out,
+                                                store=SimpleNamespace(decision_for_artifact=lambda *a: "approved"))
+    monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "desk")
+    prepared = upload_packaging.prepare(checked)
+    publisher = SimpleNamespace(publish=Mock(side_effect=AssertionError("no second upload")),
+                                test_and_compare=Mock(return_value={
+                                    "status": "running", "video_id": "one-video", "labels": ["A", "B", "C"],
+                                    "matched_pairs": True, "verified": True}))
+    assert upload_packaging.apply(publisher, "one-video", prepared)["status"] == "running"
+    assert [v["label"] for v in publisher.test_and_compare.call_args.args[1]] == list("ABC")
+    publisher.test_and_compare.return_value = {"status": "unavailable", "reason": "channel ineligible"}
+    receipt = upload_packaging.apply(publisher, "one-video", prepared)
+    assert receipt["status"] == "fallback_C" and all(Path(p).is_file() for p in receipt["saved"])
+    publisher.publish.assert_not_called()
+    publisher.test_and_compare.return_value = {"status": "running", "video_id": "another-video"}
+    with pytest.raises(ValueError, match="same video"):
+        upload_packaging.apply(publisher, "one-video", prepared)
+
+
+def test_upload_refuses_evidence_without_a_case_package(tmp_path):
+    with pytest.raises(ValueError, match="case-file package"):
+        upload_packaging.prepare({"packaging": {"packaging_pairs": PAIRS, "recommended_pair": "A"},
+                                  "thumbnails": {}, "manifest_path": str(tmp_path / "manifest.json"),
+                                  "selected_label": "A"})

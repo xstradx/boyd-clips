@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from .config import Config
-from . import readiness, locked_packaging, upload_packaging
+from . import readiness, upload_packaging
 from .state import Store
 
 YOUTUBE_SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
@@ -104,11 +104,12 @@ class YouTubePublisher:
         from googleapiclient.http import MediaFileUpload
 
         pkg = kw.get("packaging") or {}
-        # Case-file route (Nathan 2026-09-29): upload_packaging.prepare hands
-        # over the pairs readiness already verified; the old locked A/B/C is
-        # only rebuilt when there are none.
-        pairs = kw.get("pairs") or locked_packaging.validate(pkg)
-        selected_label = kw.get("selected_label") or pkg.get("recommended_pair")
+        # The case-file package's pairs, already verified by readiness and handed
+        # over by upload_packaging.prepare (the only long-form route, 2026-09-29).
+        pairs = kw.get("pairs") or {}
+        if not pairs:
+            raise ValueError("upload needs the case-file package's checked A/B/C pairs")
+        selected_label = kw.get("selected_label")
         if selected_label not in pairs or title != pairs[selected_label]["title"]:
             raise ValueError("upload title must match the selected packaging pair")
         service = self._service()

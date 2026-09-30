@@ -30,11 +30,10 @@ import numpy as np
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SFACE = os.path.join(ROOT, "models", "sface.onnx")
-# use the SAME detector the pipeline already trusts - the 2026may export does
-# not parse under this OpenCV build, and a second detector would be a second
-# set of boxes to reconcile
-import thumb_pipeline as _P  # noqa: E402
-YUNET = _P.YUNET
+# the SAME YuNet export the rest of the repo uses - the 2026may export does not
+# parse under this OpenCV build. (Was read from tools/thumb_pipeline.py, archived
+# 2026-09-29 with the old compositor.)
+YUNET = os.path.join(ROOT, "models", "yunet2023.onnx")
 REF = os.path.join(ROOT, "config", "boyd_reference.npy")
 APPROVED_INDEX = os.path.join(
     ROOT, "assets", "harvest", "reactions", "boyd", "index.json")

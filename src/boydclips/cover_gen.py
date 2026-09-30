@@ -1,43 +1,32 @@
-"""Thumbnails generated from real hearing frames: the Moore recipe, behind a spend gate.
+"""The Short's vertical cover, generated from a real hearing frame (the Moore
+recipe), behind a spend gate - and the image runner tools/package_case.py uses.
 
 Every cover Nathan loved was image-model generation from a real hearing frame
 plus a style reference - recipe
 `out/review/2026-09-21_Moore-final-package/evidence/thumbnail-prompts.md`,
-approved cover `assets/reference/short_cover_moore.png`. The local compositor
-that replaced it was rejected 2026-09-24 ("you ruined those short thumbnails")
-and has been removed; this module is the only thumbnail route.
+approved cover `assets/reference/short_cover_moore.png`. The Short cover puts the
+DEFENDANT on top and Judge Boyd on the bottom, no arrow (2026-09-28).
 
-Decided 2026-09-28 and encoded here: the red arrow goes on the A (Audit)
-thumbnail ONLY - B, C and the Short cover carry none; the Short cover puts the
-DEFENDANT on top and Judge Boyd on the bottom.
-
-SUPERSEDED for the long-form 2026-09-29 (spec/SPEC.md section 5, R64/R65): the
-long-form A/B/C are now three different LOOKS from tools/package_case.py (A two
-faces in the winner style, B the defendant alone, C a different style), not one
-base image with text swaps and an arrow. The landscape steps below remain only
-for packages already on disk; the Short cover step is still this route.
+LONG-FORM thumbnails are NOT made here. Nathan 2026-09-29: "kill the older
+version your version is it" - the only long-form title + thumbnail method is
+tools/package_case.py (three angles: A the moment, B before/after, C the fact),
+which calls make_runner / Job / normalize from this module. The old landscape
+A/B/C plan (A_base, text-swap B/C, arrow-edit A, click-check blocking) is in
+archive/2026-09-29-old-packaging/.
 
 Three steps, and only the middle one spends anything:
 
   prepare()        the daily/case run. Picks the frame with the existing frame
                    prep (thumbnail.prepare_packaging_frames - native pixels, no
-                   upscaling), writes the prompts, the copy, the inputs and
-                   their hashes, and a PENDING record. Generates NOTHING.
+                   upscaling), writes the cover prompt, copy, inputs and their
+                   hashes, and a PENDING record. Generates NOTHING.
   generate()       only from `boyd thumbs ... --approve`. Runs the plan through
                    a pluggable runner (Codex CLI by default, FakeRunner in
-                   tests), QCs every image with tools/thumb_direct.py's checks,
-                   resizes to delivery size and writes one receipt per image.
+                   tests), QCs the image (image_gen measurements), resizes to
+                   delivery size and writes a receipt.
   record_review()  `boyd thumbs ... --reviewed`: Nathan's full-size and
                    phone-size look, bound to the exact bytes. Approval and
                    publish refuse without it.
-
-The plan for a full pair is five images:
-
-  A_base  composite: real frame + Audit the Court style ref, A copy, no arrow
-  B       text-only edit of A_base -> B copy          (the A/B/C test stays matched)
-  C       text-only edit of A_base -> C copy
-  A       arrow-only edit of A_base: the red arrow on the defendant, added LAST
-  cover   composite: real frame + the Shorts style refs, defendant top, no arrow
 """
 from __future__ import annotations
 
@@ -47,13 +36,12 @@ import json
 import logging
 import re
 import shutil
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 
 log = logging.getLogger("boydclips.cover_gen")
 
@@ -70,33 +58,25 @@ APPROVED_COVER = "assets/reference/short_cover_moore.png"
 THUMBS = "thumbs"
 LANDSCAPE = (1280, 720)
 COVER = (1080, 1920)
-STEP_ORDER = ("A_base", "B", "C", "A", "cover")
-EDITS_OF_BASE = ("B", "C", "A")
-FINAL_NAMES = {"A": "A.jpg", "B": "B.jpg", "C": "C.jpg", "cover": "short_cover.jpg"}
+STEP_ORDER = ("cover",)
+FINAL_NAMES = {"cover": "short_cover.jpg"}
 COVER_LAYOUT = "defendant_top_boyd_bottom"
 
 DEFAULTS: dict[str, Any] = {
-    # codex_cli: `codex exec` with the built-in image tool (tools/thumb_direct.run_codex).
+    # codex_cli: `codex exec` with the built-in image tool (image_gen.run_codex).
     "runner": "codex_cli",
     # The model `codex exec -m` receives. null = the Codex CLI's own default.
-    # Deliberately NOT packaging.thumbnail.direct.model: that key names the
-    # Claude brain (claude-opus-5-5), which `codex exec -m` would reject.
+    # Not analysis.model: that names the Claude brain, which `codex exec -m`
+    # would reject.
     "codex_model": None,
     "effort": "medium",
     "timeout_s": 900,
-    # One approval covers at most this many generated images (5 = a full pair).
-    "max_images_per_approval": 5,
-    # The landscape ref has Boyd's head blurred out: the unmasked one showed
-    # her in red glasses from another hearing and the model copied that face
-    # (crowbar A_base: SFace 0.673 to the hearing crop, 0.688 to the ref).
+    # One approval covers at most this many generated images (the cover).
+    "max_images_per_approval": 1,
     "style_refs": {
-        "landscape": ["assets/reference/style_audit_the_court_no_boyd.jpg"],
         "short": ["docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png",
                   "docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png"],
     },
-    # Moore recipe: A/B/C text in the lower 22 %. NATHAN_RULES R33 says top of
-    # frame - an open question for Nathan, so it is a setting, not a decision.
-    "text_band": "lower",
     # Moore recipe: red circle around the defendant on the cover. Not decided
     # on 2026-09-28 (only the arrow was) - a setting, reported as open.
     "cover_circle": True,
@@ -104,25 +84,20 @@ DEFAULTS: dict[str, Any] = {
     "aspect_tolerance": 0.02,
     # Attachments are staged no larger than this; a 1920x1080 frame passes whole.
     "stage_max_side": 2048,
-    # Arrow presence: the largest vivid-red blob (hue) an edit ADDED to A_base,
-    # as a fraction of a 320x180 feed-size frame.
-    "arrow_min_frac": 0.002,
-    "arrow_absent_max_frac": 0.0008,
-    # thumb_direct QC (advisory; the human review decides).
+    # QC (advisory; the human review decides).
     # SFace cosine to the hearing crop. Approved Moore set: Boyd 0.878-0.908,
-    # defendant 0.802-0.827; crowbar A/B/C Boyd (copied from the style ref)
+    # defendant 0.802-0.827; crowbar (Boyd copied from the style ref)
     # 0.670-0.688. Was 0.55, which passed the copied face.
     "identity_min": 0.70,
     # boyd_from_source: generated Boyd must look more like the hearing crop
     # than like the style reference's Boyd by this SFace margin (crowbar:
-    # A_base -0.015 copied the ref; cover +0.369 came from the hearing).
+    # copied the ref at -0.015; the cover came from the hearing at +0.369).
     "boyd_source_margin": 0.10,
     "style_boyd_ref": "assets/reference/style_audit_the_court.jpg",
     "ocr_min_recall": 0.6,
     "text_margin_frac": 0.02,
     "text_min_height_frac": 0.05,
     "max_text_face_overlap": 0.10,
-    "max_edit_face_diff": 14.0,
 }
 
 
@@ -205,24 +180,10 @@ def require_cover_text(text: Any) -> str:
     return " ".join(words).upper()
 
 
-def package_copy(pkg: dict[str, Any], *, landscape: bool = True) -> dict[str, Any]:
-    """The copy each image carries, read from the package (never rewritten here).
-
-    A = Boyd's spoken line (the A pair's thumbnail_text), B = B_thumb, C = C_banner
-    (locked_packaging puts the brain-written B_thumb/C_banner into the B/C pairs),
-    cover = short_cover_text (B_thumb when present).
-    """
-    out: dict[str, Any] = {"cover": {"text": require_cover_text(pkg.get("short_cover_text"))}}
-    if landscape:
-        from . import locked_packaging
-        pairs = locked_packaging.validate(pkg)
-        for label in "ABC":
-            pair = pairs[label]
-            out[label] = {"text": pair["thumbnail_text"], "title": pair["title"],
-                          "yellow": pair["thumbnail_yellow"],
-                          "yellow_words": list(pair["thumbnail_yellow_words"]),
-                          "quoted": label == "A"}
-    return out
+def package_copy(pkg: dict[str, Any]) -> dict[str, Any]:
+    """The cover's words, read from the package (never rewritten here):
+    short_cover_text (the brain's cover_text, else B_thumb)."""
+    return {"cover": {"text": require_cover_text(pkg.get("short_cover_text"))}}
 
 
 def _display(text: str) -> str:
@@ -230,23 +191,6 @@ def _display(text: str) -> str:
     REPORTING IS SO EASY, not REPORTING IS SO EASY.). Words never change."""
     text = " ".join(str(text).split())
     return text[:-1] if text.endswith(".") and not text.endswith("..") else text
-
-
-def _colour_phrase(text: str, yellow_words: list[str]) -> str:
-    wanted = {_display(w).upper() for w in yellow_words}
-    tokens = _display(text).split()
-    yellow = [t for t in tokens if t.upper() in wanted]
-    white = [t for t in tokens if t.upper() not in wanted]
-    if not yellow:
-        return "all white"
-    if not white:
-        return "all bright yellow"
-    return f"white {' '.join(white)}, bright yellow {' '.join(yellow)}"
-
-
-def _width_share(text: str) -> int:
-    """Moore: 8 MONTHS (8 chars) ~65 % of the width, DIDN'T REPORT (13) ~85 %."""
-    return max(55, min(90, 65 + (len(text) - 8) * 4))
 
 
 def cover_lines(text: str) -> tuple[list[str], list[str]]:
@@ -274,18 +218,6 @@ def _style_numbers(inputs: list[dict[str, Any]]) -> str:
     return nums[0] if len(nums) == 1 else ", ".join(nums[:-1]) + " and " + nums[-1]
 
 
-def _band(s: dict[str, Any]) -> str:
-    """Where the words go. Nathan 2026-09-28 on top vs bottom: "depends" -
-    so `auto` lets the image decide, never over a face."""
-    band = s.get("text_band", "auto")
-    if band == "lower":
-        return "the lower 22% under both faces"
-    if band == "top":
-        return "the top 22% above both faces"
-    return ("whichever horizontal band - the top 22% or the lower 22% - has open space "
-            "and keeps every letter off both faces (use the lower band when both are open)")
-
-
 STYLE_FREEDOM = (" Style note: placement, size, colour split and treatment above are the house "
                  "defaults - if a different choice clearly makes THIS image stronger and more "
                  "clickable, make it. Never change: the real people's likeness and expressions, "
@@ -299,31 +231,6 @@ def _faces_rule(frames: dict[str, Any], src: int) -> str:
     why = f" Boyd's frame was picked mid-sentence facing the camera, the defendant's for looking {look}:" if look else ""
     return (f"Faces, brows, mouths and gaze come ONLY from input {src}, never a style reference.{why} "
             f"{'keep' if look else 'Keep'} them exactly, never softened to neutral.")
-
-
-def prompt_a_base(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dict[str, Any],
-                  s: dict[str, Any]) -> str:
-    a = copy["A"]
-    shown = f'"{_display(a["text"])}"' if a.get("quoted") else _display(a["text"])
-    quote_rule = "Include quotation marks as shown. " if a.get("quoted") else ""
-    return f"""Use case: compositing / identity-preserve.
-Create one finished YouTube long-form thumbnail, exact 16:9 landscape, 1920x1080. Input {_n(inputs, 'source_frame')} is the actual hearing frame and is the ONLY source for the people and court. Input {_n(inputs, 'style_ref')} is STYLE ONLY: an Audit the Court thumbnail, for photographic treatment and typography; never copy its people, words, arrow or layout marks. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {_n(inputs, 'source_frame')} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {_n(inputs, 'source_frame')} showing Judge Stephanie Boyd. They only identify who is who.
-Recompose tight authentic closeups from input {_n(inputs, 'source_frame')}: the defendant on the left; Judge Stephanie Boyd, in her black robe, on the right; heads level. Only these two people; exclude attorneys, officers and background bystanders. {_faces_rule(frames, _n(inputs, 'source_frame'))} Keep each person's exact photographic likeness, age, skin, hair and clothing; no AI beautification. Crop their actual photographs and modestly clarify exposure; natural colour, no pale or blue skin, no harsh white on faces. Both heads large, fully visible with breathing room, no hard crop through an arm. Honest courtroom photographic background from their original panels, clean edge-to-edge composition, no black letterbox, no Zoom/name labels, no bright green border.
-Keep eyes and mouths clear. Put the following EXACT text in ONE horizontal line in {_band(s)}: {shown}. {quote_rule}Bold heavy sans-serif, {_colour_phrase(a['text'], a['yellow_words'])}, thick black outline and subtle black separation like the style reference. Large phone-readable text, at least 6% margin. No other words, no icons, no arrow, no circle, no watermark, no invented bars or props."""
-
-
-def prompt_text_edit(label: str, copy: dict[str, Any], s: dict[str, Any]) -> str:
-    item = copy[label]
-    return f"""Use case: text-localization, exact text-only edit.
-Edit the supplied finished landscape thumbnail (input 1). Preserve the entire photograph, the two people's identities, expressions, positions, clothing, backgrounds, color, lighting, crop, and all image details exactly. Do not redraw the faces. Keep exact 16:9 landscape.
-Remove the existing quotation and replace it with exactly: {_display(item['text'])}
-No quotation marks. One horizontal line, centered in the SAME text band, massive bold heavy sans-serif, {_colour_phrase(item['text'], item['yellow_words'])}, thick black outline and soft black separation matching the original style. The phrase should occupy about {_width_share(_display(item['text']))}% of the width, leaving a generous safe margin. Keep both faces fully clear. Do not add any other words, arrow, circle, logo or props. Text only change."""
-
-
-def prompt_arrow(frames: dict[str, Any], s: dict[str, Any]) -> str:
-    return """Use case: exact single-element edit.
-Edit the supplied finished landscape thumbnail (input 1). Preserve the entire photograph, both people's identities, expressions, positions, clothing, backgrounds, color, lighting, crop, the existing text and all image details exactly. Do not redraw the faces or the text. Keep exact 16:9 landscape.
-Add exactly ONE simple arrow, vivid red with a fine black edge like the arrow in the style reference (input 2), placed in open background and pointing at the defendant - the person on the LEFT. The arrow tip stops just short of him. The arrow never touches or covers any face, eye or mouth, and never covers the text. Change nothing else: no circle, no second arrow, no words, labels, logos or props."""
 
 
 def prompt_cover(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dict[str, Any],
@@ -394,34 +301,30 @@ def _step(step: str, kind: str, label: str, orientation: str, arrow: bool,
 
 def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, Any],
             review_dir: Path, tcfg: dict[str, Any] | None = None, *,
-            landscape: bool = True, cover: bool = True,
             manifest_name: str = "manifest.json") -> dict[str, Any]:
-    """Write the PENDING generation package. Calls no image model.
+    """Write the PENDING Short-cover generation package. Calls no image model.
 
-    The copy (including the <=4-word cover text) is validated before a single
-    frame is extracted, so a bad package stops here, not after renders.
-    """
+    The cover text is validated before a single frame is extracted, so a bad
+    package stops here, not after renders."""
     from . import thumbnail
 
     s = settings(tcfg)
-    copy = package_copy(pkg, landscape=landscape)
-    # Nathan 2026-09-28 on the crowbar set: "the only one i think would even
-    # work is the 90 days in custdy one". A pair the click check left under
-    # CLICK_MIN is not worth image credits: its step is BLOCKED in the plan
-    # (the render and the other images carry on; --approve skips it).
-    weak = [] if s.get("allow_weak_copy") else list((pkg.get("click_check") or {}).get("weak") or [])
+    copy = package_copy(pkg)
+    # A cover the click check left under CLICK_MIN is not worth image credits:
+    # its step is BLOCKED in the plan (--approve refuses it until the copy is
+    # rewritten).
     scores = (pkg.get("click_check") or {}).get("scores") or {}
+    weak = [] if s.get("allow_weak_copy") else list((pkg.get("click_check") or {}).get("weak") or [])
     blocked = {k: f"click check {scores.get(k, {}).get('score')}: {scores.get(k, {}).get('reason')}"
-               for k in weak}
+               for k in weak if k == "cover"}
     review_dir = Path(review_dir)
     thumbs = review_dir / THUMBS
     inputs_dir = thumbs / "inputs"
-    style_land = _style_inputs(s, "landscape", inputs_dir) if landscape else []
-    style_short = _style_inputs(s, "short", inputs_dir) if cover else []
-    # The defendant's face should fit the titles (brain-chosen look); Boyd is
-    # searched for mid-sentence facing the lens (2026-09-29).
+    style_short = _style_inputs(s, "short", inputs_dir)
+    # The defendant's face should fit the Short's title (brain-chosen look);
+    # Boyd is searched for mid-sentence facing the lens (2026-09-29).
     look_case = {**case, "defendant_look": pkg.get("defendant_look") or case.get("defendant_look"),
-                 "look_headline": " ".join(p.get("title", "") for p in pkg.get("packaging_pairs") or [])}
+                 "look_headline": str(pkg.get("short_title") or "")}
     frames = thumbnail.prepare_packaging_frames(source, offset, look_case, inputs_dir, tcfg or {})
     source_frame = Path(frames["source_frame"])
     ident = {role: _identity_crop(Path(frames[role]), frames["faces"][role],
@@ -431,30 +334,13 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     def_row = {"role": "identity_defendant", "path": ident["defendant"]["path"],
                "sha256": ident["defendant"]["sha256"]}
     boyd_row = {"role": "identity_boyd", "path": ident["boyd"]["path"], "sha256": ident["boyd"]["sha256"]}
-    base_row = {"role": "edit_base", "step": "A_base"}
 
-    steps: list[dict[str, Any]] = []
-    if landscape:
-        a_inputs = [src_row, style_land[0], def_row, boyd_row]
-        steps.append(_step("A_base", "composite", "A", "landscape", False, a_inputs,
-                           prompt_a_base(copy, a_inputs, frames, s) + STYLE_FREEDOM, copy["A"]["text"]))
-        for label in "BC":
-            steps.append(_step(label, "text_edit", label, "landscape", False, [dict(base_row)],
-                               prompt_text_edit(label, copy, s), copy[label]["text"], edit_of="A_base"))
-        steps.append(_step("A", "arrow_edit", "A", "landscape", True, [dict(base_row), style_land[0]],
-                           prompt_arrow(frames, s), copy["A"]["text"], edit_of="A_base"))
-    if cover:
-        c_inputs = [src_row, *style_short, def_row, boyd_row]
-        steps.append(_step("cover", "composite", "cover", "portrait", False, c_inputs,
-                           prompt_cover(copy, c_inputs, frames, s) + STYLE_FREEDOM, copy["cover"]["text"]))
+    c_inputs = [src_row, *style_short, def_row, boyd_row]
+    steps = [_step("cover", "composite", "cover", "portrait", False, c_inputs,
+                   prompt_cover(copy, c_inputs, frames, s) + STYLE_FREEDOM, copy["cover"]["text"])]
     if blocked:
-        if all(label in blocked for label in "ABC"):
-            blocked["A_base"] = "A, B and C are all blocked"
-        for row in steps:
-            if row["step"] in blocked:
-                row["blocked"] = blocked[row["step"]]
-        log.warning("  thumbnails: BLOCKED for weak copy (no credits spent on them): %s",
-                    "; ".join(f"{k} - {v}" for k, v in blocked.items()))
+        steps[0]["blocked"] = blocked["cover"]
+        log.warning("  Short cover: BLOCKED for weak copy (no credits spent): %s", blocked["cover"])
     for row in steps:
         brief = row.pop("_brief")
         (thumbs / row["prompt_file"]).parent.mkdir(parents=True, exist_ok=True)
@@ -476,72 +362,38 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
         "receipt_type": PENDING_TYPE, "status": PENDING, "mode": MODE, "created_at": _now(),
         "case_key": case.get("case_key"), "manifest_path": str(manifest_path),
         "recipe": RECIPE, "approved_cover": APPROVED_COVER,
-        "rules": {"arrow": "A only (Nathan 2026-09-28: \"A only\"); B, C and the Short cover carry none",
+        "rules": {"arrow": "none on the Short cover (Nathan 2026-09-28: arrow is \"A only\")",
                   "short_cover": "defendant top, Judge Boyd bottom (2026-09-28)",
+                  "long_form": "not planned here - tools/package_case.py (spec/SPEC.md section 5)",
                   "spend": "nothing is generated until `boyd thumbs ... --approve`"},
         "runner": s["runner"], "model": model_label(s),
         "estimated_images": sum(1 for row in steps if not row.get("blocked")), "approve_command": approve,
         "blocked": blocked,
         "frames": frame_record, "copy": copy,
-        "settings": {"text_band": s.get("text_band"), "cover_circle": s.get("cover_circle")},
+        "settings": {"cover_circle": s.get("cover_circle")},
         "plan": steps,
     }
     pending_path = thumbs / "PENDING.json"
     _write_json(pending_path, record)
     _write_pending_md(thumbs / "PENDING.md", record)
-    log.info("  thumbnails: generation PENDING (%d image(s) planned, nothing generated) -> %s",
-             len(steps), pending_path)
+    log.info("  Short cover: generation PENDING (nothing generated) -> %s", pending_path)
     return {"record": record, "path": str(pending_path.resolve()), "sha256": sha256(pending_path)}
 
 
-OLD_LANDSCAPE_NOTE = (
-    "**OLD PACKAGING - not the answer for the long-form.** The A/B/C rows below are the pre-2026-09-29 "
-    "route (one base image, text swaps, arrow on A). Long-form titles and thumbnails now come from the "
-    "case-file method (spec/SPEC.md section 5): read PACKAGE.txt and approve with `boyd package DIR "
-    "--approve`. Do not spend credits on these A/B/C rows unless Nathan asks for them.")
-
-
 def _write_pending_md(path: Path, record: dict[str, Any]) -> None:
-    # 2026-09-29 audit: this note is copied to the Desktop as THUMBNAILS-PENDING.md and
-    # was the only thumbnail instruction Nathan saw next to PACKAGE.txt, offering a
-    # 5-image approve for the superseded A/B/C as if it were the plan. Say so up front.
-    old = any(row.get("orientation") == "landscape" for row in record.get("plan") or [])
-    lines = ["# THUMBNAILS - GENERATION PENDING", "",
-             *([OLD_LANDSCAPE_NOTE, ""] if old else []),
+    lines = ["# SHORT COVER - GENERATION PENDING", "",
              "Nothing has been generated. Generation spends image credits and needs Nathan's approval.",
+             "Long-form titles + thumbnails are not here: see PACKAGE.txt (tools/package_case.py).",
              "", f"Approve:  {record['approve_command']}",
              f"Images planned: {record['estimated_images']} ({record['model']})",
              f"Recipe: {record['recipe']}", "",
              f"Source frame: {record['frames']['source_frame']['path']} "
              f"(hearing t={record['frames']['source_frame'].get('hearing_s')}s, native, not upscaled)", "",
-             "| step | kind | arrow | text | prompt |", "|---|---|---|---|---|"]
+             "| step | kind | text | prompt |", "|---|---|---|---|"]
     for row in record["plan"]:
         text = f"BLOCKED ({row['blocked']}) {row['text']}" if row.get("blocked") else row["text"]
-        lines.append(f"| {row['step']} | {row['kind']} | {'yes' if row['arrow'] else 'no'} | "
-                     f"{text} | {row['prompt_file']} |")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def pending_block(prepared: dict[str, Any], pkg: dict[str, Any]) -> dict[str, Any]:
-    """The manifest's outputs.thumbnail while generation waits for approval."""
-    record = prepared["record"]
-    variants = {}
-    from . import locked_packaging
-    pairs = locked_packaging.validate(pkg)
-    for label in "ABC":
-        pair = pairs[label]
-        variants[label] = {"title": pair["title"], "thumbnail_text": pair["thumbnail_text"],
-                           "thumbnail_yellow": pair["thumbnail_yellow"],
-                           "thumbnail_yellow_words": pair["thumbnail_yellow_words"],
-                           "recipe": "arrow_edit" if label == "A" else "text_edit",
-                           "arrow": label == "A"}
-    return {"mode": MODE, "status": "candidate", "generation_status": PENDING, "complete": False, "review": "required",
-            "pending_path": prepared["path"], "pending_sha256": prepared["sha256"],
-            "recommended_pair": pkg.get("recommended_pair"),
-            "file_path": None, "candidates": {}, "variants": variants,
-            "approve_command": record["approve_command"],
-            "estimated_images": record["estimated_images"],
-            "images_generated_total": 0, "model_calls_used": 0}
+        lines.append(f"| {row['step']} | {row['kind']} | {text} | {row['prompt_file']} |")
+    path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
 
 def bind_cover(review_dir: Path, pkg: dict[str, Any], short_path: Path) -> dict[str, Any]:
@@ -587,10 +439,6 @@ def check_pending(pending_path: str | Path, expected_sha: str | None = None) -> 
             raise CoverGenError(f"prompt for {step} changed after it was recorded")
         roles = [item.get("role") for item in row.get("inputs") or []]
         for item in row.get("inputs") or []:
-            if item.get("role") == "edit_base":
-                if item.get("step") not in steps:
-                    raise CoverGenError(f"{step} edits {item.get('step')}, which is not in the plan")
-                continue
             file = Path(str(item.get("path") or ""))
             if not file.is_file():
                 raise CoverGenError(f"{step} input {item.get('role')} is missing: {file}")
@@ -608,18 +456,14 @@ def check_pending(pending_path: str | Path, expected_sha: str | None = None) -> 
 
 
 def _require_step_shape(step: str, row: dict[str, Any]) -> None:
-    """Arrow on A only; B and C are text-only edits of A_base; A is an arrow-only edit."""
-    kind, arrow, edit_of = row.get("kind"), row.get("arrow"), row.get("edit_of")
-    expected = {"A_base": ("composite", False, None), "B": ("text_edit", False, "A_base"),
-                "C": ("text_edit", False, "A_base"), "A": ("arrow_edit", True, "A_base"),
-                "cover": ("composite", False, None)}
-    if step not in expected:
-        raise CoverGenError(f"unknown generation step {step!r}")
-    if (kind, bool(arrow), edit_of) != expected[step]:
-        raise CoverGenError(
-            f"step {step} is {kind}/arrow={arrow}/edit_of={edit_of}; the rule is "
-            f"{expected[step][0]}/arrow={expected[step][1]}/edit_of={expected[step][2]} "
-            "(arrow on A only; B and C are text-only edits of A)")
+    """The only generation step is the Short cover: a composite with no arrow.
+    The old landscape steps (A_base, B, C, A) were retired 2026-09-29."""
+    if step != "cover":
+        raise CoverGenError(f"generation step {step!r} is not the Short cover; the old landscape A/B/C "
+                            "route was retired 2026-09-29 (long-form: tools/package_case.py)")
+    if (row.get("kind"), bool(row.get("arrow")), row.get("edit_of")) != ("composite", False, None):
+        raise CoverGenError(f"the cover step must be a composite with no arrow, got "
+                            f"{row.get('kind')}/arrow={row.get('arrow')}/edit_of={row.get('edit_of')}")
 
 
 # ---------------------------------------------------------------- runners
@@ -647,12 +491,13 @@ class Job:
 
 
 class CodexRunner:
-    """One `codex exec` session per image through tools/thumb_direct.run_codex.
+    """One `codex exec` session per image through image_gen.run_codex.
 
     The session is told to call the built-in image tool exactly once with the
     attachments as reference/input images, save the PNG, and report JSON. This
-    is the only object in the pipeline that can spend image credits, and only
-    generate() - reachable from `boyd thumbs --approve` - constructs it.
+    is the only object in the pipeline that can spend image credits: generate()
+    (`boyd thumbs --approve`, the Short cover) and tools/package_case.py
+    (`boyd package ... --approve`, the long-form A/B/C) construct it.
     """
     name = "codex_cli"
 
@@ -676,7 +521,7 @@ BRIEF
 """
 
     def generate(self, job: Job, workdir: Path) -> dict[str, Any]:
-        td = _thumb_direct()
+        from . import image_gen
         workdir.mkdir(parents=True, exist_ok=True)
         schema = workdir / "generation_schema.json"
         schema.write_text(json.dumps(GEN_SCHEMA), encoding="utf-8")
@@ -685,7 +530,7 @@ BRIEF
                "stage_max_side": self.s.get("stage_max_side", 2048)}
         attachments = [(f"input_{i}_{label}", Path(p)) for i, (label, p) in enumerate(job.inputs, 1)]
         prompt = self.prompt(job)
-        data = td.run_codex(prompt, attachments, workdir, cfg, schema=schema)
+        data = image_gen.run_codex(prompt, attachments, workdir, cfg, schema=schema)
         return {"file": workdir / str(data.get("file") or job.out_name),
                 "images_generated_total": int(data.get("images_generated_total") or 0),
                 "notes": data.get("notes"), "log": data.get("_log"),
@@ -695,18 +540,13 @@ BRIEF
 class FakeRunner:
     """Deterministic stand-in for tests and dry runs. Spends nothing.
 
-    Composites fit the source frame to the model's native size (1672x941 /
-    941x1672, what image_gen returned for Moore) and paint the copy; text edits
-    repaint only the text band of their base; the arrow edit paints a red arrow
-    in the top-left open area.
-    """
+    Fits the first input to the model's native size (1672x941 / 941x1672,
+    what image_gen returned for Moore) and paints the copy in a band."""
     name = "fake"
     model = "fake-image-model"
 
-    def __init__(self, native_landscape=(1672, 941), native_portrait=(941, 1672),
-                 extra_arrow_on: tuple[str, ...] = ()):
+    def __init__(self, native_landscape=(1672, 941), native_portrait=(941, 1672)):
         self.native = {"landscape": native_landscape, "portrait": native_portrait}
-        self.extra_arrow_on = set(extra_arrow_on)
         self.calls: list[Job] = []
 
     @staticmethod
@@ -717,31 +557,12 @@ class FakeRunner:
         d.rectangle((0, top, w, h), fill=(12, 12, 14))
         d.text((int(w * 0.08), top + int(h * 0.05)), text, fill=(255, 255, 255))
 
-    @staticmethod
-    def _arrow(im: Image.Image) -> None:
-        w, h = im.size
-        d = ImageDraw.Draw(im)
-        pts = [(0.05 * w, 0.10 * h), (0.16 * w, 0.10 * h), (0.16 * w, 0.06 * h),
-               (0.24 * w, 0.14 * h), (0.16 * w, 0.22 * h), (0.16 * w, 0.18 * h), (0.05 * w, 0.18 * h)]
-        d.polygon(pts, fill=(235, 20, 20), outline=(0, 0, 0))
-
     def generate(self, job: Job, workdir: Path) -> dict[str, Any]:
         self.calls.append(job)
         workdir.mkdir(parents=True, exist_ok=True)
-        size = self.native[job.orientation]
         with Image.open(job.inputs[0][1]) as raw:
-            base = raw.convert("RGB")
-        if job.kind == "composite":
-            im = ImageOps.fit(base, size)
-            self._band(im, job.text)
-        else:
-            im = base.resize(size) if base.size != size else base.copy()
-            if job.kind == "text_edit":
-                self._band(im, job.text)
-            elif job.kind == "arrow_edit":
-                self._arrow(im)
-        if job.step in self.extra_arrow_on:
-            self._arrow(im)
+            im = ImageOps.fit(raw.convert("RGB"), self.native[job.orientation])
+        self._band(im, job.text)
         out = workdir / job.out_name
         im.save(out)
         return {"file": out, "images_generated_total": 1, "notes": "fake runner - no model call",
@@ -755,14 +576,6 @@ def make_runner(s: dict[str, Any]):
     if kind == "fake":
         return FakeRunner()
     raise CoverGenError(f"unknown thumbnail generation runner {kind!r}")
-
-
-def _thumb_direct():
-    tools = str(ROOT / "tools")
-    if tools not in sys.path:
-        sys.path.insert(0, tools)
-    import thumb_direct  # noqa: E402
-    return thumb_direct
 
 
 # ---------------------------------------------------------------- measurement
@@ -786,8 +599,8 @@ def check_geometry(path: Path, orientation: str, s: dict[str, Any] | None = None
 def normalize(src: Path, dst: Path, size: tuple[int, int]) -> dict[str, Any]:
     """The model's native image -> exact delivery size, JPEG q95 under 2 MB.
 
-    Off-aspect input is centre-cropped first (thumb_direct.normalize_to_1280,
-    generalised to the 9:16 cover)."""
+    Off-aspect input is centre-cropped first (landscape for tools/package_case.py,
+    9:16 for the Short cover)."""
     with Image.open(src) as raw:
         im = raw.convert("RGB")
     w, h = im.size
@@ -809,41 +622,6 @@ def normalize(src: Path, dst: Path, size: tuple[int, int]) -> dict[str, Any]:
         quality -= 3
     return {"path": str(dst.resolve()), "sha256": sha256(dst), "size": list(size),
             "from": note, "jpeg_quality": quality, "bytes": dst.stat().st_size}
-
-
-def _red(arr):
-    """Vivid arrow red by HUE, not by channel thresholds.
-
-    Measured on the approved Moore set: a channel rule (r>190, g<80, b<80)
-    fires on the orange jail shirt (195,65,20 - hue ~15 deg) whenever an edit
-    re-renders it, and called Moore's arrow-free B an arrow. Hue within ~8 deg
-    of pure red at high saturation and value does not."""
-    import cv2
-    hsv = cv2.cvtColor(arr, cv2.COLOR_RGB2HSV_FULL).astype(int)      # hue 0-255
-    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    return ((h <= 6) | (h >= 249)) & (s >= 170) & (v >= 140)
-
-
-def arrow_measure(image: Path, base: Path) -> dict[str, Any]:
-    """The red mark an edit ADDED to its base, at 320x180 (feed size).
-
-    Red already in the base is dilated out first, so this measures what the
-    edit drew. `largest_blob_frac` (one connected red shape) is what readiness
-    reads: an arrow is one blob; re-render speckle is not. Controls, measured:
-    Moore B and C vs A (no arrow) 0.0000; the Audit the Court style
-    reference's arrow 0.0037."""
-    import cv2
-    import numpy as np
-    size = (320, 180)
-    with Image.open(image) as a, Image.open(base) as b:
-        a_arr = np.asarray(a.convert("RGB").resize(size))
-        b_arr = np.asarray(b.convert("RGB").resize(size))
-    base_red = Image.fromarray((_red(b_arr) * 255).astype("uint8")).filter(ImageFilter.MaxFilter(5))
-    added = _red(a_arr) & ~(np.asarray(base_red) > 0)
-    n, _lab, stats, _ = cv2.connectedComponentsWithStats(added.astype(np.uint8), 8)
-    largest = int(stats[1:, cv2.CC_STAT_AREA].max()) if n > 1 else 0
-    return {"added_red_frac": round(float(added.mean()), 5),
-            "largest_blob_frac": round(largest / float(added.size), 5), "grid": list(size)}
 
 
 _FACE_WORDS = r"(?:face|faces|expression|expressions|identity|likeness|features)"
@@ -868,15 +646,13 @@ def runner_note_problem(notes: Any) -> str | None:
 
 
 def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
-    """tools/thumb_direct.py's checks, applied to one generated image.
+    """Measured checks on one generated image (image_gen).
 
     Advisory evidence for Nathan's review, never a silent pass: face identity
     against the unaltered source crops, OCR of the exact copy at feed size, type
-    over a face, edit fidelity of the faces against A_base, and the layout rule
-    (defendant left / Boyd right; cover: defendant top / Boyd bottom)."""
+    over a face, and the layout rule (cover: defendant top / Boyd bottom)."""
     import cv2
-    import numpy as np
-    td = _thumb_direct()
+    from . import image_gen as td
     gates: list[dict[str, Any]] = []
 
     def gate(name: str, ok: bool, detail: str) -> None:
@@ -936,19 +712,6 @@ def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any
     if tg.get("found") and faces:
         overlap = td.text_face_overlap(tg, faces)
         gate("text_clear_of_faces", overlap < float(s["max_text_face_overlap"]), f"overlap {overlap:.0%}")
-    base = ctx.get("base_final")
-    if base and Path(base).is_file():
-        base_bgr = cv2.resize(cv2.imread(str(base)), (w, h))
-        diffs = []
-        for f in (td.faces_and_identity(base_bgr, {}, {"identity_min": 0}).get("faces") or []):
-            x, y, fw, fh = f["box"]
-            a = bgr[max(0, y):y + fh, max(0, x):x + fw].astype("int16")
-            b2 = base_bgr[max(0, y):y + fh, max(0, x):x + fw].astype("int16")
-            if a.size:
-                diffs.append(float(np.abs(a - b2).mean()))
-        worst = max(diffs) if diffs else 999.0
-        gate("edit_keeps_faces", worst <= float(s["max_edit_face_diff"]),
-             f"worst face mean-abs diff vs A_base {worst:.1f} (max {s['max_edit_face_diff']})")
     report["gates"] = gates
     report["ok"] = all(g["ok"] for g in gates)
     return report
@@ -957,35 +720,27 @@ def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any
 # ---------------------------------------------------------------- generation
 
 
-def _plan_order(record: dict[str, Any], only: list[str] | None, thumbs: Path) -> list[str]:
+def _plan_order(record: dict[str, Any], only: list[str] | None) -> list[str]:
     blocked = {row["step"] for row in record["plan"] if row.get("blocked")}
     steps = [row["step"] for row in record["plan"]]
-    if not only:
-        return [s for s in STEP_ORDER if s in steps and s not in blocked]
-    if blocked & {("cover" if i.lower() in ("cover", "short") else i.upper() if i.lower() != "a_base" else "A_base")
-                  for i in only}:
-        raise CoverGenError(f"{sorted(blocked)} failed the click check and are blocked; rewrite the copy first")
-    wanted = set()
-    for item in only:
-        key = "cover" if item.lower() in ("cover", "short") else item.upper() if item.lower() != "a_base" else "A_base"
-        if key not in steps:
-            raise CoverGenError(f"{item!r} is not in this package's plan {steps}")
-        wanted.add(key)
-    if "A_base" in wanted:          # the edits are of A_base: a new base means new edits
-        wanted |= {s for s in EDITS_OF_BASE if s in steps}
-    if wanted & set(EDITS_OF_BASE) and "A_base" not in wanted:
-        receipt = thumbs / "receipts" / "A_base.json"
-        native = thumbs / "native" / "A_base.png"
-        if not (receipt.is_file() and native.is_file()
-                and _read_json(receipt).get("native", {}).get("sha256") == sha256(native)):
-            raise CoverGenError("B, C and A are edits of A_base, which has not been generated; include A_base")
-    return [s for s in STEP_ORDER if s in wanted]
+    wanted = set(steps)
+    if only:
+        wanted = set()
+        for item in only:
+            key = "cover" if item.lower() in ("cover", "short") else item
+            if key not in steps:
+                raise CoverGenError(f"{item!r} is not in this package's plan {steps} (the Short cover is the "
+                                    "only step; long-form A/B/C: boyd package DIR --approve)")
+            wanted.add(key)
+        if wanted & blocked:
+            raise CoverGenError(f"{sorted(blocked)} failed the click check and are blocked; rewrite the copy first")
+    return [s for s in STEP_ORDER if s in wanted and s not in blocked]
 
 
 def generate(pending_path: str | Path, runner, *, max_images: int, only: list[str] | None = None,
              qc: Callable[..., dict[str, Any]] | None = None,
              s: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Generate the approved package. The ONLY function that calls a runner.
+    """Generate the approved package. The ONLY function here that calls a runner.
 
     Refuses before any call when the plan needs more images than the approval
     allows. Every call is logged before it starts, so an interrupted run still
@@ -996,7 +751,7 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
     thumbs = pending_path.parent
     review_dir = thumbs.parent
     steps = {row["step"]: row for row in record["plan"]}
-    order = _plan_order(record, only, thumbs)
+    order = _plan_order(record, only)
     if len(order) > int(max_images):
         raise CoverGenError(f"this approval covers {max_images} image(s); the plan needs {len(order)} ({order})")
     qc = qc or quality_checks
@@ -1009,18 +764,7 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
     for step in order:
         row = steps[step]
         brief = (thumbs / row["prompt_file"]).read_text(encoding="utf-8")
-        job_inputs: list[tuple[str, Path]] = []
-        edit_base = None
-        for item in row["inputs"]:
-            if item["role"] == "edit_base":
-                base_native = thumbs / "native" / f"{item['step']}.png"
-                if not base_native.is_file():
-                    raise CoverGenError(f"{step} needs {item['step']} first")
-                edit_base = {"step": item["step"], "path": str(base_native.resolve()),
-                             "sha256": sha256(base_native)}
-                job_inputs.append(("edit_base", base_native))
-            else:
-                job_inputs.append((item["role"], Path(item["path"])))
+        job_inputs = [(item["role"], Path(item["path"])) for item in row["inputs"]]
         job = Job(step=step, kind=row["kind"], orientation=row["orientation"], brief=brief,
                   text=row["text"], inputs=job_inputs, out_name=f"{step}.png", arrow=bool(row["arrow"]))
         entry = {"step": step, "runner": runner.name, "model": runner.model, "started_at": _now(),
@@ -1052,18 +796,13 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
         size = LANDSCAPE if orientation == "landscape" else COVER
         final_name = row.get("final") or f"thumbs/native/{step}_{size[0]}.jpg"
         output = normalize(native, review_dir / final_name, size)
-        measure = None
-        if step in EDITS_OF_BASE and edit_base:
-            measure = arrow_measure(Path(output["path"]), Path(edit_base["path"]))
-        base_final = review_dir / THUMBS / "native" / f"A_base_{LANDSCAPE[0]}.jpg" if step in EDITS_OF_BASE else None
         ctx = {"text": row["text"], "refs": refs, "orientation": orientation,
-               "base_final": str(base_final) if base_final else None, "runner_notes": result.get("notes")}
+               "runner_notes": result.get("notes")}
         try:
             qc_report = qc(step, Path(output["path"]), ctx, s)
         except Exception as exc:  # noqa: BLE001 - QC is evidence; its absence is recorded, not hidden
             qc_report = {"ok": False, "gates": [{"gate": "qc_ran", "ok": False, "detail": str(exc)}]}
-        inputs_rec = [dict(item) if item["role"] != "edit_base" else {**edit_base, "role": "edit_base"}
-                      for item in row["inputs"]]
+        inputs_rec = [dict(item) for item in row["inputs"]]
         receipt = {
             "receipt_type": RECEIPT_TYPE, "mode": MODE, "step": step, "label": row["label"],
             "kind": row["kind"], "orientation": orientation, "arrow": bool(row["arrow"]),
@@ -1073,13 +812,11 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
             "inputs": inputs_rec,
             "source_frame": next((i for i in inputs_rec if i["role"] == "source_frame"), None),
             "style_refs": [i for i in inputs_rec if i["role"] == "style_ref"],
-            "edit_base": edit_base,
             "copy": {"text": row["text"]},
             "native": {"path": str(native.resolve()), "sha256": sha256(native), "size": native_size,
                        "geometry_error": geometry_error},
             "output": output if row.get("final") else None,
             "preview": output if not row.get("final") else None,
-            "arrow_measure": measure,
             "qc": qc_report,
             "images_generated_total": used, "runner_notes": result.get("notes"),
             "runner_log": str(result.get("log")) if result.get("log") else None,
@@ -1106,8 +843,8 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
 
 
 def review_sheet(review_dir: Path) -> Path | None:
-    """Each image at review size and feed size, its title under it, and every
-    failing QC gate and runner note - cropped to what it holds."""
+    """The generated cover at review size, with every failing QC gate and
+    runner note under it - cropped to what it holds."""
     import textwrap
     from PIL import ImageFont
     review_dir = Path(review_dir)
@@ -1117,7 +854,7 @@ def review_sheet(review_dir: Path) -> Path | None:
     thumbs = review_dir / THUMBS
     copy = (_read_json(thumbs / "PENDING.json").get("copy") or {}) if (thumbs / "PENDING.json").is_file() else {}
     font = ImageFont.load_default(size=16)
-    cols = [(k, (640, 360)) for k in "ABC" if k in finals] + ([("cover", (405, 720))] if "cover" in finals else [])
+    cols = [("cover", (405, 720))]
     sheet = Image.new("RGB", (sum(size[0] + 10 for _k, size in cols), 2400), "black")
     d = ImageDraw.Draw(sheet)
     x = bottom = 0
@@ -1125,8 +862,7 @@ def review_sheet(review_dir: Path) -> Path | None:
         title = (copy.get(key) or {}).get("title") or ""
         head = f"{key}: {title}" if title else ("Short cover" if key == "cover" else key)
         lines = [(t, "white") for t in textwrap.wrap(head, w // 9)]
-        # A/B/C are edits of A_base: its failures and notes are listed under A.
-        for step in (["A_base", key] if key == "A" else [key]):
+        for step in [key]:
             receipt = thumbs / "receipts" / f"{step}.json"
             rec = _read_json(receipt) if receipt.is_file() else {}
             tag = f"{step} " if step != key else ""
@@ -1138,10 +874,6 @@ def review_sheet(review_dir: Path) -> Path | None:
             rgb = im.convert("RGB")
             sheet.paste(rgb.resize((w, h)), (x, 4))
             y = h + 10
-            if key != "cover":
-                sheet.paste(rgb.resize((168, 94)), (x, y))
-                d.text((x + 176, y + 38), "feed size", fill=(170, 170, 170), font=font)
-                y += 100
         for text, colour in lines:
             d.text((x + 2, y), text, fill=colour, font=font)
             y += 20
@@ -1157,7 +889,7 @@ def review_sheet(review_dir: Path) -> Path | None:
 
 def _find_pending(data: dict[str, Any]) -> tuple[str | None, str | None]:
     outputs = data.get("outputs") or {}
-    for block in ((outputs.get("thumbnail") or {}), ((outputs.get("short") or {}).get("vertical_thumbnail") or {}),
+    for block in (((outputs.get("short") or {}).get("vertical_thumbnail") or {}),
                   (outputs.get("short_cover") or {})):
         if isinstance(block, dict) and block.get("mode") == MODE and block.get("pending_path"):
             return block["pending_path"], block.get("pending_sha256")
@@ -1184,26 +916,6 @@ def apply_generation(manifest_path: Path, summary: dict[str, Any]) -> dict[str, 
     data = _read_json(manifest_path)
     outputs = data.setdefault("outputs", {})
     receipts = {k: _read_json(Path(v)) for k, v in (summary.get("all_receipts") or {}).items()}
-    block = outputs.get("thumbnail")
-    if isinstance(block, dict) and block.get("mode") == MODE:
-        have = {k for k in "ABC" if k in receipts}
-        if have:
-            candidates = {k: receipts[k]["output"]["path"] for k in sorted(have)}
-            for k in have:
-                block["variants"][k].update(receipt_path=summary["all_receipts"][k],
-                                            sha256=receipts[k]["output"]["sha256"],
-                                            arrow=receipts[k]["arrow"])
-            complete = have == set("ABC") and "A_base" in receipts
-            block.update(generation_status=GENERATED if complete else PENDING, complete=complete,
-                         candidates=candidates,
-                         file_path=candidates.get(block.get("recommended_pair") or "", None),
-                         base_receipt_path=summary["all_receipts"].get("A_base"),
-                         generation_path=str((Path(summary["pending_path"]).parent / "GENERATED.json").resolve()),
-                         runner=summary["runner"], model=summary["model"], visual_review=None,
-                         images_generated_total=int(block.get("images_generated_total") or 0)
-                         + int(summary["images_generated_total"]),
-                         model_calls_used=int(block.get("model_calls_used") or 0)
-                         + int(summary["model_calls_used"]))
     if "cover" in receipts:
         rec = receipts["cover"]
         short = outputs.get("short") or {}
@@ -1266,45 +978,6 @@ def _receipt(path: Any, step: str) -> dict[str, Any]:
     return rec
 
 
-def verify_landscape(block: dict[str, Any], s: dict[str, Any] | None = None) -> dict[str, str]:
-    """Generated A/B/C: receipts, the arrow rule, edit lineage, geometry, hashes."""
-    s = s or configured_settings()
-    if block.get("generation_status") != GENERATED or block.get("complete") is not True:
-        raise CoverGenError("A/B/C thumbnails are not generated yet")
-    candidates = block.get("candidates") or {}
-    if set(candidates) != set("ABC"):
-        raise CoverGenError("generated set needs A, B and C")
-    base = _receipt(block.get("base_receipt_path"), "A_base")
-    base_sha = base["native"]["sha256"]
-    out: dict[str, str] = {}
-    for label in "ABC":
-        variant = (block.get("variants") or {}).get(label) or {}
-        rec = _receipt(variant.get("receipt_path"), label)
-        path = Path(str(candidates[label]))
-        if not path.is_file():
-            raise CoverGenError(f"thumbnail {label} is missing: {path}")
-        digest = sha256(path)
-        if digest != (rec.get("output") or {}).get("sha256") or digest != variant.get("sha256"):
-            raise CoverGenError(f"thumbnail {label} is not the file its generation receipt recorded")
-        if (rec.get("edit_base") or {}).get("sha256") != base_sha:
-            raise CoverGenError(f"thumbnail {label} is not an edit of this set's A_base")
-        if (rec.get("copy") or {}).get("text") != variant.get("thumbnail_text"):
-            raise CoverGenError(f"thumbnail {label} was generated with different copy")
-        check_geometry(path, "landscape", s)
-        with Image.open(path) as im:
-            if list(im.size) != list(LANDSCAPE):
-                raise CoverGenError(f"thumbnail {label} is {im.size}, not the delivery size {LANDSCAPE}")
-        frac = float((rec.get("arrow_measure") or {}).get("largest_blob_frac", -1))
-        if label == "A" and frac < float(s["arrow_min_frac"]):
-            raise CoverGenError(f"thumbnail A has no measurable red arrow ({frac:.4f} < {s['arrow_min_frac']})")
-        if label in "BC" and not 0 <= frac <= float(s["arrow_absent_max_frac"]):
-            raise CoverGenError(f"thumbnail {label} carries an arrow-like red mark ({frac:.4f}); arrow is A only")
-        out[label] = str(path.resolve())
-    if len({sha256(Path(p)) for p in out.values()}) != 3:
-        raise CoverGenError("A/B/C must be three different images")
-    return out
-
-
 def verify_cover(vertical: dict[str, Any], short_path: Path | None, s: dict[str, Any] | None = None) -> None:
     s = s or configured_settings()
     if vertical.get("generation_status") != GENERATED:
@@ -1317,7 +990,7 @@ def verify_cover(vertical: dict[str, Any], short_path: Path | None, s: dict[str,
     if digest != (rec.get("output") or {}).get("sha256") or digest != vertical.get("sha256"):
         raise CoverGenError("Short cover is not the file its generation receipt recorded")
     if rec.get("arrow") or vertical.get("arrow"):
-        raise CoverGenError("the Short cover carries no arrow (arrow is A only)")
+        raise CoverGenError("the Short cover carries no arrow")
     require_cover_text(rec["copy"]["text"])
     check_geometry(path, "portrait", s)
     if short_path is not None and vertical.get("short_sha256") != sha256(Path(short_path)):
@@ -1353,16 +1026,13 @@ def verify_review(review: Any, current: dict[str, str]) -> None:
 
 def record_review(manifest_path: Path, *, reviewer: str = "Nathan",
                   accept_qc_failures: bool = False) -> dict[str, Any]:
-    """Record the human look at every generated image, bound to its hash."""
+    """Record the human look at the generated Short cover, bound to its hash.
+    (The long-form case-file A/B/C review is readiness.record_case_package_review.)"""
     manifest_path = Path(manifest_path)
     data = _read_json(manifest_path)
     outputs = data.get("outputs") or {}
     current: dict[str, str] = {}
     receipts: dict[str, str] = {}
-    block = outputs.get("thumbnail")
-    if isinstance(block, dict) and block.get("mode") == MODE:
-        current.update(verify_landscape(block))
-        receipts.update({k: block["variants"][k]["receipt_path"] for k in "ABC"})
     short = outputs.get("short") or {}
     vertical = short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
     if isinstance(vertical, dict) and vertical.get("mode") == MODE:
@@ -1384,8 +1054,6 @@ def record_review(manifest_path: Path, *, reviewer: str = "Nathan",
               "qc_failures_accepted": failures}
     thumbs_dir = Path(next(iter(receipts.values()))).parent.parent
     _write_json(thumbs_dir / "REVIEW.json", review)
-    if isinstance(block, dict) and block.get("mode") == MODE:
-        block["visual_review"] = {**review, "items": {k: v for k, v in items.items() if k in "ABC"}}
     if isinstance(vertical, dict) and vertical.get("mode") == MODE:
         cover_item = items["cover"]
         for target in (short.get("vertical_thumbnail"), outputs.get("short_cover")):
@@ -1401,20 +1069,20 @@ def status(manifest_path: Path) -> dict[str, Any]:
     """What `boyd thumbs` prints without flags. Reads only; spends nothing."""
     data = _read_json(Path(manifest_path))
     outputs = data.get("outputs") or {}
-    block = outputs.get("thumbnail") or {}
     short = outputs.get("short") or {}
     vertical = short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
     pending, _ = _find_pending(data)
+    case_package = data.get("case_package") if isinstance(data.get("case_package"), dict) else {}
     report: dict[str, Any] = {"manifest": str(Path(manifest_path).resolve()),
-                              "thumbnails": block.get("generation_status") if block.get("mode") == MODE else block.get("mode"),
                               "cover": vertical.get("generation_status") if vertical.get("mode") == MODE else vertical.get("layout"),
+                              "long_form_package": case_package.get("dir") or case_package.get("error"),
                               "pending_package": pending}
     if pending and Path(pending).is_file():
         record = _read_json(Path(pending))
         report.update(estimated_images=record.get("estimated_images"), model=record.get("model"),
                       approve_command=record.get("approve_command"),
-                      steps=[{k: row[k] for k in ("step", "kind", "arrow", "text", "prompt_file")}
+                      steps=[{k: row[k] for k in ("step", "kind", "text", "prompt_file")}
                              for row in record.get("plan") or []])
-    report["visual_review"] = {"A/B/C": bool((block.get("visual_review") or {}).get("items")),
+    report["visual_review"] = {"case_file_A/B/C": bool((case_package.get("visual_review") or {}).get("items")),
                                "cover": bool((vertical.get("visual_review") or {}).get("items"))}
     return report

@@ -191,8 +191,10 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
         raise RuntimeError("ffmpeg missing")
 
     monkeypatch.setattr(mvs, "make_vertical_source", vertical_fn)
-    pipe._produce_thumbnail = Mock(
-        return_value={"file_path": str(tmp_path / "A.jpg"), "status": "candidate"})
+    # The case-file package runs headless Claude (stubbed: none made) and the
+    # Short cover step reads real frames (stubbed).
+    pipe._case_package = Mock()
+    pipe._default_short_cover = Mock()
 
     def short(*args):
         order.append("short")
@@ -320,12 +322,11 @@ def test_produce_writes_a_full_case_vertical_source_from_the_downloaded_source(t
     assert "for manual recutting" in review
     assert "PACKAGING.txt" in review
     packaging = (result["review_dir"] / "PACKAGING.txt").read_text(encoding="utf-8")
-    recommended = result["package"]["recommended_pair"]
-    pair = next(row for row in result["package"]["packaging_pairs"]
-                if row["label"] == recommended)
-    assert f"RECOMMENDED_PAIR: {recommended}" in packaging
-    assert f"TITLE_{recommended}: {pair['title']}" in packaging
-    assert f"THUMB_{recommended}: {pair['thumbnail_text']}" in packaging
+    # 2026-09-29: the long-form title + thumbnails are the case-file package's
+    # (none was made here); the old A/B/C lines are never printed.
+    assert packaging.startswith("TITLE + THUMBNAILS: case-file package missing")
+    assert "RECOMMENDED_PAIR" not in packaging and "TITLE_A" not in packaging and "THUMB_B" not in packaging
+    assert "recommended_pair" not in result["package"] and "packaging_pairs" not in result["package"]
     assert "Rewrite" not in packaging
     assert f"SHORT_COVER: {result['package']['short_cover_text']}" in packaging
 
@@ -338,6 +339,8 @@ def test_review_package_copy_is_best_effort_and_case_scoped(tmp_path, monkeypatc
     (review_dir / "short.mp4").write_bytes(b"short")
     (review_dir / "vertical_source.mp4").write_bytes(b"vertical")
     (review_dir / "PACKAGING.txt").write_text("paste me", encoding="utf-8")
+    (review_dir / "short_cover.png").write_bytes(b"cover")
+    # an old compositor thumbnail in outputs.thumbnail is not a review file any more
     (review_dir / "thumbnail_quote.jpg").write_bytes(b"thumbnail")
     (review_dir / "REVIEW.txt").write_text("do not copy", encoding="utf-8")
     result = {"thumbnail": {"file_path": str(review_dir / "thumbnail_quote.jpg")}}
@@ -355,15 +358,15 @@ def test_review_package_copy_is_best_effort_and_case_scoped(tmp_path, monkeypatc
     assert report["errors"] == []
     assert report["today_errors"] == []
     assert set(report["copied"]) == {
-        "longform.mp4", "short.mp4", "vertical_source.mp4", "thumbnail_quote.jpg",
+        "longform.mp4", "short.mp4", "vertical_source.mp4", "short_cover.png",
         "PACKAGING.txt",
     }
     assert sorted(path.name for path in destination.iterdir()) == [
-        "PACKAGING.txt", "longform.mp4", "short.mp4", "thumbnail_quote.jpg",
+        "PACKAGING.txt", "longform.mp4", "short.mp4", "short_cover.png",
         "vertical_source.mp4",
     ]
     assert sorted(path.name for path in today_destination.iterdir()) == [
-        "PACKAGING.txt", "longform.mp4", "short.mp4", "thumbnail_quote.jpg",
+        "PACKAGING.txt", "longform.mp4", "short.mp4", "short_cover.png",
         "vertical_source.mp4",
     ]
     assert not (destination / "REVIEW.txt").exists()
@@ -377,11 +380,11 @@ def test_review_package_copy_failure_is_reported_without_touching_the_bundle(
         "longform.mp4": b"longform",
         "short.mp4": b"short",
         "vertical_source.mp4": b"vertical",
-        "thumbnail_quote.jpg": b"thumbnail",
+        "short_cover.png": b"cover",
     }
     for name, body in files.items():
         (review_dir / name).write_bytes(body)
-    result = {"thumbnail": {"file_path": str(review_dir / "thumbnail_quote.jpg")}}
+    result = {}
     monkeypatch.setattr(pipeline, "REVIEW_INBOX", tmp_path / "inbox")
     monkeypatch.setattr(pipeline, "BOYD_TODAY_INBOX", tmp_path / "today")
 
@@ -400,7 +403,7 @@ def test_review_package_copy_failure_is_reported_without_touching_the_bundle(
 
     assert report["errors"] == ["short.mp4: inbox full"]
     assert set(report["copied"]) == {
-        "longform.mp4", "vertical_source.mp4", "thumbnail_quote.jpg",
+        "longform.mp4", "vertical_source.mp4", "short_cover.png",
     }
     for name, body in files.items():
         assert (review_dir / name).read_bytes() == body
@@ -421,32 +424,30 @@ def test_review_package_rerun_overwrites_current_files_and_removes_stale_media(
         "short.mp4": b"old short",
         "vertical_source.mp4": b"old vertical",
         "PACKAGING.txt": b"old packaging",
-        "old_thumbnail.jpg": b"old thumbnail",
+        "short_cover.png": b"old cover",
     }.items():
         (review_dir / name).write_bytes(body)
-    pipe._copy_review_package(
-        review_dir, {"thumbnail": {"file_path": str(review_dir / "old_thumbnail.jpg")}},
-    )
+    pipe._copy_review_package(review_dir, {})
 
     (review_dir / "longform.mp4").unlink()
-    (review_dir / "old_thumbnail.jpg").unlink()
+    (review_dir / "short_cover.png").unlink()
     (review_dir / "short.mp4").write_bytes(b"new short")
     (review_dir / "vertical_source.mp4").write_bytes(b"new vertical")
     (review_dir / "PACKAGING.txt").write_bytes(b"new packaging")
-    (review_dir / "latest_thumbnail.png").write_bytes(b"new thumbnail")
+    (review_dir / "short_cover.jpg").write_bytes(b"new cover")
     pipe._copy_review_package(
-        review_dir, {"thumbnail": {"file_path": str(review_dir / "latest_thumbnail.png")}},
+        review_dir, {"short": {"vertical_thumbnail": {"file_path": str(review_dir / "short_cover.jpg")}}},
     )
 
     for root in (inbox, today):
         destination = root / review_dir.name
         assert sorted(path.name for path in destination.iterdir()) == [
-            "PACKAGING.txt", "latest_thumbnail.png", "short.mp4", "vertical_source.mp4",
+            "PACKAGING.txt", "short.mp4", "short_cover.jpg", "vertical_source.mp4",
         ]
         assert (destination / "short.mp4").read_bytes() == b"new short"
-        assert (destination / "latest_thumbnail.png").read_bytes() == b"new thumbnail"
+        assert (destination / "short_cover.jpg").read_bytes() == b"new cover"
         assert not (destination / "longform.mp4").exists()
-        assert not (destination / "old_thumbnail.jpg").exists()
+        assert not (destination / "short_cover.png").exists()
 
 
 def test_a_failed_vertical_source_is_reported_without_losing_the_package(tmp_path, monkeypatch):

@@ -3,15 +3,16 @@
 
 Nathan, 2026-08-31: *"Okay but are you gonna make sure it never happens again"*.
 
-The gates in `verify_thumb.py` and `verify_build.py` are what stop a defect
-shipping. This is what stops the GATES rotting - because a gate that has
-silently stopped being able to fail is worse than no gate, and nothing was
-checking that.
+This is what stops the GATES rotting - because a gate that has silently
+stopped being able to fail is worse than no gate, and nothing was checking that.
 
-It is also the legitimate caller for `verify_thumb_metrics.py`, which is not a
-per-build check at all: it re-runs `thumb_metrics` over the seven same-encoder
-control files and proves the metric numbers still reproduce and the gates are
-still separable. That belongs in a selftest suite, not in a render.
+2026-09-29: the old local-compositor thumbnail checkers (verify_thumb,
+verify_build, thumb_metrics, check_thumb_grade, vs_accepted, check_variants,
+check_clutter, thumb_type, thumb_pipeline, library, skin_colour_fix,
+floor_measure, check_floor_gates) were archived with the compositor
+(archive/2026-09-29-old-packaging/, Nathan: "kill the older version your
+version is it"), and the rows for two tools removed earlier that day
+(check_thumbnail_text_workflow, verify_producer_brain_batch_v1) were dropped.
 
     python tools/selftest_all.py
 """
@@ -23,22 +24,21 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 # (label, argv). Order is cheapest-first so a broken environment shows up fast.
 SUITE = [
-    ("thumbnail_text source review / fixed-image word experiment", ["tools/check_thumbnail_text_workflow.py"]),
     ("tiles          seam / tile detection", ["tools/tiles.py", "--selftest"]),
     ("incidents      multi-angle incident grouping", ["tools/incidents.py", "--selftest"]),
     ("bwc_sync       N-camera audio alignment", ["tools/bwc_sync.py", "--selftest"]),
+    ("footage_finder every-POV case finder", ["tools/footage_finder.py", "--selftest"]),
+    ("pov_audio      same-recording vs second-camera proof", ["tools/pov_audio.py", "--selftest"]),
+    ("axon_clock     burned-in clock read, cross-checked vs audio", ["tools/axon_clock.py", "--selftest"]),
+    ("bwc_cut        multi-angle cut plan validation", ["tools/bwc_cut.py", "--selftest"]),
+    ("incident_demand drama evidence from other channels' versions", ["tools/incident_demand.py", "--selftest"]),
     ("denver         Drive folder listing + audio stream", ["tools/denver.py", "--selftest"]),
     ("verify_stamp   sync vs the burned-in clock (independent oracle)", ["tools/verify_stamp.py", "--selftest"]),
     ("cutplan        multi-angle edit plan + refusals", ["tools/cutplan.py", "--selftest"]),
     ("shotqual       ranks angles by what is visible", ["tools/shotqual.py", "--selftest"]),
     ("title_grammar  measured title levers + noise", ["tools/title_grammar.py", "--selftest"]),
-    ("producer_brain current prompt, case plans, diversity", ["tools/verify_producer_brain_batch_v1.py", "docs/producer_brain_v1/batch_2", "--check-diversity", "--self-test"]),
     ("identity       Boyd recognition, leave-one-out", ["tools/identity.py", "--selftest"]),
     ("expression     measured frame selection", ["tools/expression.py", "--selftest"]),
-    ("verify_thumb   gates A/C/D can still fail", ["tools/verify_thumb.py", "--selftest"]),
-    ("verify_build   gates E/F/G/I/J/K/L/H can still fail", ["tools/verify_build.py", "--selftest"]),
-    ("skin_colour    R56 correction lands inside his accepted band", ["tools/skin_colour_fix.py", "--selftest"]),
-    ("thumb_metrics  metric reproduction + separability", ["tools/verify_thumb_metrics.py"]),
     ("master_audio   loudness stage", ["tools/master_audio.py", "--selftest"]),
     ("check_registry no orphaned checkers", ["tools/check_registry.py"]),
     # 2026-09-16: the story ledger answers "have we already made this video?".
@@ -52,25 +52,13 @@ SUITE = [
     ("floor_stamp    R40 stale-floor refusal can still fail", ["tools/floor_stamp.py", "--selftest"]),
     ("check_caption  R60 filler / profanity refusal, spelling + title-repeat flags can still fail", ["tools/check_caption.py", "--selftest"]),
     ("check_title    R41 rewritten - his own winners must never be refused and must outscore his five worst", ["tools/check_title.py", "--selftest"]),
-    ("check_variants R42 invisible-variant refusal can still fail", ["tools/check_variants.py", "--selftest"]),
-    ("check_clutter  R43 element-budget / ink-cover refusal can still fail", ["tools/check_clutter.py", "--selftest"]),
-    ("thumb_type     every type preset renders, its devices are ink, house == thumb constants", ["tools/thumb_type.py"]),
-    ("library        R44 reactions seed is idempotent and re-copies a moved source", ["tools/library.py", "--selftest"]),
-    # 2026-09-01: the gates rejected 3 of the 5 builds he accepted as the floor.
-    # Every gate must pass the floor, or the floor file must declare the
-    # disagreement by case and gate. The audit runs YuNet on all five (~2 min).
-    ("check_floor_gates selftest: undeclared / stale disagreements are caught", ["tools/check_floor_gates.py", "--selftest"]),
-    ("check_floor_gates every approved build passes every gate, or is declared", ["tools/check_floor_gates.py"]),
     # 2026-09-01, "make it have it": the five items reported out loud as NOT
     # automated. Each one is now a checker on the build path, and each one
     # proves here that it can still fail.
     ("caption_short  R34 reveal / entrance / speaker-side can still fail", ["tools/caption_short.py", "--selftest"]),
     ("short_engine   every short constant read from config/short_floor.json (G1-G10)", ["tools/short_engine.py", "--selftest"]),
-    ("thumb_pipeline R44 judge cutout reuse: same-case / by-name / auto, and the refusals", ["tools/thumb_pipeline.py", "--selftest"]),
     ("case_search    who-posted-it search is recorded, --check can fail (missing / stale)", ["tools/case_search.py", "--selftest"]),
     ("case_search    every case in cases.json has a recorded search (age is gated at build time)", ["tools/case_search.py", "--check", "--all", "--recorded"]),
-    ("floor_measure  per_case / envelope have a generator that can disagree", ["tools/floor_measure.py", "--selftest"]),
-    ("floor_measure  config/quality_floor.json matches a fresh measurement of the five", ["tools/floor_measure.py", "--check"]),
     # 2026-09-01, "Can you fix the short editor as well after": the short
     # side's checkers were on disk and not in this suite. snap_cuts had been
     # failing its own selftest (exit 1, inverted fixture) with nothing noticing.
@@ -90,12 +78,6 @@ SUITE = [
     # entertaining banger clips": R50. The digest must rank a synthetic banger
     # hearing 3x over a reset-and-PSI hearing and split every >> turn.
     ("banger_digest R50 entertainment layer on the picker; dull control scores ~0", ["tools/banger_digest.py", "--selftest"]),
-    # 2026-09-02, "looks very cheap and colored/brightness wrong": R51. The
-    # five he rejected that day are the control and must all fail the gate.
-    ("check_thumb_grade R51 grade envelope + shared plate; the five rejected builds are the control", ["tools/check_thumb_grade.py", "--selftest"]),
-    # 2026-09-02, "fix the reason why you're not able to see or detect that":
-    # R52. Five invented scalars failed; the comparison sheet found it at once.
-    ("vs_accepted R52 six-up sheet vs the accepted five; missing and stale sheets refused", ["tools/vs_accepted.py", "--selftest"]),
     # 2026-09-03, "Short was kinda underwhelming and slow, boring": R58. Every
     # other short gate passed it. The short he called slow is the control.
     ("check_short_pace R58 wpm envelope of his accepted shorts; the slow one is the control", ["tools/check_short_pace.py", "--selftest"]),

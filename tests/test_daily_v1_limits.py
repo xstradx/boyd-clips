@@ -57,6 +57,8 @@ def test_production_limits_are_explicit_and_global():
     assert cfg.require("analysis.max_model_calls_per_run") == 20
     assert cfg.require("analysis.cli_attempts") == 1
     assert cfg.require("output.max_thumbnail_images_per_run") == 9
-    assert cfg.require("packaging.thumbnail.direct.budget") == 9
+    # one approval generates one image: the Short cover (the long-form A/B/C are
+    # tools/package_case.py's, one --approve per slot)
+    assert cfg.require("packaging.thumbnail.generate.max_images_per_approval") == 1
 
 

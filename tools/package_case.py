@@ -89,7 +89,11 @@ def run_after_render(review: Path, case_key: str, video_id: str, section: Path, 
         "case_key": case_key, "video": video_id, "section": str(section), "offset": float(offset),
         "short_plan": str(review / "short_plan.txt"),
         "transcript": str(ROOT / "work" / video_id / f"{video_id}.transcript.json")}, indent=1), encoding="utf-8")
-    casefile(review)
+    out = _package_dir(review)
+    # the pipeline now writes the case file BEFORE the Short edit (the editor cuts from it);
+    # don't pay for a second whole-hearing read after the render
+    if not ((out / "CASE_FILE.md").is_file() and (out / "concepts.json").is_file()):
+        casefile(review)
     plan = prepare(review)
     c = plan["concepts"]
     note = ["TITLES + THUMBNAILS (three angles, spec/SPEC.md section 5)"]
@@ -117,6 +121,9 @@ def casefile(review: Path) -> None:
     info, out = _load(review), _package_dir(review)
     out.mkdir(exist_ok=True)
     frames_dir = out / "frames_seen"
+    sp = Path(info.get("short_plan") or "")
+    short_line = (f"- The Short already cut from it: {sp}" if sp.is_file()
+                  else "- No Short has been cut yet (this case file feeds the Short editor too).")
     prompt = f"""Build the CASE FILE for one Judge Stephanie Boyd hearing (187th District Court, Bexar County TX,
 streamed on Zoom), then THREE title + thumbnail concepts. Know the case like the back of your hand before you write a word.
 Do NOT generate images, do NOT edit code, do NOT post anything.
@@ -128,7 +135,7 @@ Do NOT generate images, do NOT edit code, do NOT post anything.
   moments, and every 1 s around the key moments) into {frames_dir} and LOOK at them with Read. Zoom: Boyd has her own
   tile (her chambers); the courtroom tile shows the defendant with counsel/deputies - learn who is who, and measure
   each tile's pixel box in the 1280x720 frame.
-- The Short already cut from it: {info['short_plan']}
+{short_line}
 - Rival packaging of this hearing: {_rival(info['video'])}
 - Read {PLAYBOOK} (what wins in this niche) before writing concepts.
 

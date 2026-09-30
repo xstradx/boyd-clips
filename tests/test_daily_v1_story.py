@@ -50,7 +50,8 @@ def test_produce_gives_package_and_short_one_recalled_story(tmp_path, monkeypatc
                 "source_timeline": {"source_path": str(kw["source"]), "offset_s": kw["offset"]}}
 
     monkeypatch.setattr(longform, "build_longform", build_longform)
-    pipe._produce_thumbnail = Mock(return_value={"file_path": str(tmp_path / "A.jpg"), "status": "candidate"})
+    pipe._case_package = Mock()             # headless Claude, stubbed
+    pipe._default_short_cover = Mock()
 
     def short(_source, _offset, story_case, *_args):
         seen["short_case"] = dict(story_case)

@@ -14,7 +14,7 @@ Automated daily clipping of Judge Stephanie Boyd's 187th District Court
 livestream ([`@judgestephanieboyd4233`](https://www.youtube.com/@judgestephanieboyd4233/streams)).
 
 The full-pair workflow targets **one long-form video** and **one vertical Short**
-from the same case. Short-only omits the long-form and A/B/C. Production remains
+from the same case. Short-only omits the long-form and its A/B/C. Production remains
 in manual review mode. Current state: `STATE.md`; the contract: `spec/SPEC.md`.
 
 ---
@@ -34,11 +34,13 @@ gate + find  safety rules first, then the banger finder  brain
    ↓
 select       best banger among eligible hearings
    ↓
-plan         Short edit (brain, by rival examples) + A/B/C titles/words
+plan         Short edit (brain, by rival examples) + the Short's title/cover words
    ↓
 render       download ONLY original court minutes, cut, caption, QC
    ↓
-thumbnails   cover_gen from real frames — stops at PENDING until Nathan OKs spend
+package      long-form title + A/B/C: tools/package_case.py, three angles (case file, no spend)
+   ↓
+thumbnails   Short cover (cover_gen) + package A/B/C from real frames — PENDING until Nathan OKs spend
    ↓
 publish      long-form first → URL → short          gated by autonomy.mode
 ```

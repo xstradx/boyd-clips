@@ -214,11 +214,15 @@ def selftest():
     else:
         print("  discovery: found %d check scripts" % len(checks))
 
-    # KNOWN POSITIVE: verify_thumb is called from many places.
-    if "verify_thumb" in checks:
-        n = len([r for r in references("verify_thumb", checks["verify_thumb"])
+    # KNOWN POSITIVE: check_coldopen is run by scripts/build_case_longform.py
+    # and tools/selftest_all.py. (Was verify_thumb, archived 2026-09-29 with
+    # the old compositor.) A missing control is a failure, not a skip.
+    if "check_coldopen" not in checks:
+        print("  FAIL the known-wired control check_coldopen was not discovered"); ok = False
+    else:
+        n = len([r for r in references("check_coldopen", checks["check_coldopen"])
                  if r.endswith(".py")])
-        print("  known-wired  verify_thumb -> %d code references (want >0)" % n)
+        print("  known-wired  check_coldopen -> %d code references (want >0)" % n)
         if n == 0:
             print("  FAIL a known-wired check reads as an orphan"); ok = False
 

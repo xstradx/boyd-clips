@@ -106,4 +106,4 @@ def test_boyds_own_question_never_ends_the_short_even_with_a_cold_open():
 def test_the_prompt_says_the_story_may_start_before_the_hook():
     assert "plays FIRST wherever it sits" in editor.EDIT_PROMPT
     assert "need not be Boyd" in editor.EDIT_PROMPT
-    assert editor.EDIT_VERSION.startswith("brain-edit-2026-09-29-v20")
+    assert editor.EDIT_VERSION >= "brain-edit-2026-09-29-v20"

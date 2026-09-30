@@ -1,14 +1,26 @@
-import copy
 import json
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
-from PIL import Image
 
-from boydclips import locked_packaging as locked, readiness, upload_packaging
+from boydclips import locked_packaging as locked
 from boydclips.transcribe import Transcript, Word
+
+# 2026-09-29: locked_packaging now writes only the SHORT's title and cover words
+# (the long-form A/B/C route - validate(), the locked layouts, readiness and
+# upload on those pairs - is archived: archive/2026-09-29-old-packaging/). The
+# brain still writes an A/B/C title set the Short's title is picked from, so the
+# build/check tests below stay; _rebuilt_pairs replaces the archived validate()
+# as the "the saved copy rebuilds exactly" assertion.
+
+
+def _rebuilt_pairs(pkg: dict) -> dict:
+    expected = locked.build(pkg["fields"], pkg["source_transcript"], titles=pkg.get("brain_titles"),
+                            forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()))
+    for key in ("packaging_pairs", "short_title", "short_cover_text", "claim_evidence"):
+        assert pkg[key] == expected[key], key
+    return {p["label"]: p for p in expected["packaging_pairs"]}
 
 
 TEXT = "Why did you never report? I revoke your probation. I sentence you to eight months in state jail."
@@ -17,7 +29,7 @@ FIELDS = {"violation": "never reporting", "outcome": "eight months", "hook_line"
 
 def test_three_source_concepts_have_distinct_copy_and_case_evidence():
     pkg = locked.build(FIELDS, TEXT)
-    pairs = locked.validate(pkg)
+    pairs = _rebuilt_pairs(pkg)
     assert "failure to report" in pairs["A"]["title"]
     assert "Orders Jail Time After a failure to report" in pairs["B"]["title"]
     assert "Why did you never report?" in pairs["C"]["title"]
@@ -89,10 +101,6 @@ def test_non_sentence_decision_recommends_question_concept():
 def test_unsupported_claim_and_swapped_pair_are_refused():
     with pytest.raises(ValueError, match="unsupported"):
         locked.build({**FIELDS, "violation": "stole a car"}, TEXT)
-    pkg = locked.build(FIELDS, TEXT)
-    pkg["packaging_pairs"][0]["title"] = pkg["packaging_pairs"][1]["title"]
-    with pytest.raises(ValueError, match="packaging_pairs"):
-        locked.validate(pkg)
 
 
 def test_negated_violation_cannot_be_presented_as_a_proven_violation():
@@ -127,145 +135,17 @@ def test_case_bound_cache_reuses_fields_but_never_saved_writer_pairs(tmp_path):
     assert analyzer.packaging_fields.call_count == 1
     locked.produce(analyzer, transcript, case, "different:0", tmp_path)
     assert analyzer.packaging_fields.call_count == 2
-    bad = copy.deepcopy(first)
-    bad["packaging_pairs"][1]["title"] = "Cute writer title"
-    with pytest.raises(ValueError, match="changed"):
-        locked.validate(bad)
 
 
-def test_produce_uses_locked_packaging(tmp_path, monkeypatch):
+def test_produce_keeps_only_the_shorts_copy(tmp_path, monkeypatch):
+    """The pipeline keeps the Short's title/cover and drops the old A/B/C pairs."""
     from test_vertical_source import _harness, _case, _docket
     pipe = _harness(tmp_path, monkeypatch, [], {}, vertical="ok")
     result = pipe.produce(_docket(), {**_case(), "packaging_pairs": [{"label": "B", "title": "Movie joke"}]})
-    assert result["package"]["packaging_mode"] == locked.VERSION
-    assert result["package"]["recommended_pair"] == "B"
-
-
-def locked_receipt(pkg, out_dir):
-    """The receipt shape readiness checks for a locked A/B/C set: three
-    different 1280x720 images, the locked layouts, the arrow on A only."""
-    from boydclips.readiness import sha256_file
-    paths, variants = {}, {}
-    for label, color in zip("ABC", ("navy", "maroon", "olive")):
-        pair = next(p for p in pkg["packaging_pairs"] if p["label"] == label)
-        path = out_dir / f"{label}.png"
-        Image.new("RGB", (1280, 720), color).save(path)
-        paths[label] = str(path.resolve())
-        variants[label] = {"layout": pair["layout"], "title": pair["title"],
-                           "thumbnail_text": pair["thumbnail_text"],
-                           "thumbnail_yellow": pair["thumbnail_yellow"],
-                           "thumbnail_yellow_words": pair["thumbnail_yellow_words"],
-                           "sha256": sha256_file(path),
-                           "geometry": {"arrow_on_defendant": label == "A", "banner_only": label == "C"}}
-    recommended = pkg["recommended_pair"]
-    return {"mode": locked.VERSION, "complete": True, "file_path": paths[recommended],
-            "recommended_pair": recommended, "candidates": paths, "variants": variants,
-            "status": "candidate", "review": "required"}
-
-
-@pytest.fixture
-def rendered(tmp_path):
-    pkg = locked.build(FIELDS, TEXT, titles=BRAIN)     # readiness needs the current title prompt
-    return pkg, locked_receipt(pkg, tmp_path)
-
-
-def test_three_actual_layouts_and_copy_binding(rendered):
-    pkg, result = rendered
-    assert Path(result["file_path"]).name == "B.png"
-    panels = []
-    for label in "ABC":
-        with Image.open(result["candidates"][label]) as im:
-            assert im.size == (1280, 720)
-            panels.append(im.crop((0, 0, 1280, 220)).tobytes())
-    assert len(set(panels)) == 3
-    data = {"packaging": pkg, "outputs": {"thumbnail": result,
-            "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
-    assert set(readiness._require_packaging_pairs(data)) == set("ABC")
-    # Nathan 2026-09-28: the arrow is on A ONLY.
-    result['variants']['B']['geometry']['arrow_on_defendant'] = True
-    with pytest.raises(readiness.ReadinessError, match="B must not carry an arrow"):
-        readiness._require_packaging_pairs(data)
-    result['variants']['B']['geometry']['arrow_on_defendant'] = False
-    result['variants']['A']['geometry']['arrow_on_defendant'] = False
-    with pytest.raises(readiness.ReadinessError, match="A requires the defendant arrow"):
-        readiness._require_packaging_pairs(data)
-    result['variants']['A']['geometry']['arrow_on_defendant'] = True
-    result["variants"]["C"]["title"] = pkg["packaging_pairs"][0]["title"]
-    with pytest.raises(readiness.ReadinessError, match="locked title"):
-        readiness._require_packaging_pairs(data)
-
-
-def test_readiness_refuses_stale_title_prompt_and_weak_click_copy(rendered):
-    """2026-09-28 audit: a v4-prompt package whose A scored 5 said ready:true."""
-    pkg, result = rendered
-    data = {"packaging": pkg, "outputs": {"thumbnail": result,
-            "longform": {"file_path": "longform.mp4"}, "short": {"file_path": "short.mp4"}}}
-    assert set(readiness._require_packaging_pairs(data)) == set("ABC")          # positive control
-    pkg["click_check"] = {"scores": {}, "min_required": locked.CLICK_MIN, "weak": ["A"]}
-    with pytest.raises(readiness.ReadinessError, match="click check scored A"):
-        readiness._require_packaging_pairs(data)
-    pkg["click_check"]["weak"] = []
-    pkg["title_source"] = "brain-titles-2026-09-28-v4"
-    with pytest.raises(ValueError, match="stale copy - rebuild"):
-        locked.validate(pkg)          # an old prompt cannot be re-judged by today's rules
-    with pytest.raises(readiness.ReadinessError, match="stale copy - rebuild"):
-        readiness._require_packaging_pairs(data)
-
-
-def test_old_or_word_swap_layouts_cannot_pass_as_locked(rendered):
-    pkg, result = rendered
-    result["variants"]["C"]["layout"] = result["variants"]["A"]["layout"]
-    with pytest.raises(readiness.ReadinessError, match="wrong locked layout"):
-        readiness._require_candidates(result)
-    result["variants"]["C"]["layout"] = locked.LAYOUTS["C"]
-    result["candidates"]["C"] = result["candidates"]["A"]
-    result["variants"]["C"]["sha256"] = result["variants"]["A"]["sha256"]
-    with pytest.raises(readiness.ReadinessError, match="three different images"):
-        readiness._require_candidates(result)
-
-
-def test_upload_native_test_or_b_fallback_never_uploads_more_videos(rendered, tmp_path, monkeypatch):
-    pkg, result = rendered
-    monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "Desktop")
-    prepared = upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
-        "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "B"})
-    assert prepared["selected_label"] == "B"
-    assert prepared["selected_pair"]["title"] == pkg["packaging_pairs"][1]["title"]
-    publisher = SimpleNamespace(publish=Mock(side_effect=AssertionError("no second upload")),
-        test_and_compare=Mock(return_value={"status": "running", "video_id": "one-video",
-                         "labels": ["A", "B", "C"], "matched_pairs": True, "verified": True}))
-    receipt = upload_packaging.apply(publisher, "one-video", prepared)
-    assert receipt["status"] == "running"
-    assert [v["label"] for v in publisher.test_and_compare.call_args.args[1]] == list("ABC")
-    publisher.test_and_compare.return_value = {"status": "unavailable", "reason": "channel ineligible"}
-    receipt = upload_packaging.apply(publisher, "one-video", prepared)
-    assert receipt["status"] == "fallback_B"
-    assert all(Path(path).is_file() for path in receipt["saved"])
-    publisher.publish.assert_not_called()
-    publisher.test_and_compare.return_value = {"status": "running", "video_id": "another-video"}
-    with pytest.raises(ValueError, match="same video"):
-        upload_packaging.apply(publisher, "one-video", prepared)
-
-
-def test_reviewed_a_can_be_fallback_without_changing_b_recommendation(rendered, tmp_path, monkeypatch):
-    pkg, result = rendered
-    monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "Desktop")
-    prepared = upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
-        "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "A",
-        "title": pkg["packaging_pairs"][0]["title"]})
-    assert prepared["recommended_pair"] == "B"
-    assert prepared["selected_label"] == "A"
-    receipt = upload_packaging.apply(SimpleNamespace(), "one-video", prepared)
-    assert receipt["status"] == "fallback_A" and receipt["pair"] == "A"
-    assert all(Path(path).is_file() for path in receipt["saved"])
-    with pytest.raises(ValueError, match="selected upload title"):
-        upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
-            "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "A",
-            "title": pkg["packaging_pairs"][1]["title"]})
-    with pytest.raises(ValueError, match="selected upload thumbnail"):
-        upload_packaging.prepare({"packaging": pkg, "thumbnails": result["candidates"],
-            "manifest_path": str(tmp_path / "case" / "manifest.json"), "selected_label": "A",
-            "thumbnail": result["candidates"]["B"]})
+    package = result["package"]
+    assert package["packaging_mode"] == locked.VERSION and package["short_title"]
+    for old in ("packaging_pairs", "recommended_pair", "longform_title", "upload_policy", "thumbnail_quote"):
+        assert old not in package
 
 
 # --- brain-written titles (2026-09-28: replace the fixed templates) ---------
@@ -277,13 +157,9 @@ BRAIN = {"A": "Judge Boyd Grills Man Who Never Reported to Probation",
 
 def test_brain_titles_replace_templates_and_validate():
     pkg = locked.build(FIELDS, TEXT, titles=BRAIN, forbidden=("Rodriguez",))
-    pairs = locked.validate(pkg)
+    pairs = _rebuilt_pairs(pkg)
     assert [pairs[k]["title"] for k in "ABC"] == [BRAIN[k] for k in "ABC"]
     assert pkg["longform_title"] == BRAIN[pkg["recommended_pair"]]
-    tampered = copy.deepcopy(pkg)
-    tampered["packaging_pairs"][0]["title"] = "Judge Boyd Something Else Entirely"
-    with pytest.raises(ValueError):
-        locked.validate(tampered)
 
 
 @pytest.mark.parametrize("patch, msg", [
@@ -387,7 +263,7 @@ def test_no_decision_is_not_retried(tmp_path):
 
 def test_brain_thumb_text_replaces_dead_charge_labels():
     copy = {**BRAIN, "B_thumb": "8 months in jail", "C_banner": "never reported"}
-    pairs = locked.validate(locked.build(FIELDS, TEXT, titles=copy))
+    pairs = _rebuilt_pairs(locked.build(FIELDS, TEXT, titles=copy))
     assert pairs["B"]["thumbnail_text"] == "8 MONTHS IN JAIL"
     assert pairs["C"]["thumbnail_text"] == "NEVER REPORTED"
 
@@ -410,7 +286,7 @@ def test_brain_thumb_text_rules(patch, msg):
 def test_cover_text_is_boyds_line_or_the_outcome(cover, expect):
     pkg = locked.build(FIELDS, TEXT, titles={**BRAIN, "cover_text": cover})
     assert pkg["short_cover_text"] == expect
-    locked.validate(pkg)
+    _rebuilt_pairs(pkg)
 
 
 @pytest.mark.parametrize("cover, msg", [
@@ -451,7 +327,7 @@ def test_still_weak_after_three_tries_keeps_the_best_and_flags_it(tmp_path):
     pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
     assert analyzer.packaging_titles.call_count == 3
     assert pkg["click_check"]["weak"] == ["C"] and pkg["click_check"]["scores"]["C"]["score"] == 4
-    locked.validate(pkg)
+    _rebuilt_pairs(pkg)
 
 
 def test_style_rules_yield_to_a_named_override_but_facts_never_do():
@@ -461,7 +337,7 @@ def test_style_rules_yield_to_a_named_override_but_facts_never_do():
     pkg = locked.build(FIELDS, TEXT, titles={**BRAIN, "B": long_b,
                                              "overrides": ["title_length: the full story reads better"]})
     assert pkg["packaging_pairs"][1]["title"] == long_b
-    locked.validate(pkg)
+    _rebuilt_pairs(pkg)
     with pytest.raises(ValueError, match="uses a name"):         # facts/names are never overridable
         locked.build(FIELDS, TEXT, titles={**BRAIN, "A": "Judge Boyd Grills Rodriguez About Reporting",
                                            "overrides": ["title_length: x", "names: x"]},
@@ -500,7 +376,7 @@ def test_titles_are_written_from_the_shorts_story(tmp_path):
     assert context["short_story"] == {k: WITH_RULING[k] for k in ("viewer_question", "hook_line", "payoff_line")}
     assert "best_moment" not in context and "shown" not in context["short_story"]
     assert pkg["angle_match"]["ok"] and pkg["short_story"]["payoff_line"] == WITH_RULING["payoff_line"]
-    locked.validate(pkg)
+    _rebuilt_pairs(pkg)
     # a different Short is a different story: the cached titles are not reused
     locked.produce(analyzer, _transcript(), case, "k", tmp_path, NO_RULING)
     assert analyzer.packaging_titles.call_count >= 2
@@ -526,4 +402,4 @@ def test_a_cover_the_short_never_shows_is_sent_back_then_held(tmp_path):
     held = locked.produce(stubborn, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path / "s", NO_RULING)
     assert stubborn.packaging_titles.call_count == 3
     assert held["angle_match"]["ok"] is False and "8 month" in held["angle_match"]["detail"]
-    locked.validate(held)
+    _rebuilt_pairs(held)

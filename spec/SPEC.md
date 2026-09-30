@@ -218,19 +218,32 @@ thats why it kept making slop"*. Research behind this: `docs/reference/PACKAGING
    the Law; STOLE A CAR; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and Now
    She's Pregnant Again. Every word true to the hearing (no "fired" when he only
    tried, no "high" when she only admitted smoking).
-3. **Three different looks for Test & Compare:** A = two faces in the winner
-   style (`D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg`: one line
-   of tall condensed heavy type, lower band, both faces big); B = the defendant
-   ALONE (Audit the Court style); C = a genuinely different style (red boxed
-   caption top-left with one red circle on the key detail, or a stark
-   desaturated close-up). Real frames only; the defendant is the person the
-   Short tracked, never counsel.
+3. **Three angles for Test & Compare** (approved 2026-09-29 on the handcuffs
+   set: *"fire, i need every future thumbnail to come out like this"*), each its
+   own title + words + real frames:
+   A = **the moment** - defendant + Boyd, winner style
+   (`D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg`: one line of
+   tall condensed heavy type in the lower band; curly quotes when it is Boyd's
+   exact line, "PLACE THE HANDCUFFS ON HIM");
+   B = **before / after** - how they walked in vs the consequence on camera
+   (cuffs, deputy), one short label per panel (WALKED IN FREE / LEFT IN CUFFS);
+   C = **the fact** - stark close-up of the defendant, courtroom in
+   black-and-white, the concrete shocking fact in a red box (COCAINE AND METH).
+   Real frames only; a face or expression is never edited; the defendant is the
+   person the Short tracked, never counsel.
 4. **Honest gate (R65).** Only show Nathan a title+thumbnail you would click
    yourself. If it is weak, fix it or drop it - no pipeline check overrides this.
 
-Tool: `tools/package_case.py` (case file -> concepts -> PENDING -> `--approve`
-spends image credits). Profanity censored in all text; no defendant names; no
-invented expressions or events.
+Tool: `tools/package_case.py` (case file -> concepts -> frames -> `boyd package
+DIR --approve` spends image credits), run by `boyd run` after the render. It is
+the ONLY long-form title + thumbnail method: Nathan 2026-09-29, *"kill the older
+version your version is it"*. The old locked A/B/C pairs, cover_gen's landscape
+A/B/C plan, direct_gen and the local compositor are archived
+(`archive/2026-09-29-old-packaging/`); approval and publish refuse a bundle
+without a case-file package. The Short's title and cover words still come from
+`locked_packaging.produce` (brain-written, click-checked) and its cover image
+from cover_gen (`boyd thumbs --approve`). Profanity censored in all text; no
+defendant names; no invented expressions or events.
 
 ## 6. WHAT GOVERNS WHAT
 

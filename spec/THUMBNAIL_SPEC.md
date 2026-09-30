@@ -1,3 +1,9 @@
+> **ARCHIVED ROUTE (2026-09-29).** This is the spec of the local compositor
+> (`tools/thumb_pipeline.py` / `tools/thumb.py` and their gates), rejected
+> 2026-09-24 and archived to `archive/2026-09-29-old-packaging/`. It does not
+> govern any live thumbnail. Long-form: `tools/package_case.py` (spec/SPEC.md
+> section 5). Kept because `tools/floor_stamp.py` hashes it for old stamps.
+
 # Thumbnail spec — the single source of truth
 
 Written 2026-08-29 from a three-way investigation: every verdict Nathan has given

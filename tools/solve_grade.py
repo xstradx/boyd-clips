@@ -57,9 +57,9 @@ TARGET_CONTRAST_SD = 74.3
 
 def skin_of(bgr):
     """(L*, chroma) of the largest face's skin, or None."""
-    import thumb_pipeline as P
     h, w = bgr.shape[:2]
-    d = cv2.FaceDetectorYN.create(P.YUNET, "", (w, h), 0.6, 0.3, 5000)
+    yunet = os.path.join(ROOT, "models", "yunet2023.onnx")
+    d = cv2.FaceDetectorYN.create(yunet, "", (w, h), 0.6, 0.3, 5000)
     d.setInputSize((w, h))
     _, r = d.detect(bgr)
     if r is None or not len(r):

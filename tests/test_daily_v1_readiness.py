@@ -30,16 +30,25 @@ class Decisions:
         return "approved" if (case_key, artifact_hash) in self.approved else None
 
 
-def make_bundle(tmp_path: Path):
+PACKAGE_TITLE = "The Missing Phone Story Changed This Whole Court Hearing"
+
+
+def package_dir(review: Path) -> Path:
+    return review.parent / (review.name + "_package")
+
+
+def make_bundle(tmp_path: Path, *, reviewed: bool = True):
+    """A long-form bundle on the only long-form route: the case-file package
+    (tools/package_case.py) with its A/B/C.jpg + TITLE.txt, reviewed by Nathan."""
     longform = tmp_path / "longform.mp4"
     short = tmp_path / "short.mp4"
     longform.write_bytes(b"fixture long-form")
     short.write_bytes(b"fixture short")
-    candidates = {}
+    pkg = package_dir(tmp_path)
+    pkg.mkdir(exist_ok=True)
     for label, color in zip("ABC", ("red", "green", "blue")):
-        path = tmp_path / f"thumb_{label}.jpg"
-        Image.new("RGB", (1280, 720), color).save(path)
-        candidates[label] = str(path)
+        Image.new("RGB", (1280, 720), color).save(pkg / f"{label}.jpg")
+    (pkg / "TITLE.txt").write_text(PACKAGE_TITLE + "\n", encoding="utf-8")
     manifest = {
         "status": "candidate",
         "review_required": True,
@@ -51,12 +60,11 @@ def make_bundle(tmp_path: Path):
             "hook_verified": True,
             "tags": ["judge boyd", "phone dispute"],
             "short_title": "The Missing Phone Story Changed This Court Hearing",
-            "packaging_pairs": [
-                {"label": label, "title": f"Distinct title {label}",
-                 "thumbnail_text": f"TEXT {label}", "reason": f"reason {label}"}
-                for label in "ABC"
-            ],
         },
+        "case_package": {"title": PACKAGE_TITLE, "thumb_text": "WHERE IS THE PHONE", "dir": str(pkg),
+                         "review_dir": str(tmp_path), "mode": readiness.CASE_PACKAGE_MODE,
+                         "slots": {label: {"title": PACKAGE_TITLE, "thumb_text": f"TEXT {label}"}
+                                   for label in "ABC"}},
         "short_editor": {
             "ok": True,
             "render_qc": [{"gate": "fixture", "ok": True}],
@@ -68,16 +76,37 @@ def make_bundle(tmp_path: Path):
             "longform": {"clip_id": "video:10:longform", "file_path": str(longform), "duration_s": 600},
             "short": {"clip_id": "video:10:short", "file_path": str(short), "duration_s": 45,
                       "source_case_key": "video:10"},
-            "thumbnail": {"file_path": str(candidates["A"]), "status": "candidate",
-        "candidates": candidates, "mode": "direct_gen",
-        "model": configured_model("packaging.thumbnail.direct.model"),
-                          "complete": True},
+            "thumbnail": {"mode": readiness.CASE_PACKAGE_MODE, "status": "candidate", "dir": str(pkg),
+                          "candidates": {}, "file_path": None},
         },
     }
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     readiness.stamp_manifest(manifest_path)
+    if reviewed:
+        readiness.record_case_package_review(manifest_path)
     return manifest_path, manifest["outputs"]["longform"], manifest["outputs"]["short"]
+
+
+def make_old_abc_bundle(tmp_path: Path):
+    """The retired shape: locked/direct_gen A/B/C pairs, no case-file package."""
+    manifest_path, longform, short = make_bundle(tmp_path, reviewed=False)
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del data["case_package"]
+    candidates = {}
+    for label, color in zip("ABC", ("red", "green", "blue")):
+        path = tmp_path / f"thumb_{label}.jpg"
+        Image.new("RGB", (1280, 720), color).save(path)
+        candidates[label] = str(path)
+    data["packaging"]["packaging_pairs"] = [
+        {"label": label, "title": f"Distinct title {label}", "thumbnail_text": f"TEXT {label}",
+         "reason": f"reason {label}"} for label in "ABC"]
+    data["outputs"]["thumbnail"] = {"file_path": candidates["A"], "status": "candidate", "candidates": candidates,
+                                    "mode": "direct_gen", "model": "claude-opus-5-5", "complete": True,
+                                    "variants": {label: {"title": f"Distinct title {label}"} for label in "ABC"}}
+    manifest_path.write_text(json.dumps(data), encoding="utf-8")
+    readiness.stamp_manifest(manifest_path)
+    return manifest_path, longform, short
 
 
 def make_short_only_bundle(tmp_path: Path, *, include_vertical: bool = True):
@@ -90,7 +119,7 @@ def make_short_only_bundle(tmp_path: Path, *, include_vertical: bool = True):
     outputs = {
         "short": {"clip_id": "video:10:short", "file_path": str(short), "duration_s": 45,
                   "source_case_key": "video:10"},
-        "thumbnail": {"file_path": str(thumbnail), "status": "candidate", "mode": "legacy"},
+        "thumbnail": {"file_path": str(thumbnail), "status": "candidate"},
     }
     if include_vertical:
         outputs["vertical_source"] = {
@@ -109,11 +138,6 @@ def make_short_only_bundle(tmp_path: Path, *, include_vertical: bool = True):
             "hook_verified": True,
             "tags": ["judge boyd", "phone dispute"],
             "short_title": "The Missing Phone Story Changed This Court Hearing",
-            "packaging_pairs": [
-                {"label": label, "title": f"Distinct title {label}",
-                 "thumbnail_text": f"TEXT {label}", "reason": f"reason {label}"}
-                for label in "ABC"
-            ],
         },
         "short_editor": {
             "ok": True,
@@ -149,7 +173,8 @@ def test_approval_binds_exact_three_thumbnails_and_artifact_hash(tmp_path, monke
 
     store.approved.add(("video:10", evidence["bundle_hash"]))
     checked = readiness.validate_publish_bundle(longform, short, store=store)
-    assert checked["thumbnail"] == str(tmp_path / "thumb_B.jpg")
+    assert checked["thumbnail"] == str((package_dir(tmp_path) / "B.jpg").resolve())
+    assert checked["title"] == PACKAGE_TITLE
     assert checked["bundle_hash"] == evidence["bundle_hash"]
     assert checked["case_key"] == "video:10"
 
@@ -178,7 +203,7 @@ def test_missing_short_qc_fails_closed(tmp_path, monkeypatch):
         readiness.approve_manifest(manifest_path, "A")
 
 
-def test_candidate_bundle_requires_configured_reasoning_and_thumbnail_models(tmp_path):
+def test_candidate_bundle_requires_the_configured_reasoning_model(tmp_path):
     manifest_path, _longform, _short = make_bundle(tmp_path)
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     data["models"]["analysis_model"] = "legacy-model"
@@ -188,11 +213,9 @@ def test_candidate_bundle_requires_configured_reasoning_and_thumbnail_models(tmp
         readiness.validate_candidate_bundle(manifest_path, probe=False)
 
     data["models"]["analysis_model"] = configured_model("analysis.model")
-    data["outputs"]["thumbnail"]["model"] = "legacy-model"
     manifest_path.write_text(json.dumps(data), encoding="utf-8")
     readiness.stamp_manifest(manifest_path)
-    with pytest.raises(readiness.ReadinessError, match="thumbnail session"):
-        readiness.validate_candidate_bundle(manifest_path, probe=False)
+    assert readiness.validate_candidate_bundle(manifest_path, probe=False)["ready"] is True
 
 
 def test_legacy_producer_bundle_is_refused_by_name_not_an_import_error(tmp_path, monkeypatch):
@@ -207,15 +230,24 @@ def test_legacy_producer_bundle_is_refused_by_name_not_an_import_error(tmp_path,
         readiness.validate_candidate_bundle(manifest_path)
 
 
-def test_direct_bundle_requires_all_three_candidates(tmp_path):
+def test_case_package_requires_all_three_images(tmp_path):
     manifest_path, _longform, _short = make_bundle(tmp_path)
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    del data["outputs"]["thumbnail"]["candidates"]["C"]
-    manifest_path.write_text(json.dumps(data), encoding="utf-8")
-    readiness.stamp_manifest(manifest_path)
+    (package_dir(tmp_path) / "C.jpg").unlink()
 
-    with pytest.raises(readiness.ReadinessError, match="A, B and C"):
-        readiness.approve_manifest(manifest_path, "A")
+    with pytest.raises(readiness.ReadinessError, match=r"missing C\.jpg"):
+        readiness.approve_manifest(manifest_path, "A", probe=False)
+
+
+def test_old_abc_bundle_is_refused_at_every_stage(tmp_path, monkeypatch):
+    """2026-09-29, Nathan: "kill the older version your version is it". A bundle
+    from the locked/direct_gen A/B/C route is refused, never approved."""
+    allow_video_probe(monkeypatch)
+    manifest_path, longform, short = make_old_abc_bundle(tmp_path)
+    for check in (lambda: readiness.validate_candidate_bundle(manifest_path),
+                  lambda: readiness.approve_manifest(manifest_path, "B"),
+                  lambda: readiness.validate_publish_bundle(longform, short, store=Decisions())):
+        with pytest.raises(readiness.ReadinessError, match="old A/B/C packaging route"):
+            check()
 
 
 def test_short_only_bundle_requires_and_validates_vertical_source(tmp_path, monkeypatch):
@@ -264,31 +296,6 @@ def test_short_only_thumbnail_must_not_be_required_for_longform_approval(tmp_pat
 
     with pytest.raises(readiness.ReadinessError, match="long-form"):
         readiness.approve_manifest(manifest_path, "A")
-
-
-def test_incomplete_direct_session_fails_closed(tmp_path):
-    manifest_path, _longform, _short = make_bundle(tmp_path)
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    data["outputs"]["thumbnail"]["complete"] = False
-    manifest_path.write_text(json.dumps(data), encoding="utf-8")
-    readiness.stamp_manifest(manifest_path)
-
-    with pytest.raises(readiness.ReadinessError, match="complete direct A/B/C"):
-        readiness.approve_manifest(manifest_path, "A")
-
-
-def test_packaging_pair_reason_cannot_name_another_labels_title(tmp_path):
-    manifest_path, _longform, _short = make_bundle(tmp_path)
-    data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    pairs = {row["label"]: row for row in data["packaging"]["packaging_pairs"]}
-
-    pairs["A"]["reason"] = f'Best paired with "{pairs["C"]["title"]}".'
-    with pytest.raises(readiness.ReadinessError, match="pair A reason names title C"):
-        readiness._require_packaging_pairs(data)
-
-    pairs["A"]["reason"] = f'Best paired with "{pairs["A"]["title"]}".'
-    pairs["B"]["reason"] = "This image adds the human issue while the title supplies context."
-    assert set(readiness._require_packaging_pairs(data)) == {"A", "B", "C"}
 
 
 def test_invalid_video_bytes_fail_real_probe(tmp_path):

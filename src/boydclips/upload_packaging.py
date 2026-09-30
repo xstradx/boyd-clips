@@ -1,4 +1,4 @@
-"""One video, three matched variants; use the reviewed pair as fallback."""
+"""One video, the case-file package's three angles; the selected pair is the fallback."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,6 @@ import os
 import shutil
 from pathlib import Path
 
-from . import locked_packaging
 from .artifacts import require_thumbnail
 from .readiness import sha256_file
 
@@ -52,10 +51,9 @@ def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
                    recommended_pair: str | None = None, package_dir: Path | None = None) -> dict:
     """Save and verify all four requested images in both visible destinations.
 
-    Compositor files are PNG; generated ones (cover_gen) are JPEG under 2 MB.
-    Each keeps its own extension so a JPEG is never delivered as '.png'.
-    package_dir: the case-file package (Nathan 2026-09-29) - its A/B/C.jpg
-    replace the old route's A/B/C; the Short cover still comes from review_dir."""
+    Generated images are JPEG under 2 MB; an older PNG keeps its extension so a
+    JPEG is never delivered as '.png'. package_dir: the case-file package - its
+    A/B/C.jpg are the long-form's; the Short cover comes from review_dir."""
     sources={}
     for stem in STEMS:
         root=package_dir if package_dir is not None and stem in ('A','B','C') else review_dir
@@ -87,14 +85,12 @@ def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
 def prepare(evidence: dict) -> dict:
     pkg = evidence.get("packaging") or {}
     case_package = evidence.get("case_package")
-    if case_package:
-        # Case-file route (Nathan 2026-09-29): one title, the package's three
-        # looks; readiness already checked them, so the old locked A/B/C is not rebuilt.
-        pairs = evidence["pairs"]
-        recommended = str(evidence.get("selected_label") or "").upper()
-    else:
-        pairs = locked_packaging.validate(pkg)
-        recommended = pkg["recommended_pair"]
+    if not case_package or not evidence.get("pairs"):
+        # 2026-09-29: the case-file package is the only long-form route; the old
+        # locked A/B/C is archived (archive/2026-09-29-old-packaging/).
+        raise ValueError("upload requires the case-file package (boyd package DIR); the old A/B/C route is retired")
+    pairs = evidence["pairs"]
+    recommended = str(evidence.get("selected_label") or "").upper()
     thumbnails = evidence.get("thumbnails") or {}
     if set(thumbnails) != set("ABC"):
         raise ValueError("upload requires A, B and C thumbnails for the same video")
@@ -117,10 +113,9 @@ def prepare(evidence: dict) -> dict:
         delivered[label] = str(target)
         variants.append({**pairs[label], "thumbnail": str(source.resolve()),
                          "thumbnail_sha256": sha256_file(source)})
-    package_dir = Path(str(case_package["dir"])) if case_package else None
+    package_dir = Path(str(case_package["dir"]))
     sources = [Path(evidence["manifest_path"]).with_name(name) for name in ("PACKAGING.txt", "UPLOAD.txt")]
-    if package_dir is not None:
-        sources += [package_dir / name for name in ("TITLE.txt", "CASE_FILE.md")]
+    sources += [package_dir / name for name in ("TITLE.txt", "CASE_FILE.md")]
     for source in sources:
         if source.is_file() and source.resolve() != (folder / source.name).resolve():
             shutil.copy2(source, folder / source.name)

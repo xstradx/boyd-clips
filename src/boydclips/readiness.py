@@ -12,18 +12,19 @@ from pathlib import Path
 from typing import Any
 
 from .artifacts import require_file, require_thumbnail
-from .metadata import has_case_specific_tag
 
 # Bundles from routes removed 2026-09-29 (Producer Brain, the V2/legacy Short
 # editors, the wording-only thumbnail experiment) are refused by name: rebuild
 # them on the current route rather than validate them against deleted code.
 LEGACY_ROUTE = "built by a route removed 2026-09-29 ({what}); rebuild it on the current route"
 
-# The rejected local compositor's cover layout name (packaging_art.COVER_LAYOUT),
-# kept as a string so readiness does not import the compositor. Its records
-# still validate technically; publish refuses compositor A/B/C (see
-# _require_publishable_thumbnails).
-LEGACY_COVER_LAYOUT = "moore_large_faces_white_red_v1"
+# The long-form's only title + thumbnail route is the case-file package
+# (tools/package_case.py, spec/SPEC.md section 5). Nathan 2026-09-29: "kill the
+# older version your version is it". Bundles from the old locked A/B/C route,
+# the direct_gen session or the local compositor are refused with this.
+OLD_PACKAGING = ("{what} came from the old A/B/C packaging route, retired 2026-09-29; long-form titles and "
+                 "thumbnails come only from the case-file package (boyd package DIR), the Short cover only "
+                 "from cover_gen - rebuild it")
 
 
 class ReadinessError(RuntimeError):
@@ -304,138 +305,18 @@ def _require_qc(data: dict[str, Any]) -> None:
         raise ReadinessError("Short validator: " + "; ".join(failed))
 
 
-def _thumbnail_mode(data: dict[str, Any]) -> str:
-    """`outputs.thumbnail.mode` without demanding a complete output block."""
-    thumbnail = (data.get("outputs") or {}).get("thumbnail") or {}
-    if not isinstance(thumbnail, dict):
-        return ""
-    return str(thumbnail.get("mode") or "")
-
-
-def _require_candidates(thumbnail: dict[str, Any]) -> dict[str, str]:
-    mode = str(thumbnail.get("mode") or "")
-    from . import cover_gen, locked_packaging
-    if mode == cover_gen.MODE:
-        return _require_generated_candidates(thumbnail)
-    if mode == locked_packaging.VERSION:
-        paths = thumbnail.get("candidates") or {}
-        variants = thumbnail.get("variants") or {}
-        if thumbnail.get("complete") is not True or set(paths) != set("ABC") or set(variants) != set("ABC"):
-            raise ReadinessError("locked packaging requires three completed thumbnail layouts")
-        resolved = {}
-        for label in "ABC":
-            path = require_thumbnail(Path(paths[label])).resolve()
-            if variants[label].get("layout") != locked_packaging.LAYOUTS[label]:
-                raise ReadinessError(f"thumbnail {label} has the wrong locked layout")
-            geometry=variants[label].get('geometry') or {}
-            # Nathan 2026-09-28, asked directly: "A only". B and C carry no arrow.
-            if label == 'A' and not geometry.get('arrow_on_defendant'):
-                raise ReadinessError('thumbnail A requires the defendant arrow')
-            if label in ('B', 'C') and geometry.get('arrow_on_defendant'):
-                raise ReadinessError(f'thumbnail {label} must not carry an arrow (the arrow is A only)')
-            if label=='C' and not geometry.get('banner_only'):
-                raise ReadinessError('thumbnail C requires the short top banner')
-            if variants[label].get("sha256") != sha256_file(path):
-                raise ReadinessError(f"thumbnail {label} changed after rendering")
-            resolved[label] = str(path)
-        if len(set(resolved.values())) != 3 or len({sha256_file(Path(p)) for p in resolved.values()}) != 3:
-            raise ReadinessError("A/B/C must be three different images, never duplicate files")
-        return resolved
-    if mode == "direct_gen":
-        if thumbnail.get("complete") is not True:
-            raise ReadinessError("thumbnail output is not a complete direct A/B/C session")
-        want_model = _configured_model("packaging.thumbnail.direct.model")
-        got_model = str(thumbnail.get("model") or "")
-        if got_model != want_model:
-            raise ReadinessError(
-                f"thumbnail session was orchestrated by {got_model or 'an unrecorded model'}, "
-                f"but this project is configured for {want_model}"
-            )
-        candidates = thumbnail.get("candidates") or {}
-        if set(candidates) != {"A", "B", "C"}:
-            raise ReadinessError("direct thumbnail bundle requires A, B and C candidates")
-        resolved: dict[str, str] = {}
-        for label in "ABC":
-            try:
-                path = require_thumbnail(Path(candidates[label])).resolve()
-            except RuntimeError as exc:
-                raise ReadinessError(str(exc)) from exc
-            resolved[label] = str(path)
-        return resolved
-
-    if mode == "thumbnail_text_only":
-        raise ReadinessError(LEGACY_ROUTE.format(what="wording-only thumbnail experiment"))
-
-    # Local compositor (`packaging.thumbnail.mode: legacy`). It produces ONE
-    # finished image from the video itself and no A/B/C generated candidates —
-    # the three concepts exist only as text in packaging.packaging_pairs. That
-    # is a smaller deliverable than the direct session, so it is reported under
-    # its own label rather than passed off as A/B/C: validate_candidate_bundle
-    # returns it with a note, and approve_manifest refuses to bind approval to
-    # it because there is no concept to select.
-    path = require_thumbnail(Path(str(thumbnail.get("file_path") or "")))
-    return {"L": str(path.resolve())}
-
-
-def _require_generated_candidates(thumbnail: dict[str, Any]) -> dict[str, str]:
-    """Generated-from-frames A/B/C (cover_gen).
-
-    PENDING is not a failure: the package must be complete and unchanged
-    (prompts, frames, style refs, hashes, the arrow-on-A-only plan) and it
-    returns no candidates. GENERATED must carry valid receipts for every image.
-    The human visual review is NOT checked here - it belongs to approval and
-    publish (_require_publishable_thumbnails)."""
-    from . import cover_gen
-    try:
-        if thumbnail.get("generation_status") == cover_gen.PENDING:
-            if thumbnail.get("candidates"):
-                raise ReadinessError("a pending thumbnail set cannot carry candidates")
-            record = cover_gen.check_pending(thumbnail.get("pending_path") or "",
-                                             thumbnail.get("pending_sha256"))
-            steps = {row["step"] for row in record["plan"]}
-            if not {"A_base", "B", "C", "A"} <= steps:
-                raise ReadinessError("the pending generation package lacks the A/B/C steps")
-            variants = thumbnail.get("variants") or {}
-            for label in "ABC":
-                if record["copy"][label]["text"] != (variants.get(label) or {}).get("thumbnail_text"):
-                    raise ReadinessError(f"pending thumbnail {label} copy differs from the generation package")
-            return {}
-        return cover_gen.verify_landscape(thumbnail)
-    except cover_gen.CoverGenError as exc:
-        raise ReadinessError(str(exc)) from exc
-
-
 def _require_publishable_thumbnails(data: dict[str, Any]) -> None:
     """Approval and publish: generated AND human-reviewed thumbnails only.
 
     Moved here from candidate readiness (2026-09-28): the daily run always stops
     at "generation pending", so requiring a passed review there meant no daily
     bundle could ever be ready, while publish must still refuse without it."""
-    from . import cover_gen, locked_packaging
     outputs = data.get("outputs") or {}
-    thumbnail = outputs.get("thumbnail") or {}
-    mode = str(thumbnail.get("mode") or "") if isinstance(thumbnail, dict) else ""
     block = case_package_block(data)
-    if block is not None:
-        # Case-file package (Nathan 2026-09-29): its images, reviewed; the old
-        # route's pending/compositor refusals do not apply to it.
-        candidates, _pairs = _require_case_package(data, require_images=True)
-        _require_case_package_review(block, candidates)
-    elif mode == cover_gen.MODE:
-        if thumbnail.get("generation_status") != cover_gen.GENERATED:
-            raise ReadinessError(
-                "thumbnails are pending generation - nothing has been generated yet ("
-                + str(thumbnail.get("approve_command") or "boyd thumbs ... --approve")
-                + "); approval and publish need generated, reviewed thumbnails")
-        try:
-            current = cover_gen.verify_landscape(thumbnail)
-            cover_gen.verify_review(thumbnail.get("visual_review"), current)
-        except cover_gen.CoverGenError as exc:
-            raise ReadinessError(str(exc)) from exc
-    elif mode == locked_packaging.VERSION:
-        raise ReadinessError(
-            "A/B/C are local-compositor renders, rejected 2026-09-24 ('you ruined those short "
-            "thumbnails'); approval and publish need generated, reviewed thumbnails")
+    if block is None:
+        raise ReadinessError("manifest has no successful case-file package (boyd package DIR)")
+    candidates, _pairs = _require_case_package(data, require_images=True)
+    _require_case_package_review(block, candidates)
     _require_cover_review(outputs.get("short") or {})
 
 
@@ -456,17 +337,13 @@ def _require_cover_review(short: dict[str, Any]) -> None:
         except cover_gen.CoverGenError as exc:
             raise ReadinessError(str(exc)) from exc
         return
-    review = vertical.get("visual_review") or {}
-    if review.get("full_size") != "passed" or review.get("phone_size") != "passed":
-        raise ReadinessError("Short vertical thumbnail needs full-size and phone-size visual review")
+    raise ReadinessError(OLD_PACKAGING.format(what="the Short cover"))
 
 
-# The case-file package (tools/package_case.py, spec/SPEC.md section 5). Nathan
-# 2026-09-29 asked for the posting gate to use "the one that works best": when a
-# manifest carries a successful case_package, approval and publish take the
-# long-form title and the A/B/C thumbnails from <package dir>/TITLE.txt and
-# A.jpg, B.jpg, C.jpg (one title, three looks for Test & Compare) and the old
-# locked A/B/C route is not consulted. Manifests without one keep the old route.
+# The case-file package (tools/package_case.py, spec/SPEC.md section 5): approval
+# and publish take the long-form title and the A/B/C thumbnails from <package
+# dir>/TITLE.txt and A.jpg, B.jpg, C.jpg (three angles for Test & Compare). It is
+# the only long-form route since 2026-09-29; manifests without one are refused.
 CASE_PACKAGE_MODE = "case-file-package-2026-09-29"
 CASE_PACKAGE_FILES = ("A.jpg", "B.jpg", "C.jpg", "TITLE.txt")
 
@@ -494,7 +371,7 @@ def _require_case_package(data: dict[str, Any], *, require_images: bool = True,
     while nothing is generated; approval and publish always need all four files."""
     import re
     from .censor import censor
-    from .locked_packaging import _name_terms
+    from .case_names import _name_terms
     block = case_package_block(data)
     if block is None:
         raise ReadinessError("manifest has no successful case-file package")
@@ -577,73 +454,17 @@ def record_case_package_review(manifest_path: Path, *, reviewer: str = "Nathan")
 
 def _thumbnails_and_pairs(data: dict[str, Any], thumbnail: dict[str, Any], *,
                           require_images: bool) -> tuple[dict[str, str], dict[str, dict[str, Any]]]:
-    """The one switch between routes: the case-file package wins when present."""
+    """The long-form's candidates and pairs: the case-file package, the only route."""
     if case_package_block(data) is not None:
         return _require_case_package(data, require_images=require_images)
-    return _require_candidates(thumbnail), _require_packaging_pairs(data)
-
-
-def _require_packaging_pairs(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    packaging = data.get("packaging") or {}
-    thumbnail_mode = _thumbnail_mode(data)
-    from . import locked_packaging
-    if packaging.get("packaging_mode") == locked_packaging.VERSION:
-        try:
-            pairs = locked_packaging.validate(packaging)
-        except ValueError as exc:
-            raise ReadinessError(str(exc)) from exc
-        # validate() still rebuilds older title versions; a package is only
-        # postable on the current prompt and with every pair past the click check.
-        if packaging.get("title_source") != locked_packaging.TITLE_VERSION:
-            raise ReadinessError(f"stale copy - rebuild (title_source {packaging.get('title_source')}, "
-                                 f"current {locked_packaging.TITLE_VERSION})")
-        weak = (packaging.get("click_check") or {}).get("weak")
-        if weak:
-            raise ReadinessError(f"click check scored {', '.join(weak)} under the minimum - rewrite the copy")
-        thumbnail = _outputs(data)[2]
-        from . import cover_gen
-        if thumbnail_mode not in (locked_packaging.VERSION, cover_gen.MODE):
-            raise ReadinessError("locked packaging cannot use an old or wording-only thumbnail layout")
-        _require_candidates(thumbnail)
-        fields = ("title", "thumbnail_text", "thumbnail_yellow", "thumbnail_yellow_words")
-        if thumbnail_mode == locked_packaging.VERSION:
-            fields += ("layout",)
-        for label, pair in pairs.items():
-            record = (thumbnail.get("variants") or {}).get(label) or {}
-            for field in fields:
-                if record.get(field) != pair[field]:
-                    raise ReadinessError(f"thumbnail {label} does not match its locked {field}")
-        return pairs
-    if packaging.get("producer_brain"):
+    if (data.get("packaging") or {}).get("producer_brain"):
         raise ReadinessError(LEGACY_ROUTE.format(what="Producer Brain packaging"))
-    rows = packaging.get("packaging_pairs") or []
-    if not isinstance(rows, list) or len(rows) != 3:
-        raise ReadinessError("packaging requires exactly three A/B/C title-thumbnail pairs")
-    pairs = {str(row.get("label") or ""): row for row in rows if isinstance(row, dict)}
-    if set(pairs) != {"A", "B", "C"}:
-        raise ReadinessError("packaging requires exactly three A/B/C title-thumbnail pairs")
-    titles = [" ".join(str(pairs[label].get("title") or "").lower().split()) for label in "ABC"]
-    if any(not title for title in titles):
-        raise ReadinessError("A/B/C titles must be present and genuinely distinct")
-    if len(set(titles)) != 3:
-        raise ReadinessError("A/B/C titles must be present and genuinely distinct")
-    short_title = " ".join(str(packaging.get("short_title") or "").split())
-    if not 50 <= len(short_title) <= 70:
-        raise ReadinessError("Short title must be a complete 50-70 character title")
-    if short_title.lower() in titles:
-        raise ReadinessError("Short title cannot copy a long-form packaging title")
-    for label in "ABC":
-        reason = " ".join(str(pairs[label].get("reason") or "").lower().split())
-        if not reason:
-            raise ReadinessError(f"packaging pair {label} is missing its pairing reason")
-        for other_label, other_title in zip("ABC", titles):
-            if other_label != label and other_title in reason:
-                raise ReadinessError(
-                    f"packaging pair {label} reason names title {other_label} instead of its own title"
-                )
-    if not has_case_specific_tag(packaging.get("tags") or []):
-        raise ReadinessError("packaging needs at least one supported case-specific tag")
-    return pairs
+    if thumbnail.get("mode") in ("direct_gen", "thumbnail_text_only") or thumbnail.get("variants"):
+        raise ReadinessError(OLD_PACKAGING.format(what="this bundle's A/B/C"))
+    block = data.get("case_package")
+    error = block.get("error") if isinstance(block, dict) else None
+    raise ReadinessError("manifest has no successful case-file package"
+                         + (f" ({error})" if error else "") + "; run boyd package DIR")
 
 
 def _verify_integrity(data: dict[str, Any]) -> None:
@@ -695,10 +516,6 @@ def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
             "clip_id": longform.get("clip_id"),
             "sha256": artifacts["longform"]["sha256"],
         }
-    from . import locked_packaging
-    if (data.get("packaging") or {}).get("packaging_mode") == locked_packaging.VERSION:
-        payload["test_thumbnails"] = {
-            label: artifacts["thumbnails"][label]["sha256"] for label in "ABC"}
     block = case_package_block(data)
     if block is not None:
         # The case-file title and all three Test & Compare images are part of
@@ -732,9 +549,8 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
     selected_label = str(selected_label or "").upper()
     if set(candidates) != {"A", "B", "C"}:
         raise ReadinessError(
-            "approval needs a complete direct A/B/C thumbnail set; this bundle has "
-            + ", ".join(sorted(candidates))
-            + " (legacy compositor output carries no selectable concepts)"
+            "approval needs the case-file package's A, B and C; this bundle has "
+            + (", ".join(sorted(candidates)) or "none")
         )
     if selected_label not in candidates:
         raise ReadinessError("thumbnail selection must be A, B or C")
@@ -764,7 +580,10 @@ def validate_candidate_bundle(manifest_path: Path, *, probe: bool = True) -> dic
     data = _read(manifest_path)
     longform, short, thumbnail = _outputs(data)
     _require_qc(data)
-    candidates, _pairs = _thumbnails_and_pairs(data, thumbnail, require_images=False)
+    # A Short-only bundle has no long-form to package; everything else needs the
+    # case-file package (images may still be pending at this stage).
+    candidates, _pairs = (({}, {}) if longform is None and case_package_block(data) is None
+                          else _thumbnails_and_pairs(data, thumbnail, require_images=False))
     _verify_integrity(data)
     _require_vertical_short_thumbnail(short)
     if probe:
@@ -775,7 +594,6 @@ def validate_candidate_bundle(manifest_path: Path, *, probe: bool = True) -> dic
             _require_vertical_source(data, probe=True)
     case_key = _case_key(longform, short)
     notes: list[str] = []
-    from . import cover_gen
     block = case_package_block(data)
     if block is not None:
         if not candidates:
@@ -786,21 +604,6 @@ def validate_candidate_bundle(manifest_path: Path, *, probe: bool = True) -> dic
         elif not (block.get("visual_review") or {}).get("items"):
             notes.append("case-file thumbnails generated; Nathan's full-size and phone-size review is "
                          "still required before approval/publish (boyd thumbs ... --reviewed)")
-    elif _thumbnail_mode(data) == cover_gen.MODE:
-        if thumbnail.get("generation_status") == cover_gen.PENDING:
-            notes.append(
-                f"thumbnails: generation PENDING - {thumbnail.get('estimated_images')} image(s) "
-                "planned, nothing generated or spent; approve with: "
-                f"{thumbnail.get('approve_command')}. Approval and publish refuse until the "
-                "thumbnails are generated and reviewed")
-        elif not (thumbnail.get("visual_review") or {}).get("items"):
-            notes.append("thumbnails generated; Nathan's full-size and phone-size review is still "
-                         "required before approval/publish (boyd thumbs ... --reviewed)")
-    elif set(candidates) != {"A", "B", "C"}:
-        notes.append(
-            "thumbnail mode is legacy: one composited image was produced "
-            f"({candidates.get('L', 'unknown')}); no A/B/C generated candidates exist"
-        )
     return {
         "ready": True,
         "case_key": case_key,
@@ -834,10 +637,9 @@ def _require_vertical_short_thumbnail(
     Generated covers (cover_gen): a PENDING cover needs a complete, unchanged
     generation package with a <=4-word cover text bound to this Short; a
     GENERATED cover needs its receipt, no arrow, 9:16 and the minimum size.
-    Older local-recipe records need 9:16 at the minimum size (not the
-    compositor's exact 1080x1920 - the approved generated covers are 941x1672).
-    The full-size/phone-size visual review moved to approval/publish
-    (_require_cover_review) on 2026-09-28."""
+    Covers from the retired compositor / direct_gen routes are refused
+    (2026-09-29). The full-size/phone-size visual review is checked at
+    approval/publish (_require_cover_review)."""
     if not short.get("vertical_thumbnail_required"):
         return
     from . import cover_gen
@@ -852,25 +654,7 @@ def _require_vertical_short_thumbnail(
         except cover_gen.CoverGenError as exc:
             raise ReadinessError(str(exc)) from exc
         return
-    path = Path(vertical.get("file_path") or "")
-    if not path.is_file():
-        raise ReadinessError("Short package requires a separate 9:16 vertical thumbnail")
-    require_thumbnail(path)
-    try:
-        cover_gen.check_geometry(path, "portrait")
-    except cover_gen.CoverGenError as exc:
-        raise ReadinessError(f"Short vertical thumbnail: {exc}") from exc
-    if vertical.get("sha256") != sha256_file(path):
-        raise ReadinessError("Short vertical thumbnail hash changed")
-    if vertical.get("short_sha256") != sha256_file(Path(short["file_path"])):
-        raise ReadinessError("Short vertical thumbnail is not bound to the current Short")
-    want_model = _configured_model("packaging.thumbnail.direct.model")
-    fixed_reference = vertical.get('layout') == LEGACY_COVER_LAYOUT and bool(vertical.get('source_faces'))
-    if not fixed_reference and vertical.get("direction_model") != want_model:
-        raise ReadinessError(
-            f"Short vertical thumbnail direction model is "
-            f"{vertical.get('direction_model') or 'unrecorded'}, not the configured {want_model}"
-        )
+    raise ReadinessError(OLD_PACKAGING.format(what="the Short cover"))
 
 
 def validate_publish_bundle(
@@ -927,6 +711,5 @@ def validate_publish_bundle(
             "thumbnail": candidates[selected_label], "manifest_path": str(manifest_path),
             "packaging": data.get("packaging"), "thumbnails": candidates,
             "selected_label": selected_label,
-            # Case-file route (2026-09-29): upload_packaging takes these pairs
-            # instead of rebuilding the old locked A/B/C.
+            # The case-file package and its checked pairs (upload_packaging).
             "case_package": block, "pairs": pairs}

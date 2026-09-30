@@ -1,5 +1,13 @@
-"""Source-grounded A/B/C copy: brain-written titles and thumbnail words,
-checked against the transcript, with an editorial recommendation."""
+"""The SHORT's title and cover words: brain-written, checked against the
+transcript, click-checked (Claude + Grok).
+
+2026-09-29: this is no longer long-form packaging. Nathan: "kill the older
+version your version is it" - long-form titles and thumbnails come only from
+tools/package_case.py (three angles, spec/SPEC.md section 5). The brain call
+below still writes A/B/C titles because the Short's title (the B title) and
+its cover words are chosen from that same checked set; nothing downstream
+reads, prints or offers the A/B/C pairs any more (pipeline pops them). The
+long-form validate() route is in archive/2026-09-29-old-packaging/."""
 from __future__ import annotations
 
 import hashlib
@@ -7,6 +15,7 @@ import json
 import re
 from pathlib import Path
 
+from .case_names import _name_terms  # noqa: F401 - re-exported for tools/package_case.py
 from .censor import censor
 
 VERSION = "locked-abc-2026-09-22-v2"
@@ -43,16 +52,14 @@ class NoDecision(ValueError):
 # Titles are written by the brain from the transcript (Nathan, 2026-09-24: "with
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
-# accepted titles are saved in the package so validate() stays deterministic.
+# accepted titles are saved in packaging_fields.json so a rerun reuses them.
 # 2026-09-29 audit: TITLE_PROMPT and CLICK_PROMPT below carried the rules the
 # approved case-file method (spec/SPEC.md section 5, R64/R65) replaced - the
 # "Judge Boyd + strong verb" title formula (every saved title read "Judge Boyd
 # Shuts Down / Calls Out / Grills ...") and "Boyd's blunt verdict" as the
 # thumbnail words, which produced THIS IS YOUR ATTORNEY (3S7qk31dXdU:1, rejected)
 # and a critic that scored scolding lines 7+. The approved examples and
-# rejections now sit in both prompts. TITLE_VERSION is deliberately NOT bumped:
-# validate() refuses every saved package whose title_source differs, which would
-# strand the review folders already on disk; new runs get the new prompt.
+# rejections now sit in both prompts. TITLE_VERSION keys the saved-title cache.
 TITLE_VERSION = "brain-titles-2026-09-29-v11"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -353,11 +360,7 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             "defendant_look": look}
 
 
-def _name_terms(case: dict) -> tuple[str, ...]:
-    name = str(case.get("defendant_name") or "")
-    skip = {"state", "of", "texas", "v", "vs", "the", "jr", "sr", "ii", "iii"}
-    return tuple(sorted({w for w in re.findall(r"[A-Za-z']+", name)
-                         if len(w) > 2 and w.lower() not in skip}))
+# _name_terms lives in case_names.py; imported above (tools/package_case.py reads it from here).
 
 
 def punch_words(text: str) -> list[str]:
@@ -890,32 +893,3 @@ def _durations_of(pkg: dict) -> list[str]:
 def _title_signature(fields_signature: str, pkg: dict, story: dict | None = None) -> str:
     return hashlib.sha256((TITLE_VERSION + fields_signature + json.dumps(pkg["fields"], sort_keys=True)
                            + (json.dumps(story, sort_keys=True) if story else "")).encode()).hexdigest()
-
-
-def validate(pkg: dict) -> dict[str, dict]:
-    """Rebuild the package from its saved fields and titles and refuse any edit.
-
-    Only the current copy and title rules can be re-checked: a package made
-    under an older title prompt is stale and must be rebuilt, not re-judged by
-    rules it was never written against."""
-    if pkg.get("packaging_mode") != VERSION:
-        raise ValueError("A/B/C package mode does not match its thumbnail renderer")
-    if pkg.get("copy_version") != COPY_VERSION:
-        raise ValueError(f"stale copy - rebuild (copy_version {pkg.get('copy_version')}, current {COPY_VERSION})")
-    fields, source = pkg.get("fields") or {}, pkg.get("source_transcript") or ""
-    if pkg.get("title_source") is not None:
-        if pkg["title_source"] != TITLE_VERSION:
-            raise ValueError(f"stale copy - rebuild (title_source {pkg['title_source']}, current {TITLE_VERSION})")
-        if not pkg.get("brain_titles"):
-            raise ValueError("incomplete brain-title package")
-        expected = build(fields, source, titles=pkg["brain_titles"],
-                         forbidden=tuple((pkg.get("title_guard") or {}).get("forbidden_terms") or ()))
-    else:
-        expected = build(fields, source)
-    for key in ("packaging_pairs", "recommended_pair", "upload_policy", "short_title", "short_cover_text",
-                "recommendation_reason"):
-        if pkg.get(key) != expected[key]:
-            raise ValueError(f"packaging was changed: {key}")
-    if pkg.get("claim_evidence") != expected["claim_evidence"]:
-        raise ValueError("packaging claim evidence was changed")
-    return {p["label"]: p for p in expected["packaging_pairs"]}

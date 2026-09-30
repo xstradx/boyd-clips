@@ -1,7 +1,4 @@
 """Offline regression tests for missing artifacts and fresh thumbnail builds."""
-import contextlib
-import io
-import json
 import sqlite3
 import sys
 from pathlib import Path
@@ -13,12 +10,11 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(ROOT / 'tools'))
-from boydclips import longform, pipeline, publish, render
+from boydclips import longform, pipeline, publish, readiness, render
 from boydclips.artifacts import require_thumbnail
 from boydclips.config import load_config
 from boydclips.discover import Docket
 from boydclips.transcribe import Transcript
-import check_thumb_grade
 
 
 @pytest.mark.parametrize('content', [None, b'', b'not an image'])
@@ -75,25 +71,42 @@ def _production(tmp_path, monkeypatch):
     return pipe, docket, case
 
 
-def test_longform_without_short_still_builds_thumbnail(tmp_path, monkeypatch):
+def _case_package(block):
+    """A stand-in for pipeline._case_package (tools/package_case.py runs headless Claude)."""
+    def run(review_dir, case_key, video_id, source, offset, result, case=None):
+        result['case_package'] = dict(block, dir=str(tmp_dir(review_dir)), review_dir=str(review_dir))             if 'title' in block else dict(block)
+    return Mock(side_effect=run)
+
+
+def tmp_dir(review_dir):
+    return Path(review_dir).parent / (Path(review_dir).name + '_package')
+
+
+def test_longform_without_short_still_gets_its_case_file_package(tmp_path, monkeypatch):
     pipe, docket, case = _production(tmp_path, monkeypatch)
-    pipe._produce_thumbnail = Mock(return_value={'status':'candidate'})
+    pipe._case_package = _case_package({'title': 'Case-file title', 'thumb_text': 'WORDS',
+                                        'mode': readiness.CASE_PACKAGE_MODE})
+    pipe._default_short_cover = Mock()
     result = pipe.produce(docket, case)
-    pipe._produce_thumbnail.assert_called_once()
+    pipe._case_package.assert_called_once()
     pipe._write_manifest.assert_called_once()
+    pipe._default_short_cover.assert_not_called()
     assert result['short'] is None
-    assert result['thumbnail']['status'] == 'candidate'
+    assert result['thumbnail']['mode'] == readiness.CASE_PACKAGE_MODE
+    assert result['longform']['title'] == 'Case-file title'
 
 
-def test_thumbnail_failure_is_recorded_not_raised(tmp_path, monkeypatch):
-    """GUOzwzGiPYU:4661 lost its renders to a thumbnail CoverGenError. The
-    error now lands in outputs.thumbnail and the rendered long-form stands
-    (readiness still refuses the bundle: it has no thumbnail candidates)."""
+def test_case_package_failure_is_recorded_not_raised(tmp_path, monkeypatch):
+    """GUOzwzGiPYU:4661 lost its renders to a thumbnail error. A failed case-file
+    package lands in outputs.thumbnail, the rendered long-form stands untitled,
+    and readiness refuses the bundle; the old A/B/C are never a fallback."""
     pipe, docket, case = _production(tmp_path, monkeypatch)
-    pipe._produce_thumbnail = Mock(side_effect=RuntimeError('missing thumbnail'))
+    pipe._case_package = _case_package({'error': 'RuntimeError: boom'})
     result = pipe.produce(docket, case)
     assert result['longform']['duration_s'] == 600.0
-    assert result['thumbnail'] == {'error': 'RuntimeError: missing thumbnail'}
+    assert result['longform']['title'] == pipeline.UNTITLED_LONGFORM
+    assert result['thumbnail'] == {'error': 'no case-file package: RuntimeError: boom; run boyd package DIR'}
+    assert 'packaging_pairs' not in result['package'] and 'longform_title' not in result['package']
     pipe._write_manifest.assert_called_once()
 
 
@@ -146,21 +159,3 @@ def test_incomplete_pair_preflight_stops_before_network(tmp_path, monkeypatch, v
     with pytest.raises(RuntimeError):
         publish.publish_pair(cfg,store,**kwargs)
     factory.assert_not_called()
-
-
-@pytest.mark.parametrize('present', [False, True])
-def test_grade_selftest_requires_positive_control(tmp_path, monkeypatch, present):
-    accepted = tmp_path/'accepted.jpg'
-    if present:
-        accepted.write_bytes(b'fixture for control presence; measurement mocked')
-    floor = tmp_path/'floor.json'
-    floor.write_text(json.dumps({'files':{'ACCEPTED':str(accepted)}}))
-    bad = tmp_path/'bad'
-    bad.mkdir()
-    for name in ['A','B','C']:
-        (bad/(name+'_thumb.jpg')).write_bytes(b'bad')
-    monkeypatch.setattr(check_thumb_grade,'FLOOR',str(floor))
-    monkeypatch.setattr(check_thumb_grade,'FIX',str(bad))
-    monkeypatch.setattr(check_thumb_grade,'check',lambda case,*a,**kw: [] if case=='ACCEPTED' else ['bad'])
-    with contextlib.redirect_stdout(io.StringIO()):
-        assert check_thumb_grade.selftest() == (0 if present else 1)

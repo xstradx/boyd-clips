@@ -17,13 +17,12 @@ def test_a_thumb_must_be_boyds_exact_statement():
         lp.check_titles({**BASE, "A_thumb": "You broke into God's house"}, ["90 days"], (), SRC)
 
 
-def test_weak_copy_steps_are_blocked_not_generated(tmp_path):
-    plan = [{"step": k} for k in ("A_base", "B", "C", "A", "cover")]
-    plan[2]["blocked"] = "click check 4: quirky label"
-    record = {"plan": plan}
-    assert cover_gen._plan_order(record, None, tmp_path) == ["A_base", "B", "A", "cover"]
+def test_a_weak_cover_is_blocked_not_generated():
+    record = {"plan": [{"step": "cover", "blocked": "click check 4: quirky label"}]}
+    assert cover_gen._plan_order(record, None) == []
     with pytest.raises(cover_gen.CoverGenError, match="blocked"):
-        cover_gen._plan_order(record, ["C"], tmp_path)
+        cover_gen._plan_order(record, ["cover"])
+    assert cover_gen._plan_order({"plan": [{"step": "cover"}]}, None) == ["cover"]     # positive control
 
 
 def test_title_may_state_a_spoken_time_but_not_as_the_sentence():

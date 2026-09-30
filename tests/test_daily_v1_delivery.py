@@ -59,22 +59,29 @@ class Publisher:
                                url=f"https://youtube.test/{stem}", privacy=privacy)
 
 
+PAIRS = {label: {"label": label, "title": f"Case-file title {label}", "thumbnail_text": f"WORDS {label}"}
+         for label in "ABC"}
+
+
 def approve_preflight(monkeypatch, tmp_path, selected_label="B"):
+    """What readiness.validate_publish_bundle hands over on the only long-form
+    route: the case-file package's checked pairs and images (2026-09-29)."""
     from PIL import Image
-    from boydclips import locked_packaging, upload_packaging
-    pkg = locked_packaging.build(
-        {"violation": "never reporting", "outcome": "eight months", "hook_line": "Why did you never report?"},
-        "Why did you never report? I sentence you to eight months in state jail.")
+    from boydclips import upload_packaging
+    package = tmp_path / "case_package"
+    package.mkdir(exist_ok=True)
     thumbs = {}
     for label, color in zip("ABC", ("red", "blue", "green")):
-        path = tmp_path / f"{label}.png"
+        path = package / f"{label}.jpg"
         Image.new("RGB", (1280,720), color).save(path)
         thumbs[label] = str(path)
     monkeypatch.setattr(upload_packaging, "desktop", lambda: tmp_path / "Desktop")
     monkeypatch.setattr(publish.readiness, "validate_publish_bundle", lambda *args, **kwargs: {
         "thumbnail": thumbs[selected_label], "bundle_hash": "abc", "case_key": "case:10",
-        "manifest_path": str(tmp_path / "manifest.json"), "packaging": pkg,
+        "manifest_path": str(tmp_path / "manifest.json"), "packaging": {"short_title": "Short"},
         "thumbnails": thumbs, "selected_label": selected_label,
+        "title": PAIRS[selected_label]["title"], "pairs": PAIRS,
+        "case_package": {"title": PAIRS["A"]["title"], "dir": str(package)},
     })
 
 
@@ -125,7 +132,7 @@ def test_native_three_pair_test_uses_one_longform_and_is_not_restarted(tmp_path,
         tests = []
 
         def publish(self, path, title, description, privacy, **kwargs):
-            assert title == kwargs["packaging"]["packaging_pairs"][1]["title"]
+            assert title == kwargs["pairs"]["B"]["title"]
             return super().publish(path, title, description, privacy, **kwargs)
 
         def test_and_compare(self, video_id, variants):
@@ -144,22 +151,21 @@ def test_native_three_pair_test_uses_one_longform_and_is_not_restarted(tmp_path,
     video_id, variants = adapter.tests[0]
     assert video_id == "longform"
     assert [v["label"] for v in variants] == ["A", "B", "C"]
-    assert [Path(v["thumbnail"]).name for v in variants] == ["A.png", "B.png", "C.png"]
+    assert [Path(v["thumbnail"]).name for v in variants] == ["A.jpg", "B.jpg", "C.jpg"]
 
 
-def test_reviewed_a_pair_is_uploaded_when_b_is_recommended(tmp_path, monkeypatch):
+def test_the_selected_case_file_pair_is_the_one_uploaded(tmp_path, monkeypatch):
     config, store = cfg(), Store()
     longform, short = clips(tmp_path)
     approve_preflight(monkeypatch, tmp_path, selected_label="A")
 
     class ReviewedA(Publisher):
         def publish(self, path, title, description, privacy, **kwargs):
-            package = kwargs["packaging"]
-            assert package["recommended_pair"] == "B"
             assert kwargs["selected_label"] == "A"
-            assert title == package["packaging_pairs"][0]["title"]
+            assert title == kwargs["pairs"]["A"]["title"] == "Case-file title A"
+            assert "packaging_pairs" not in kwargs["packaging"]
             if Path(path).name == "longform.mp4":
-                assert Path(kwargs["thumbnail"]).name == "A.png"
+                assert Path(kwargs["thumbnail"]).name == "A.jpg"
             return super().publish(path, title, description, privacy, **kwargs)
 
     adapter = ReviewedA()
