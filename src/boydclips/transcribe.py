@@ -11,6 +11,7 @@ Video is only ever downloaded for the handful of minutes we actually publish.
 
 from __future__ import annotations
 
+import dataclasses
 import glob
 import hashlib
 import json
@@ -324,6 +325,15 @@ CASE_WORD_FIXES: dict[str, tuple[tuple[float, str, str], ...]] = {
 }
 
 
+def _retext(word: Any, text: str) -> Any:
+    """`word` with new text and every other field kept. The fixes also run
+    on hearing_asr's words (short_align.AWord: end, sentence end, measured
+    flags); rebuilding them as a bare Word dropped all of that."""
+    if dataclasses.is_dataclass(word) and not isinstance(word, type):
+        return dataclasses.replace(word, w=text)
+    return Word(t=word.t, w=text)
+
+
 def apply_phrase_fixes(words: list[Word]) -> tuple[list[Word], int]:
     """Correct known mistranscriptions in place, preserving timing.
 
@@ -349,17 +359,23 @@ def apply_phrase_fixes(words: list[Word]) -> tuple[list[Word], int]:
                     while orig and orig[-1] in ".,?!:;":
                         tail = orig[-1] + tail
                         orig = orig[:-1]
-                    words[i + k] = Word(t=words[i + k].t, w=rt[k] + tail)
+                    words[i + k] = _retext(words[i + k], rt[k] + tail)
                 fixed += 1
     return words, fixed
 
 
-def apply_case_phrase_fixes(video_id: str, words: list[Word]) -> tuple[list[Word], int]:
+def apply_case_phrase_fixes(video_id: str, words: list[Word],
+                            time_tol: float = 0.001) -> tuple[list[Word], int]:
     """Apply source-verified fixes for one video while retaining word starts.
 
     A shorter correction leaves the final spurious ASR token empty.  The word
     list and every retained token timestamp therefore keep their original
     indices; caption consumers already ignore empty tokens.
+
+    `time_tol`: how far a word may start from a CASE_WORD_FIXES time. The
+    fixes pin caption tokens (exact); hearing_asr's words of the same
+    utterance start up to ~1.4 s earlier, so it passes a wider tolerance -
+    the original token must still match exactly.
     """
     fixes = CASE_PHRASE_FIXES.get(video_id, {})
     if not words:
@@ -374,13 +390,14 @@ def apply_case_phrase_fixes(video_id: str, words: list[Word]) -> tuple[list[Word
                 continue
             replacement = rt + [""] * (n - len(rt))
             for k, token in enumerate(replacement):
-                words[i + k] = Word(t=words[i + k].t, w=token)
+                words[i + k] = _retext(words[i + k], token)
             fixed += 1
     for source_t, wrong, right in CASE_WORD_FIXES.get(video_id, ()):
-        for i, word in enumerate(words):
-            if abs(word.t - source_t) < 0.001 and word.w == wrong:
-                words[i] = Word(t=word.t, w=right)
-                fixed += 1
+        near = [i for i, word in enumerate(words) if abs(word.t - source_t) < time_tol and word.w == wrong]
+        if near:
+            i = min(near, key=lambda k: abs(words[k].t - source_t))
+            words[i] = _retext(words[i], right)
+            fixed += 1
     return words, fixed
 
 

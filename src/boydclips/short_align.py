@@ -16,6 +16,11 @@ by the local offset of their matched neighbours. When too few words match the
 whole region falls back to ONE per-stream offset (the median), and says so.
 
 The caption TEXT is untouched: only the times move.
+
+Words that arrive from hearing_asr (AWord.asr: the recogniser's own words for
+the case window, and the few caption words it listened for and did not hear)
+are not aligned again: they keep their times, punctuation and turn hints, and
+a region made only of them needs no audio pass at all.
 """
 from __future__ import annotations
 
@@ -47,17 +52,49 @@ class AWord:
     measured and `aligned` False says nothing about the audio (2026-09-29
     audit: payoff_editor._mumbled read every word outside the ~95 s region
     as unheard and hid 126 of 196 lines of the nurse hearing's earlier
-    catch - "So, what type of drugs?" - from the brain)."""
+    catch - "So, what type of drugs?" - from the brain).
+    `turn_hint`: a caption '>>' turn marker mapped onto this heard word
+    (hearing_asr.merge_window) - a weak hint that a new speaker may start
+    here; the marker itself is never text.
+    `asr`: the word comes from hearing_asr - the recogniser's own word
+    (aligned) or a caption word it listened for and did not hear (not
+    aligned). align_region leaves such words as they are."""
     t: float
     w: str
     e: float | None = None
     aligned: bool = False
     sent_end: bool = False
     measured: bool = True
+    turn_hint: bool = False
+    asr: bool = False
 
 
 def _ntok(text: str) -> list[str]:
     return re.findall(r"[a-z0-9']+", str(text).lower().replace("’", "'"))
+
+
+# Titles a recogniser punctuates like a sentence end ("Ms. Garcia, ..."). A
+# one-word "sentence" is settled as a whole answer by diarize, so "Ms." must
+# not be one.
+_ABBREV = frozenset({"mr.", "mrs.", "ms.", "dr.", "jr.", "sr.", "st.", "vs.", "v.", "mt.", "ft.", "lt.",
+                     "sgt.", "det.", "ofc.", "gov.", "rep.", "sen.", "hon.", "prof."})
+_END_RE = re.compile(r"[.?!][\"')\]]*$")
+
+
+def ends_sentence(text: str) -> bool:
+    """The token closes a sentence: it ends in . ? or ! (a closing quote or
+    bracket may follow) and is not a title abbreviation like "Ms."."""
+    tok = str(text).strip()
+    if not _END_RE.search(tok):
+        return False
+    return tok.lower().strip("\"')]") not in _ABBREV
+
+
+def pre_aligned(w: Any) -> bool:
+    """A word hearing_asr already listened for (AWord.asr): timed on the
+    audio, or kept from the captions because the recogniser heard nothing
+    there. Aligning it again would only re-guess what was measured."""
+    return bool(getattr(w, "asr", False))
 
 
 def _aligner():
@@ -126,7 +163,7 @@ def match(words: Sequence[Any], idx: Sequence[int], heard: Sequence[dict[str, An
         for p, q in zip(range(i0, i1), range(j0, j1)):
             h = heard[b_own[q]]
             spans.setdefault(a_own[p], []).append((float(h["s"]), float(h["e"])))
-            ends[a_own[p]] = bool(re.search(r"[.?!][\"')\]]*$", str(h["w"]).strip()))
+            ends[a_own[p]] = ends_sentence(str(h["w"]))
     out: dict[int, tuple[float, float]] = {}
     for i in idx:
         toks = _ntok(strip_caption_artifact(words[i].w))
@@ -151,8 +188,10 @@ def apply(words: Sequence[Any], idx: Sequence[int], matched: dict[int, tuple[flo
         summary.update(median_delta_s=round(statistics.median(ds), 3),
                        p95_abs_delta_s=round(sorted(abs(d) for d in ds)[min(len(ds) - 1, int(0.95 * len(ds)))], 3),
                        max_abs_delta_s=round(max(abs(d) for d in ds), 3))
-    # words outside the region were never listened to: not "unheard"
-    out = [AWord(float(w.t), w.w, getattr(w, "e", None), measured=False) for w in words]
+    # words outside the region were never listened to: not "unheard" - except
+    # words heard before they got here (hearing_asr), which keep what they are
+    out = [_kept(w) if pre_aligned(w) else AWord(float(w.t), w.w, getattr(w, "e", None), measured=False)
+           for w in words]
     if rate < min_match:
         off = statistics.median(deltas.values()) if len(deltas) >= 10 else 0.0
         for i in idx:
@@ -182,18 +221,44 @@ def apply(words: Sequence[Any], idx: Sequence[int], matched: dict[int, tuple[flo
     return out, summary
 
 
+def _kept(w: Any) -> AWord:
+    """A copy of a word hearing_asr listened for, every field kept."""
+    e = getattr(w, "e", None)
+    return AWord(float(w.t), str(w.w), None if e is None else float(e), bool(getattr(w, "aligned", False)),
+                 bool(getattr(w, "sent_end", False)), bool(getattr(w, "measured", True)),
+                 bool(getattr(w, "turn_hint", False)), True)
+
+
 def align_region(source: Path, offset: float, words: Sequence[Any], region: tuple[float, float],
                  work_dir: Path, size: str = DEFAULT_MODEL) -> tuple[list[AWord], dict[str, Any]]:
     """Measured word times for every caption word inside `region` (source
-    seconds). Returns (all words, summary)."""
+    seconds). Returns (all words, summary).
+
+    Words hearing_asr already listened for (pre_aligned) are kept as they
+    are; when the region holds nothing else, no audio is extracted and no
+    model runs."""
     a, b = float(region[0]), float(region[1])
-    idx = [i for i, w in enumerate(words) if a <= float(w.t) <= b]
+    inside = [i for i, w in enumerate(words) if a <= float(w.t) <= b]
+    idx = [i for i in inside if not pre_aligned(words[i])]
+    if not idx:
+        n = sum(1 for i in inside if _ntok(strip_caption_artifact(words[i].w)))
+        return [_kept(w) if pre_aligned(w) else AWord(float(w.t), w.w, getattr(w, "e", None), measured=False)
+                for w in words], {
+            "words": n, "matched": n, "match_rate": 1.0 if n else 0.0, "median_delta_s": 0.0,
+            "p95_abs_delta_s": 0.0, "max_abs_delta_s": 0.0, "fallback": False, "pre_aligned": len(inside),
+            "method": "words heard on the source audio by the hearing ASR (hearing_asr); not re-aligned",
+            "region": [round(a, 3), round(b, 3)], "aligner": "none (words already measured)", "aligner_words": 0}
     wav = extract_audio(source, a - offset, b - a, Path(work_dir) / "align_region.wav")
     heard = [dict(h, s=float(h["s"]) + a, e=float(h["e"]) + a) for h in align_media(wav, size)]
-    matched = match(words, idx, heard)
+    # matched over EVERY word of the region, so the words already heard
+    # anchor the few that are not (2026-09-29: a lone caption "all" matched
+    # freely took an aligner "all" a minute later, and keeping the stream
+    # chronological then pushed every word in between past it)
+    wanted = set(idx)
+    matched = {i: v for i, v in match(words, inside, heard).items() if i in wanted}
     out, summary = apply(words, idx, matched)
     summary.update(region=[round(a, 3), round(b, 3)], aligner=f"faster-whisper {size}",
-                   aligner_words=len(heard))
+                   aligner_words=len(heard), pre_aligned=len(inside) - len(idx))
     try:
         wav.unlink()
     except OSError:

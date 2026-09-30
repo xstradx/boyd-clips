@@ -891,6 +891,22 @@ class Pipeline:
             if offset > lf_start or offset + info["duration_s"] < lf_end:
                 raise ValueError("resumed source does not cover the full hearing render window")
 
+        # The hearing's own words from the audio (local faster-whisper large-v3) replace the
+        # YouTube auto-captions inside the render window: the captions misheard "meth and
+        # vitamins" as "math and veteran", carry no speakers and lag the sound (Of3WRJrWw0U:6925,
+        # 2026-09-29). Captions still fill words whisper never heard. Recorded, never silent.
+        if self.cfg.get("analysis.hearing_asr.enabled", True):
+            from . import hearing_asr
+            try:
+                transcript, asr_rec = hearing_asr.hearing_transcript(
+                    transcript, source, offset, max(lf_start, offset),
+                    min(lf_end, offset + render.probe_duration(source)), cache_dir=work / "asr")
+            except Exception as exc:  # noqa: BLE001 - the captions stand
+                asr_rec = {"used": False, "error": f"{type(exc).__name__}: {exc}"}
+                log.warning("  hearing_asr: FAILED (%s) - captions stand", exc)
+            self._manifest_transcript = {**_transcript_provenance(transcript),
+                                         "hearing_asr": {k: v for k, v in asr_rec.items() if k != "listened_again"}}
+
         if workflow == "short_only":
             return self._produce_short_only(docket, case, story_case, case_key,
                                             transcript, source, offset, review_dir, sh_cfg)

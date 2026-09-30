@@ -584,18 +584,40 @@ def _majority_fill(labels: dict[int, str], group: Sequence[int], top: str,
     return changed
 
 
+def _turn_start(w: Any) -> bool:
+    """A possible turn change before this word: a caption '>>' marker, or the
+    hint hearing_asr left where such a marker mapped onto a heard word (the
+    heard words carry no '>>' text). Used only to SPLIT runs - it never
+    names a speaker (the one-speaker-per-'>>'-turn step reads text markers
+    alone)."""
+    return ">>" in str(w.w) or bool(getattr(w, "turn_hint", False))
+
+
+def _ends(w: Any) -> bool:
+    """A sentence ends after this word: the aligner / recogniser marked one,
+    or the token carries . ? ! - but not a title like "Ms." (the recogniser
+    punctuates "Ms. Garcia", and a one-word "Ms." sentence would be settled
+    as a whole answer below)."""
+    from .short_align import ends_sentence
+    text = str(w.w).strip()
+    if re.search(r"[.?!][\"')\]]*$", text):
+        return ends_sentence(text)          # a punctuated token: its punctuation decides
+    return bool(getattr(w, "sent_end", False))
+
+
 def _breath_groups(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
     """Runs of words joined by < 0.12 s of silence. A '>>' caption turn
     marker always starts a new run: the aligner often gives zero gap across
     a turn, and one run spanning it let the next speaker's majority relabel
     the last words of the previous one (crowbar 2ke8yWbgfnk:5258, 2026-09-28:
     the defendant's "to get something to eat." joined to Boyd's ">> No, you
-    used a crowbar..." and was captioned on her side)."""
+    used a crowbar..." and was captioned on her side). A heard word's
+    turn_hint (the marker mapped onto hearing_asr's words) splits the same way."""
     groups: list[list[int]] = []
     prev_end = None
     for i in idx:
         t0 = float(words[i].t)
-        if groups and prev_end is not None and t0 - prev_end < 0.12 and ">>" not in str(words[i].w):
+        if groups and prev_end is not None and t0 - prev_end < 0.12 and not _turn_start(words[i]):
             groups[-1].append(i)
         else:
             groups.append([i])
@@ -615,8 +637,7 @@ def _sentences(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
     cur: list[int] = []
     for n, i in enumerate(idx):
         cur.append(i)
-        if (getattr(words[i], "sent_end", False) or re.search(r"[.?!]$", str(words[i].w))
-                or n == len(idx) - 1):
+        if _ends(words[i]) or n == len(idx) - 1:
             out.append(cur)
             cur = []
     return out
@@ -632,7 +653,13 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     (split_third_voice), then the lips alone where no
     speech window covers a word, then one speaker per '>>' turn by majority.
     A diarisation failure is recorded (record["diarization"]["error"]) and the
-    lips carry the attribution alone - it is never silently skipped."""
+    lips carry the attribution alone - it is never silently skipped.
+
+    `words` may be hearing_asr's heard words (every one measured and aligned,
+    punctuated by the recogniser): their sentence ends drive the
+    one-speaker-per-sentence step, and a caption '>>' survives on them only
+    as turn_hint, which splits breath groups and lock units but never
+    relabels a turn."""
     import numpy as np
     att = Attribution()
     rec: dict[str, Any] = {"region": [round(region[0], 3), round(region[1], 3)]}
@@ -723,11 +750,10 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     # ma'am." into Boyd's "All right." on X4fifbLpvYs:4400)
     kept_locks, unit = set(), []
     for n, i in enumerate(idx):
-        if unit and ">>" in str(words[i].w):
+        if unit and _turn_start(words[i]):
             unit = []
         unit.append(i)
-        if (getattr(words[i], "sent_end", False) or re.search(r"[.?!]$", str(words[i].w))
-                or n == len(idx) - 1 or ">>" in str(words[idx[n + 1]].w)):
+        if _ends(words[i]) or n == len(idx) - 1 or _turn_start(words[idx[n + 1]]):
             for lab in (BOYD, DEFENDANT):
                 mine = [j for j in unit if j in locked and labels[j] == lab]
                 if len(mine) > len(unit) / 2:
@@ -754,7 +780,8 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
     settled: set[int] = set()
     for sentence in _sentences(words, idx):
         known = [labels[j] for j in sentence if labels[j] != UNKNOWN]
-        if len(sentence) == 1 and known and re.search(r"[.?!]$", str(words[sentence[0]].w)):
+        if len(sentence) == 1 and known and _ends(words[sentence[0]]) \
+                and re.search(r"[.?!][\"')\]]*$", str(words[sentence[0]].w).strip()):
             settled.add(sentence[0])
         # only a real sentence: a run the aligner never punctuated is not one
         if 3 <= len(sentence) <= 20 and known:
