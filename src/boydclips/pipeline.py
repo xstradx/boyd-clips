@@ -187,6 +187,21 @@ def _banger_plan_cfg(sh_cfg: dict[str, Any]) -> dict[str, Any]:
     return pcfg
 
 
+def widen_to_banger(windows: list, banger: dict | None, max_lead_s: float = 150.0) -> tuple[list, float]:
+    """(windows, seconds widened). A banger that starts up to `max_lead_s` BEFORE the
+    first sitting belongs to this hearing (the segmenter started it late): pull the
+    first sitting back to 5 s before it. oL6lV6gCyOc:5182 was refused for this."""
+    if not windows or not banger or banger.get("start_s") is None:
+        return windows, 0.0
+    b0 = float(banger["start_s"])
+    lead = float(windows[0][0]) - b0
+    if not 0.0 < lead <= max_lead_s:
+        return windows, 0.0
+    new0 = max(0.0, b0 - 5.0)
+    widened = float(windows[0][0]) - new0
+    return [(new0, windows[0][1])] + [tuple(w) for w in windows[1:]], widened
+
+
 def short_measured_region(case: dict[str, Any], offset: float, src_len: float, pre_start: float,
                           pre_end: float, pcfg: dict[str, Any], brain_edit: bool = True) -> tuple[float, float]:
     """The source span whose words are timed on the audio, attributed to a
@@ -756,6 +771,17 @@ class Pipeline:
             boundary_cap = next_start - 1.0
             windows[-1] = (final_start, boundary_cap)
 
+        # A banger that starts shortly BEFORE the case's recorded start belongs to
+        # this hearing - the segmenter started it late. oL6lV6gCyOc:5182 (2026-09-29
+        # audit): a score-6 banger began 86 s before the window and the Short was
+        # refused ("its opening line is not in the hearing"). Widen the first
+        # sitting back to the banger (bounded) instead of refusing it; the case
+        # key is unchanged.
+        windows, widened = widen_to_banger(list(windows), case.get("banger"),
+                                           float(self.cfg.get("analysis.banger_finder.max_lead_in_s", 150.0)))
+        if widened:
+            log.info("  case window widened %.0f s back to the banger's opening line", widened)
+
         # Packaging runs AFTER the sittings are merged, not before.
         #
         # It used to run first, so `package()` only ever saw the first sitting
@@ -787,7 +813,9 @@ class Pipeline:
         lf_max = float(lf_cfg.get("max_duration_s", 1200))
         if sum(e - s for s, e in lf_windows) > 1.5 * lf_max and banger.get("start_s") is not None:
             b0, b1 = float(banger["start_s"]), float(banger.get("end_s") or banger["start_s"])
-            lo, hi = max(lf_windows[0][0], b0 - 300.0), min(lf_windows[-1][1], b1 + 600.0)
+            # 900 s back: the Short editor sees 900 s before the moment (payoff_editor
+            # story_lookback_s); 300 s cut the catch off a merged hearing
+            lo, hi = max(lf_windows[0][0], b0 - 900.0), min(lf_windows[-1][1], b1 + 600.0)
             log.info("  case: window %.0f s is merged hearings - keeping %s-%s around the banger",
                      sum(e - s for s, e in lf_windows), hhmmss(lo), hhmmss(hi))
             lf_windows = [(lo, hi)]
