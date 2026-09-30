@@ -23,6 +23,17 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   (skips IDs already in captions/; yt-dlp never writes done.txt on --skip-download); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
 
 ## House long-form pipeline (2026-09-30; spec/HOUSE_EDIT.md)
+- GOAL (Nathan 2026-09-30): "when it runs and makes a video by yourself I need to make sure it's good" - fix the
+  pipeline's judgment, prove it on a clean re-run, never just patch the video in front of you.
+- 2026-09-30 afternoon: natural look is the only look (b74d28e), effects quieter and softer (01bb9e9), team slop audit
+  (29 verified findings) applied (1e72269, ac18c39): fewer planner rules, 4 intro beats, optional note/second quote,
+  dead code gone, plan "cuts" for repeats/paperwork, intro "vo_file" for Nathan's recorded take. Planner gets an
+  editor pass (brain call 1b) that judges the draft as a whole video and revises it.
+- Current case 8BpyYIAS6b8:5127 (stolen car, never posted): plan out/review/2024-07-09_8BpyYIAS6b8_5127_house,
+  hand-edited plan kept as EDIT_PLAN.json.bak-*; being re-planned from scratch to prove the editor pass. Its render in
+  D:\Boyd Clips\house_work predates the look/sound/narration changes - re-render after the plan is proven.
+  Narration: every AI TTS voice sounded fake to Nathan; he records the line, ElevenLabs speech-to-speech converts it
+  (ElevenLabs paid plan since 2026-09-30). Short rendered (out/review/..._5127_short_only), not uploaded.
 - Jumpsuit case 3S7qk31dXdU:1 re-rendered after three reviews: `D:\Boyd Clips\house_work\2023-07-18_3S7qk31dXdU_1_house\
   house_longform_v2.mp4` (609.9 s, -14.1 LUFS, LRA 3.3, TP -4.3; body -14.0, intro -14.8; 0 QC issues; no one-frame
   brightness spike in the body). NOT uploaded. The E2E's first final (house_longform.mp4) is kept beside it.

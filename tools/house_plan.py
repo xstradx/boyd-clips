@@ -992,6 +992,9 @@ def check_intro_sources(intro: dict, words: list[dict], plan: dict, n: Notes):
     for where, t in claims:
         low = " ".join(norm_tokens(t, lone_one=False))
         for num in sorted(numbers_in(t, lone_one=False) & upto):
+            # "STATE: 10 YEARS" / "his lawyer asks for seven" is an offer, not the maximum stated flat
+            if re.search(r"\b(state|lawyer|defense|asks?|wants?|recommend\w*|offer\w*)\b", low):
+                continue
             if not re.search(rf"\b(up to|as much as|max|maximum|at most) {num}\b", low):
                 n.blockers.append(f"intro {where} {t!r} shows {num} flat, but the hearing says \"up to {num}\" - say up to")
     date_nums = numbers_in(intro.get("date", "").replace(",", " "))
@@ -1368,6 +1371,39 @@ Speaker labels are rough (from lip movement: lawyers and the prosecutor are ofte
 low-confidence word: never put it on screen or in the narration.
 {transcript}
 """
+
+
+# ============================================================ brain call 1b: the editor pass
+# Nathan 2026-09-30: "I'm not talking about just this video I'm talking about when it runs and makes a video by
+# yourself I need to make sure it's good". The draft plan is reviewed once as a whole video - judgment, not a
+# checklist - before captions and placement. The editor sees the same field instructions as the planner.
+EDIT_BRIEF = """You are the senior editor of Texas Trial Tracker. A junior editor planned a long-form video of one Judge
+Stephanie Boyd hearing; you get their plan, the case file and the transcript. Before anything is rendered, watch the
+video in your head the way a stranger on YouTube would - cold open, channel sting, the case-file intro with its
+narration, the hearing, the outro - and make it better. The owner's words: "remember you're telling a story with your
+editing", "don't just add stuff", "if you can make the video more entertaining then always go ahead and do that", and
+the narration should be "short and to the point with some personality".
+
+Things a good editor notices (judge the whole video, not a checklist):
+- Does the opening make you want to keep watching? The cold open and the narration should set up a question the
+  hearing pays off - the cold open must not give away what the narration then teases.
+- Is the narration how a person would tell a friend about this case? Plain words, not court language.
+- Does every overlay, page and pop-up tell you something the footage and captions don't? Cut what just repeats the
+  caption on screen, explains in jargon, or decorates.
+- Does the climax land clean, on a face, or is it buried under graphics?
+- Where does it drag? A stretch that only repeats what the viewer already saw (the same conditions read again for a
+  second case) or is pure paperwork (cause numbers, appeal forms) can be left out with "cuts". Otherwise the hearing
+  plays in order - it is real court, not a montage.
+- Do the intro papers read like evidence that matters to this story, or like filler?
+
+Every fact on screen and in the narration must still be said in the hearing (or a record) - keep the plan's sources
+honest when you change something. Return the whole revised plan in the same shape, and in "editor_notes" say in a few
+plain sentences what you changed and why. If the plan is already good, change little."""
+
+EDIT_SCHEMA = json.loads(json.dumps(PLAN_SCHEMA))
+EDIT_SCHEMA["properties"]["editor_notes"] = STR
+EDIT_SCHEMA["required"].append("editor_notes")
+
 
 
 def brain_backend():
@@ -1803,6 +1839,8 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     add("")
     add(f"STORY (body {cap['dur']:.0f} s = {fmt_t(cap['dur'])} after silence trims; edit {plan['edit'][0]:.1f}-{plan['edit'][1]:.1f})")
     add(f"  edit: {plan.get('edit_why', '')}")
+    if plan.get("editor_notes"):
+        add(f"  editor pass: {plan['editor_notes']}")
     for a, b, beat, what in plan.get("story", []):
         add(f"  {beat:10s} {a:7.1f}-{b:7.1f}  body {fmt_t(out_of(a))}  {what}")
     c0, c1 = plan["cold_open"]
@@ -1984,6 +2022,7 @@ def main(argv=None) -> int:
     ap.add_argument("house_dir", type=Path)
     ap.add_argument("--out", default="EDIT_PLAN.json", help="plan file (relative to the house dir)")
     ap.add_argument("--no-brain-captions", action="store_true", help="skip brain call 2 (caption fixes)")
+    ap.add_argument("--no-editor", action="store_true", help="skip brain call 1b (the editor pass over the draft)")
     ap.add_argument("--reuse-brain", action="store_true",
                     help="reuse the brain answers saved in _plan_check/ from an earlier run (no model calls)")
     ap.add_argument("--replan", action="store_true",
@@ -2077,8 +2116,40 @@ def main(argv=None) -> int:
             n2.changes.insert(0, f"brain repair round answered {len(n.blockers)} blockers: {n.blockers}")
             if len(n2.blockers) <= len(n.blockers):
                 plan, n = plan2, n2
+                plan["_repaired"] = True
             else:
                 n.warnings.append("the brain's repair made things worse; kept the first plan")
+    b_cur = b2 if plan.pop("_repaired", False) else b1
+    if not a.no_editor:                                    # 1b. the editor pass: the whole video, judged once
+        ed_user = user + "\n\n=== THE JUNIOR EDITOR'S PLAN (revise it) ===\n" + json.dumps(b_cur, indent=1)
+        if n.warnings:                                     # what the checks measured - information, not orders
+            ed_user += ("\n\n=== WHAT THE CHECKS MEASURED ON THIS DRAFT (information, not orders) ===\n" +
+                        "\n".join(f"- {x}" for x in n.warnings))
+        be = call("house_edit_review", system + "\n\n" + EDIT_BRIEF, ed_user, EDIT_SCHEMA, "brain_edit_review.json")
+        if be is None:
+            n.warnings.append("editor pass skipped: no saved answer for these exact inputs")
+        else:
+            notes = be.pop("editor_notes", "")
+            plan_e = assemble(prep, be, date)
+            ne = run_checks(plan_e, words, extra_names)
+            if ne.blockers:                                # the editor fixes its own slips once; never thrown away
+                rep_user = (ed_user + "\n\n=== YOUR REVISED PLAN ===\n" + json.dumps(be, indent=1) +
+                            "\n\n=== PROBLEMS THE CHECKS FOUND (fix every one; keep your edits otherwise) ===\n" +
+                            "\n".join(f"- {x}" for x in ne.to_brain()))
+                be2 = call("house_edit_repair", system + "\n\n" + EDIT_BRIEF, rep_user, EDIT_SCHEMA,
+                           "brain_edit_repair.json")
+                if be2 is not None:
+                    notes = be2.pop("editor_notes", "") or notes
+                    plan_e2 = assemble(prep, be2, date)
+                    ne2 = run_checks(plan_e2, words, extra_names)
+                    if len(ne2.blockers) <= len(ne.blockers):
+                        plan_e, ne = plan_e2, ne2
+            if len(ne.blockers) <= len(n.blockers):
+                plan, n = plan_e, ne
+                plan["editor_notes"] = notes
+            else:
+                n.warnings.append(f"the editor pass left more blockers ({ne.blockers}); kept the draft plan. "
+                                  f"Its notes: {notes}")
     vo_est = plan["intro"].get("_vo_est_s", 0.0)
     finalize_sources(plan)
 
