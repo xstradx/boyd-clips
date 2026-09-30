@@ -898,6 +898,7 @@ class Pipeline:
         # The Short is edited BEFORE the titles: one plan. The packaging sells
         # the story the Short's edit tells (its question, hook and payoff); the
         # Short needs nothing from the package but its title, set after.
+        story_case = self._with_case_file(review_dir, case_key, docket.video_id, source, offset, story_case)
         self._short_banger(source, offset, story_case, case_key, {"short_title": ""}, review_dir,
                            sh_cfg, crop, bg_crop, transcript, result)
 
@@ -1076,6 +1077,7 @@ class Pipeline:
         crop = render.detect_content_crop(source) if short_cfg.get("autocrop", True) else None
         bg_crop = crop or (render.detect_content_crop(source, min_agreement=0.25)
                            if short_cfg.get("autocrop", True) else None)
+        short_case = self._with_case_file(review_dir, case_key, docket.video_id, source, offset, short_case)
         self._short_banger(source, offset, short_case, case_key, pkg, review_dir,
                           short_cfg, crop, bg_crop, transcript, result)
         if not result.get("short"):
@@ -1233,6 +1235,39 @@ class Pipeline:
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - recorded, the renders stand
             log.error("  case package failed (recorded; renders stand): %s: %s", type(exc).__name__, exc)
             result["case_package"] = {"error": f"{type(exc).__name__}: {exc}"[:2000]}
+
+    def _with_case_file(self, review_dir: Path, case_key: str, video_id: str, source: Path, offset: float,
+                        case: dict[str, Any]) -> dict[str, Any]:
+        """The whole-hearing CASE_FILE.md, written BEFORE the Short edit so the editor
+        cuts from the story, not from one scored moment (2026-09-29: the nurse Short
+        came out 19 s and missed the hook's second sentence until the story was known).
+        The same file then feeds the thumbnails (run_after_render reuses it). Non-fatal:
+        without it the editor works as before."""
+        if not self.cfg.get("packaging.case_package.enabled", True):
+            return case
+        import importlib.util
+        try:
+            spec = importlib.util.spec_from_file_location("package_case", Path(__file__).resolve().parents[2]
+                                                          / "tools" / "package_case.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            review_dir = Path(review_dir)
+            review_dir.mkdir(parents=True, exist_ok=True)
+            (review_dir / "package_input.json").write_text(json.dumps({
+                "case_key": case_key, "video": video_id, "section": str(source), "offset": float(offset),
+                "short_plan": str(review_dir / "short_plan.txt"),
+                "transcript": str(Path(__file__).resolve().parents[2] / "work" / video_id
+                                  / f"{video_id}.transcript.json")}, indent=1), encoding="utf-8")
+            cf = mod._package_dir(review_dir) / "CASE_FILE.md"
+            if not cf.is_file():
+                mod.casefile(review_dir)
+            text = cf.read_text(encoding="utf-8") if cf.is_file() else ""
+            if text:
+                log.info("  case file -> Short editor (%d chars)", len(text))
+                return {**case, "case_file": text}
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - the Short still edits without it
+            log.warning("  case file unavailable for the Short edit: %s: %s", type(exc).__name__, exc)
+        return case
 
     def _copy_review_package(self, review_dir: Path, result: dict[str, Any]) -> dict[str, Any]:
         """Best-effort copy of the finished review files to the desktop inbox.
@@ -1560,6 +1595,8 @@ class Pipeline:
         rec["transcript_plan"] = {"ok": pre.ok, "refusal": pre.refusal, "duration_s": round(pre.duration_s, 3)}
         if not pre.ok:
             return hold(pre.refusal, pre)
+        if not case.get("banger") and pre.banger:
+            case = {**case, "banger": pre.banger}          # the case file's anchor (not stored)
         src_len = render.probe_duration(source)
         lo, hi = short_measured_region(case, offset, src_len, pre.segments[0].start_s,
                                        pre.segments[-1].end_s, pcfg, bool(sh_cfg.get("brain_edit", True)))

@@ -370,11 +370,8 @@ class Analyzer:
         if not examples:
             raise RuntimeError("no worked examples (research/rival_shorts/examples missing or empty) - "
                                "the example-driven edit cannot run")
-        payload = {"examples": examples,
-                   "moment": {k: banger.get(k) for k in ("flavour", "why", "exchange")},
-                   "lines": rows}
-        if previous_error:
-            payload["previous_cut_rejected_because"] = previous_error
+        # the case file first, the rival examples last (payoff_editor.edit_payload)
+        payload = payoff_editor.edit_payload(case, rows, examples, previous_error)
         return self._complete("short_edit", payoff_editor.EDIT_VERSION, payoff_editor.EDIT_PROMPT,
                               json.dumps(payload, ensure_ascii=False), payoff_editor.EDIT_SCHEMA)
 
