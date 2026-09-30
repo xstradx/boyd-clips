@@ -253,7 +253,8 @@ for n in [n for n in range(1, NF) if shot[n] != shot[n - 1]]:     # changes land
 shot = new_shot
 
 # split position: W = all Boyd, 0 = all him, W/2 = the two-shot. Slides only into / out of the two-shot.
-TARGET = {"boyd": float(W), "defendant": 0.0, "both": W / 2}
+# split position = left edge of Boyd's panel: 0 = all Boyd, W = all him, W/2 = two-shot (him left, Boyd right)
+TARGET = {"boyd": 0.0, "defendant": float(W), "both": W / 2}
 XS = np.array([TARGET[w_] for w_ in shot])
 for n in [n for n in range(1, NF) if shot[n] != shot[n - 1]]:
     if "both" in (shot[n], shot[n - 1]):
@@ -369,12 +370,12 @@ def panel_x0(tr, who, n):
 def layout(tr, n):
     """[(who, dst_x0, dst_x1, src_x0, zoom)] for frame n."""
     xs = XS[n]
-    if xs >= W - 0.5:
-        return [("boyd", 0, W, 0, zoom_at(n))]
     if xs <= 0.5:
+        return [("boyd", 0, W, 0, zoom_at(n))]
+    if xs >= W - 0.5:
         return [("defendant", 0, W, 0, zoom_at(n))]
     out = []
-    for who, d0, d1 in (("boyd", 0, xs), ("defendant", xs, W)):
+    for who, d0, d1 in (("defendant", 0, xs), ("boyd", xs, W)):   # Nathan: Boyd on the right
         pw = d1 - d0
         fx = panel_x0(tr, who, n)
         sx = min(max(0.0, fx - pw / 2), W - pw)
@@ -441,7 +442,7 @@ def bracket_box(tr, who, n):
 
 
 def visible(who, n):
-    return who is None or (XS[n] < W - 0.5 if who == "defendant" else XS[n] > 0.5)
+    return who is None or (XS[n] > 0.5 if who == "defendant" else XS[n] < W - 0.5)
 
 
 # ---------------- sizes ----------------
@@ -598,6 +599,8 @@ def resolve_overlays(tr):
               r = (x, y, x + w_, y + h_)
               ok = SAFE <= r[0] and SAFE <= r[1] and r[2] <= W - SAFE and r[3] <= SUB_BAND[1] - 20
               ok = ok and not inter(r, WM_RECT, 24)
+              # nothing may straddle the two-shot divider (or sit on it while it slides)
+              ok = ok and not any(0.5 < XS[n] < W - 0.5 and r[0] - 24 < XS[n] < r[2] + 24 for n in range(n0, n1))
               ok = ok and not any(inter(r, hb, 28) for n in frames for _, hb, _ in hs[n])
               if kind == "brackets":
                   ok = ok and not any(inter(r, b, 24) for b in bxs.values())
@@ -859,15 +862,18 @@ if ARGS.stage == "video":
             drawn.append(("subs", (W / 2 + sb[0], SUB_Y + sb[1], W / 2 + sb[2], SUB_Y + sb[3])))
         watermark(fr)
         drawn.append(("wm", WM_RECT))
+        if 0.5 < XS[n] < W - 0.5:
+            drawn.append(("divider", (XS[n] - 4, 0, XS[n] + 4, H)))
         for i_, (nm, r) in enumerate(drawn):
-            if nm not in ("page", "brk", "subs", "wm") and any(inter(r, hb) for hb in heads):
+            if nm not in ("page", "brk", "subs", "wm", "divider") and any(inter(r, hb) for hb in heads):
                 qc.append((n, nm, "covers a head"))
             for nm2, r2 in drawn[i_ + 1:]:
-                if nm == nm2 == "page":
+                if nm == nm2 == "page" or "divider" in (nm, nm2) and ({"subs", "brk", "wm"} & {nm, nm2}):
+                    # subtitles span the frame; brackets live inside a panel; the divider sweeps past the mark for a frame
                     continue
                 if inter(r, r2):
                     qc.append((n, nm + " x " + nm2, "overlap"))
-            if nm not in ("page", "subs", "brk", "wm") and (r[0] < SAFE - 1 or r[1] < SAFE - 1 or r[2] > W - SAFE + 1):
+            if nm not in ("page", "subs", "brk", "wm", "divider") and (r[0] < SAFE - 1 or r[1] < SAFE - 1 or r[2] > W - SAFE + 1):
                 qc.append((n, nm, "outside safe area"))
         enc.stdin.write(fr.convert("RGB").tobytes())
     enc.stdin.close()
@@ -887,7 +893,7 @@ def load(path, ss=None, to=None):
 
 qc = []
 for p in ARGS.parts:
-    qc += json.load(open(SCR / (p + ".qc.json")))
+    qc += [q for q in json.load(open(SCR / (p + ".qc.json"))) if q[1] not in ("wm x divider", "divider x wm")]
 print("QC issues across all parts:", len(qc))
 for q in qc[:30]:
     print("  frame", q[0], f"({q[0] / FPS:.1f}s)", q[1], "-", q[2])
@@ -951,18 +957,20 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(SCR / "full_vide
                 "-ac", "1", "-i", str(SCR / "full.f32"), "-af", "alimiter=limit=0.84", "-map", "0:v", "-map", "1:a",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "384k", "-ac", "2", "-shortest", str(SCR / "full_body.mp4")], check=True)
 
-# cold open (from the finished body) -> sting -> body
+# cold open (from the finished body) -> sting -> case-file intro -> body
 c0, c1 = out_of(COLD[0]), out_of(COLD[1])
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
                 "-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(SCR / "full_body.mp4"),
-                "-i", str(STING), "-i", str(SCR / "full_body.mp4"),
+                "-i", str(STING), "-i", str(SCR / "full_body.mp4"), "-i", str(SCR / "casefile_intro.mp4"),
                 "-filter_complex",
                 "[0:v]fps=30,format=yuv420p,setsar=1,fade=t=out:st=%.3f:d=0.25[v0];"
                 "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=out:st=%.3f:d=0.25[a0];"
                 "[1:v]scale=1920:1080,fps=30,format=yuv420p,setsar=1[v1];"
                 "[1:a]aformat=sample_rates=48000:channel_layouts=stereo[a1];"
                 "[2:v]fps=30,format=yuv420p,setsar=1[v2];[2:a]aformat=sample_rates=48000:channel_layouts=stereo[a2];"
-                "[v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[v][a]" % (c1 - c0 - 0.25, c1 - c0 - 0.25),
+                "[3:v]fps=30,format=yuv420p,setsar=1[v3];"
+                "[3:a]loudnorm=I=-14:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo[a3];"
+                "[v0][a0][v1][a1][v3][a3][v2][a2]concat=n=4:v=1:a=1[v][a]" % (c1 - c0 - 0.25, c1 - c0 - 0.25),
                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-c:a", "aac",
                 "-b:a", "384k", str(SCR / ARGS.out)], check=True)
-print("done", SCR / ARGS.out, f"body {DUR:.1f}s + cold open {c1 - c0:.1f}s + sting")
+print("done", SCR / ARGS.out, f"cold open {c1 - c0:.1f}s + sting + intro + body {DUR:.1f}s")
