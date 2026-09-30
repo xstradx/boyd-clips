@@ -202,7 +202,11 @@ def _briefs(c: dict, frames: dict) -> dict:
     styles = {
         "box": (f"STYLE: news-style boxed caption, deliberately different from a bottom band: the words sit in a SOLID "
                 f"bright-red rectangle TOP-LEFT (~45% width), white heavy rounded-bold sans-serif (Montserrat Black), "
-                f"1-2 lines, tilted -3 degrees. The defendant big; Boyd may appear smaller. "
+                f"1-2 lines, tilted -3 degrees. The defendant big. Boyd presides over Zoom from her own chambers: she "
+                f"may appear ONLY as a small clean inset panel of her own frame (input 2), top-right - never standing "
+                f"or sitting inside the courtroom, never on a bench, never beside the defendant. Only people who are "
+                f"in input 1 may appear in the scene, each with their own face (2026-09-29: a generated C put Boyd "
+                f"on a bench in the courtroom and changed the defendant's face). "
                 + (f"One thick red circle around: {c['key_detail']}." if c.get("key_detail") else "No circle.")),
         "stark": ("STYLE: stark close-up, deliberately different from a bottom band: the defendant's face and shoulders "
                   "fill the RIGHT 55% in natural colour; the rest is the real courtroom darkened and desaturated almost "
