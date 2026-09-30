@@ -694,13 +694,18 @@ _lut = _lut * 0.55 + (_lut * _lut * (3 - 2 * _lut)) * 0.45
 LUT = np.stack([np.clip(_lut * 1.03, 0, 1), _lut, np.clip(_lut * 0.96, 0, 1)], 1) * 255
 
 
+LUT32 = LUT.astype(np.float32).reshape(1, 256, 3)            # the per-channel curve, for cv2.LUT
+SAT = (1.1 * np.eye(3) - 0.1 / 3).astype(np.float32)         # lum + (a - lum) * 1.1 as one 3x3 transform
+VIG3 = np.repeat(VIGNETTE, 3, 2)
+GRAIN3 = [np.repeat(g, 3, 2) for g in GRAIN]
+
+
 def grade(img, n):
-    a = np.asarray(img.convert("RGB"))
-    a = np.stack([LUT[a[..., i], i] for i in range(3)], -1)
-    lum = a.mean(-1, keepdims=True)
-    a = lum + (a - lum) * 1.1
-    a = a * VIGNETTE + GRAIN[n % len(GRAIN)]
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+    a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), LUT32), SAT)
+    cv2.multiply(a, VIG3, dst=a)
+    cv2.add(a, GRAIN3[n % len(GRAIN3)], dst=a)
+    np.clip(a, 0, 255, out=a)
+    return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
 
 
 def tile(frame, who, z=1.0):
@@ -816,17 +821,24 @@ def draw_banner(fr, o, s):
     with_shadow(fr, typed_card(o["p"][0], s, o["s0"], 60, ACCENT, INK, int(x1 - x0)), (x0, y0), e)
 
 
+_SUBS = {}                                                   # caption text -> (layer cropped to its box, xy)
+
+
 def draw_subs(fr, s):
     for a, b, txt in subs:
         if a <= s < b:
             fnt = F(ARCH, 48, "Bold")
-            lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-            ImageDraw.Draw(lay).text((W / 2, SUB_Y), txt, font=fnt, fill=(0, 0, 0, 255), anchor="mm",
-                                     stroke_width=6, stroke_fill=(0, 0, 0, 255))
-            lay = lay.filter(ImageFilter.GaussianBlur(3))
-            ImageDraw.Draw(lay).text((W / 2, SUB_Y), txt, font=fnt, fill=INK + (255,), anchor="mm",
-                                     stroke_width=3, stroke_fill=(0, 0, 0, 255))
-            fr.alpha_composite(lay)
+            if txt not in _SUBS:
+                lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                ImageDraw.Draw(lay).text((W / 2, SUB_Y), txt, font=fnt, fill=(0, 0, 0, 255), anchor="mm",
+                                         stroke_width=6, stroke_fill=(0, 0, 0, 255))
+                lay = lay.filter(ImageFilter.GaussianBlur(3))
+                ImageDraw.Draw(lay).text((W / 2, SUB_Y), txt, font=fnt, fill=INK + (255,), anchor="mm",
+                                         stroke_width=3, stroke_fill=(0, 0, 0, 255))
+                bb = lay.getbbox()
+                _SUBS[txt] = (lay.crop(bb), bb[:2])
+            lay, xy = _SUBS[txt]
+            fr.alpha_composite(lay, xy)
             return fnt.getbbox(txt, anchor="mm")
     return None
 
@@ -882,7 +894,7 @@ if ARGS.stage == "video":
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     dec_t = SRC_T[r0] - 1 / FPS
     enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p",
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-threads", "4",
                             str(SCR / ARGS.out)], stdin=subprocess.PIPE)
     qc, frame = [], None
     for n in range(r0, r1):
