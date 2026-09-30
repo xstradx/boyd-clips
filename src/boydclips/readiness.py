@@ -512,7 +512,21 @@ def _require_case_package(data: dict[str, Any], *, require_images: bool = True,
                 raise ReadinessError(f"case-file package {key} uses the defendant's name")
     folder = Path(str(block["dir"]))
     missing = [name for name in CASE_PACKAGE_FILES if not (folder / name).is_file()]
-    pairs = {label: {"label": label, "title": title, "thumbnail_text": thumb} for label in "ABC"}
+    # three angles (2026-09-29): each slot is its own title + words; older packages share one
+    slots = block.get("slots") or {}
+    pairs = {label: {"label": label,
+                     "title": " ".join(str((slots.get(label) or {}).get("title") or title).split()),
+                     "thumbnail_text": " ".join(str((slots.get(label) or {}).get("thumb_text") or thumb).split())}
+             for label in "ABC"}
+    for label, pair in pairs.items():
+        if len(pair["title"]) > 100:
+            raise ReadinessError(f"case-file package {label} title exceeds YouTube's 100 characters")
+        for key in ("title", "thumbnail_text"):
+            if censor(pair[key]) != pair[key]:
+                raise ReadinessError(f"case-file package {label} {key} carries uncensored profanity")
+            for term in _name_terms(data.get("case") or {}):
+                if re.search(rf"\b{re.escape(term)}\b", pair[key], re.I):
+                    raise ReadinessError(f"case-file package {label} {key} uses the defendant's name")
     if missing:
         if not require_images and {"A.jpg", "B.jpg", "C.jpg"} <= set(missing):
             return {}, pairs

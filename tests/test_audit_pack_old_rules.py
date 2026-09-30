@@ -66,21 +66,25 @@ def test_package_case_censors_and_refuses_defendant_name(tmp_path):
     (review / "package_input.json").write_text(json.dumps(
         {"case_key": "x:1", "video": "x", "section": "s.mp4", "offset": 0.0,
          "short_plan": "p.txt", "transcript": "t.json"}), encoding="utf-8")
-    concepts = {"title": "He Told the Judge This Is Bullshit", "thumb_text": "THIS IS BULLSHIT",
-                "highlight": "BULLSHIT", "defendant": "man in orange", "key_detail": None,
-                "frames": {"A_defendant": None, "A_boyd": None, "B": None, "C": None},
-                "c_style": "box", "why_click": "x"}
+    concepts = {"defendant": "man in orange",
+                "A": {"angle": "the moment", "title": "He Told the Judge This Is Bullshit", "words": "THIS IS BULLSHIT",
+                      "highlight": "BULLSHIT", "quote": True, "defendant_frame": None, "boyd_frame": None},
+                "B": {"angle": "before / after", "title": "He Walked In Free", "left_label": "WALKED IN",
+                      "right_label": "LEFT CUFFED", "before_frame": None, "after_frame": None},
+                "C": {"angle": "the fact", "title": "Third Strike", "words": "THIRD STRIKE", "frame": None},
+                "why_click": {"A": "x", "B": "x", "C": "x"}}
     (out / "concepts.json").write_text(json.dumps(concepts), encoding="utf-8")
     plan = m.prepare(review)
     c = plan["concepts"]
     assert "BULLSHIT" not in c["thumb_text"].upper() and "bullshit" not in c["title"].lower()
-    assert c["thumb_text"].upper().endswith(c["highlight"].upper())    # highlight still a suffix
+    assert c["A"]["words"].upper().endswith(c["A"]["highlight"].upper())    # highlight still a suffix
     assert "bullshit" not in (out / "PLAN.json").read_text(encoding="utf-8").lower()
 
     (review / "manifest.json").write_text(json.dumps({"case": {"defendant_name": "Juan Delgado"}}),
                                           encoding="utf-8")
-    (out / "concepts.json").write_text(json.dumps({**concepts, "title": "Delgado Tells Judge Boyd No"}),
-                                       encoding="utf-8")
+    named = json.loads(json.dumps(concepts))
+    named["B"]["title"] = "Delgado Tells Judge Boyd No"
+    (out / "concepts.json").write_text(json.dumps(named), encoding="utf-8")
     try:
         m.prepare(review)
     except ValueError as exc:

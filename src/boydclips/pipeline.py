@@ -1201,7 +1201,11 @@ class Pipeline:
                         "TITLE + THUMBNAIL: refused - the case-file concept uses the defendant's name; "
                         "rerun: boyd package DIR --redo\n", encoding="utf-8")
                     raise ValueError("case-file concept uses the defendant's name; rewrite it")
-            result["case_package"] = {"title": title, "thumb_text": thumb_text,
+            # three angles, each its own Test & Compare pair (2026-09-29)
+            slot_pairs = {k: {"title": censor(" ".join(str(v["title"]).split())),
+                              "thumb_text": censor(" ".join(str(v["thumb_text"]).split()))}
+                          for k, v in (plan.get("slots") or {}).items()}
+            result["case_package"] = {"title": title, "thumb_text": thumb_text, "slots": slot_pairs,
                                       "dir": str(mod._package_dir(Path(review_dir))),
                                       "review_dir": str(Path(review_dir)),
                                       "mode": readiness.CASE_PACKAGE_MODE}
@@ -1398,9 +1402,12 @@ class Pipeline:
             files = [name for name in files if Path(name).stem not in ("A", "B", "C")]
             files += [str(pkg_dir / name) for name in pkg_images]
             approve = f'boyd package "{case_pkg.get("review_dir") or review_dir}" --approve'
+            slot_lines = [f"{k}: {censor(str(v['thumb_text']))}  |  {censor(str(v['title']))}"
+                          for k, v in (case_pkg.get("slots") or {}).items()]
             head = [
                 f"TITLE: {censor(str(case_pkg['title']).strip())}",
                 f"THUMBNAIL WORDS: {censor(str(case_pkg['thumb_text']).strip())}",
+                *slot_lines,
                 f"THUMBNAILS: A.jpg, B.jpg, C.jpg in {pkg_dir}"
                 + ("" if len(pkg_images) == 3 else f" - not generated yet ({approve}, spends image credits)"),
                 f"CASE FILE: {pkg_dir / 'CASE_FILE.md'}",

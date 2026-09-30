@@ -1,18 +1,29 @@
-"""Long-form title + thumbnail packaging, the method Nathan approved 2026-09-29.
+"""Long-form titles + thumbnails: THREE ANGLES, the method Nathan approved 2026-09-29.
 
     python tools/package_case.py casefile  REVIEW_DIR   # whole-hearing CASE_FILE.md + concepts.json
     python tools/package_case.py prepare   REVIEW_DIR   # pull the chosen frames, print the plan (free)
-    python tools/package_case.py generate  REVIEW_DIR --approve   # A/B/C images (spends image credits)
+    python tools/package_case.py generate  REVIEW_DIR --approve [--only A]   # images (spends credits)
 
 REVIEW_DIR is a finished Short's review folder (out/review/<date>_<vid>_<start>[_short_only]);
 everything is written to <REVIEW_DIR minus _short_only>_package/.
 
-Why (spec/SPEC.md §5, NATHAN_RULES R64/R65): the old packaging worked from one transcript
-window through fixed templates and scores, and made slop. This knows the whole case first,
-writes the title and 2-4 thumbnail words as ONE pair a normal person understands at a glance,
-and makes three different LOOKS: A two faces in the winner style, B the defendant alone,
-C a different style. Nothing here decides whether a thumbnail is good: before anything is shown
-to Nathan, a person (or the session) must honestly answer "would I click this?" (R65).
+Nathan on the handcuffs set (2026-09-29): "fire, i need every future thumbnail to come out like
+this ... kill the older version your version is it". What that version is:
+
+  1. Know the case first: CASE_FILE.md from the whole hearing plus frames actually looked at.
+  2. Three DIFFERENT angles, each its own title + words + real frames (A/B/C in YouTube's Test &
+     Compare are three pitches, not one pitch in three looks):
+       A  the moment  - defendant + Boyd, winner style, one line of words in the lower band
+                        (curly quotes when it is Boyd's exact line: "PLACE THE HANDCUFFS ON HIM")
+       B  before / after - two real frames side by side: how they walked in vs the consequence on
+                        camera (cuffs, deputy), one short label per panel on a solid strip
+       C  the fact    - stark close-up of the defendant, courtroom in black-and-white, the concrete
+                        shocking fact in a red box (COCAINE AND METH)
+  3. Real frames only. A face or an expression is never edited; if the look is wanted, find the
+     real moment where the person has it (nurse A: the real eyes-rolled-up frame at 7679).
+  4. Generate A first, look at it, then B and C. Judge every image as a stranger would, compare
+     each generated face with its source frame (FACECHECK.jpg), and fix small artefacts (a stray
+     period, a distracting background face) before anyone sees it (R65: only show what you'd click).
 """
 from __future__ import annotations
 
@@ -27,17 +38,20 @@ sys.path.insert(0, str(ROOT / "src"))
 
 WINNER = Path(r"D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg")
 PLAYBOOK = ROOT / "docs" / "reference" / "PACKAGING_PLAYBOOK.md"
+LQ, RQ = "\u201c", "\u201d"
+NL = "\n"
 
-CONCEPTS_SCHEMA = """{
-  "title": "plain YouTube title that tells the story (no names, every word true)",
-  "thumb_text": "2-4 plain words for the thumbnail, all caps, no quotation marks unless Boyd/defendant said them verbatim",
-  "highlight": "the last word(s) of thumb_text to colour (must be a suffix of thumb_text)",
-  "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel",
-  "key_detail": "one visible object/state worth a red circle (chains, envelope, uniform...) or null",
-  "frames": {"A_defendant": 0.0, "A_boyd": 0.0, "B": 0.0, "C": 0.0},
-  "c_style": "box or stark",
-  "why_click": "one honest sentence: why a stranger who never saw this would click, or say it is weak"
-}"""
+FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
+CONCEPTS_SCHEMA = f"""{{
+  "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel or a deputy",
+  "A": {{"angle": "the moment", "title": "...", "words": "2-6 plain words, ALL CAPS", "highlight": "suffix of words to colour yellow",
+         "quote": true_if_the_words_are_someone's_exact_line, "defendant_frame": {FRAME}, "boyd_frame": {FRAME},
+         "defendant_look": "their real expression in that frame", "boyd_look": "hers"}},
+  "B": {{"angle": "before / after", "title": "...", "left_label": "2-3 words", "right_label": "2-3 words",
+         "before_frame": {FRAME}, "after_frame": {FRAME}, "after_detail": "what in the after frame shows the consequence (cuffs, deputy...)"}},
+  "C": {{"angle": "the fact", "title": "...", "words": "2-4 words, ALL CAPS", "frame": {FRAME}, "look": "their real expression"}},
+  "why_click": {{"A": "one honest sentence", "B": "...", "C": "..."}}
+}}"""
 
 
 def _package_dir(review: Path) -> Path:
@@ -59,10 +73,17 @@ def _load(review: Path) -> dict:
             "transcript": str(ROOT / "work" / src["video_id"] / f"{src['video_id']}.transcript.json")}
 
 
+def slots(c: dict) -> dict:
+    """{A,B,C: {title, thumb_text}} - what each Test & Compare pair says."""
+    b = c["B"]
+    return {"A": {"title": c["A"]["title"], "thumb_text": c["A"]["words"]},
+            "B": {"title": b["title"], "thumb_text": f"{b['left_label']} / {b['right_label']}"},
+            "C": {"title": c["C"]["title"], "thumb_text": c["C"]["words"]}}
+
+
 def run_after_render(review: Path, case_key: str, video_id: str, section: Path, offset: float) -> dict:
     """Called by the pipeline when a render finishes: case file + concepts + frames. Spends no
-    image credits (generation waits for `boyd package ... --approve`). Returns the plan and
-    writes PACKAGE.txt into the review folder for Nathan."""
+    image credits (generation waits for `boyd package ... --approve`). Writes PACKAGE.txt."""
     review = Path(review)
     (review / "package_input.json").write_text(json.dumps({
         "case_key": case_key, "video": video_id, "section": str(section), "offset": float(offset),
@@ -71,16 +92,14 @@ def run_after_render(review: Path, case_key: str, video_id: str, section: Path, 
     casefile(review)
     plan = prepare(review)
     c = plan["concepts"]
-    note = [
-        "TITLE + THUMBNAIL (case-file method, spec/SPEC.md section 5 - replaces the older A/B/C lines in PACKAGING.txt)",
-        f"Title:     {c['title']}",
-        f"Thumbnail: {c['thumb_text']}",
-        f"Why click: {c.get('why_click')}",
-        f"Case file: {_package_dir(review) / 'CASE_FILE.md'}",
-        f"Images (A two faces, B defendant alone, C {c.get('c_style')}): not generated yet -",
-        f'  boyd package "{review}" --approve   (spends image credits; judge them before showing, R65)',
-    ]
-    (review / "PACKAGE.txt").write_text("\n".join(note) + "\n", encoding="utf-8")
+    note = ["TITLES + THUMBNAILS (three angles, spec/SPEC.md section 5)"]
+    for k, s in slots(c).items():
+        note += [f"{k} ({c[k]['angle']}):  {s['thumb_text']}", f"   title: {s['title']}",
+                 f"   why click: {(c.get('why_click') or {}).get(k, '')}"]
+    note += [f"Case file: {_package_dir(review) / 'CASE_FILE.md'}",
+             "Images not generated yet - generate A first, judge it, then B,C:",
+             f'  boyd package "{review}" --approve --only A     (spends image credits)']
+    (review / "PACKAGE.txt").write_text(NL.join(note) + NL, encoding="utf-8")
     return plan
 
 
@@ -99,72 +118,89 @@ def casefile(review: Path) -> None:
     out.mkdir(exist_ok=True)
     frames_dir = out / "frames_seen"
     prompt = f"""Build the CASE FILE for one Judge Stephanie Boyd hearing (187th District Court, Bexar County TX,
-streamed on Zoom), then the title + thumbnail concept. Know the case like the back of your hand before you write a word.
+streamed on Zoom), then THREE title + thumbnail concepts. Know the case like the back of your hand before you write a word.
 Do NOT generate images, do NOT edit code, do NOT post anything.
 
 - Transcript (whole docket, word times in SOURCE seconds): {info['transcript']}. Find where this hearing is called and
   where it ends (it is around the case {info['case_key']}); read ALL of it. Auto-captions: no speaker labels - infer.
+  Before a spoken line goes on a thumbnail, check it is really what was said (captions mishear).
 - Video: {info['section']} - its t=0 is source second {info['offset']}. Pull frames with ffmpeg (every ~15 s plus key
-  moments) into {frames_dir} and LOOK at them with Read. Zoom: Boyd has her own tile; the courtroom tile shows the
-  defendant with counsel/deputies - learn who is who.
+  moments, and every 1 s around the key moments) into {frames_dir} and LOOK at them with Read. Zoom: Boyd has her own
+  tile (her chambers); the courtroom tile shows the defendant with counsel/deputies - learn who is who, and measure
+  each tile's pixel box in the 1280x720 frame.
 - The Short already cut from it: {info['short_plan']}
 - Rival packaging of this hearing: {_rival(info['video'])}
 - Read {PLAYBOOK} (what wins in this niche) before writing concepts.
 
 Write {out / 'CASE_FILE.md'}: the story (who, charge, why here, what they claim, what Boyd does, exact outcome), the
-5 most shocking facts with timestamps + verbatim proof, what we SEE (clothes, chains, objects, emotion, custody) with
+5 most shocking facts with timestamps + verbatim proof, what we SEE (clothes, cuffs, objects, emotion, custody) with
 frame files, Boyd's strongest reactions, what the rival sold and got wrong.
 
 Then write {out / 'concepts.json'} exactly in this shape:
 {CONCEPTS_SCHEMA}
-The owner's rules for the words (approved 2026-09-29): be a normal person - look at the thumbnail and the title together
-and know what you are about to watch. Plain YouTube language, not headline-speak, not a clever quote that needs the case,
-not trying too hard. Examples he approved: thumb YOU ARE EXTREMELY HIGH / title She Showed Up to Court High on Meth;
-WANTS A NEW LAWYER / Inmate Tries to Fire His Lawyer on the Day of His Trial; HE'S NOT A LAWYER / Rich Dad Tries to
-Teach Judge Boyd the Law; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and Now She's Pregnant Again. Every word must be
-true to the hearing (he only TRIED to fire the lawyer; she only ADMITTED smoking - not "high").
-REJECTED by the owner, and why - never write words like these:
-  THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY  - a line from the middle of the story; no context, no hook
-  THAT'S NOT A MISTAKE / YOU MADE CHOICES        - Boyd scolding; says nothing about what happened
-  SPRAY-PAINTED HER RIMS                         - whose rims? makes no sense next to her face
-  TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. - headline-speak, "trying too hard"
-The thumbnail words must make sense to a stranger who sees ONLY the picture and the words - a quote is fine only when it
-states the whole situation by itself (YOU ARE EXTREMELY HIGH does; THIS IS YOUR ATTORNEY does not). Write 5 candidate
-pairs in CASE_FILE.md, judge each as that stranger, and put the best in concepts.json. If none would honestly get a
-click, say so in why_click. Frames are source seconds where the named person is clearly visible and their real
-expression fits. No defendant names; censor profanity."""
+THE THREE ANGLES (approved by the owner 2026-09-29 - every package is these three, each its own pitch):
+  A  THE MOMENT: the defendant + Boyd side by side; the words are the line that names what happened, ideally Boyd's own
+     line in quotes if it states the whole situation by itself. Approved: "YOU ARE EXTREMELY HIGH" / She Showed Up to
+     Court High on Meth; "PLACE THE HANDCUFFS ON HIM" / Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing.
+     Pick frames where both real expressions sell it (Boyd pointing / mid-sentence; the defendant stunned, glassy, caught).
+  B  BEFORE / AFTER: how they walked in vs the consequence ON CAMERA (cuffs, a deputy behind them, walked out). Approved:
+     WALKED IN FREE / LEFT IN CUFFS - He Walked Into Court Free and Left in Handcuffs; SHOWED UP HIGH / LEFT IN CUSTODY.
+     If there is no consequence on camera, B is instead the defendant alone, big, with the most telling real frame.
+  C  THE FACT: the single most concrete shocking fact, plain: COCAINE AND METH; USED METH YESTERDAY.
+Words rules: be a normal person - see the thumbnail and title together and know what you are about to watch. Plain
+YouTube language, never headline-speak or a clever line that needs the case. Every word true to the hearing.
+REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
+hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
+her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard).
+Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
+edit an expression. Titles under 100 characters. No defendant names; censor profanity. why_click: honest, per angle."""
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Glob Grep", "--output-format", "text"]
     print(f"case file -> {out} (headless Claude; a few minutes)")
     res = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=3600)
-    (out / "casefile_run.log").write_text((res.stdout or "") + "\n" + (res.stderr or ""), encoding="utf-8")
+    (out / "casefile_run.log").write_text((res.stdout or "") + NL + (res.stderr or ""), encoding="utf-8")
     if not (out / "concepts.json").is_file():
         raise SystemExit(f"no concepts.json written - see {out / 'casefile_run.log'}")
     print(res.stdout[-2000:])
 
 
-def _frame(section: str, offset: float, src_s: float, dst: Path) -> Path:
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, src_s - offset):.2f}", "-i", section,
-                    "-frames:v", "1", str(dst)], check=True)
+def _frame(section: str, offset: float, spec: dict, dst: Path) -> Path:
+    """The real still for `spec` ({t, box}), cropped to that person's Zoom tile and upscaled 2x."""
+    from PIL import Image
+    full = dst.with_name(dst.stem + "_full.png")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, float(spec['t']) - offset):.2f}", "-i", section,
+                    "-frames:v", "1", str(full)], check=True)
+    im = Image.open(full).convert("RGB")
+    box = spec.get("box")
+    if box:
+        x0, y0, x1, y1 = (int(v) for v in box)
+        im = im.crop((x0, y0, x1, y1))
+        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+    im.save(dst)
     return dst
 
 
 def _guard(c: dict, review: Path) -> dict:
-    """The standing text rules, enforced in code. 2026-09-29 audit: the old route ran every
-    title and thumbnail word through censor() and a defendant-name check; this tool only
-    ASKED the headless writer to, so a missed swear or a surname went straight into
-    PACKAGE.txt, TITLE.txt and the image brief."""
+    """The standing text rules, enforced in code: profanity censored, no defendant name,
+    titles within YouTube's 100 characters, highlight a suffix of the words."""
     import re
     from boydclips.censor import censor
     from boydclips.locked_packaging import _name_terms
-    for key in ("title", "thumb_text", "highlight"):
-        if c.get(key):
-            c[key] = censor(" ".join(str(c[key]).split()))
+    for k in ("A", "B", "C"):
+        for key in ("title", "words", "highlight", "left_label", "right_label"):
+            if c[k].get(key):
+                c[k][key] = censor(" ".join(str(c[k][key]).split()))
+        if len(c[k]["title"]) > 100:
+            raise ValueError(f"concepts.json {k} title is over 100 characters")
+    hi, words = c["A"].get("highlight") or "", c["A"]["words"]
+    if not words.upper().endswith(hi.upper()):
+        c["A"]["highlight"] = words.split()[-1]
     manifest = review / "manifest.json"
     case = (json.loads(manifest.read_text(encoding="utf-8")).get("case") or {}) if manifest.is_file() else {}
+    texts = {f"{k} {s}": v for k, sl in slots(c).items() for s, v in sl.items()}
     for term in _name_terms(case):
-        for key in ("title", "thumb_text"):
-            if re.search(rf"\b{re.escape(term)}\b", str(c.get(key) or ""), re.I):
-                raise ValueError(f"concepts.json {key} uses the defendant's name ({term}); rewrite it")
+        for where, text in texts.items():
+            if re.search(rf"\b{re.escape(term)}\b", text, re.I):
+                raise ValueError(f"concepts.json {where} uses the defendant's name ({term}); rewrite it")
     return c
 
 
@@ -173,78 +209,117 @@ def prepare(review: Path) -> dict:
     c = _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review)
     fdir = out / "frames"
     fdir.mkdir(exist_ok=True)
-    frames = {k: str(_frame(info["section"], info["offset"], float(v), fdir / f"{k}.png"))
-              for k, v in c["frames"].items() if v is not None}
-    plan = {"concepts": c, "frames": frames, "section": info["section"]}
+    specs = {"A_defendant": c["A"]["defendant_frame"], "A_boyd": c["A"]["boyd_frame"],
+             "B_before": c["B"]["before_frame"], "B_after": c["B"].get("after_frame"), "C": c["C"]["frame"]}
+    frames = {k: str(_frame(info["section"], info["offset"], v, fdir / f"{k}.png")) for k, v in specs.items() if v}
+    # pipeline + readiness read one headline pair; A is it
+    c["title"], c["thumb_text"] = c["A"]["title"], c["A"]["words"]
+    plan = {"concepts": c, "frames": frames, "section": info["section"], "slots": slots(c)}
     (out / "PLAN.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
-    print(f"TITLE  {c['title']}\nTHUMB  {c['thumb_text']}  (highlight: {c['highlight']})\n"
-          f"A two faces (winner style)  B defendant alone  C {c['c_style']} style\n"
-          f"why click: {c.get('why_click')}\nframes -> {fdir}\n"
-          "Look at the frames. Would a stranger click this title + thumbnail? (R65) Then: generate --approve")
+    for k, s in slots(c).items():
+        print(f"{k} {c[k]['angle']:14s} {s['thumb_text']}  |  {s['title']}")
+    print(f"frames -> {fdir}\nLook at the frames. Would a stranger click each pair? (R65) Then: generate --approve --only A")
     return plan
 
 
+KEEP = ("Keep every real person's exact likeness, age, skin, hair, clothing and REAL expression as in the frames - "
+        "never redraw, beautify or change an expression, never invent props or events. Crisp, natural colour. "
+        "No Zoom labels, borders or logos. Keep the bottom-right corner clear.")
+HEAD = ("Use case: compositing / identity-preserve. One finished YouTube long-form thumbnail, exact 16:9 landscape. "
+        "The inputs are real stills from a Zoom-streamed court hearing (Judge Stephanie Boyd, 187th District Court) "
+        "and the ONLY source of people, faces, clothing and objects. Judge Boyd is on Zoom from her own chambers - "
+        "never place her in the courtroom. Low-resolution faces: sharpen faithfully, never change a face.")
+
+
 def _briefs(c: dict, frames: dict) -> dict:
-    text, hi = c["thumb_text"], c["highlight"]
-    white = text[: len(text) - len(hi)].strip() if text.upper().endswith(hi.upper()) else text
-    keep = ("Keep every real person's exact likeness, age, skin, hair, clothing and REAL expression as in the frames - "
-            "never redraw, beautify or change an expression, never invent props or events. Crisp, natural colour. "
-            "No Zoom labels, borders, letterbox or logos. Keep the bottom-right corner clear.")
     who = f"The defendant is: {c['defendant']}. Never put counsel, deputies or anyone else in their place."
-    typo = (f"TYPOGRAPHY copied from the WINNER reference: ONE line of tall condensed ultra-heavy sans-serif (Anton / "
-            f"Impact style), all caps, about 15-16% of the image height, about 85-90% of the width, lower band, "
-            f"baseline ~7% above the bottom, never over a face; white {white}, bright yellow {hi}; thick black outline "
-            f"and soft shadow. Exact words: {text}. No other words.")
-    a = (f"Two people. LEFT: the defendant, chest-up, real face from input 1. RIGHT: Judge Stephanie Boyd in her black "
-         f"robe, mid-sentence, from input 2. Both large, heads level, real courtroom background softly blurred.")
-    b = ("ONE person only: the defendant alone, big, centred, chest-up (show the key detail if it is on them); real "
-         "courtroom softly blurred behind; no judge, no one else. True-crime channel style.")
-    styles = {
-        "box": (f"STYLE: news-style boxed caption, deliberately different from a bottom band: the words sit in a SOLID "
-                f"bright-red rectangle TOP-LEFT (~45% width), white heavy rounded-bold sans-serif (Montserrat Black), "
-                f"1-2 lines, tilted -3 degrees. The defendant big. Boyd presides over Zoom from her own chambers: she "
-                f"may appear ONLY as a small clean inset panel of her own frame (input 2), top-right - never standing "
-                f"or sitting inside the courtroom, never on a bench, never beside the defendant. Only people who are "
-                f"in input 1 may appear in the scene, each with their own face (2026-09-29: a generated C put Boyd "
-                f"on a bench in the courtroom and changed the defendant's face). "
-                + (f"One thick red circle around: {c['key_detail']}." if c.get("key_detail") else "No circle.")),
-        "stark": ("STYLE: stark close-up, deliberately different from a bottom band: the defendant's face and shoulders "
-                  "fill the RIGHT 55% in natural colour; the rest is the real courtroom darkened and desaturated almost "
-                  "to black-and-white. SMALL sharp text (~9% of height) top-left, white heavy sans-serif, last word red."),
-    }
-    head = ("Use case: compositing / identity-preserve. One finished YouTube long-form thumbnail, exact 16:9 "
-            "landscape. The frames are real stills from a Zoom-streamed court hearing (Judge Stephanie Boyd, 187th "
-            "District Court) and the ONLY source of people, faces, clothing and objects.")
+    a = c["A"]
+    words, hi = a["words"], a.get("highlight") or a["words"].split()[-1]
+    white = words[: len(words) - len(hi)].strip()
+    quote = bool(a.get("quote"))
+    q = (f" Curly quotation marks around the line ({LQ} before the first word, {RQ} after the last, same colours "
+         f"as the words next to them).") if quote else " No quotation marks."
+    brief_a = (f"{HEAD} Input 3 is the WINNER style reference: copy its framing, colour grade and typography, never its "
+               f"people or words.{NL}{who}{NL}Two people, both big, heads level. LEFT: the defendant from input 1, "
+               f"chest-up - {a.get('defendant_look', 'their real expression')}, exactly as in the frame. RIGHT: Judge "
+               f"Boyd from input 2 - {a.get('boyd_look', 'mid-sentence')}, exactly as in the frame. Real backgrounds "
+               f"softly blurred.{NL}TYPOGRAPHY like the winner: ONE line of tall condensed ultra-heavy sans-serif "
+               f"(Anton style), all caps, 13-16% of the height, 85-92% of the width, lower band, never over a face; "
+               f"white {white}, bright yellow {hi}; thick black outline, soft shadow.{q} Exact words: {words}. No "
+               f"other words, no period.{NL}{KEEP}")
+    b = c["B"]
+    if frames.get("B_after"):
+        brief_b = (f"{HEAD}{NL}{who}{NL}STYLE: before/after split, two vertical panels side by side with a thin "
+                   f"white divider. LEFT panel from input 1: the defendant as they walked in, chest-up, big. RIGHT "
+                   f"panel from input 2: the consequence on camera - {b.get('after_detail', '')} - kept exactly as in "
+                   f"the frame (show cuffs only if they are visible there). Each panel gets one short label on a solid "
+                   f"strip at the bottom, heavy condensed all-caps sans-serif: LEFT '{b['left_label']}' white on "
+                   f"black, RIGHT '{b['right_label']}' white on red, each label fitting its panel with margins. Exact "
+                   f"words: only those two labels, no punctuation.{NL}{KEEP}")
+        b_inputs = [frames["B_before"], frames["B_after"]]
+    else:
+        brief_b = (f"{HEAD} Input 2 is the WINNER style reference for colour and typography only.{NL}{who}{NL}ONE "
+                   f"person only: the defendant from input 1, big, centred, chest-up, real courtroom softly blurred. "
+                   f"One line of Anton-style caps in the lower band, white then yellow: {b['left_label']} "
+                   f"{b['right_label']}. Exact words only those.{NL}{KEEP}")
+        b_inputs = [frames["B_before"], str(WINNER)]
+    cc = c["C"]
+    brief_c = (f"{HEAD}{NL}{who}{NL}STYLE: stark close-up. The defendant from input 1 - {cc.get('look', 'real expression')} "
+               f"- face and shoulders filling the RIGHT 55% in natural colour; the rest is the real courtroom darkened "
+               f"and desaturated almost to black-and-white, background faces soft and dark. Text top-left in a SOLID "
+               f"bright-red rectangle, white heavy rounded sans-serif (Montserrat Black), 2 lines, tilted -3 degrees. "
+               f"Exact words: {cc['words']}. No other words, no punctuation.{NL}{KEEP}")
     return {
-        "A": ([frames["A_defendant"], frames["A_boyd"], str(WINNER)],
-              f"{head} Input 3 is the WINNER: copy its framing, colour grade and typography, never its people or "
-              f"words.\n{who}\n{a}\n{keep}\n{typo}"),
-        "B": ([frames["B"], str(WINNER)],
-              f"{head} Input 2 is the WINNER: copy its colour grade and typography, never its people or words.\n"
-              f"{who}\n{b}\n{keep}\n{typo}"),
-        "C": ([frames["C"], frames["A_boyd"]],
-              f"{head}\n{who}\n{styles[c.get('c_style') or 'box']}\nExact words: {text} (no other words).\n{keep}"),
+        "A": ([frames["A_defendant"], frames["A_boyd"], str(WINNER)], brief_a, f"{LQ}{words}{RQ}" if quote else words),
+        "B": (b_inputs, brief_b, f"{b['left_label']} / {b['right_label']}"),
+        "C": ([frames["C"]], brief_c, cc["words"]),
     }
+
+
+def _facecheck(out: Path, plan: dict) -> None:
+    """FACECHECK.jpg: each generated image next to the real frames it came from, for the
+    identity check (a generated face must still be that person)."""
+    from PIL import Image
+    src = {"A": ["A_defendant", "A_boyd"], "B": ["B_before", "B_after"], "C": ["C"]}
+    rows = []
+    for k in "ABC":
+        if not (out / f"{k}.jpg").is_file():
+            continue
+        tiles = [Image.open(plan["frames"][f]).convert("RGB") for f in src[k] if plan["frames"].get(f)]
+        tiles = [t.resize((int(t.width * 360 / t.height), 360)) for t in tiles]
+        gen = Image.open(out / f"{k}.jpg").convert("RGB").resize((640, 360))
+        w = sum(t.width for t in tiles) + 660
+        row = Image.new("RGB", (w, 370), "black")
+        x = 0
+        for t in tiles:
+            row.paste(t, (x, 5)); x += t.width + 5
+        row.paste(gen, (x + 15, 5))
+        rows.append(row)
+    if rows:
+        sheet = Image.new("RGB", (max(r.width for r in rows), 370 * len(rows)), "black")
+        for i, r in enumerate(rows):
+            sheet.paste(r, (0, i * 370))
+        sheet.save(out / "FACECHECK.jpg", quality=88)
 
 
 def generate(review: Path, only: list[str]) -> None:
     from boydclips import cover_gen
     out = _package_dir(review)
     plan = json.loads((out / "PLAN.json").read_text(encoding="utf-8"))
-    s = cover_gen.configured_settings()
-    runner = cover_gen.make_runner(s)
-    for slot, (inputs, brief) in _briefs(plan["concepts"], plan["frames"]).items():
+    runner = cover_gen.make_runner(cover_gen.configured_settings())
+    for slot, (inputs, brief, text) in _briefs(plan["concepts"], plan["frames"]).items():
         if only and slot not in only:
             continue
-        job = cover_gen.Job(step="A_base", kind="composite", orientation="landscape", brief=brief,
-                            text=plan["concepts"]["thumb_text"],
-                            inputs=[("source_frame" if Path(p) != WINNER else "style_ref", Path(p)) for p in inputs],
+        job = cover_gen.Job(step="A_base", kind="composite", orientation="landscape", brief=brief, text=text,
+                            inputs=[("style_ref" if Path(p) == WINNER else "source_frame", Path(p)) for p in inputs],
                             out_name=f"{slot}.png")
         res = runner.generate(job, out / "work" / slot)
         cover_gen.normalize(Path(res["file"]), out / f"{slot}.jpg", cover_gen.LANDSCAPE)
         print(slot, "->", out / f"{slot}.jpg", "images:", res["images_generated_total"])
-    (out / "TITLE.txt").write_text(plan["concepts"]["title"] + "\n", encoding="utf-8")
-    print("Judge each at full size and 168px before showing anyone (R65).")
+    (out / "TITLE.txt").write_text(plan["concepts"]["A"]["title"] + NL, encoding="utf-8")
+    (out / "TITLES.json").write_text(json.dumps(plan["slots"], indent=1), encoding="utf-8")
+    _facecheck(out, plan)
+    print(f"Judge each at full size and 168px, and read {out / 'FACECHECK.jpg'} before showing anyone (R65).")
 
 
 def main() -> int:
