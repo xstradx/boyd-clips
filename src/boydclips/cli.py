@@ -271,6 +271,9 @@ def cmd_run(args: argparse.Namespace) -> int:
     pipe = Pipeline()
     setup_logging(pipe.cfg, args.verbose)
     pipe._defendant_x = getattr(args, "defendant_x", None)
+    # --hook applies to every route (it was set only for --case, so
+    # `run --at ... --hook` silently ignored it; nurse Short 2026-09-29)
+    pipe._hook_request = getattr(args, "hook", None)
     if getattr(args, "moment", None):
         one = pipe.run_moment(args.moment, dry_run=args.dry_run)
         results = [one] if one else []
@@ -281,7 +284,6 @@ def cmd_run(args: argparse.Namespace) -> int:
                           workflow="short_only" if short_only else "full_pair")
         results = [one] if one else []
     elif args.case:
-        pipe._hook_request = getattr(args, "hook", None)
         one = pipe.run_case(args.case, dry_run=args.dry_run,
                             revisit_reason=getattr(args, "revisit_reason", None),
                             workflow="short_only" if short_only else "full_pair")
