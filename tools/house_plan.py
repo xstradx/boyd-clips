@@ -67,10 +67,11 @@ MIN_DUR = 2.5
 MAX_SHIFT = 4.0
 TRIM_EDGE_DB = -50.0          # new plans: the renderer moves cut edges out of speech the transcript missed (house_trim)
 SPEAKER_GAP_OK = 5.0          # seconds of the edit speakers_words.json may leave uncovered before it is flagged
-# ElevenLabs Eric (eleven_v4, no speed-up): 53 words in 17.76 s on the nurse intro (vo_intro.mp3, measured 2026-09-29)
+# a rough speaking rate for the length estimate: the narration is Nathan's own take (ElevenLabs speech-to-speech) or TTS
+# (53 words in 17.76 s on the nurse intro, 2026-09-29)
 VO_WPS = 2.98
 VO_MIN_S, VO_MAX_S = 7.0, 18.0             # a sanity range only (warning): Nathan wants it short, not a rulebook
-BEATS = ("freeze", "desk", "paper", "hl1", "hl2", "card")
+BEATS = ("freeze", "desk", "paper", "card")
 BOYD_TAG = ["boyd", "JUDGE STEPHANIE BOYD", "187TH DISTRICT COURT"]
 ALLOWED_NAMES = {"stephanie", "boyd"}       # the judge's name is on screen by design
 PLACEHOLDER = re.compile(r"\[[a-z][a-z' -]{1,30}\]")   # [inaudible], [mumbles], [his name], [co-defendant]
@@ -370,7 +371,7 @@ def plan_loudness(plan: dict):
 
 def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], db=None) -> dict:
     """What tools/house_longform.py will caption for this plan: its word pipeline (join, caption_fixes, names,
-    word_fixes, labels), silence segments and caption lines, each line with source and body times. Checked against
+    word_fixes, labels, cuts), silence segments and caption lines, each line with source and body times. Checked against
     the body.ass the renderer writes (see captions_check). `db`: plan_loudness(plan), read from the source when the
     plan widens cut edges and it is not given."""
     tw = join_tokens([x for x in raw_words if "[" not in x["w"]], keep_min_p=True)
@@ -387,18 +388,20 @@ def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], d
         if core in names:
             x["w"] = (names[core] + x["w"][len(core):]) if names[core] else ""
     tw = [x for x in tw if x["w"]]
-    wf = {"zoom": "Zoom", "defendants": "defendant's", **plan.get("word_fixes", {})}
+    wf = {**house_trim.WORD_FIXES, **plan.get("word_fixes", {})}
     for x in tw:
         x["w"] = wf.get(x["w"], x["w"])
     lab = Speakers(speaker_rows, set(plan["tiles"]))
     for x in tw:
         x["label"] = lab.near(x["t"], 1.5, "boyd")
+    tw = house_trim.cut_words(tw, plan.get("cuts", []))
     e0, e1 = plan["edit"]
     ew = [x for x in tw if e0 <= x["t"] < e1]
     segs = house_trim.segments(tw, e0, e1, GAP, KEEP)
     if plan.get("trim_edge_db") is not None:
         segs = house_trim.widen(segs, plan_loudness(plan) if db is None else db, plan["span"][0],
                                 float(plan["trim_edge_db"]))
+    segs = house_trim.clip_cuts(segs, plan.get("cuts", []))
     frames = [int(round((b_ - a_) * FPS)) for a_, b_ in segs]
     out_a = [sum(frames[:i]) / FPS for i in range(len(frames))]
     dur = sum(frames) / FPS
@@ -555,7 +558,7 @@ def fix_ranges(plan: dict, n: Notes):
 def display_words(plan: dict, words: list[dict]) -> list[dict]:
     """Words as the renderer shows them: names masked, word_fixes applied (caption_fixes come later)."""
     nm = plan.get("names_masked", {})
-    wf = {"zoom": "Zoom", "defendants": "defendant's", **plan.get("word_fixes", {})}
+    wf = {**house_trim.WORD_FIXES, **plan.get("word_fixes", {})}
     out = []
     for x in words:
         w_, core = x["w"], core_of(x["w"])
@@ -808,8 +811,8 @@ def fix_overlay_text(plan: dict, n: Notes):
         elif k == "tag":
             p[1], p[2] = p[1].upper(), p[2].upper()
             tw = text_w("arch", 24, p[2], "SemiBold")
-            if len(p[2]) > 44 or (tw is not None and tw > 640):   # never truncated: a cut fact line is a new fact
-                n.blockers.append(f"defendant_tag_line {p[2]!r} is too long for the name tag (keep it <= 32 characters)")
+            if tw is not None and tw > 640:                     # never truncated: a cut fact line is a new fact
+                n.blockers.append(f"defendant_tag_line {p[2]!r} is too long for the name tag ({tw:.0f} px > 640)")
         o["payload"] = p
         kept.append(o)
     plan["overlays"] = kept
@@ -870,7 +873,8 @@ def check_overlay_facts(plan: dict, words: list[dict], n: Notes):
 def check_beats(intro: dict, n: Notes):
     """Each beats word once in the narration (house_intro keys every visual beat to its first occurrence in the
     narration's own word times), letters only (the narration is transcribed back: "800 dollar" comes back "$800"),
-    not next to ? ! : ; (house_intro strips only . and ,), and in the order the intro plays them."""
+    not next to ? ! : ; (house_intro strips only . and ,), and in the order the intro plays them. Other keys (an older
+    plan's hl1 / hl2) are ignored."""
     toks = intro["vo_script"].split()
     low = [t.lower().strip(".,;:!?\"'()") for t in toks]
     pos = {}
@@ -897,14 +901,6 @@ def check_beats(intro: dict, n: Notes):
     intro["_vo_est_s"] = round(est, 1)
     if not VO_MIN_S <= est <= VO_MAX_S:
         n.warnings.append(f"vo_script is ~{est:.1f} s ({len(toks)} words at {VO_WPS} words/s) - check it still feels short")
-    if len(got) == len(BEATS):
-        tt = {k: pos[k] / VO_WPS for k in BEATS}
-        for k1, k2, gap in (("freeze", "desk", 1.2), ("desk", "paper", 2.0), ("paper", "hl1", 0.4),
-                            ("hl1", "hl2", 0.8), ("hl2", "card", 0.8)):
-            if tt[k2] - tt[k1] < gap:
-                n.warnings.append(f"intro beats {k1}->{k2} only ~{tt[k2] - tt[k1]:.1f} s apart (want >= {gap} s)")
-        if (len(toks) - pos["card"]) / VO_WPS < 1.0:
-            n.warnings.append("intro card beat is the last word: the slam card will be short")
     intro["_beat_pos"] = pos
 
 
@@ -919,24 +915,24 @@ def check_intro_layout(intro: dict, n: Notes):
         w = text_w("mono", 32, t)
         if w is not None and w > 900:
             n.blockers.append(f"intro file line {t!r} is too wide for the case file paper ({w:.0f} px > 900)")
-    pk = [k for k, _ in intro["paper_lines"]]
-    for need in ("z1", "c1"):
-        if need not in pk:
-            n.blockers.append(f"intro paper_lines has no {need!r} line (the {('hl1' if need == 'z1' else 'hl2')} highlight)")
-    if len(intro["paper_lines"]) > 8:
-        n.blockers.append(f"intro paper_lines has {len(intro['paper_lines'])} lines; the record paper holds 8")
-    for k, t in intro["paper_lines"]:
+    paper_lines = intro.get("paper_lines") or []
+    if paper_lines and "z1" not in [k for k, _ in paper_lines]:
+        n.blockers.append("intro paper_lines has no 'z1' line (the first highlighted quote)")
+    if len(paper_lines) > 8:
+        n.blockers.append(f"intro paper_lines has {len(paper_lines)} lines; the record paper holds 8")
+    for k, t in paper_lines:
         w = text_w("mono", 32, t)
         if w is not None and w > 740:
             n.blockers.append(f"intro paper line {t!r} is too wide for the record paper ({w:.0f} px > 740)")
     w = text_w("monob", 36, intro["paper_title"])
     if w is not None and w > 740:
         n.blockers.append(f"intro paper_title {intro['paper_title']!r} is too wide ({w:.0f} px > 740)")
-    for line in intro["note"].split("\n"):
+    note = intro.get("note") or ""                   # optional: no note, no sticky note on the desk
+    for line in note.split("\n"):
         w = text_w("hand", 40, line)
         if w is not None and w > 300:
             n.blockers.append(f"intro note line {line!r} is too wide for the sticky note ({w:.0f} px > 300)")
-    if len(intro["note"].split("\n")) > 3:
+    if len(note.split("\n")) > 3:
         n.blockers.append("intro note has more than 3 lines")
     card = intro_card(intro)
     if card is None:
@@ -956,14 +952,9 @@ def check_intro_layout(intro: dict, n: Notes):
 
 
 def intro_card(intro: dict) -> list[str] | None:
-    """The card as house_intro draws it: [lead-in, big line, line under it]. An older two-line card was always read
-    after a fixed "FACING" (house_intro keeps that for those plans); a new plan's lead-in is its own words."""
+    """The card as house_intro draws it: [lead-in, big line, line under it]; None when it is not three lines."""
     card = [str(t) for t in intro.get("card", [])]
-    if len(card) == 3:
-        return card
-    if len(card) == 2:
-        return ["FACING"] + card
-    return None
+    return card if len(card) == 3 else None
 
 
 def check_intro_sources(intro: dict, words: list[dict], plan: dict, n: Notes):
@@ -1004,13 +995,14 @@ def check_intro_sources(intro: dict, words: list[dict], plan: dict, n: Notes):
             if not re.search(rf"\b(up to|as much as|max|maximum|at most) {num}\b", low):
                 n.blockers.append(f"intro {where} {t!r} shows {num} flat, but the hearing says \"up to {num}\" - say up to")
     date_nums = numbers_in(intro.get("date", "").replace(",", " "))
-    texts = [("vo_script", intro["vo_script"]), ("note", intro["note"]), ("card", " ".join(intro["card"]))]
-    texts += [("file line", t) for _, t in intro["file_lines"]] + [("paper line", t) for _, t in intro["paper_lines"]]
+    texts = [("vo_script", intro["vo_script"]), ("note", intro.get("note") or ""), ("card", " ".join(intro["card"]))]
+    texts += [("file line", t) for _, t in intro["file_lines"]]
+    texts += [("paper line", t) for _, t in intro.get("paper_lines") or []]
     for where, t in texts:
         for num in sorted(numbers_in(t, lone_one=False) - said_nums - date_nums - {"187"}):
             n.blockers.append(f"intro {where} {t!r}: the number {num} is not said in any cited fact window")
     all_terms = set(key_terms(" ".join(x["w"] for x in words)))
-    for k, t in intro["paper_lines"]:
+    for k, t in intro.get("paper_lines") or []:
         if k and k[0] in "zc" or '"' in t:
             want = key_terms(t)
             miss = [v for v in want if v not in all_terms]
@@ -1127,8 +1119,8 @@ def check_names(plan: dict, terms: set[str], n: Notes):
         if h:
             n.blockers.append(f"page title {p['title']!r} shows a name ({h})")
     it = plan["intro"]
-    texts = [it["vo_script"], it["note"], it["paper_title"], *(intro_card(it) or it["card"]),
-             *[t for _, t in it["file_lines"]], *[t for _, t in it["paper_lines"]]]
+    texts = [it["vo_script"], it.get("note") or "", it["paper_title"], *(intro_card(it) or it["card"]),
+             *[t for _, t in it["file_lines"]], *[t for _, t in it.get("paper_lines") or []]]
     for t in texts:
         h = hits(t)
         if h:
@@ -1143,10 +1135,11 @@ def censor_plan(plan: dict, words: list[dict], n: Notes):
     word_fixes, every profane word the transcript captions."""
     it = plan["intro"]
     for key in ("vo_script", "note", "paper_title"):
-        it[key] = censor(it[key])
+        if key in it:
+            it[key] = censor(it[key])
     it["card"] = [censor(t) for t in it["card"]]
     it["file_lines"] = [[k, censor(t)] for k, t in it["file_lines"]]
-    it["paper_lines"] = [[k, censor(t)] for k, t in it["paper_lines"]]
+    it["paper_lines"] = [[k, censor(t)] for k, t in it.get("paper_lines") or []]
     for p in plan.get("pages", []):
         p["title"], p["subtitle"] = censor(p["title"]), censor(p.get("subtitle", ""))
     plan["caption_fixes"] = [[a, b, censor(t)] for a, b, t in plan.get("caption_fixes", [])]
@@ -1198,13 +1191,9 @@ def unmasked_names(plan: dict, words: list[dict], given: set[str]) -> list[str]:
     return out
 
 
-def run_checks(plan: dict, words: list[dict], extra_names: set[str], new: bool = True) -> Notes:
-    """Every deterministic check and repair, in order. Mutates plan; returns what it found and did. new=False (the
-    --check of an existing plan) accepts an older plan's two-line card, read after a fixed "FACING"."""
+def run_checks(plan: dict, words: list[dict], extra_names: set[str]) -> Notes:
+    """Every deterministic check and repair, in order. Mutates plan; returns what it found and did."""
     n = Notes()
-    if new and len(plan.get("intro", {}).get("card", [])) != 3:
-        n.blockers.append(f"intro card must be three lines [lead-in, big line, line under it], got "
-                          f"{plan.get('intro', {}).get('card')}")
     snap_edit(plan, words, n)
     fix_cold_open(plan, words, n)
     fix_ranges(plan, n)
@@ -1247,7 +1236,8 @@ _SPAN = _obj({"a": NUM, "b": NUM, "why": STR})
 PLAN_SCHEMA = _obj({
     "story": _arr(_obj({"beat": {"type": "string", "enum": ["hook", "stakes", "build", "climax", "resolution"]},
                         "a": NUM, "b": NUM, "what": STR})),
-    "edit": _SPAN, "cold_open": _SPAN, "react": _arr(_SPAN), "two_shots": _arr(_SPAN), "push": _SPAN,
+    "edit": _SPAN, "cuts": _arr(_SPAN), "cold_open": _SPAN, "react": _arr(_SPAN), "two_shots": _arr(_SPAN),
+    "push": _SPAN,
     "defendant_leaves": NUM,
     "pages": _arr(_obj({"on": NUM, "off": NUM, "spans": _arr(_obj({"a": NUM, "b": NUM})), "title": STR,
                         "subtitle": STR, "why": STR})),
@@ -1267,7 +1257,8 @@ PLAN_SCHEMA = _obj({
         "bg_span": _obj({"a": NUM, "b": NUM}), "still_def": NUM, "still_boyd": NUM,
         "sources": _arr(_obj({"fact": STR, "a": NUM, "b": NUM})),
     }),
-})
+}, req=["story", "edit", "cold_open", "react", "two_shots", "push", "defendant_leaves", "pages", "defendant_tag_line",
+        "brackets", "popups", "banners", "names_masked", "word_fixes", "intro"])      # "cuts" is optional
 
 
 def spec_rules() -> str:
@@ -1302,6 +1293,9 @@ beat the choice serves, in a few plain words.
 - edit: the story's first and last second. The hearing plays continuously in between, so a is where the story starts
   (standard plea admonishments, waivers, exhibit pauses and scheduling at the start may be left out) and b is after
   the resolution. Both must be inside the transcript.
+- cuts: optional, usually none - a stretch inside edit that only repeats what was already shown or is pure paperwork
+  (e.g. the same conditions read again for a second case, cause numbers) may be left out; otherwise the hearing plays
+  in order.
 - cold_open: 3-10 s inside edit, a complete line or two (start at a sentence start, end at a sentence end).
 - react: moments to hold the defendant full screen (their admission, their reaction, their plea), 2-30 s each.
 - two_shots: moments to show both faces (a tense exchange, the hook line), 4-25 s each, not during a report page.
@@ -1320,9 +1314,6 @@ beat the choice serves, in a few plain words.
   a plain-words explanation in two lines of <= 38 characters each, true to how the term is used in this case, and
   never revealing anything the hearing has not shown yet at that moment (no spoilers of the outcome). at = just
   after the term is said, dur 3.5-5 s, never within 1 s of a report page. 0-3. said_at = when the term is said.
-  A card sits beside whoever is on screen: a term the judge explains in general ("IF you have a repeater count...")
-  must not read as a fact about this defendant (priors, gang status, a prior sentence) unless the hearing says it
-  applies to him - leave such a term out rather than put it beside his face.
 - banners: a red stakes line for the resolution (what happens to the defendant), capitals, <= 24 characters, said or
   shown in the hearing. 0-1. said_at = when it is said.
 - names_masked: EVERY person's name said in the transcript except Judge Stephanie Boyd - the defendant, co-defendants,
@@ -1334,34 +1325,25 @@ beat the choice serves, in a few plain words.
 - intro: the case-file intro. The narrator reads vo_script over the defendant's live tile (REC viewfinder, the date).
   At beat word `freeze` the frame freezes on the defendant's face and a THE DEFENDANT tag types on. At `desk` it cuts to
   an evidence desk where a CASE FILE paper (file_lines) lies; the line whose key = circle gets a red circle. At `paper`
-  the camera moves to a second paper titled paper_title (paper_lines): lines z1+z2 highlight at `hl1`, c1+c2 at `hl2`.
-  At `card` a slam card reads card[0] (a small lead-in line) / card[1] (huge, red) / card[2]. A sticky note (note)
-  lies on the desk.
+  the camera moves to a second paper titled paper_title (paper_lines): lines z1+z2 highlight, then c1+c2. At `card` a
+  slam card reads card[0] (a small lead-in line) / card[1] (huge, red) / card[2]. An optional sticky note (note) lies
+  on the desk.
   - vo_script: tell it like someone telling a friend about a wild court case - short, plain, a little personality,
     and it makes you want to see what happens (Nathan 2026-09-30: "short and too the point with some personality").
-    True to the hearing. Example (8BpyYIAS6b8:5127): "This 18-year-old got caught driving a stolen car. His story? He
-    was just joyriding. But Judge Boyd has one question: where did he get the car? And every answer makes it worse."
-  - beats: six different single words from vo_script, letters only (no digits, no $, no hyphens), each appearing EXACTLY
-    ONCE in vo_script and not followed by ? ! : or ;, in this spoken order: freeze < desk < paper < hl1 < hl2 < card.
-    freeze = the word introducing the defendant (first sentence); desk = where the charge is said; paper = where the
-    narration turns to what the second paper shows; hl1 / hl2 = words naming what the highlighted lines say; card = in
-    the last sentence, on the stake the card shows. Leave at least 3 words between consecutive beats and at least 2
-    words after card.
-  - file_lines: 8-16 lines, capitals, <= 44 characters each: the court, the county, "HEARING: <date>", the charge, the
-    level and the punishment range ONLY if said in the hearing, "BEFORE: JUDGE STEPHANIE BOYD". key "" on every line
-    except the one to circle.
+    True to the hearing.
+  - beats: four plain single words from vo_script (freeze, desk, paper, card), each used once, in spoken order, where
+    those visuals should land.
+  - file_lines: capitals, <= 44 characters each, only what the hearing says; key "" on every line except the one to
+    circle.
   - circle: the key of the circled file line (e.g. "lvl").
   - paper_title: the record the second paper shows, capitals, <= 30 characters. When it shows quotes from the hearing
     (our own transcription) it is titled for that, e.g. "FROM THE HEARING" - never "TRANSCRIPT", "OFFICIAL" or
     "COURT RECORD", which claim an official record.
-  - paper_lines: 5-8 lines of <= 36 characters: a header line such as "AS READ IN COURT:" (key ""), then two short
-    VERBATIM quotes from the transcript, each split over two lines: keys z1, z2 for the first, c1, c2 for the second;
-    blank or header lines key "".
-  - note: sticky note, 2 short lines of <= 12 characters separated by a newline, the plain stakes.
-  - card: [lead-in, big line, line under it], capitals: the stake as the hearing states it, in three short lines -
-    lead-in <= 30 characters, big line <= 16, line under it <= 28. Say it with the hearing's own force: a maximum
-    stays "UP TO N"; a warning or a condition stays one ("IF HE ..."), never a flat "FACING ..." for something the
-    judge only said might happen. There is no fixed wording; write this case's.
+  - paper_lines: lines of <= 36 characters holding a short VERBATIM quote from the transcript split over two lines
+    (keys z1, z2) and, if you want, a second one (c1, c2); any other line key "".
+  - note: optional ("" for none): the plain stakes in a few words, lines of <= 12 characters separated by a newline.
+  - card: [lead-in, big line, line under it], capitals: the line the narration builds to, in three short lines -
+    lead-in <= 30 characters, big line <= 16, line under it <= 28. There is no fixed wording; write this case's.
   - bg_span: at least 25 s where the defendant stands in their tile, before they leave (the intro's live background
     and its freeze frame come from its first seconds).
   - still_def / still_boyd: a source second where the defendant / Boyd is in frame, facing the camera.
@@ -1413,6 +1395,8 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
     plan["story"] = [[round(s["a"], 2), round(s["b"], 2), s["beat"], s["what"]] for s in b["story"]]
     plan["edit"] = [b["edit"]["a"], b["edit"]["b"]]
     plan["edit_why"] = b["edit"]["why"]
+    if b.get("cuts"):
+        plan["cuts"] = [[c["a"], c["b"], c["why"]] for c in b["cuts"] if c["b"] > c["a"]]
     plan["cold_open"] = [b["cold_open"]["a"], b["cold_open"]["b"]]
     plan["cold_open_why"] = b["cold_open"]["why"]
     plan["react"] = sorted([[r["a"], r["b"], r["why"]] for r in b["react"] if r["b"] > r["a"]])
@@ -1826,6 +1810,8 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     add(f"     why: {plan.get('cold_open_why', '')}")
     add("")
     add("SHOTS")
+    for a, b, why in plan.get("cuts", []):
+        add(f"  cut       {a:7.1f}-{b:7.1f}  ({b - a:.1f} s left out)  {why}")
     for key in ("react", "two_shots", "boyd_shots"):
         for r in plan.get(key, []):
             add(f"  {key:9s} {r[0]:7.1f}-{r[1]:7.1f}  body {fmt_t(out_of(r[0]))}  {r[2] if len(r) > 2 else ''}")
@@ -1860,12 +1846,12 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
         add(f"  date {it['date']}; tag: THE DEFENDANT (name_verified false: no record supplied)")
     add(f"  narration (~{info.get('vo_est', 0):.1f} s estimated at {VO_WPS} words/s):")
     add(f"    \"{it['vo_script']}\"")
-    add("  beats: " + ", ".join(f"{k}={it['beats'][k]}" for k in BEATS))
+    add("  beats: " + ", ".join(f"{k}={it['beats'].get(k)}" for k in BEATS))
     add("  case file paper:")
     L.extend(f"    {'(circled) ' if k == it['circle'] else '          '}{t}" for k, t in it["file_lines"])
     add(f"  record paper: {it['paper_title']}")
-    L.extend(f"    [{k or '  '}] {t}" for k, t in it["paper_lines"])
-    add(f"  sticky note: {it['note']!r}; card: {' / '.join(intro_card(it) or it['card'])}")
+    L.extend(f"    [{k or '  '}] {t}" for k, t in it.get("paper_lines") or [])
+    add(f"  sticky note: {it.get('note') or ''!r}; card: {' / '.join(intro_card(it) or it['card'])}")
     add(f"  background {it['bg_span']}, stills defendant {it['still_def']} Boyd {it['still_boyd']}")
     add("  sources (each fact -> the transcript at that time):")
     for sc in it.get("sources_checked", []):
@@ -1940,7 +1926,7 @@ def check_existing(house: Path, out: Path, review: Path, check_dir: Path) -> int
     for k in ("fullcam_all", "defendant_off"):
         if prep.get(k) and not chk.get(k):
             chk[k] = prep[k]
-    n = run_checks(chk, words, extra_names, new=False)
+    n = run_checks(chk, words, extra_names)
     would_change, would_drop = n.changes, n.dropped
     n.changes, n.dropped = [], []
     n.blockers += [f"the checks would drop: {d} - fix or remove it in the plan" for d in would_drop]

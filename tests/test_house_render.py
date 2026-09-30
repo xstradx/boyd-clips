@@ -76,6 +76,26 @@ def test_widen_drops_a_cut_that_shrinks_to_nothing_and_ignores_a_noisy_floor():
         [(9.0, 11.3), (12.7, 14.3), (19.7, 21.0)]
 
 
+def test_cuts_clip_the_segments_and_drop_their_words():
+    segs = house_trim.segments(WORDS, 9.0, 21.0)
+    assert house_trim.clip_cuts(segs, []) is segs and house_trim.cut_words(WORDS, None) is WORDS
+    assert house_trim.clip_cuts(segs, [[13.2, 20.1, "repeat"]]) == [(9.0, 11.3), (12.7, 13.2), (20.1, 21.0)]
+    assert house_trim.clip_cuts(segs, [[12.9, 14.2, "x"]]) == [(9.0, 11.3), (19.7, 21.0)]   # slivers go too
+    assert [x["t"] for x in house_trim.cut_words(WORDS, [[13.0, 14.0, "x"]])] == [10.0, 10.6, 20.0]
+
+
+def test_soft_is_the_one_pole_low_pass():
+    x = np.random.default_rng(1).normal(0, 0.3, 5000).astype(np.float32)
+    a = float(np.exp(-2 * np.pi * 7000.0 / 48000))
+    want, acc = np.empty_like(x), 0.0
+    for i, v in enumerate(x):
+        acc = (1 - a) * v + a * acc
+        want[i] = acc
+    f = int(48000 * 0.004)
+    want[:f] *= np.linspace(0, 1, f)
+    assert np.allclose(house_trim.soft(x.copy(), 48000), want, atol=1e-6)
+
+
 # ---------------------------------------------------------------- brand assets
 def test_a_missing_brand_asset_stops_the_render(tmp_path, monkeypatch):
     from boydclips import config, longform

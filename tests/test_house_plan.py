@@ -38,8 +38,7 @@ def good_intro():
         "vo_script": ("A man stands before Judge Boyd, charged with driving while intoxicated again. The state "
                       "offers five years of probation and a two thousand dollar fine. But he could face up to ten "
                       "years in prison."),
-        "beats": {"freeze": "man", "desk": "charged", "paper": "offers", "hl1": "probation", "hl2": "dollar",
-                  "card": "prison"},
+        "beats": {"freeze": "man", "desk": "charged", "paper": "offers", "card": "prison"},
         "file_lines": [[None, "187TH DISTRICT COURT"], [None, "BEXAR COUNTY, TEXAS"], [None, "HEARING: JUNE 3, 2025"],
                        [None, "CHARGE:  DRIVING WHILE INTOXICATED,"], [None, "         THIRD OFFENSE"],
                        ["lvl", "LEVEL:   THIRD DEGREE FELONY"], [None, "RANGE:   2 - 10 YEARS"],
@@ -205,15 +204,15 @@ def test_good_intro_passes_every_intro_check():
 
 def test_beats_word_must_occur_exactly_once():
     it = good_intro()
-    it["beats"]["hl2"] = "fine"                      # "fine." -> stripped "fine": exactly once, fine
+    it["beats"]["card"] = "fine"                     # "fine." -> stripped "fine": exactly once, fine
     n = hp.Notes()
     hp.check_beats(it, n)
     assert n.blockers == []
-    it["beats"]["hl2"] = "cocaine"                   # not in the narration
+    it["beats"]["card"] = "cocaine"                  # not in the narration
     n = hp.Notes()
     hp.check_beats(it, n)
     assert any("occurs 0 times" in b for b in n.blockers)
-    it["beats"]["hl2"] = "years"                     # twice
+    it["beats"]["card"] = "years"                    # twice
     n = hp.Notes()
     hp.check_beats(it, n)
     assert any("occurs 2 times" in b for b in n.blockers)
@@ -221,12 +220,12 @@ def test_beats_word_must_occur_exactly_once():
 
 def test_beats_letters_only_order_and_no_question_mark():
     it = good_intro()
-    it["beats"]["hl2"] = "$2,000"
+    it["beats"]["card"] = "$2,000"
     n = hp.Notes()
     hp.check_beats(it, n)
     assert any("plain word of letters" in b for b in n.blockers)
     it = good_intro()
-    it["beats"]["hl1"], it["beats"]["hl2"] = "dollar", "probation"
+    it["beats"]["desk"], it["beats"]["paper"] = "offers", "charged"
     n = hp.Notes()
     hp.check_beats(it, n)
     assert any("order" in b for b in n.blockers)
@@ -235,6 +234,30 @@ def test_beats_letters_only_order_and_no_question_mark():
     n = hp.Notes()
     hp.check_beats(it, n)
     assert any("'prison?'" in b for b in n.blockers)
+
+
+def test_an_older_plans_highlight_beats_are_ignored():
+    it = good_intro()
+    it["beats"].update(hl1="probation", hl2="nowhere")      # hl1 / hl2 are no longer narration beats
+    n = hp.Notes()
+    hp.check_beats(it, n)
+    assert n.blockers == []
+
+
+def test_second_quote_and_note_are_optional():
+    it = good_intro()
+    it["paper_lines"] = [["z1", '"The state recommends five'], ["z2", ' years probation..."']]
+    it["note"] = ""
+    n = hp.Notes()
+    hp.check_intro_layout(it, n)
+    assert n.blockers == []
+    it["paper_lines"] = [[None, "AS READ IN COURT:"]]
+    hp.check_intro_layout(it, n)
+    assert any("'z1'" in b for b in n.blockers)
+    it = good_intro()
+    it.pop("note")
+    plan = base_plan(intro=it)
+    assert hp.run_checks(plan, WORDS, set()).blockers == []
 
 
 def test_vo_script_length_is_checked():
@@ -600,18 +623,17 @@ def test_a_written_plan_rechecks_with_its_dict_sources():
     hp.finalize_sources(plan)
     assert isinstance(plan["intro"]["sources"], dict)
     again = copy.deepcopy(plan)
-    n2 = hp.run_checks(again, WORDS, set(), new=False)
+    n2 = hp.run_checks(again, WORDS, set())
     assert n2.blockers == n.blockers == []
     assert [s["fact"] for s in again["intro"]["sources"]] == [s[0] for s in again["intro"]["_source_check"]]
     assert "date" not in [s["fact"] for s in again["intro"]["sources"]]      # "stream date" is not a window
 
 
-def test_card_is_three_lines_and_an_old_two_line_card_is_read_after_facing():
+def test_card_must_be_three_lines():
     plan = base_plan()
     plan["intro"]["card"] = ["UP TO 10 YEARS", "IN PRISON"]
-    assert any("three lines" in b for b in hp.run_checks(copy.deepcopy(plan), WORDS, set()).blockers)
-    assert not any("three lines" in b for b in hp.run_checks(plan, WORDS, set(), new=False).blockers)
-    assert hp.intro_card(plan["intro"]) == ["FACING", "UP TO 10 YEARS", "IN PRISON"]
+    assert any("three lines" in b for b in hp.run_checks(plan, WORDS, set()).blockers)
+    assert hp.intro_card(plan["intro"]) is None
 
 
 def test_popup_definition_numbers_must_be_said_and_new_words_are_flagged():
@@ -703,3 +725,14 @@ def test_caption_mirror_widens_cut_edges_like_the_renderer():
     import house_trim
     segs = house_trim.widen(house_trim.segments(wide["words"], 15.0, 180.0), db, 10.0, -50.0)
     assert wide["segs"] == segs
+
+
+def test_cuts_leave_a_stretch_and_its_captions_out():
+    """A plan "cut" drops the words that start inside it and no kept segment overlaps it; no cuts, nothing changes."""
+    plain = hp.caption_model(base_plan(), WORDS, SPEAKERS)
+    cut = hp.caption_model(base_plan(cuts=[[99.5, 111.0, "the same conditions read again"]]), WORDS, SPEAKERS)
+    assert not any(99.5 <= x["t"] < 111.0 for ln in cut["lines"] for x in ln["words"])
+    assert any(100.0 <= ln["a"] < 111.0 for ln in plain["lines"])
+    assert all(b <= 99.5 or a >= 111.0 for a, b in cut["segs"])
+    assert cut["dur"] < plain["dur"]
+    assert hp.caption_model(base_plan(cuts=[]), WORDS, SPEAKERS)["segs"] == plain["segs"]

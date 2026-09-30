@@ -1,6 +1,10 @@
 """House-style case-file intro (the evidence-desk look Nathan approved 2026-09-29), driven by the case's
-EDIT_PLAN.json "intro" block. It prepares its own assets in the case's house/ folder: the narration (ElevenLabs Eric,
-documentary style, no speed-up), its word times, the background clip, the stills and the face position.
+EDIT_PLAN.json "intro" block. It prepares its own assets in the case's house/ folder: the narration, its word times,
+the background clip, the stills and the face position.
+
+The narration is either intro "vo_file" (preferred): a finished take - Nathan records the line and converts it with
+ElevenLabs speech-to-speech - as a path absolute or relative to the house folder, copied to vo_intro.mp3; or, without
+it, ElevenLabs text-to-speech of vo_script, made only with --approve-voice.
 
 Every line on screen must come from the hearing or a record (house_plan checks sources); the tag shows the
 defendant's real name only when "name_verified" is true (Nathan: "put their actual name"), otherwise THE DEFENDANT.
@@ -8,16 +12,18 @@ defendant's real name only when "name_verified" is true (Nathan: "put their actu
   python tools/house_intro.py --plan out/review/<case>_house/EDIT_PLAN.json [--approve-voice]
 
 Asset cache (intro_assets.json): each prepared asset records the fingerprint of the plan fields it was made from, and
-is remade when they change - a corrected vo_script must never play the old narration (2026-09-30 review). The
-narration is the only paid one (ElevenLabs): it is (re)generated only with --approve-voice (without it the tool prints
-the character count and exits 4), the old take is kept as vo_intro.<stamp>.mp3, and its word times are always remade
-with it. A narration made before fingerprints is adopted only when its own transcription (vo_words.json) matches the
-script. The footage assets (background clip, stills) are cheap and are simply remade from the source.
+is remade when they change - a corrected vo_script must never play the old narration (2026-09-30 review). A vo_file
+take is fingerprinted by its bytes. The TTS narration is the only paid asset: it is (re)generated only with
+--approve-voice (without it the tool prints the character count and exits 4). Either way the old take is kept as
+vo_intro.<stamp>.mp3 and the word times are always remade with a new take. A TTS narration made before fingerprints is
+adopted only when its own transcription (vo_words.json) matches the script. The footage assets (background clip,
+stills) are cheap and are simply remade from the source.
 """
 import argparse
 import hashlib
 import os
 import re
+import shutil
 import sys
 import time
 from pathlib import Path as _P
@@ -42,6 +48,7 @@ os.chdir(_PLAN_PATH.parent)                               # every asset below is
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "src"))
 from boydclips.house import brand_assets  # noqa: E402
+from house_trim import soft  # noqa: E402
 
 try:                                                      # every sound effect and the music bed must be there
     SFX = brand_assets()["sfx"]
@@ -51,10 +58,7 @@ VOICE_ID = IN.get("voice_id", "cjVigY5qzO86Huf0OWal")   # ElevenLabs "Eric"
 VO_MODEL = "eleven_v4"
 VO_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}
 ASSETS = _P("intro_assets.json")
-# the card: [lead-in line, big line, line under it]; an older two-line card ["UP TO 2 YEARS", "IN STATE JAIL"] was
-# always read after a fixed "FACING" - kept for those plans, never forced on a new one (it turned a conditional
-# warning into "FACING A JURY TRIAL IN THAT RED JUMPSUIT", 2026-09-30)
-CARD = list(IN["card"]) if len(IN["card"]) == 3 else ["FACING"] + list(IN["card"])
+CARD = list(IN["card"])                                   # [lead-in line, big line, line under it]
 
 
 def _fp(obj) -> str:
@@ -75,23 +79,9 @@ def _keep_old(name):
         p.replace(p.with_name(f"{p.stem}.{time.strftime('%Y%m%d-%H%M%S')}{p.suffix}"))
 
 
-def _prep():
-    """Narration, word times, background clip, stills and face position, each remade when its inputs change."""
-    src = str(REPO / PLAN["source"])
-    off = float(PLAN["offset"])
-    x, y, w_, h_ = PLAN["tiles"]["defendant"]
-    bx, by, bw, bh = PLAN["tiles"]["boyd"]
-    try:
-        rec = json.load(open(ASSETS, encoding="utf-8"))
-    except (OSError, ValueError):
-        rec = {}
-
-    def save():
-        ASSETS.write_text(json.dumps(rec, indent=1), encoding="utf-8")
-
-    # ---- the narration (paid)
+def _tts(rec, save, vo):
+    """The narration from ElevenLabs text-to-speech (paid): made only with --approve-voice."""
     fp_vo = _fp({"text": IN["vo_script"], "voice_id": VOICE_ID, "model_id": VO_MODEL, "voice_settings": VO_SETTINGS})
-    vo = _P("vo_intro.mp3")
     if vo.exists() and "vo_intro.mp3" not in rec and _P("vo_words.json").exists():
         # made before fingerprints: adopt it only if what it says is the script
         heard = _norm_words(" ".join(w[0] for w in json.load(open("vo_words.json"))))
@@ -125,6 +115,38 @@ def _prep():
         vo.write_bytes(audio)
         rec["vo_intro.mp3"] = {"fp": fp_vo, "made": time.strftime("%Y-%m-%d %H:%M"), "chars": len(IN["vo_script"])}
         save()
+
+
+def _prep():
+    """Narration, word times, background clip, stills and face position, each remade when its inputs change."""
+    src = str(REPO / PLAN["source"])
+    off = float(PLAN["offset"])
+    x, y, w_, h_ = PLAN["tiles"]["defendant"]
+    bx, by, bw, bh = PLAN["tiles"]["boyd"]
+    try:
+        rec = json.load(open(ASSETS, encoding="utf-8"))
+    except (OSError, ValueError):
+        rec = {}
+
+    def save():
+        ASSETS.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+
+    vo = _P("vo_intro.mp3")
+    if IN.get("vo_file"):
+        # ---- the narration: Nathan's finished take (fingerprinted by its bytes)
+        take = _P(IN["vo_file"])
+        take = take if take.is_absolute() else _PLAN_PATH.parent / take
+        if not take.is_file():
+            sys.exit(f"house_intro: intro.vo_file {take} is missing")
+        fp_take = _file_sha(take)
+        if not vo.exists() or rec.get("vo_intro.mp3", {}).get("fp") != fp_take:
+            _keep_old("vo_intro.mp3")
+            shutil.copyfile(take, vo)
+            rec["vo_intro.mp3"] = {"fp": fp_take, "from": str(take), "made": time.strftime("%Y-%m-%d %H:%M")}
+            save()
+            print(f"narration: vo_intro.mp3 <- {take}")
+    else:
+        _tts(rec, save, vo)
     # ---- its word times (the visual beats key on them): always from THIS narration
     if not _P("vo_words.json").exists() or rec.get("vo_words.json", {}).get("fp") != _file_sha(vo):
         from faster_whisper import WhisperModel
@@ -191,7 +213,6 @@ W, H, FPS, SR = 1920, 1080, 30, 48000
 VO = 1.6
 ROOT = str(REPO).replace("\\", "/") + "/"
 ANTON = ROOT + "assets/fonts/Anton-Regular.ttf"
-OSW = ROOT + "research/remotion-sting/public/Oswald-Medium.ttf"
 MONO, MONOB = "C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/consolab.ttf"
 ARIALB, ARIAL = "C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf"
 HAND = "C:/Windows/Fonts/segoeprb.ttf"
@@ -208,8 +229,13 @@ w = {}
 for x in WD:
     w.setdefault(x[0].lower().strip(".,"), VO + x[1])
 B_ = IN["beats"]                                          # visual beat -> the narration word it lands on
-T = {"twenty": w[B_["freeze"].lower()] - 0.2, "three": w[B_["desk"].lower()], "report": w[B_["paper"].lower()] - 0.3,
-     "zero": w[B_["hl1"].lower()], "cocaine": w[B_["hl2"].lower()], "facing": w[B_["card"].lower()]}
+T = {"freeze": w[B_["freeze"].lower()] - 0.2, "desk": w[B_["desk"].lower()], "paper": w[B_["paper"].lower()] - 0.3,
+     "card": w[B_["card"].lower()]}
+# the highlights follow the camera onto the second paper (it moves from paper - 0.2 over 1.4 s): z1/z2 as it settles,
+# c1/c2 (when the paper has a second quote) once the first is marked
+T["hl1"] = T["paper"] + 1.0
+if any(k == "c1" for k, _ in IN.get("paper_lines", [])):
+    T["hl2"] = T["paper"] + 2.2
 
 
 def c(x):
@@ -295,22 +321,6 @@ def paper(wd, ht, lines, title, tint=(246, 243, 235), hl=None, circle=None):
     return p
 
 
-def mug(wd, ht):
-    m = Image.new("RGBA", (wd, ht), (70, 72, 76, 255))
-    d = ImageDraw.Draw(m)
-    for y in range(0, ht, 40):
-        d.line((0, y, wd, y), fill=(95, 97, 101), width=2)
-    d.ellipse((wd * .33, ht * .18, wd * .67, ht * .44), fill=(140, 140, 140))
-    d.ellipse((wd * .12, ht * .47, wd * .88, ht * 1.3), fill=(140, 140, 140))
-    d.rectangle((wd * .15, ht * .78, wd * .85, ht * .95), fill=(15, 15, 15))
-    d.text((wd / 2, ht * .83), "BEXAR COUNTY", font=F(MONOB, 28), fill=(235, 235, 235), anchor="mm")
-    d.text((wd / 2, ht * .9), "SAMPLE DEFENDANT", font=F(MONOB, 26), fill=(235, 235, 235), anchor="mm")
-    fr = Image.new("RGBA", (wd + 40, ht + 110), (250, 250, 248, 255))
-    fr.paste(m, (20, 20))
-    ImageDraw.Draw(fr).text((30, ht + 40), "MUGSHOT (placeholder)", font=F(MONO, 26), fill=(60, 60, 60))
-    return fr
-
-
 d0 = ImageDraw.Draw(DESK, "RGBA")
 d0.ellipse((2650, 180, 2950, 460), outline=(70, 40, 20, 110), width=18)              # coffee ring
 folder = Image.new("RGBA", (1150, 1350), (205, 170, 110, 255))
@@ -319,21 +329,17 @@ shadowed(DESK, folder, (1000, 200), -3)                                         
 shadowed(DESK, print_photo("still_def.jpg", 620, "at the podium"), (2250, 80), 6)     # hearing stills
 shadowed(DESK, print_photo("still_boyd.jpg", 560, "Judge Boyd"), (2380, 1150), -5)
 shadowed(DESK, print_photo("still_face.jpg", 520, "the defendant"), (330, 380), 4)   # mugshot slot (hearing still for now)
-note = Image.new("RGBA", (330, 300), (255, 236, 110, 255))
-ImageDraw.Draw(note).text((24, 40), IN["note"], font=F(HAND, 40), fill=(40, 40, 120))
-shadowed(DESK, note, (2040, 1320), 7, depth=10)
+if IN.get("note"):                                       # the sticky note is optional
+    note = Image.new("RGBA", (330, 300), (255, 236, 110, 255))
+    ImageDraw.Draw(note).text((24, 40), IN["note"], font=F(HAND, 40), fill=(40, 40, 120))
+    shadowed(DESK, note, (2040, 1320), 7, depth=10)
 d0 = ImageDraw.Draw(DESK, "RGBA")
 d0.rounded_rectangle((1500, 1640, 2150, 1672), 14, fill=(20, 20, 30))                # pen
 d0.rounded_rectangle((2110, 1638, 2190, 1674), 8, fill=(185, 185, 195))
 BASE = DESK
 
-_UNUSED = [(None, "CAUSE NO. 20XX-CR-XXXX (SAMPLE)"), (None, ""), (None, "THE STATE OF TEXAS"),
-                (None, "   v. SAMPLE DEFENDANT"), (None, ""), ("off", "OFFENSE: POSSESSION OF A"),
-                ("off2", "         CONTROLLED SUBSTANCE"), ("lvl", "LEVEL:   STATE JAIL FELONY"), (None, ""),
-                (None, "COURT:   187TH DISTRICT COURT"), (None, "         BEXAR COUNTY, TEXAS"), (None, ""),
-                (None, "STATUS:  ON COMMUNITY SUPERVISION")]
 FILE_LINES = [tuple(x) for x in IN["file_lines"]]         # (key or None, text); the key IN["circle"] gets the red circle
-REPORT_LINES = [tuple(x) for x in IN["paper_lines"]]      # keys z1,z2 highlight on beat hl1; c1,c2 on beat hl2
+REPORT_LINES = [tuple(x) for x in IN.get("paper_lines", [])]   # keys z1,z2 highlight at T["hl1"]; c1,c2 at T["hl2"]
 CH_XY, CH_ROT, BK_XY, BK_ROT = (1060, 260), -2, (1650, 1000), 4
 KEYS = [((1700, 950), 0.78), ((1560, 640), 1.55), ((2080, 1320), 1.6)]    # (center, zoom) waypoints
 
@@ -341,7 +347,7 @@ KEYS = [((1700, 950), 0.78), ((1560, 640), 1.55), ((2080, 1320), 1.6)]    # (cen
 def desk_view(t):
     """Slow drift: wide over mugshot + stills -> ease onto the charge -> ease onto the priors, with a
     touch of handheld shake and a depth blur at the edges."""
-    a0, a1 = T["three"] - 0.3, T["report"] - 0.2
+    a0, a1 = T["desk"] - 0.3, T["paper"] - 0.2
     if t < a1:
         k = eio((t - a0) / 2.2)
         (p0, z0), (p1, z1) = KEYS[0], KEYS[1]
@@ -352,10 +358,10 @@ def desk_view(t):
     cx += 6 * math.sin(t * 2.1) + 3 * math.sin(t * 5.3)
     cy += 5 * math.sin(t * 1.7 + 1) + 3 * math.sin(t * 4.1)
     img = BASE.copy()
-    rc = c((t - T["three"] - 0.35) / 0.6)
+    rc = c((t - T["desk"] - 0.35) / 0.6)
     shadowed(img, paper(1000, 1150, FILE_LINES, "CASE FILE", circle=(IN["circle"], rc)), CH_XY, CH_ROT)
-    hz = c((t - T["zero"]) / 0.9)
-    hc = c((t - T["cocaine"]) / 0.9)
+    hz = c((t - T["hl1"]) / 0.9)
+    hc = c((t - T["hl2"]) / 0.9) if "hl2" in T else 0.0
     hk = {"z1": c(hz * 2), "z2": c(hz * 2 - 1), "c1": c(hc * 2), "c2": c(hc * 2 - 1)}
     shadowed(img, paper(840, 620, REPORT_LINES, IN["paper_title"], (238, 236, 226), hl=hk), BK_XY, BK_ROT)
     vw, vh = min(DW, W / z * 1.25), min(DH, H / z * 1.25)
@@ -421,7 +427,7 @@ freeze = None
 
 def draw(t, live):
     global freeze
-    if t < T["twenty"]:
+    if t < T["freeze"]:
         f = live.convert("RGBA")
         d = ImageDraw.Draw(f, "RGBA")
         vf = 1 - c((t - 1.4) / 0.3)
@@ -442,58 +448,47 @@ def draw(t, live):
         if dc > 0:
             text(f, IN["date"], F(ARIALB, 100), (W / 2, 150), (230, 25, 25), dc, "mm", glow=8)   # above his head, never across his face
         return f
-    if t < T["three"] - 0.3:
+    if t < T["desk"] - 0.3:
         if freeze is None:
             freeze = live
-        k = eo((t - T["twenty"]) / 0.4)
+        k = eo((t - T["freeze"]) / 0.4)
         z = 1 + 0.55 * k
         img, x0, y0 = zoom(freeze, z, FACE)
         f = ImageEnhance.Color(img).enhance(1 - 0.75 * k).convert("RGBA")
         d = ImageDraw.Draw(f, "RGBA")
         fx, fy = (FACE[0] - x0) * z, (FACE[1] - y0) * z
-        bw = 125 * z * (1.3 - 0.3 * eob(c((t - T["twenty"] - 0.08) / 0.25)))
-        brackets(d, (fx - bw, fy - bw * 1.25, fx + bw, fy + bw * 1.1), RED, c((t - T["twenty"] - 0.08) / 0.1), 70, 9)
-        ta = T["twenty"] + 0.25
+        bw = 125 * z * (1.3 - 0.3 * eob(c((t - T["freeze"] - 0.08) / 0.25)))
+        brackets(d, (fx - bw, fy - bw * 1.25, fx + bw, fy + bw * 1.1), RED, c((t - T["freeze"] - 0.08) / 0.1), 70, 9)
+        ta = T["freeze"] + 0.25
         if t >= ta:
             s_ = (IN["name"].upper() if IN.get("name_verified") else "THE DEFENDANT")
             full = F(MONOB, 62).getlength(s_)
             typed_tag(f, s_, ta, t, (fx - bw - 80 - full, fy - 40))
         return f
-    if t < T["facing"]:
+    if t < T["card"]:
         f = desk_view(t).convert("RGBA")
         return f
-    if True:
-        f = ImageEnhance.Brightness(live.filter(ImageFilter.GaussianBlur(4))).enhance(0.3).convert("RGBA")
-        dt = t - T["facing"]
-        a = c(dt / 0.08)
-        s = 1.35 - 0.35 * eob(c(dt / 0.22))
-        big = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        text(big, CARD[0], F(ARIALB, 54), (W / 2, H / 2 - 160), (235, 235, 235), a, "mm")   # the plan's lead-in line
-        text(big, CARD[1], F(ANTON, 230), (W / 2, H / 2 + 20), (235, 25, 25), a, "mm", glow=12)
-        text(big, CARD[2], F(ARIALB, 48), (W / 2, H / 2 + 195), (205, 205, 205), a, "mm")
-        if abs(s - 1) > 0.01:
-            big = big.resize((int(W * s), int(H * s)), Image.BILINEAR).crop(
-                (int((W * s - W) / 2), int((H * s - H) / 2), int((W * s + W) / 2), int((H * s + H) / 2)))
-        big = big.resize((W, H)) if big.size != (W, H) else big
-        shake = max(0.0, 1 - dt / 0.45)
-        ox, oy = int(math.sin(dt * 90) * 22 * shake), int(math.cos(dt * 70) * 14 * shake)
-        big = ImageChops.offset(big, ox, oy)
-        if dt < 0.3:                                    # RGB split glitch as it lands
-            r, g, b, al = big.split()
-            z = Image.new("L", (W, H), 0)
-            f.alpha_composite(ImageChops.offset(Image.merge("RGBA", (r, z, z, al)), 14, 0))
-            f.alpha_composite(ImageChops.offset(Image.merge("RGBA", (z, g, b, al)), -14, 0))
-        f.alpha_composite(big)
-        return f
-    f = live.convert("RGBA")
-    d = ImageDraw.Draw(f, "RGBA")
-    a = c((t - T["tested"]) / 0.15)
-    s = 1.2 - 0.2 * eob(c((t - T["tested"]) / 0.3))
-    bx0, by0, bx1, by1 = 740, 150, 1250, 1080
-    cx, cy = (bx0 + bx1) / 2, (by0 + by1) / 2
-    d.rectangle((cx - (cx - bx0) * s, cy - (cy - by0) * s, cx + (bx1 - cx) * s, cy + (by1 - cy) * s), outline=RED + (int(255 * a),), width=8)
-    typed_tag(f, "TESTED POSITIVE", w["tested"], t, (1320, 360), bg=RED)
-    typed_tag(f, "AGAIN.", T["again"], t, (1320, 470))
+    f = ImageEnhance.Brightness(live.filter(ImageFilter.GaussianBlur(4))).enhance(0.3).convert("RGBA")
+    dt = t - T["card"]
+    a = c(dt / 0.08)
+    s = 1.35 - 0.35 * eob(c(dt / 0.22))
+    big = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    text(big, CARD[0], F(ARIALB, 54), (W / 2, H / 2 - 160), (235, 235, 235), a, "mm")   # the plan's lead-in line
+    text(big, CARD[1], F(ANTON, 230), (W / 2, H / 2 + 20), (235, 25, 25), a, "mm", glow=12)
+    text(big, CARD[2], F(ARIALB, 48), (W / 2, H / 2 + 195), (205, 205, 205), a, "mm")
+    if abs(s - 1) > 0.01:
+        big = big.resize((int(W * s), int(H * s)), Image.BILINEAR).crop(
+            (int((W * s - W) / 2), int((H * s - H) / 2), int((W * s + W) / 2), int((H * s + H) / 2)))
+    big = big.resize((W, H)) if big.size != (W, H) else big
+    shake = max(0.0, 1 - dt / 0.45)
+    ox, oy = int(math.sin(dt * 90) * 22 * shake), int(math.cos(dt * 70) * 14 * shake)
+    big = ImageChops.offset(big, ox, oy)
+    if dt < 0.3:                                        # RGB split glitch as it lands
+        r, g, b, al = big.split()
+        z = Image.new("L", (W, H), 0)
+        f.alpha_composite(ImageChops.offset(Image.merge("RGBA", (r, z, z, al)), 14, 0))
+        f.alpha_composite(ImageChops.offset(Image.merge("RGBA", (z, g, b, al)), -14, 0))
+    f.alpha_composite(big)
     return f
 
 
@@ -509,7 +504,7 @@ for n in range(int(DUR * FPS)):
     if len(raw) < W * H * 3:
         break
     fr = draw(t, Image.frombytes("RGB", (W, H), raw)).convert("RGB")
-    ft = t - T["twenty"]
+    ft = t - T["freeze"]
     if 0 <= ft < 0.25:
         fr = Image.blend(fr, Image.new("RGB", (W, H), (255, 255, 255)), (1 - ft / 0.25) * 0.85)
     if t > DUR - 0.6:
@@ -551,27 +546,11 @@ def put(x, t, g):
 
 
 # Sound (Nathan 2026-09-30: "the sounds are also a little loud i feel like they could be more refined"): every effect
-# about 6 dB under the old levels, its top end rounded off (a one-pole low-pass near 7 kHz takes the click off the
-# shutter, keys and paper) with a 4 ms fade-in, and the music bed ducks ~7 dB while the narration speaks.
-def soft(x, cut_hz=7000.0):
-    a = float(np.exp(-2 * np.pi * cut_hz / SR))
-    y = np.empty_like(x)
-    acc = 0.0
-    for i in range(0, len(x), 4096):                     # blockwise one-pole low-pass (scipy-free)
-        blk = x[i:i + 4096]
-        out = np.empty_like(blk)
-        for j, v in enumerate(blk):
-            acc = (1 - a) * v + a * acc
-            out[j] = acc
-        y[i:i + 4096] = out
-    f = min(len(y), int(SR * 0.004))
-    y[:f] *= np.linspace(0, 1, f)
-    return y
-
-
+# about 6 dB under the old levels and softened (house_trim.soft), and the music bed ducks ~7 dB while the narration
+# speaks.
 def sfx(name, n=None):
     x = load(str(SFX / f"{name}.mp3"))
-    return soft(x if n is None else x[:n])
+    return soft(x if n is None else x[:n], SR)
 
 
 vo = load("vo_intro.mp3")
@@ -580,7 +559,7 @@ env = np.ones(len(music), np.float32)
 fi, fo = int(SR * 0.8), int(SR * 1.2)
 env[:fi] = np.linspace(0, 1, fi)
 env[-fo:] = np.linspace(1, 0, fo)
-duck = np.ones(len(music), np.float32)                   # the bed sits lower while Eric talks
+duck = np.ones(len(music), np.float32)                   # the bed sits lower while the narration speaks
 v_env = np.abs(np.pad(vo, (int(VO * SR), 0)))[: len(music)]
 if len(v_env):
     k = int(SR * 0.25)
@@ -588,19 +567,20 @@ if len(v_env):
     duck[: len(v_env)] = 1 - 0.55 * np.clip(v_env / (v_env.max() * 0.25 + 1e-6), 0, 1)
 put(music * env * duck, 0.0, 0.16)
 put(vo, VO, 1.0)
-put(sfx("shutter_1"), T["twenty"], 0.4)
+put(sfx("shutter_1"), T["freeze"], 0.4)
 wh = sfx("sfx_whoosh")
-for tt in (T["three"] - 0.4, T["report"] - 0.3):
+for tt in (T["desk"] - 0.4, T["paper"] - 0.3):
     put(wh, tt, 0.18)
-put(sfx("sfx_boom"), T["facing"], 0.45)
-put(sfx("sfx_paper"), T["three"] - 0.2, 0.25)
+put(sfx("sfx_boom"), T["card"], 0.45)
+put(sfx("sfx_paper"), T["desk"] - 0.2, 0.25)
 mk = sfx("sfx_marker")
-put(mk, T["three"] + 0.35, 0.18)
-put(mk, T["zero"], 0.18)
-put(mk, T["cocaine"], 0.18)
-key = soft(load(str(SFX / "sfx_type.mp3"))[: int(SR * 0.09)] * np.linspace(1, 0, int(SR * 0.09)) ** 0.6)
+put(mk, T["desk"] + 0.35, 0.18)
+for k_ in ("hl1", "hl2"):
+    if k_ in T and T[k_] < T["card"]:                     # a highlight the card has not already covered
+        put(mk, T[k_], 0.18)
+key = soft(load(str(SFX / "sfx_type.mp3"))[: int(SR * 0.09)] * np.linspace(1, 0, int(SR * 0.09)) ** 0.6, SR)
 rng2 = np.random.default_rng(4)
-for t0, s_ in ((T["twenty"] + 0.25, (IN["name"].upper() if IN.get("name_verified") else "THE DEFENDANT")),):
+for t0, s_ in ((T["freeze"] + 0.25, (IN["name"].upper() if IN.get("name_verified") else "THE DEFENDANT")),):
     for i, ch in enumerate(s_):
         if ch != " ":
             put(key, t0 + i / 22, 0.08 * rng2.uniform(0.7, 1.1))

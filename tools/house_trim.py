@@ -10,6 +10,11 @@ With the plan's "trim_edge_db" (tools/house_plan.py writes -50.0 into new plans;
 render exactly as before), each cut edge then moves outward while the source audio there is still above that level
 (or 12 dB over the span's own noise floor, whichever is higher), at most MAX_EXT s, plus PAD s of air. A cut that
 shrinks under MIN_CUT s is not made at all.
+
+A plan's optional "cuts" [[a, b, why], ...] (source seconds inside the edit) leave out a stretch that only repeats
+what was already shown or is pure paperwork: the words that start inside a cut are dropped before the segments are
+built (their captions go with them), and after widen() every segment is clipped out of the cuts. Without "cuts"
+nothing changes.
 """
 from __future__ import annotations
 
@@ -24,6 +29,7 @@ MAX_EXT = 0.8                 # an edge moves at most this far into the silence
 PAD = 0.08                    # air kept past the last loud frame
 MIN_CUT = 0.25                # a cut shorter than this after widening is not worth the jump
 FLOOR_MARGIN = 12.0           # dB over the span's 5th-percentile level: a hissy line never counts as speech
+WORD_FIXES = {"zoom": "Zoom"}  # caption word fixes every plan gets (its own "word_fixes" come on top)
 
 
 def segments(words: list[dict], e0: float, e1: float, gap: float = GAP, keep: float = KEEP) -> list[tuple]:
@@ -89,3 +95,48 @@ def widen(segs: list[tuple], db: np.ndarray, s0: float, edge_db: float) -> list[
         else:
             merged.append([a, b])
     return [tuple(s) for s in merged]
+
+
+def cut_words(words: list[dict], cuts) -> list[dict]:
+    """The words that start outside every cut (see the module doc)."""
+    if not cuts:
+        return words
+    return [x for x in words if not any(c[0] <= x["t"] < c[1] for c in cuts)]
+
+
+def clip_cuts(segs: list[tuple], cuts) -> list[tuple]:
+    """The kept spans with every cut taken out; a piece left shorter than MIN_CUT is not kept."""
+    if not cuts:
+        return segs
+    out = list(segs)
+    for c in sorted(cuts, key=lambda c: c[0]):
+        a, b = float(c[0]), float(c[1])
+        nxt = []
+        for s0, s1 in out:
+            if s1 <= a or s0 >= b:
+                nxt.append((s0, s1))
+                continue
+            if a - s0 >= MIN_CUT:
+                nxt.append((s0, a))
+            if s1 - b >= MIN_CUT:
+                nxt.append((b, s1))
+        out = nxt
+    return out
+
+
+def soft(x: np.ndarray, sr: int, cut_hz: float = 7000.0) -> np.ndarray:
+    """Round off a sound effect's top end (one-pole low-pass near 7 kHz) and give it a 4 ms fade-in. Nathan 2026-09-30:
+    "the sounds are also a little loud i feel like they could be more refined". Used by the intro and the body."""
+    a = float(np.exp(-2 * np.pi * cut_hz / sr))
+    try:
+        from scipy.signal import lfilter
+        y = lfilter([1 - a], [1, -a], x.astype(np.float64)).astype(x.dtype)
+    except ImportError:
+        y = np.empty_like(x)
+        acc = 0.0
+        for i, v in enumerate(x):
+            acc = (1 - a) * v + a * acc
+            y[i] = acc
+    f = min(len(y), int(sr * 0.004))
+    y[:f] *= np.linspace(0, 1, f)
+    return y

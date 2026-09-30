@@ -35,7 +35,7 @@ import house_trim  # noqa: E402
 import tilecache  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("stage", choices=["track", "video", "layers", "finish", "plan", "captions"])
+ap.add_argument("stage", choices=["video", "layers", "finish", "plan", "captions"])
 ap.add_argument("--range", nargs=2, type=float, default=None)
 ap.add_argument("--out", default="full.mp4")
 ap.add_argument("--parts", nargs="*", default=[])
@@ -99,7 +99,6 @@ BOTH_MANUAL = [tuple(x[:2]) for x in PLAN.get("two_shots", [])]   # both of them
 # full screen on Boyd whoever speaks (e.g. a lawyer talking off camera while the defendant's crop shows an empty podium)
 BOYD_HOLD = [tuple(x[:2]) for x in PLAN.get("boyd_shots", [])]
 DEF_OFF = [tuple(x[:2]) for x in PLAN.get("defendant_off", [])]  # measured by prep: the defendant's tile is black
-DEF_EARLY = []
 MIN_SHOT = 3.0
 PUSH = tuple(PLAN.get("push", [0.0, 0.0]))
 SLIDE = 0.45
@@ -120,21 +119,18 @@ def plan_stamp():
 # the transcript is the edit: silence trims, shots, captions and report pages are all built from it. A missing
 # words_large.json used to be read as "no words" and rendered a 230 s cut of a 562 s case with 17 caption lines
 # (2026-09-30); `house_prep.py --force words` moves the old file aside before a 7.5-minute run, so an interrupted
-# run - or a copied house folder - leaves none. Only the legacy `track` stage may make it.
-if ARGS.stage != "track":
-    if not WORDS_FILE.is_file():
-        sys.exit(f"{WORDS_FILE} is missing - run tools/house_prep.py for this case (nothing renders without it)")
-    try:
-        _prep_words = json.load(open(SCR / "PREP.json", encoding="utf-8")).get("steps", {}).get("words")
-    except (OSError, ValueError):
-        _prep_words = None                               # a plan copied out of its house folder: no PREP.json
-    if _prep_words is not None and _prep_words.get("ok") is not True:
-        sys.exit(f"{SCR / 'PREP.json'}: the words step is not ok ({_prep_words}) - rerun tools/house_prep.py")
-    twords = json.load(open(WORDS_FILE))
-    if not twords:
-        sys.exit(f"{WORDS_FILE} holds no words - rerun tools/house_prep.py --force words")
-else:
-    twords = json.load(open(WORDS_FILE)) if WORDS_FILE.is_file() else []
+# run - or a copied house folder - leaves none.
+if not WORDS_FILE.is_file():
+    sys.exit(f"{WORDS_FILE} is missing - run tools/house_prep.py for this case (nothing renders without it)")
+try:
+    _prep_words = json.load(open(SCR / "PREP.json", encoding="utf-8")).get("steps", {}).get("words")
+except (OSError, ValueError):
+    _prep_words = None                                   # a plan copied out of its house folder: no PREP.json
+if _prep_words is not None and _prep_words.get("ok") is not True:
+    sys.exit(f"{SCR / 'PREP.json'}: the words step is not ok ({_prep_words}) - rerun tools/house_prep.py")
+twords = json.load(open(WORDS_FILE))
+if not twords:
+    sys.exit(f"{WORDS_FILE} holds no words - rerun tools/house_prep.py --force words")
 lab = [x for x in WORDS if x["label"] in TILE]
 
 
@@ -169,22 +165,25 @@ for x in twords:
     if core in NAMES:
         x["w"] = (NAMES[core] + x["w"][len(core):]) if NAMES[core] else ""
 twords = [x for x in twords if x["w"]]
-WORD_FIX = {"zoom": "Zoom", "defendants": "defendant's", **PLAN.get("word_fixes", {})}
+WORD_FIX = {**house_trim.WORD_FIXES, **PLAN.get("word_fixes", {})}
 for x in twords:
     x["w"] = WORD_FIX.get(x["w"], x["w"])
-HIDE = (0.0, 0.0)
 for x in twords:
     x["label"] = label_at(x["t"])
 
-# segments: the whole case, cut only inside long silences (tools/house_trim.py; tools/house_plan.py mirrors it). With
-# the plan's "trim_edge_db" each cut edge also moves out of speech the transcript missed or timed early.
+# segments: the whole case, cut only inside long silences and the plan's optional "cuts" (tools/house_trim.py;
+# tools/house_plan.py mirrors it). With the plan's "trim_edge_db" each cut edge also moves out of speech the
+# transcript missed or timed early.
+CUTS = PLAN.get("cuts", [])
+twords = house_trim.cut_words(twords, CUTS)
 ew = [x for x in twords if E0 <= x["t"] < E1]
-if not ew and ARGS.stage != "track":
+if not ew:
     sys.exit(f"no transcript words inside the edit {PLAN['edit']} ({WORDS_FILE}) - check the plan's edit and the "
              "words file")
 SEGS = house_trim.segments(twords, E0, E1, GAP, KEEP)
-if PLAN.get("trim_edge_db") is not None and ARGS.stage != "track":
+if PLAN.get("trim_edge_db") is not None:
     SEGS = house_trim.widen(SEGS, house_trim.loudness(SRC, OFFSET, S0, S1), S0, float(PLAN["trim_edge_db"]))
+SEGS = house_trim.clip_cuts(SEGS, CUTS)
 SRC_T = []
 for a_, b_ in SEGS:
     SRC_T += [a_ + i / FPS for i in range(int(round((b_ - a_) * FPS)))]
@@ -305,8 +304,8 @@ for n in [n for n in range(1, NF) if shot[n] != shot[n - 1]]:     # changes land
             new_shot[k] = shot[n - 1] if m > n else shot[n]
 shot = new_shot
 
-# split position: W = all Boyd, 0 = all him, W/2 = the two-shot. Slides only into / out of the two-shot.
-# split position = left edge of Boyd's panel: 0 = all Boyd, W = all him, W/2 = two-shot (him left, Boyd right)
+# split position = left edge of Boyd's panel: 0 = all Boyd, W = all him, W/2 = two-shot (him left, Boyd right).
+# Slides only into / out of the two-shot.
 TARGET = {"boyd": 0.0, "defendant": float(W), "both": W / 2}
 XS = np.array([TARGET[w_] for w_ in shot])
 for n in [n for n in range(1, NF) if shot[n] != shot[n - 1]]:
@@ -349,7 +348,7 @@ def _lines(sent):
 
 TITLES = ("mr.", "mrs.", "ms.", "dr.")                     # "Mr." never ends a caption sentence: it stays with the name
 sents, cur = [], []
-for x in [x for x in twords if E0 <= x["t"] < E1 and not HIDE[0] <= x["t"] < HIDE[1]]:
+for x in [x for x in twords if E0 <= x["t"] < E1]:
     gap = x["t"] - cur[-1]["e"] if cur else 0
     title = bool(cur) and cur[-1]["w"].lower() in TITLES
     if cur and (gap > 1.5 or (cur[-1]["w"][-1:] in ".?!" and not title)
@@ -372,62 +371,6 @@ SAFE = 64
 WM_W = int(round(W * 0.06))
 WM_M = int(round(W * 0.035))
 WM_RECT = (W - WM_M - WM_W, WM_M, W - WM_M, WM_M + 50)       # the channel mark, top right
-
-# ---------------- face tracking + words ----------------
-PRIOR = {k: tuple(v) for k, v in PLAN.get("face_priors", {"boyd": [1230, 470, 380], "defendant": [930, 390, 150]}).items()}
-
-
-def run_track():
-    from identity import faces_in
-    from faster_whisper import WhisperModel
-    wav = SCR / "full_span.wav"
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{S0 - OFFSET:.3f}", "-t", f"{S1 - S0:.3f}", "-i", str(SRC),
-                    "-ac", "1", "-ar", "16000", str(wav)], check=True)
-    if not WORDS_FILE.exists():
-        # large-v3 with the case's context, every time (memory boyd-captions-quality); read every line after
-        segs, _ = WhisperModel("large-v3", device="cpu", compute_type="int8").transcribe(
-            str(wav), word_timestamps=True, beam_size=5, initial_prompt=PLAN.get("context_prompt", ""))
-        tw = [{"t": round(w_.start + S0, 3), "e": round(w_.end + S0, 3), "w": w_.word.strip(), "p": round(w_.probability, 3)}
-              for sg in segs for w_ in sg.words]
-        json.dump(tw, open(WORDS_FILE, "w"))
-        print("words", len(tw))
-    dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{S0 - OFFSET:.3f}", "-i", str(SRC), "-t", f"{S1 - S0:.3f}",
-                            "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
-    out = {k: np.full((TNF, 4), np.nan, np.float32) for k in TILE}
-    prev = dict(PRIOR)
-    lost = {k: 0 for k in TILE}
-    for n in range(TNF):
-        raw = dec.stdout.read(SW * SH * 3)
-        if len(raw) < SW * SH * 3:
-            break
-        if n % 2:
-            continue
-        fr = np.frombuffer(raw, np.uint8).reshape(SH, SW, 3)
-        for k, (x, y, w, h) in TILE.items():
-            cands = [r for r in faces_in(cv2.resize(fr[y:y + h, x:x + w], (W, H)), 0.6)
-                     if 0.55 * PRIOR[k][2] < r[2] < 1.6 * PRIOR[k][2]]         # a face his size, not a passer-by's
-            lim = PLAN.get("face_x_limits", {}).get(k)                         # e.g. keep off the lawyer beside her
-            if lim:
-                cands = [r for r in cands if lim[0] <= r[0] + r[2] / 2 <= lim[1]]
-            # after 1.5 s without him, look again from where he stands (the podium), not where he was last
-            px, py, _ = prev[k] if lost[k] < 45 else PRIOR[k]
-            best = min(cands, key=lambda r: np.hypot(r[0] + r[2] / 2 - px, r[1] + r[3] / 2 - py), default=None)
-            if best is not None and np.hypot(best[0] + best[2] / 2 - px, best[1] + best[3] / 2 - py) < 380:
-                out[k][n] = best[:4]
-                prev[k] = (best[0] + best[2] / 2, best[1] + best[3] / 2, best[2])
-                lost[k] = 0
-            else:
-                lost[k] += 2
-    dec.kill()
-    for k in TILE:
-        a = out[k]
-        idx = np.where(~np.isnan(a[:, 0]))[0]
-        for j in range(4):
-            a[:, j] = np.interp(np.arange(TNF), idx, a[idx, j])
-        out[k] = np.array([np.median(a[max(0, n - 15):n + 16], 0) for n in range(TNF)])
-        print(k, "detected on", len(idx), "of", TNF // 2, "samples")
-    np.savez(TRACK_FILE, **out)
-
 
 # ---------------- geometry ----------------
 def tface(tr, who, n):
@@ -740,40 +683,17 @@ def resolve_overlays(tr):
 
 
 # ---------------- look ----------------
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-VIGNETTE = (1 - 0.38 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2) / 2)[..., None]
-GRAIN = [np.random.default_rng(i).normal(0, 7.0, (H, W, 1)).astype(np.float32) for i in range(6)]
-_lut = np.arange(256, dtype=np.float32) / 255
-_lut = _lut * 0.55 + (_lut * _lut * (3 - 2 * _lut)) * 0.45
-LUT = np.stack([np.clip(_lut * 1.03, 0, 1), _lut, np.clip(_lut * 0.96, 0, 1)], 1) * 255
-
-
-LUT32 = LUT.astype(np.float32).reshape(1, 256, 3)            # the per-channel curve, for cv2.LUT
-SAT = (1.1 * np.eye(3) - 0.1 / 3).astype(np.float32)         # lum + (a - lum) * 1.1 as one 3x3 transform
-VIG3 = np.repeat(VIGNETTE, 3, 2)
-GRAIN3 = [np.repeat(g, 3, 2) for g in GRAIN]
-
-
-LOOK = PLAN.get("look", "natural")
 # Nathan 2026-09-30 on the stolen-car render: "i dont like the filter you put i want it to look higher quality
-# natural colors". "natural" (default): a neutral clean-up only - a 3% black point and a light contrast curve, +5%
-# saturation, no warm tint, vignette or grain. "film" is the old graded look (plan key "look": "film").
-
-
+# natural colors": a neutral clean-up only - a 3% black point and a light contrast curve, +5% saturation, no warm
+# tint, vignette or grain.
 _nl = np.clip((np.arange(256, dtype=np.float32) / 255 - 0.03) / 0.95, 0, 1)   # black point 3%, then a light,
 NAT_LUT = np.clip(np.round((_nl * 0.8 + _nl * _nl * (3 - 2 * _nl) * 0.2) * 255), 0, 255).astype(np.uint8)  # neutral curve
 NAT_SAT = (1.05 * np.eye(3) - 0.05 / 3).astype(np.float32)     # +5% saturation, the same on every channel (no tint)
 
 
 def grade(img, n):
-    if LOOK == "natural":
-        a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), NAT_LUT).astype(np.float32), NAT_SAT)
-        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
-    a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), LUT32), SAT)
-    cv2.multiply(a, VIG3, dst=a)
-    cv2.add(a, GRAIN3[n % len(GRAIN3)], dst=a)
-    np.clip(a, 0, 255, out=a)
-    return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
+    a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), NAT_LUT).astype(np.float32), NAT_SAT)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
 def tile(frame, who, z=1.0, s=None):
@@ -936,10 +856,6 @@ def render_report(fr, s, g):
 
 
 # ---------------- stages ----------------
-if ARGS.stage == "track":
-    run_track()
-    sys.exit()
-
 TR = dict(np.load(TRACK_FILE))
 PLACED = resolve_overlays(TR)
 if ARGS.stage == "plan":
@@ -1161,32 +1077,17 @@ if mix.size < int(SR * DUR):
 
 
 def add(x, at, vol):
-    vol *= SFX_GAIN
     x = x / (np.abs(x).max() + 1e-6)
     i = int(at * SR)
     if 0 <= i < len(mix):
         mix[i:i + len(x)] += x[: len(mix) - i] * vol
 
 
-def soft(x, cut_hz=7000.0):
-    """Round off an effect's top end (one-pole low-pass) and give it a 4 ms fade-in. Nathan 2026-09-30: "the sounds
-    are also a little loud i feel like they could be more refined"."""
-    a = float(np.exp(-2 * np.pi * cut_hz / SR))
-    y = np.empty_like(x)
-    acc = 0.0
-    for i, v in enumerate(x):
-        acc = (1 - a) * v + a * acc
-        y[i] = acc
-    f = min(len(y), int(SR * 0.004))
-    y[:f] *= np.linspace(0, 1, f)
-    return y
+# effects softened (house_trim.soft); every level below is ~3.7 dB under the 2026-09-29 ones (Nathan 2026-09-30)
+V2 = {k: house_trim.soft(load(BRAND["sfx"] / f"{k}.mp3"), SR) for k in ("sfx_whoosh", "sfx_boom", "sfx_key", "sfx_paper")}
 
 
-V2 = {k: soft(load(BRAND["sfx"] / f"{k}.mp3")) for k in ("shutter_1", "sfx_whoosh", "sfx_boom", "sfx_key", "sfx_paper")}
-SFX_GAIN = 0.65                                             # every body effect ~3.7 dB under the 2026-09-29 levels
-
-
-def ticks(at, text, rate=26, vol=0.035):
+def ticks(at, text, rate=26, vol=0.023):
     for i in range(0, len(text), 2):
         if text[i] != " ":
             add(V2["sfx_key"], at + i / rate, vol)
@@ -1194,24 +1095,22 @@ def ticks(at, text, rate=26, vol=0.035):
 
 for g in GROUPS:
     for j_, i in enumerate(g):
-        add(V2["sfx_paper"], out_of(REPORT[i][0] - 0.35), 0.10)
-    add(V2["sfx_whoosh"], out_of(REPORT[g[-1]][1] + 0.1), 0.06)
+        add(V2["sfx_paper"], out_of(REPORT[i][0] - 0.35), 0.065)
+    add(V2["sfx_whoosh"], out_of(REPORT[g[-1]][1] + 0.1), 0.039)
 for n in range(1, NF):                                      # a breath of air as the two-shot slides
     if shot[n] != shot[n - 1] and "both" in (shot[n], shot[n - 1]):
-        add(V2["sfx_whoosh"], n / FPS, 0.03)
+        add(V2["sfx_whoosh"], n / FPS, 0.02)
 for o in PLACED:
     at = o["n0"] / FPS
     if o["kind"] == "tag":
         ticks(at + 0.15, o["p"][1])
     elif o["kind"] == "brackets":
-        if "CUSTODY" in o["p"][1]:
-            add(V2["shutter_1"], at, 0.14)
         ticks(at + 0.3, o["p"][1])
     elif o["kind"] == "popup":
-        add(V2["sfx_whoosh"], at, 0.06)
+        add(V2["sfx_whoosh"], at, 0.039)
         ticks(at + 0.2, o["p"][0], rate=24)
     elif o["kind"] == "banner":
-        add(V2["sfx_boom"], at, 0.2)
+        add(V2["sfx_boom"], at, 0.13)
         ticks(at, o["p"][0])
 # the whole body mix (speech + effects) to -14 LUFS by one measured gain: single-pass loudnorm on the speech alone
 # left the jumpsuit mix at -14.7, and the limiter's auto-level then lifted the body to -12.5/-13.2 LUFS (2026-09-30;
@@ -1243,7 +1142,6 @@ bug.putalpha(bug.split()[-1].point(lambda v: int(v * 0.55)))
 bug.save(SCR / "ttt_bug.png")
 BX, BY = WM_RECT[2] - lg.width - pad, WM_RECT[1] - pad
 
-# outro (Nathan: "a fade in ttt outro but maybe not the gavel"): the logo fades up on the brand ground, silent
 # outro: first the question (Nathan: "an outro asking if you would agree wit da judge"), then the logo fades up
 Q_S, OUT_S = 3.4, 6.6
 big = Image.open(LOGO).convert("RGBA")
