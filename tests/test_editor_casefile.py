@@ -340,3 +340,30 @@ def test_the_parser_reads_numbered_items_and_table_rows_strongest_first():
     assert editor._cf_times(rows[0]["text"], 6500, 7100) == [6761.2]    # f_6722 is a frame file, not a time
     assert editor._cf_times(rows[1]["text"], 6500, 7100) == [6721.5]
     assert editor.case_file_items("# Just a story\nNo ranked sections here.") == []
+
+
+# ------------------------------------------------ the ruling minutes later reaches the brain
+
+RULING = "I don't know what people don't understand when I say no contact."
+
+
+def test_boyds_ruling_17_minutes_after_the_moment_reaches_the_brain(monkeypatch):
+    """P12xYrfnaeU:2236 (2026-09-29): Boyd's strongest line was the ruling ~17 min after
+    the moment, past the old opener + 480 s reach; the brain only had a lawyer to open on."""
+    script = STORY[:-1] + [("other", "Nothing further from the state, Judge.", 1000.0),
+                           ("boyd", RULING, 0.9), ("boyd", ENDING, 0.9)]
+    case, words, speakers, spans = banger_case(script)
+    r = next(i for i, row in enumerate(script) if row[1] == RULING)
+    case["case_file"] = (f"# CASE FILE\n\n## Boyd's strongest reactions\n\n1. {spans[r][0]:.1f} \"{RULING}\"\n")
+    seen = []
+    editor.plan_short(case, "fx:99", words, {}, speakers=speakers,
+                      choose=chooser(KEEP[:-1], HOOK_A, seen=seen))
+    assert seen and any(row["text"] == RULING for row in seen[0])
+    ruling_row = next(row for row in seen[0] if row["text"] == RULING)
+    assert "Boyd's strongest line 1" in ruling_row.get("case_file", "")
+    # control: at the old reach the ruling never reached the brain
+    monkeypatch.setitem(editor.BANGER_DEFAULTS, "story_lookahead_s", 480.0)
+    seen.clear()
+    editor.plan_short(case, "fx:99", words, {}, speakers=speakers,
+                      choose=chooser(KEEP[:-1], HOOK_A, seen=seen))
+    assert seen and not any(row["text"] == RULING for row in seen[0])

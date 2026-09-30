@@ -223,7 +223,8 @@ def short_measured_region(case: dict[str, Any], offset: float, src_len: float, p
         # _brain_cut offers lines starting up to opener + 480 s or the rule
         # ending + 20 s; a few seconds more covers the last line's own words.
         lo = min(base_lo, pre_start - back - 5.0)
-        hi = max(pre_end + 25.0, pre_start + 480.0 + 15.0)
+        ahead = float(editor.BANGER_DEFAULTS.get("story_lookahead_s", 480.0))
+        hi = max(pre_end + 25.0, pre_start + ahead + 15.0)
     else:
         lo = min(base_lo, pre_start - 95.0)
         hi = pre_end + 15.0

@@ -668,6 +668,7 @@ BANGER_DEFAULTS: dict[str, Any] = {
     "max_duration_s": MAX_S,       # YouTube's Shorts ceiling; there is no target length
     "opener_lookback_s": 60.0,     # how far before the banger Boyd's press line may open the Short
     "story_lookback_s": 900.0,     # how far back the brain sees: the catch that earns the payoff
+    "story_lookahead_s": 1800.0,   # how far forward: the ruling can come many minutes later
     "outcome_lookahead_s": 240.0,  # how far after the exchange the jail line may be fetched from
     "consequence_tail_s": 10.0,    # consequence on camera: keep it landing (the cuffs go on)
     "opener_turn_s": 6.0,          # the opener keeps the rest of Boyd's turn up to this long
@@ -993,7 +994,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
 # from (Of3WRJrWw0U:6925 opened on "This is why you're going in custody."
 # without "You are extremely high today." until Nathan forced it with --hook);
 # rival examples are evidence only, listed last.
-EDIT_VERSION = "brain-edit-2026-09-29-v21-casefile"
+EDIT_VERSION = "brain-edit-2026-09-29-v22-lookahead"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1731,24 +1732,36 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     # the brain and the Short shipped at 19 s. Nathan: "why was it so short
     # there wasnt anything else u could have added". Capped by distance from
     # the opener so the brief stays readable.
+    # ...and forward to the END of the hearing: P12xYrfnaeU:2236 (2026-09-29) held
+    # because Boyd's strongest line, the ruling 17 minutes after the moment ("I don't
+    # know what people don't understand when I say no contact"), sat past the old
+    # opener + 480 s reach, so the brain only had the lawyer's cross to open on.
     lo_t = lines[opener].start - float(BANGER_DEFAULTS["story_lookback_s"])
-    hi_t = max(lines[ending_last].end + 20.0, lines[opener].start + 480.0)
+    hi_t = max(lines[ending_last].end + 20.0,
+               lines[opener].start + float(BANGER_DEFAULTS["story_lookahead_s"]))
     # the audio matcher ran when any word carries aligned=True; without it a
     # word's "not heard" means nothing
     heard_known = any(getattr(w, "aligned", False) for w in words or [])
     cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t
              and not _mumbled(lines[k], words, heard_known)]
+    in_window = [k for k in range(len(lines)) if lines[k].window == window]
+    cited = {}
+    if case_file:
+        cited = _case_file_citations(case_file, [ln for ln in lines if ln.window == window])
+        cited = {in_window[j]: tags for j, tags in cited.items()}
     if len(cands) > MAX_BRIEF_LINES:
-        cands = sorted(cands, key=lambda k: abs(lines[k].start - lines[opener].start))[:MAX_BRIEF_LINES]
-        cands.sort()
+        # nearest to the moment, but every line the case file quotes (and its
+        # neighbours) always reaches the brain, however far away it is
+        must = {j for k in cited for j in range(k - 2, k + 3) if j in set(cands)}
+        near = sorted((k for k in cands if k not in must),
+                      key=lambda k: abs(lines[k].start - lines[opener].start))
+        cands = sorted(must | set(near[:max(0, MAX_BRIEF_LINES - len(must))]))
     # No rule-editor hints on the rows: the hearing and the case file decide
     # where to open and stop, and the rule cut is only the fallback when the
     # brain's fails. The case file's own citations are knowledge, not rules:
     # a row it quotes says which item ("Boyd's strongest line 1"), so its
     # source-second times need no arithmetic against line numbers.
-    cites = _case_file_citations(case_file, [ln for ln in lines if ln.window == window]) if case_file else {}
-    in_window = [k for k in range(len(lines)) if lines[k].window == window]
-    cites = {in_window[j]: tags for j, tags in cites.items()}
+    cites = cited
     rows = [{"n": k, "speaker": _line_speaker(lines[k], speakers),
              "seconds": round(lines[k].end - lines[k].start, 1), "text": censor(lines[k].text),
              **({"case_file": "; ".join(cites[k])} if k in cites else {})}
