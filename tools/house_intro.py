@@ -550,29 +550,60 @@ def put(x, t, g):
         mix[i:i + k] += x[:k] * g
 
 
+# Sound (Nathan 2026-09-30: "the sounds are also a little loud i feel like they could be more refined"): every effect
+# about 6 dB under the old levels, its top end rounded off (a one-pole low-pass near 7 kHz takes the click off the
+# shutter, keys and paper) with a 4 ms fade-in, and the music bed ducks ~7 dB while the narration speaks.
+def soft(x, cut_hz=7000.0):
+    a = float(np.exp(-2 * np.pi * cut_hz / SR))
+    y = np.empty_like(x)
+    acc = 0.0
+    for i in range(0, len(x), 4096):                     # blockwise one-pole low-pass (scipy-free)
+        blk = x[i:i + 4096]
+        out = np.empty_like(blk)
+        for j, v in enumerate(blk):
+            acc = (1 - a) * v + a * acc
+            out[j] = acc
+        y[i:i + 4096] = out
+    f = min(len(y), int(SR * 0.004))
+    y[:f] *= np.linspace(0, 1, f)
+    return y
+
+
+def sfx(name, n=None):
+    x = load(str(SFX / f"{name}.mp3"))
+    return soft(x if n is None else x[:n])
+
+
+vo = load("vo_intro.mp3")
 music = load(str(SFX / "music_bed.mp3"), trim=False)[: int(SR * DUR)]
 env = np.ones(len(music), np.float32)
 fi, fo = int(SR * 0.8), int(SR * 1.2)
 env[:fi] = np.linspace(0, 1, fi)
 env[-fo:] = np.linspace(1, 0, fo)
-put(music * env, 0.0, 0.22)
-put(load("vo_intro.mp3"), VO, 1.0)
-put(load(str(SFX / "shutter_1.mp3")), T["twenty"], 0.9)
-wh = load(str(SFX / "sfx_whoosh.mp3"))
+duck = np.ones(len(music), np.float32)                   # the bed sits lower while Eric talks
+v_env = np.abs(np.pad(vo, (int(VO * SR), 0)))[: len(music)]
+if len(v_env):
+    k = int(SR * 0.25)
+    v_env = np.convolve(v_env, np.ones(k, np.float32) / k, "same")
+    duck[: len(v_env)] = 1 - 0.55 * np.clip(v_env / (v_env.max() * 0.25 + 1e-6), 0, 1)
+put(music * env * duck, 0.0, 0.16)
+put(vo, VO, 1.0)
+put(sfx("shutter_1"), T["twenty"], 0.4)
+wh = sfx("sfx_whoosh")
 for tt in (T["three"] - 0.4, T["report"] - 0.3):
-    put(wh, tt, 0.35)
-put(load(str(SFX / "sfx_boom.mp3")), T["facing"], 0.9)
-put(load(str(SFX / "sfx_paper.mp3")), T["three"] - 0.2, 0.45)
-mk = load(str(SFX / "sfx_marker.mp3"))
-put(mk, T["three"] + 0.35, 0.35)
-put(mk, T["zero"], 0.35)
-put(mk, T["cocaine"], 0.35)
-key = load(str(SFX / "sfx_type.mp3"))[: int(SR * 0.09)] * np.linspace(1, 0, int(SR * 0.09)) ** 0.6
+    put(wh, tt, 0.18)
+put(sfx("sfx_boom"), T["facing"], 0.45)
+put(sfx("sfx_paper"), T["three"] - 0.2, 0.25)
+mk = sfx("sfx_marker")
+put(mk, T["three"] + 0.35, 0.18)
+put(mk, T["zero"], 0.18)
+put(mk, T["cocaine"], 0.18)
+key = soft(load(str(SFX / "sfx_type.mp3"))[: int(SR * 0.09)] * np.linspace(1, 0, int(SR * 0.09)) ** 0.6)
 rng2 = np.random.default_rng(4)
 for t0, s_ in ((T["twenty"] + 0.25, (IN["name"].upper() if IN.get("name_verified") else "THE DEFENDANT")),):
     for i, ch in enumerate(s_):
         if ch != " ":
-            put(key, t0 + i / 22, 0.16 * rng2.uniform(0.7, 1.1))
+            put(key, t0 + i / 22, 0.08 * rng2.uniform(0.7, 1.1))
 out = np.clip(mix[: int(SR * DUR)], -1, 1).astype(np.float32)
 out.tofile("intro.f32")
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "intro_video.mp4", "-f", "f32le", "-ar", str(SR), "-ac", "1",

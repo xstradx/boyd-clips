@@ -1161,13 +1161,29 @@ if mix.size < int(SR * DUR):
 
 
 def add(x, at, vol):
+    vol *= SFX_GAIN
     x = x / (np.abs(x).max() + 1e-6)
     i = int(at * SR)
     if 0 <= i < len(mix):
         mix[i:i + len(x)] += x[: len(mix) - i] * vol
 
 
-V2 = {k: load(BRAND["sfx"] / f"{k}.mp3") for k in ("shutter_1", "sfx_whoosh", "sfx_boom", "sfx_key", "sfx_paper")}
+def soft(x, cut_hz=7000.0):
+    """Round off an effect's top end (one-pole low-pass) and give it a 4 ms fade-in. Nathan 2026-09-30: "the sounds
+    are also a little loud i feel like they could be more refined"."""
+    a = float(np.exp(-2 * np.pi * cut_hz / SR))
+    y = np.empty_like(x)
+    acc = 0.0
+    for i, v in enumerate(x):
+        acc = (1 - a) * v + a * acc
+        y[i] = acc
+    f = min(len(y), int(SR * 0.004))
+    y[:f] *= np.linspace(0, 1, f)
+    return y
+
+
+V2 = {k: soft(load(BRAND["sfx"] / f"{k}.mp3")) for k in ("shutter_1", "sfx_whoosh", "sfx_boom", "sfx_key", "sfx_paper")}
+SFX_GAIN = 0.65                                             # every body effect ~3.7 dB under the 2026-09-29 levels
 
 
 def ticks(at, text, rate=26, vol=0.035):
