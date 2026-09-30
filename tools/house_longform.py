@@ -754,7 +754,21 @@ VIG3 = np.repeat(VIGNETTE, 3, 2)
 GRAIN3 = [np.repeat(g, 3, 2) for g in GRAIN]
 
 
+LOOK = PLAN.get("look", "natural")
+# Nathan 2026-09-30 on the stolen-car render: "i dont like the filter you put i want it to look higher quality
+# natural colors". "natural" (default): a neutral clean-up only - a 3% black point and a light contrast curve, +5%
+# saturation, no warm tint, vignette or grain. "film" is the old graded look (plan key "look": "film").
+
+
+_nl = np.clip((np.arange(256, dtype=np.float32) / 255 - 0.03) / 0.95, 0, 1)   # black point 3%, then a light,
+NAT_LUT = np.clip(np.round((_nl * 0.8 + _nl * _nl * (3 - 2 * _nl) * 0.2) * 255), 0, 255).astype(np.uint8)  # neutral curve
+NAT_SAT = (1.05 * np.eye(3) - 0.05 / 3).astype(np.float32)     # +5% saturation, the same on every channel (no tint)
+
+
 def grade(img, n):
+    if LOOK == "natural":
+        a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), NAT_LUT).astype(np.float32), NAT_SAT)
+        return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
     a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), LUT32), SAT)
     cv2.multiply(a, VIG3, dst=a)
     cv2.add(a, GRAIN3[n % len(GRAIN3)], dst=a)
