@@ -3703,6 +3703,11 @@ def render_short(
     card_in, card_af = _cta_mod.end_card_audio(end_card, card_idx, dialogue, "aend")
     cta_filters += ";" + card_af
     audio_out = "[aend]"
+    if engage_starts:
+        snd_in, snd_af = _engage.audio_parts(engage_starts, eg_frames, n_before + len(engage_starts), "aend", "aeg")
+        eg_in += snd_in
+        cta_filters += ";" + snd_af
+        audio_out = "[aeg]"
 
     if punched:
         filter_complex = f"{punch_chain};{tail};{wm_filter}{cta_filters};{post}"
