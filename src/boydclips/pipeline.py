@@ -816,7 +816,9 @@ class Pipeline:
             b0, b1 = float(banger["start_s"]), float(banger.get("end_s") or banger["start_s"])
             # 900 s back: the Short editor sees 900 s before the moment (payoff_editor
             # story_lookback_s); 300 s cut the catch off a merged hearing
-            lo, hi = max(lf_windows[0][0], b0 - 900.0), min(lf_windows[-1][1], b1 + 600.0)
+            # ...and 1500 s forward: +600 cut P12xYrfnaeU:2236's ruling (17 min after the
+            # moment) out of the download. <= ~42 min total, well under the 65-min crash.
+            lo, hi = max(lf_windows[0][0], b0 - 900.0), min(lf_windows[-1][1], b1 + 1500.0)
             log.info("  case: window %.0f s is merged hearings - keeping %s-%s around the banger",
                      sum(e - s for s, e in lf_windows), hhmmss(lo), hhmmss(hi))
             lf_windows = [(lo, hi)]
