@@ -243,7 +243,7 @@ def test_vo_script_length_is_checked():
     it["beats"]["paper"] = "offers"
     n = hp.Notes()
     hp.check_beats(it, n)
-    assert any("about 12 s" in b for b in n.blockers)
+    assert any("feels short" in w_ for w_ in n.warnings)
 
 
 def test_intro_fact_needs_matching_words_at_its_time():
