@@ -30,7 +30,8 @@ STATES (declared in the rules file's checker registry, verified here)
     MISSING  named in the rules file, not on disk
     MANUAL   a human runs it on purpose (sheet builders, this audit)
     ARCHIVED retired on purpose: gone from the live tree, kept under archive/
-             (2026-09-29: the old compositor / A/B/C thumbnail checkers)
+             (2026-09-29: the old compositor / A/B/C thumbnail checkers,
+             then the old manual Short chain and its editor / studio pages)
 
 The registry is the table under "## Checker registry" in NATHAN_RULES.md:
     | `scripts/verify_set.py` | ORPHAN | ... |
@@ -58,11 +59,13 @@ BUILD_PATH = (
     # (thumb_pipeline, thumb, verify_build, verify_thumb, thumbnail direct_gen,
     # thumb_recaption, check_thumb_grade, vs_accepted) is archived.
     "tools/package_case.py", "src/boydclips/cover_gen.py",
-    "tools/make_short.py", "tools/short_engine.py",
     "tools/selftest_all.py", "tools/floor_stamp.py",
-    # R48 (2026-09-02): the one short render entry - raw -> words -> tight ->
-    # engine. What it invokes is on the shorts path by construction.
-    "tools/short_chain.py",
+    # The ONE Short route (2026-09-29): `boyd run` -> pipeline -> payoff_editor
+    # -> render.render_short. What these invoke is on the shorts path. The old
+    # manual chain (make_short, short_engine, short_chain) is archived in
+    # archive/2026-09-29-old-short-chain/.
+    "src/boydclips/pipeline.py", "src/boydclips/render.py",
+    "src/boydclips/short_align.py", "src/boydclips/post_queue.py",
     # R49 (2026-09-02): the long-form builder runs check_coldopen on its output.
     "scripts/build_case_longform.py",
     # R50 (2026-09-02): selftest_all runs the digest; the picker path is manual.

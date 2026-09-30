@@ -9,11 +9,13 @@ good material after the whole-hearing fix (1d663ee).
 2. A dangling jail line ("... two years in state jail or") refused the whole
    case even though the banger's own catch is a complete ending (SPEC §2 test
    4); WQMMqJp9s0g:2456 was made ineligible at pick time this way.
-3. refine.fit_to_limit defaulted to 58 s ("under YouTube's 60").
+3. refine.fit_to_limit defaulted to 58 s ("under YouTube's 60"). refine.py was
+   archived 2026-09-29 with the old manual Short chain (nothing live imported it);
+   its test is in archive/2026-09-29-old-short-chain/tests/.
 """
 from __future__ import annotations
 
-from boydclips import payoff_editor as editor, refine, short_align
+from boydclips import payoff_editor as editor, short_align
 from boydclips.short_align import AWord
 
 
@@ -140,16 +142,3 @@ def test_a_complete_jail_line_is_still_the_ending():
     plan = editor.plan_short(case, "fx:99", words, {}, speakers=speakers)
     assert plan.ok, plan.refusal
     assert plan.anchor["kind"] == "sentence" and "two years in state jail" in plan.anchor["note"]
-
-
-# -------------------------------------------------- 3. no 58 s default length
-
-def test_fit_to_limit_has_no_58_second_default():
-    assert refine.LIMIT_S == editor.MAX_S
-    silences = [(k * 10.0 + 9.0, k * 10.0 + 10.0) for k in range(12)]
-    segs = [(0.0, 89.0)]                                     # a 89 s refined plan
-    out, notes = refine.fit_to_limit(segs, silences)
-    assert out == [(0.0, 89.0)] and not notes
-    # positive control: an explicit limit still trims to a real boundary
-    out, notes = refine.fit_to_limit(segs, silences, limit=58.0)
-    assert sum(b - a for a, b in out) <= 58.0 and notes

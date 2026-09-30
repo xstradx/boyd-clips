@@ -91,6 +91,14 @@ Rules:
 
 ## 3. Short structure
 
+**RETIRED 2026-09-29 (history below).** Forms A and B, their 25-59 s band and the
+fixed 59 s ceiling describe the old planners and the old manual Short chain (archived in
+`archive/2026-09-29-old-short-chain/`). The Short is spec/SPEC.md §4: `boyd run` ->
+`payoff_editor` (cut from the whole-hearing case file) -> `render.render_short`, with no
+set length - Nathan 2026-09-28: *"there shouldnt be a set limit thats literally limiting
+you if it fits it fits but you dont have to force it to a certain length"*. The only cap
+is YouTube's (`output.short.max_duration_s`).
+
 There are two permitted forms. Try the first; fall back to the second.
 
 ### Form A — four beats (preferred)

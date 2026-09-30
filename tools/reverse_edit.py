@@ -2093,7 +2093,7 @@ def speech_over_music(r):
 # ---------------------------------------------------------------- report
 
 OUR_RULES = {
-    "duration_s": (45, 59, "SPEC §4 / pipeline.yaml output.short 45-59 s"),
+    "duration_s": (None, 180, "SPEC §4: no set length (Nathan 2026-09-28); output.short.max_duration_s 180 = YouTube's cap"),
     "max_cuts_in_10s": (None, 2, "payoff_editor pacing guard: max 2 cuts per 10 s"),
     "min_stretch_s": (1.8, None, "payoff_editor: no stretch between cuts under 1.8 s (one allowed)"),
     "chronological": (True, None, "SPEC §4 / payoff_editor: chronological, no reordered ideas"),
@@ -2227,7 +2227,7 @@ def report(controls=None):
     L("")
     if ok:
         L(f"- **{len(one)}/{len(ok)} aligned Shorts ({100 * sum(V(r) for r in one) / tv:.0f}% of their views) are ONE continuous piece of the stream** - no interior cut at all.")
-        L(f"- Length: views-weighted median {wpercentile(durs, [V(r) for r in ok], [0.5])[0]:.1f} s; {sum(1 for d in durs if 45 <= d <= 59)}/{len(ok)} fall inside our 45-59 s window.")
+        L(f"- Length: views-weighted median {wpercentile(durs, [V(r) for r in ok], [0.5])[0]:.1f} s; {sum(1 for d in durs if 45 <= d <= 59)}/{len(ok)} fall inside the old 45-59 s window (retired 2026-09-28: no set length).")
         hb = [h.get("head_before_first_onset_ms") for h in hts]
         tb = [h.get("tail_after_last_voice_ms") for h in hts]
         L(f"- First frame vs the first voiced sound: median {np.median([x for x in hb if x is not None]):.0f} ms "
@@ -2420,7 +2420,7 @@ def report(controls=None):
         return 100 * sum(V(r) for r in ok if pred(r)) / tot, sum(1 for r in ok if pred(r))
     rules = []
     p, n = share(lambda r: 45 <= r["summary"]["duration_s"] <= 59)
-    rules.append(("45-59 s (SPEC §4, output.short)", f"{n}/{len(ok)} Shorts inside ({p:.0f}% of views); median {agg['duration_s'].get('views_weighted', {}).get('median', float('nan')):.1f} s", "keep" if p >= 50 else "BROKEN by winners"))
+    rules.append(("old 45-59 s window (retired 2026-09-28: no set length)", f"{n}/{len(ok)} Shorts inside ({p:.0f}% of views); median {agg['duration_s'].get('views_weighted', {}).get('median', float('nan')):.1f} s", "retired"))
     p, n = share(lambda r: r["summary"]["max_cuts_in_10s"] <= 2)
     rules.append(("max 2 cuts / 10 s (pacing guard)", f"{n}/{len(ok)} comply ({p:.0f}% of views)", "keep" if p >= 50 else "BROKEN by winners"))
     p, n = share(lambda r: r["summary"].get("pieces_under_1_8s", 0) <= 1)

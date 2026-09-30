@@ -3,7 +3,7 @@
 
 render.render_short burns the card and mixes the whoosh in its one pass
 (end_card_plan / write_end_card_ass / end_card_audio); verify_end_card proves
-both landed in the rendered file. measure_file_lufs is shared with spotlight.
+both landed in the rendered file. measure_file_lufs was shared with spotlight.py (archived 2026-09-29).
 
 The 2026-09-07 animated lower-third CTA that used to live here (plan_cta,
 build_assets, ffmpeg_chain...) rendered only on the removed V2 editor; it is in

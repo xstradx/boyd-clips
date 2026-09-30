@@ -14,6 +14,12 @@ floor_measure, check_floor_gates) were archived with the compositor
 version is it"), and the rows for two tools removed earlier that day
 (check_thumbnail_text_workflow, verify_producer_brain_batch_v1) were dropped.
 
+2026-09-29 (later): the old manual Short chain's selftests (caption_short,
+short_engine, snap_cuts, tighten, pick_window, short_chain, check_short_entry
+x2, check_short_pace, gatemode, short_timeline) went with the chain to
+archive/2026-09-29-old-short-chain/ (Nathan: "remove any other old bs you
+see"). The one Short route is `boyd run` -> payoff_editor -> render_short.
+
     python tools/selftest_all.py
 """
 import os
@@ -52,24 +58,9 @@ SUITE = [
     ("floor_stamp    R40 stale-floor refusal can still fail", ["tools/floor_stamp.py", "--selftest"]),
     ("check_caption  R60 filler / profanity refusal, spelling + title-repeat flags can still fail", ["tools/check_caption.py", "--selftest"]),
     ("check_title    R41 rewritten - his own winners must never be refused and must outscore his five worst", ["tools/check_title.py", "--selftest"]),
-    # 2026-09-01, "make it have it": the five items reported out loud as NOT
-    # automated. Each one is now a checker on the build path, and each one
-    # proves here that it can still fail.
-    ("caption_short  R34 reveal / entrance / speaker-side can still fail", ["tools/caption_short.py", "--selftest"]),
-    ("short_engine   every short constant read from config/short_floor.json (G1-G10)", ["tools/short_engine.py", "--selftest"]),
     ("case_search    who-posted-it search is recorded, --check can fail (missing / stale)", ["tools/case_search.py", "--selftest"]),
     ("case_search    every case in cases.json has a recorded search (age is gated at build time)", ["tools/case_search.py", "--check", "--all", "--recorded"]),
-    # 2026-09-01, "Can you fix the short editor as well after": the short
-    # side's checkers were on disk and not in this suite. snap_cuts had been
-    # failing its own selftest (exit 1, inverted fixture) with nothing noticing.
-    ("snap_cuts      R35 mid-word cut snapping: collapse / inverted / distant controls", ["tools/snap_cuts.py", "--selftest"]),
-    ("tighten        cut edges in measured silence (reverb-tail control) + no-silence gap left uncut", ["tools/tighten.py", "--selftest"]),
-    ("pick_window    R36/R38 shipped OFFERUP window fails, fixed window passes", ["tools/pick_window.py", "--selftest"]),
-    # 2026-09-02, "Okay then make it have it pls": one entry for every short.
-    ("short_chain    raw -> words -> tight -> engine -> map; refusal removes sidecars", ["tools/short_chain.py", "--selftest"]),
-    ("check_short_entry the old studio_server command is refused, player-file exemption is narrow", ["tools/check_short_entry.py", "--selftest"]),
-    ("check_short_entry no editor page / script emits scripts/make_short.py", ["tools/check_short_entry.py"]),
-    ("check_reveal   R34 on the RENDERED .ass: shipped V7 fails, reserve build passes", ["tools/check_reveal.py", "--selftest"]),
+    ("check_reveal   R34 on the RENDERED .ass: shipped V7 fails, live karaoke build passes, voiced gate can fail", ["tools/check_reveal.py", "--selftest"]),
     # 2026-09-02, "add a 5 second or so clip of the hook ... 'Coming up'": R49.
     # Synthetic render with / without the cold open; without must FAIL, and so
     # must the pre-R49 TORRES_LONGFORM (opens on the sting).
@@ -78,22 +69,12 @@ SUITE = [
     # entertaining banger clips": R50. The digest must rank a synthetic banger
     # hearing 3x over a reset-and-PSI hearing and split every >> turn.
     ("banger_digest R50 entertainment layer on the picker; dull control scores ~0", ["tools/banger_digest.py", "--selftest"]),
-    # 2026-09-03, "Short was kinda underwhelming and slow, boring": R58. Every
-    # other short gate passed it. The short he called slow is the control.
-    ("check_short_pace R58 wpm envelope of his accepted shorts; the slow one is the control", ["tools/check_short_pace.py", "--selftest"]),
-    # 2026-09-03, his choice: gates advise, they do not veto. This proves the
-    # switch actually works in both directions and defaults to advise.
-    ("gatemode      advisory gates never stop a build; BOYD_GATES=refuse still does", ["tools/gatemode.py"]),
     # 2026-09-03: the skill reference published a floor table whose every row was
     # wrong - grain min 23.3 against a real 0.9-1.7, skin chroma MAX 18.6 against a
     # real MIN 19.1. A number in prose cannot be re-measured. The control is that
     # exact shipped table.
     ("check_floor_ref no floor NUMBER is stated as current in prose; the shipped table is the control", ["tools/check_floor_ref.py", "--selftest"]),
     ("check_floor_ref the live skill files state no floor number", ["tools/check_floor_ref.py"]),
-    # 2026-09-03, "you're still going off of examples and not fixing the problem
-    # inside the pipeline": the renderer could only ever emit a 2-up crop of ONE
-    # video. tools/short_timeline.py gives it a timeline of heterogeneous elements.
-    ("short_timeline card/court/clip/still concat; controls: identical elements show NO cut, missing asset refused", ["tools/short_timeline.py", "--selftest"]),
 ]
 
 PASS_TOKENS = ("SELFTEST_PASS", "VS_ACCEPTED_SELFTEST_OK", "THUMB_GRADE_SELFTEST_OK", "BANGER_DIGEST_SELFTEST_OK", "ENGINE_SELFTEST_PASS", "ALL_OK", "REPRO_OK", "FLOOR_GATES_OK",

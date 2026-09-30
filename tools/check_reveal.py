@@ -99,7 +99,7 @@ def visible_tokens(text):
 def first_visible(ass_path):
     """[(token, time)] - each token the moment it first becomes readable.
 
-    Events are read in file order (caption_short writes cards in order and
+    Events are read in file order (the renderer writes cards in order and
     steps in order). Consecutive events whose visible words extend the
     previous event's are the same card growing; only the new words count.
     """
@@ -309,24 +309,12 @@ def selftest():
         chk("V7 control reproduces 93 early words", int(m.group(1)), 93)
         chk("V7 control mean early 0.45s", round(float(m.group(3)), 2), 0.45)
         chk("V7 control worst early 1.90s", float(m.group(4)), 1.9)
-    # CONTROL 2: the same words rendered by caption_short in the floor's reveal
-    # mode must PASS - and in 'off' mode must FAIL, from the same generator
+    # CONTROL 2 (retired 2026-09-29): rendered the same words through the old
+    # manual chain's caption_short in reserve / build / off modes. That chain is
+    # archived (archive/2026-09-29-old-short-chain/); CONTROLS 5 and 6 below
+    # prove the same pass/fail on the live renderer (render.build_rail_ass).
     import tempfile
-    import caption_short as C
-    import short_engine as _SE
-    words = json.load(open(FIXTURE_WORDS, encoding="utf-8"))
-    keep = C.REVEAL
     with tempfile.TemporaryDirectory() as d:
-        for mode, want in (("reserve", True), ("build", True), ("off", False)):
-            C.REVEAL = mode
-            cs = C.cards_phrase(words, max_chars=_SE.MAX_CHARS, max_words=_SE.MAX_WORDS,
-                                target_chars=_SE.TARGET_CHARS)
-            p = os.path.join(d, f"{mode}.ass")
-            n = C.build_snap(cs, p, _SE.W, _SE.H, _SE.H // 2)
-            g, det = check(p, FIXTURE_WORDS)
-            print(f"  {mode:8}: {n} events, {det}")
-            chk(f"caption_short reveal={mode!r} -> {'PASS' if want else 'FAIL'}", g, want)
-        C.REVEAL = keep
         # CONTROL 3: a hand-made .ass with a reserve-hidden word is not 'seen'
         # until its own event - the alpha parser, both directions
         p = os.path.join(d, "alpha.ass")

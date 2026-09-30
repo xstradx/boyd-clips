@@ -2715,7 +2715,8 @@ def short_grade_filter(cfg: dict[str, Any]) -> str:
     tools/solve_grade.py against SANCHEZ_SHORT_FINAL.mp4 (the short Nathan
     named as the one that looks right — "save everything as the normal floor
     when making future shorts", 2026-08-31) and applied to both tiles by the
-    manual chain (tools/short_engine.py / make_short.py). The daily renderer
+    old manual chain (tools/short_engine.py / make_short.py, archived
+    2026-09-29 in archive/2026-09-29-old-short-chain/). The daily renderer
     carried its own curves+eq instead (config output.short.color), so a
     daily short — legacy or SHORTS_EDITOR_V2 — never received the treatment
     the shipped shorts had. Traced 2026-09-06 on the first Flores render:
