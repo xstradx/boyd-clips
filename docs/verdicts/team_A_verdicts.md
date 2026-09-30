@@ -720,3 +720,5 @@ Rebuilt: brain_edit off in memory (continuous rule cut), trimmed to 73.4 s endin
 - Before that: "you have to be a normal person, look at the thumbnail, and title and understand what youre about to watch"; "theyre all just retarded like youre almost trying to hard"; "i asked for a different STYLE thumbnail for atleast one of them".
 - R65: "dont even present me a thumbnail if you think its ass or retarded idc what the pipeline rules say judge it and be honest and if you would click on it".
 - Encoded: spec/SPEC.md §5 rewritten, NATHAN_RULES R64/R65, boyd-thumbnail skill header, tools/package_case.py.
+
+- 2026-09-29 nurse long-form A/B/C (redesign + judge pass + real 7679 eyes-rolled-up face on A): Nathan "yeah looks good". A "YOU ARE EXTREMELY HIGH" (quoted), B SHOWED UP HIGH / LEFT IN CUSTODY, C USED METH YESTERDAY. Approach he accepted: for a "looks high" face, use a real frame where she looks it, never an edited expression.

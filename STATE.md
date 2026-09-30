@@ -228,3 +228,11 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   - SAFETY R2: a minor only NAMED aloud is muted (mute_spans), not a rejection (Nathan: "just redact"). Pgm0q_csnVY:2063 needs a re-score.
   - tests/conftest.py blocks real `claude -p` in tests.
   - Open: 61 of 76 dockets never read by the banger finder; `--moment` cases have no banger so can't make a Short; case window is a hard edge for the Short (oL6lV6gCyOc:5182); short_floor.json still says "never include the outcome" (Nathan's call; editing restamps floors); karaoke onset error unfixed.
+
+- 2026-09-29 SCHEDULED: nurse Short Of3WRJrWw0U:6925 "She Showed Up to Court High on Meth", video mgGRdGq9j2M, public Sep 30 2026 12:00 PM (Central, browser default), Not Made for Kids, cover = short_cover.jpg (YOU ARE EXTREMELY HIGH), ads "None of the above". End card says FULL VIDEO OUT NOW; the long-form is not made yet (Nathan chose "schedule as is").
+
+- 2026-09-29 nurse long-form A/B/C remade after the pipeline changes: A,B generated (package_case); generated C rejected (Boyd placed in courtroom, defendant face changed) and replaced by the local stark close-up built from A (C.jpg; rejected one kept as C_generated_rejected.jpg). Desktop Long-form thumbnails updated, old ones in old/. package_case C brief now keeps Boyd as a Zoom inset.
+
+- 2026-09-29 nurse long-form REDESIGN (Nathan: "redesign them ... your own opinion what a winning thumbnail would be"): A METH AND VITAMINS (her cocked head + Boyd hand-on-cheek, 7644/7641; quote confirmed by large-v3 + medium.en), B SHOWED UP HIGH / LEFT IN CUSTODY split (7612 / 7784 deputy), C USED METH YESTERDAY stark close-up (7575; stray period inpainted). out/review/..._6925_package/redesign/, Desktop set replaced, TITLES.txt updated. 3 images spent.
+
+- 2026-09-29 nurse A face swapped to the REAL 7679 frame (eyes rolled up) after Nathan asked for a "geeked" look; declined editing her eyes (no invented expressions on real people), used the real moment instead. Checked against the source frame.
