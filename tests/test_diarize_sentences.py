@@ -29,3 +29,32 @@ def test_the_sentence_majority_puts_and_who_on_boyd():
                 diarize._majority_fill(labels, s, top)
     assert labels[7] == labels[8] == "boyd"                  # "And who" is Boyd's
     assert labels[6] == "defendant"                          # control: her "No." stays hers
+
+
+def _qa(texts):
+    words, n = [], 0.0
+    for t in " ".join(texts).split():
+        words.append(AWord(n, t, n + 0.3)); n += 0.4
+    return words
+
+
+def test_a_short_answer_after_boyds_question_is_the_defendants():
+    """Vh8fUoWofxs:5076: "what breakfast was this? eggs." - 'eggs.' was on Boyd's half."""
+    words = _qa(["So what breakfast was this?", "eggs.", "It says the complainant stated today they argued."])
+    labels = {i: "boyd" for i in range(len(words))}
+    settled = set()
+    n = diarize._answers_to_questions(words, range(len(words)), labels, frozenset(), settled)
+    assert n == 1 and labels[5] == "defendant"
+    assert labels[6] == "boyd"                                   # Boyd's next sentence stays hers
+
+
+def test_controls_an_acknowledgment_a_locked_word_or_a_late_reply_stay():
+    for texts in (["What breakfast was this?", "Okay."],                      # acknowledgment
+                  ["What breakfast was this?", "Is it eggs?"]):               # a question back
+        words = _qa(texts); labels = {i: "boyd" for i in range(len(words))}
+        assert diarize._answers_to_questions(words, range(len(words)), labels, frozenset(), set()) == 0
+    words = _qa(["What breakfast was this?", "eggs."]); labels = {i: "boyd" for i in range(len(words))}
+    assert diarize._answers_to_questions(words, range(len(words)), labels, frozenset({4}), set()) == 0   # locked
+    words = [AWord(0.0, "What", 0.3), AWord(0.4, "was", 0.7), AWord(0.8, "this?", 1.1), AWord(5.0, "eggs.", 5.3)]
+    labels = {i: "boyd" for i in range(4)}
+    assert diarize._answers_to_questions(words, range(4), labels, frozenset(), set()) == 0              # 3.9 s later

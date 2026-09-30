@@ -643,6 +643,40 @@ def _sentences(words: Sequence[Any], idx: Sequence[int]) -> list[list[int]]:
     return out
 
 
+_ACK = re.compile(r"^(?:all right|alright|okay|ok|thank you|thanks|mm-?hmm|uh-?huh|um|uh)[.!?,]*$", re.I)
+
+
+def _answers_to_questions(words: Sequence[Any], idx: Sequence[int], labels: dict, locked, settled: set) -> int:
+    """Give a short answer (1-3 words, not a question, not an acknowledgment) that
+    directly follows the other party's question to the one who was asked, when it
+    carries the asker's label and is not locked. Returns words changed."""
+    changed = 0
+    sents = _sentences(words, idx)
+    other = {BOYD: DEFENDANT, DEFENDANT: BOYD}
+    for prev, cur in zip(sents, sents[1:]):
+        if not 1 <= len(cur) <= 3 or len(prev) < 2:
+            continue
+        q = str(words[prev[-1]].w).strip()
+        text = " ".join(str(words[j].w) for j in cur).strip()
+        if not q.endswith("?") or text.endswith("?") or _ACK.match(text):
+            continue
+        e = getattr(words[prev[-1]], "e", None)
+        gap = float(words[cur[0]].t) - float(e if e is not None else words[prev[-1]].t)
+        if gap > 1.5:
+            continue
+        known = [labels[j] for j in prev if labels.get(j) in (BOYD, DEFENDANT)]
+        if not known:
+            continue
+        asker = max(set(known), key=known.count)
+        if any(j in locked for j in cur) or not all(labels.get(j) in (asker, UNKNOWN) for j in cur):
+            continue
+        for j in cur:
+            labels[j] = other[asker]
+            settled.add(j)
+            changed += 1
+    return changed
+
+
 def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: Sequence[int],
                     region: tuple[float, float], boyd_face, defendant_face) -> Attribution:
     """A speaker for every word in `indices`: "boyd" | "defendant" | "other"
@@ -789,6 +823,12 @@ def attribute_words(source: Path, offset: float, words: Sequence[Any], indices: 
             if known.count(top) >= 0.6 * len(known):
                 by_source["sentence"] = by_source.get("sentence", 0) + _majority_fill(labels, sentence, top, locked)
                 settled.update(j for j in sentence if labels[j] == top)
+    # An answer belongs to the one who was asked: a 1-3 word sentence right after a
+    # question (< 1.5 s) that got the asker's label is the other party's answer unless
+    # voice and lips locked it. Vh8fUoWofxs:5076 (2026-09-30): "what breakfast was
+    # this? eggs." - Boyd reading with her head down, weak lips on both tiles, and the
+    # defendant's "eggs." was captioned on Boyd's half (the nurse "Marilyn." twin).
+    by_source["answer"] = by_source.get("answer", 0) + _answers_to_questions(words, idx, labels, locked, settled)
     # a one-word flip between two runs of the same speaker is the 0.75 s
     # window smearing across a boundary, not a turn ("WHAT" alone on the
     # other side of the split)
