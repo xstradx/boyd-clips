@@ -109,10 +109,8 @@
   "tool": "tools/pick_window.py (gate 'content' in short_engine)",
   "rules": [
    "The clip MUST contain what the thumbnail promises. The kicker said WORST EXCUSE EVER and the excuse was not in the video.",
-   "NEVER include the outcome. Grounded: 'JUDGE GIVES HIM 8 YEARS INSTEAD' 8.7k views vs 'This cop was lying!' 1.34M.",
    "Open on the judge's SETUP QUESTION, not mid-exchange - it is what makes the excuse land.",
-   "Cut administrative filler: names, ages, addresses, drug questions, scheduling, restitution dates.",
-   "End on the judge's judgement of the story, before the sentence."
+   "Cut administrative filler: names, ages, addresses, drug questions, scheduling, restitution dates."
   ],
   "worked_example": {
    "shipped": {
@@ -125,7 +123,8 @@
     "problems": 0,
     "detail": "opens on 'you go on OfferUp and the steering column is damaged - that didn't give red flags?', contains 'I did it because I lost the key fob' and 'that makes no sense to me', ends on 'that's where we are'"
    }
-  }
+  },
+  "superseded": "2026-09-29: these rules belonged to the old manual chain (tools/pick_window.py, short_engine). WHICH seconds become the Short is now spec/SPEC.md section 4 + payoff_editor (the editor cuts from the whole-hearing CASE_FILE.md: open on the line that names what happened, keep the catch, keep the consequence on camera - the custody/cuffs payoff IS the Short). 'NEVER include the outcome' and 'end before the sentence' are retired."
  },
  "code": {
   "loader": "tools/short_engine.py load_floor() + derive()",
