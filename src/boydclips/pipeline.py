@@ -1092,6 +1092,7 @@ class Pipeline:
                 result["short"]["vertical_thumbnail"] = {"error": f"{type(exc).__name__}: {exc}"[:4000]}
         self._write_manifest(review_dir, docket, story_case, pkg, result)
         self._copy_review_package(review_dir, result)
+        self._house_plan(review_dir, result)     # after the Short is delivered; plans only, never renders
         return result
 
     def _produce_short_only(self, docket: discover.Docket, case: dict[str, Any],
@@ -1167,6 +1168,7 @@ class Pipeline:
         self._case_package(review_dir, case_key, docket.video_id, source, offset, result, story_case)
         self._write_short_only_manifest(review_dir, docket, story_case, source, offset, pkg, result)
         self._copy_review_package(review_dir, result)
+        self._house_plan(review_dir, result)     # after the Short is delivered; plans only, never renders
         return result
 
     def _short_only_cover(self, source: Path, offset: float, case: dict[str, Any],
@@ -1282,6 +1284,66 @@ class Pipeline:
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - recorded, the renders stand
             log.error("  case package failed (recorded; renders stand): %s: %s", type(exc).__name__, exc)
             result["case_package"] = {"error": f"{type(exc).__name__}: {exc}"[:2000]}
+
+    def _house_plan(self, review_dir: Path, result: dict[str, Any]) -> None:
+        """The house-style long-form PLAN (spec/HOUSE_EDIT.md), with output.longform.house_edit on and the
+        case-file package made: tools/house_prep.py + tools/house_plan.py into the <date>_<vid>_<start>_house
+        folder beside the review folder. Never renders - a person reads PLAN_REVIEW.txt first, then runs
+        `boyd house DIR --stage render`. Nathan 2026-09-29: "okay so every video from now on will be made like
+        that?" -> "okay then can you do that surgecily?".
+
+        Non-fatal by design: it runs after the Short is written and delivered, and whatever happens (planned,
+        skipped, failed) is recorded in result["house_longform"], manifest.json and one REVIEW.txt line."""
+        try:
+            if self.cfg.get("output.longform.house_edit", False) is not True:
+                return
+        except Exception:  # noqa: BLE001 - a config stub without a two-argument .get: treat as off
+            return
+        from . import house
+        review_dir = Path(review_dir)
+        try:
+            if not readiness.case_package_block(result):
+                why = (result.get("case_package") or {}).get("error") or "not run"
+                block = {"status": "skipped", "reason": f"no case-file package ({why})"[:2000]}
+                line = (f"House long-form plan: not made - no case-file package ({why})"[:600]
+                        + f"; after `boyd package {review_dir} --redo`: boyd house {review_dir} --stage all")
+            else:
+                hdir = house.house_dir(review_dir)
+                log.info("  house long-form: prep + plan -> %s (logs there; no render)", hdir)
+                blockers = False
+                try:
+                    house.prep_and_plan(review_dir, log_dir=hdir)
+                except house.HouseStepError as exc:
+                    if not house.is_plan_blockers(exc):
+                        raise
+                    blockers = True                  # plan written; checks it could not repair are listed
+                block = {"status": "planned_with_blockers" if blockers else "planned", "house_dir": str(hdir),
+                         "plan": str(hdir / house.PLAN_NAME), "plan_review": str(hdir / house.REVIEW_NAME)}
+                line = (f"House long-form plan ready WITH BLOCKERS: {hdir / house.REVIEW_NAME} - fix the blockers "
+                        f"listed at its top, then: boyd house {hdir} --stage render" if blockers else
+                        f"House long-form plan ready: {hdir / house.REVIEW_NAME} - review, then: "
+                        f"boyd house {hdir} --stage render")
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - recorded; the Short and the package stand
+            log.error("  house long-form plan failed (recorded; the Short stands): %s: %s", type(exc).__name__, exc)
+            refusal = (house.prep_refusal(house.house_dir(review_dir))
+                       if isinstance(exc, house.HouseStepError) and exc.step == "prep" and exc.returncode == 2
+                       else None)
+            block = {"status": "failed", "error": f"{type(exc).__name__}: {exc}"[:2000],
+                     **({"prep_refusal": refusal} if refusal else {})}
+            line = (f"House long-form plan FAILED - {type(exc).__name__}: {exc}"[:600]
+                    + (f" (prep refused: {refusal})"[:400] if refusal else "")
+                    + f"; the Short stands. Rerun: boyd house {review_dir} --stage all")
+        result["house_longform"] = block
+        try:
+            with open(review_dir / "REVIEW.txt", "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+            manifest_path = review_dir / "manifest.json"
+            if manifest_path.is_file():
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                manifest["house_longform"] = block
+                manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception as exc:  # noqa: BLE001 - the record is best-effort, the renders stand
+            log.warning("  house long-form: could not record %s in REVIEW.txt/manifest: %s", block.get("status"), exc)
 
     def _with_case_file(self, review_dir: Path, case_key: str, video_id: str, source: Path, offset: float,
                         case: dict[str, Any]) -> dict[str, Any]:
@@ -1774,8 +1836,11 @@ class Pipeline:
             if seg_layout.get("punch") == "top":
                 top_punched.append((t_out, t_out + d_seg))
             t_out += d_seg
+        top_faces = layout.top_face_boxes([seg.top for seg in comp["_segments"]], tiles.crops[0],
+                                          (anchors.get("tracks") or {}).get("top") or [],
+                                          [(s.start_s, s.end_s) for s in plan.segments])
         engage_starts = engage.plan(plan.beats, plan.segments, plan.duration_s, end_card.get("start_s"),
-                                    top_punched, sh_cfg)
+                                    top_punched, sh_cfg, top_faces=top_faces)
         rec["engage"] = {"starts_s": engage_starts, "box": engage.box(engage.cfg_of(sh_cfg)).as_dict()}
         bad = [c["check"] for c in checks if not c["ok"]]
         if not overlay["ok"] or bad:

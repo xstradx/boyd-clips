@@ -81,3 +81,26 @@ def test_the_overlay_chain_renders(tmp_path):
     assert abs(at(0.5)[y, x] - 128).max() < 12                    # not yet
     assert abs(at(2.2)[y, x] - 128).max() > 30                    # on screen
     assert abs(at(4.6)[y, x] - 128).max() < 12                    # gone
+
+
+def test_never_over_the_defendants_face():
+    """Vh8fUoWofxs:5076 (2026-09-30): the nudge sat across his eyes twice."""
+    b = engage.box(engage.cfg_of({}))
+    face_on_pill = layout.Box(b.x + 50, b.y - 20, 180, 200, "top_face", True)
+    face_low = layout.Box(400, 500, 180, 200, "top_face", True)
+    beats = [beat(110, 112, key=True), beat(126, 127, key=True)]
+    faces = [(t, face_on_pill) for t in range(10, 17)] + [(t, face_low) for t in range(26, 32)]
+    got = engage.plan(beats, SEGS, 40.0, end_card_start_s=38.0, top_faces=faces)
+    assert got == [27.25]                    # skipped 12.25 (face under the pill); 27.25 is clear
+    control = engage.plan(beats, SEGS, 40.0, end_card_start_s=38.0)
+    assert control[0] == 12.25
+
+
+def test_top_face_boxes_maps_a_tracked_face_onto_the_canvas():
+    tile = "crop=640:360:0:0"
+    win = layout.Window(crop="crop=320:284:160:0", zoom=1.0, subject_x=540.0, subject_y=240.0, residual_x=0.0)
+    a = layout.Anchor(0.5, 0.25, 0.1, 0.2, "yunet face", 1, 0.22)
+    got = layout.top_face_boxes([win], tile, [(105.0, a)], [(100.0, 140.0)])
+    assert len(got) == 1 and abs(got[0][0] - 5.0) < 1e-6
+    f = got[0][1]
+    assert 400 < f.x + f.w / 2 < 680 and 0 < f.y + f.h / 2 < 400          # centred, high in the top slot

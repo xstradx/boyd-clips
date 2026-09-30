@@ -295,9 +295,19 @@ def audio_parts(starts: Sequence[float], frames: dict[str, Any], first_input: in
 
 # ------------------------------------------------------------------ timing
 
+def _face_clash(t0: float, dur: float, faces: Sequence[tuple[float, Any]], b: Any, margin: float = 24.0) -> bool:
+    """Would the unit, on screen [t0, t0+dur], touch a measured face (with a margin)?"""
+    for t, f in faces:
+        if t0 - 0.3 <= t <= t0 + dur + 0.3:
+            if (f.x - margin < b.x + b.w and b.x < f.x + f.w + margin
+                    and f.y - margin < b.y + b.h and b.y < f.y + f.h + margin):
+                return True
+    return False
+
+
 def plan(beats: Sequence[dict[str, Any]], segments: Sequence[Any], duration_s: float,
          end_card_start_s: float | None, top_punched: Sequence[tuple[float, float]] = (),
-         sh_cfg: dict[str, Any] | None = None) -> list[float]:
+         sh_cfg: dict[str, Any] | None = None, top_faces: Sequence[tuple[float, Any]] = ()) -> list[float]:
     """Output-second start times. `beats` carry source start_s/end_s and the
     editor's `key` / `punch_in` flags; `top_punched` are output spans where
     the top tile is zoomed."""
@@ -322,13 +332,16 @@ def plan(beats: Sequence[dict[str, Any]], segments: Sequence[Any], duration_s: f
             continue
         if any(a < t0 + dur and t0 < b for a, b in top_punched):
             continue
+        if _face_clash(t0, dur, top_faces, box(c)):
+            continue
         starts.append(round(t0, 3))
         if len(starts) >= int(c["max_count"]):
             break
     if not starts:
         # no marked beat fits: the middle of the story, still clear of hook and card
         t0 = max(float(c["earliest_s"]), 0.45 * float(duration_s))
-        if t0 + dur <= stop and not any(a < t0 + dur and t0 < b for a, b in top_punched):
+        if (t0 + dur <= stop and not any(a < t0 + dur and t0 < b for a, b in top_punched)
+                and not _face_clash(t0, dur, top_faces, box(c))):
             starts.append(round(t0, 3))
     return starts
 

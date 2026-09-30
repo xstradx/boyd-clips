@@ -346,6 +346,35 @@ def _window_y_at(win: Window, dt: float) -> float:
     return y
 
 
+def top_face_boxes(windows: Sequence[Window], tile: str, track: Sequence[tuple[float, Anchor]],
+                   segments: Sequence[Sequence[float]]) -> list[tuple[float, Box]]:
+    """(output second, the top subject's face box on the canvas) for every tracked
+    face sample that plays - so an overlay in the top slot can stay off the face.
+    Samples without a measured face box are skipped. Vh8fUoWofxs:5076 (2026-09-30):
+    the like/subscribe nudge sat across the defendant's eyes twice because it
+    assumed the ceiling band was empty."""
+    tw, th, tx, ty = parse_crop(tile)
+    starts, t = [], 0.0
+    for a, b in segments:
+        starts.append(t)
+        t += float(b) - float(a)
+    out = []
+    for src_t, a in track:
+        if not a.face_h or not a.face_w:
+            continue
+        i = next((i for i, (s0, e0) in enumerate(segments) if float(s0) <= src_t <= float(e0)), None)
+        if i is None or i >= len(windows):
+            continue
+        ww, wh, wx, _wy = parse_crop(windows[i].crop)
+        y0 = _window_y_at(windows[i], src_t - float(segments[i][0]))
+        cx = (tx + a.fx * tw - wx) / ww * CANVAS_W
+        cy = (ty + a.fy * th - y0) / wh * SLOT_H
+        fw, fh = a.face_w * tw / ww * CANVAS_W, a.face_h * th / wh * SLOT_H
+        out.append((starts[i] + src_t - float(segments[i][0]),
+                    Box(cx - fw / 2, cy - fh / 2, fw, fh, "top_face", True)))
+    return out
+
+
 def boyd_captions_off_face(cards: list[dict[str, Any]], windows: Sequence[Window], tile: str,
                            track: Sequence[tuple[float, Anchor]], segments: Sequence[Sequence[float]],
                            below: Box, ui_bottom_y: float = 0.885 * CANVAS_H, gap: float = 16.0,
