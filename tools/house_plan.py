@@ -1333,7 +1333,8 @@ beat the choice serves, in a few plain words.
   on the desk.
   - vo_script: tell it like someone telling a friend about a wild court case - short, plain, a little personality,
     and it makes you want to see what happens (Nathan 2026-09-30: "short and too the point with some personality").
-    True to the hearing.
+    True to the hearing. Write it the way it should be read aloud: CAPS on the one word you would lean on, "..." for
+    a beat, "!" only where it earns it - the voice follows these marks.
   - beats: four plain single words from vo_script (freeze, desk, paper, card), each used once, in spoken order, where
     those visuals should land.
   - file_lines: capitals, <= 44 characters each, only what the hearing says; key "" on every line except the one to

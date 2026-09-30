@@ -54,9 +54,10 @@ try:                                                      # every sound effect a
     SFX = brand_assets()["sfx"]
 except Exception as _exc:  # noqa: BLE001 - named and fatal: the intro never renders without its sound
     sys.exit(f"house_intro: {type(_exc).__name__}: {_exc}")
-VOICE_ID = IN.get("voice_id", "cjVigY5qzO86Huf0OWal")   # ElevenLabs "Eric"
-VO_MODEL = "eleven_v4"
-VO_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}
+VOICE_ID = IN.get("voice_id", "I2Bmtfv6Pn2HPGzJkVTz")   # "TTT Narrator": designed for the channel, Nathan picked it 2026-09-30
+import house_voice                                         # the take-and-stitch narration (tools/house_voice.py)
+VO_MODEL = house_voice.MODEL
+VO_SETTINGS = {**house_voice.SETTINGS, "takes": house_voice.TAKES, "method": "takes-stitched-v1"}
 ASSETS = _P("intro_assets.json")
 CARD = list(IN["card"])                                   # [lead-in line, big line, line under it]
 
@@ -101,19 +102,12 @@ def _tts(rec, save, vo):
                   f"for {len(IN['vo_script'])} characters of vo_script - that spends credits. Rerun with "
                   "--approve-voice once the spend is approved.")
             sys.exit(4)
-        import urllib.request
-        print(f"narration: {why} -> ElevenLabs, {len(IN['vo_script'])} characters (approved with --approve-voice)")
-        key = open(os.path.expanduser("~/.claude/secrets/elevenlabs_api_key")).read().strip()
-        req = urllib.request.Request(
-            f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}?output_format=mp3_44100_128",
-            data=json.dumps({"text": IN["vo_script"], "model_id": VO_MODEL, "voice_settings": VO_SETTINGS}).encode(),
-            headers={"xi-api-key": key, "Content-Type": "application/json"})
-        audio = urllib.request.urlopen(req, timeout=120).read()
-        if len(audio) < 10000:
-            sys.exit(f"narration: ElevenLabs returned {len(audio)} bytes - not a narration")
+        print(f"narration: {why} -> ElevenLabs, {len(IN['vo_script'])} characters x {house_voice.TAKES} takes per "
+              "sentence (approved with --approve-voice)")
         _keep_old("vo_intro.mp3")
-        vo.write_bytes(audio)
-        rec["vo_intro.mp3"] = {"fp": fp_vo, "made": time.strftime("%Y-%m-%d %H:%M"), "chars": len(IN["vo_script"])}
+        house_voice.make_narration(IN["vo_script"], VOICE_ID, "vo_intro.new.mp3", ".")
+        os.replace("vo_intro.new.mp3", vo)
+        rec["vo_intro.mp3"] = {"fp": fp_vo, "made": time.strftime("%Y-%m-%d %H:%M"), "chars": len(IN["vo_script"]) * house_voice.TAKES}
         save()
 
 
