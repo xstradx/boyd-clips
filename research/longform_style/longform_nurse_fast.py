@@ -31,6 +31,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "research/longform_style"))
+import tilecache  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("stage", choices=["track", "video", "layers", "finish", "plan", "captions"])
@@ -53,7 +55,7 @@ S0, S1 = 7280.0, 7850.0                                  # tracked / transcribed
 TNF = int((S1 - S0) * FPS)
 E0, E1 = 7553.4, 7848.5                                  # "anything you would say on behalf of your client" ... the end
 GAP, KEEP = 1.0, 0.3
-COLD = (7802.7, 7807.4)                                  # "This is why you're going in custody. You are extremely high today."
+COLD = (7803.82, 7807.4)                                  # "This is why you're going in custody. You are extremely high today."
 WORDS_FILE, TRACK_FILE = SCR / "words_large.json", SCR / "track.npz"
 INTRO = SCR / "casefile_intro.mp4"
 
@@ -108,7 +110,7 @@ OVL = [
     ("tag", None, 3.0, ("defendant", "THE DEFENDANT", "CHARGED WITH DRUG POSSESSION")),
     ("brackets", 7654.3, 3.0, ("defendant", "24 HOURS AGO")),       # after the slide settles
     ("popup", 7688.3, 3.4, ("DEFERRED ADJUDICATION", "Probation where finishing it keeps a", "conviction off her record.")),
-    ("popup", 7771.0, 5.0, ("FELONY DRUG COURT", "A court program of treatment, drug", "testing and close supervision.")),
+    ("popup", 7775.8, 5.0, ("FELONY DRUG COURT", "A court program of treatment, drug", "testing and close supervision.")),
     ("banner", 7826.4, 4.0, ("TAKEN INTO CUSTODY",)),                   # as the deputy walks her out
 ]
 
@@ -143,7 +145,8 @@ LINE_FIX = [
     (7724.1, 7728.0, "There's going to be 100 hours of community service restitution."),
     (7732.8, 7741.0, "There's to be no contact with [co-defendant]."),
     (7755.2, 7760.4, "But I am going to recommend the life skills course."),
-    (7770.0, 7773.3, "There's to be a TAP evaluation."),
+    (7768.0, 7773.3, "In custody, there's to be a TAP evaluation."),
+    (7609.5, 7610.5, "[mumbles]"),                                # unclear (Marilyn / Maryland / marijuana): not quoted
     (7780.0, 7785.1, "Probation and field visits, one time per month for six months."),
     (7785.1, 7788.7, "Probation, is there anything else?"),
     (7803.8, 7805.3, "This is why you're going in custody."),
@@ -236,7 +239,7 @@ for a, b in both:                                            # answers close tog
     else:
         merged.append([a, max(b, a + 4.0)])
 BOTH = [(a, b) for a, b in merged if not in_report(a, 0.5) and not in_report(b, 0.5)
-        and not any(r0 < b and a < r1 for r0, r1 in REACT)]
+        and not any(r0 < b and a < r1 for r0, r1 in REACT) and a < 7830.0]   # after 7830 she has been walked out
 
 
 BOYD_OFF = []
@@ -272,7 +275,7 @@ for w_, a_n, b_n in runs:
     k_ = int(L // 25)
     for j in range(1, k_ + 1):
         mid = SRC_T[a_n + int((b_n - a_n) * j / (k_ + 1))]
-        if in_report(mid, 3.0) or any(o[1] and o[1] - 6 < mid < o[1] + o[2] + 6 for o in OVL):
+        if in_report(mid, 3.0) or any(o[1] and o[1] - 6 < mid < o[1] + o[2] + 6 for o in OVL) or mid > 7830.0:
             continue                                        # never under a page or an overlay
         g_ = min((x["e"] for x in twords if abs(x["e"] - mid) < 3), key=lambda v: abs(v - mid), default=mid)
         BOTH.append((g_ + 0.1, g_ + 5.1))
@@ -358,7 +361,8 @@ subs = []
 for sent in sents:
     sent[0] = dict(sent[0], w=sent[0]["w"][:1].upper() + sent[0]["w"][1:])     # a caption sentence starts capitalised
     for ln in _lines(sent):
-        subs.append((ln[0]["t"], ln[-1]["e"] + 0.15, " ".join(y["w"] for y in ln)))
+        # a line stays up while it is spoken, never much longer (a trimmed pause must not leave it hanging)
+        subs.append((ln[0]["t"], min(ln[-1]["e"] + 0.15, ln[0]["t"] + 1.2 + 0.45 * len(ln)), " ".join(y["w"] for y in ln)))
 subs = [(a_, min(b_, subs[i + 1][0]) if i + 1 < len(subs) else b_, t_) for i, (a_, b_, t_) in enumerate(subs)]
 SUB_Y = 978
 SUB_BAND = (W * 0.08, 925, W * 0.92, 1035)
@@ -731,7 +735,11 @@ def grade(img, n):
     return Image.fromarray(a.astype(np.uint8)).convert("RGBA")
 
 
-def tile(frame, who, z=1.0):
+def tile(frame, who, z=1.0, s=None):
+    if s is not None and z == 1.0:
+        hit = tilecache.get(SRC, OFFSET, who, TILE[who], s)   # cleaned + upscaled once, see tilecache.py
+        if hit is not None:
+            return hit
     x, y, w, h = TILE[who]
     cw, ch = w / z, h / z
     cx, cy = x + (w - cw) / 2, y + (h - ch) * 0.4
@@ -749,10 +757,10 @@ def compose(frame, tr, n):
         return Image.fromarray(small).resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 80, 3)).convert("RGBA")
     parts = layout(tr, n)
     if len(parts) == 1:
-        return tile(frame, parts[0][0], parts[0][4])
+        return tile(frame, parts[0][0], parts[0][4], SRC_T[n])
     fr = Image.new("RGBA", (W, H), GROUND + (255,))
     for who, d0, d1, sx, z in parts:
-        img = tile(frame, who, 1.0)
+        img = tile(frame, who, 1.0, SRC_T[n])
         pw = int(round(d1 - d0))
         if pw > 0:
             fr.paste(img.crop((int(sx), 0, int(sx) + pw, H)), (int(round(d0)), 0))
@@ -831,7 +839,10 @@ def draw_popup(fr, o, s):
     d = ImageDraw.Draw(card)
     d.rectangle((0, 0, 9, card.height), fill=ACCENT + (255,))
     d.text((36, 24), "LEGAL TERM", font=F(ARCH, 24, "Bold"), fill=ACCENT + (255,))
-    d.text((36, 56), head[:int(max(0, s - o["s0"] - 0.2) * 24)], font=F(HEAD, 64), fill=INK + (255,))
+    hs = 64
+    while F(HEAD, hs).getlength(head) > card.width - 72 and hs > 36:   # long terms shrink to fit the card
+        hs -= 2
+    d.text((36, 56 + (64 - hs) // 2), head[:int(max(0, s - o["s0"] - 0.2) * 24)], font=F(HEAD, hs), fill=INK + (255,))
     ta = int(255 * c((s - o["s0"] - 0.6) / 0.3))
     d.text((36, 146), l1, font=F(ARCH, 30, "Regular"), fill=INK + (ta,))
     d.text((36, 188), l2, font=F(ARCH, 30, "Regular"), fill=INK + (ta,))
@@ -917,7 +928,7 @@ if ARGS.stage == "video":
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     dec_t = SRC_T[r0] - 1 / FPS
     enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-threads", "4",
+                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-threads", "4",
                             str(SCR / ARGS.out)], stdin=subprocess.PIPE)
     qc, frame = [], None
     for n in range(r0, r1):
@@ -1129,22 +1140,41 @@ bug.save(SCR / "ttt_bug.png")
 BX, BY = WM_RECT[2] - lg.width - pad, WM_RECT[1] - pad
 
 # outro (Nathan: "a fade in ttt outro but maybe not the gavel"): the logo fades up on the brand ground, silent
-OUT_S = 3.5
+# outro: first the question (Nathan: "an outro asking if you would agree wit da judge"), then the logo fades up
+Q_S, OUT_S = 3.4, 6.6
 big = Image.open(LOGO).convert("RGBA")
 big = big.resize((760, int(big.height * 760 / big.width)), Image.LANCZOS)
 enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30",
                         "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(OUT_S),
                         "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", str(SCR / "outro.mp4")],
                        stdin=subprocess.PIPE)
+QF, SF = F(HEAD, 104), F(ARCH, 40, "SemiBold")
+q1, q2 = "DO YOU AGREE WITH", "JUDGE BOYD?"
 for k in range(int(OUT_S * 30)):
     t = k / 30
-    a = eio((t - 0.3) / 1.0) * (1 - c((t - (OUT_S - 0.7)) / 0.7))
     fr = Image.new("RGBA", (W, H), GROUND + (255,))
-    lay = big.copy()
-    lay.putalpha(lay.split()[-1].point(lambda v: int(v * a)))
-    z = 0.96 + 0.04 * eo(t / OUT_S)
-    lay = lay.resize((int(lay.width * z), int(lay.height * z)), Image.LANCZOS)
-    fr.alpha_composite(lay, ((W - lay.width) // 2, (H - lay.height) // 2))
+    if t < Q_S:                                              # the question types on over a red rule, then clears
+        qa = eo((t - 0.15) / 0.35) * (1 - c((t - (Q_S - 0.35)) / 0.35))
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        n1 = int(max(0, t - 0.2) * 34)
+        n2 = int(max(0, t - 0.2 - len(q1) / 34) * 34)
+        d.text((W / 2, H / 2 - 110), q1[:n1], font=QF, fill=INK + (255,), anchor="mm")
+        d.text((W / 2, H / 2 + 5), q2[:n2], font=QF, fill=ACCENT + (255,), anchor="mm")
+        rw = 520 * eo((t - 1.0) / 0.4)
+        d.rectangle((W / 2 - rw / 2, H / 2 + 80, W / 2 + rw / 2, H / 2 + 86), fill=ACCENT + (255,))
+        d.text((W / 2, H / 2 + 140), "Tell us in the comments.", font=SF,
+               fill=MUTED + (int(255 * c((t - 1.3) / 0.4)),), anchor="mm")
+        lay.putalpha(lay.split()[-1].point(lambda v: int(v * qa)))
+        fr.alpha_composite(lay)
+    else:
+        tl = t - Q_S
+        a = eio((tl - 0.15) / 0.9) * (1 - c((tl - (OUT_S - Q_S - 0.7)) / 0.7))
+        lay = big.copy()
+        lay.putalpha(lay.split()[-1].point(lambda v: int(v * a)))
+        z = 0.96 + 0.04 * eo(tl / (OUT_S - Q_S))
+        lay = lay.resize((int(lay.width * z), int(lay.height * z)), Image.LANCZOS)
+        fr.alpha_composite(lay, ((W - lay.width) // 2, (H - lay.height) // 2))
     enc.stdin.write(fr.convert("RGB").tobytes())
 enc.stdin.close()
 enc.wait()
