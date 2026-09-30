@@ -1194,8 +1194,8 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
                 "[2:v][5:v]overlay=%d:%d,fade=t=out:st=%.3f:d=0.5:color=0x15181D,fps=30,format=yuv420p,setsar=1[v2];"
                 "[2:a]afade=t=out:st=%.3f:d=0.5,aformat=sample_rates=48000:channel_layouts=stereo[a2];"
                 "[4:v]fps=30,format=yuv420p,setsar=1[v4];[4:a]aformat=sample_rates=48000:channel_layouts=stereo[a4];"
-                "[3:v]setpts=PTS/1.1,fps=30,format=yuv420p,setsar=1[v3];"
-                "[3:a]atempo=1.1,loudnorm=I=-14:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo[a3];"
+                "[3:v]fps=30,format=yuv420p,setsar=1[v3];"
+                "[3:a]loudnorm=I=-14:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo[a3];"
                 "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
                 % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END),
                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-c:a", "aac",

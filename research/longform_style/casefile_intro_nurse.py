@@ -2,8 +2,9 @@
 casefile_intro.py. Every fact was said in court: possession of a controlled substance, penalty group 1, less than
 one gram; state jail felony, 180 days to 2 years (7289-7301); plea bargain $800 fine, State recommends community
 supervision (7383-7430). No age (never stated), no names. Photo slot = hearing still until Nathan sends a mugshot.
-Script: "She came to court to take a plea deal. Drug possession, under a gram. The deal was probation and an 800
-dollar fine. But she was still facing up to two years in state jail." Run from the scratchpad nurse folder."""
+Script (Eric, documentary style): "A woman stands before Judge Stephanie Boyd, charged with possessing less than
+a gram of a controlled substance. She's here to accept a plea deal: probation and an 800 dollar fine. But it's a
+state jail felony, with up to two years on the table, and the judge doesn't have to accept the deal." Run from the scratchpad nurse folder."""
 import json
 import math
 import subprocess
@@ -11,7 +12,7 @@ import subprocess
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
-W, H, FPS, DUR, SR = 1920, 1080, 30, 14.6, 48000
+W, H, FPS, DUR, SR = 1920, 1080, 30, 20.8, 48000
 VO = 1.6
 ROOT = "C:/Users/natha/Projects/boyd-clips/"
 ANTON = ROOT + "assets/fonts/Anton-Regular.ttf"
@@ -28,12 +29,12 @@ def F(p, s):
     return _F.setdefault((p, s), ImageFont.truetype(p, s))
 
 
-WD = json.load(open("words.json"))["Nurse"]
+WD = json.load(open("words.json"))["Eric"]
 w = {}
 for x in WD:
     w.setdefault(x[0].lower().strip(".,"), VO + x[1])
-T = {"twenty": w["she"], "three": w["drug"], "report": w["probation"] - 0.3, "zero": w["probation"],
-     "cocaine": w["$800"], "facing": w["facing"]}
+T = {"twenty": w["woman"] - 0.2, "three": w["charged"], "report": w["plea"] - 0.3, "zero": w["probation"],
+     "cocaine": w["$800"], "facing": w["up"]}
 
 
 def c(x):
@@ -374,7 +375,7 @@ fi, fo = int(SR * 0.8), int(SR * 1.2)
 env[:fi] = np.linspace(0, 1, fi)
 env[-fo:] = np.linspace(1, 0, fo)
 put(music * env, 0.0, 0.22)
-put(load("vo_nurse.mp3"), VO, 1.0)
+put(load("vo_eric.mp3"), VO, 1.0)
 put(load("shutter_1.mp3"), T["twenty"], 0.9)
 wh = load("sfx_whoosh.mp3")
 for tt in (T["three"] - 0.4, T["report"] - 0.3):
