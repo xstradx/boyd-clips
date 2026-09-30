@@ -210,9 +210,10 @@ def sync_workdir(hdir: str | Path, root: str | Path) -> Path:
         dst = wdir / name
         if not dst.is_file() or dst.read_bytes() != src.read_bytes():
             shutil.copy2(src, dst)
-    for name in INTRO_CACHE:
-        if (hdir / name).is_file() and not (wdir / name).exists():
-            shutil.copy2(hdir / name, wdir / name)
+    for name in INTRO_CACHE:                              # the newer copy wins (a re-made intro in the house folder
+        src, dst = hdir / name, wdir / name               # must replace the work folder's stale one)
+        if src.is_file() and (not dst.exists() or src.stat().st_mtime > dst.stat().st_mtime):
+            shutil.copy2(src, dst)
     return wdir
 
 

@@ -480,8 +480,9 @@ def visible(who, n):
 
 
 # ---------------- sizes ----------------
-def tag_size(main, sub):
-    return int(max(F(HEAD, 48).getlength(main), F(ARCH, 24, "SemiBold").getlength(sub)) + 64), 106
+def tag_size(main, sub, k=1.0):
+    return (int(max(F(HEAD, round(48 * k)).getlength(main), F(ARCH, round(24 * k), "SemiBold").getlength(sub)) + 64 * k),
+            round(106 * k))
 
 
 def label_size(s, size=50):
@@ -619,63 +620,68 @@ def resolve_overlays(tr):
                   n1 = m
           who = p[0] if kind in ("tag", "brackets") else None
           frames = [n for n in range(n0, n1) if visible(who, n)]
-          size = {"tag": lambda: tag_size(p[1], p[2]), "brackets": lambda: label_size(p[1]),
-                  "popup": lambda: (700, 250), "banner": lambda: label_size(p[0], 60)}[kind]()
-          w_, h_ = size
-          hs = {n: heads_on(tr, n) for n in range(n0, n1)}
-          cands, bxs = [], {}
-          if kind in ("tag", "brackets"):
-              own = [hb for n in frames for w2, hb, _ in hs[n] if w2 == who]
-              ref = np.median(own, 0) if own else (800, 200, 1100, 600)
-              if kind == "brackets":
-                  bxs = {n: bracket_box(tr, who, n) for n in frames}
-                  bxs = {n: b for n, b in bxs.items() if b}
-                  if not bxs:                                # the person is never on screen there: nothing to frame
-                      print("PLACEMENT FAIL (dropped):", kind, p[:2])
-                      print(f"  (brackets at {s0}: {who} is not on screen at any frame of it)")
+          # a tag that fits nowhere at full size tries 15% smaller (a close-up with the face low in frame leaves a
+          # ~490 px strip beside it - Boyd, 8BpyYIAS6b8:5127, 2026-09-30); faces are never covered either way
+          for k in ((1.0, 0.85) if kind == "tag" else (1.0,)):
+              size = {"tag": lambda: tag_size(p[1], p[2], k), "brackets": lambda: label_size(p[1]),
+                      "popup": lambda: (700, 250), "banner": lambda: label_size(p[0], 60)}[kind]()
+              w_, h_ = size
+              hs = {n: heads_on(tr, n) for n in range(n0, n1)}
+              cands, bxs = [], {}
+              if kind in ("tag", "brackets"):
+                  own = [hb for n in frames for w2, hb, _ in hs[n] if w2 == who]
+                  ref = np.median(own, 0) if own else (800, 200, 1100, 600)
+                  if kind == "brackets":
+                      bxs = {n: bracket_box(tr, who, n) for n in frames}
+                      bxs = {n: b for n, b in bxs.items() if b}
+                      if not bxs:                                # the person is never on screen there: nothing to frame
+                          print("PLACEMENT FAIL (dropped):", kind, p[:2])
+                          print(f"  (brackets at {s0}: {who} is not on screen at any frame of it)")
+                          continue
+                      ref = (min(b[0] for b in bxs.values()), np.median([b[1] for b in bxs.values()]),
+                             max(b[2] for b in bxs.values()), np.median([b[3] for b in bxs.values()]))
+                      cands += [("beside-R", ref[2] + 44, max(SAFE + 60, ref[1])), ("beside-L", ref[0] - 44 - w_, max(SAFE + 60, ref[1]))]
+                  else:
+                      yl = SUB_BAND[1] - 36 - h_
+                      cands += [("beside-L-low", ref[0] - 44 - w_, yl), ("beside-R-low", ref[2] + 44, yl)]
+              order = {"tag": ["LL", "LR", "UL"], "brackets": ["UL", "UR", "LL", "LR"], "popup": ["LL", "LR", "UL", "UR"],
+                       "banner": ["UL", "UC", "LL", "LR"]}[kind]
+              grid = {"UL": (96, 96), "UR": (W - 96 - w_, 180), "UC": ((W - w_) / 2, 96),
+                      "LL": (96, SUB_BAND[1] - 36 - h_), "LR": (W - 96 - w_, SUB_BAND[1] - 36 - h_)}
+              cands += [(g, *grid[g]) for g in order]
+              best = None
+              for rank, (name, x, y) in enumerate(cands):
+                  r = (x, y, x + w_, y + h_)
+                  ok = SAFE <= r[0] and SAFE <= r[1] and r[2] <= W - SAFE and r[3] <= SUB_BAND[1] - 20
+                  ok = ok and not inter(r, WM_RECT, 24)
+                  # nothing may straddle the two-shot divider (or sit on it while it slides)
+                  ok = ok and not any(0.5 < XS[n] < W - 0.5 and r[0] - 24 < XS[n] < r[2] + 24 for n in range(n0, n1))
+                  # a person's tag or label stays on their own side of a two-shot (defendant left, Boyd right)
+                  ok = ok and not (who and any(0.5 < XS[n] < W - 0.5 and ((r[0] + r[2]) / 2 < XS[n]) != (who == "defendant")
+                                               for n in range(n0, n1)))
+                  ok = ok and not any(inter(r, hb, 28) for n in frames for _, hb, _ in hs[n])
+                  if kind == "brackets":
+                      ok = ok and not any(inter(r, b, 24) for b in bxs.values())
+                  for q in placed:
+                      if q["n0"] < n1 and n0 < q["n1"]:
+                          ok = ok and not inter(r, q["rect"], 24)
+                          if q.get("bxs"):
+                              ok = ok and not any(inter(r, b, 24) for b in q["bxs"].values())
+                  ok = ok and not any(in_report(SRC_T[n], 0.6) for n in range(n0, n1))
+                  if not ok:
                       continue
-                  ref = (min(b[0] for b in bxs.values()), np.median([b[1] for b in bxs.values()]),
-                         max(b[2] for b in bxs.values()), np.median([b[3] for b in bxs.values()]))
-                  cands += [("beside-R", ref[2] + 44, max(SAFE + 60, ref[1])), ("beside-L", ref[0] - 44 - w_, max(SAFE + 60, ref[1]))]
-              else:
-                  yl = SUB_BAND[1] - 36 - h_
-                  cands += [("beside-L-low", ref[0] - 44 - w_, yl), ("beside-R-low", ref[2] + 44, yl)]
-          order = {"tag": ["LL", "LR", "UL"], "brackets": ["UL", "UR", "LL", "LR"], "popup": ["LL", "LR", "UL", "UR"],
-                   "banner": ["UL", "UC", "LL", "LR"]}[kind]
-          grid = {"UL": (96, 96), "UR": (W - 96 - w_, 180), "UC": ((W - w_) / 2, 96),
-                  "LL": (96, SUB_BAND[1] - 36 - h_), "LR": (W - 96 - w_, SUB_BAND[1] - 36 - h_)}
-          cands += [(g, *grid[g]) for g in order]
-          best = None
-          for rank, (name, x, y) in enumerate(cands):
-              r = (x, y, x + w_, y + h_)
-              ok = SAFE <= r[0] and SAFE <= r[1] and r[2] <= W - SAFE and r[3] <= SUB_BAND[1] - 20
-              ok = ok and not inter(r, WM_RECT, 24)
-              # nothing may straddle the two-shot divider (or sit on it while it slides)
-              ok = ok and not any(0.5 < XS[n] < W - 0.5 and r[0] - 24 < XS[n] < r[2] + 24 for n in range(n0, n1))
-              # a person's tag or label stays on their own side of a two-shot (defendant left, Boyd right)
-              ok = ok and not (who and any(0.5 < XS[n] < W - 0.5 and ((r[0] + r[2]) / 2 < XS[n]) != (who == "defendant")
-                                           for n in range(n0, n1)))
-              ok = ok and not any(inter(r, hb, 28) for n in frames for _, hb, _ in hs[n])
-              if kind == "brackets":
-                  ok = ok and not any(inter(r, b, 24) for b in bxs.values())
-              for q in placed:
-                  if q["n0"] < n1 and n0 < q["n1"]:
-                      ok = ok and not inter(r, q["rect"], 24)
-                      if q.get("bxs"):
-                          ok = ok and not any(inter(r, b, 24) for b in q["bxs"].values())
-              ok = ok and not any(in_report(SRC_T[n], 0.6) for n in range(n0, n1))
-              if not ok:
-                  continue
-              torso = np.mean([area(r, tb) for n in frames for _, _, tb in hs[n]]) / (w_ * h_) if frames else 0
-              score = torso * 10 + rank * 4
-              if best is None or score < best[0]:
-                  best = (score, name, r)
+                  torso = np.mean([area(r, tb) for n in frames for _, _, tb in hs[n]]) / (w_ * h_) if frames else 0
+                  score = torso * 10 + rank * 4
+                  if best is None or score < best[0]:
+                      best = (score, name, r)
+              if best is not None:
+                  break
           if best is None:
               if s0 is (s0s[-1] if isinstance(s0s, list) else s0s):
                   print("PLACEMENT FAIL (dropped):", kind, p[:2])
               continue
           placed.append({"kind": kind, "s0": s0, "dur": dur, "p": p, "rect": best[2], "slot": best[1],
-                         "n0": n0, "n1": n1, "who": who, "bxs": bxs or None})
+                         "n0": n0, "n1": n1, "who": who, "bxs": bxs or None, "k": k})
           print(f"placed {kind:8s} {str(p[1] if kind in ('tag', 'brackets') else p[0]):32s} {best[1]:12s} "
                 f"{tuple(int(v) for v in best[2])} at {n0 / FPS:6.1f}s")
           break
@@ -771,9 +777,11 @@ def draw_tag(fr, o, s):
     card = Image.new("RGBA", (w_, h_), (0, 0, 0, 0))
     d = ImageDraw.Draw(card)
     d.rectangle((0, 0, int(w_ * eo((s - o["s0"]) / 0.35)), h_), fill=GROUND + (242,))
-    d.rectangle((0, 0, 9, h_), fill=ACCENT + (255,))
-    d.text((30, 12), main[:int(max(0, s - o["s0"] - 0.15) * 26)], font=F(HEAD, 48), fill=INK + (255,))
-    d.text((32, 68), sub, font=F(ARCH, 24, "SemiBold"), fill=MUTED + (int(255 * c((s - o["s0"] - 0.6) / 0.3)),))
+    k = o.get("k", 1.0)
+    d.rectangle((0, 0, round(9 * k), h_), fill=ACCENT + (255,))
+    d.text((30 * k, 12 * k), main[:int(max(0, s - o["s0"] - 0.15) * 26)], font=F(HEAD, round(48 * k)), fill=INK + (255,))
+    d.text((32 * k, 68 * k), sub, font=F(ARCH, round(24 * k), "SemiBold"),
+           fill=MUTED + (int(255 * c((s - o["s0"] - 0.6) / 0.3)),))
     with_shadow(fr, card, (x0 - 30 * (1 - e), y0), e)
 
 

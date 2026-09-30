@@ -1331,8 +1331,11 @@ beat the choice serves, in a few plain words.
   the camera moves to a second paper titled paper_title (paper_lines): lines z1+z2 highlight, then c1+c2. At `card` a
   slam card reads card[0] (a small lead-in line) / card[1] (huge, red) / card[2]. An optional sticky note (note) lies
   on the desk.
-  - vo_script: tell it like someone telling a friend about a wild court case - short, plain, a little personality,
-    and it makes you want to see what happens (Nathan 2026-09-30: "short and too the point with some personality").
+  - vo_script: a brief summary, told like someone telling a friend about a wild court case - short, plain, a little
+    personality, and it makes you want to see what happens (Nathan 2026-09-30: "short and too the point with some
+    personality"; "it's a little too much explaining it should be a brief summary"). The papers carry the details:
+    they are circled and highlighted as the voice says them ("I really liked how you had it on paper and outlined as
+    the voice talked"), so say the thing each marked line shows in a word or two and let the paper show the rest.
     True to the hearing. Write it the way it should be read aloud: CAPS on the one word you would lean on, "..." for
     a beat, "!" only where it earns it - the voice follows these marks.
   - beats: four plain single words from vo_script (freeze, desk, paper, card), each used once, in spoken order, where

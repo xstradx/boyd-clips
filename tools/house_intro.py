@@ -225,11 +225,44 @@ for x in WD:
 B_ = IN["beats"]                                          # visual beat -> the narration word it lands on
 T = {"freeze": w[B_["freeze"].lower()] - 0.2, "desk": w[B_["desk"].lower()], "paper": w[B_["paper"].lower()] - 0.3,
      "card": w[B_["card"].lower()]}
-# the highlights follow the camera onto the second paper (it moves from paper - 0.2 over 1.4 s): z1/z2 as it settles,
-# c1/c2 (when the paper has a second quote) once the first is marked
-T["hl1"] = T["paper"] + 1.0
-if any(k == "c1" for k, _ in IN.get("paper_lines", [])):
-    T["hl2"] = T["paper"] + 2.2
+# The papers are marked as the voice says what is on them (Nathan 2026-09-30: "I really liked how you had it on
+# paper and outlined as the voice talked"): the circle and each highlight land on the first narration word that is
+# one of their line's words, after the paper is on screen; a line the narration never says is marked on a fixed
+# beat once the camera settles.
+_STOP = set("the a an and or of to in on for with was is are be he she his her they it that this at as by from not "
+            "but so if what when where who how did does do you your their there has have had just up".split())
+_NUM = dict(zip("zero one two three four five six seven eight nine ten eleven twelve".split(), map(str, range(13))))
+
+
+def _content(s):
+    out = set()
+    for t in re.sub(r"[^a-z0-9 ]", " ", str(s).lower()).split():
+        t = _NUM.get(t, t)
+        if t not in _STOP and (len(t) >= 3 or t.isdigit()):
+            out.add(t.rstrip("s") if len(t) > 4 else t)
+    return out
+
+
+def said_at(text, after, before):
+    want = _content(text)
+    for word, a, _ in WD:
+        t = VO + a
+        if after <= t < before and _content(word) & want:
+            return t
+    return None
+
+
+def _line(keys, lines):
+    return " ".join(t for k, t in lines if k in keys)
+
+
+T["circle"] = said_at(_line({IN["circle"]}, IN["file_lines"]), T["desk"] - 0.2, T["card"]) or T["desk"] + 0.35
+_pl = IN.get("paper_lines", [])
+_h1 = said_at(_line({"z1", "z2"}, _pl), T["paper"] + 0.6, T["card"])
+T["hl1"] = _h1 if _h1 is not None else T["paper"] + 1.0
+if any(k == "c1" for k, _ in _pl):
+    _h2 = said_at(_line({"c1", "c2"}, _pl), T["hl1"] + 0.5, T["card"])
+    T["hl2"] = _h2 if _h2 is not None else T["hl1"] + 1.2
 
 
 def c(x):
@@ -352,7 +385,7 @@ def desk_view(t):
     cx += 6 * math.sin(t * 2.1) + 3 * math.sin(t * 5.3)
     cy += 5 * math.sin(t * 1.7 + 1) + 3 * math.sin(t * 4.1)
     img = BASE.copy()
-    rc = c((t - T["desk"] - 0.35) / 0.6)
+    rc = c((t - T["circle"]) / 0.6)
     shadowed(img, paper(1000, 1150, FILE_LINES, "CASE FILE", circle=(IN["circle"], rc)), CH_XY, CH_ROT)
     hz = c((t - T["hl1"]) / 0.9)
     hc = c((t - T["hl2"]) / 0.9) if "hl2" in T else 0.0
@@ -568,7 +601,7 @@ for tt in (T["desk"] - 0.4, T["paper"] - 0.3):
 put(sfx("sfx_boom"), T["card"], 0.45)
 put(sfx("sfx_paper"), T["desk"] - 0.2, 0.25)
 mk = sfx("sfx_marker")
-put(mk, T["desk"] + 0.35, 0.18)
+put(mk, T["circle"], 0.18)
 for k_ in ("hl1", "hl2"):
     if k_ in T and T[k_] < T["card"]:                     # a highlight the card has not already covered
         put(mk, T[k_], 0.18)
