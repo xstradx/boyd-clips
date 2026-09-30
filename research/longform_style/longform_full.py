@@ -91,11 +91,12 @@ def inout(s, a, dur, fin=0.3, fout=0.3):
 
 
 # ---------------- the edit ----------------
-REACT = [(6647.4, 6651.9), (6713.6, 6716.6), (6761.3, 6772.9),   # zero effort / zero, nada / handcuffs
+REACT = [(6647.4, 6651.9), (6713.6, 6716.6), (6765.6, 6772.9),   # zero effort / zero, nada / handcuffs
          (6954.0, 6957.6), (6968.8, 6972.4)]                      # grocery store: "take you to jail" / "miss what happens"
-BOTH_MANUAL = [(6597.0, 6614.6),                                  # "how are you doing today" ... "should be it"
+BOTH_MANUAL = [(6761.6, 6765.6),                                  # "Deputy Laura ... place the handcuffs on him"
+               (6597.0, 6614.6),                                  # "how are you doing today" ... "should be it"
                (6875.0, 6891.8)]                                  # "do you want to go to prison" ... "you're 20"
-DEF_EARLY = [(6600.4, 6602.3), (6604.7, 6608.3), (6612.2, 6613.9)]   # his answers before the pipeline labels start
+DEF_EARLY = [(6599.5, 6602.3), (6604.7, 6608.3), (6612.2, 6613.9)]   # his answers before the pipeline labels start
 MIN_SHOT = 3.0
 PUSH = (6761.3, 6772.9)
 SLIDE = 0.45                                                        # two-shot slide in/out, seconds
@@ -107,8 +108,8 @@ OVL = [
     ("tag", None, 3.0, ("defendant", "THE DEFENDANT", "20 YEARS OLD")),
     ("brackets", 6730.3, 5.0, ("defendant", "HIS EXCUSE")),
     ("popup", 6751.3, 5.0, ("MOTION TO REVOKE", "The State asks the judge to end his", "probation and impose the sentence.")),
-    ("banner", 6759.3, 4.2, ("FACING UP TO 10 YEARS IN PRISON",)),
-    ("brackets", 6765.0, 7.6, ("defendant", "TAKEN INTO CUSTODY")),
+    ("banner", 6759.2, 2.3, ("FACING UP TO 10 YEARS IN PRISON",)),   # ends before the two-shot slides in
+    ("brackets", 6766.2, 6.5, ("defendant", "TAKEN INTO CUSTODY")),   # after the slide back to him
     ("popup", 6790.9, 5.0, ("ISF", "Intermediate Sanction Facility: a short", "lockup program for probation violators.")),
 ]
 
@@ -128,14 +129,16 @@ def label_at(t):
     return near["label"] if abs(near["t"] - t) < 1.5 else "boyd"
 
 
-# the opening exchange (before the pipeline's labels) comes from the pipeline transcript: whisper-medium
-# invented a repeat there ("I'm doing great" twice, where he says "sometimes hearing for coming out positive")
-PIPE_T = json.load(open(ROOT / "work/h0UH9b8ymco/h0UH9b8ymco.transcript.json"))["words"]
-early = [x for x in PIPE_T if E0 <= x["t"] < 6626.5]
-for i, x in enumerate(early):
-    nxt = early[i + 1]["t"] if i + 1 < len(early) else x["t"] + 0.5
-    x.update(e=min(nxt, x["t"] + 0.6), p=1.0)
-twords = [dict(x) for x in early] + [x for x in twords if x["t"] >= 6626.5]
+# whisper-medium words, with two measured fixes at the start (checked against the pipeline transcript):
+# it heard his answer as a repeat of "I'm doing great" (he says "sometimes hearing for coming out positive"),
+# and it dropped "what does that mean?" while pulling "Hello" 8 s early. Bracketed noise tags are dropped.
+FIX = [(6587.9, 6588.4, "What"), (6588.5, 6588.7, "does"), (6588.7, 6588.8, "that"), (6588.8, 6589.3, "mean?"),
+       (6597.3, 6597.9, "Hello,"),
+       (6604.9, 6605.5, "Sometimes,"), (6605.6, 6606.1, "hearing"), (6606.2, 6606.4, "for"), (6606.5, 6606.7, "coming"),
+       (6606.8, 6607.2, "out"), (6607.3, 6607.8, "positive.")]
+twords = [x for x in twords if not (6603.9 <= x["t"] < 6608.4) and not (6588.5 <= x["t"] < 6597.0)
+          and "[" not in x["w"]]
+twords = sorted(twords + [{"t": a, "e": b, "w": w_, "p": 1.0} for a, b, w_ in FIX], key=lambda x: x["t"])
 HIDE = (6583.0, 6584.5)                                      # his name as the case is called: audio only
 for x in twords:
     x["label"] = label_at(x["t"])
@@ -191,10 +194,17 @@ for a, b in both:                                            # answers close tog
         merged[-1][1] = max(merged[-1][1], b)
     else:
         merged.append([a, max(b, a + 4.0)])
-BOTH = [(a, b) for a, b in merged if not in_report(a, 0.5) and not in_report(b, 0.5)]
+BOTH = [(a, b) for a, b in merged if not in_report(a, 0.5) and not in_report(b, 0.5)
+        and not (b > 6827.0 and a < 6841.0)]                 # no two-shot while the source layout is broken
+
+
+BOYD_OFF = [(6827.9, 6829.0), (6839.6, 6840.1)]              # measured: her tile is black ("Judge Boyd")
+FULLCAM = (6829.0, 6839.6)                                   # measured: Zoom shows the court camera full frame
 
 
 def base_state(s, last):
+    if any(a <= s < b for a, b in BOYD_OFF) or FULLCAM[0] <= s < FULLCAM[1]:
+        return "defendant"
     if any(a <= s < b for a, b in REACT):
         return "defendant"
     if any(a <= s < b for a, b in BOTH):
@@ -221,14 +231,14 @@ for w_, a_n, b_n in runs:
     k_ = int(L // 25)
     for j in range(1, k_ + 1):
         mid = SRC_T[a_n + int((b_n - a_n) * j / (k_ + 1))]
-        if in_report(mid, 3.0) or any(o[1] and o[1] - 6 < mid < o[1] + o[2] + 6 for o in OVL):
+        if in_report(mid, 3.0) or any(o[1] and o[1] - 6 < mid < o[1] + o[2] + 6 for o in OVL) or 6822 < mid < 6846:
             continue                                        # never under a page or an overlay
         g_ = min((x["e"] for x in twords if abs(x["e"] - mid) < 3), key=lambda v: abs(v - mid), default=mid)
         BOTH.append((g_ + 0.1, g_ + 5.1))
         for n in range(NF):
             if g_ + 0.1 <= SRC_T[n] < g_ + 5.1:
                 shot[n] = "both"
-protected = np.array([any(a <= SRC_T[n] < b for a, b in REACT + BOTH) for n in range(NF)])
+protected = np.array([any(a <= SRC_T[n] < b for a, b in REACT + BOTH + BOYD_OFF + [FULLCAM]) for n in range(NF)])
 for _ in range(3):                                           # no unprotected shot under MIN_SHOT
     runs, cur = [], None
     for n, w_ in enumerate(shot):
@@ -389,7 +399,13 @@ def xform(box, z):
     return (ax + (x0 - ax) * z, ay + (y0 - ay) * z, ax + (x1 - ax) * z, ay + (y1 - ay) * z)
 
 
+def in_fullcam(n):
+    return FULLCAM[0] <= SRC_T[n] < FULLCAM[1]
+
+
 def screen_face(tr, who, n):
+    if in_fullcam(n):
+        return None                                          # no overlays are placed there; nothing to track
     for w_, d0, d1, sx, z in layout(tr, n):
         if w_ != who:
             continue
@@ -658,6 +674,10 @@ def tile(frame, who, z=1.0):
 
 
 def compose(frame, tr, n):
+    if in_fullcam(n):                                        # the court camera fills the Zoom frame: show it whole
+        # 90% crop from the top: cuts Zoom's own "zoom" logo and "187th DC" label off the bottom edge
+        small = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(np.asarray(frame)[0:648, 64:1216]), None, 3, 3, 5, 13)
+        return Image.fromarray(small).resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 80, 3)).convert("RGBA")
     parts = layout(tr, n)
     if len(parts) == 1:
         return tile(frame, parts[0][0], parts[0][4])
@@ -752,7 +772,7 @@ def draw_popup(fr, o, s):
 def draw_banner(fr, o, s):
     e = inout(s, o["s0"], o["dur"], 0.2, 0.3)
     x0, y0, x1, y1 = o["rect"]
-    with_shadow(fr, typed_card(o["p"][0], s, o["s0"], 60, ACCENT, INK, int(x1 - x0)), (x0, y0 - 24 * (1 - e)), e)
+    with_shadow(fr, typed_card(o["p"][0], s, o["s0"], 60, ACCENT, INK, int(x1 - x0)), (x0, y0), e)
 
 
 def draw_subs(fr, s):
@@ -957,20 +977,62 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(SCR / "full_vide
                 "-ac", "1", "-i", str(SCR / "full.f32"), "-af", "alimiter=limit=0.84", "-map", "0:v", "-map", "1:a",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "384k", "-ac", "2", "-shortest", str(SCR / "full_body.mp4")], check=True)
 
-# cold open (from the finished body) -> sting -> case-file intro -> body
+# channel mark (Nathan: "a tasteful translucent logo ... in the corner ... look offical"): the TTT logo, top right
+# (YouTube's controls own the bottom right), 55% with a soft shadow so it reads on the bright courtroom walls
+LOGO = Path("D:/Boyd Clips/boyd-brand/logo_transparent.png")
+lg = Image.open(LOGO).convert("RGBA")
+LW = 150
+lg = lg.resize((LW, int(lg.height * LW / lg.width)), Image.LANCZOS)
+pad = 16
+bug = Image.new("RGBA", (lg.width + 2 * pad, lg.height + 2 * pad), (0, 0, 0, 0))
+sh = Image.new("RGBA", lg.size, (0, 0, 0, 0))
+sh.putalpha(lg.split()[-1].point(lambda v: int(v * 0.6)))
+bug.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5)), (pad + 2, pad + 3))
+bug.alpha_composite(lg, (pad, pad))
+bug.putalpha(bug.split()[-1].point(lambda v: int(v * 0.55)))
+bug.save(SCR / "ttt_bug.png")
+BX, BY = WM_RECT[2] - lg.width - pad, WM_RECT[1] - pad
+
+# outro (Nathan: "a fade in ttt outro but maybe not the gavel"): the logo fades up on the brand ground, silent
+OUT_S = 3.5
+big = Image.open(LOGO).convert("RGBA")
+big = big.resize((760, int(big.height * 760 / big.width)), Image.LANCZOS)
+enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30",
+                        "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(OUT_S),
+                        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", str(SCR / "outro.mp4")],
+                       stdin=subprocess.PIPE)
+for k in range(int(OUT_S * 30)):
+    t = k / 30
+    a = eio((t - 0.3) / 1.0) * (1 - c((t - (OUT_S - 0.7)) / 0.7))
+    fr = Image.new("RGBA", (W, H), GROUND + (255,))
+    lay = big.copy()
+    lay.putalpha(lay.split()[-1].point(lambda v: int(v * a)))
+    z = 0.96 + 0.04 * eo(t / OUT_S)
+    lay = lay.resize((int(lay.width * z), int(lay.height * z)), Image.LANCZOS)
+    fr.alpha_composite(lay, ((W - lay.width) // 2, (H - lay.height) // 2))
+    enc.stdin.write(fr.convert("RGB").tobytes())
+enc.stdin.close()
+enc.wait()
+BODY_END = DUR - 0.5
+
+# cold open (from the finished body) -> sting -> case-file intro -> body -> outro
 c0, c1 = out_of(COLD[0]), out_of(COLD[1])
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
                 "-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(SCR / "full_body.mp4"),
                 "-i", str(STING), "-i", str(SCR / "full_body.mp4"), "-i", str(SCR / "casefile_intro.mp4"),
+                "-i", str(SCR / "outro.mp4"), "-i", str(SCR / "ttt_bug.png"),
                 "-filter_complex",
                 "[0:v]fps=30,format=yuv420p,setsar=1,fade=t=out:st=%.3f:d=0.25[v0];"
                 "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=out:st=%.3f:d=0.25[a0];"
                 "[1:v]scale=1920:1080,fps=30,format=yuv420p,setsar=1[v1];"
                 "[1:a]aformat=sample_rates=48000:channel_layouts=stereo[a1];"
-                "[2:v]fps=30,format=yuv420p,setsar=1[v2];[2:a]aformat=sample_rates=48000:channel_layouts=stereo[a2];"
-                "[3:v]fps=30,format=yuv420p,setsar=1[v3];"
-                "[3:a]loudnorm=I=-14:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo[a3];"
-                "[v0][a0][v1][a1][v3][a3][v2][a2]concat=n=4:v=1:a=1[v][a]" % (c1 - c0 - 0.25, c1 - c0 - 0.25),
+                "[2:v][5:v]overlay=%d:%d,fade=t=out:st=%.3f:d=0.5:color=0x15181D,fps=30,format=yuv420p,setsar=1[v2];"
+                "[2:a]afade=t=out:st=%.3f:d=0.5,aformat=sample_rates=48000:channel_layouts=stereo[a2];"
+                "[4:v]fps=30,format=yuv420p,setsar=1[v4];[4:a]aformat=sample_rates=48000:channel_layouts=stereo[a4];"
+                "[3:v]setpts=PTS/1.1,fps=30,format=yuv420p,setsar=1[v3];"
+                "[3:a]atempo=1.1,loudnorm=I=-14:TP=-2,aresample=48000,aformat=sample_rates=48000:channel_layouts=stereo[a3];"
+                "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
+                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END),
                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-c:a", "aac",
                 "-b:a", "384k", str(SCR / ARGS.out)], check=True)
 print("done", SCR / ARGS.out, f"cold open {c1 - c0:.1f}s + sting + intro + body {DUR:.1f}s")
