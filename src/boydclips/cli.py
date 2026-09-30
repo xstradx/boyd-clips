@@ -481,6 +481,16 @@ def cmd_package(args: argparse.Namespace) -> int:
     mod.prepare(review)
     if args.approve:
         mod.generate(review, [x.strip().upper() for x in args.only.split(",") if x.strip()])
+        manifest = review / "manifest.json"
+        if manifest.is_file():
+            # PACKAGING/UPLOAD.txt and the Desktop copies now point at the new
+            # images (the case-file route is the posting gate, Nathan 2026-09-29).
+            pipe = Pipeline()
+            try:
+                pipe.refresh_review_package(manifest)
+            finally:
+                pipe.close()
+            print(f'Look at A/B/C full size and at phone size, then: boyd thumbs --manifest "{manifest}" --reviewed')
     else:
         print("no images generated; add --approve to spend image credits on A/B/C")
     return 0
@@ -516,9 +526,22 @@ def cmd_thumbs(args: argparse.Namespace) -> int:
                   f'boyd thumbs --manifest "{manifest}" --reviewed')
             return 0
         if args.reviewed:
-            review = cover_gen.record_review(manifest, reviewer=args.reviewer,
-                                             accept_qc_failures=args.accept_qc_failures)
-            print(f"visual review recorded for {', '.join(review['items'])} ({review['reviewed_at']})")
+            # Case-file package (Nathan 2026-09-29): its A/B/C are what approval
+            # and publish use, so their look is recorded here too; the Short
+            # cover still goes through cover_gen.
+            done: list[str] = []
+            if readiness.case_package_block(json.loads(manifest.read_text(encoding="utf-8"))):
+                package = readiness.record_case_package_review(manifest, reviewer=args.reviewer)
+                done.append(f"case-file {', '.join(package['items'])} ({package['reviewed_at']})")
+            try:
+                review = cover_gen.record_review(manifest, reviewer=args.reviewer,
+                                                 accept_qc_failures=args.accept_qc_failures)
+                done.append(f"{', '.join(review['items'])} ({review['reviewed_at']})")
+            except cover_gen.CoverGenError as exc:
+                if not done:
+                    raise
+                print(f"cover not reviewed: {exc}")
+            print("visual review recorded for " + "; ".join(done))
             return 0
         print(json.dumps(cover_gen.status(manifest), indent=2, ensure_ascii=False))
         return 0

@@ -31,6 +31,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from .short_validator import MAX_S
+
 PRE_ROLL = 0.12      # open this far before the first phoneme
 HOLD = 0.38          # let the line land before cutting
 MAX_PULL = 6.0       # never drag a boundary further than this to find speech
@@ -158,7 +160,10 @@ def refine_all(segs: list, silences: list, fine: list | None = None) -> list:
     return [refine(a, b, silences, None, fine) for a, b in segs]
 
 
-LIMIT_S = 58.0       # under YouTube's 60, with room for the sting
+# The only length limit is YouTube's Shorts ceiling (Nathan 2026-09-28: "there
+# shouldnt be a set limit ... if it fits it fits"). This was 58 s ("under
+# YouTube's 60"), which would trim any refined plan past 58 s by default.
+LIMIT_S = MAX_S
 
 
 def fit_to_limit(segs: list, silences: list, fine: list | None = None,

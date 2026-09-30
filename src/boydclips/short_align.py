@@ -41,12 +41,19 @@ class AWord:
     """A transcript word with a measured start `t` and end `e` (source
     seconds). `sent_end`: the aligner heard a sentence end after it (its
     punctuation) - auto-captions of many streams carry none, and a sentence
-    end is where a line may break and a turn may change."""
+    end is where a line may break and a turn may change.
+    `measured`: the word lies inside the region the aligner listened to, so
+    `aligned` False means it was not heard. Outside the region nothing was
+    measured and `aligned` False says nothing about the audio (2026-09-29
+    audit: payoff_editor._mumbled read every word outside the ~95 s region
+    as unheard and hid 126 of 196 lines of the nurse hearing's earlier
+    catch - "So, what type of drugs?" - from the brain)."""
     t: float
     w: str
     e: float | None = None
     aligned: bool = False
     sent_end: bool = False
+    measured: bool = True
 
 
 def _ntok(text: str) -> list[str]:
@@ -144,7 +151,8 @@ def apply(words: Sequence[Any], idx: Sequence[int], matched: dict[int, tuple[flo
         summary.update(median_delta_s=round(statistics.median(ds), 3),
                        p95_abs_delta_s=round(sorted(abs(d) for d in ds)[min(len(ds) - 1, int(0.95 * len(ds)))], 3),
                        max_abs_delta_s=round(max(abs(d) for d in ds), 3))
-    out = [AWord(float(w.t), w.w, getattr(w, "e", None)) for w in words]
+    # words outside the region were never listened to: not "unheard"
+    out = [AWord(float(w.t), w.w, getattr(w, "e", None), measured=False) for w in words]
     if rate < min_match:
         off = statistics.median(deltas.values()) if len(deltas) >= 10 else 0.0
         for i in idx:

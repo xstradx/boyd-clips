@@ -11,6 +11,12 @@ Decided 2026-09-28 and encoded here: the red arrow goes on the A (Audit)
 thumbnail ONLY - B, C and the Short cover carry none; the Short cover puts the
 DEFENDANT on top and Judge Boyd on the bottom.
 
+SUPERSEDED for the long-form 2026-09-29 (spec/SPEC.md section 5, R64/R65): the
+long-form A/B/C are now three different LOOKS from tools/package_case.py (A two
+faces in the winner style, B the defendant alone, C a different style), not one
+base image with text swaps and an arrow. The landscape steps below remain only
+for packages already on disk; the Short cover step is still this route.
+
 Three steps, and only the middle one spends anything:
 
   prepare()        the daily/case run. Picks the frame with the existing frame
@@ -488,8 +494,20 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     return {"record": record, "path": str(pending_path.resolve()), "sha256": sha256(pending_path)}
 
 
+OLD_LANDSCAPE_NOTE = (
+    "**OLD PACKAGING - not the answer for the long-form.** The A/B/C rows below are the pre-2026-09-29 "
+    "route (one base image, text swaps, arrow on A). Long-form titles and thumbnails now come from the "
+    "case-file method (spec/SPEC.md section 5): read PACKAGE.txt and approve with `boyd package DIR "
+    "--approve`. Do not spend credits on these A/B/C rows unless Nathan asks for them.")
+
+
 def _write_pending_md(path: Path, record: dict[str, Any]) -> None:
+    # 2026-09-29 audit: this note is copied to the Desktop as THUMBNAILS-PENDING.md and
+    # was the only thumbnail instruction Nathan saw next to PACKAGE.txt, offering a
+    # 5-image approve for the superseded A/B/C as if it were the plan. Say so up front.
+    old = any(row.get("orientation") == "landscape" for row in record.get("plan") or [])
     lines = ["# THUMBNAILS - GENERATION PENDING", "",
+             *([OLD_LANDSCAPE_NOTE, ""] if old else []),
              "Nothing has been generated. Generation spends image credits and needs Nathan's approval.",
              "", f"Approve:  {record['approve_command']}",
              f"Images planned: {record['estimated_images']} ({record['model']})",

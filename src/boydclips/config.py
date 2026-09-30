@@ -75,12 +75,35 @@ def load_env() -> None:
             os.environ[key] = value
 
 
+class _UniqueKeyLoader(yaml.SafeLoader):
+    """safe_load that refuses a key repeated in one mapping.
+
+    Audit 2026-09-29: pipeline.yaml carried `analysis.cli_attempts` twice;
+    PyYAML silently keeps the last copy, so an edit to the first one would
+    have been ignored with no error - the silent-degrade class CLAUDE.md
+    warns about."""
+
+
+def _unique_mapping(loader: yaml.SafeLoader, node: yaml.MappingNode, deep: bool = False) -> dict:
+    seen: dict[Any, int] = {}
+    for key_node, _value in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        line = key_node.start_mark.line + 1
+        if key in seen:
+            raise ValueError(f"duplicate config key {key!r} at line {line} (first at line {seen[key]})")
+        seen[key] = line
+    return yaml.SafeLoader.construct_mapping(loader, node, deep=deep)
+
+
+_UniqueKeyLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _unique_mapping)
+
+
 def load_config(path: Path | None = None) -> Config:
     load_env()
     cfg_path = path or CONFIG_PATH
     if not cfg_path.exists():
         raise FileNotFoundError(f"config not found: {cfg_path}")
-    data = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    data = yaml.load(cfg_path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
     cfg = Config(data)
     _validate(cfg)
     return cfg

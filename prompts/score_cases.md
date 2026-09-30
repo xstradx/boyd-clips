@@ -20,8 +20,9 @@ and protected identifiers never reach the stream. If it aired, it is usable.
 
 Only two rules can reject a case, each on a specific, nameable trigger:
 
-**R2 — No identifiable minors.** A person visibly under 18 appears on camera or
-is named.
+**R2 — No identifiable minors on camera.** A person visibly under 18 appears on
+camera. A minor who is only NAMED aloud is not a rejection: mute the name
+(see R3).
 
 **R4 — The cut may not invert the outcome.** Reject only if a viewer would
 believe the *opposite* of what happened: an acquittal shown as a conviction, a
@@ -39,8 +40,9 @@ empty.
 phone number, or employer of a victim, witness, or family member (a person, or a
 place such as a victim church or business) that the court did not mute, as
 [start_s, end_s] stream seconds tight around those words plus 0.3 s each side;
-`[]` if none. The clip ships with them muted. Names
-alone are fine; they are public record.
+`[]` if none. Also list every spoken name of a minor (a child, a
+grandchild, a teenage victim) the same way. The clip ships with them muted.
+Adults' names alone are fine; they are public record.
 
 ## guilt_posture
 

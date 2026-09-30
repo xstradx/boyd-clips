@@ -337,7 +337,6 @@ analysis:
     base_url: "https://api.deepseek.com/"
     wire_api: responses
     env_key: DEEPSEEK_API_KEY
-  cli_attempts: 1
 
   cli_timeout_s: 1800       # CLI backends; a 3-hour docket is a long call
   # Attempts per brain call; a malformed answer is retried with the rejection
@@ -359,7 +358,10 @@ analysis:
   # >= min_score. Proof: python tools/prove_banger_finder.py.
   banger_finder:
     enabled: true
-    min_score: 6
+    # 2026-09-29 (Nathan approved): 6 -> 5. The jumpsuit hearing
+    # (3S7qk31dXdU) scored 5 and the law-school one (dKkp-5UvZQs) was missed
+    # at 6; both were bangers he approved. Backup: backups/pipeline.yaml.pre-audit-20260929.
+    min_score: 5
     workers: 4
     # "" = the main brain (Nathan 2026-09-28: "with the smartest brain").
     # Set a model here to save cost.
@@ -455,8 +457,10 @@ packaging:
     search_window_s: 6.0
     frame_samples: 9
 
-  # Titles come from the model (prompts/package_post.md). spec/PACKAGING.md:
-  # 50-65 characters, hard 70 ceiling; analyze.package() warns below the floor.
+  # Audit 2026-09-29: no code reads title_min_chars (the "analyze.package()
+  # warns below the floor" claim was false). Titles follow SPEC §5 (case-file
+  # method); an approved title, "Rich Dad Tries to Teach Judge Boyd the Law",
+  # is 42 characters, so a 50 floor would contradict it. Kept for history only.
   title_min_chars: 50
 
   longform:

@@ -8,9 +8,9 @@ and short_segments. A judged moment supplies all seven, so the entire render
 chain - silence trim, intro sting, watermark, 2-up short with per-speaker
 caption margins, thumbnail - works unchanged.
 
-Better than unchanged: CONTENT_SPEC Form B is already "one contiguous stretch
-of 25-59 seconds, one segment, beat 'moment', no arc required". THE MOMENT
-PRODUCT IS FORM B. The shape we now want was already the supported one, which
+Better than unchanged: CONTENT_SPEC Form B is already "one contiguous stretch,
+one segment, beat 'moment', no arc required" (its old 25-59 s band is retired:
+spec/SPEC.md §4 has no set length). THE MOMENT PRODUCT IS FORM B. The shape we now want was already the supported one, which
 is why this file is fifty lines instead of a new renderer.
 
 The one real conversion is the safety span. plan_short_segments() clamps every
@@ -28,10 +28,14 @@ from typing import Any
 # to change.
 HOOK_AT_START = 0.0
 
-# Below this a short is not worth cutting; above it, YouTube stops calling it a
-# short. CONTENT_SPEC's own Form B band.
+# Below this a short is not worth cutting. The ceiling is YouTube's Shorts
+# maximum and nothing else: spec/SPEC.md §4 "No set length" (Nathan
+# 2026-09-28: "there shouldnt be a set limit ... if it fits it fits"). This
+# was 90 s, a leftover of the retired CONTENT_SPEC Form B band, and because an
+# over-long moment is trimmed at the TAIL, a 91-180 s moment lost its ending -
+# the consequence the Short ends on (SPEC §2 test 4).
 MIN_CLIP_S = 20.0
-MAX_CLIP_S = 90.0
+MAX_CLIP_S = 180.0
 
 
 class MomentError(ValueError):

@@ -44,6 +44,15 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in the package so validate() stays deterministic.
+# 2026-09-29 audit: TITLE_PROMPT and CLICK_PROMPT below carried the rules the
+# approved case-file method (spec/SPEC.md section 5, R64/R65) replaced - the
+# "Judge Boyd + strong verb" title formula (every saved title read "Judge Boyd
+# Shuts Down / Calls Out / Grills ...") and "Boyd's blunt verdict" as the
+# thumbnail words, which produced THIS IS YOUR ATTORNEY (3S7qk31dXdU:1, rejected)
+# and a critic that scored scolding lines 7+. The approved examples and
+# rejections now sit in both prompts. TITLE_VERSION is deliberately NOT bumped:
+# validate() refuses every saved package whose title_source differs, which would
+# strand the review folders already on disk; new runs get the new prompt.
 TITLE_VERSION = "brain-titles-2026-09-29-v11"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
@@ -55,28 +64,38 @@ TITLE_SCHEMA = {
 TITLE_PROMPT = """Write the packaging for one Judge Boyd court clip. The audience skews
 older. Each title is A/B tested with its own thumbnail words.
 
-What clicks on this channel (the owner's verdicts): big words that say what
-happens to the person, or Boyd's blunt verdict on them.
-What does not: questions, jokes and quirky labels ("CROWBAR FOR SNACKS"),
-details that need the case ("SURGERY IN EUROPE"), a crime label with no
-consequence, fragments, comma-joined headlines ("BROKE INTO CHURCH, JAILED").
+What clicks (the owner's verdicts, 2026-09-29): a normal person looks at the
+title and the thumbnail words together and knows what they are about to watch.
+Plain YouTube language that tells the story. Approved pairs: YOU ARE EXTREMELY
+HIGH / She Showed Up to Court High on Meth; WANTS A NEW LAWYER / Inmate Tries
+to Fire His Lawyer on the Day of His Trial; HE'S NOT A LAWYER / Rich Dad Tries
+to Teach Judge Boyd the Law; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and
+Now She's Pregnant Again.
+What does not: a line from the middle of the story ("THIS IS YOUR ATTORNEY"),
+Boyd scolding that says nothing about what happened ("THAT'S NOT A MISTAKE",
+"YOU MADE CHOICES", "YOU'RE NOT A CHILD"), headline-speak and trying too hard
+("TRIAL DAY IN CHAINS", "SHE BLAMED ONE ROOM"), questions, jokes and quirky
+labels ("CROWBAR FOR SNACKS"), details that need the case ("SURGERY IN
+EUROPE"), fragments, comma-joined headlines ("BROKE INTO CHURCH, JAILED").
 All thumbnail words read like something a person says out loud.
 
 short_story (else best_moment) is the story the Short tells; everything sells it.
-A: what Boyd catches or calls out. A_thumb: Boyd's exact words, 2-5 words: her
-  verdict on the person or what happens to them, else her bluntest line about
-  them that stands alone.
+A: what the person did or claimed that Boyd catches. A_thumb: Boyd's exact
+  words, 2-5 words, ONLY a line that states the whole situation by itself
+  ("YOU ARE EXTREMELY HIGH"); never a scolding line or a mid-story line.
 B: the court's actual outcome, with the duration when there is one. B_thumb:
   that outcome in 1-4 plain words, max 24 characters ("8 MONTHS IN JAIL").
 C: what the person did. C_banner: 2-4 words about it ("TEXTED HER AGAIN",
   "IN BED ON ZOOM"); different from B_thumb.
 cover_text (the vertical Short's cover): 1-4 words, max 24 characters, from what
   the Short shows: the consequence ("8 MONTHS") or Boyd's cutting line when it
-  stands on its own ("REPORTING IS SO EASY").
+  states the whole situation on its own ("REPORTING IS SO EASY").
 defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
 
-Titles: 15-70 characters, third person, present tense: Judge Boyd + a strong
-verb + who the person is + what happened. At most 3 ALL-CAPS words. Three
+Titles: 15-70 characters that tell the story in plain words: who the person
+is and what they did or what happened to them. Name Judge Boyd only when she
+is part of the story; never the "Judge Boyd + verb" formula (Shuts Down,
+Calls Out, Grills, Shreds). At most 3 ALL-CAPS words. Three
 different angles. Facts only from the transcript; numbers only from what the
 court actually ordered - never an offer, a choice or a maximum. Keep
 alleged/contested posture. No names except Judge Boyd. No puns.
@@ -106,9 +125,16 @@ The channel owner's real rejections:
   REJECTED: "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
   "BROKE INTO CHURCH, JAILED" (headline-speak nobody says out loud), "SURGERY IN
   EUROPE" (needs the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE
-  PHONE QUESTION", "NO TRUST LEFT".
-Big words that state what happens to the person, or the judge's blunt judgment
-of them, score 7+. A question, pun, joke, quirky label, fragment, legal term, or
+  PHONE QUESTION", "NO TRUST LEFT", "THIS IS YOUR ATTORNEY" (a line from the
+  middle of the story), "THAT'S NOT A MISTAKE" / "YOU MADE CHOICES" (the judge
+  scolding - says nothing about what happened), "TRIAL DAY IN CHAINS" (trying
+  too hard).
+  APPROVED: "YOU ARE EXTREMELY HIGH" with "She Showed Up to Court High on Meth";
+  "WANTS A NEW LAWYER" with "Inmate Tries to Fire His Lawyer on the Day of His Trial".
+Score 7+ only when, from the title and the words together, a stranger knows what
+they are about to watch and wants to see it: what this person did or what
+happened to them, in plain words. The judge scolding or lecturing them is not
+that. A question, pun, joke, quirky label, fragment, legal term, or
 a line that could sit on any probation clip scores 2-5 however clever it sounds;
 a funny title does not rescue weak big words. Never mark an option down for
 revealing the outcome. One short reason each.

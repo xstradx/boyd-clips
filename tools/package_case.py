@@ -148,9 +148,29 @@ def _frame(section: str, offset: float, src_s: float, dst: Path) -> Path:
     return dst
 
 
+def _guard(c: dict, review: Path) -> dict:
+    """The standing text rules, enforced in code. 2026-09-29 audit: the old route ran every
+    title and thumbnail word through censor() and a defendant-name check; this tool only
+    ASKED the headless writer to, so a missed swear or a surname went straight into
+    PACKAGE.txt, TITLE.txt and the image brief."""
+    import re
+    from boydclips.censor import censor
+    from boydclips.locked_packaging import _name_terms
+    for key in ("title", "thumb_text", "highlight"):
+        if c.get(key):
+            c[key] = censor(" ".join(str(c[key]).split()))
+    manifest = review / "manifest.json"
+    case = (json.loads(manifest.read_text(encoding="utf-8")).get("case") or {}) if manifest.is_file() else {}
+    for term in _name_terms(case):
+        for key in ("title", "thumb_text"):
+            if re.search(rf"\b{re.escape(term)}\b", str(c.get(key) or ""), re.I):
+                raise ValueError(f"concepts.json {key} uses the defendant's name ({term}); rewrite it")
+    return c
+
+
 def prepare(review: Path) -> dict:
     info, out = _load(review), _package_dir(review)
-    c = json.loads((out / "concepts.json").read_text(encoding="utf-8"))
+    c = _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review)
     fdir = out / "frames"
     fdir.mkdir(exist_ok=True)
     frames = {k: str(_frame(info["section"], info["offset"], float(v), fdir / f"{k}.png"))

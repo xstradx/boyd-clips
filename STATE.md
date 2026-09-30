@@ -19,8 +19,8 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   the lane is open for the next 3 months.
 - ARCHIVE started 2026-09-29 17:05 (Nathan: yes): all 1,789 court-channel videos -> D:\Boyd Clips\source-archive\
   captions\<date>_<id>.en-orig.json3 (word-timed auto-captions, the format transcribe.fetch_captions reads) + meta.jsonl
-  (title, date, duration, views, description). ~2.3 MB/video, ~4 GB, ~2.5 h. Resumable: rerun run_archive.sh
-  (done.txt skips finished IDs); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
+  (title, date, duration, views, description). ~2.3 MB/video, ~4 GB, ~2.5 h. Resumable: run resume_archive.sh
+  (skips IDs already in captions/; yt-dlp never writes done.txt on --skip-download); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
 
 ## Session 2026-09-29 (late morning) - update
 - PUBLISHED public 2026-09-29: handcuffs Short https://youtube.com/shorts/l3TuDJT7Xjs - title "Judge Boyd Has a 20-Year-Old
@@ -217,3 +217,14 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   WORKAROUND 2026-09-29: Nathan passes the check in the Claude browser pane, Claude runs the search there and saves
   data/docket/<from>_<to>.json (53 hearings 9/29-10/3 saved); `boyd docket` falls back to the newest saved copy.
 - Tests: tests/test_grok.py 4 passed; full suite 1047 passed, 2 skipped.
+
+- 2026-09-29 a2725b7: `boyd run` now ends with the case-file package (CASE_FILE.md + PACKAGE.txt, no image spend). `boyd package DIR --approve` generates A/B/C. Suite 1054 passed. Unproven on an unseen case (jumpsuit answer was in its own prompt examples).
+- 2026-09-29 pipeline narrowness audit (Nathan: "what other old things thoughout the pipelien are there?? have a team of agents find them and correct them"). Fixed, each with a fail-old/pass-new test:
+  - Short editor: brain sees 900 s back (was 90), words outside the aligned region no longer count as "unheard" (hid 126/196 nurse lines), pipeline measures words/speakers over the same span (was 95 s), prompt says the story may start before the cold-open hook, a question ending that loops into the cold open is allowed, a dangling "...or" jail line falls back instead of refusing. EDIT_VERSION v20.
+  - Moments: 90 s moment cap -> 180 s. refine LIMIT_S 58 -> 180 (dead code).
+  - Packaging: locked_packaging title prompt no longer forces "Judge Boyd + verb"; click critic no longer rewards scolding lines; old THUMBNAILS-PENDING note marked old; package_case censors and refuses defendant names.
+  - Posting: readiness/upload/publish accept the case-file package (one title + package A/B/C.jpg); old route still works; pipeline stores the case title as the long-form title and stops planning old landscape A/B/C when the package succeeds.
+  - Config: banger_finder.min_score 6 -> 5 (Nathan OK); duplicate yaml key removed and load_config now refuses duplicates.
+  - SAFETY R2: a minor only NAMED aloud is muted (mute_spans), not a rejection (Nathan: "just redact"). Pgm0q_csnVY:2063 needs a re-score.
+  - tests/conftest.py blocks real `claude -p` in tests.
+  - Open: 61 of 76 dockets never read by the banger finder; `--moment` cases have no banger so can't make a Short; case window is a hard edge for the Short (oL6lV6gCyOc:5182); short_floor.json still says "never include the outcome" (Nathan's call; editing restamps floors); karaoke onset error unfixed.

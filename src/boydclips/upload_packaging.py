@@ -49,15 +49,18 @@ def retire_current(folder: Path, keep: dict[str, str] | None = None) -> None:
 
 
 def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
-                   recommended_pair: str | None = None) -> dict:
+                   recommended_pair: str | None = None, package_dir: Path | None = None) -> dict:
     """Save and verify all four requested images in both visible destinations.
 
     Compositor files are PNG; generated ones (cover_gen) are JPEG under 2 MB.
-    Each keeps its own extension so a JPEG is never delivered as '.png'."""
+    Each keeps its own extension so a JPEG is never delivered as '.png'.
+    package_dir: the case-file package (Nathan 2026-09-29) - its A/B/C.jpg
+    replace the old route's A/B/C; the Short cover still comes from review_dir."""
     sources={}
     for stem in STEMS:
-        found=[review_dir/f'{stem}{ext}' for ext in ('.jpg','.png') if (review_dir/f'{stem}{ext}').is_file()]
-        path=found[0] if found else review_dir/f'{stem}.jpg'
+        root=package_dir if package_dir is not None and stem in ('A','B','C') else review_dir
+        found=[root/f'{stem}{ext}' for ext in ('.jpg','.png') if (root/f'{stem}{ext}').is_file()]
+        path=found[0] if found else root/f'{stem}.jpg'
         sources[path.name]=require_thumbnail(path)
     result={}
     for folder in dict.fromkeys([case_folder,today_folder]):
@@ -83,7 +86,15 @@ def deliver_images(review_dir: Path, case_folder: Path, today_folder: Path,
 
 def prepare(evidence: dict) -> dict:
     pkg = evidence.get("packaging") or {}
-    pairs = locked_packaging.validate(pkg)
+    case_package = evidence.get("case_package")
+    if case_package:
+        # Case-file route (Nathan 2026-09-29): one title, the package's three
+        # looks; readiness already checked them, so the old locked A/B/C is not rebuilt.
+        pairs = evidence["pairs"]
+        recommended = str(evidence.get("selected_label") or "").upper()
+    else:
+        pairs = locked_packaging.validate(pkg)
+        recommended = pkg["recommended_pair"]
     thumbnails = evidence.get("thumbnails") or {}
     if set(thumbnails) != set("ABC"):
         raise ValueError("upload requires A, B and C thumbnails for the same video")
@@ -106,20 +117,23 @@ def prepare(evidence: dict) -> dict:
         delivered[label] = str(target)
         variants.append({**pairs[label], "thumbnail": str(source.resolve()),
                          "thumbnail_sha256": sha256_file(source)})
-    for name in ("PACKAGING.txt", "UPLOAD.txt"):
-        source = Path(evidence["manifest_path"]).with_name(name)
-        if source.is_file() and source.resolve() != (folder / name).resolve():
-            shutil.copy2(source, folder / name)
+    package_dir = Path(str(case_package["dir"])) if case_package else None
+    sources = [Path(evidence["manifest_path"]).with_name(name) for name in ("PACKAGING.txt", "UPLOAD.txt")]
+    if package_dir is not None:
+        sources += [package_dir / name for name in ("TITLE.txt", "CASE_FILE.md")]
+    for source in sources:
+        if source.is_file() and source.resolve() != (folder / source.name).resolve():
+            shutil.copy2(source, folder / source.name)
     manifest_path=Path(evidence['manifest_path'])
     manifest=json.loads(manifest_path.read_text(encoding='utf-8')) if manifest_path.is_file() else {}
     if ((manifest.get('outputs') or {}).get('short') or manifest_path.with_name('short_cover.png').is_file()
             or manifest_path.with_name('short_cover.jpg').is_file()):
-        deliver_images(manifest_path.parent,folder,desktop()/'BOYD TODAY',pkg["recommended_pair"])
+        deliver_images(manifest_path.parent,folder,desktop()/'BOYD TODAY',recommended,package_dir)
     signature = hashlib.sha256(json.dumps(variants, sort_keys=True).encode()).hexdigest()
     return {"packaging": pkg, "variants": variants, "signature": signature, "desktop_case_folder": str(folder),
             "delivered": delivered,
-            "video_count": 1, "recommended_pair": pkg["recommended_pair"],
-            "selected_label": selected_label,
+            "video_count": 1, "recommended_pair": recommended,
+            "selected_label": selected_label, "pairs": pairs,
             "selected_pair": next(variant for variant in variants if variant["label"] == selected_label)}
 
 

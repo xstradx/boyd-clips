@@ -104,7 +104,10 @@ class YouTubePublisher:
         from googleapiclient.http import MediaFileUpload
 
         pkg = kw.get("packaging") or {}
-        pairs = locked_packaging.validate(pkg)
+        # Case-file route (Nathan 2026-09-29): upload_packaging.prepare hands
+        # over the pairs readiness already verified; the old locked A/B/C is
+        # only rebuilt when there are none.
+        pairs = kw.get("pairs") or locked_packaging.validate(pkg)
         selected_label = kw.get("selected_label") or pkg.get("recommended_pair")
         if selected_label not in pairs or title != pairs[selected_label]["title"]:
             raise ValueError("upload title must match the selected packaging pair")
@@ -312,7 +315,7 @@ def publish_pair(
                     privacy,
                     tags=longform.get("tags") or cfg.get("packaging.longform.tags", []),
                     thumbnail=Path(selected_pair["thumbnail"]),
-                    packaging=prepared["packaging"],
+                    packaging=prepared["packaging"], pairs=prepared.get("pairs"),
                     selected_label=selected_label,
                 )
                 store.record_publication(
@@ -382,7 +385,7 @@ def publish_pair(
                 privacy = privacy_for(cfg, name, mode)
                 result = publisher.publish(
                     Path(short["file_path"]), selected_pair["title"], description, privacy,
-                    packaging=prepared["packaging"], selected_label=selected_label,
+                    packaging=prepared["packaging"], pairs=prepared.get("pairs"), selected_label=selected_label,
                 )
                 store.record_publication(
                     short["clip_id"], result.platform, result.remote_id, result.url, result.privacy

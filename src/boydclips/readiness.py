@@ -415,7 +415,13 @@ def _require_publishable_thumbnails(data: dict[str, Any]) -> None:
     outputs = data.get("outputs") or {}
     thumbnail = outputs.get("thumbnail") or {}
     mode = str(thumbnail.get("mode") or "") if isinstance(thumbnail, dict) else ""
-    if mode == cover_gen.MODE:
+    block = case_package_block(data)
+    if block is not None:
+        # Case-file package (Nathan 2026-09-29): its images, reviewed; the old
+        # route's pending/compositor refusals do not apply to it.
+        candidates, _pairs = _require_case_package(data, require_images=True)
+        _require_case_package_review(block, candidates)
+    elif mode == cover_gen.MODE:
         if thumbnail.get("generation_status") != cover_gen.GENERATED:
             raise ReadinessError(
                 "thumbnails are pending generation - nothing has been generated yet ("
@@ -453,6 +459,114 @@ def _require_cover_review(short: dict[str, Any]) -> None:
     review = vertical.get("visual_review") or {}
     if review.get("full_size") != "passed" or review.get("phone_size") != "passed":
         raise ReadinessError("Short vertical thumbnail needs full-size and phone-size visual review")
+
+
+# The case-file package (tools/package_case.py, spec/SPEC.md section 5). Nathan
+# 2026-09-29 asked for the posting gate to use "the one that works best": when a
+# manifest carries a successful case_package, approval and publish take the
+# long-form title and the A/B/C thumbnails from <package dir>/TITLE.txt and
+# A.jpg, B.jpg, C.jpg (one title, three looks for Test & Compare) and the old
+# locked A/B/C route is not consulted. Manifests without one keep the old route.
+CASE_PACKAGE_MODE = "case-file-package-2026-09-29"
+CASE_PACKAGE_FILES = ("A.jpg", "B.jpg", "C.jpg", "TITLE.txt")
+
+
+def case_package_block(data: dict[str, Any]) -> dict[str, Any] | None:
+    """The manifest's case_package when the case-file method succeeded, else None."""
+    block = data.get("case_package")
+    if isinstance(block, dict) and not block.get("error") and block.get("title") and block.get("dir"):
+        return block
+    return None
+
+
+def _case_package_approve_hint(block: dict[str, Any]) -> str:
+    review = block.get("review_dir") or str(Path(str(block["dir"])).with_name(
+        Path(str(block["dir"])).name.removesuffix("_package")))
+    return f'boyd package "{review}" --approve'
+
+
+def _require_case_package(data: dict[str, Any], *, require_images: bool = True,
+                          ) -> tuple[dict[str, str], dict[str, dict[str, Any]]]:
+    """Candidates {A,B,C: path} and pairs {A,B,C: {title, thumbnail_text}} from the
+    case-file package, with the standing text rules re-checked here: profanity
+    censored, no defendant name, a YouTube-length title. require_images=False
+    (the candidate stage, before `boyd package --approve`) returns no candidates
+    while nothing is generated; approval and publish always need all four files."""
+    import re
+    from .censor import censor
+    from .locked_packaging import _name_terms
+    block = case_package_block(data)
+    if block is None:
+        raise ReadinessError("manifest has no successful case-file package")
+    title = " ".join(str(block.get("title") or "").split())
+    thumb = " ".join(str(block.get("thumb_text") or "").split())
+    if not title or not thumb:
+        raise ReadinessError("case-file package needs a title and thumbnail words")
+    if len(title) > 100:
+        raise ReadinessError("case-file package title exceeds YouTube's 100 characters")
+    for key, text in (("title", title), ("thumbnail words", thumb)):
+        if censor(text) != text:
+            raise ReadinessError(f"case-file package {key} carries uncensored profanity")
+        for term in _name_terms(data.get("case") or {}):
+            if re.search(rf"\b{re.escape(term)}\b", text, re.I):
+                raise ReadinessError(f"case-file package {key} uses the defendant's name")
+    folder = Path(str(block["dir"]))
+    missing = [name for name in CASE_PACKAGE_FILES if not (folder / name).is_file()]
+    pairs = {label: {"label": label, "title": title, "thumbnail_text": thumb} for label in "ABC"}
+    if missing:
+        if not require_images and {"A.jpg", "B.jpg", "C.jpg"} <= set(missing):
+            return {}, pairs
+        raise ReadinessError(
+            f"case-file package is missing {', '.join(missing)} in {folder}: run "
+            f"{_case_package_approve_hint(block)} (spends image credits, needs Nathan's OK)")
+    on_disk = " ".join((folder / "TITLE.txt").read_text(encoding="utf-8").split())
+    if on_disk != title:
+        raise ReadinessError(f"{folder / 'TITLE.txt'} does not match the manifest's case-file title")
+    candidates: dict[str, str] = {}
+    for label in "ABC":
+        try:
+            candidates[label] = str(require_thumbnail(folder / f"{label}.jpg").resolve())
+        except RuntimeError as exc:
+            raise ReadinessError(str(exc)) from exc
+    if len({sha256_file(Path(p)) for p in candidates.values()}) != 3:
+        raise ReadinessError("A/B/C must be three different images, never duplicate files")
+    return candidates, pairs
+
+
+def _require_case_package_review(block: dict[str, Any], candidates: dict[str, str]) -> None:
+    """Nathan's full-size and phone-size look at each package image, bound to its bytes."""
+    items = (block.get("visual_review") or {}).get("items") or {}
+    for label, path in candidates.items():
+        item = items.get(label) or {}
+        if item.get("full_size") != "passed" or item.get("phone_size") != "passed":
+            raise ReadinessError(
+                f"case-file thumbnail {label} needs Nathan's full-size and phone-size review "
+                "(boyd thumbs --manifest ... --reviewed)")
+        if item.get("sha256") != sha256_file(Path(path)):
+            raise ReadinessError(f"case-file thumbnail {label} changed after its visual review")
+
+
+def record_case_package_review(manifest_path: Path, *, reviewer: str = "Nathan") -> dict[str, Any]:
+    """`boyd thumbs --reviewed` for the case-file package: record the look at
+    the generated A/B/C, bound to their hashes. Refuses while any is missing."""
+    manifest_path = Path(manifest_path)
+    data = _read(manifest_path)
+    candidates, _pairs = _require_case_package(data, require_images=True)
+    review = {"reviewer": reviewer, "reviewed_at": _now(),
+              "items": {label: {"path": path, "sha256": sha256_file(Path(path)),
+                                "full_size": "passed", "phone_size": "passed"}
+                        for label, path in candidates.items()}}
+    data["case_package"]["visual_review"] = review
+    _write(manifest_path, data)
+    return review
+
+
+def _thumbnails_and_pairs(data: dict[str, Any], thumbnail: dict[str, Any], *,
+                          require_images: bool) -> tuple[dict[str, str], dict[str, dict[str, Any]]]:
+    """The one switch between routes: the case-file package wins when present."""
+    if case_package_block(data) is not None:
+        return _require_case_package(data, require_images=require_images)
+    return _require_candidates(thumbnail), _require_packaging_pairs(data)
 
 
 def _require_packaging_pairs(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -571,6 +685,13 @@ def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
     if (data.get("packaging") or {}).get("packaging_mode") == locked_packaging.VERSION:
         payload["test_thumbnails"] = {
             label: artifacts["thumbnails"][label]["sha256"] for label in "ABC"}
+    block = case_package_block(data)
+    if block is not None:
+        # The case-file title and all three Test & Compare images are part of
+        # what was approved (Nathan 2026-09-29).
+        payload["case_package"] = {"title": block.get("title"), "thumb_text": block.get("thumb_text")}
+        payload["test_thumbnails"] = {
+            label: artifacts["thumbnails"][label]["sha256"] for label in "ABC"}
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
@@ -583,9 +704,17 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
     if longform is None:
         raise ReadinessError("approval requires a long-form output")
     _require_qc(data)
-    candidates = _require_candidates(thumbnail)
-    pairs = _require_packaging_pairs(data)
+    candidates, pairs = _thumbnails_and_pairs(data, thumbnail, require_images=True)
     _require_publishable_thumbnails(data)
+    if case_package_block(data) is not None:
+        # The package images are generated after the render stamp (`boyd package
+        # --approve`), so approval binds their exact bytes into the integrity
+        # record here; the long-form and Short stay verified against the stamp.
+        thumbnail["candidates"] = dict(candidates)
+        artifacts = (data.get("integrity") or {}).get("artifacts")
+        if isinstance(artifacts, dict):
+            artifacts["thumbnails"] = {label: {"path": path, "sha256": sha256_file(Path(path))}
+                                       for label, path in sorted(candidates.items())}
     selected_label = str(selected_label or "").upper()
     if set(candidates) != {"A", "B", "C"}:
         raise ReadinessError(
@@ -621,8 +750,7 @@ def validate_candidate_bundle(manifest_path: Path, *, probe: bool = True) -> dic
     data = _read(manifest_path)
     longform, short, thumbnail = _outputs(data)
     _require_qc(data)
-    candidates = _require_candidates(thumbnail)
-    _require_packaging_pairs(data)
+    candidates, _pairs = _thumbnails_and_pairs(data, thumbnail, require_images=False)
     _verify_integrity(data)
     _require_vertical_short_thumbnail(short)
     if probe:
@@ -634,7 +762,17 @@ def validate_candidate_bundle(manifest_path: Path, *, probe: bool = True) -> dic
     case_key = _case_key(longform, short)
     notes: list[str] = []
     from . import cover_gen
-    if _thumbnail_mode(data) == cover_gen.MODE:
+    block = case_package_block(data)
+    if block is not None:
+        if not candidates:
+            notes.append(
+                f"thumbnails: case-file package A/B/C not generated yet - "
+                f"{_case_package_approve_hint(block)} (spends image credits). Approval and "
+                "publish refuse until A.jpg, B.jpg, C.jpg and TITLE.txt exist and are reviewed")
+        elif not (block.get("visual_review") or {}).get("items"):
+            notes.append("case-file thumbnails generated; Nathan's full-size and phone-size review is "
+                         "still required before approval/publish (boyd thumbs ... --reviewed)")
+    elif _thumbnail_mode(data) == cover_gen.MODE:
         if thumbnail.get("generation_status") == cover_gen.PENDING:
             notes.append(
                 f"thumbnails: generation PENDING - {thumbnail.get('estimated_images')} image(s) "
@@ -744,9 +882,12 @@ def validate_publish_bundle(
     if str(saved_short.get("clip_id")) != str(short.get("clip_id")):
         raise ReadinessError("requested Short clip id does not match manifest")
     _require_qc(data)
-    candidates = _require_candidates(thumbnail)
-    pairs = _require_packaging_pairs(data)
+    candidates, pairs = _thumbnails_and_pairs(data, thumbnail, require_images=True)
     _require_publishable_thumbnails(data)
+    block = case_package_block(data)
+    if block is not None and {k: str(Path(v).resolve()) for k, v in (thumbnail.get("candidates") or {}).items()} \
+            != candidates:
+        raise ReadinessError("case-file thumbnails are not the ones bound at approval; re-approve")
     selection = thumbnail.get("selection") or {}
     selected_label = str(selection.get("label") or "")
     package_selection = (data.get("packaging") or {}).get("selection") or {}
@@ -771,4 +912,7 @@ def validate_publish_bundle(
             "title": str(saved_longform["title"]),
             "thumbnail": candidates[selected_label], "manifest_path": str(manifest_path),
             "packaging": data.get("packaging"), "thumbnails": candidates,
-            "selected_label": selected_label}
+            "selected_label": selected_label,
+            # Case-file route (2026-09-29): upload_packaging takes these pairs
+            # instead of rebuilding the old locked A/B/C.
+            "case_package": block, "pairs": pairs}

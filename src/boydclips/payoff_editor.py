@@ -980,7 +980,11 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
     return sum(s.duration for s in _segments_for(kept, words, cfg))
 
 
-EDIT_VERSION = "brain-edit-2026-09-29-v19-wholehearing"
+# v20: lines outside the aligned region are offered (not "mumbled"); the prompt
+# says the story may start before the hook and a question the cold-open hook
+# answers may end the Short (Of3WRJrWw0U:6925 re-run: the brain dropped the
+# catch believing it would become the opening).
+EDIT_VERSION = "brain-edit-2026-09-29-v20-storybeforehook"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1044,13 +1048,21 @@ open cold on it and end the story on the line just before it, so the replay
 loops straight into it. Never a greeting,
 "all right", a name, paperwork, a lawyer, or a question without the act in it.
 
+The hook plays FIRST wherever it sits. Every other kept line then plays in
+hearing order from the EARLIEST one - which may be minutes before the hook and
+need not be Boyd (a question to the defendant, the defendant's answer). So
+keeping an earlier catch never makes it the opening: hook first, then the catch,
+then the payoff. Ending on the defendant's question that the hook answers
+("How long do I have to be gone?" -> hook "This is why you're going in
+custody") is allowed when the hook is a cold open: the replay loops into it.
+
 1. strategy: viewer_question - what the hook makes a stranger need to know;
    beats in order, each {job, lines} (hook, excuse, catch, escalate, payoff -
    only the jobs this story needs); why_they_stay - one sentence.
 2. keep: exactly the lines of your beats, in order.
 3. reason: what you cut and why a stranger stays to the end.
 
-Code rejects a cut whose first 3 s are not Boyd naming the act, a stretch that
+Code rejects a cut whose hook (its first 3 s) is not Boyd naming the act, a stretch that
 starts mid-sentence, an ending mid-choice ("... or"), or more than 2 cuts in
 any 10 s.
 """
@@ -1212,11 +1224,24 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                 k + 1 < len(lines) and lines[k + 1].window == window
                 and lines[k + 1].start - lines[k].end <= 2.0 and bool(_OR_NEXT.match(lines[k + 1].text)))
 
-        while (dangles(ending_last) and ending_last + 1 < len(lines)
-               and lines[ending_last + 1].window == window
-               and lines[ending_last + 1].start - lines[ending_last].end <= 2.0
-               and lines[ending_last + 1].end <= limit_t):
-            ending_last += 1
+        def complete(last: int, limit: float) -> int:
+            while (dangles(last) and last + 1 < len(lines)
+                   and lines[last + 1].window == window
+                   and lines[last + 1].start - lines[last].end <= 2.0
+                   and lines[last + 1].end <= limit):
+                last += 1
+            return last
+
+        ending_last = complete(ending_last, limit_t)
+        if dangles(ending_last) and ending_kind == "sentence":
+            # The jail line is optional (SPEC §2 test 4: "It ends on the catch
+            # or their answer. A jail number can land after that."). A sentence
+            # line that dangles falls back to the banger's own catch instead of
+            # refusing the case: WQMMqJp9s0g:2456 (caught_lie, "you should have
+            # already found yourself") was made ineligible at pick time on the
+            # rule cut's dangling sentence, before the brain ever saw it.
+            ending, ending_kind = end_li, "catch"
+            ending_last = complete(end_li, lines[end_li].start + 20.0)
         if dangles(ending_last):
             raise ShortPlanError("the ending trails off mid-choice (\"... or\") and cannot be completed "
                                  "within 20 s - it would state an outcome that did not happen")
@@ -1282,7 +1307,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                 ending_kind = "brain_ending"
         total = dur(kept) + (dur(set(cold)) if cold else 0.0)
         # brain_trims: a transcript-only plan made before the brain edit. The brain
-        # picks its own cut from the whole hearing (-90 s .. +480 s), and its plan
+        # picks its own cut from the whole hearing (-story_lookback_s .. +480 s), and its plan
         # still fails here when too short or too long, so the rule cut's length is
         # no reason to refuse the case (W62cPKxSFt8:4616 ran 184 s,
         # Of3WRJrWw0U:6925 9.8 s - both refused before the brain ever saw them).
@@ -1563,7 +1588,19 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         # Repair, don't reject: a trailing question or fragment is trimmed off
         # the brain's otherwise good cut (h0UH9b8ymco:2000: the brain ended on
         # a probation question three times and the unchecked rule cut shipped).
-        while len(order) > 1 and _bad_ending(lines[order[-1]].text):
+        # A question the cold-open hook answers is the loop, not a bad ending
+        # (Of3WRJrWw0U:6925 re-run 2026-09-29: the brain ended on "How long do
+        # I have to be gone?" to loop into "This is why you're going in
+        # custody"; the trim cut it and the Short ended on "this is going to
+        # help you"). Only with a cold open, and only someone else's question -
+        # Boyd's own question at the end is still unanswered (h0UH9b8ymco:2000).
+        def loop_question(k: int) -> bool:
+            text = lines[k].text.strip()
+            return (bool(cold) and _line_speaker(lines[k], speakers) != _BOYD
+                    and (text.endswith("?") or bool(_QUESTION_START.match(text)))
+                    and not (_DANGLING.search(text) or _SETUP_END.search(text)) and len(text.split()) >= 3)
+
+        while len(order) > 1 and _bad_ending(lines[order[-1]].text) and not loop_question(order[-1]):
             story.discard(order.pop())
         d = dur(story) + (dur(set(cold)) if cold else 0.0)
         spans = ([dur(set(cold))] if cold else []) + stretches(story)
@@ -1597,7 +1634,10 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         first = cold or [k for k in _hook_span(lines, order[0], speakers, words) if k in story]
         hook_bad = hook_problem([lines[k] for k in first], speakers)
         if hook_bad:
-            problems.append(hook_bad)
+            # the retry must not read this as "earlier lines cannot be kept"
+            # (Of3WRJrWw0U:6925: the brain dropped the catch for that reason)
+            problems.append(hook_bad + " - set hook_line to Boyd's line; it plays first as a cold open "
+                            "and earlier lines you keep still play after it")
         last_text = lines[order[-1]].text.strip()
         if _DANGLING.search(last_text):
             problems.append(f"the cut ends mid-choice on '{last_text[-40:]}' - finish the thought")
@@ -1605,7 +1645,8 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
             # captions without punctuation hide sentence ends (bHAuH5U4NYI:8338
             # ended on "and you can't")
             problems.append(f"the cut ends on a fragment '{last_text[-40:]}' - end on a complete statement")
-        if last_text.endswith("?") or _QUESTION_START.match(last_text) or _SETUP_END.search(last_text):
+        if ((last_text.endswith("?") or _QUESTION_START.match(last_text) or _SETUP_END.search(last_text))
+                and not loop_question(order[-1])):
             # h0UH9b8ymco:2000 ended on "is there anything that you have not
             # been given by probation..." - a question is not a payoff
             problems.append(f"the cut ends on a question '{last_text[:40]}' - end on the consequence or Boyd's burn")
@@ -1663,8 +1704,11 @@ def _mumbled(line: _Line, words: Sequence[Word] | None, heard_known: bool = True
     bad, prev = 0, None
     for t in toks:
         w = t.w.lower().strip(".,?!'\"")
+        # only a word the aligner listened to can be "not heard": outside the
+        # aligned region (AWord.measured False) the brain still needs the line
         heard = (not heard_known or words is None or t.i >= len(words)
-                 or bool(getattr(words[t.i], "aligned", True)))
+                 or bool(getattr(words[t.i], "aligned", True))
+                 or not getattr(words[t.i], "measured", True))
         if w in _FILLER or w == prev or not heard:
             bad += 1
         prev = w

@@ -171,6 +171,36 @@ def _banger_plan_cfg(sh_cfg: dict[str, Any]) -> dict[str, Any]:
     return pcfg
 
 
+def short_measured_region(case: dict[str, Any], offset: float, src_len: float, pre_start: float,
+                          pre_end: float, pcfg: dict[str, Any], brain_edit: bool = True) -> tuple[float, float]:
+    """The source span whose words are timed on the audio, attributed to a
+    speaker and offered to the Short's brain edit (tiles, short_align,
+    diarize). It must cover everything payoff_editor._brain_cut may pick.
+
+    Audit 2026-09-29: this was a hard-coded 95 s before the transcript plan
+    while the brain's reach became BANGER_DEFAULTS["story_lookback_s"] (900 s)
+    for Of3WRJrWw0U:6925, whose Short shipped at 19 s missing the "Drugs." /
+    meth-yesterday exchange ~3 min earlier. Its region was [7709, 7850] with
+    the kept lines at 7804: every word before 7709 stayed on raw caption
+    times with no speaker, and _mumbled() drops a short line whose words the
+    aligner never heard - so the widened brain still could not see them.
+    Now the region follows the brain's own lookback and lookahead."""
+    from . import payoff_editor as editor
+    base_lo = pre_start - float(pcfg.get("opener_lookback_s", 60.0)) - 5.0
+    if brain_edit:
+        back = float(editor.BANGER_DEFAULTS.get("story_lookback_s", 90.0))
+        # _brain_cut offers lines starting up to opener + 480 s or the rule
+        # ending + 20 s; a few seconds more covers the last line's own words.
+        lo = min(base_lo, pre_start - back - 5.0)
+        hi = max(pre_end + 25.0, pre_start + 480.0 + 15.0)
+    else:
+        lo = min(base_lo, pre_start - 95.0)
+        hi = pre_end + 15.0
+    lo = max(float(case["start_s"]), offset, lo)
+    hi = min(float(case["end_s"]), offset + src_len, hi)
+    return lo, hi
+
+
 def _stored_docket(row: Any) -> discover.Docket:
     """A docket rebuilt from its stored row. The session and stream kind come
     from the stored title, as they did at discovery ("unknown" here once reached
@@ -879,6 +909,12 @@ class Pipeline:
         self._title_short(pkg, result)
         # Keep the locked copy reviewable even if a later media render fails.
         self._write_packaging_txt(review_dir, docket, story_case, pkg, {"case_key": case_key})
+        # The case-file title + thumbnails (Nathan 2026-09-29) before the long-form
+        # is saved, so its title is the stored one and the old landscape A/B/C are
+        # never planned when it succeeds.
+        self._case_package(review_dir, case_key, docket.video_id, source, offset, result, story_case)
+        case_pkg = readiness.case_package_block(result)
+        lf_title = case_pkg["title"] if case_pkg else pkg["longform_title"]
 
         # THE LONG-FORM: one entry point (src/boydclips/longform.py). It plans
         # the court-call start, the Zoom-logo crop, SPEC §4's only two cuts
@@ -920,7 +956,7 @@ class Pipeline:
             lf_duration = float(lf_record["duration_s"])
             lf_clip_id = self.store.save_clip(
                 case_key, "longform", lf_path, lf_duration,
-                pkg["longform_title"], "", SPEC_VERSION,
+                lf_title, "", SPEC_VERSION,
             )
 
             lf_description = self.cfg.require("packaging.longform.description_template").format(
@@ -939,7 +975,7 @@ class Pipeline:
             result["longform"] = {
                 "clip_id": lf_clip_id,
                 "file_path": str(lf_path),
-                "title": pkg["longform_title"],
+                "title": lf_title,
                 "description": lf_description,
                 "duration_s": lf_duration,
                 "tags": pkg["tags"],
@@ -972,9 +1008,11 @@ class Pipeline:
         # here is recorded in outputs.thumbnail and the renders stand.
         try:
             if result.get("packaging_held"):
-                result["thumbnail"] = {"error": f"packaging held: {result['packaging_held']['reason']}"}
+                result["thumbnail"] = (self._case_package_thumbnail(result) if case_pkg else
+                                       {"error": f"packaging held: {result['packaging_held']['reason']}"})
             elif result["longform"]:
-                result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir)
+                result["thumbnail"] = self._produce_thumbnail(source, offset, story_case, pkg, review_dir,
+                                                              result.get("case_package"))
                 if result.get("short"):
                     # Packaging only: source portraits, no rerender or changes to the edit.
                     self._default_short_cover(review_dir, pkg, result)
@@ -986,7 +1024,6 @@ class Pipeline:
             log.error("  thumbnail failed (recorded; the renders stand): %s: %s", type(exc).__name__, exc)
             result["thumbnail"] = {"error": f"{type(exc).__name__}: {exc}"[:4000]}
         self._write_manifest(review_dir, docket, story_case, pkg, result)
-        self._case_package(review_dir, case_key, docket.video_id, source, offset, result)
         self._copy_review_package(review_dir, result)
         return result
 
@@ -1059,8 +1096,8 @@ class Pipeline:
         result["vertical_source"] = self._vertical_source(source, review_dir, short_cfg)
         if not (result["vertical_source"] or {}).get("file_path"):
             raise RuntimeError("Short-only vertical source failed; review bundle is incomplete")
+        self._case_package(review_dir, case_key, docket.video_id, source, offset, result, story_case)
         self._write_short_only_manifest(review_dir, docket, story_case, source, offset, pkg, result)
-        self._case_package(review_dir, case_key, docket.video_id, source, offset, result)
         self._copy_review_package(review_dir, result)
         return result
 
@@ -1104,6 +1141,7 @@ class Pipeline:
                              "end_s": case["end_s"], "story_windows": case.get("story_windows")},
                     "packaging": pkg, "short_editor": result.get("short_editor"),
                     "packaging_held": result.get("packaging_held"),
+                    "case_package": result.get("case_package"),
                     "presentation": {"wrapper": False, "narration": False,
                                      "added_sfx": "end card whoosh", "end_card": "FULL VIDEO OUT NOW",
                                      "karaoke": "red", "punch_ins": True},
@@ -1134,11 +1172,17 @@ class Pipeline:
         (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def _case_package(self, review_dir: Path, case_key: str, video_id: str, source: Path, offset: float,
-                      result: dict[str, Any]) -> None:
+                      result: dict[str, Any], case: dict[str, Any] | None = None) -> None:
         """Title + thumbnail plan by the approved case-file method (spec/SPEC.md section 5):
         tools/package_case.py reads the whole hearing and writes CASE_FILE.md, concepts.json,
         the chosen frames and PACKAGE.txt. Spends no image credits - generation waits for
-        `boyd package DIR --approve`. Non-fatal: the renders stand if it fails."""
+        `boyd package DIR --approve`. Non-fatal: the renders stand if it fails.
+
+        Runs BEFORE the long-form is saved and the thumbnails are planned (Nathan
+        2026-09-29: post with "the one that works best"), so its title becomes the
+        long-form title and the old landscape A/B/C are not planned. The manifest
+        may not exist yet, so the defendant-name rule package_case._guard reads
+        from it is re-checked here against the case itself."""
         if not self.cfg.get("packaging.case_package.enabled", True):
             return
         import importlib.util
@@ -1148,13 +1192,20 @@ class Pipeline:
             mod = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(mod)
             plan = mod.run_after_render(Path(review_dir), case_key, video_id, Path(source), float(offset))
-            result["case_package"] = {"title": plan["concepts"]["title"], "thumb_text": plan["concepts"]["thumb_text"],
-                                      "dir": str(mod._package_dir(Path(review_dir)))}
-            upload = Path(review_dir) / "UPLOAD.txt"
-            if upload.is_file():
-                head = ("TITLE + THUMBNAILS: use PACKAGE.txt (case-file method); the A/B/C lines "
-                        "below are the old packaging.")
-                upload.write_text(head + "\n\n" + upload.read_text(encoding="utf-8"), encoding="utf-8")
+            title = censor(" ".join(str(plan["concepts"]["title"]).split()))
+            thumb_text = censor(" ".join(str(plan["concepts"]["thumb_text"]).split()))
+            from .locked_packaging import _name_terms
+            for term in _name_terms(case or {}):
+                if any(re.search(rf"\b{re.escape(term)}\b", text, re.I) for text in (title, thumb_text)):
+                    (Path(review_dir) / "PACKAGE.txt").write_text(
+                        "TITLE + THUMBNAIL: refused - the case-file concept uses the defendant's name; "
+                        "rerun: boyd package DIR --redo\n", encoding="utf-8")
+                    raise ValueError("case-file concept uses the defendant's name; rewrite it")
+            result["case_package"] = {"title": title, "thumb_text": thumb_text,
+                                      "dir": str(mod._package_dir(Path(review_dir))),
+                                      "review_dir": str(Path(review_dir)),
+                                      "mode": readiness.CASE_PACKAGE_MODE}
+            # UPLOAD.txt and PACKAGING.txt lead with this title (_write_packaging_txt).
             log.info("  package: %s | %s", plan["concepts"]["thumb_text"], plan["concepts"]["title"])
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - recorded, the renders stand
             log.error("  case package failed (recorded; renders stand): %s: %s", type(exc).__name__, exc)
@@ -1181,9 +1232,21 @@ class Pipeline:
         thumb_path = thumbnail.get("file_path") if isinstance(thumbnail, dict) else None
         if thumb_path:
             sources.append((Path(str(thumb_path)).name, Path(str(thumb_path))))
-        for label, path in (thumbnail.get("candidates") or {}).items():
-            if label in "ABC" and len(label) == 1:
-                sources.append((f"{label}{Path(path).suffix.lower() or '.png'}", Path(path)))
+        # The case-file package (Nathan 2026-09-29): its A/B/C.jpg, TITLE.txt and
+        # CASE_FILE.md go to the inbox when present, and its images replace the
+        # old route's A/B/C.
+        pkg_dir = review_dir.parent / (review_dir.name.replace("_short_only", "") + "_package")
+        case_block = readiness.case_package_block(result)
+        if case_block:
+            pkg_dir = Path(case_block["dir"])
+        pkg_images = [pkg_dir / f"{label}.jpg" for label in "ABC" if (pkg_dir / f"{label}.jpg").is_file()]
+        if not (pkg_images or case_block):
+            for label, path in (thumbnail.get("candidates") or {}).items():
+                if label in "ABC" and len(label) == 1:
+                    sources.append((f"{label}{Path(path).suffix.lower() or '.png'}", Path(path)))
+        sources.extend((path.name, path) for path in pkg_images)
+        sources.extend((name, pkg_dir / name) for name in ("TITLE.txt", "CASE_FILE.md")
+                       if (pkg_dir / name).is_file())
         # Generation waiting for approval: put the PENDING note in front of Nathan.
         # Once generated, the note is stale and the rerun below removes it.
         from . import cover_gen
@@ -1255,7 +1318,15 @@ class Pipeline:
         })
         from .locked_packaging import VERSION as packaging_version
         from .upload_packaging import deliver_images, retire_current
-        if thumbnail.get("mode") == packaging_version or (
+        cover_file = next((p for p in (review_dir / "short_cover.jpg", review_dir / "short_cover.png")
+                           if p.is_file()), None)
+        if case_block:
+            if len(pkg_images) == 3 and cover_file is not None:
+                report["packaging_delivery"] = deliver_images(
+                    review_dir, Path(today_report["destination"]), BOYD_TODAY_INBOX, "A", pkg_dir)
+            else:
+                retire_current(BOYD_TODAY_INBOX)
+        elif thumbnail.get("mode") == packaging_version or (
                 thumbnail.get("mode") == cover_gen.MODE and thumbnail.get("complete") is True):
             # Also expose the four current images directly in BOYD TODAY.
             report["packaging_delivery"] = deliver_images(
@@ -1317,28 +1388,62 @@ class Pipeline:
             raise ValueError("A/B/C recommendation must match a source-backed pair")
         if recommended not in pairs:
             recommended = "PENDING"
+        # Nathan 2026-09-29: post with the case-file package ("the one that works
+        # best"). When it succeeded, it leads and the old A/B/C lines are dropped.
+        case_pkg = readiness.case_package_block(result)
+        pkg_dir = Path(case_pkg["dir"]) if case_pkg else None
+        pkg_images = ([name for name in ("A.jpg", "B.jpg", "C.jpg") if (pkg_dir / name).is_file()]
+                      if pkg_dir else [])
+        if case_pkg:
+            files = [name for name in files if Path(name).stem not in ("A", "B", "C")]
+            files += [str(pkg_dir / name) for name in pkg_images]
+            approve = f'boyd package "{case_pkg.get("review_dir") or review_dir}" --approve'
+            head = [
+                f"TITLE: {censor(str(case_pkg['title']).strip())}",
+                f"THUMBNAIL WORDS: {censor(str(case_pkg['thumb_text']).strip())}",
+                f"THUMBNAILS: A.jpg, B.jpg, C.jpg in {pkg_dir}"
+                + ("" if len(pkg_images) == 3 else f" - not generated yet ({approve}, spends image credits)"),
+                f"CASE FILE: {pkg_dir / 'CASE_FILE.md'}",
+            ]
+            old_pairs = ["OLD A/B/C PACKAGING: dropped - superseded by the case-file package above"]
+        else:
+            head = []
+            old_pairs = [
+                f"TITLE_A: {pair_text('A', 'title')}",
+                f"THUMB_A: {pair_text('A', 'thumbnail_text')}",
+                f"TITLE_B: {pair_text('B', 'title')}",
+                f"THUMB_B: {pair_text('B', 'thumbnail_text')}",
+                f"TITLE_C: {pair_text('C', 'title')}",
+                f"THUMB_C: {pair_text('C', 'thumbnail_text')}",
+            ]
+        long_title = case_pkg["title"] if case_pkg else pkg.get("longform_title")
         # No CASE: line - it carried the defendant's name into a text surface.
         lines = [
+            *head,
             f"VIDEO: {docket.video_id}:{start_text}",
             f"WHAT HAPPENS: {censor(what_happens)}",
             f'BEST LINE: "{censor(str(pkg.get("hook_line") or "UNKNOWN").strip())}"',
-            f"LONG TITLE: {censor(str(pkg.get('longform_title') or 'UNKNOWN').strip())}",
+            f"LONG TITLE: {censor(str(long_title or 'UNKNOWN').strip())}",
             f"SHORT TITLE: {censor(str(pkg.get('short_title') or 'UNKNOWN').strip())}",
-            f"TITLE_A: {pair_text('A', 'title')}",
-            f"THUMB_A: {pair_text('A', 'thumbnail_text')}",
-            f"TITLE_B: {pair_text('B', 'title')}",
-            f"THUMB_B: {pair_text('B', 'thumbnail_text')}",
-            f"TITLE_C: {pair_text('C', 'title')}",
-            f"THUMB_C: {pair_text('C', 'thumbnail_text')}",
+            *old_pairs,
             "FILES:",
             *(f"- {name}" for name in files),
-            f"RECOMMENDED_PAIR: {recommended}",
+            *([] if case_pkg else [f"RECOMMENDED_PAIR: {recommended}"]),
             f"SHORT_COVER: {censor(str(pkg.get('short_cover_text') or 'UNKNOWN').strip())}",
         ]
         path = review_dir / "PACKAGING.txt"
         path.write_text("\n".join(lines), encoding="utf-8")
-        suggestion = (f"Recommended: title {recommended} + {images[recommended] or recommended + ' image'} "
-                      "(PACKAGING.txt).\n" if recommended in pairs else "No A/B/C recommendation yet.\n")
+        if case_pkg:
+            suggestion = (f"Title: {censor(str(case_pkg['title']).strip())}\n"
+                          f"Thumbnail: A.jpg from {pkg_dir}"
+                          + ("" if len(pkg_images) == 3 else f" (not generated yet: {approve})") + "\n")
+            compare = ("Test & Compare on that one video with the case-file thumbnails A.jpg, B.jpg, C.jpg "
+                       f"from {pkg_dir} (the same title on all three). If it is unavailable, post A.jpg.\n")
+        else:
+            suggestion = (f"Recommended: title {recommended} + {images[recommended] or recommended + ' image'} "
+                          "(PACKAGING.txt).\n" if recommended in pairs else "No A/B/C recommendation yet.\n")
+            compare = ("Test & Compare on that one video with the matched title + thumbnail pairs A, B, C. "
+                       "If it is unavailable, post the recommended pair.\n")
         short_steps = ""
         if (review_dir / "short.mp4").is_file():
             short_title = censor(str(pkg.get("short_title") or "UNKNOWN").strip())
@@ -1359,8 +1464,7 @@ class Pipeline:
         (review_dir / "UPLOAD.txt").write_text(
             "Upload longform.mp4 once. Not Made for Kids.\n"
             + suggestion
-            + "Test & Compare on that one video with the matched title + thumbnail pairs A, B, C. "
-            "If it is unavailable, post the recommended pair.\n"
+            + compare
             + short_steps,
             encoding="utf-8")
         return path
@@ -1372,7 +1476,7 @@ class Pipeline:
         data = json.loads(manifest_path.read_text(encoding="utf-8"))
         outputs = data.get("outputs") or {}
         result = {"thumbnail": outputs.get("thumbnail") or {}, "short": outputs.get("short"),
-                  "workflow": data.get("workflow")}
+                  "workflow": data.get("workflow"), "case_package": data.get("case_package")}
         if data.get("workflow") != "short_only":         # short-only runs write no PACKAGING.txt
             docket = discover.Docket((data.get("source") or {}).get("video_id") or "UNKNOWN", "", 0, "", "unknown")
             self._write_packaging_txt(manifest_path.parent, docket, data.get("case") or {},
@@ -1479,15 +1583,8 @@ class Pipeline:
         if not pre.ok:
             return hold(pre.refusal, pre)
         src_len = render.probe_duration(source)
-        lo = max(float(case["start_s"]), offset,
-                 pre.segments[0].start_s - float(pcfg.get("opener_lookback_s", 60.0)) - 5.0)
-        # The brain edit may reach anywhere in the hearing around the banger
-        # (payoff_editor._brain_cut: -90 s .. +480 s), so the measured region -
-        # tiles, word timing, speakers - covers the same span.
-        reach = 480.0 if sh_cfg.get("brain_edit", True) else 15.0
-        lo = max(float(case["start_s"]), offset, min(lo, pre.segments[0].start_s - 95.0))
-        hi = min(float(case["end_s"]), offset + src_len, max(pre.segments[-1].end_s + 15.0,
-                                                             pre.segments[0].start_s + reach))
+        lo, hi = short_measured_region(case, offset, src_len, pre.segments[0].start_s,
+                                       pre.segments[-1].end_s, pcfg, bool(sh_cfg.get("brain_edit", True)))
         region = (lo, hi)
         rec["region"] = [round(lo, 3), round(hi, 3)]
 
@@ -2049,17 +2146,38 @@ class Pipeline:
         log.warning("  already made (%s) - reopening: %s", why, revisit)
 
     def _produce_thumbnail(self, source: Path, offset: float, case: dict[str, Any],
-                           pkg: dict[str, Any], review_dir: Path) -> dict[str, Any]:
+                           pkg: dict[str, Any], review_dir: Path,
+                           case_package: dict[str, Any] | None = None) -> dict[str, Any]:
         """Prepare the A/B/C generation from real frames (the Moore recipe).
 
         Writes prompts, frames and hashes and STOPS at "generation pending";
-        `boyd thumbs ... --approve` generates, behind the spend gate."""
+        `boyd thumbs ... --approve` generates, behind the spend gate.
+
+        With a successful case-file package (Nathan 2026-09-29) the long-form
+        A/B/C are that package's images, so only the Short cover step is planned
+        (landscape=False) and outputs.thumbnail points at the package."""
         from . import cover_gen, locked_packaging
         if pkg.get("packaging_mode") != locked_packaging.VERSION:
             raise RuntimeError("thumbnails are prepared only for a locked A/B/C package")
         tcfg = dict(self.cfg.get("packaging.thumbnail", {}) or {})
+        if readiness.case_package_block({"case_package": case_package}):
+            cover_gen.prepare(source, offset, case, pkg, review_dir, tcfg, landscape=False, cover=True)
+            return self._case_package_thumbnail({"case_package": case_package})
         prepared = cover_gen.prepare(source, offset, case, pkg, review_dir, tcfg)
         return cover_gen.pending_block(prepared, pkg)
+
+    @staticmethod
+    def _case_package_thumbnail(result: dict[str, Any]) -> dict[str, Any]:
+        """outputs.thumbnail for the case-file route: the package's A/B/C.jpg,
+        read from disk by readiness (they are generated later, behind the spend gate)."""
+        block = result["case_package"]
+        folder = Path(block["dir"])
+        made = all((folder / name).is_file() for name in readiness.CASE_PACKAGE_FILES)
+        return {"mode": readiness.CASE_PACKAGE_MODE, "status": "candidate", "dir": str(folder),
+                "title": block["title"], "thumb_text": block["thumb_text"],
+                "generation_status": "generated" if made else "not_generated",
+                "file_path": None, "candidates": {},
+                "approve_command": f'boyd package "{block.get("review_dir") or ""}" --approve'}
 
     def _bank_candidates(
         self,
@@ -2729,6 +2847,9 @@ class Pipeline:
             "shortable": case.get("shortable"),
             "shortable_reasoning": case.get("shortable_reasoning"),
             "packaging": pkg,
+            # The case-file title + thumbnails (Nathan 2026-09-29); when it
+            # succeeded, approval and publish use it instead of the A/B/C pairs.
+            "case_package": result.get("case_package"),
             "models": {
                 "analysis_model": self.cfg.require("analysis.model"),
                 "effort": self.cfg.get("analysis.effort"),

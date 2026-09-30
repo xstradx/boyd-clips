@@ -34,8 +34,11 @@ right.
 
 ## R2 — No identifiable minors on camera
 
-Rejected only if a person visibly under 18 appears on camera or is named. If the
-court aired it, this rarely fires.
+Rejected only if a person visibly under 18 appears on camera. A minor who is
+only named aloud is muted instead (R3's `mute_spans`), never a rejection.
+Nathan 2026-09-29, on Pgm0q_csnVY:2063 (a banger-7 hearing dropped because a
+child's name was spoken): "just redact". If the court aired it, this rarely
+fires.
 
 **Why:** not ethics — YouTube demonetizes and strikes for minors in criminal
 proceedings regardless of legality. This protects revenue.
@@ -45,8 +48,8 @@ proceedings regardless of legality. This protects revenue.
 ## R3 — Mute unredacted third-party contact details
 
 Never a rejection. The scorer lists every spoken address, phone number, or
-employer of a victim, witness, or family member that the court did **not**
-mute, as `safety.mute_spans` (stream seconds, tight around the words); the
+employer of a victim, witness, or family member, and every spoken name of a
+minor (R2), that the court did **not** mute, as `safety.mute_spans` (stream seconds, tight around the words); the
 long-form and the Short are published with those spans muted, and the Short
 shows no caption for the muted words. Names alone are fine — they are on the
 public record.
