@@ -154,6 +154,8 @@ The channel owner's real rejections:
   REJECTED: "BEST SNEAKER STORE IN THE WORLD" (the defendant's boast - nothing
   says court or what happened; it could be a sneaker vlog),
   "BOUGHT IT FROM KIDS" (weak, no context - bought what? why is this in court?),
+  "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" ("doesn't make sense": two clauses
+  jammed together; "$0" means nothing until you know it is restitution),
   "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
   "BROKE INTO CHURCH, JAILED" (headline-speak nobody says out loud), "SURGERY IN
   EUROPE" (needs the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE

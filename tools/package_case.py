@@ -54,7 +54,9 @@ word true to the hearing.
 REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
 hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
 her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard); BEST SNEAKER STORE /
-IN THE WORLD (his boast - nothing says court, could be a sneaker vlog); BOUGHT IT FROM KIDS (no context)."""
+IN THE WORLD (his boast - nothing says court, could be a sneaker vlog); BOUGHT IT FROM KIDS (no context); ROBBED DRUG
+DEALERS. JUDGE GAVE THEM $0 ("kinda weak it doesn't make sense" - two clauses jammed together, and "$0" only means
+something once you know it is restitution)."""
 
 FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
 CONCEPTS_SCHEMA = f"""{{
@@ -287,8 +289,12 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
         if any(k not in scores for k in todo):
             raise RuntimeError("stranger check: no critic answered")
     judge_first = [k for k in "ABC" if title_opens_with_judge(options[k]["title"])]
-    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first,
-           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first]}
+    # Nathan's verdict outranks the critic: a slot he rejected fails until its words change (2026-10-01, robbery C
+    # "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" passed the critic at 7: "C is kinda weak it doesn't make sense")
+    owner = {k: r["why"] for k, r in (c.get("owner_rejected") or {}).items()
+             if k in options and r.get("words") == options[k]["thumbnail_words"]}
+    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "owner_rejected": owner,
+           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in owner]}
     c["stranger_check"] = res
     (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
     return res
@@ -312,7 +318,9 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
     out = _package_dir(review)
     why = NL.join(f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
                   f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}"
-                  + (" | the title opens with Judge Boyd" if k in res.get("judge_first", []) else "") for k in failed)
+                  + (" | the title opens with Judge Boyd" if k in res.get("judge_first", []) else "")
+                  + (f" | THE OWNER REJECTED IT: {res['owner_rejected'][k]}" if k in res.get("owner_rejected", {}) else "")
+                  for k in failed)
     prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
 {why}
 Read {out / 'CASE_FILE.md'} and rewrite ONLY those slots in concepts.json - the words (or B's labels) and the title,

@@ -192,3 +192,22 @@ def test_the_title_writers_lead_with_the_person():
     assert "{TITLE_LEAD}" in src and "/ 20-Year-Old Handcuffed in the Middle of His Hearing" in src
     assert "Judge Boyd Had a 20-Year-Old" not in src
     assert m.title_opens_with_judge("Judge Boyd Had a 20-Year-Old Handcuffed")
+
+
+def test_a_slot_the_owner_rejected_fails_until_its_words_change(tmp_path, monkeypatch):
+    """Robbery C passed the critic at 7; Nathan: "C is kinda weak it doesn't make sense"."""
+    m = _mod()
+    c = json.loads(json.dumps(CONCEPTS))
+    c["owner_rejected"] = {"C": {"words": "COCAINE AND METH", "why": "kinda weak it doesn't make sense"}}
+    review, out = _pkg(tmp_path, c)
+    told = []
+
+    def rewrite(r, failed, res):
+        told.append((failed, res["owner_rejected"]))
+        cc = json.loads((out / "concepts.json").read_text())
+        cc["C"]["words"] = "USED METH ON PROBATION"
+        (out / "concepts.json").write_text(json.dumps(cc), encoding="utf-8")
+
+    monkeypatch.setattr(m, "_rewrite", rewrite)
+    res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
+    assert told == [(["C"], {"C": "kinda weak it doesn't make sense"})] and res["failed"] == []
