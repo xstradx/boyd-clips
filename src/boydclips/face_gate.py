@@ -45,7 +45,8 @@ MIN_FACE_SHARPNESS = 40
 
 
 def face_sharpness(image: Path) -> list[int]:
-    """Sharpness of the main faces (at least 15% of the image height - not blurred background people)."""
+    """Sharpness of the main faces: at least 15% of the image height AND at least 60% of the largest face - the C
+    style blurs background people on purpose (jail-deputy C's counsel measured 2-3 and held the slot)."""
     import cv2
     root = Path(__file__).resolve().parents[2]
     im = cv2.imread(str(image))
@@ -55,9 +56,11 @@ def face_sharpness(image: Path) -> list[int]:
     det = cv2.FaceDetectorYN.create(str(root / "models" / "yunet2023.onnx"), "", (w, h), 0.6, 0.3, 5000)
     _, found = det.detect(im)
     out = []
-    for r in ([] if found is None else found):
+    rows = [] if found is None else list(found)
+    top = max((r[3] for r in rows), default=0)
+    for r in rows:
         x, y, fw, fh = (int(v) for v in r[:4])
-        if fh < 0.15 * h:
+        if fh < 0.15 * h or fh < 0.6 * top:
             continue
         crop = cv2.cvtColor(im[max(0, y):y + fh, max(0, x):x + fw], cv2.COLOR_BGR2GRAY)
         if crop.size == 0:
