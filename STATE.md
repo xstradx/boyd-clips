@@ -36,7 +36,16 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   script were better"): Eric, eleven_v4, one take, calm documentary script (planner prompt restored, nurse example).
   Custom voice / take-picking / UTMOS work removed (house_voice.py, voice_metrics.py, research/voice).
 - Stolen-car 8BpyYIAS6b8:5127 remade: new hook (Boyd: "So you're 18. So you bought a stolen vehicle from somebody
-  who's younger than you... I don't know what the world is coming to.") + documentary narration. Not uploaded.
+  who's younger than you... I don't know what the world is coming to.") as a two-shot + documentary narration,
+  caption "Act of rebellion." fixed.
+- SCHEDULED (Nathan: "post the short at 12 pm and the long form at 6 pm"):
+  - Short uXE5ws9JrTU "He Bought a Stolen Car From Kids in an Instagram Group Chat", public Oct 1 2026 12:00 PM,
+    cover "BOUGHT IT FROM KIDS" (the brain's "TWO FELONIES AT 18" failed the click check; copy rewritten, PENDING +
+    manifest fingerprints updated, backups *.bak-twofelonies), checked after reload. Description links the long-form.
+  - Long-form 5ETics0XJ5E "He Told Judge Boyd He Knew the Car Was Stolen When He Bought It", public Oct 1 2026 6:00 PM,
+    Test & Compare title+thumbnail A/B/C (B "18, Two Felonies, No Diploma, and He Quit School Over Wearing Slides",
+    C "He Bought a Stolen Car From Minors on Instagram"), monetization on with mid-rolls, ads "None of the above".
+  - TODO after 6 PM: set the Short's Related video to 5ETics0XJ5E (the picker lists only public videos).
 
 ## House long-form pipeline (2026-09-30; spec/HOUSE_EDIT.md)
 - GOAL (Nathan 2026-09-30): "when it runs and makes a video by yourself I need to make sure it's good" - fix the
