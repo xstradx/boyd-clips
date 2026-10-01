@@ -739,7 +739,8 @@ def _plan_order(record: dict[str, Any], only: list[str] | None) -> list[str]:
 
 def generate(pending_path: str | Path, runner, *, max_images: int, only: list[str] | None = None,
              qc: Callable[..., dict[str, Any]] | None = None,
-             s: dict[str, Any] | None = None) -> dict[str, Any]:
+             s: dict[str, Any] | None = None,
+             face_check: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
     """Generate the approved package. The ONLY function here that calls a runner.
 
     Refuses before any call when the plan needs more images than the approval
@@ -755,6 +756,8 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
     if len(order) > int(max_images):
         raise CoverGenError(f"this approval covers {max_images} image(s); the plan needs {len(order)} ({order})")
     qc = qc or quality_checks
+    if face_check is None:
+        from .face_gate import check as face_check
     ledger_path = thumbs / "generation_log.json"
     ledger = _read_json(ledger_path) if ledger_path.is_file() else {"calls": []}
     images_total = calls = 0
@@ -767,41 +770,54 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
         job_inputs = [(item["role"], Path(item["path"])) for item in row["inputs"]]
         job = Job(step=step, kind=row["kind"], orientation=row["orientation"], brief=brief,
                   text=row["text"], inputs=job_inputs, out_name=f"{step}.png", arrow=bool(row["arrow"]))
-        entry = {"step": step, "runner": runner.name, "model": runner.model, "started_at": _now(),
-                 "status": "in_flight"}
-        ledger["calls"].append(entry)
-        _write_json(ledger_path, ledger)
-        result = runner.generate(job, thumbs / "work" / step)
-        used = int(result.get("images_generated_total") or 0)
-        images_total += used
-        calls += 1
-        entry.update(status="returned", images_generated_total=used, finished_at=_now(),
-                     log=str(result.get("log")) if result.get("log") else None)
-        _write_json(ledger_path, ledger)
-        produced = Path(result["file"])
-        if not produced.is_file():
-            raise CoverGenError(f"runner reported {produced} for {step}, but no file exists")
-        native = thumbs / row["native"]
-        native.parent.mkdir(parents=True, exist_ok=True)
-        with Image.open(produced) as im:
-            im.convert("RGB").save(native, "PNG")
-        orientation = row["orientation"]
-        geometry_error = None
-        try:
-            native_size = check_geometry(native, orientation, s)
-        except CoverGenError as exc:
-            geometry_error = str(exc)
-            with Image.open(native) as im:
-                native_size = list(im.size)
-        size = LANDSCAPE if orientation == "landscape" else COVER
-        final_name = row.get("final") or f"thumbs/native/{step}_{size[0]}.jpg"
-        output = normalize(native, review_dir / final_name, size)
+        # Real, natural faces or the image is made again while the approval's images last (face_gate; Nathan
+        # 2026-10-01: "make sure that never happens to any thumbnail"). The last image is kept with the failed
+        # verdict in its QC, so readiness blocks it until a person accepts or it is remade.
+        face_verdicts: list[dict[str, Any]] = []
+        while True:
+            entry = {"step": step, "runner": runner.name, "model": runner.model, "started_at": _now(),
+                     "status": "in_flight"}
+            ledger["calls"].append(entry)
+            _write_json(ledger_path, ledger)
+            result = runner.generate(job, thumbs / "work" / step)
+            used = int(result.get("images_generated_total") or 0)
+            images_total += used
+            calls += 1
+            entry.update(status="returned", images_generated_total=used, finished_at=_now(),
+                         log=str(result.get("log")) if result.get("log") else None)
+            _write_json(ledger_path, ledger)
+            produced = Path(result["file"])
+            if not produced.is_file():
+                raise CoverGenError(f"runner reported {produced} for {step}, but no file exists")
+            native = thumbs / row["native"]
+            native.parent.mkdir(parents=True, exist_ok=True)
+            with Image.open(produced) as im:
+                im.convert("RGB").save(native, "PNG")
+            orientation = row["orientation"]
+            geometry_error = None
+            try:
+                native_size = check_geometry(native, orientation, s)
+            except CoverGenError as exc:
+                geometry_error = str(exc)
+                with Image.open(native) as im:
+                    native_size = list(im.size)
+            size = LANDSCAPE if orientation == "landscape" else COVER
+            final_name = row.get("final") or f"thumbs/native/{step}_{size[0]}.jpg"
+            output = normalize(native, review_dir / final_name, size)
+            face_verdicts.append(face_check(Path(output["path"]), [p for p in refs.values() if p.is_file()]))
+            if face_verdicts[-1]["ok"] or images_total >= int(max_images):
+                break
         ctx = {"text": row["text"], "refs": refs, "orientation": orientation,
                "runner_notes": result.get("notes")}
         try:
             qc_report = qc(step, Path(output["path"]), ctx, s)
         except Exception as exc:  # noqa: BLE001 - QC is evidence; its absence is recorded, not hidden
             qc_report = {"ok": False, "gates": [{"gate": "qc_ran", "ok": False, "detail": str(exc)}]}
+        face = face_verdicts[-1]
+        qc_report.setdefault("gates", []).append({"gate": "faces_natural", "ok": bool(face["ok"]),
+                                                  "detail": face["why"] or f"{len(face_verdicts)} image(s)"})
+        if not face["ok"]:
+            qc_report["ok"] = False
         inputs_rec = [dict(item) for item in row["inputs"]]
         receipt = {
             "receipt_type": RECEIPT_TYPE, "mode": MODE, "step": step, "label": row["label"],

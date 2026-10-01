@@ -59,6 +59,7 @@ def test_production_limits_are_explicit_and_global():
     assert cfg.require("output.max_thumbnail_images_per_run") == 9
     # one approval generates one image: the Short cover (the long-form A/B/C are
     # tools/package_case.py's, one --approve per slot)
-    assert cfg.require("packaging.thumbnail.generate.max_images_per_approval") == 1
+    # the Short cover + up to 2 remakes when face_gate finds an unnatural face (2026-10-01)
+    assert cfg.require("packaging.thumbnail.generate.max_images_per_approval") == 3
 
 

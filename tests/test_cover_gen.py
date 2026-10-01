@@ -170,7 +170,8 @@ def test_approval_budget_is_enforced_before_any_call(tmp_path, frames):
     with pytest.raises(cover_gen.CoverGenError, match="covers 0 image"):
         cover_gen.approve_and_generate(manifest, runner, max_images=0, qc=qc_ok, s=settings())
     assert runner.calls == []
-    assert settings()["max_images_per_approval"] == 1
+    # the cover + up to 2 remakes when face_gate finds an unnatural face (2026-10-01)
+    assert settings()["max_images_per_approval"] == 3
 
 
 def test_old_landscape_steps_are_refused(tmp_path, frames):
@@ -466,3 +467,28 @@ def test_review_sheet_shows_failures_and_notes_without_dead_space(tmp_path, monk
     assert "runner: Boyd's expression differs" in joined
     with Image.open(out) as im:
         assert im.width <= 420 and im.height <= 900   # the cover column plus its caption, no black band
+
+
+def test_an_uncanny_cover_face_is_remade_within_the_approval(tmp_path, frames, monkeypatch):
+    """Nathan 2026-10-01: "make sure that never happens to any thumbnail" - a cover whose face fails
+    boydclips.face_gate is made again while the approval's images last; the last verdict sits in its QC."""
+    from boydclips import face_gate
+    verdicts = iter([{"ok": False, "faces": [], "why": "Judge Boyd: airbrushed"},
+                     {"ok": True, "faces": [], "why": ""}])
+    monkeypatch.setattr(face_gate, "check", lambda generated, sources, backend=None: next(verdicts))
+    manifest = make_bundle(tmp_path)
+    summary = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=3, qc=qc_ok, s=settings())
+    assert summary["images_generated_total"] == 2
+    rec = json.loads((manifest.parent / "thumbs" / "receipts" / "cover.json").read_text(encoding="utf-8"))
+    assert any(g["gate"] == "faces_natural" and g["ok"] for g in rec["qc"]["gates"])
+
+
+def test_a_cover_face_that_stays_uncanny_is_kept_only_as_failed_qc(tmp_path, frames, monkeypatch):
+    from boydclips import face_gate
+    monkeypatch.setattr(face_gate, "check", lambda generated, sources, backend=None:
+                        {"ok": False, "faces": [], "why": "Judge Boyd: airbrushed"})
+    manifest = make_bundle(tmp_path)
+    summary = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=1, qc=qc_ok, s=settings())
+    assert summary["images_generated_total"] == 1                       # never past the approval
+    rec = json.loads((manifest.parent / "thumbs" / "receipts" / "cover.json").read_text(encoding="utf-8"))
+    assert rec["qc"]["ok"] is False and any(g["gate"] == "faces_natural" and not g["ok"] for g in rec["qc"]["gates"])

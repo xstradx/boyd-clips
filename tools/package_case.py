@@ -37,6 +37,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from boydclips.locked_packaging import TITLE_LEAD, title_opens_with_judge  # noqa: E402 - after sys.path
+from boydclips import face_gate  # noqa: E402
+from boydclips.face_gate import FACE_BRIEF  # noqa: E402
+
+FACE_TRIES = 3              # images per slot before a slot whose faces stay unnatural is held
 
 WINNER = Path(r"D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg")
 PLAYBOOK = ROOT / "docs" / "reference" / "PACKAGING_PLAYBOOK.md"
@@ -192,18 +196,41 @@ edit an expression. Titles under 100 characters. No defendant names; censor prof
     print(res.stdout[-2000:])
 
 
-def _frame(section: str, offset: float, spec: dict, dst: Path) -> Path:
-    """The real still for `spec` ({t, box}), cropped to that person's Zoom tile and upscaled 2x."""
+# The stream's highest-bitrate 720p formats (vp9 ~1.6 Mbps, avc1 HLS ~1.4 Mbps) against the ~0.3-0.5 Mbps copy the
+# docket fetch keeps: cleaner faces give the image model less to re-draw (2026-10-01 face test, Porras A).
+HQ_FORMAT = "609/232/247/398/bv*[height<=720]"
+
+
+def _hq_full(video: str, t: float, dst: Path) -> bool:
+    """A full 1280x720 still at source second `t` from the stream's best-bitrate format (a 2 s ranged fetch)."""
+    clip = dst.with_name(dst.stem + "_hq.mp4")
+    try:
+        subprocess.run(["yt-dlp", "-q", "--no-warnings", "-f", HQ_FORMAT, "--download-sections",
+                        f"*{max(0.0, t - 1):.2f}-{t + 1:.2f}", "-o", str(clip), "--force-overwrites",
+                        f"https://www.youtube.com/watch?v={video}"], check=True, timeout=180, capture_output=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1.0", "-i", str(clip), "-frames:v", "1", str(dst)],
+                       check=True, timeout=60)
+        return dst.is_file()
+    except (subprocess.SubprocessError, OSError):
+        return False
+    finally:
+        clip.unlink(missing_ok=True)
+
+
+def _frame(section: str, offset: float, spec: dict, dst: Path, video: str = "") -> Path:
+    """The real still for `spec` ({t, box}) at native size, cropped to that person's Zoom tile: from the stream's
+    best-bitrate format when it can be fetched, else from the section. (It was 2x Lanczos-upscaled until
+    2026-10-01; the winning face test used the native crop.)"""
     from PIL import Image
     full = dst.with_name(dst.stem + "_full.png")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, float(spec['t']) - offset):.2f}", "-i", section,
-                    "-frames:v", "1", str(full)], check=True)
+    if not (video and _hq_full(video, float(spec["t"]), full)):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{max(0.0, float(spec['t']) - offset):.2f}", "-i",
+                        section, "-frames:v", "1", str(full)], check=True)
     im = Image.open(full).convert("RGB")
     box = spec.get("box")
     if box:
         x0, y0, x1, y1 = (int(v) for v in box)
         im = im.crop((x0, y0, x1, y1))
-        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
     im.save(dst)
     return dst
 
@@ -291,7 +318,11 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
     judge_first = [k for k in "ABC" if title_opens_with_judge(options[k]["title"])]
     # Nathan's verdict outranks the critic: a slot he rejected fails until its words change (2026-10-01, robbery C
     # "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" passed the critic at 7: "C is kinda weak it doesn't make sense")
-    owner = {k: r["why"] for k, r in (c.get("owner_rejected") or {}).items()
+    # editor_rejected: the same gate for the reviewer's verdict (R65 - only show what you would click), labelled
+    # as the editor's so it is never passed off as Nathan's (2026-10-01: Perry C "MOM BANNED FROM WORKING WITH
+    # KIDS" - a standard probation condition sold as the shocking fact)
+    owner = {k: ("" if who == "owner_rejected" else "editor: ") + r["why"]
+             for who in ("editor_rejected", "owner_rejected") for k, r in (c.get(who) or {}).items()
              if k in options and r.get("words") == options[k]["thumbnail_words"]}
     res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "owner_rejected": owner,
            "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in owner]}
@@ -363,7 +394,8 @@ def prepare(review: Path) -> dict:
     fdir.mkdir(exist_ok=True)
     specs = {"A_defendant": c["A"]["defendant_frame"], "A_boyd": c["A"]["boyd_frame"],
              "B_before": c["B"]["before_frame"], "B_after": c["B"].get("after_frame"), "C": c["C"]["frame"]}
-    frames = {k: str(_frame(info["section"], info["offset"], v, fdir / f"{k}.png")) for k, v in specs.items() if v}
+    frames = {k: str(_frame(info["section"], info["offset"], v, fdir / f"{k}.png", info.get("video", "")))
+              for k, v in specs.items() if v}
     # pipeline + readiness read one headline pair; A is it
     c["title"], c["thumb_text"] = c["A"]["title"], c["A"]["words"]
     plan = {"concepts": c, "frames": frames, "section": info["section"], "slots": slots(c)}
@@ -380,7 +412,7 @@ KEEP = ("Keep every real person's exact likeness, age, skin, hair, clothing and 
 HEAD = ("Use case: compositing / identity-preserve. One finished YouTube long-form thumbnail, exact 16:9 landscape. "
         "The inputs are real stills from a Zoom-streamed court hearing (Judge Stephanie Boyd, 187th District Court) "
         "and the ONLY source of people, faces, clothing and objects. Judge Boyd is on Zoom from her own chambers - "
-        "never place her in the courtroom. Low-resolution faces: sharpen faithfully, never change a face.")
+        "never place her in the courtroom. " + FACE_BRIEF)
 
 
 def _briefs(c: dict, frames: dict) -> dict:
@@ -464,15 +496,31 @@ def generate(review: Path, only: list[str]) -> None:
                          f"{out / 'concepts.json'} (stranger_check); fix the words, then generate again")
     plan = prepare(review)
     runner = cover_gen.make_runner(cover_gen.configured_settings())
+    sources = {"A": ["A_defendant", "A_boyd"], "B": ["B_before", "B_after"], "C": ["C"]}
+    gate_log = out / "FACE_GATE.json"
+    gates = json.loads(gate_log.read_text(encoding="utf-8")) if gate_log.is_file() else {}
     for slot, (inputs, brief, text) in _briefs(plan["concepts"], plan["frames"]).items():
         if only and slot not in only:
             continue
-        job = cover_gen.Job(step="A_base", kind="composite", orientation="landscape", brief=brief, text=text,
-                            inputs=[("style_ref" if Path(p) == WINNER else "source_frame", Path(p)) for p in inputs],
-                            out_name=f"{slot}.png")
-        res = runner.generate(job, out / "work" / slot)
-        cover_gen.normalize(Path(res["file"]), out / f"{slot}.jpg", cover_gen.LANDSCAPE)
-        print(slot, "->", out / f"{slot}.jpg", "images:", res["images_generated_total"])
+        # every real face checked against its real frame; a failed image is made again, then held (face_gate)
+        for attempt in range(1, FACE_TRIES + 1):
+            job = cover_gen.Job(step="A_base", kind="composite", orientation="landscape", brief=brief, text=text,
+                                inputs=[("style_ref" if Path(p) == WINNER else "source_frame", Path(p)) for p in inputs],
+                                out_name=f"{slot}.png")
+            res = runner.generate(job, out / "work" / f"{slot}_{attempt}")
+            trial = out / f"{slot}.try{attempt}.jpg"
+            cover_gen.normalize(Path(res["file"]), trial, cover_gen.LANDSCAPE)
+            verdict = face_gate.check(trial, [Path(plan["frames"][f]) for f in sources[slot] if plan["frames"].get(f)])
+            gates.setdefault(slot, []).append({"attempt": attempt, "file": trial.name, **verdict})
+            gate_log.write_text(json.dumps(gates, indent=1, ensure_ascii=False), encoding="utf-8")
+            if verdict["ok"]:
+                trial.replace(out / f"{slot}.jpg")
+                print(slot, "->", out / f"{slot}.jpg", f"faces real (try {attempt})")
+                break
+            print(f"{slot} try {attempt}: face not natural - {verdict['why']}")
+        else:
+            (out / f"{slot}.jpg").unlink(missing_ok=True)
+            print(f"HELD {slot}: no try kept real, natural faces ({FACE_TRIES} images) - see {gate_log}")
     (out / "TITLE.txt").write_text(plan["concepts"]["A"]["title"] + NL, encoding="utf-8")
     (out / "TITLES.json").write_text(json.dumps(plan["slots"], indent=1), encoding="utf-8")
     _facecheck(out, plan)

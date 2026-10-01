@@ -25,3 +25,18 @@ def _guarded_run(cmd, *args, **kwargs):
 
 
 subprocess.run = _guarded_run
+
+
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _face_gate_passes_unless_a_test_says_otherwise(monkeypatch):
+    """boydclips.face_gate asks a vision model (a headless claude call); tests get a pass unless they patch
+    face_gate.check themselves."""
+    try:
+        from boydclips import face_gate
+    except Exception:  # noqa: BLE001 - a broken import is the import tests' business
+        return
+    monkeypatch.setattr(face_gate, "check", lambda generated, sources, backend=None:
+                        {"ok": True, "faces": [], "why": "", "version": "test"})

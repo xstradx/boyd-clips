@@ -224,3 +224,49 @@ def test_a_repack_folder_still_keeps_the_defendants_name_off_every_title(tmp_pat
     c["B"]["title"] = "Andrew Garcia Walked Into Court Free and Left in Handcuffs"
     with pytest.raises(ValueError, match="defendant's name"):
         m._guard(c, review)
+
+
+# Nathan 2026-10-01: "look at judge boyds face it looks all uncanny" - "make sure that never happens to any
+# thumbnail pls". Every generated image passes boydclips.face_gate or is made again; after FACE_TRIES it is held.
+def _generate_with(m, monkeypatch, tmp_path, verdicts):
+    from boydclips import cover_gen
+    review, out = _pkg(tmp_path)
+    frames = {k: str(tmp_path / f"{k}.png") for k in ("A_defendant", "A_boyd", "B_before", "B_after", "C")}
+    monkeypatch.setattr(m, "vet", lambda r, want="ABC", critics=None: {"failed": [], "scores": {}})
+    monkeypatch.setattr(m, "prepare", lambda r: {"concepts": CONCEPTS, "frames": frames, "slots": m.slots(CONCEPTS)})
+    monkeypatch.setattr(m, "_facecheck", lambda out, plan: None)
+
+    class Runner:
+        def generate(self, job, work):
+            work.mkdir(parents=True, exist_ok=True)
+            (work / "x.png").write_bytes(b"png")
+            return {"file": str(work / "x.png"), "images_generated_total": 1}
+
+    monkeypatch.setattr(cover_gen, "make_runner", lambda settings: Runner())
+    monkeypatch.setattr(cover_gen, "configured_settings", lambda: {})
+    monkeypatch.setattr(cover_gen, "normalize", lambda src, dst, size: Path(dst).write_bytes(b"jpg"))
+    seen = iter(verdicts)
+    monkeypatch.setattr(m.face_gate, "check", lambda gen, sources: next(seen))
+    m.generate(review, ["A"])
+    return out
+
+
+def test_an_uncanny_face_is_made_again_and_the_real_one_kept(tmp_path, monkeypatch):
+    m = _mod()
+    bad = {"ok": False, "faces": [], "why": "Judge Boyd: airbrushed"}
+    out = _generate_with(m, monkeypatch, tmp_path, [bad, {"ok": True, "faces": [], "why": ""}])
+    assert (out / "A.jpg").is_file() and (out / "A.try1.jpg").is_file()
+    log = json.loads((out / "FACE_GATE.json").read_text())
+    assert [g["ok"] for g in log["A"]] == [False, True]
+
+
+def test_faces_that_stay_uncanny_hold_the_slot(tmp_path, monkeypatch):
+    m = _mod()
+    bad = {"ok": False, "faces": [], "why": "Judge Boyd: airbrushed"}
+    out = _generate_with(m, monkeypatch, tmp_path, [bad] * m.FACE_TRIES)
+    assert not (out / "A.jpg").exists() and len(json.loads((out / "FACE_GATE.json").read_text())["A"]) == m.FACE_TRIES
+
+
+def test_the_brief_no_longer_asks_to_sharpen_faces():
+    m = _mod()
+    assert "sharpen faithfully" not in m.HEAD and "never smooth, airbrush" in m.HEAD.lower()

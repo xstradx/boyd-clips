@@ -439,7 +439,7 @@ packaging:
       codex_model: gpt-6-astra
       effort: medium
       timeout_s: 900
-      max_images_per_approval: 1  # the Short cover
+      max_images_per_approval: 3  # the Short cover + up to 2 remakes when face_gate finds an unnatural face (2026-10-01)
       style_refs:
         short: [docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png,
                 docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png]
