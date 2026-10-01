@@ -150,9 +150,9 @@ def test_produce_keeps_only_the_shorts_copy(tmp_path, monkeypatch):
 
 # --- brain-written titles (2026-09-28: replace the fixed templates) ---------
 
-BRAIN = {"A": "Judge Boyd Grills Man Who Never Reported to Probation",
-         "B": "Judge Boyd Revokes Probation and Gives Him EIGHT MONTHS",
-         "C": "Judge Boyd SNAPS at Probationer Who Skipped Every Check-In"}
+BRAIN = {"A": "Man Who Never Reported to Probation Gets Grilled by Judge Boyd",
+         "B": "He Never Reported, So Judge Boyd Revoked Him for EIGHT MONTHS",
+         "C": "Probationer Who Skipped Every Check-In Makes Judge Boyd SNAP"}
 
 
 def test_brain_titles_replace_templates_and_validate():
@@ -163,11 +163,11 @@ def test_brain_titles_replace_templates_and_validate():
 
 
 @pytest.mark.parametrize("patch, msg", [
-    ({"B": "Judge Boyd Revokes Probation After He Never Reported"}, "must state the sentence"),
-    ({"A": "Judge Boyd Grills Rodriguez About Never Reporting"}, "uses a name"),
+    ({"B": "He Never Reported, So Judge Boyd Revoked His Probation"}, "must state the sentence"),
+    ({"A": "Rodriguez Gets Grilled by Judge Boyd About Never Reporting"}, "uses a name"),
     ({"C": "x" * 71}, "chars"),
     ({"C": BRAIN["A"]}, "must differ"),
-    ({"A": "Judge Boyd GRILLS MAN WHO NEVER REPORTED"}, "ALL-CAPS"),
+    ({"A": "MAN WHO NEVER REPORTED GETS GRILLED"}, "ALL-CAPS"),
 ])
 def test_brain_titles_rejected_when_they_break_rules(patch, msg):
     with pytest.raises(ValueError, match=msg):
@@ -188,7 +188,7 @@ def test_description_line_is_the_checked_copy_not_the_raw_court_quote():
 
 
 def test_duration_digits_count_as_the_sentence():
-    ok = {**BRAIN, "B": "Judge Boyd Revokes Probation and Gives Him 8 Months"}
+    ok = {**BRAIN, "B": "He Never Reported, So Judge Boyd Revoked Him for 8 Months"}
     assert locked.build(FIELDS, TEXT, titles=ok)["brain_titles"]["B"].endswith("8 Months")
 
 
@@ -199,7 +199,7 @@ def _transcript():
 
 def test_produce_asks_brain_retries_once_and_caches(tmp_path):
     case = {"start_s": 0, "end_s": 100, "defendant_name": "State of Texas v. Juan Rodriguez"}
-    bad = {**BRAIN, "A": "Judge Boyd Grills Rodriguez"}
+    bad = {**BRAIN, "A": "Rodriguez Gets Grilled by Judge Boyd"}
     analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
                                packaging_titles=Mock(side_effect=[bad, BRAIN]))
     pkg = locked.produce(analyzer, _transcript(), case, "k", tmp_path)
@@ -213,7 +213,7 @@ def test_produce_asks_brain_retries_once_and_caches(tmp_path):
 
 def test_produce_fails_loudly_when_brain_titles_keep_breaking_rules(tmp_path):
     case = {"start_s": 0, "end_s": 100}
-    bad = {**BRAIN, "B": "Judge Boyd Revokes Probation After He Never Reported"}
+    bad = {**BRAIN, "B": "He Never Reported, So Judge Boyd Revoked His Probation"}
     analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
                                packaging_titles=Mock(return_value=bad))
     with pytest.raises(ValueError, match="failed the title rules three times"):
@@ -308,7 +308,7 @@ def _clicks(**scores):
 
 
 def test_low_click_score_triggers_a_rewrite_told_why(tmp_path):
-    better = {**BRAIN, "C": "Judge Boyd SNAPS at Man Who Never Once Checked In"}
+    better = {**BRAIN, "C": "Man Who Never Once Checked In Makes Judge Boyd SNAP"}
     analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
                                packaging_titles=Mock(side_effect=[BRAIN, better]),
                                packaging_click_check=Mock(side_effect=[_clicks(C=3), _clicks()]))
@@ -331,7 +331,7 @@ def test_still_weak_after_three_tries_keeps_the_best_and_flags_it(tmp_path):
 
 
 def test_style_rules_yield_to_a_named_override_but_facts_never_do():
-    long_b = "Judge Boyd Sends the Man Who Never Once Reported to State Jail for EIGHT MONTHS Straight"
+    long_b = "The Man Who Never Once Reported Gets Sent to State Jail for EIGHT MONTHS Straight"
     with pytest.raises(ValueError, match="15-70"):
         locked.build(FIELDS, TEXT, titles={**BRAIN, "B": long_b})
     pkg = locked.build(FIELDS, TEXT, titles={**BRAIN, "B": long_b,
@@ -339,7 +339,7 @@ def test_style_rules_yield_to_a_named_override_but_facts_never_do():
     assert pkg["packaging_pairs"][1]["title"] == long_b
     _rebuilt_pairs(pkg)
     with pytest.raises(ValueError, match="uses a name"):         # facts/names are never overridable
-        locked.build(FIELDS, TEXT, titles={**BRAIN, "A": "Judge Boyd Grills Rodriguez About Reporting",
+        locked.build(FIELDS, TEXT, titles={**BRAIN, "A": "Rodriguez Gets Grilled by Judge Boyd About Reporting",
                                            "overrides": ["title_length: x", "names: x"]},
                      forbidden=("Rodriguez",))
     with pytest.raises(ValueError, match="at most 100"):
@@ -403,3 +403,12 @@ def test_a_cover_the_short_never_shows_is_sent_back_then_held(tmp_path):
     assert stubborn.packaging_titles.call_count == 3
     assert held["angle_match"]["ok"] is False and "8 month" in held["angle_match"]["detail"]
     _rebuilt_pairs(held)
+
+
+
+def test_a_title_that_opens_with_judge_boyd_is_rejected():
+    """Nathan 2026-10-01: "judge Boyd shouldn't necessarily be front of title but you could put her in tags and
+    description" - lead with the person and what happened."""
+    import pytest
+    with pytest.raises(ValueError, match="opens with Judge Boyd"):
+        locked.check_titles({**BRAIN, "A": "Judge Boyd Had a 20-Year-Old Handcuffed in His Hearing"}, ["8 months"])

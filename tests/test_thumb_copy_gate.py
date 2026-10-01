@@ -3,8 +3,8 @@ import pytest
 from boydclips import cover_gen, locked_packaging as lp
 
 SRC = "You broke into a church. No, you used a crowbar. Do you understand? Why are you not reporting? Not when it's closed."
-BASE = {"A": "Judge Boyd Calls Out Man Who Broke Into a Church", "B": "Judge Boyd Gives Church Break-In Man 90 Days",
-        "C": "Judge Boyd Hears Why He Needed a Crowbar at Church", "B_thumb": "90 DAYS IN CUSTODY",
+BASE = {"A": "Man Who Broke Into a Church Gets Called Out in Court", "B": "Church Break-In Man Gets 90 Days From Judge Boyd",
+        "C": "He Says He Needed a Crowbar at Church", "B_thumb": "90 DAYS IN CUSTODY",
         "C_banner": "BROKE INTO CHURCH", "cover_text": "NOT WHEN IT'S CLOSED", "defendant_look": "nervous"}
 
 

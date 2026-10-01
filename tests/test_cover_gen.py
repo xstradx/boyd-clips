@@ -31,9 +31,9 @@ from boydclips.config import load_config
 
 TEXT = "Why did you never report? I revoke your probation. I sentence you to eight months in state jail."
 FIELDS = {"violation": "never reporting", "outcome": "eight months", "hook_line": "Why did you never report?"}
-BRAIN = {"A": "Judge Boyd Grills Man Who Never Reported to Probation",
-         "B": "Judge Boyd Revokes Probation and Gives Him EIGHT MONTHS",
-         "C": "Judge Boyd SNAPS at Probationer Who Skipped Every Check-In",
+BRAIN = {"A": "Man Who Never Reported to Probation Gets Grilled by Judge Boyd",
+         "B": "He Never Reported, So Judge Boyd Revoked Him for EIGHT MONTHS",
+         "C": "Probationer Who Skipped Every Check-In Makes Judge Boyd SNAP",
          "B_thumb": "8 months in jail", "C_banner": "never reported"}
 SMALL_FACE = (210.0, 160.0, 72.0, 80.0)      # the 63-83 px faces the compositor blew up 4-6x
 

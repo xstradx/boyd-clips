@@ -36,6 +36,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from boydclips.locked_packaging import TITLE_LEAD, title_opens_with_judge  # noqa: E402 - after sys.path
+
 WINNER = Path(r"D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg")
 PLAYBOOK = ROOT / "docs" / "reference" / "PACKAGING_PLAYBOOK.md"
 LQ, RQ = "\u201c", "\u201d"
@@ -168,7 +170,7 @@ Then write {out / 'concepts.json'} exactly in this shape:
 THE THREE ANGLES (approved by the owner 2026-09-29 - every package is these three, each its own pitch):
   A  THE MOMENT: the defendant + Boyd side by side; the words are the line that names what happened, ideally Boyd's own
      line in quotes if it states the whole situation by itself. Approved: "YOU ARE EXTREMELY HIGH" / She Showed Up to
-     Court High on Meth; "PLACE THE HANDCUFFS ON HIM" / Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing.
+     Court High on Meth; "PLACE THE HANDCUFFS ON HIM" / 20-Year-Old Handcuffed in the Middle of His Hearing.
      Pick frames where both real expressions sell it (Boyd pointing / mid-sentence; the defendant stunned, glassy, caught).
   B  BEFORE / AFTER: how they walked in vs the consequence ON CAMERA (cuffs, a deputy behind them, walked out). Approved:
      WALKED IN FREE / LEFT IN CUFFS - He Walked Into Court Free and Left in Handcuffs; SHOWED UP HIGH / LEFT IN CUSTODY.
@@ -177,7 +179,8 @@ THE THREE ANGLES (approved by the owner 2026-09-29 - every package is these thre
   C  THE FACT: the single most concrete shocking fact, plain: COCAINE AND METH; USED METH YESTERDAY.
 {WORDS_RULES}
 Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
-edit an expression. Titles under 100 characters. No defendant names; censor profanity. why_click: honest, per angle."""
+edit an expression. Titles under 100 characters. No defendant names; censor profanity. why_click: honest, per angle.
+{TITLE_LEAD}"""
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Glob Grep", "--output-format", "text"]
     print(f"case file -> {out} (headless Claude; a few minutes)")
     res = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=3600)
@@ -283,7 +286,9 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
                                  "reason": f"[{name}] {g.get('reason', '')}", "sha": shas[k]}
         if any(k not in scores for k in todo):
             raise RuntimeError("stranger check: no critic answered")
-    res = {"min": lp.CLICK_MIN, "scores": scores, "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN]}
+    judge_first = [k for k in "ABC" if title_opens_with_judge(options[k]["title"])]
+    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first,
+           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first]}
     c["stranger_check"] = res
     (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
     return res
@@ -306,13 +311,15 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
     """One rewrite of the failed slots by the case-file writer, told what the stranger thought it was."""
     out = _package_dir(review)
     why = NL.join(f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
-                  f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}" for k in failed)
+                  f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}"
+                  + (" | the title opens with Judge Boyd" if k in res.get("judge_first", []) else "") for k in failed)
     prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
 {why}
 Read {out / 'CASE_FILE.md'} and rewrite ONLY those slots in concepts.json - the words (or B's labels) and the title,
 and the frame only if the new words need a different real moment ({FRAME}). Keep each slot's angle and every other
 key as it is, including "stranger_check". Do NOT generate images, edit code or post anything.
 {WORDS_RULES}
+{TITLE_LEAD}
 No defendant names; censor profanity; titles under 100 characters."""
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Edit Glob Grep", "--output-format", "text"]
     print(f"stranger test failed for {', '.join(failed)}: rewriting (headless Claude)")

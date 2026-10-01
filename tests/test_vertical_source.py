@@ -156,9 +156,9 @@ def _harness(tmp_path, monkeypatch, order: list[str], seen: dict[str, object],
         "hook_line": "Why did you never report?",
     }
     pipe._analyzer.packaging_titles.return_value = {
-        "A": "Judge Boyd Grills Man Who Never Reported to Probation",
-        "B": "Judge Boyd Sends Him to State Jail for EIGHT MONTHS",
-        "C": "Judge Boyd SNAPS at Probationer Who Skipped Every Check-In",
+        "A": "Man Who Never Reported to Probation Gets Grilled by Judge Boyd",
+        "B": "He Never Reported, and Now He Goes to State Jail for EIGHT MONTHS",
+        "C": "Probationer Who Skipped Every Check-In Makes Judge Boyd SNAP",
     }
     from boydclips.transcribe import Word
     text = "Why did you never report? I sentence you to eight months in state jail."
@@ -227,7 +227,7 @@ def test_produce_writes_the_checked_packaging(tmp_path, monkeypatch):
     packaging = next(pipe.out.rglob("PACKAGING.txt")).read_text(encoding="utf-8")
     assert 'BEST LINE: "Why did you never report?"' in packaging
     # The checked title + ruling words, not the raw court quote (2026-09-28 audit).
-    assert "WHAT HAPPENS: Judge Boyd" in packaging and "Outcome: Eight months in jail." in packaging
+    assert "WHAT HAPPENS: He Never Reported, and Now He Goes to State Jail" in packaging and "Outcome: Eight months in jail." in packaging
     assert "The court states" not in packaging
 
 

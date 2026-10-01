@@ -53,6 +53,22 @@ class NoDecision(ValueError):
 # a good title not some bs title"; earlier: "titles are retarded" about the fixed
 # templates below). The model writes them; check_titles() gates them; the
 # accepted titles are saved in packaging_fields.json so a rerun reuses them.
+# Every title, long-form A/B/C and Short. Nathan 2026-10-01: "fix the titles from now just better ctr like how I
+# just told u with the thumbnails ... the first one should start with 20 year old handcuffed in the middle of his
+# ect because I feel like it would be seen by a broader audience and judge Boyd shouldn't necessarily be front of
+# title but you could put her in tags and description" (config packaging.longform.tags + both description
+# templates carry her name).
+TITLE_LEAD = """Titles - the same stranger test as the thumbnail words; the title is half of the click. Lead with
+the person and what happened, for a broad audience that has never heard of Judge Boyd: "20-Year-Old Handcuffed in
+the Middle of His Hearing", "She Showed Up to Court High on Meth". Never open a title with Judge Boyd - her name is
+in the tags and description, where search finds it; later in a title only when she is part of what happened."""
+_JUDGE_FIRST = re.compile(r"^\W*judge\b", re.I)
+
+
+def title_opens_with_judge(title: str) -> bool:
+    return bool(_JUDGE_FIRST.match(str(title)))
+
+
 # 2026-09-29 audit: TITLE_PROMPT and CLICK_PROMPT below carried the rules the
 # approved case-file method (spec/SPEC.md section 5, R64/R65) replaced - the
 # "Judge Boyd + strong verb" title formula (every saved title read "Judge Boyd
@@ -68,7 +84,7 @@ TITLE_SCHEMA = {
                    "overrides": {"type": "array", "items": {"type": "string"}}},
     "required": ["A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text", "defendant_look"],
 }
-TITLE_PROMPT = """Write the packaging for one Judge Boyd court clip. The audience skews
+TITLE_PROMPT = f"""Write the packaging for one Judge Boyd court clip. The audience skews
 older. Each title is A/B tested with its own thumbnail words.
 
 What clicks (the owner's verdicts, 2026-09-29): a normal person looks at the
@@ -100,9 +116,9 @@ cover_text (the vertical Short's cover): 1-4 words, max 24 characters, from what
 defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
 
 Titles: 15-70 characters that tell the story in plain words: who the person
-is and what they did or what happened to them. Name Judge Boyd only when she
-is part of the story; never the "Judge Boyd + verb" formula (Shuts Down,
-Calls Out, Grills, Shreds). At most 3 ALL-CAPS words. Three
+is and what they did or what happened to them. Never the "Judge Boyd + verb"
+formula (Shuts Down, Calls Out, Grills, Shreds).
+{TITLE_LEAD} At most 3 ALL-CAPS words. Three
 different angles. Facts only from the transcript; numbers only from what the
 court actually ordered - never an offer, a choice or a maximum. Keep
 alleged/contested posture. No names except Judge Boyd. No puns.
@@ -273,6 +289,9 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         if len(caps) > 3 and not ov("caps"):
             raise ValueError(f"title {label} has {len(caps)} ALL-CAPS words; max 3")
         names(f"title {label}", title)
+        if title_opens_with_judge(title):
+            raise ValueError(f"title {label} opens with Judge Boyd; lead with the person and what happened "
+                             "(her name is in the tags and description)")
     if len({_normal(t) for t in out}) != 3:
         raise ValueError("titles: A, B and C must differ")
 

@@ -16,7 +16,7 @@ def _mod():
 
 F = {"t": 100.0, "box": [0, 0, 640, 360]}
 CONCEPTS = {"defendant": "the young man in the red polo",
-            "A": {"angle": "the moment", "title": "Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing",
+            "A": {"angle": "the moment", "title": "20-Year-Old Handcuffed in the Middle of His Hearing",
                   "words": "PLACE THE HANDCUFFS ON HIM", "highlight": "HANDCUFFS ON HIM", "quote": True,
                   "defendant_frame": F, "boyd_frame": F, "defendant_look": "stunned", "boyd_look": "finger raised"},
             "B": {"angle": "before / after", "title": "He Walked Into Court Free and Left in Handcuffs",
@@ -161,3 +161,34 @@ def test_a_slot_that_keeps_failing_is_rewritten_twice_then_held(tmp_path, monkey
     monkeypatch.setattr(m, "_rewrite", rewrite)
     res = m.vet(review, critics=[("claude", _critic({"A": 8, "B": 3, "C": 8}, []))])
     assert rewrites == [["B"], ["B"]] and res["failed"] == ["B"]
+
+
+
+# Nathan 2026-10-01: "fix the titles from now just better ctr ... judge Boyd shouldn't necessarily be front of title
+# but you could put her in tags and description"
+def test_a_title_that_opens_with_judge_boyd_is_rewritten_even_when_the_critic_likes_it(tmp_path, monkeypatch):
+    m = _mod()
+    c = json.loads(json.dumps(CONCEPTS))
+    c["A"]["title"] = "Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing"
+    review, out = _pkg(tmp_path, c)
+    asked = []
+
+    def rewrite(r, failed, res):
+        asked.append(failed)
+        cc = json.loads((out / "concepts.json").read_text())
+        cc["A"]["title"] = "20-Year-Old Handcuffed in the Middle of His Hearing"
+        (out / "concepts.json").write_text(json.dumps(cc), encoding="utf-8")
+
+    monkeypatch.setattr(m, "_rewrite", rewrite)
+    res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
+    assert asked == [["A"]] and res["failed"] == [] and res["judge_first"] == []
+
+
+def test_the_title_writers_lead_with_the_person():
+    from boydclips import locked_packaging as lp
+    m = _mod()
+    assert "broad audience" in lp.TITLE_PROMPT and "Never open a title with Judge Boyd" in lp.TITLE_PROMPT
+    src = (ROOT / "tools" / "package_case.py").read_text(encoding="utf-8")
+    assert "{TITLE_LEAD}" in src and "/ 20-Year-Old Handcuffed in the Middle of His Hearing" in src
+    assert "Judge Boyd Had a 20-Year-Old" not in src
+    assert m.title_opens_with_judge("Judge Boyd Had a 20-Year-Old Handcuffed")
