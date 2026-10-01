@@ -211,3 +211,16 @@ def test_a_slot_the_owner_rejected_fails_until_its_words_change(tmp_path, monkey
     monkeypatch.setattr(m, "_rewrite", rewrite)
     res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
     assert told == [(["C"], {"C": "kinda weak it doesn't make sense"})] and res["failed"] == []
+
+
+def test_a_repack_folder_still_keeps_the_defendants_name_off_every_title(tmp_path):
+    """tools/repackage.py writes the name into package_input.json (no manifest.json in a repack folder)."""
+    import pytest
+    m = _mod()
+    review = tmp_path / "repack_x_1"
+    review.mkdir()
+    (review / "package_input.json").write_text(json.dumps({"case": {"defendant_name": "Andrew Garcia"}}))
+    c = json.loads(json.dumps(CONCEPTS))
+    c["B"]["title"] = "Andrew Garcia Walked Into Court Free and Left in Handcuffs"
+    with pytest.raises(ValueError, match="defendant's name"):
+        m._guard(c, review)

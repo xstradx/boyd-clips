@@ -223,8 +223,8 @@ def _guard(c: dict, review: Path) -> dict:
     hi, words = c["A"].get("highlight") or "", c["A"]["words"]
     if not words.upper().endswith(hi.upper()):
         c["A"]["highlight"] = words.split()[-1]
-    manifest = review / "manifest.json"
-    case = (json.loads(manifest.read_text(encoding="utf-8")).get("case") or {}) if manifest.is_file() else {}
+    manifest, given = review / "manifest.json", review / "package_input.json"
+    case = (json.loads(manifest.read_text(encoding="utf-8")).get("case") or {}) if manifest.is_file() else         (json.loads(given.read_text(encoding="utf-8")).get("case") or {}) if given.is_file() else {}
     texts = {f"{k} {s}": v for k, sl in slots(c).items() for s, v in sl.items()}
     for term in _name_terms(case):
         for where, text in texts.items():
