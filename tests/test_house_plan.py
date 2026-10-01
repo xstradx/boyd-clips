@@ -854,3 +854,16 @@ def test_a_one_year_gap_between_the_record_and_the_court_is_the_same_person(monk
     rec = records.confirm_defendant("Jacob Christian Delon", date(2024, 7, 9), 28)
     assert rec["age"] == 28 and "said 28 in court" in rec["source"]
     assert records.confirm_defendant("Jacob Christian Delon", date(2024, 7, 9), 30) is None
+
+
+def test_a_report_page_around_the_cold_open_gives_way_to_both_faces():
+    """8BpyYIAS6b8:2532 (2026-10-01): the cocaine hook was read while the RESTITUTION CLAIMS page was up, and the
+    renderer shows a page over a two-shot - the video opened on the page with Boyd small."""
+    page = {"on": 140.0, "off": 168.0, "spans": [[140.0, 144.0], [146.0, 148.0], [151.0, 153.0], [158.0, 160.0],
+                                                  [163.0, 166.0]], "title": "RESTITUTION CLAIMS", "subtitle": "As read by the Court"}
+    plan = base_plan(cold_open=[150.0, 154.0], two_shots=[[149.4, 154.4, "hook"]], react=[], pages=[page])
+    n = hp.Notes()
+    hp.check_cold_open_slide(plan, n)
+    assert [(p["on"], p["off"]) for p in plan["pages"]] == [(140.0, 148.8), (155.0, 168.0)]
+    assert plan["pages"][0]["spans"] == [[140.0, 144.0], [146.0, 148.0]]
+    assert plan["pages"][1]["spans"] == [[158.0, 160.0], [163.0, 166.0]] and "continued" in plan["pages"][1]["subtitle"]

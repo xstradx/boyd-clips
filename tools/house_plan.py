@@ -674,19 +674,33 @@ def check_cold_open_slide(plan: dict, n: Notes):
     # The hook shows both of them (Nathan 2026-10-01: "in the begginging intro it only shows the judge and not him i
     # think thats a bad opening"): a cold open no two-shot covers gets one, settled before its first frame.
     covered = any(r[0] <= c0 - 0.5 and r[1] >= c1 for r in plan.get("two_shots", []))
+    a, b = round(max(plan["edit"][0], c0 - 0.6), 2), round(min(plan["edit"][1], c1 + 0.4), 2)
+    # Whatever the renderer would show instead of the two faces gives way around the hook, two-shot planned or not.
+    # A react (full screen on him) - the renderer drops a two-shot that touches one - keeps what is left on either
+    # side (h0UH9b8ymco:11381, 2026-10-01: react 12229.6-12252.5 around the dirty-test hook opened on him only).
+    for r in list(plan.get("react", [])):
+        if r[0] < b and a < r[1]:
+            plan["react"].remove(r)
+            kept = [p for p in ([r[0], a, *r[2:]], [b, r[1], *r[2:]]) if p[1] - p[0] >= 2.0]
+            plan["react"].extend(kept)
+            n.changes.append(f"react {r[:2]} gives way to the cold open's two-shot [{a}, {b}]: "
+                             f"now {[p[:2] for p in kept] or 'dropped'}")
+    plan.get("react", []).sort()
+    # A report page wins over a two-shot in the renderer: the page splits around the hook, its readings before and
+    # after kept (8BpyYIAS6b8:2532, 2026-10-01: the cocaine hook opened on the RESTITUTION CLAIMS page, Boyd small).
+    for p in list(plan.get("pages", [])):
+        if p["on"] < b + PAGE_PAD - 1e-6 and a - PAGE_PAD + 1e-6 < p["off"]:      # touching edges are clear
+            plan["pages"].remove(p)
+            before = [s for s in p["spans"] if s[1] <= a - PAGE_PAD]
+            after = [s for s in p["spans"] if s[0] >= b + PAGE_PAD]
+            parts = ([dict(p, off=round(min(p["off"], a - PAGE_PAD), 2), spans=before)] if before else []) + \
+                    ([dict(p, on=round(max(p["on"], b + PAGE_PAD), 2), spans=after,
+                           subtitle=f"{p.get('subtitle') or 'As read by the Court'} (continued)")] if after else [])
+            plan["pages"].extend(parts)
+            n.changes.append(f"page {p['title']!r} {p['on']}-{p['off']} gives way to the cold open's two-shot "
+                             f"[{a}, {b}]: now {[(q['on'], q['off']) for q in parts] or 'dropped'}")
+    plan.get("pages", []).sort(key=lambda q: q["on"])
     if not covered:
-        a, b = round(max(plan["edit"][0], c0 - 0.6), 2), round(min(plan["edit"][1], c1 + 0.4), 2)
-        # house_longform drops a two-shot that touches a react range (full screen on him), so a react gives way
-        # around the hook and keeps what is left on either side. A hook inside a react used to be left alone and
-        # opened on him only (h0UH9b8ymco:11381, 2026-10-01: react 12229.6-12252.5 around the dirty-test hook).
-        for r in list(plan.get("react", [])):
-            if r[0] < b and a < r[1]:
-                plan["react"].remove(r)
-                kept = [p for p in ([r[0], a, *r[2:]], [b, r[1], *r[2:]]) if p[1] - p[0] >= 2.0]
-                plan["react"].extend(kept)
-                n.changes.append(f"react {r[:2]} gives way to the cold open's two-shot [{a}, {b}]: "
-                                 f"now {[p[:2] for p in kept] or 'dropped'}")
-        plan.get("react", []).sort()
         for r in [r for r in plan.get("two_shots", []) if r[0] <= b and a <= r[1]]:  # merge with any it touches
             a, b = min(a, r[0]), max(b, r[1])
             plan["two_shots"].remove(r)

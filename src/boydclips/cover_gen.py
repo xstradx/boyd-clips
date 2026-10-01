@@ -43,6 +43,8 @@ from typing import Any, Callable
 
 from PIL import Image, ImageDraw, ImageOps
 
+from .face_gate import FACE_BRIEF
+
 log = logging.getLogger("boydclips.cover_gen")
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -251,7 +253,7 @@ def prompt_cover(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dic
               else f"Inputs {_style_numbers(inputs)} are sheets")
     return f"""Use case: compositing / identity-preserve.
 Create ONE finished vertical YouTube Shorts cover, exact 9:16 portrait, 1080x1920 or proportional high resolution. Input {src} is the real hearing and the ONLY source of people. {sheets} of saved Shorts cover STYLE references, not people or text to reuse. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {src} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {src} showing Judge Stephanie Boyd. Output one cover only, no grid or user interface.
-Layout: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, in her black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. {_faces_rule(frames, src)} Preserve their photographic likeness, hair, skin and clothing; no idealized portraits. Keep the source's honest softness, not AI-sharpened plastic texture.
+Layout: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, in her black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. {_faces_rule(frames, src)} Preserve their photographic likeness, hair, skin and clothing; no idealized portraits. {FACE_BRIEF}
 Use each subject's real courtroom background, no invented furniture or prison bars. Large fully visible faces, both eyes and mouths clear. Source screenshot crops reassembled vertically, no black letterbox bars, Zoom branding, green outlines or name labels.
 Place exactly this headline across the middle seam in {layout_lines}:
 {chr(10).join(lines)}
