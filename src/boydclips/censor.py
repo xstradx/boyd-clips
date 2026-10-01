@@ -49,6 +49,9 @@ _AMBIGUOUS = {
     "cock": ("", "s", "sucker", "suckers", "sucking"),
     "dick": ("", "s", "head", "heads", "hole", "holes"),
     "prick": ("", "s"),
+    # 8BpyYIAS6b8:2532 (2026-10-01): a stolen "smartwatch" was captioned "smart***ch"
+    "twat": ("", "s"),
+    "wank": ("", "s", "er", "ers", "ing"),
 }
 
 # A stem can sit inside a longer word: "bullshit", "dipshit" all carry it. A

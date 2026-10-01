@@ -1089,8 +1089,23 @@ def heard_defendant(words: list[dict]) -> tuple[list[str], int | None]:
     text = " ".join(str(w["w"]) for w in words)
     names = re.findall(r"\b(?:are you|versus|vs\.?) +((?:[A-Z][A-Za-z'\-]+ ){1,3}[A-Z][A-Za-z'\-]+)", text)
     names = sorted(dict.fromkeys(names), key=lambda x: -len(x.split()))
-    m = re.search(r"how old are you\W+(?:i'm |i am )?(\d{1,2}|[a-z]+(?:[- ][a-z]+)?) +years? old", text, re.I)
+    num = (r"\d{1,2}|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|"
+           r"seven|eight|nine))?|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen")
+    m = re.search(r"how old are you\W+(?:i'm |i am )?(" + num + r")\b", text, re.I)  # "28." or "20 years old"
     return names, (_years(m.group(1)) if m else None)
+
+
+def last_call_words(prep: dict, before_s: float, reach_s: float = 3 * 3600) -> list[dict]:
+    """The docket transcript from the court's last case call before `before_s` up to it: a clip that starts
+    mid-hearing has the call (and the name read with it) before its span (8BpyYIAS6b8:2532, called at 2571, span
+    from 3448)."""
+    vid = str(prep.get("case") or "").split(":")[0]
+    p = ROOT / "work" / vid / f"{vid}.transcript.json"
+    if not vid or not p.is_file():
+        return []
+    w = [x for x in (load_json(p).get("words") or []) if before_s - reach_s <= float(x["t"]) < before_s]
+    calls = [i for i, x in enumerate(w) if str(x["w"]).lower().strip(".,") == "calling"]
+    return [{"w": str(x["w"])} for x in w[calls[-1]:]] if calls else []
 
 
 def find_defendant(words: list[dict], date: str) -> tuple[dict | None, str]:
@@ -1105,8 +1120,11 @@ def find_defendant(words: list[dict], date: str) -> tuple[dict | None, str]:
     except ValueError:
         return None, f"no hearing date ({date!r}) to compute the age"
     from boydclips import records
+    # the call often reads the name twice, each time partly ("versus Jacob Christian delion", "are you Jacob
+    # Delon"): the pieces together find the record; confirm_defendant still needs every word in one person
+    merged = " ".join(dict.fromkeys(w for n in names[:4] for w in n.split()))
     try:
-        for heard in names[:4]:
+        for heard in ([merged] if len(names) > 1 else []) + names[:4]:
             rec = records.confirm_defendant(heard, day, age)
             if rec:
                 return {**rec, "heard": heard, "age_heard": age}, ""
@@ -2172,7 +2190,11 @@ def main(argv=None) -> int:
     spk = Speakers(speaker_rows)
     date = case_date(prep, house)
     if not (prep.get("name_record") or {}).get("name"):
-        prep["name_record"], prep["name_lookup"] = find_defendant(words, date)
+        rec, why = find_defendant(words, date)
+        if rec is None and why.startswith("no name read"):
+            # the span's own words first: its age answer wins, the call only adds the name
+            rec, why = find_defendant(words + last_call_words(prep, float(prep["span"][0])), date)
+        prep["name_record"], prep["name_lookup"] = rec, why
         LOG.info("intro tag: %s", prep["name_record"] or f"THE DEFENDANT ({prep['name_lookup']})")
     transcript, _ = transcript_for_brain([dict(x) for x in words], spk)
     extra_names = case_name_terms(prep)

@@ -830,3 +830,27 @@ def test_confirm_defendant_needs_one_person_with_that_age_and_keeps_the_dob_priv
     assert rec["name"] == "Josue Torres Ramirez" and rec["age"] == 20 and "2002" not in str(rec)
     assert records.confirm_defendant("Josue Torres Ramirez", date(2023, 8, 14), 35) is None   # wrong age
     assert records.confirm_defendant("Josue Ramirez", date(2023, 8, 14), None) is None        # two people
+
+
+def test_a_first_and_middle_name_alone_never_picks_a_person(monkeypatch):
+    """8BpyYIAS6b8:2532: the call read "Jacob Christian delion"; "Jacob Christian", 28, matched VERNAL, CHRISTIAN
+    JACOB - another man. The surname must be heard (one caption letter off is fine: "Delon" for DELEON)."""
+    from datetime import date
+    from boydclips import records
+    hits = [{"defendantName": "VERNAL, CHRISTIAN JACOB", "defendantDOB": "1996-01-02T00:00:00-06:00", "defendantSONum": "1"},
+            {"defendantName": "DELEON, JACOB CHRISTIAN", "defendantDOB": "1996-03-04T00:00:00-06:00", "defendantSONum": "2"}]
+    monkeypatch.setattr(records, "jail_search", lambda q, size=25, offset=0: {"total": 2, "hits": hits})
+    assert records.confirm_defendant("Jacob Christian", date(2024, 7, 9), 28) is None
+    rec = records.confirm_defendant("Jacob Delon", date(2024, 7, 9), 28)
+    assert rec and rec["name"] == "Jacob Christian Deleon" and rec["age"] == 28
+
+
+def test_a_one_year_gap_between_the_record_and_the_court_is_the_same_person(monkeypatch):
+    """DELEON, JACOB CHRISTIAN was 27 on the stream date and said "28" in court; two years off is someone else."""
+    from datetime import date
+    from boydclips import records
+    hits = [{"defendantName": "DELEON, JACOB CHRISTIAN", "defendantDOB": "1996-07-20T00:00:00-06:00", "defendantSONum": "2"}]
+    monkeypatch.setattr(records, "jail_search", lambda q, size=25, offset=0: {"total": 1, "hits": hits})
+    rec = records.confirm_defendant("Jacob Christian Delon", date(2024, 7, 9), 28)
+    assert rec["age"] == 28 and "said 28 in court" in rec["source"]
+    assert records.confirm_defendant("Jacob Christian Delon", date(2024, 7, 9), 30) is None

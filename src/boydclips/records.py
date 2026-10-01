@@ -242,22 +242,49 @@ def confirm_defendant(heard: str, on: date, age: int | None = None) -> dict[str,
     """The record-checked spelling and age of a defendant whose name the court read on the record, for the
     house long-form's intro tag (Nathan 2026-10-01: "you should always put their name and age").
 
-    Bexar jail search (no CAPTCHA). Accepted only when exactly ONE person (SONumber) carries every heard name
-    word and - when the hearing states an age - is that age on the hearing day; anything else returns None and
-    the tag stays THE DEFENDANT. The date of birth never leaves this function: only the age is returned."""
+    Bexar jail search (no CAPTCHA). Accepted only when exactly ONE person (SONumber) matches: the record's first
+    name is a heard word, its SURNAME is a heard word (one letter off at most - captions mangle names: "Delon"
+    for DeLeon), every other heard word is in the record, and - when the hearing states an age - that age on the
+    hearing day. A first + middle name alone is never enough: "Jacob Christian", 28, matched a different man,
+    VERNAL, CHRISTIAN JACOB (8BpyYIAS6b8:2532, 2026-10-01). Anything else returns None and the tag stays THE
+    DEFENDANT. The date of birth never leaves this function: only the age is returned."""
     toks = [t.upper() for t in re.findall(r"[A-Za-z]+", heard) if len(t) > 1]
     if len(toks) < 2:
         return None
+
+    def close(a: str, b: str) -> bool:
+        if a == b:
+            return True
+        if min(len(a), len(b)) < 4 or abs(len(a) - len(b)) > 1:
+            return False
+        prev = list(range(len(b) + 1))                    # Levenshtein distance <= 1
+        for i, ca in enumerate(a, 1):
+            cur = [i]
+            for j, cb in enumerate(b, 1):
+                cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+            prev = cur
+        return prev[-1] <= 1
+
+    def matches(name: str) -> bool:
+        last, _, rest = name.partition(",")
+        lasts, firsts = re.findall(r"[A-Z]+", last), re.findall(r"[A-Z]+", rest)
+        if not firsts or firsts[0] not in toks:
+            return False
+        surname = [t for t in toks if any(close(t, s) for s in lasts)]
+        return bool(surname) and all(t in firsts or t in surname for t in toks)
+
     people: dict[str, tuple[str, int]] = {}
     for query in dict.fromkeys((" ".join(toks), f"{toks[0]} {toks[-1]}")):
         for h in jail_search(query, size=200)["hits"]:
             name = str(h.get("defendantName") or "").upper()
             dob = str(h.get("defendantDOB") or "")[:10]
-            if not re.match(r"\d{4}-\d{2}-\d{2}$", dob) or not set(toks) <= set(re.findall(r"[A-Z]+", name)):
+            if not re.match(r"\d{4}-\d{2}-\d{2}$", dob) or not matches(name):
                 continue
             y, m, d = (int(x) for x in dob.split("-"))
             years = on.year - y - ((on.month, on.day) < (m, d))
-            if (age is not None and years != age) or not 14 <= years <= 99:
+            # one year either way: the age said in court can straddle a birthday, or the stream date can lag the
+            # hearing (DELEON, JACOB CHRISTIAN: 27 on the stream date, "28" in court, 8BpyYIAS6b8:2532)
+            if (age is not None and abs(years - age) > 1) or not 14 <= years <= 99:
                 continue
             people.setdefault(str(h.get("defendantSONum")), (name, years))
         if people:
@@ -267,8 +294,10 @@ def confirm_defendant(heard: str, on: date, age: int | None = None) -> dict[str,
     so, (name, years) = next(iter(people.items()))
     last, _, first = name.partition(",")
     full = " ".join(f"{first} {last}".split()).title() if first.strip() else name.title()
-    return {"name": full, "age": years,
-            "source": f"Bexar County jail search (SO {so}): the name read on the record, age {years} on {on:%Y-%m-%d}"}
+    shown = age if age is not None else years             # the age said in court, as the narration says it
+    return {"name": full, "age": shown,
+            "source": f"Bexar County jail search (SO {so}): the name read on the record, age {years} on "
+                      f"{on:%Y-%m-%d}" + (f" (said {age} in court)" if age is not None and age != years else "")}
 
 
 # ------------------------------------------------------------ jail activity
