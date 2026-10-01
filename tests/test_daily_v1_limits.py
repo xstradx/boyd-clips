@@ -54,7 +54,9 @@ def test_analysis_reserves_final_sol_call_for_bundle_completion():
 def test_production_limits_are_explicit_and_global():
     cfg = load_config()
     assert cfg.require("output.clips_per_day") == 1
-    assert cfg.require("analysis.max_model_calls_per_run") == 20
+    # 20 -> 40 (2026-10-01): `run --at` spends segment + every score batch before the case (10-16 calls on
+    # long dockets); 5iW28a3oTWA:4030 died at 20/20 in packaging titles after its Short rendered
+    assert cfg.require("analysis.max_model_calls_per_run") == 40
     assert cfg.require("analysis.cli_attempts") == 1
     assert cfg.require("output.max_thumbnail_images_per_run") == 9
     # one approval generates one image: the Short cover (the long-form A/B/C are

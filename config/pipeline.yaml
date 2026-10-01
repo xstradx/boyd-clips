@@ -354,7 +354,10 @@ analysis:
   # in the prompt. Nathan 2026-09-28: "im not trying to save cost rn" -> 3.
   cli_attempts: 1           # codex_cli backend (not live)
   claude_cli_attempts: 3    # claude_cli backend (live)
-  max_model_calls_per_run: 20  # total model-call ceiling incl. analysis, packaging and Short edit
+  # total model-call ceiling incl. analysis, packaging and Short edit. 20 -> 40 on 2026-10-01: a `run --at` on a
+  # long docket spent 10 calls (segment + 9 score batches, 5iW28a3oTWA) to 16 (bnKpqixoYmg, 15 batches) before
+  # the case, and 5iW28a3oTWA:4030 died at 20/20 in packaging titles after its Short had rendered.
+  max_model_calls_per_run: 40
 
   effort: "high"            # sdk / codex_cli only; recorded in the manifest
   max_tokens: 32000         # sdk only

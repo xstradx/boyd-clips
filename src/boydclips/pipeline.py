@@ -202,6 +202,35 @@ def widen_to_banger(windows: list, banger: dict | None, max_lead_s: float = 150.
     return [(new0, windows[0][1])] + [tuple(w) for w in windows[1:]], widened
 
 
+_SENTENCE_END = (".", "?", "!")
+
+
+def finish_last_sentence(windows: list, words: list, hard_end: float, max_s: float = 4.0) -> tuple[list, float]:
+    """(windows, seconds added). The segmenter reads ten-second transcript lines and can end a case
+    inside a sentence: bnKpqixoYmg:6944 ended at 7653.0 on "Yeah, I think you are" with "dirty."
+    (the punchline) at 7653.1, and the Short that kept it was refused for leaving the window. The
+    last sitting runs on to the end of the sentence in progress - only when that sentence ends within
+    `max_s` and before `hard_end` (the next case's recorded start) - and stops just before the
+    next word."""
+    if not windows:
+        return windows, 0.0
+    end = float(windows[-1][1])
+    inside = [w for w in words if w.t <= end]
+    if not inside or inside[-1].w.rstrip().endswith(_SENTENCE_END):
+        return windows, 0.0
+    after = [w for w in words if end < w.t]
+    for i, w in enumerate(after):
+        if w.t > min(end + max_s, hard_end):
+            return windows, 0.0
+        if w.w.rstrip().endswith(_SENTENCE_END):
+            nxt = after[i + 1].t - 0.02 if i + 1 < len(after) else w.t + 0.6
+            new_end = min(nxt, w.t + 1.0, hard_end)
+            if new_end <= end:
+                return windows, 0.0
+            return [tuple(x) for x in windows[:-1]] + [(windows[-1][0], new_end)], new_end - end
+    return windows, 0.0
+
+
 def short_measured_region(case: dict[str, Any], offset: float, src_len: float, pre_start: float,
                           pre_end: float, pcfg: dict[str, Any], brain_edit: bool = True) -> tuple[float, float]:
     """The source span whose words are timed on the audio, attributed to a
@@ -761,14 +790,35 @@ class Pipeline:
         windows = case.get("story_windows") or self.store.case_windows(docket.video_id, case["start_s"]) or [
             (case["start_s"], case["end_s"])
         ]
+        # Same options as the analysis stage. Normally the cache makes this a
+        # no-op, but on a cache miss the defaults would quietly re-transcribe
+        # with settings the config had disabled.
+        transcript = get_transcript(
+            docket.video_id,
+            work,
+            source=self.cfg.get("transcription.source", "auto_captions"),
+            language=self.cfg.get("transcription.language", "en"),
+            whisper_fallback=self.cfg.get("transcription.whisper_fallback", True),
+            whisper_model=self.cfg.get("transcription.whisper_model", "medium"),
+        )
         # Segmentation sees ten-second transcript lines, so a final boundary can
         # land several seconds before the closing acknowledgment. When the next
         # case is known and close, extend only into that bounded gap. This keeps
         # the full ending without crossing into the next defendant.
         next_start = self.store.next_case_start(docket.video_id, windows[-1][0])
+        # ...or inside a sentence: finish it before anything is downloaded
+        # (bnKpqixoYmg:6944, finish_last_sentence). The next case was called 1 s
+        # later, so the bounded gap below would have cut the download at the
+        # segmenter's end and lost the punchline from the media itself.
+        windows, finished = finish_last_sentence(list(windows), transcript.words,
+                                                 next_start if next_start is not None else float("inf"))
         final_start, final_end = windows[-1]
         boundary_cap = None
-        if next_start is not None and 1.0 <= next_start - final_end <= 12.0:
+        if finished:
+            log.info("  case window: the last sentence runs on %.1f s past the segmenter's end", finished)
+            if next_start is not None:        # the usual pad, never into the next case's call
+                boundary_cap = max(final_end, min(final_end + pad_after, next_start - 1.0))
+        elif next_start is not None and 1.0 <= next_start - final_end <= 12.0:
             boundary_cap = next_start - 1.0
             windows[-1] = (final_start, boundary_cap)
 
@@ -859,17 +909,6 @@ class Pipeline:
         attempt["review_dir"] = review_dir
         attempt["workflow"] = workflow
 
-        # Same options as the analysis stage. Normally the cache makes this a
-        # no-op, but on a cache miss the defaults would quietly re-transcribe
-        # with settings the config had disabled.
-        transcript = get_transcript(
-            docket.video_id,
-            work,
-            source=self.cfg.get("transcription.source", "auto_captions"),
-            language=self.cfg.get("transcription.language", "en"),
-            whisper_fallback=self.cfg.get("transcription.whisper_fallback", True),
-            whisper_model=self.cfg.get("transcription.whisper_model", "medium"),
-        )
         # Provenance for whichever manifest this attempt writes (SAFETY R7).
         self._manifest_transcript = _transcript_provenance(transcript)
         meta = _docket_meta(docket)

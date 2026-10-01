@@ -1228,6 +1228,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Output redirected to a log file is written in the Windows codepage, where one "→" in a printed case-file
+    # summary raised UnicodeEncodeError and the Short was cut without its case file (3R_YVVGgCn4, 2026-10-01).
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
