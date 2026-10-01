@@ -30,7 +30,7 @@ retouched-looking faces - that is normal for thumbnails and is NOT a defect. He 
 3. a blurry face: soft-focus, smeared or low-resolution-looking at thumbnail size.
 For every real person in the thumbnail answer same_person (no defect 1) and natural (no defect 2 or 3), with a
 short note naming the defect if there is one."""
-VERSION = "face-gate-2026-10-01-v2"
+VERSION = "face-gate-2026-10-01-v3"
 
 # The brief's face sentence (package_case.HEAD and the Short cover brief). v1 asked to keep the frame's softness and
 # produced blurry faces; this one won the robbery C re-test (sharp, her real eyes and age).
@@ -44,9 +44,21 @@ FACE_BRIEF = ("Faces: keep each person exactly as in the frames - the same face 
 MIN_FACE_SHARPNESS = 40
 
 
+# Faces the blur floor skips (the critic still judges them). Measured 2026-10-01 on held slots that were crisp:
+# - the C style turns the background black-and-white and blurs it on purpose; with the hero's face hidden behind
+#   his hands (eWsve C) a grey background face became the "largest" one and measured 2. Those faces have mean
+#   saturation 3-14; every face in the approved and soft-reject sets measured 58-114.
+# - a crisp profile (eWsve B, the defendant looking down) measured 7: smooth side-on skin has little Laplacian
+#   detail. YuNet's eye landmarks sit 0.03-0.22 of the box width apart on turned faces, 0.31-0.50 on faces that
+#   look at the camera, which is where the soft rejects were.
+MIN_FACE_SATURATION = 25
+MIN_EYE_SPAN = 0.25
+
+
 def face_sharpness(image: Path) -> list[int]:
     """Sharpness of the main faces: at least 15% of the image height AND at least 60% of the largest face - the C
-    style blurs background people on purpose (jail-deputy C's counsel measured 2-3 and held the slot)."""
+    style blurs background people on purpose (jail-deputy C's counsel measured 2-3 and held the slot) - in colour
+    and facing the camera (see MIN_FACE_SATURATION / MIN_EYE_SPAN)."""
     import cv2
     root = Path(__file__).resolve().parents[2]
     im = cv2.imread(str(image))
@@ -62,9 +74,14 @@ def face_sharpness(image: Path) -> list[int]:
         x, y, fw, fh = (int(v) for v in r[:4])
         if fh < 0.15 * h or fh < 0.6 * top:
             continue
-        crop = cv2.cvtColor(im[max(0, y):y + fh, max(0, x):x + fw], cv2.COLOR_BGR2GRAY)
-        if crop.size == 0:
+        if ((r[4] - r[6]) ** 2 + (r[5] - r[7]) ** 2) ** 0.5 < MIN_EYE_SPAN * fw:
             continue
+        face = im[max(0, y):y + fh, max(0, x):x + fw]
+        if face.size == 0:
+            continue
+        if cv2.cvtColor(face, cv2.COLOR_BGR2HSV)[..., 1].mean() < MIN_FACE_SATURATION:
+            continue
+        crop = cv2.cvtColor(face, cv2.COLOR_BGR2GRAY)
         crop = cv2.resize(crop, (160, max(1, int(160 * crop.shape[0] / max(1, crop.shape[1])))))
         out.append(int(cv2.Laplacian(crop, cv2.CV_64F).var()))
     return out
