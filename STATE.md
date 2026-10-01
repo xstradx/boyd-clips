@@ -22,6 +22,22 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   (title, date, duration, views, description). ~2.3 MB/video, ~4 GB, ~2.5 h. Resumable: run resume_archive.sh
   (skips IDs already in captions/; yt-dlp never writes done.txt on --skip-download); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
 
+## 2026-10-01
+- PUBLISHED (instant Premiere, Nathan: "INSTANT PREMIER"): handcuffs LONG-FORM h0UH9b8ymco:6582, video LrORjaboxjI
+  (https://youtu.be/LrORjaboxjI), file D:\Boyd Clips\handcuffs_longform_2023-08-14.mp4 (Sep 29 v4 render, old graded
+  look - Nathan: "its fine to post"). Title A "Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing";
+  Test & Compare title+thumbnail A/B/C from Desktop "11 Handcuffed - A/B/C" (B "He Walked Into Court Free and Left in
+  Handcuffs", C "20 Years Old and Testing Positive for Cocaine and Meth on Probation"). Not made for kids, monetization
+  on, ads "None of the above". Handcuffs Short l3TuDJT7Xjs Related video -> LrORjaboxjI (checked on the public page).
+  Nurse Short mgGRdGq9j2M already links to d2f5pMXvBSs (checked). Replies posted as TTT: @AaronProvince "Show the
+  whole video" -> link; @rockbrown8779 "10 years for what" -> felony probation, third motion to revoke, up to 10
+  years if revoked, charge not stated, link; @suzzzzzzy "zoom or split screen?" -> both (Zoom + courtroom camera).
+- Narration back to basics (Nathan: "cut that whole idea lets just go back to the basics ... the regular v4 voice and
+  script were better"): Eric, eleven_v4, one take, calm documentary script (planner prompt restored, nurse example).
+  Custom voice / take-picking / UTMOS work removed (house_voice.py, voice_metrics.py, research/voice).
+- Stolen-car 8BpyYIAS6b8:5127 remade: new hook (Boyd: "So you're 18. So you bought a stolen vehicle from somebody
+  who's younger than you... I don't know what the world is coming to.") + documentary narration. Not uploaded.
+
 ## House long-form pipeline (2026-09-30; spec/HOUSE_EDIT.md)
 - GOAL (Nathan 2026-09-30): "when it runs and makes a video by yourself I need to make sure it's good" - fix the
   pipeline's judgment, prove it on a clean re-run, never just patch the video in front of you.

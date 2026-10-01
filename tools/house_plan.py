@@ -70,7 +70,7 @@ SPEAKER_GAP_OK = 5.0          # seconds of the edit speakers_words.json may leav
 # a rough speaking rate for the length estimate: the narration is Nathan's own take (ElevenLabs speech-to-speech) or TTS
 # (53 words in 17.76 s on the nurse intro, 2026-09-29)
 VO_WPS = 2.98
-VO_MIN_S, VO_MAX_S = 7.0, 18.0             # a sanity range only (warning): Nathan wants it short, not a rulebook
+VO_MIN_S, VO_MAX_S = 13.0, 21.0            # 14-20 s, the nurse intro's length (a warning, not a blocker)
 BEATS = ("freeze", "desk", "paper", "card")
 BOYD_TAG = ["boyd", "JUDGE STEPHANIE BOYD", "187TH DISTRICT COURT"]
 ALLOWED_NAMES = {"stephanie", "boyd"}       # the judge's name is on screen by design
@@ -1280,7 +1280,7 @@ from this case's story.
 THE VIDEO (fixed format; you decide what goes in it):
 1. Cold open: 3-10 s cut from the hearing - the line that hooks a stranger (usually the climax line).
 2. Channel sting.
-3. Case-file intro: a short narration over the evidence-desk intro (see "intro").
+3. Case-file intro: 14-20 s of narration by a calm documentary narrator (described under "intro" below).
 4. The hearing from edit.a to edit.b, in order. Silences over 1 s are trimmed automatically. Shots follow whoever
    speaks automatically (Boyd full screen, the defendant full screen, a quick answer as a two-shot with the defendant
    LEFT and Boyd RIGHT). You add react ranges, two-shot ranges, one push-in, report pages and overlays.
@@ -1331,13 +1331,14 @@ beat the choice serves, in a few plain words.
   the camera moves to a second paper titled paper_title (paper_lines): lines z1+z2 highlight, then c1+c2. At `card` a
   slam card reads card[0] (a small lead-in line) / card[1] (huge, red) / card[2]. An optional sticky note (note) lies
   on the desk.
-  - vo_script: a brief summary, told like someone telling a friend about a wild court case - short, plain, a little
-    personality, and it makes you want to see what happens (Nathan 2026-09-30: "short and too the point with some
-    personality"; "it's a little too much explaining it should be a brief summary"). The papers carry the details:
-    they are circled and highlighted as the voice says them ("I really liked how you had it on paper and outlined as
-    the voice talked"), so say the thing each marked line shows in a word or two and let the paper show the rest.
-    True to the hearing. Write it the way it should be read aloud: CAPS on the one word you would lean on, "..." for
-    a beat, "!" only where it earns it - the voice follows these marks.
+  - vo_script: calm documentary narration, present tense, plain facts, one per sentence, no quips, no rhetorical
+    questions, no jokes, no names; 42-58 words (14-20 s); it ends on a true tension line (what is at stake as the
+    hearing begins). Every fact in it is said in the hearing. The papers are circled and highlighted as the voice
+    says what is on them. (Nathan 2026-10-01, after trying a punchier style and other voices: "lets just go back to
+    the basics ... the regular v4 voice and script were better".) Example (the nurse case): "A woman stands before
+    Judge Stephanie Boyd, charged with possessing less than a gram of a controlled substance. She's here to accept a
+    plea deal: probation and an 800 dollar fine. But it's a state jail felony, with up to two years on the table, and
+    the judge doesn't have to accept the deal."
   - beats: four plain single words from vo_script (freeze, desk, paper, card), each used once, in spoken order, where
     those visuals should land.
   - file_lines: capitals, <= 44 characters each, only what the hearing says; key "" on every line except the one to
@@ -1386,12 +1387,12 @@ Stephanie Boyd hearing; you get their plan, the case file and the transcript. Be
 video in your head the way a stranger on YouTube would - cold open, channel sting, the case-file intro with its
 narration, the hearing, the outro - and make it better. The owner's words: "remember you're telling a story with your
 editing", "don't just add stuff", "if you can make the video more entertaining then always go ahead and do that", and
-the narration should be "short and to the point with some personality".
+the narration is calm documentary narration (Nathan: "the regular v4 voice and script were better").
 
 Things a good editor notices (judge the whole video, not a checklist):
 - Does the opening make you want to keep watching? The cold open and the narration should set up a question the
   hearing pays off - the cold open must not give away what the narration then teases.
-- Is the narration how a person would tell a friend about this case? Plain words, not court language.
+- Is the narration a calm, plain documentary setup of who this is and what is at stake? Plain words, not court language.
 - Does every overlay, page and pop-up tell you something the footage and captions don't? Cut what just repeats the
   caption on screen, explains in jargon, or decorates.
 - Does the climax land clean, on a face, or is it buried under graphics?
