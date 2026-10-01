@@ -267,6 +267,24 @@ def test_faces_that_stay_uncanny_hold_the_slot(tmp_path, monkeypatch):
     assert not (out / "A.jpg").exists() and len(json.loads((out / "FACE_GATE.json").read_text())["A"]) == m.FACE_TRIES
 
 
-def test_the_brief_no_longer_asks_to_sharpen_faces():
+def test_the_brief_asks_for_crisp_unchanged_faces():
     m = _mod()
-    assert "sharpen faithfully" not in m.HEAD and "never smooth, airbrush" in m.HEAD.lower()
+    # v1 asked to keep faces soft and made them blurry; the brief now asks for crisp, unchanged faces
+    assert "keep the frame's soft" not in m.HEAD and "never blurry or soft" in m.HEAD and "eye colour" in m.HEAD
+
+
+def test_a_blurry_face_fails_the_gate_by_measurement(tmp_path, monkeypatch):
+    """Nathan 2026-10-01 on the softened remake: "look how blurry it is". The critic missed it; the measure does not."""
+    from boydclips import face_gate
+    import importlib
+    fg = importlib.reload(face_gate)                         # the real check, not the suite-wide stub
+
+    class OK:
+        def complete(self, *a, **k):
+            return {"faces": [{"who": "Judge Boyd", "same_person": True, "natural": True, "note": ""}]}
+
+    monkeypatch.setattr(fg, "face_sharpness", lambda p: [25])
+    v = fg.check(tmp_path / "x.jpg", [], backend=OK())
+    assert not v["ok"] and "blurry" in v["why"]
+    monkeypatch.setattr(fg, "face_sharpness", lambda p: [535])
+    assert fg.check(tmp_path / "x.jpg", [], backend=OK())["ok"]

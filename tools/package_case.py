@@ -218,9 +218,9 @@ def _hq_full(video: str, t: float, dst: Path) -> bool:
 
 
 def _frame(section: str, offset: float, spec: dict, dst: Path, video: str = "") -> Path:
-    """The real still for `spec` ({t, box}) at native size, cropped to that person's Zoom tile: from the stream's
-    best-bitrate format when it can be fetched, else from the section. (It was 2x Lanczos-upscaled until
-    2026-10-01; the winning face test used the native crop.)"""
+    """The real still for `spec` ({t, box}), cropped to that person's Zoom tile and upscaled 2x: from the stream's
+    best-bitrate format when it can be fetched, else from the section. (Native-size crops with a 'keep it soft'
+    brief made blurry faces on 2026-10-01 - Nathan: "look how blurry it is"; the approved sets used 2x.)"""
     from PIL import Image
     full = dst.with_name(dst.stem + "_full.png")
     if not (video and _hq_full(video, float(spec["t"]), full)):
@@ -231,6 +231,7 @@ def _frame(section: str, offset: float, spec: dict, dst: Path, video: str = "") 
     if box:
         x0, y0, x1, y1 = (int(v) for v in box)
         im = im.crop((x0, y0, x1, y1))
+        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
     im.save(dst)
     return dst
 

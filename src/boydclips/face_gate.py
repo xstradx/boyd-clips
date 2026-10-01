@@ -1,14 +1,17 @@
-"""Every generated thumbnail and Short cover keeps real, natural faces.
+"""Faces on every generated thumbnail and Short cover: the real person, crisp, not uncanny.
 
 Nathan 2026-10-01: "look at judge boyds face it looks all uncanny" - "make sure that never happens to any
-thumbnail pls" (Robinson A "ROBBER TRIES BIG WORDS ON THE JUDGE", robbery C "DRUG DEALERS ASKED A JUDGE FOR THEIR
-COCAINE BACK"). The image model re-draws a low-resolution Zoom face from scratch, sometimes airbrushed, de-aged and
-glassy-eyed, however the brief is worded. A vision check compares each generated face with the real frame it came
-from; the caller regenerates a failed image and holds it after the last try.
+thumbnail pls" (Robinson A; robbery C v1 with Boyd's dark eyes turned blue-grey), then on the softened remake
+"still looks like slop look how blurry it is you're figure out what's causing u to produce slop and fix".
 
-Measured before use (2026-10-01, research note in STATE.md): it flagged both images Nathan named, passed Garcia A,
-and also flagged Porras A's Boyd (stricter than him - a false alarm costs one regeneration, a miss reaches him).
-SSIM and SFace identity could not tell these apart (approved faces scored the same or lower).
+What was measured (2026-10-01, D:\\Boyd Clips\\review_tmp, STATE.md):
+- Blur was caused by this module's first FACE_BRIEF ("keep the frame's soft, slightly low-resolution look") plus
+  native-size stills: every face made with it measured 2-6x less sharp (Laplacian variance at a 160 px face) than
+  the approved set (jail-deputy B 161 -> 27). The crisp sentence below with 2x stills measured 535-725 on robbery C.
+- A vision critic cannot judge "uncanny" the way Nathan does: asked broadly it failed his approved thumbnails too;
+  given a calibration sheet it passed his rejects. Asked only for CONCRETE defects (a different-looking person,
+  changed or glassy eyes) it caught robbery C v1 and passed 5 of 6 approved images. So the check below is narrow,
+  blur is measured, and subtle polish is left to the human review (R65) - a pass is evidence, not the verdict.
 """
 from __future__ import annotations
 
@@ -20,27 +23,55 @@ SCHEMA = {"type": "object", "additionalProperties": False, "properties": {"faces
         "note": {"type": "string"}}, "required": ["who", "same_person", "natural", "note"]}}},
     "required": ["faces"]}
 PROMPT = """You check YouTube thumbnails made from real court-hearing frames. The first images are the REAL frames
-(low-resolution Zoom stills). The LAST image is the generated thumbnail. For every real person in the thumbnail,
-compare their face with their real frame and answer:
-- same_person: is it recognisably the same individual (face shape, features, age), not a lookalike?
-- natural: does the face look like a real photograph of that person - real skin texture and lines, her or his
-  real age and features - and NOT airbrushed, plastic, waxy, over-smoothed, beautified, de-aged, with enlarged
-  or glassy eyes, glossy lips, or an uncanny "AI face" look? Softness from the low-resolution source is fine and
-  natural. Be strict: the channel owner rejects faces that look "uncanny".
-One short note each."""
-VERSION = "face-gate-2026-10-01-v1"
+(low-resolution Zoom stills); the LAST image is the generated thumbnail. The channel owner ACCEPTS crisp, polished,
+retouched-looking faces - that is normal for thumbnails and is NOT a defect. He REJECTS only these concrete defects:
+1. a different-looking person: face shape, features, apparent age or build visibly changed (a lookalike, de-aged);
+2. changed eyes: a different eye colour (e.g. dark brown eyes turned blue-grey), glassy, doll-like or oversized eyes;
+3. a blurry face: soft-focus, smeared or low-resolution-looking at thumbnail size.
+For every real person in the thumbnail answer same_person (no defect 1) and natural (no defect 2 or 3), with a
+short note naming the defect if there is one."""
+VERSION = "face-gate-2026-10-01-v2"
 
-# The brief's face sentence (package_case.HEAD; cover_gen's cover brief carries the same intent). The old line,
-# "Low-resolution faces: sharpen faithfully, never change a face.", invited the re-draw; this one won a controlled
-# 4-way test on Porras A (2026-10-01) with high-bitrate stills.
-FACE_BRIEF = ("Faces: copy them EXACTLY as they are in the frames - the same face shape, eye size, nose, lips, skin "
-              "tone and real skin texture (lines, pores, under-eye). Keep the frame's soft, slightly low-resolution "
-              "look instead of adding detail. Never smooth, airbrush, brighten or even out skin, never enlarge eyes, "
-              "gloss lips or make anyone look younger or more polished.")
+# The brief's face sentence (package_case.HEAD and the Short cover brief). v1 asked to keep the frame's softness and
+# produced blurry faces; this one won the robbery C re-test (sharp, her real eyes and age).
+FACE_BRIEF = ("Faces: keep each person exactly as in the frames - the same face shape, features, eye colour and eye "
+              "shape, skin tone and age. Low-resolution faces: sharpen faithfully into a crisp, in-focus photo with "
+              "real skin texture and lines - never blurry or soft, never re-drawn younger, smoother or airbrushed, "
+              "never recoloured, glassy or enlarged eyes, never glossy lips.")
+
+# Laplacian variance of a main face resized to 160 px wide. Approved faces measured 56-1082 (most >= 140); the
+# softened set 15-67. Below this a face is blurry whatever the critic says.
+MIN_FACE_SHARPNESS = 40
+
+
+def face_sharpness(image: Path) -> list[int]:
+    """Sharpness of the main faces (at least 15% of the image height - not blurred background people)."""
+    import cv2
+    root = Path(__file__).resolve().parents[2]
+    im = cv2.imread(str(image))
+    if im is None:
+        return []
+    h, w = im.shape[:2]
+    det = cv2.FaceDetectorYN.create(str(root / "models" / "yunet2023.onnx"), "", (w, h), 0.6, 0.3, 5000)
+    _, found = det.detect(im)
+    out = []
+    for r in ([] if found is None else found):
+        x, y, fw, fh = (int(v) for v in r[:4])
+        if fh < 0.15 * h:
+            continue
+        crop = cv2.cvtColor(im[max(0, y):y + fh, max(0, x):x + fw], cv2.COLOR_BGR2GRAY)
+        if crop.size == 0:
+            continue
+        crop = cv2.resize(crop, (160, max(1, int(160 * crop.shape[0] / max(1, crop.shape[1])))))
+        out.append(int(cv2.Laplacian(crop, cv2.CV_64F).var()))
+    return out
 
 
 def check(generated: Path, sources: list[Path], backend=None) -> dict:
-    """{"ok": bool, "faces": [...], "why": str}. ok only when every face is the same person AND natural."""
+    """{"ok": bool, "faces": [...], "sharpness": [...], "why": str}: ok only when no main face is blurry (measured)
+    and the critic finds none of the concrete defects."""
+    sharp = face_sharpness(Path(generated))
+    blurry = [s for s in sharp if s < MIN_FACE_SHARPNESS]
     if backend is None:
         from .config import load_config
         from .llm import ClaudeCliBackend
@@ -49,6 +80,9 @@ def check(generated: Path, sources: list[Path], backend=None) -> dict:
                            images=[Path(s) for s in sources] + [Path(generated)])
     faces = list(res.get("faces") or [])
     bad = [f for f in faces if not (f.get("same_person") and f.get("natural"))]
-    return {"ok": bool(faces) and not bad, "faces": faces, "version": VERSION,
-            "why": "; ".join(f"{f.get('who')}: {f.get('note')}" for f in bad) if bad else
-                   ("" if faces else "no face judged")}
+    why = [f"{f.get('who')}: {f.get('note')}" for f in bad]
+    if blurry:
+        why.insert(0, f"blurry face (sharpness {blurry} < {MIN_FACE_SHARPNESS})")
+    if not faces:
+        why.append("no face judged")
+    return {"ok": not why, "faces": faces, "sharpness": sharp, "version": VERSION, "why": "; ".join(why)}
