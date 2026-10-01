@@ -1781,4 +1781,14 @@ RULE: before presenting, look at each title+thumbnail at full and sidebar size a
 Would you click? Do you know what you're about to watch? If not, fix or drop it; say out loud what was
 dropped and why. Pipeline scores (click check, QC) are evidence only, never the verdict.
 
-CHECK: **NOT AUTOMATED** - my honest judgement, stated every time.
+Nathan, 2026-10-01, on sneaker B "BEST SNEAKER STORE / IN THE WORLD" (repeat #2 after "BOUGHT IT FROM
+KIDS" the same morning): *"Best sneaker store in the world is retarded because like I've said before if
+there was person that's never seen a court clip before they should be able to understand what the video
+is AND want to watch it"* - *"So remember that for this and the other thumbnails"*. Every long-form
+thumbnail and every Short cover: a never-seen-court person knows it is a judge/courtroom, what happened,
+and wants to watch. A held slot beats a filler one.
+
+CHECK: partly automated (2026-10-01) - `tools/package_case.py` vet(): locked_packaging.CLICK_PROMPT (the
+owner's test verbatim) judges A/B/C, Claude + Grok cold, before image credits; a slot under CLICK_MIN gets
+up to 2 rewrites, then generate() refuses it (tests/test_case_package.py). The Short cover's click critic
+carries the same prompt. **The verdict stays MANUAL** - my honest judgement, stated every time.

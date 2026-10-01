@@ -69,3 +69,95 @@ def test_run_after_render_writes_package_note(tmp_path, monkeypatch):
     assert "WALKED IN FREE / LEFT IN CUFFS" in note and "COCAINE AND METH" in note and "--only A" in note
     assert json.loads((review / "package_input.json").read_text())["case_key"] == "x:1"
     assert plan["slots"]["C"]["title"].startswith("20 Years Old")
+
+
+# Nathan 2026-10-01 on B "BEST SNEAKER STORE / IN THE WORLD": "if there was person that's never seen a court
+# clip before they should be able to understand what the video is AND want to watch it" - for every thumbnail.
+def _critic(scores, calls):
+    def ask(prompt, opts):
+        calls.append(opts)
+        assert "never seen a court" in prompt and "about" in prompt
+        return {k: {"about": f"guess {k}", "score": scores[k], "reason": "r"} for k in opts}
+    return ask
+
+
+def _pkg(tmp_path, concepts=CONCEPTS):
+    review = tmp_path / "2023-07-18_x_1_short_only"
+    review.mkdir()
+    out = tmp_path / "2023-07-18_x_1_package"
+    out.mkdir()
+    (out / "concepts.json").write_text(json.dumps(concepts), encoding="utf-8")
+    return review, out
+
+
+def test_stranger_check_keeps_the_lower_score_and_is_not_rerun_on_the_same_words(tmp_path):
+    m = _mod()
+    _review, out = _pkg(tmp_path)
+    calls = []
+    critics = [("claude", _critic({"A": 8, "B": 9, "C": 7}, calls)), ("grok", _critic({"A": 9, "B": 4, "C": 8}, calls))]
+    c = json.loads((out / "concepts.json").read_text())
+    res = m.stranger_check(out, c, critics)
+    assert res["failed"] == ["B"] and res["scores"]["B"]["score"] == 4 and res["scores"]["B"]["reason"].startswith("[grok]")
+    assert calls[0]["B"]["picture"].startswith("two panels") and calls[0]["B"]["thumbnail_words"] == "WALKED IN FREE LEFT IN CUFFS"
+    saved = json.loads((out / "concepts.json").read_text())
+    assert saved["stranger_check"]["failed"] == ["B"]
+    assert m.stranger_check(out, saved, critics)["scores"] == saved["stranger_check"]["scores"] and len(calls) == 2
+    saved["B"]["right_label"] = "LEFT IN HANDCUFFS"                      # only the changed slot is judged again
+    m.stranger_check(out, saved, critics)
+    assert len(calls) == 4 and set(calls[-1]) == {"B"}
+
+
+def test_a_failed_slot_gets_one_rewrite_and_is_judged_again(tmp_path, monkeypatch):
+    m = _mod()
+    review, out = _pkg(tmp_path)
+    rewrites = []
+
+    def rewrite(r, failed, res):
+        rewrites.append(failed)
+        c = json.loads((out / "concepts.json").read_text())
+        c["B"]["left_label"], c["B"]["right_label"] = "TOLD THE JUDGE", "HE'D FAIL"
+        (out / "concepts.json").write_text(json.dumps(c), encoding="utf-8")
+
+    monkeypatch.setattr(m, "_rewrite", rewrite)
+    seen = []
+
+    def critic(prompt, opts):
+        if "B" in opts:
+            seen.append(opts["B"]["thumbnail_words"])
+        b = 8 if "JUDGE" in (opts.get("B") or {}).get("thumbnail_words", "") else 3
+        return {k: {"about": "x", "score": 8 if k != "B" else b, "reason": "r"} for k in opts}
+
+    res = m.vet(review, critics=[("claude", critic)])
+    assert rewrites == [["B"]] and res["failed"] == [] and seen[-1] == "TOLD THE JUDGE HE'D FAIL"
+
+
+def test_generate_holds_a_slot_that_still_fails(tmp_path, monkeypatch):
+    m = _mod()
+    review, _out = _pkg(tmp_path)
+    monkeypatch.setattr(m, "vet", lambda r, want="ABC", critics=None: {"failed": ["B"], "scores": {}})
+    import pytest
+    with pytest.raises(SystemExit, match="HELD B"):
+        m.generate(review, ["B"])
+
+
+def test_the_critic_and_the_writer_carry_the_owners_test():
+    from boydclips import locked_packaging as lp
+    m = _mod()
+    for text in (lp.CLICK_PROMPT, m.WORDS_RULES):
+        assert "never seen a court" in text and "BEST SNEAKER STORE" in text and "BOUGHT IT FROM KIDS" in text
+
+
+def test_a_slot_that_keeps_failing_is_rewritten_twice_then_held(tmp_path, monkeypatch):
+    m = _mod()
+    review, out = _pkg(tmp_path)
+    rewrites = []
+
+    def rewrite(r, failed, res):
+        rewrites.append(failed)
+        c = json.loads((out / "concepts.json").read_text())
+        c["B"]["title"] += " Again"
+        (out / "concepts.json").write_text(json.dumps(c), encoding="utf-8")
+
+    monkeypatch.setattr(m, "_rewrite", rewrite)
+    res = m.vet(review, critics=[("claude", _critic({"A": 8, "B": 3, "C": 8}, []))])
+    assert rewrites == [["B"], ["B"]] and res["failed"] == ["B"]

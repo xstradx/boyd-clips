@@ -60,7 +60,7 @@ class NoDecision(ValueError):
 # thumbnail words, which produced THIS IS YOUR ATTORNEY (3S7qk31dXdU:1, rejected)
 # and a critic that scored scolding lines 7+. The approved examples and
 # rejections now sit in both prompts. TITLE_VERSION keys the saved-title cache.
-TITLE_VERSION = "brain-titles-2026-09-29-v11"
+TITLE_VERSION = "brain-titles-2026-10-01-v12-stranger"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -125,11 +125,20 @@ CLICK_SCHEMA = {
 }
 CLICK_PROMPT = """You judge YouTube packaging for a Judge Boyd court-clip channel
 whose audience skews older. For each option you see ONLY a video title and the
-big words on its thumbnail (the cover option is a vertical Short). No
-transcript, no legal background. Would a stranger scrolling on a phone stop and
-click? Score each 1-10, strictly: most court clips are 3-5.
+big words on its thumbnail (the cover option is a vertical Short), and - when
+given - what the picture shows. No transcript, no legal background. Would a
+stranger scrolling on a phone stop and click? Score each 1-10, strictly: most
+court clips are 3-5.
+The owner's test (2026-10-01): "if there was person that's never seen a court
+clip before they should be able to understand what the video is AND want to
+watch it". Both halves: someone who has never seen a court clip knows from
+these alone that it is a judge and a courtroom, and what happened there - and
+wants to see it. Words that could sit on a vlog or any other kind of video fail.
 The channel owner's real rejections:
-  REJECTED: "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
+  REJECTED: "BEST SNEAKER STORE IN THE WORLD" (the defendant's boast - nothing
+  says court or what happened; it could be a sneaker vlog),
+  "BOUGHT IT FROM KIDS" (weak, no context - bought what? why is this in court?),
+  "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
   "BROKE INTO CHURCH, JAILED" (headline-speak nobody says out loud), "SURGERY IN
   EUROPE" (needs the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE
   PHONE QUESTION", "NO TRUST LEFT", "THIS IS YOUR ATTORNEY" (a line from the

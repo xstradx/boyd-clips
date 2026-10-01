@@ -41,6 +41,19 @@ PLAYBOOK = ROOT / "docs" / "reference" / "PACKAGING_PLAYBOOK.md"
 LQ, RQ = "\u201c", "\u201d"
 NL = "\n"
 
+# Every thumbnail's words, all three angles and the Short cover. Nathan 2026-10-01 on B "BEST SNEAKER
+# STORE / IN THE WORLD": "if there was person that's never seen a court clip before they should be able to
+# understand what the video is AND want to watch it" - "remember that for this and the other thumbnails".
+WORDS_RULES = """Words rules - the owner's test: "if there was person that's never seen a court clip before they should
+be able to understand what the video is AND want to watch it". From the picture, the words and the title together, a
+stranger knows it is a judge and a courtroom, what happened there, and wants to see it. Words that could sit on a vlog
+or any other video fail. Plain YouTube language, never headline-speak or a clever line that needs the case. Every
+word true to the hearing.
+REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
+hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
+her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard); BEST SNEAKER STORE /
+IN THE WORLD (his boast - nothing says court, could be a sneaker vlog); BOUGHT IT FROM KIDS (no context)."""
+
 FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
 CONCEPTS_SCHEMA = f"""{{
   "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel or a deputy",
@@ -94,12 +107,19 @@ def run_after_render(review: Path, case_key: str, video_id: str, section: Path, 
     # don't pay for a second whole-hearing read after the render
     if not ((out / "CASE_FILE.md").is_file() and (out / "concepts.json").is_file()):
         casefile(review)
+    try:
+        check = vet(review)
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - generate re-runs it before any credits
+        check = {"error": f"{type(exc).__name__}: {exc}"}
     plan = prepare(review)
     c = plan["concepts"]
     note = ["TITLES + THUMBNAILS (three angles, spec/SPEC.md section 5)"]
     for k, s in slots(c).items():
+        st = (check.get("scores") or {}).get(k)
         note += [f"{k} ({c[k]['angle']}):  {s['thumb_text']}", f"   title: {s['title']}",
-                 f"   why click: {(c.get('why_click') or {}).get(k, '')}"]
+                 f"   why click: {(c.get('why_click') or {}).get(k, '')}",
+                 (f"   stranger: {st['score']}/10{' HELD' if k in check['failed'] else ''} - thinks: {st['about']}"
+                  if st else f"   stranger: not run ({check.get('error', '')})")]
     note += [f"Case file: {_package_dir(review) / 'CASE_FILE.md'}",
              "Images not generated yet - generate A first, judge it, then B,C:",
              f'  boyd package "{review}" --approve --only A     (spends image credits)']
@@ -152,13 +172,10 @@ THE THREE ANGLES (approved by the owner 2026-09-29 - every package is these thre
      Pick frames where both real expressions sell it (Boyd pointing / mid-sentence; the defendant stunned, glassy, caught).
   B  BEFORE / AFTER: how they walked in vs the consequence ON CAMERA (cuffs, a deputy behind them, walked out). Approved:
      WALKED IN FREE / LEFT IN CUFFS - He Walked Into Court Free and Left in Handcuffs; SHOWED UP HIGH / LEFT IN CUSTODY.
-     If there is no consequence on camera, B is instead the defendant alone, big, with the most telling real frame.
+     If there is no consequence on camera, B is instead the defendant alone, big, with the most telling real frame -
+     and then the labels must say what happened in court (what the judge did, what they admitted), never a boast.
   C  THE FACT: the single most concrete shocking fact, plain: COCAINE AND METH; USED METH YESTERDAY.
-Words rules: be a normal person - see the thumbnail and title together and know what you are about to watch. Plain
-YouTube language, never headline-speak or a clever line that needs the case. Every word true to the hearing.
-REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
-hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
-her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard).
+{WORDS_RULES}
 Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
 edit an expression. Titles under 100 characters. No defendant names; censor profanity. why_click: honest, per angle."""
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Glob Grep", "--output-format", "text"]
@@ -209,6 +226,119 @@ def _guard(c: dict, review: Path) -> dict:
             if re.search(rf"\b{re.escape(term)}\b", text, re.I):
                 raise ValueError(f"concepts.json {where} uses the defendant's name ({term}); rewrite it")
     return c
+
+
+STRANGER_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {k: {"type": "object", "additionalProperties": False,
+                       "properties": {"about": {"type": "string"}, "score": {"type": "integer"},
+                                      "reason": {"type": "string"}},
+                       "required": ["about", "score", "reason"]} for k in "ABC"},
+    "required": ["A", "B", "C"]}
+STRANGER_NOTE = """
+Here the options are the A/B/C thumbnails of one long-form video. For each, first write `about`: in one
+plain sentence, what you think the video is, as someone who has never seen a court clip would guess from
+these alone. Then score it."""
+
+
+def _options(c: dict) -> dict:
+    """What a scroller meets for each slot: title, the big words, and what the picture shows."""
+    b = c["B"]
+    pic_b = ("two panels: the defendant as they walked in, then " + (b.get("after_detail") or "the consequence")
+             if b.get("after_frame") else "the defendant alone, big, in a courtroom")
+    return {"A": {"title": c["A"]["title"], "thumbnail_words": c["A"]["words"],
+                  "picture": "the defendant and the judge side by side"},
+            "B": {"title": b["title"], "thumbnail_words": f"{b['left_label']} {b['right_label']}", "picture": pic_b},
+            "C": {"title": c["C"]["title"], "thumbnail_words": c["C"]["words"],
+                  "picture": "close-up of the defendant, the courtroom behind in black and white, words in a red box"}}
+
+
+def stranger_check(out: Path, c: dict, critics=None) -> dict:
+    """Nathan's stranger test on A/B/C, before any image credits: Claude, then Grok cold, each slot keeps the
+    lower score (locked_packaging's critic, the same one the Short cover gets). Saved in concepts.json per slot,
+    under the words it judged: only a slot whose words changed is judged again (2026-10-01: the same A scored
+    7 then 6 when it was re-judged beside a rewritten B). A pass is evidence, not the verdict (R65)."""
+    import hashlib
+    from boydclips import locked_packaging as lp
+    options = _options(c)
+    shas = {k: hashlib.sha256((lp.TITLE_VERSION + json.dumps(v, sort_keys=True)).encode()).hexdigest()[:16]
+            for k, v in options.items()}
+    saved = c.get("stranger_check") or {}
+    scores = {k: v for k, v in (saved.get("scores") or {}).items() if v.get("sha") == shas.get(k)}
+    todo = [k for k in "ABC" if k not in scores]
+    if todo:
+        schema = {**STRANGER_SCHEMA, "properties": {k: STRANGER_SCHEMA["properties"][k] for k in todo},
+                  "required": todo}
+        for name, ask in (critics if critics is not None else _critics(schema)):
+            try:
+                got = ask(lp.CLICK_PROMPT + STRANGER_NOTE, {k: options[k] for k in todo})
+            except Exception as exc:  # noqa: BLE001 - one critic down: the other's scores stand, noted
+                print(f"stranger check: {name} unavailable ({type(exc).__name__}: {exc})")
+                continue
+            for k in todo:
+                g = got.get(k) or {}
+                score = int(g.get("score", 0))
+                if k not in scores or score < scores[k]["score"]:
+                    scores[k] = {"score": score, "about": str(g.get("about", "")),
+                                 "reason": f"[{name}] {g.get('reason', '')}", "sha": shas[k]}
+        if any(k not in scores for k in todo):
+            raise RuntimeError("stranger check: no critic answered")
+    res = {"min": lp.CLICK_MIN, "scores": scores, "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN]}
+    c["stranger_check"] = res
+    (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
+    return res
+
+
+def _critics(schema: dict = STRANGER_SCHEMA) -> list:
+    from boydclips.config import load_config
+    from boydclips.llm import ClaudeCliBackend
+    cfg = load_config()
+    be = ClaudeCliBackend(model=str(cfg.get("analysis.model")), timeout_s=600)
+    critics = [("claude", lambda prompt, opts: be.complete(
+        prompt, json.dumps(opts, ensure_ascii=False, indent=1), schema, "package_stranger_check"))]
+    if cfg.get("analysis.grok_critic") is True:
+        from boydclips import grok
+        critics.append(("grok", lambda prompt, opts: grok.click_check(prompt, schema, opts)))
+    return critics
+
+
+def _rewrite(review: Path, failed: list[str], res: dict) -> None:
+    """One rewrite of the failed slots by the case-file writer, told what the stranger thought it was."""
+    out = _package_dir(review)
+    why = NL.join(f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
+                  f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}" for k in failed)
+    prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
+{why}
+Read {out / 'CASE_FILE.md'} and rewrite ONLY those slots in concepts.json - the words (or B's labels) and the title,
+and the frame only if the new words need a different real moment ({FRAME}). Keep each slot's angle and every other
+key as it is, including "stranger_check". Do NOT generate images, edit code or post anything.
+{WORDS_RULES}
+No defendant names; censor profanity; titles under 100 characters."""
+    cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Edit Glob Grep", "--output-format", "text"]
+    print(f"stranger test failed for {', '.join(failed)}: rewriting (headless Claude)")
+    res_run = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=1800)
+    (out / "rewrite_run.log").write_text((res_run.stdout or "") + NL + (res_run.stderr or ""), encoding="utf-8")
+
+
+def vet(review: Path, want: str = "ABC", critics=None, rounds: int = 2) -> dict:
+    """The stranger test with up to `rounds` rewrites. Returns the final check; its "failed" slots are held."""
+    out = _package_dir(review)
+
+    def check() -> dict:
+        return stranger_check(out, _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review),
+                              critics)
+
+    res = check()
+    for _ in range(rounds):
+        failed = [k for k in res["failed"] if k in want]
+        if not failed:
+            break
+        _rewrite(review, failed, res)
+        res = check()
+    for k in "ABC":
+        s = res["scores"][k]
+        print(f"stranger {k}: {s['score']}/10 {'HELD' if k in res['failed'] else 'ok'} - thinks: {s['about']}")
+    return res
 
 
 def prepare(review: Path) -> dict:
@@ -312,7 +442,12 @@ def _facecheck(out: Path, plan: dict) -> None:
 def generate(review: Path, only: list[str]) -> None:
     from boydclips import cover_gen
     out = _package_dir(review)
-    plan = json.loads((out / "PLAN.json").read_text(encoding="utf-8"))
+    # the stranger test before any credits; a rewrite may change words or frames, so the plan is re-made
+    held = [k for k in vet(review, "".join(only) or "ABC")["failed"] if not only or k in only]
+    if held:
+        raise SystemExit(f"HELD {', '.join(held)}: failed the stranger test after a rewrite - see "
+                         f"{out / 'concepts.json'} (stranger_check); fix the words, then generate again")
+    plan = prepare(review)
     runner = cover_gen.make_runner(cover_gen.configured_settings())
     for slot, (inputs, brief, text) in _briefs(plan["concepts"], plan["frames"]).items():
         if only and slot not in only:
