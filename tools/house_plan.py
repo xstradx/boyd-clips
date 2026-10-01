@@ -664,13 +664,32 @@ def check_cold_open_slide(plan: dict, n: Notes):
     """The cold open is cut from the finished body: a two-shot that starts sliding just before (or at) its first frame
     opens the video mid-slide with Boyd's panel squeezed (jumpsuit, 2026-09-30: two-shot 130.8, cold open 130.72).
     Such a two-shot starts 0.6 s before the cold open instead (the slide takes 0.45 s)."""
-    c0 = plan["cold_open"][0]
+    c0, c1 = plan["cold_open"]
     for r in plan.get("two_shots", []):
         if c0 - 0.5 < r[0] <= c0 + 0.3 and r[1] > c0:
             new = round(max(plan["edit"][0], c0 - 0.6), 2)
             n.changes.append(f"two_shot {r[:2]} starts {r[0] - c0:+.2f} s from the cold open {plan['cold_open']}: "
                              f"moved to {new} so the video does not open mid-slide")
             r[0] = new
+    # The hook shows both of them (Nathan 2026-10-01: "in the begginging intro it only shows the judge and not him i
+    # think thats a bad opening"): a cold open no two-shot covers gets one, settled before its first frame.
+    covered = any(r[0] <= c0 - 0.5 and r[1] >= c1 for r in plan.get("two_shots", []))
+    in_react = any(r[0] < c1 and c0 < r[1] for r in plan.get("react", []))
+    if not covered and not in_react:
+        # house_longform drops a two-shot that touches a react range: a react running into the hook ends where it starts
+        for r in list(plan.get("react", [])):
+            if r[0] < c0 - 0.6 < r[1]:
+                r[1] = round(c0 - 0.6, 2)
+                n.changes.append(f"react {r[:2]} now ends at the cold open's two-shot")
+                if r[1] - r[0] < 2.0:
+                    plan["react"].remove(r)
+        a, b = round(max(plan["edit"][0], c0 - 0.6), 2), round(min(plan["edit"][1], c1 + 0.4), 2)
+        for r in [r for r in plan.get("two_shots", []) if r[0] <= b and a <= r[1]]:  # merge with any it touches
+            a, b = min(a, r[0]), max(b, r[1])
+            plan["two_shots"].remove(r)
+        plan.setdefault("two_shots", []).append([a, b, "Hook: both faces for the cold open."])
+        plan["two_shots"].sort()
+        n.changes.append(f"cold open {plan['cold_open']} had no two-shot: added two_shot [{a}, {b}] so it opens on both")
 
 
 def check_speaker_coverage(plan: dict, n: Notes):

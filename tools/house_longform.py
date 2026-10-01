@@ -219,7 +219,9 @@ for x in twords:
 both = [list(b) for b in BOTH_MANUAL]
 for a, b in turns:
     # a quick answer: show them both - never inside a Boyd hold or while the defendant's tile is black
-    if b - a < 2.5 and not any(r0 <= a < r1 for r0, r1 in REACT) and \
+    # (one that would reach into a react range is skipped: merged with a planned two-shot it got the planned one
+    # dropped too - the 5127 cold open lost its two-shot this way, 2026-10-01)
+    if b - a < 2.5 and not any(r0 < b + 1.0 and a - 1.2 < r1 for r0, r1 in REACT) and \
             not any(r0 < b + 1.0 and a - 1.2 < r1 for r0, r1 in BOYD_HOLD + DEF_OFF):
         both.append([a - 1.2, b + 1.0])
 both.sort()
