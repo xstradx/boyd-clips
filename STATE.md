@@ -23,6 +23,9 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   (skips IDs already in captions/; yt-dlp never writes done.txt on --skip-download); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
 
 ## 2026-10-01
+- CASE FILE + concepts (no images, no spend) for repack 3FMy2Kvu3UA:3703 (posted lwpngpcZvd0, 3 yrs prison, State asked 2):
+  out/review/repack_3FMy2Kvu3UA_3703_package/{CASE_FILE.md,concepts.json}; lines checked with faster-whisper small.en.
+  A "YOU'RE NOT IN HIS LIFE" / B SAID SHE CHANGED -> GOT 3 YEARS (no cuffs on camera) / C KICKED OUT OF REHAB. Awaiting Nathan.
 - PUBLISHED (instant Premiere, Nathan: "INSTANT PREMIER"): handcuffs LONG-FORM h0UH9b8ymco:6582, video LrORjaboxjI
   (https://youtu.be/LrORjaboxjI), file D:\Boyd Clips\handcuffs_longform_2023-08-14.mp4 (Sep 29 v4 render, old graded
   look - Nathan: "its fine to post"). Title A "Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing";
@@ -81,6 +84,142 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
     DEALERS AT GUNPOINT" (7/10; stipulations: co-defendants pointed handguns, deadly-weapon finding; he says he had
     no gun himself, so no "pulled a gun"), generated + sent. Short title "Man Gets 9 Years in Prison for Armed
     Robbery of Drug Dealers". Defendant called as "Jacob Christian ..." - name tag via the new lookup at plan time.
+- REDO ALL (Nathan: "go through all the other videos thumbnails and titles and redo them all in our new style";
+  scope answers: "Boyd clips only", "A/B/C test each"). 17 Boyd long-forms (not the Soto series, not today's 3 or
+  the nurse; OGj_eLUXjrk is Unlisted - skipped). Each: tools/repackage.py (full-docket fetch + local cut ->
+  out/review/repack_<vid>_<start>) -> case file -> stranger test (+rewrites) -> A/B/C images -> show -> Studio
+  title+thumbnail A/B test + tags. Batch: D:\Boyd Clips\repack_driver.py (log repack_driver.log), jobs in
+  repack_jobs.txt / repack_jobs2.txt; Garcia fml1wsqWN5I run by hand first. Source map (posted -> case):
+  EPK7BJoPn5M Y3UGSc7Cx3Q:8659 | AFlXF1ez68Q Y3UGSc7Cx3Q:7723 | qLhDyrD1f4M oL6lV6gCyOc:736 | lvvPd7URzr8
+  H_hXwF2dl7E:3540 | A__5ADe36Ys mvGmUbuS0sU:6650 | WLK5P-I03sg bHAuH5U4NYI:4383 | UEqhw3ZfsrU jdzBCVXENUk:3840 |
+  fml1wsqWN5I dAKO7myCd-g:8340 | -6cZsTtZQxc eWsve0icYUk:2284 | yL4Ylx15HIY TZsrm_Kwx2s:11060.4 | 9mrARjeKJd8
+  QzcSk3BNYqI:3484.2 | BmM4AsCk86g GUOzwzGiPYU:4669.6 | ESSF8lSkNN4 l19Ijva3Rsk:10570 | vLCkL_X1tWE
+  EwwnbiAQtFk:3574 | lwpngpcZvd0 3FMy2Kvu3UA:3703 | gMdQwkaFGMw JgvW7oCQxuI:6746 (found by transcript search) |
+  2tJ0z89Ks-I jbspc5zq__g:7904 (found) | onrbxvMjkFU 39p9MGKHNcQ:554 (found; Amber Cortez).
+- FACES (Nathan: "judge boyds face it looks all uncanny" ... "make sure that never happens to any thumbnail", then
+  "still looks like slop look how blurry it is ... figure out what's causing u to produce slop and fix"):
+  measured cause of BLUR = my first face fix (brief "keep the frame's soft look" + native stills) - every face made
+  with it 2-6x less sharp than the approved set. Fixed (0cc73e0, then main-face-only blur floor): crisp faithful
+  brief (same eye colour/age), 2x stills from the best-bitrate format, face_gate = measured blur floor 40 + narrow
+  critic (different person / changed or glassy eyes). A broad "uncanny" critic failed approved thumbnails and a
+  calibration sheet let rejects through - don't go back. Remade crisp: robbery C (535), both Short covers
+  (sneaker 101/686, robbery 208/761). Jail-deputy fml1wsqWN5I live test back on its ORIGINAL B/C (B.orig/C.orig;
+  my soft remakes had gone live briefly). regate_driver (D:\Boyd Clips\regate_driver.py) is re-checking every
+  redo set + remaking soft ones.
+- Robbery long-form re-rendered (cold open was on the RESTITUTION page; planner now splits a page around the hook
+  with a 1.2 s gap): D:\Boyd Clips\robbery_longform_2024-07-09.mp4, 1112.7 s, opens on both faces, QC 0.
+- SCHEDULED (Nathan OK'd "schedule the finished videos and shorts you made today"; standing cadence in memory
+  boyd-posting-schedule: 8 AM long / 12 PM Short daily, >= 1 week ahead). All: not made for kids, ads "None of the
+  above" (Safe for ads), tags incl. judge boyd / judge stephanie boyd, schedule read back after reload.
+  - Oct 2 8:00 AM long Jhm0OTE2Cbg "He Just Got Probation, Then Told Judge Boyd His Drug Test Would Come Back Dirty",
+    monetization + mid-rolls. A/B/C test NOT set yet (waits for the face-gated A/B/C).
+  - Oct 2 12:00 PM Short xkqLo0bFzY8 "He Told the Judge His Drug Test Would Come Back Dirty", cover ADMITS HE'LL FAIL
+    DRUG TEST (crisp remake, seen after reload), description links Jhm0OTE2Cbg.
+  - Oct 3 8:00 AM long UaFdUHpVt7I "He Robbed Drug Dealers, Then Asked for 7 Years Instead of 9 - The Judge Said He
+    Was Lucky", monetization + mid-rolls. A/B/C test NOT set yet.
+  - Oct 3 12:00 PM Short yab_N6VlZzE "He Robbed Drug Dealers at Gunpoint, Then Asked the Judge for 7 Years" (the
+    pipeline's "Man Gets 9 Years..." scored 7; this one 8 on CLICK_PROMPT), cover ROBBED DRUG DEALERS AT GUNPOINT
+    (seen after reload), description links UaFdUHpVt7I.
+  - TODO: Related video on both Shorts once each long-form is public (picker lists public videos only).
+  - studio_upload.ps1: the first live run REFUSED ("file-name box changed") on all 3 uploads, the retry handed the
+    file every time - looks like the Open dialog's autocomplete rewrites the box once; not yet fixed in the script.
+- Face gate v3 (c9eb29d): the blur floor held two crisp eWsve images after 3 tries each (grey C-style background
+  face measured 2 with the hero's face behind his hands; a crisp profile measured 7). Faces with saturation < 25 or
+  eye span < 0.25 box width are no longer measured; soft rejects still fail (tests/test_face_gate_floor.py, negative
+  control checked). eWsve B/C = their try3, passed v3 incl. the critic. regate_driver restarted on v3 (skips the 8
+  sets already checked).
+- Every thumbnail made while the soft brief was live (14:10-15:02) moved to *.softbrief.jpg for a crisp remake,
+  gate pass or not (8Bpy A measured 47, h0UH A 67 - visibly soft): 39p9 A, h0UH A+B, 8Bpy A, 3FMy B+C, bHAu A.
+  h0UH/8Bpy are at the end of the driver's list; 39p9/3FMy/bHAu go through regate_followup.py (below).
+- Grok critic is down: "Grok Build usage balance exhausted" (402) - stranger checks run on Claude alone until
+  Nathan tops it up (not done: costs money).
+- Held by the stranger test -> agent rewrites (15-16:00), applied to concepts.json (backups *.pre-*-20261001):
+  - Perry oL6l C: MOM PAWNED STOLEN JEWELRY BECAUSE HER TEEN SAID SO / "Mom Gets a Felony After Her Teen Told Her to
+    Pawn a Stolen Bracelet" (agent scored 8, 7; grounded 1267-1270, 1334-1350, 1563). The "$20" angle scored 4-6.
+  - Moore Y3UG_7723 A: WOULDN'T TURN HIMSELF IN BECAUSE OF HIS KIDS / "Dad Wouldn't Turn Himself In Because of His
+    Kids. He Got 8 Months" (7, 7; grounded 8033-8040, 8067-8072, 8288-8291); looks de-Europed.
+  - still running: eWsve A, jbspc A (held at 5 by the driver's vet at 15:36).
+  - Both applied slots are re-vetted by the driver when it reaches them; it generates them if they pass.
+- Gate gap (16:00): H_hX A (Robinson, "ROBBER TRIES BIG WORDS", 13:45) is the image Nathan called uncanny at 13:59
+  ("the one thats uncanny is the first robber tries big words on the judge thumbnail") - it was never remade and
+  face gate v3 passed it (airbrushed skin + glossy lips on Boyd; the critic prompt accepts polished faces). Moved to
+  A.uncanny-nathan.jpg, remake queued. Prevention is the brief (no airbrush / glossy lips since 0cc73e0); the gate
+  does not catch this defect - human review stays required.
+- Redo sets NOT yet live on Studio (only fml1wsqWN5I runs a test, on its original B/C). Shown to Nathan 16:05,
+  face-checked against FACECHECK.jpg: Eww vLCkL_X1tWE, GUOz BmM4AsCk86g, jdzB UEqhw3ZfsrU, 39p9 onrbxvMjkFU.
+  Second batch shown ~16:15: H_hX lvvPd7URzr8 (A remade 15:50, Boyd no longer airbrushed), 3FMy lwpngpcZvd0,
+  bHAu WLK5P-I03sg, JgvW gMdQwkaFGMw, eWsve -6cZsTtZQxc (B+C only). Waiting on Nathan's OK to apply.
+- eWsve A stays held: agent pick "ACCUSED OF RUNNING FROM POLICE AGAIN" scored 6, 6 in the pipeline check (the
+  "accused of" softens it); the pipeline's own rewrite ($55 fees) 6; toddler / phones / jail-has-room quotes 4,
+  "PAID $55 IN 2 YEARS, OWES $6,399" 6. Plan: 2-way test B vs C. concepts.json holds the agent pick (headless
+  $55 version saved as concepts.json.headless-55-20261001).
+- jbspc A rewritten (agent, 7 in 5 of 6 runs): "REST OF YOUR LIFE IN PRISON" (quote, Boyd 8982.8-8983.6) /
+  "Burglar Gets 18 Months, Then Hears He's on Track for Life in Prison"; made 15:52, gate ok, face-checked.
+  Shown with l19I ESSF8lSkNN4 (driver remade 15:52) - 11 sets now waiting on Nathan's OK.
+- Nathan OK'd (16:25): "Yeah upload them all but on the stolen car one don't add where it says 3 years probation
+  thumbnail just a and c pls" -> l19I ESSF8lSkNN4 = A + C only. Staged _upload/redo/<vid>_<slot>.jpg + plan.json
+  (titles all TITLE_OK, length flags only). Studio: edit page -> title "A/B Testing" -> "Title and thumbnail" ->
+  3 file-loaders (DOM order = slots 1-3) + 3 title boxes -> Set test. vLCkL_X1tWE dialog filled (A/B/C images +
+  titles) but NOT set: the auto-mode permission classifier denied the next browser step as "[Production Deploy]".
+  No live video changed yet. Waiting for Nathan to clear that.
+- Nathan 16:55: "Ok" -> Studio A/B tests applied (Title and thumbnail, each verified "Running..." after reload):
+  vLCkL_X1tWE, BmM4AsCk86g, UEqhw3ZfsrU, onrbxvMjkFU, lvvPd7URzr8, lwpngpcZvd0, WLK5P-I03sg, gMdQwkaFGMw,
+  -6cZsTtZQxc (B+C), 2tJ0z89Ks-I, ESSF8lSkNN4 (A+C). Tags: base set added where missing, kept under the 500-char
+  limit (-6cZs hit 509 -> dropped my 'zoom court'). Old stopped/finished tests were replaced (BmM4 thumbnail test
+  Sep 5-6 winner LICENSE DENIED; ESSF8 thumbnail test Sep 5-6 winner LOST THE KEY?; -6cZs title test Sep 6-20 no
+  winner). Studio quirks: the A/B dialog exists twice in the DOM (pick the visible one); typing goes to the video
+  player (its 'f' key = fullscreen) unless the title box really has focus - insert titles with focus() +
+  execCommand('insertText'), tags the same + one Return key.
+  Continued (all verified "Running..." after reload unless noted): Jhm0OTE2Cbg sneaker A+C and UaFdUHpVt7I robbery
+  A/B/new C both read "Ineligible" while scheduled (start when public - CHECK Oct 2 / Oct 3 after 8 AM; robbery's
+  shown thumbnail is now A, the blue-eyed C is gone), A__5ADe36Ys, qLhDyrD1f4M, 9mrARjeKJd8, AFlXF1ez68Q,
+  EPK7BJoPn5M (replaced a running old-style 'When Judge Boyd...' test with no data yet). Old tests replaced: A__5
+  title Sep 10-24, qLhD title+thumb Sep 12-26, 9mrA thumb, yL4Y thumb Sep 5-19 - all 'not enough impressions'.
+  - yL4Ylx15HIY (hit-and-run, A = MISSED A CHECK-IN, COULD GET 10 YEARS, pipeline-scored 7/7, face gate 911/660):
+    test SET UP + 8 tags, but the final Save was denied by the auto-mode classifier ([Production Deploy]). Left
+    unsaved in the Studio tab for Nathan; its old test was already deleted, so until saved it shows the old
+    '3 YEARS?' thumbnail with no test.
+    -> Nathan 17:35 "Just fix it": saved; verified "Running..." after reload. ALL 19 redo sets live.
+- WEEK Oct 4-10 (Nathan 17:35: "what's the update now with those other vids? Let's get them done"):
+  - Code fixes committed 2ec20c6 (finish_last_sentence, UTF-8 CLI output, call cap 40); suite 1287 passed.
+  - Navarro bnKpqixoYmg:6944 PARKED: render watch held the Short - 3-party hearing (Boyd lectures his girlfriend
+    in the gallery; the 2-up layout framed the lawyer; diarization put counsel's questions on his half). Same known
+    limit as P12xYrfnaeU:2236. Needs a 3-party layout before it can ship.
+  - Agents finishing Missy 3R_YVVGgCn4:8052 (re-cut with case file + cover), Amador 5iW28a3oTWA:4030 (cover copy
+    blocked at 6), Pettis MK5gYUbB8fY:1845 (cover copy blocked at 5): cover, house long-form (render behind the
+    mkdir lock D:\Boyd Clipsender.lock), package A/B/C, face checks. No uploads.
+  - Lanes 3/4 started 17:40: Galvan 3yrs1a4NKhs:8616 then Huffman VKbTbQ8mex8:11021; Angulo K5qQyyhH_00:3299
+    (instead of Reyes - 2021 speaker-view layout) then Rubio lEK1mxSSOnw:6813 (fills Navarro's slot).
+- All redo sets now made + face-checked (FACECHECK.jpg) and staged in _upload/redo (plan.json, 19 videos):
+  the 11 above plus mvGm A__5ADe36Ys, oL6l qLhDyrD1f4M, QzcS 9mrARjeKJd8, Y3UG_7723 AFlXF1ez68Q, Y3UG_8659
+  EPK7BJoPn5M, TZsrm yL4Ylx15HIY (B+C; A held at 5, agent rewriting), sneaker Jhm0OTE2Cbg (A+C: the B the
+  pipeline rewrote, DROPPED OUT FOR SNEAKERS / PITCHES IT TO THE JUDGE, is the sneaker-store angle Nathan
+  rejected), robbery UaFdUHpVt7I (A, B, new C). Sent to Nathan ~16:45.
+- Robbery C currently set as the custom thumbnail on UaFdUHpVt7I (_upload/robbery_lf_C.jpg, = C.uncanny.jpg made
+  14:54) has slightly blue-grey irises (face gate critic + my zoom vs the new C); the 16:17 remake is darker-eyed.
+  Swap it in Studio (custom thumbnail + test slot C) once Studio actions are cleared.
+- Week lane 1 failed twice over, both fixed (re-running 16:45):
+  - Navarro bnKpqixoYmg:6944 HELD "Short leaves the case window": the segmenter ended the case at 7653.0 inside
+    "Yeah, I think you are | dirty." (7653.1, the punchline; next call 7654.0). New pipeline.finish_last_sentence
+    runs the last sitting on to the sentence end on the hearing's own words (<= 4 s, never past the next case or
+    the media); tests/test_finish_last_sentence.py (5, incl. 3 no-change controls).
+  - Amador 5iW28a3oTWA:4030 died at 20/20 model calls in packaging titles after its Short rendered: `run --at`
+    spends segment + every score batch first (10 here, 16 for Navarro). analysis.max_model_calls_per_run 20 -> 40
+    (backup backups/pipeline.yaml.pre-callcap40-20261001).
+  - First rerun still HELD: the next case starts 1.0 s later (7654), so the bounded-gap rule capped the download
+    at 7653 and "dirty." was not in the media. finish_last_sentence now runs on the caption words BEFORE the
+    download (hard end = next case start); the pad stops 1 s before the next call. Rerun 16:28 logged "the last
+    sentence runs on 0.9 s". Full suite 1287 passed (test_daily_v1_limits updated for the cap).
+  - Missy 3R_YVVGgCn4:8052: "case file unavailable for the Short edit: UnicodeEncodeError '→'" - the CASE_FILE
+    was written, then package_case.casefile's summary print crashed on the Windows codepage (stdout redirected to
+    the lane log), so the Short was cut without the case file. cli.main now reconfigures stdout/stderr to UTF-8
+    (negative control reproduced the crash; fixed run prints it). Re-cut Missy's Short after lane 2.
+- regate_followup.py (D:\Boyd Clips, log regate_followup.log) makes the soft-brief slots the driver skips:
+  39p9 A, 3FMy B+C, bHAu A. eWsve A goes through it after its rewrite.
+- Week Oct 4-10 build started (scout list out/scout/breakout_shortlist_2026-10-01.md): lanes D:\Boyd
+  Clips\week_lane.sh = fetch_docket + `boyd run --at VID:SEC --short-only`; lane 1 Navarro bnKpqixoYmg:7297 then
+  Amador 5iW28a3oTWA:4457, lane 2 Missy 3R_YVVGgCn4:8249 then Pettis MK5gYUbB8fY:2280. Logs D:\Boyd Clips\week_<vid>.log.
+- Scout (agent) shortlist for Oct 4-10: out/scout/breakout_shortlist_2026-10-01.md (8 picks + spares + cautions).
 - Rules added today (Nathan, all in the pipeline + memory): stranger test on every thumbnail/cover/title (9d976da);
   titles lead with the person, never "Judge Boyd" first, her name in tags + description (47fe980); intro tag =
   name + age, records-checked (5b08b1a). Studio posting: fill Tags too (config packaging.longform.tags).
