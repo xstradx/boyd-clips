@@ -994,7 +994,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
 # from (Of3WRJrWw0U:6925 opened on "This is why you're going in custody."
 # without "You are extremely high today." until Nathan forced it with --hook);
 # rival examples are evidence only, listed last.
-EDIT_VERSION = "brain-edit-2026-09-29-v22-lookahead"
+EDIT_VERSION = "brain-edit-2026-10-01-v23-short-answer"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1836,7 +1836,21 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                     and (text.endswith("?") or bool(_QUESTION_START.match(text)))
                     and not (_DANGLING.search(text) or _SETUP_END.search(text)) and len(text.split()) >= 3)
 
-        while len(order) > 1 and _bad_ending(lines[order[-1]].text) and not loop_question(order[-1]):
+        # A short answer to the question right before it is the payoff, not a
+        # fragment: h0UH9b8ymco:11381 (2026-10-01) - Boyd: "What are the results
+        # going to be?" / him: "Dirty, man." The under-3-words rule trimmed the
+        # answer, then the question, and the Short ended on the set-up.
+        def short_answer(k: int) -> bool:
+            text = lines[k].text.strip()
+            p = k - 1
+            return (p in story and p >= 0 and lines[p].window == lines[k].window
+                    and lines[p].text.strip().endswith("?") and lines[k].start - lines[p].end <= 4.0
+                    and _line_speaker(lines[k], speakers) not in ("unknown", _line_speaker(lines[p], speakers))
+                    and not text.endswith("?") and not _QUESTION_START.match(text)
+                    and not (_DANGLING.search(text) or _FRAGMENT_END.search(text) or _SETUP_END.search(text)))
+
+        while (len(order) > 1 and _bad_ending(lines[order[-1]].text) and not loop_question(order[-1])
+               and not short_answer(order[-1])):
             story.discard(order.pop())
         d = dur(story) + (dur(set(cold)) if cold else 0.0)
         spans = ([dur(set(cold))] if cold else []) + stretches(story)
@@ -1878,7 +1892,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         last_text = lines[order[-1]].text.strip()
         if _DANGLING.search(last_text):
             problems.append(f"the cut ends mid-choice on '{last_text[-40:]}' - finish the thought")
-        elif _FRAGMENT_END.search(last_text) or len(last_text.split()) < 3:
+        elif (_FRAGMENT_END.search(last_text) or len(last_text.split()) < 3) and not short_answer(order[-1]):
             # captions without punctuation hide sentence ends (bHAuH5U4NYI:8338
             # ended on "and you can't")
             problems.append(f"the cut ends on a fragment '{last_text[-40:]}' - end on a complete statement")
