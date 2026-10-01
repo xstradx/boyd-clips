@@ -674,16 +674,19 @@ def check_cold_open_slide(plan: dict, n: Notes):
     # The hook shows both of them (Nathan 2026-10-01: "in the begginging intro it only shows the judge and not him i
     # think thats a bad opening"): a cold open no two-shot covers gets one, settled before its first frame.
     covered = any(r[0] <= c0 - 0.5 and r[1] >= c1 for r in plan.get("two_shots", []))
-    in_react = any(r[0] < c1 and c0 < r[1] for r in plan.get("react", []))
-    if not covered and not in_react:
-        # house_longform drops a two-shot that touches a react range: a react running into the hook ends where it starts
-        for r in list(plan.get("react", [])):
-            if r[0] < c0 - 0.6 < r[1]:
-                r[1] = round(c0 - 0.6, 2)
-                n.changes.append(f"react {r[:2]} now ends at the cold open's two-shot")
-                if r[1] - r[0] < 2.0:
-                    plan["react"].remove(r)
+    if not covered:
         a, b = round(max(plan["edit"][0], c0 - 0.6), 2), round(min(plan["edit"][1], c1 + 0.4), 2)
+        # house_longform drops a two-shot that touches a react range (full screen on him), so a react gives way
+        # around the hook and keeps what is left on either side. A hook inside a react used to be left alone and
+        # opened on him only (h0UH9b8ymco:11381, 2026-10-01: react 12229.6-12252.5 around the dirty-test hook).
+        for r in list(plan.get("react", [])):
+            if r[0] < b and a < r[1]:
+                plan["react"].remove(r)
+                kept = [p for p in ([r[0], a, *r[2:]], [b, r[1], *r[2:]]) if p[1] - p[0] >= 2.0]
+                plan["react"].extend(kept)
+                n.changes.append(f"react {r[:2]} gives way to the cold open's two-shot [{a}, {b}]: "
+                                 f"now {[p[:2] for p in kept] or 'dropped'}")
+        plan.get("react", []).sort()
         for r in [r for r in plan.get("two_shots", []) if r[0] <= b and a <= r[1]]:  # merge with any it touches
             a, b = min(a, r[0]), max(b, r[1])
             plan["two_shots"].remove(r)
@@ -748,6 +751,9 @@ def fix_overlay_times(plan: dict, n: Notes):
     plan["overlays"] = kept
 
 
+BRACKET_SLIDE_S = 3.5          # a bracket this soon after its line still reads as the same moment
+
+
 def fix_brackets(plan: dict, n: Notes):
     """Brackets need the defendant full screen with a steady face: inside a react range (added or widened here),
     never in the Zoom full-court view, never after they leave. (The solver also crashes on brackets whose person is
@@ -760,16 +766,34 @@ def fix_brackets(plan: dict, n: Notes):
             continue
         a, b = o["at"], o["at"] + o["dur"]
         what = f"brackets {o['payload'][1]!r} at {a}"
-        if in_fullcam(plan, a, b) or in_defendant_off(plan, a, b) or (leaves is not None and b > leaves):
+
+        def unsteady(a, b):
+            return in_fullcam(plan, a, b) or in_defendant_off(plan, a, b) or (leaves is not None and b > leaves)
+
+        def taken(w):
+            return in_page(plan, *w, pad=0.5) or any(overlaps(*w, t[0], t[1]) for t in plan["two_shots"])
+
+        if unsteady(a, b):
             n.dropped.append(f"{what}: the defendant's face is not steady on screen there (full-court view, tile "
                              "black or gone)")
             continue
+        want = (round(a - 0.5, 2), round(b + 0.5, 2))
+        if taken(want) and not any(r[0] <= a - 0.3 and b + 0.3 <= r[1] for r in plan["react"]):
+            # A two-shot holds that second - most often the cold open's, which shows both faces. Just after it,
+            # still within BRACKET_SLIDE_S, reads as the same moment (h0UH9b8ymco:11381, 2026-10-01: 'DIRTY' at his
+            # admission sat under the hook's two-shot and the plan blocked).
+            ends = [t[1] for t in plan["two_shots"] if overlaps(*want, t[0], t[1])]
+            a2 = round(max(ends) + 0.5, 2) if ends else None
+            w2 = (round(a2 - 0.5, 2), round(a2 + o["dur"] + 0.5, 2)) if ends else None
+            if ends and a2 - a <= BRACKET_SLIDE_S and not taken(w2) and not unsteady(a2, a2 + o["dur"]):
+                n.changes.append(f"{what}: a two-shot holds that second; moved to {a2}")
+                o["at"], a, b, want = a2, a2, a2 + o["dur"], w2
+                what = f"brackets {o['payload'][1]!r} at {a}"
+            else:
+                n.dropped.append(f"{what}: needs the defendant full screen but a two-shot or a page is there")
+                continue
         if any(r[0] <= a - 0.3 and b + 0.3 <= r[1] for r in plan["react"]):
             kept.append(o)
-            continue
-        want = (round(a - 0.5, 2), round(b + 0.5, 2))
-        if in_page(plan, *want, pad=0.5) or any(overlaps(*want, t[0], t[1]) for t in plan["two_shots"]):
-            n.dropped.append(f"{what}: needs the defendant full screen but a two-shot or a page is there")
             continue
         touching = [r for r in plan["react"] if overlaps(want[0], want[1], r[0], r[1])]
         if touching:

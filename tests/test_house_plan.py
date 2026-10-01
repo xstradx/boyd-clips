@@ -736,3 +736,42 @@ def test_cuts_leave_a_stretch_and_its_captions_out():
     assert all(b <= 99.5 or a >= 111.0 for a, b in cut["segs"])
     assert cut["dur"] < plain["dur"]
     assert hp.caption_model(base_plan(cuts=[]), WORDS, SPEAKERS)["segs"] == plain["segs"]
+
+
+def test_a_cold_open_without_a_two_shot_gets_one():
+    plan = base_plan(cold_open=[150.0, 154.0], two_shots=[], react=[])
+    n = hp.Notes()
+    hp.check_cold_open_slide(plan, n)
+    assert [r[:2] for r in plan["two_shots"]] == [[149.4, 154.4]]
+
+
+def test_a_react_around_the_cold_open_gives_way_to_both_faces():
+    """h0UH9b8ymco:11381 (2026-10-01): the hook sat inside a react hold on him, the guard skipped it, and the
+    renderer would have opened on his face alone. The react keeps its parts on either side."""
+    plan = base_plan(cold_open=[150.0, 154.0], two_shots=[], react=[[140.0, 165.0, "hold"], [152.0, 153.5, "tiny"]])
+    n = hp.Notes()
+    hp.check_cold_open_slide(plan, n)
+    assert [r[:2] for r in plan["two_shots"]] == [[149.4, 154.4]]
+    assert [r[:2] for r in plan["react"]] == [[140.0, 149.4], [154.4, 165.0]]
+    assert all(r[2] == "hold" for r in plan["react"])
+
+
+def test_a_bracket_under_the_cold_open_two_shot_slides_just_past_it():
+    """h0UH9b8ymco:11381 (2026-10-01): 'DIRTY' at his admission sat under the hook's two-shot (both faces) and the
+    plan blocked. Just after the two-shot, on him full screen, it still reads as the same moment."""
+    br = {"kind": "brackets", "at": 152.5, "dur": 2.5, "said_at": 152.5, "payload": ["defendant", "DIRTY"]}
+    plan = base_plan(cold_open=[150.0, 154.0], react=[[145.0, 165.0, "hold"]], overlays=[br])
+    n = hp.Notes()
+    hp.check_cold_open_slide(plan, n)
+    hp.fix_brackets(plan, n)
+    assert plan["overlays"] and plan["overlays"][0]["at"] == 154.9 and not n.dropped
+    assert any(r[0] <= 154.6 and 157.7 <= r[1] for r in plan["react"])     # on him, full screen
+
+
+def test_a_bracket_too_far_before_the_two_shot_ends_is_dropped():
+    br = {"kind": "brackets", "at": 150.0, "dur": 2.0, "said_at": 150.0, "payload": ["defendant", "X"]}
+    plan = base_plan(cold_open=[148.0, 156.0], react=[[140.0, 170.0, "hold"]], overlays=[br])
+    n = hp.Notes()
+    hp.check_cold_open_slide(plan, n)
+    hp.fix_brackets(plan, n)
+    assert not plan["overlays"] and any("two-shot" in d for d in n.dropped)
