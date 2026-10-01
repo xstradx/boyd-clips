@@ -1066,12 +1066,67 @@ def check_intro_sources(intro: dict, words: list[dict], plan: dict, n: Notes):
     intro["_source_check"] = results
 
 
+_ONES = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+                                     "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if i > 1}
+
+
+def _years(s: str) -> int | None:
+    s = s.lower().replace("-", " ").split()
+    if not s:
+        return None
+    if s[0].isdigit():
+        return int(s[0])
+    n = _TENS.get(s[0], _ONES.get(s[0]))
+    if n is not None and n >= 20 and len(s) > 1 and s[1] in _ONES:
+        n += _ONES[s[1]]
+    return n
+
+
+def heard_defendant(words: list[dict]) -> tuple[list[str], int | None]:
+    """The defendant's name as the court reads it on the record ("are you Josue Torres Ramirez?", "State of Texas
+    versus ...") - candidates, longest first - and the age they give ("how old are you? 20 years old")."""
+    text = " ".join(str(w["w"]) for w in words)
+    names = re.findall(r"\b(?:are you|versus|vs\.?) +((?:[A-Z][A-Za-z'\-]+ ){1,3}[A-Z][A-Za-z'\-]+)", text)
+    names = sorted(dict.fromkeys(names), key=lambda x: -len(x.split()))
+    m = re.search(r"how old are you\W+(?:i'm |i am )?(\d{1,2}|[a-z]+(?:[- ][a-z]+)?) +years? old", text, re.I)
+    return names, (_years(m.group(1)) if m else None)
+
+
+def find_defendant(words: list[dict], date: str) -> tuple[dict | None, str]:
+    """Name + age for the intro tag (Nathan 2026-10-01: "in the beggening where it boxes their face and says 'the
+    defendant' on the side you should always put their name and age"): the name read on the record, its spelling
+    and the age confirmed by boydclips.records.confirm_defendant. (record or None, why not)."""
+    names, age = heard_defendant(words)
+    if not names:
+        return None, "no name read on the record (\"are you ...\" / \"versus ...\") in the span"
+    try:
+        day = dt.datetime.strptime(date, "%B %d, %Y").date()
+    except ValueError:
+        return None, f"no hearing date ({date!r}) to compute the age"
+    from boydclips import records
+    try:
+        for heard in names[:4]:
+            rec = records.confirm_defendant(heard, day, age)
+            if rec:
+                return {**rec, "heard": heard, "age_heard": age}, ""
+    except Exception as exc:  # noqa: BLE001 - the county site is down or walled: the tag waits for a person
+        return None, f"records lookup failed ({type(exc).__name__}: {exc})"[:300]
+    return None, (f"no single jail record matches {names[:4]}" + (f" at age {age}" if age is not None else "")
+                  + " - check the spelling by hand")
+
+
 def check_intro_name(intro: dict, n: Notes):
     """The tag shows a real name only when name_verified is true, and that is set by hand with the record that proves
     the spelling: intro.name_record {"name", "source"} (house_prep does not look names up; nothing writes it)."""
     if not intro.get("name_verified"):
+        n.warnings.append("REVIEW-REQUIRED: the intro tag says THE DEFENDANT, not the name and age ("
+                          f"{intro.get('name_lookup') or 'no name record'}) - add intro.name, age, name_verified and "
+                          "name_record {name, source} once the spelling is checked")
         return
     rec = intro.get("name_record") or {}
+    if not isinstance(intro.get("age"), int) or not 14 <= intro["age"] <= 99:
+        n.warnings.append(f"REVIEW-REQUIRED: the intro tag has the name but no age ({intro.get('age')!r})")
     if not (str(rec.get("name", "")).strip() and str(rec.get("source", "")).strip()):
         n.blockers.append("intro.name_verified is true but intro.name_record has no name + source (the record that "
                           "proves the spelling) - add it or set name_verified false")
@@ -1512,6 +1567,7 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
     verified = bool(rec.get("name") and rec.get("source"))       # only a record-checked spelling goes on the tag
     plan["intro"] = {
         "date": date, "name": rec.get("name", "") if verified else "", "name_verified": verified,
+        "age": rec.get("age") if verified else None,
         "vo_script": " ".join(it["vo_script"].split()),
         "beats": {k: it["beats"][k].strip() for k in BEATS},
         "file_lines": [[x["key"] or None, x["text"].upper()] for x in it["file_lines"]],
@@ -1525,6 +1581,8 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
     }
     if verified:
         plan["intro"]["name_record"] = rec
+    elif prep.get("name_lookup"):
+        plan["intro"]["name_lookup"] = prep["name_lookup"]
     return plan
 
 
@@ -1927,9 +1985,10 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     add("")
     add("INTRO (tools/house_intro.py)")
     if it["name_verified"]:
-        add(f"  date {it['date']}; tag: {it['name']} (verified against {it.get('name_record', {}).get('source')})")
+        add(f"  date {it['date']}; tag: {it['name']}, AGE {it.get('age')} (verified against "
+            f"{it.get('name_record', {}).get('source')})")
     else:
-        add(f"  date {it['date']}; tag: THE DEFENDANT (name_verified false: no record supplied)")
+        add(f"  date {it['date']}; tag: THE DEFENDANT (name_verified false: {it.get('name_lookup') or 'no record'})")
     add(f"  narration (~{info.get('vo_est', 0):.1f} s estimated at {VO_WPS} words/s):")
     add(f"    \"{it['vo_script']}\"")
     add("  beats: " + ", ".join(f"{k}={it['beats'].get(k)}" for k in BEATS))
@@ -2112,6 +2171,9 @@ def main(argv=None) -> int:
     speaker_rows = load_json(repo_path(prep["speakers_words"]))
     spk = Speakers(speaker_rows)
     date = case_date(prep, house)
+    if not (prep.get("name_record") or {}).get("name"):
+        prep["name_record"], prep["name_lookup"] = find_defendant(words, date)
+        LOG.info("intro tag: %s", prep["name_record"] or f"THE DEFENDANT ({prep['name_lookup']})")
     transcript, _ = transcript_for_brain([dict(x) for x in words], spk)
     extra_names = case_name_terms(prep)
 

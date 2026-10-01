@@ -238,6 +238,39 @@ def custody_status(name: str) -> dict[str, Any]:
     return {"query": name, "total_hits": res["total"], "people": people}
 
 
+def confirm_defendant(heard: str, on: date, age: int | None = None) -> dict[str, Any] | None:
+    """The record-checked spelling and age of a defendant whose name the court read on the record, for the
+    house long-form's intro tag (Nathan 2026-10-01: "you should always put their name and age").
+
+    Bexar jail search (no CAPTCHA). Accepted only when exactly ONE person (SONumber) carries every heard name
+    word and - when the hearing states an age - is that age on the hearing day; anything else returns None and
+    the tag stays THE DEFENDANT. The date of birth never leaves this function: only the age is returned."""
+    toks = [t.upper() for t in re.findall(r"[A-Za-z]+", heard) if len(t) > 1]
+    if len(toks) < 2:
+        return None
+    people: dict[str, tuple[str, int]] = {}
+    for query in dict.fromkeys((" ".join(toks), f"{toks[0]} {toks[-1]}")):
+        for h in jail_search(query, size=200)["hits"]:
+            name = str(h.get("defendantName") or "").upper()
+            dob = str(h.get("defendantDOB") or "")[:10]
+            if not re.match(r"\d{4}-\d{2}-\d{2}$", dob) or not set(toks) <= set(re.findall(r"[A-Z]+", name)):
+                continue
+            y, m, d = (int(x) for x in dob.split("-"))
+            years = on.year - y - ((on.month, on.day) < (m, d))
+            if (age is not None and years != age) or not 14 <= years <= 99:
+                continue
+            people.setdefault(str(h.get("defendantSONum")), (name, years))
+        if people:
+            break
+    if len(people) != 1:
+        return None
+    so, (name, years) = next(iter(people.items()))
+    last, _, first = name.partition(",")
+    full = " ".join(f"{first} {last}".split()).title() if first.strip() else name.title()
+    return {"name": full, "age": years,
+            "source": f"Bexar County jail search (SO {so}): the name read on the record, age {years} on {on:%Y-%m-%d}"}
+
+
 # ------------------------------------------------------------ jail activity
 
 _CSV_KINDS = {"bookings": "JABookings_", "releases": "JAReleases_"}

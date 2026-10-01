@@ -775,3 +775,58 @@ def test_a_bracket_too_far_before_the_two_shot_ends_is_dropped():
     hp.check_cold_open_slide(plan, n)
     hp.fix_brackets(plan, n)
     assert not plan["overlays"] and any("two-shot" in d for d in n.dropped)
+
+
+# Nathan 2026-10-01: "in the beggening where it boxes their face and says 'the defendant' on the side you should
+# always put their name and age"
+def _w(text):
+    return [{"t": float(i), "e": i + 0.5, "w": tok} for i, tok in enumerate(text.split())]
+
+
+def test_the_name_and_age_are_read_from_the_record_call():
+    w = _w("Court is calling 2021 CR 3272, State of Texas versus Josue Ramirez. Okay, and are you Josue Torres "
+           "Ramirez? Yes, Your Honor. All right, how old are you? Twenty-one years old.")
+    names, age = hp.heard_defendant(w)
+    assert names[0] == "Josue Torres Ramirez" and "Josue Ramirez" in names and age == 21
+
+
+def test_find_defendant_takes_the_record_spelling_or_says_why_not(monkeypatch):
+    from boydclips import records
+    calls = []
+
+    def confirm(heard, day, age):
+        calls.append((heard, str(day), age))
+        return {"name": "Josue Torres Ramirez", "age": 20, "source": "jail"} if heard == "Josue Torres Ramirez" else None
+
+    monkeypatch.setattr(records, "confirm_defendant", confirm)
+    w = _w("are you Josue Torres Ramirez? Yes. how old are you? 20 years old")
+    rec, why = hp.find_defendant(w, "AUGUST 14, 2023")
+    assert rec["name"] == "Josue Torres Ramirez" and rec["age"] == 20 and not why
+    assert calls[0] == ("Josue Torres Ramirez", "2023-08-14", 20)
+    monkeypatch.setattr(records, "confirm_defendant", lambda *a: None)
+    rec, why = hp.find_defendant(w, "AUGUST 14, 2023")
+    assert rec is None and "no single jail record" in why
+
+
+def test_a_tag_without_the_name_or_age_is_flagged():
+    it = good_intro()
+    it.update(name="", name_verified=False, name_lookup="records lookup failed (CaptchaWall)")
+    n = hp.Notes()
+    hp.check_intro_name(it, n)
+    assert any("THE DEFENDANT" in w and "CaptchaWall" in w for w in n.warnings)
+    it.update(name="JOHN EXAMPLE", name_verified=True, name_record={"name": "John Example", "source": "jail"}, age=None)
+    n2 = hp.Notes()
+    hp.check_intro_name(it, n2)
+    assert any("no age" in w for w in n2.warnings) and not n2.blockers
+
+
+def test_confirm_defendant_needs_one_person_with_that_age_and_keeps_the_dob_private(monkeypatch):
+    from datetime import date
+    from boydclips import records
+    hits = [{"defendantName": "RAMIREZ, JOSUE TORRES", "defendantDOB": "2002-12-30T00:00:00-06:00", "defendantSONum": "1"},
+            {"defendantName": "RAMIREZ, JOSUE", "defendantDOB": "1980-11-17T00:00:00-06:00", "defendantSONum": "2"}]
+    monkeypatch.setattr(records, "jail_search", lambda q, size=25, offset=0: {"total": 2, "hits": hits})
+    rec = records.confirm_defendant("Josue Torres Ramirez", date(2023, 8, 14), 20)
+    assert rec["name"] == "Josue Torres Ramirez" and rec["age"] == 20 and "2002" not in str(rec)
+    assert records.confirm_defendant("Josue Torres Ramirez", date(2023, 8, 14), 35) is None   # wrong age
+    assert records.confirm_defendant("Josue Ramirez", date(2023, 8, 14), None) is None        # two people

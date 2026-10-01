@@ -430,6 +430,11 @@ def text(frame, s, font, xy, color, alpha=1.0, anchor="la", glow=None):
 KEYCLICKS = []
 
 
+# the freeze tag beside the boxed face: the record-checked name and the age, else THE DEFENDANT
+TAG = ((IN["name"].upper(), f"AGE {IN['age']}" if IN.get("age") else "") if IN.get("name_verified")
+       else ("THE DEFENDANT", ""))
+
+
 def typed_tag(frame, s, t0, t, xy, bg=(12, 12, 12), fg=(255, 255, 255), size=62, rate=22, record=True):
     """A bold typewriter tag that types on; returns its width."""
     n = int(max(0, t - t0) * rate)
@@ -494,9 +499,15 @@ def draw(t, live):
         brackets(d, (fx - bw, fy - bw * 1.25, fx + bw, fy + bw * 1.1), RED, c((t - T["freeze"] - 0.08) / 0.1), 70, 9)
         ta = T["freeze"] + 0.25
         if t >= ta:
-            s_ = (IN["name"].upper() if IN.get("name_verified") else "THE DEFENDANT")
+            s_, age = TAG
             full = F(MONOB, 62).getlength(s_)
-            typed_tag(f, s_, ta, t, (fx - bw - 80 - full, fy - 40))
+            x = fx - bw - 80 - full
+            if x < 60:                                   # a long name: beside the face on the right instead
+                x = min(fx + bw + 80, W - 60 - full)
+            x = max(60, x)
+            typed_tag(f, s_, ta, t, (x, fy - 40))
+            if age:                                      # Nathan 2026-10-01: "always put their name and age"
+                typed_tag(f, age, ta + len(s_) / 22 + 0.15, t, (x, fy + 64), size=48)
         return f
     if t < T["card"]:
         f = desk_view(t).convert("RGBA")
@@ -613,7 +624,7 @@ for k_ in ("hl1", "hl2"):
         put(mk, T[k_], 0.18)
 key = soft(load(str(SFX / "sfx_type.mp3"))[: int(SR * 0.09)] * np.linspace(1, 0, int(SR * 0.09)) ** 0.6, SR)
 rng2 = np.random.default_rng(4)
-for t0, s_ in ((T["freeze"] + 0.25, (IN["name"].upper() if IN.get("name_verified") else "THE DEFENDANT")),):
+for t0, s_ in ((T["freeze"] + 0.25, TAG[0]), (T["freeze"] + 0.25 + len(TAG[0]) / 22 + 0.15, TAG[1])):
     for i, ch in enumerate(s_):
         if ch != " ":
             put(key, t0 + i / 22, 0.08 * rng2.uniform(0.7, 1.1))
