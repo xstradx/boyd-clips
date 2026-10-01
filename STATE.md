@@ -40,12 +40,55 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   caption "Act of rebellion." fixed.
 - SCHEDULED (Nathan: "post the short at 12 pm and the long form at 6 pm"):
   - Short uXE5ws9JrTU "He Bought a Stolen Car From Kids in an Instagram Group Chat", public Oct 1 2026 12:00 PM,
-    cover "BOUGHT IT FROM KIDS" (the brain's "TWO FELONIES AT 18" failed the click check; copy rewritten, PENDING +
-    manifest fingerprints updated, backups *.bak-twofelonies), checked after reload. Description links the long-form.
+    cover "KNEW THE CAR WAS STOLEN" (Nathan: "bought it from kids is weak and not context"; the brain's "TWO FELONIES
+    AT 18" had failed the click check; PENDING + manifest fingerprints updated, backups *.bak-twofelonies and
+    short_cover.boughtitfromkids.jpg), checked after reload. Description links the long-form.
   - Long-form 5ETics0XJ5E "He Told Judge Boyd He Knew the Car Was Stolen When He Bought It", public Oct 1 2026 6:00 PM,
     Test & Compare title+thumbnail A/B/C (B "18, Two Felonies, No Diploma, and He Quit School Over Wearing Slides",
     C "He Bought a Stolen Car From Minors on Instagram"), monetization on with mid-rolls, ads "None of the above".
   - TODO after 6 PM: set the Short's Related video to 5ETics0XJ5E (the picker lists only public videos).
+- Two more full packages (Nathan: "make 2 more videos from begging to end the whole package"; NOT to post without his OK):
+  - Sneaker dropout h0UH9b8ymco:11381: Short rendered, but it ENDED ON BOYD'S SET-UP ("Tell the truth, shame the
+    devil") with his answer "Dirty, man." cut off. Cause measured: payoff_editor's under-3-words fragment rule
+    trimmed the answer, then the question. Fixed (b4a200d, EDIT_VERSION v23, tests/test_audit_editor_short_answer.py
+    fails on the old code); Short to be re-cut with --revisit-reason after its house plan finishes.
+    Thumbnails: A `DRUG TEST? "DIRTY, MAN"` (was "DIRTY, MAN" alone; concepts.json.bak-dirtyman) stranger 7/10;
+    C rewritten by the pipeline to "JUDGE DOUBLED HIS PROBATION" (State asked 2, Boyd gave 4: 11638/12159/12360;
+    old C.2yearsbecame4.jpg) stranger 7/10, regenerated + shown; B HELD - Nathan rejected "BEST SNEAKER STORE /
+    IN THE WORLD" ("if there was person that's never seen a court clip before they should be able to understand
+    what the video is AND want to watch it" ... "remember that for this and the other thumbnails"); two pipeline
+    rewrites (6/10, backstory) and my "NO MONEY FOR A STORE? / BUT I HAD SHOES" (4/10) all failed -> plan an A/C
+    2-way test. Stranger test now gates every A/B/C before credits (9d976da). Cover waits for the re-cut (the
+    pipeline itself held "4 YEARS PROBATION": the Short never shows it).
+  - Grok critic DOWN: "Grok Build usage balance exhausted" (HTTP 402) - checks run on Claude alone until it refills.
+    UPDATE 12:40: Short RE-CUT by the fixed editor (old folder in out/review/_superseded/...v1-ended-on-setup):
+    67 s, ends on "Dirty, man.", render_watch ok, sent. Cover: the pipeline held its own "4 YEARS DEFERRED"
+    (jargon); replaced with "ADMITS HE'LL FAIL DRUG TEST" + Short title "He Told the Judge His Drug Test Would
+    Come Back Dirty" (critic 7/7; backups *.bak-4yearsdeferred), generated + sent. Long-form plan: cold open now
+    both faces (ab4fed2), DIRTY bracket moved to 12247.18, intro tag JOSUE TORRES RAMIREZ / AGE 20 (5b08b1a),
+    marked reviewed; RENDERED 12:52: D:\Boyd Clips\sneaker_longform_2023-08-14.mp4 (641.2 s, -14.2 LUFS). Frames
+    checked: cold open both faces throughout, sting, JOSUE TORRES RAMIREZ / AGE 20 tag, highlighted paper, judge
+    tag, report pages, two-shot through the admission, DIRTY bracket at 483 s, end card. Opening 40 s sent
+    (D:\Boyd Clips\phone\sneaker_longform_opening_40s.mp4). Package = Short + cover + long-form + A/C (B held).
+    READY LOCALLY - not posted (needs Nathan's OK).
+  - 9-year robbery deal 8BpyYIAS6b8:2532: Short 83 s, loops "I will tell you this" -> "You're lucky ... nine
+    years" hook, render_watch ok, sent (phone copy D:\Boyd Clips\phone\robbery_short_2532_phone.mp4 - the full
+    file is 30.1 MB, over the 30 MB phone limit). Its case package CRASHED mid-run (ImportError TITLE_LEAD: I
+    edited package_case.py while the run was live) so no house plan was made; `boyd house ... --stage all` started
+    12:35 (D:\Boyd Clips\house_8Bpy_2532.log). A/B/C generated + sent, stranger 7/7/7: A "ASKED THE JUDGE FOR 7
+    YEARS" (rewritten from "LUCKY TO GET 9 YEARS"), B "BEGGED FOR PROBATION / GOT 9 YEARS" (real deputy frame), C
+    "ROBBED DRUG DEALERS / JUDGE GAVE THEM $0" (rewritten). Cover: pipeline held "9 YEARS" (5/10) -> "ROBBED DRUG
+    DEALERS AT GUNPOINT" (7/10; stipulations: co-defendants pointed handguns, deadly-weapon finding; he says he had
+    no gun himself, so no "pulled a gun"), generated + sent. Short title "Man Gets 9 Years in Prison for Armed
+    Robbery of Drug Dealers". Defendant called as "Jacob Christian ..." - name tag via the new lookup at plan time.
+- Rules added today (Nathan, all in the pipeline + memory): stranger test on every thumbnail/cover/title (9d976da);
+  titles lead with the person, never "Judge Boyd" first, her name in tags + description (47fe980); intro tag =
+  name + age, records-checked (5b08b1a). Studio posting: fill Tags too (config packaging.longform.tags).
+- DONE (Nathan OK'd "Change it now"): handcuffs long-form LrORjaboxjI title A -> "20-Year-Old Handcuffed in the
+  Middle of His Hearing". Editing the title deleted the running test; re-created Title and thumbnail A/B/C (same
+  _upload/handcuffs_lf A/B/C.jpg, titles B/C unchanged) + tags; after reload both read "Running...", tags 8 chips.
+  Stolen-car long-form 5ETics0XJ5E: tags added (8 chips, verified after reload); its A/B test reads "Ineligible"
+  while scheduled - CHECK after 6 PM that it runs (with the Related-video TODO). Neither upload had tags before.
 
 ## House long-form pipeline (2026-09-30; spec/HOUSE_EDIT.md)
 - GOAL (Nathan 2026-09-30): "when it runs and makes a video by yourself I need to make sure it's good" - fix the
