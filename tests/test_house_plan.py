@@ -864,6 +864,6 @@ def test_a_report_page_around_the_cold_open_gives_way_to_both_faces():
     plan = base_plan(cold_open=[150.0, 154.0], two_shots=[[149.4, 154.4, "hook"]], react=[], pages=[page])
     n = hp.Notes()
     hp.check_cold_open_slide(plan, n)
-    assert [(p["on"], p["off"]) for p in plan["pages"]] == [(140.0, 148.8), (155.0, 168.0)]
+    assert [(p["on"], p["off"]) for p in plan["pages"]] == [(140.0, 148.2), (155.6, 168.0)]
     assert plan["pages"][0]["spans"] == [[140.0, 144.0], [146.0, 148.0]]
     assert plan["pages"][1]["spans"] == [[158.0, 160.0], [163.0, 166.0]] and "continued" in plan["pages"][1]["subtitle"]

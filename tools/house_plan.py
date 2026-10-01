@@ -63,6 +63,7 @@ GIVEN_NAMES = ROOT / "config" / "given_names.txt"
 # Mirrors of tools/house_longform.py (read from its code 2026-09-29): silence trim, frame rate, the solver's page pad
 GAP, KEEP, FPS = 1.0, 0.3, 30
 PAGE_PAD = 0.6
+COLD_PAGE_GAP = 1.2          # a report page's edge vs the cold open's two-shot (page fade + 0.45 s slide)
 MIN_DUR = 2.5
 MAX_SHIFT = 4.0
 TRIM_EDGE_DB = -50.0          # new plans: the renderer moves cut edges out of speech the transcript missed (house_trim)
@@ -689,12 +690,14 @@ def check_cold_open_slide(plan: dict, n: Notes):
     # A report page wins over a two-shot in the renderer: the page splits around the hook, its readings before and
     # after kept (8BpyYIAS6b8:2532, 2026-10-01: the cocaine hook opened on the RESTITUTION CLAIMS page, Boyd small).
     for p in list(plan.get("pages", [])):
-        if p["on"] < b + PAGE_PAD - 1e-6 and a - PAGE_PAD + 1e-6 < p["off"]:      # touching edges are clear
+        # COLD_PAGE_GAP: the page's fade and the two-shot's 0.45 s slide must not meet (at a 0.6 s gap the
+        # renderer's QC refused 4 frames of "page x divider", 8BpyYIAS6b8:2532)
+        if p["on"] < b + COLD_PAGE_GAP - 1e-6 and a - COLD_PAGE_GAP + 1e-6 < p["off"]:  # touching edges are clear
             plan["pages"].remove(p)
-            before = [s for s in p["spans"] if s[1] <= a - PAGE_PAD]
-            after = [s for s in p["spans"] if s[0] >= b + PAGE_PAD]
-            parts = ([dict(p, off=round(min(p["off"], a - PAGE_PAD), 2), spans=before)] if before else []) + \
-                    ([dict(p, on=round(max(p["on"], b + PAGE_PAD), 2), spans=after,
+            before = [s for s in p["spans"] if s[1] <= a - COLD_PAGE_GAP]
+            after = [s for s in p["spans"] if s[0] >= b + COLD_PAGE_GAP]
+            parts = ([dict(p, off=round(min(p["off"], a - COLD_PAGE_GAP), 2), spans=before)] if before else []) + \
+                    ([dict(p, on=round(max(p["on"], b + COLD_PAGE_GAP), 2), spans=after,
                            subtitle=f"{p.get('subtitle') or 'As read by the Court'} (continued)")] if after else [])
             plan["pages"].extend(parts)
             n.changes.append(f"page {p['title']!r} {p['on']}-{p['off']} gives way to the cold open's two-shot "
