@@ -1499,7 +1499,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         options = [stretch(a, ending_last) for a in starts]
         if end_li + 1 < ending:
             options += [stretch(a, end_li) | stretch(ending, ending_last) for a in starts]
-        kept = next((o for o in options if dur(o) <= hi_s), options[-1])
+        kept = _drop_dangling_stubs(next((o for o in options if dur(o) <= hi_s), options[-1]), lines, words)
         second_exchange = end_li + 1 < ending and not set(range(end_li + 1, ending)) <= kept
         if min(kept) > opener:
             anchors = {k for k in anchors if k >= min(kept)}
@@ -1933,7 +1933,9 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     # that opens on filler or ends on a question/fragment - hold instead.
     order = sorted(rule_kept)
     bad = hook_problem([lines[order[0]]], speakers) or (
-        f"ends on '{lines[order[-1]].text[-40:]}'" if _bad_ending(lines[order[-1]].text) else None)
+        f"ends on '{lines[order[-1]].text[-40:]}'" if _bad_ending(lines[order[-1]].text) else None) or next(
+        (f"stops mid-sentence at a cut ('{censor(lines[k].text)[-40:]}')" for k in _dangling_at_cut(rule_kept, lines, words)),
+        None)
     if bad:
         raise ShortPlanError(f"no usable edit: the brain cut was rejected ({error}) and the rule cut {bad}")
     return rule_kept, f"Edit: rule cut (brain cut rejected: {error})", {}, []
@@ -1986,6 +1988,27 @@ def _lead_len(line: _Line, pattern: re.Pattern = None) -> int:
 def _trim_lead(line: _Line, pattern: re.Pattern = None) -> _Line:
     n = min(_lead_len(line, pattern), len(line.words) - 1)
     return _Line(line.words[n:], line.window, line.complete) if n else line
+
+
+def _dangling_at_cut(kept: set[int], lines: list[_Line], words: Sequence[Word] | None = None) -> list[int]:
+    """Kept lines (not the last) that stop mid-sentence where the cut drops the next line of the same stretch."""
+    order = sorted(kept)
+    return [k for k in order[:-1]
+            if k + 1 not in kept and k + 1 < len(lines) and lines[k + 1].window == lines[k].window
+            and lines[k + 1].start - lines[k].end <= 1.0 and not _ends_sentence(lines[k], words)]
+
+
+def _drop_dangling_stubs(kept: set[int], lines: list[_Line], words: Sequence[Word] | None = None,
+                         max_words: int = 3) -> set[int]:
+    """The rule cut joins two stretches at the Shorts length limit and can keep the first word of a sentence
+    whose rest it drops: 3R_YVVGgCn4:8052 (2026-10-01) played "...that was my personal. I" and cut straight to
+    Boyd's "Either you're going to be going to prison". A stub of a few words is dropped; a longer line that
+    stops mid-sentence is left for the hold (the brain path's check, and the rule cut's fallback below)."""
+    out = set(kept)
+    for k in _dangling_at_cut(out, lines, words):
+        if len(lines[k].words) <= max_words:
+            out.discard(k)
+    return out
 
 
 def _ends_sentence(line: _Line, words: Sequence[Word] | None = None) -> bool:

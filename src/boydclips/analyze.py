@@ -239,7 +239,29 @@ class Analyzer:
             transcript=transcript.render_for_llm(),
         )
         result = self._call("segment_cases", user, SEGMENT_SCHEMA)
-        cases = result["cases"]
+        cases = list(result["cases"])
+        # One pass over a 3-hour docket can skip a whole hearing: 3yrs1a4NKhs (2026-10-01) came back with no case
+        # between 8405 and 11978 s, where the 55-minute Galvan sentencing ("Court is calling ... state versus
+        # Camila Galvan", 8611) sat in dense captions. Each long stretch of speech no case covers is segmented
+        # again on its own.
+        for a, b in uncovered_spans(cases, transcript.words):
+            sub = Transcript(transcript.video_id, transcript.slice(a, b))
+            again = template.format(
+                video_id=transcript.video_id,
+                video_title=meta["title"],
+                docket_date=meta.get("docket_date", "unknown"),
+                duration_s=int(transcript.duration_s),
+                transcript=sub.render_for_llm(),
+            )
+            try:
+                more = self._call("segment_cases", again, SEGMENT_SCHEMA)["cases"]
+            except ModelCallLimitError:
+                break
+            found = [c for c in more if a - 60 <= float(c.get("start_s", -1)) < b]
+            cases.extend(found)
+            if self.log:
+                self.log.info("  segment: %s-%s had no case; segmented again: %d found",
+                              hhmmss(a), hhmmss(b), len(found))
 
         real = [c for c in cases if c["proceeding_type"] != "administrative"]
         return [c for c in real if _valid_span(c, transcript.duration_s)]
@@ -510,6 +532,30 @@ def _excerpt_for(transcript: Transcript, batch: list[dict[str, Any]], pad_s: flo
         body = Transcript(transcript.video_id, words).render_for_llm()
         chunks.append(f"--- {hhmmss(start)} to {hhmmss(end)} ---\n{body}")
     return "\n\n".join(chunks)
+
+
+def uncovered_spans(cases: Sequence[dict[str, Any]], words: Sequence[Any], min_s: float = 600.0,
+                    min_words_per_min: float = 60.0) -> list[tuple[float, float]]:
+    """Stretches of at least `min_s` seconds that no segmented case (administrative ones included) covers and
+    that are full of speech (a hearing runs at ~150-190 caption words a minute; a recess is near silent)."""
+    if not words:
+        return []
+    spans = sorted((float(c["start_s"]), float(c["end_s"])) for c in cases
+                   if c.get("start_s") is not None and c.get("end_s") is not None)
+    gaps, cursor = [], float(words[0].t)
+    for a, b in spans:
+        if a > cursor:
+            gaps.append((cursor, a))
+        cursor = max(cursor, b)
+    gaps.append((cursor, float(words[-1].t)))
+    out = []
+    for a, b in gaps:
+        if b - a < min_s:
+            continue
+        n = sum(1 for w in words if a < w.t < b)
+        if n / ((b - a) / 60.0) >= min_words_per_min:
+            out.append((a, b))
+    return out
 
 
 def _valid_span(case: dict[str, Any], duration_s: float) -> bool:

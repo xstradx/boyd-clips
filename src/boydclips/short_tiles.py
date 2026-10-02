@@ -386,7 +386,15 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
     from .pipeline import choose_subject_face
     td = tiles[kd]
     people = lectern_people(per_tile[kd]["boxes"], td, len(frames))
-    if len(people) >= 2 and speech_activity is not None:
+    if len(people) >= 2:
+        orange = jail_orange_person([f for _t, f in frames], people, td)
+        if orange is not None:
+            res.defendant_face = people[orange[0]]
+            res.notes.append("defendant face: the one lectern face in jail orange ("
+                             + "/".join(f"{s:.2f}" for s in orange[1]) + f" at x "
+                             + "/".join(str(round(p[0])) for p in people)
+                             + f", chose x {round(res.defendant_face[0])})")
+    if res.defendant_face is None and len(people) >= 2 and speech_activity is not None:
         try:
             said = dict(speech_activity(res.boyd_face, dict(enumerate(people))) or {})
         except Exception as exc:  # noqa: BLE001
@@ -413,6 +421,49 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
     res.defendant_method = method
     res.ok = True
     return res
+
+
+# County-jail orange on the torso below a face (OpenCV HSV). A person at the lectern in jail orange is the defendant
+# whoever talks more: counsel out-talked the defendant on VKbTbQ8mex8:10946 (2026-10-01) and the Short framed him
+# (render watch: "the bald defence lawyer ... only a sliver of orange jumpsuit"). Measured there: 0.59 of the
+# defendant's torso box, 0.00 for counsel and the officer beside him. Counsel standing shoulder to shoulder with
+# him still caught 0.26 of orange in the Short's own frames (0.63 for the defendant), so the defendant is the one
+# clearly MORE orange than anyone else, not the only one with any.
+JAIL_ORANGE_HSV = ((5, 120, 90), (22, 255, 255))
+JAIL_ORANGE_MIN = 0.40          # the defendant's share
+JAIL_ORANGE_LEAD = 0.25         # ... at least this far ahead of the next person
+JAIL_ORANGE_RATIO = 2.0         # ... and at least twice theirs (two co-defendants in orange: no answer)
+
+
+def jail_orange_share(frame: Any, box: Sequence[float], tile: Tile) -> float | None:
+    """Share of jail-orange pixels in the chest box straight below a face (x, y, w, h in source pixels), clipped
+    to the tile; None when the box falls outside it."""
+    import cv2  # noqa: WPS433
+    x, y, w, h = (float(v) for v in box[:4])
+    x0, x1 = int(max(tile.x, x)), int(min(tile.x + tile.w, x + w))
+    y0, y1 = int(max(tile.y, y + 1.3 * h)), int(min(tile.y + tile.h, y + 2.8 * h))
+    roi = frame[y0:y1, x0:x1]
+    if roi.size == 0:
+        return None
+    lo, hi = JAIL_ORANGE_HSV
+    return float((cv2.inRange(cv2.cvtColor(roi, cv2.COLOR_BGR2HSV), lo, hi) > 0).mean())
+
+
+def jail_orange_person(frames: Sequence[Any], people: Sequence[Sequence[float]], tile: Tile) -> tuple[int, list[float]] | None:
+    """(index, median shares) of the one person clearly in jail orange; None when nobody or several are."""
+    import numpy as np
+    shares = []
+    for p in people:
+        vals = [s for s in (jail_orange_share(f, p, tile) for f in frames) if s is not None]
+        shares.append(float(np.median(vals)) if vals else 0.0)
+    if not shares:
+        return None
+    best = max(range(len(shares)), key=lambda k: shares[k])
+    second = max((s for k, s in enumerate(shares) if k != best), default=0.0)
+    if (shares[best] >= JAIL_ORANGE_MIN and shares[best] - second >= JAIL_ORANGE_LEAD
+            and shares[best] >= JAIL_ORANGE_RATIO * second):
+        return best, shares
+    return None
 
 
 def lectern_people(boxes: Sequence[Sequence[float]], tile: Tile, frames: int) -> list[tuple[float, float, float, float]]:
