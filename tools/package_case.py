@@ -50,6 +50,7 @@ NL = "\n"
 # Every thumbnail's words, all three angles and the Short cover. Nathan 2026-10-01 on B "BEST SNEAKER
 # STORE / IN THE WORLD": "if there was person that's never seen a court clip before they should be able to
 # understand what the video is AND want to watch it" - "remember that for this and the other thumbnails".
+MAX_TITLE = 70   # Nathan's title ceiling (memory boyd-know-case-before-packaging)
 WORDS_RULES = """Words rules - the owner's test: "if there was person that's never seen a court clip before they should
 be able to understand what the video is AND want to watch it". From the picture, the words and the title together, a
 stranger knows it is a judge and a courtroom, what happened there, and wants to see it. Words that could sit on a vlog
@@ -185,7 +186,7 @@ THE THREE ANGLES (approved by the owner 2026-09-29 - every package is these thre
   C  THE FACT: the single most concrete shocking fact, plain: COCAINE AND METH; USED METH YESTERDAY.
 {WORDS_RULES}
 Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
-edit an expression. Titles under 100 characters. No defendant names; censor profanity. why_click: honest, per angle.
+edit an expression. Titles at most 70 characters. No defendant names; censor profanity. why_click: honest, per angle.
 {TITLE_LEAD}"""
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Glob Grep", "--output-format", "text"]
     print(f"case file -> {out} (headless Claude; a few minutes)")
@@ -317,6 +318,9 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
         if any(k not in scores for k in todo):
             raise RuntimeError("stranger check: no critic answered")
     judge_first = [k for k in "ABC" if title_opens_with_judge(options[k]["title"])]
+    # Nathan's title rule is 70 characters (2026-10-01 redo set 2: the case-file writer kept writing 83-86 for B/C
+    # while this route only enforced YouTube's 100); an over-long title fails like a weak one and gets rewritten.
+    too_long = [k for k in "ABC" if len(options[k]["title"]) > MAX_TITLE]
     # Nathan's verdict outranks the critic: a slot he rejected fails until its words change (2026-10-01, robbery C
     # "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" passed the critic at 7: "C is kinda weak it doesn't make sense")
     # editor_rejected: the same gate for the reviewer's verdict (R65 - only show what you would click), labelled
@@ -325,8 +329,8 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
     owner = {k: ("" if who == "owner_rejected" else "editor: ") + r["why"]
              for who in ("editor_rejected", "owner_rejected") for k, r in (c.get(who) or {}).items()
              if k in options and r.get("words") == options[k]["thumbnail_words"]}
-    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "owner_rejected": owner,
-           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in owner]}
+    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "too_long": too_long, "owner_rejected": owner,
+           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in too_long or k in owner]}
     c["stranger_check"] = res
     (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
     return res
@@ -351,6 +355,9 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
     why = NL.join(f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
                   f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}"
                   + (" | the title opens with Judge Boyd" if k in res.get("judge_first", []) else "")
+                  + (f" | the title is {len(_options(json.loads((out / 'concepts.json').read_text(encoding='utf-8')))[k]['title'])}"
+                     f" characters, over {MAX_TITLE}: shorten ONLY the title, keep the words"
+                     if k in res.get("too_long", []) else "")
                   + (f" | THE OWNER REJECTED IT: {res['owner_rejected'][k]}" if k in res.get("owner_rejected", {}) else "")
                   for k in failed)
     prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
@@ -360,7 +367,7 @@ and the frame only if the new words need a different real moment ({FRAME}). Keep
 key as it is, including "stranger_check". Do NOT generate images, edit code or post anything.
 {WORDS_RULES}
 {TITLE_LEAD}
-No defendant names; censor profanity; titles under 100 characters."""
+No defendant names; censor profanity; titles at most 70 characters."""
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Edit Glob Grep", "--output-format", "text"]
     print(f"stranger test failed for {', '.join(failed)}: rewriting (headless Claude)")
     res_run = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=1800)
