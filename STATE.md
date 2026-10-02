@@ -22,7 +22,31 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
   (title, date, duration, views, description). ~2.3 MB/video, ~4 GB, ~2.5 h. Resumable: run resume_archive.sh
   (skips IDs already in captions/; yt-dlp never writes done.txt on --skip-download); archive.log ends 'FINISHED' when complete. Video files NOT archived (several TB).
 
+## 2026-10-01 night - REDO SET 2 (Nathan: "I also wanted you to do these thumbnails as well and the spider monkey one, be efficient")
+- Sources found by matching each posted video's YouTube auto-captions to work/*/transcript.json (rare 4-grams):
+  11_PVRXnPRc tbcRFeUd8Ts:4960 | 1vxNnl1ULv4 GP0apLeja_k:2498 | 5A-NDNUB3ik eGhVTVTP3-A:7369 | A6gxdEg5kN0
+  kAtSjdxZjLg:9755 (first 272 s; the rest is ZFzEhPbtP_g ~7920) | fDBeKRd8lxg JTvmXlUgm7o:3075 | iaJQCLjtW6c
+  JTvmXlUgm7o:6719 | K-l3RAORY7Y d36sw82Db1o:4040 | LAwYIT-HH5U vRodU8tlEt0:130 | q0TmaHt4Jms qaIwPERIac8:5945 |
+  wpfuNO92PzE hLkacu7GObk:1340 | YdbnLs6Z620 evuO7Mr3q7E:4765 (the pregnant woman is the 3rd hearing in that video) |
+  Short fvpAA5dzC8Q 2XkPnvstmRQ:6232. o1S6Kbnckro is Judge Fletcher (not in our cache) - not redone.
+- Batch: D:\Boyd Clips\repack_jobs3.txt -> repack_fetch3.sh + repack_driver3.py (log repack_driver3.log).
+- Spider monkey Short cover DONE locally: out/review/repack_short_2XkPnvstmRQ_6232/short_cover.jpg (frame 6262 -
+  Boyd's eyes open; face gate ok, sharpness 101/167), staged _upload/redo/fvpAA5dzC8Q/cover.jpg. New title
+  "He Came for a Plea Deal. The Judge Asked Where the Spider Monkey Was #shorts" (TITLE_OK). Studio thumbnail upload
+  BLOCKED by the auto-mode classifier [Create Public Surface]; title edit undone, nothing saved.
+- 2026-10-02 ~00:30: redo set 2 images DONE (review sheets out/review/redo2_sheet1.jpg + sheet2.jpg, sent to Nathan).
+  New rules c75e9f2 + 9666748 (thumbnail judged with no title, free words, legibility caps, act not lecture). Held
+  (2-way tests): A on thug-disbelief, IZZY93, pleading thug, pregnant; C on credit card. Known nit: entitled-punk B right
+  label "JUDGE HE SHOULDVE GOT PRISON" lost its punctuation. Rubio cover remade (LIED ABOUT METH IN COURT; first try
+  circled counsel because my hand re-prepare dropped defendant_face_px). Galvan cover done. Studio apply still blocked.
+- Nathan asked to be reminded after this: add more popular viral judges.
+
 ## 2026-10-01
+- CASE FILE + concepts (no images, no spend) for repack qaIwPERIac8:5945 (posted q0TmaHt4Jms, 321 views): out/review/
+  repack_qaIwPERIac8_5945_package/. Ex-girlfriend stalking/assault/evading; asked 4 yrs, Boyd gave the 8-yr cap.
+  "SHE DON'T WANT YOU ANYMORE" (7202) confirmed by captions + Whisper; captions' "I was that person" (7157) is
+  DISPUTED by Whisper, so it is not used. Brief said "no rivals": yt-dlp found 5 plus ours (Trial Tales 1.5K, Court Tapes 1.2K, ...),
+  all under 1.6K views. Already in custody, so B uses ASKED FOR 4 / GOT 8 YEARS. Awaiting Nathan's stranger-test review.
 - CASE FILE + concepts (no images, no spend) for repack 3FMy2Kvu3UA:3703 (posted lwpngpcZvd0, 3 yrs prison, State asked 2):
   out/review/repack_3FMy2Kvu3UA_3703_package/{CASE_FILE.md,concepts.json}; lines checked with faster-whisper small.en.
   A "YOU'RE NOT IN HIS LIFE" / B SAID SHE CHANGED -> GOT 3 YEARS (no cuffs on camera) / C KICKED OUT OF REHAB. Awaiting Nathan.
@@ -187,9 +211,52 @@ bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
     limit as P12xYrfnaeU:2236. Needs a 3-party layout before it can ship.
   - Agents finishing Missy 3R_YVVGgCn4:8052 (re-cut with case file + cover), Amador 5iW28a3oTWA:4030 (cover copy
     blocked at 6), Pettis MK5gYUbB8fY:1845 (cover copy blocked at 5): cover, house long-form (render behind the
-    mkdir lock D:\Boyd Clipsender.lock), package A/B/C, face checks. No uploads.
+    mkdir lock D:\Boyd Clips
+ender.lock), package A/B/C, face checks. No uploads.
   - Lanes 3/4 started 17:40: Galvan 3yrs1a4NKhs:8616 then Huffman VKbTbQ8mex8:11021; Angulo K5qQyyhH_00:3299
     (instead of Reyes - 2021 speaker-view layout) then Rubio lEK1mxSSOnw:6813 (fills Navarro's slot).
+  - PETTIS READY LOCALLY (agent + my check): Short 94 s (render_watch ok; cover THE METH WASN'T MINE, click 7 x5;
+    Short title "She Told the Judge the Meth Wasn't Hers. She'd Told Police It Was"), long-form D:\Boyd Clips\n    meth_denial_longform_2025-10-06.mp4 376 s -14.4 LUFS, A/B/C face-checked by me. Titles shortened to <=70 and
+    re-scored 7/7/7 (backup concepts.json.pre-short70-20261001). OPEN: intro tag is THE DEFENDANT - no Bexar jail
+    record under Genevie/Genevieve Pettis (or Pettus/Pettit), age never said in court (kids 22, 21, 15), court
+    portal has a CAPTCHA. Court read 'state versus Genevie Pettis', cause 2025CR010422. Ask Nathan for name+DOB.
+  - Fixes committed 5188905 (suite 1297 passed): short_tiles jail-orange defendant pick (Huffman framed counsel);
+    analyze.segment coverage re-pass (Galvan's 55-min hearing skipped by the one pass); payoff_editor drops a
+    dangling <=3-word stub at a cut (Missy played "...my personal. I" into Boyd's line).
+  - MISSY: long-form rendered by agent (D:\Boyd Clips\positive_test_longform_2024-07-01.mp4, 13:01, -14.4 LUFS,
+    intro tag MISSY ANA TORRES / AGE 27 from the one jail match SO 1139076 - auto lookup missed 'Anna'); A/B/C made
+    (A crying matches her real 8967 frame; C face a bit long - show Nathan). Titles A/B shortened + re-scored 7/7/7
+    (A "Mom Admitted Meth Use, Then Asked for Probation. She Went Into Custody"). Short re-cutting with the stub fix
+    (old folders in out/review/_superseded/); cover words ready from the agent (scratchpad case_missy/cover_scores).
+  - Huffman re-running with jail-orange v2; Galvan re-running (first rerun segfaulted loading ECAPA while 5 jobs
+    ran). Angulo Short rendered, cover blocked at 5 ('18 MONTHS'). Amador agent still running.
+  - 19:40 MISSY READY: Short re-cut (stub fix) 83.2 s render_watch ok; Short cover CAUGHT WITH A METH SCALE (agent
+    click 7/7) + title "She Told the Judge 27 Grams of Meth in Her Purse Was Personal Use" applied to the manifest
+    (backup manifest.json.bak-notwalking); first cover try failed the face gate x3 (Boyd's eyes blue - glasses glare
+    in the 8421 frame), remade from 8368 s with expression_search off: Boyd ok, defendant SFace 0.69 flagged, my
+    side-by-side look = same person. Set sent to Nathan. Upload for Sat Oct 4 BLOCKED: the auto-mode classifier
+    denied the Studio upload step ([Production Deploy]) - needs Nathan's explicit OK in chat.
+  - Huffman Short PASSED with jail-orange (19:24) but its house prep refuses the 3-camera layout (no long-form).
+    Galvan Short HELD by render watch (prosecutor's dash-cam recap captioned on Boyd's half; the one-time caption
+    repair relabels 101 words -> centre, yet the second watch still held) - re-run once.
+  - AMADOR (agent): long-form D:\Boyd Clips\house_work5-01-31_5iW28a3oTWA_4030_house\house_longform.mp4
+    16:16 -14.4 LUFS, tag JOSE AMADOR / AGE 18 (jail SO 1189918 by hand - confirm_defendant only reads the first
+    200 hits), 11 caption fixes; A/B/C made, titles <=70, 7/7/7. Short 117 s render_watch ok but its last caption
+    reads 'JAR RIDING' (joyriding) - needs a re-cut. Short cover words CRASHED INTO POLICE / title "Teen Faces the
+    Judge After Hitting 100 MPH With a 12-Year-Old Inside" (8 x4). COVER HELD: monitor glare on Boyd's glasses is
+    in nearly every frame and the image model turns it into green/blue irises - 13 images failed the gate across
+    4666 s, 4300 s, a brief sentence 'eyes are dark brown' and 'remove glare' (both tried and REVERTED: no fix).
+    Last try + a local iris recolour (short_cover.irisfix.jpg, right iris green->brown, 394 px) waits for Nathan's
+    eye. OPEN PIPELINE ISSUE: Boyd lens glare -> recoloured eyes (Missy fixed by a glare-free frame).
+  - Pettis MK5gYUbB8fY:1845 READY LOCALLY 18:40 (agent; not uploaded). Short 94.1 s (render_watch ok, floor OK).
+    Cover: brain pair held at click 5 (title "...Gets 6 Years of Probation" - the Short never shows the sentence);
+    now THE METH WASN'T MINE + Short title "She Told the Judge the Meth Wasn't Hers. She'd Told Police It Was"
+    (CLICK_PROMPT 7 in 5/5 runs, Claude only; backups *.bak-saiditwasyours), generated, faces checked.
+    Long-form D:\Boyd Clips\meth_denial_longform_2025-10-06.mp4 (376.4 s, -14.4 LUFS, QC 0; plan edited: cut
+    starts 2586.66 so no dangling "Did", 6 caption fixes, 5 two-shots where counsel/defendant lines were labelled
+    Boyd; backup EDIT_PLAN.json.bak-planner-20261001). Intro tag = THE DEFENDANT: no Genevie(ve) Pettis record in
+    the Bexar jail search, court portal behind CAPTCHA - name + age NOT records-checked. A/B/C made, stranger
+    7/7/7, face gate try 1 each, faces checked vs FACECHECK.jpg.
 - All redo sets now made + face-checked (FACECHECK.jpg) and staged in _upload/redo (plan.json, 19 videos):
   the 11 above plus mvGm A__5ADe36Ys, oL6l qLhDyrD1f4M, QzcS 9mrARjeKJd8, Y3UG_7723 AFlXF1ez68Q, Y3UG_8659
   EPK7BJoPn5M, TZsrm yL4Ylx15HIY (B+C; A held at 5, agent rewriting), sneaker Jhm0OTE2Cbg (A+C: the B the
