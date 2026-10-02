@@ -60,6 +60,9 @@ or any other video fail. Plain YouTube language, never headline-speak or a cleve
 word true to the hearing. The words are read FIRST and often ALONE: they must name the concrete thing (cocaine,
 a gun, prison, her son, her 60th birthday) - never "it", "that", "once or twice", "I'm done" whose subject is only
 in the title. Read them with the title covered: if a stranger asks "what?", rewrite.
+Say what the PERSON did or what happened to THEM - the act (the crime, the lie, the admission) and, when it fits,
+the consequence. The judge's lecture, threat or question is not an act: WHY AM I GOING TO PRISON?, STOP LIVING
+OFF YOUR MOM and JUDGE THREATENS 180 DAYS were all held - a stranger still can't tell what he did.
 REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
 hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
 her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard); BEST SNEAKER STORE /
