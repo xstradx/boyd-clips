@@ -162,7 +162,10 @@ The channel owner's real rejections:
   PHONE QUESTION", "NO TRUST LEFT", "THIS IS YOUR ATTORNEY" (a line from the
   middle of the story), "THAT'S NOT A MISTAKE" / "YOU MADE CHOICES" (the judge
   scolding - says nothing about what happened), "TRIAL DAY IN CHAINS" (trying
-  too hard).
+  too hard), and all three of one case's captions ("every single thumbnail has a
+  bad caption"): "YOU'RE JUST TIMING YOUR USE" (timing what?), "TELLS JUDGE I'M
+  DONE / 2 MIN LATER ONCE OR TWICE A WEEK" (done with what? the drug is never
+  named), "JUDGE WARNS HER SON MAY IDENTIFY HER BODY" (a riddle of a sentence).
   APPROVED: "YOU ARE EXTREMELY HIGH" with "She Showed Up to Court High on Meth";
   "WANTS A NEW LAWYER" with "Inmate Tries to Fire His Lawyer on the Day of His Trial".
 Score 7+ only when, from the title and the words together, a stranger knows what

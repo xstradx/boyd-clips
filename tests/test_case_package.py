@@ -97,14 +97,16 @@ def test_stranger_check_keeps_the_lower_score_and_is_not_rerun_on_the_same_words
     critics = [("claude", _critic({"A": 8, "B": 9, "C": 7}, calls)), ("grok", _critic({"A": 9, "B": 4, "C": 8}, calls))]
     c = json.loads((out / "concepts.json").read_text())
     res = m.stranger_check(out, c, critics)
-    assert res["failed"] == ["B"] and res["scores"]["B"]["score"] == 4 and res["scores"]["B"]["reason"].startswith("[grok]")
+    assert res["failed"] == ["B"] and res["scores"]["B"]["score"] == 4 and res["scores"]["B"]["reason"].startswith("[grok")
+    # every slot is also judged with no title (2026-10-01 birthday captions passed only because the title explained them)
+    assert any("title" not in call["B"] for call in calls) and any("title" in call["B"] for call in calls)
     assert calls[0]["B"]["picture"].startswith("two panels") and calls[0]["B"]["thumbnail_words"] == "WALKED IN FREE LEFT IN CUFFS"
     saved = json.loads((out / "concepts.json").read_text())
     assert saved["stranger_check"]["failed"] == ["B"]
-    assert m.stranger_check(out, saved, critics)["scores"] == saved["stranger_check"]["scores"] and len(calls) == 2
+    assert m.stranger_check(out, saved, critics)["scores"] == saved["stranger_check"]["scores"] and len(calls) == 4   # 2 critics x 2 views
     saved["B"]["right_label"] = "LEFT IN HANDCUFFS"                      # only the changed slot is judged again
     m.stranger_check(out, saved, critics)
-    assert len(calls) == 4 and set(calls[-1]) == {"B"}
+    assert len(calls) == 8 and set(calls[-1]) == {"B"}
 
 
 def test_a_failed_slot_gets_one_rewrite_and_is_judged_again(tmp_path, monkeypatch):
@@ -189,7 +191,7 @@ def test_the_title_writers_lead_with_the_person():
     m = _mod()
     assert "broad audience" in lp.TITLE_PROMPT and "Never open a title with Judge Boyd" in lp.TITLE_PROMPT
     src = (ROOT / "tools" / "package_case.py").read_text(encoding="utf-8")
-    assert "{TITLE_LEAD}" in src and "/ 20-Year-Old Handcuffed in the Middle of His Hearing" in src
+    assert "{TITLE_LEAD}" in src and "20-Year-Old Handcuffed in\nthe Middle of His Hearing" in lp.TITLE_LEAD
     assert "Judge Boyd Had a 20-Year-Old" not in src
     assert m.title_opens_with_judge("Judge Boyd Had a 20-Year-Old Handcuffed")
 

@@ -34,3 +34,12 @@ def test_a_70_character_title_passes(tmp_path):
     assert len(b) <= 70
     res = pc.stranger_check(tmp_path, _concepts(b), critics=[("stub", _critic)])
     assert res["too_long"] == [] and res["failed"] == []
+
+
+def test_a_seven_word_a_caption_fails_and_wrapped_b_labels_of_six_pass(tmp_path):
+    # birthday A rendered as one small line; B's two-line labels of 6 words read fine at phone size
+    c = _concepts("She Said She Quit Cocaine. Two Minutes Later: Once or Twice a Week")
+    c["A"]["words"] = "JUDGE CATCHES HER COCAINE DRUG TEST TRICK"
+    c["B"]["right_label"] = "2 MIN LATER: COCAINE EVERY WEEK"
+    res = pc.stranger_check(tmp_path, c, critics=[("stub", _critic)])
+    assert res["too_wordy"] == ["A"] and res["failed"] == ["A"]

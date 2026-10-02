@@ -51,27 +51,34 @@ NL = "\n"
 # STORE / IN THE WORLD": "if there was person that's never seen a court clip before they should be able to
 # understand what the video is AND want to watch it" - "remember that for this and the other thumbnails".
 MAX_TITLE = 70   # Nathan's title ceiling (memory boyd-know-case-before-packaging)
+# thumbnail words a phone can read: A is one line under two faces, C and each B label wrap onto two lines
+MAX_WORDS, MAX_LABEL_WORDS = {"A": 5, "C": 6}, 6
 WORDS_RULES = """Words rules - the owner's test: "if there was person that's never seen a court clip before they should
 be able to understand what the video is AND want to watch it". From the picture, the words and the title together, a
 stranger knows it is a judge and a courtroom, what happened there, and wants to see it. Words that could sit on a vlog
 or any other video fail. Plain YouTube language, never headline-speak or a clever line that needs the case. Every
-word true to the hearing.
+word true to the hearing. The words are read FIRST and often ALONE: they must name the concrete thing (cocaine,
+a gun, prison, her son, her 60th birthday) - never "it", "that", "once or twice", "I'm done" whose subject is only
+in the title. Read them with the title covered: if a stranger asks "what?", rewrite.
 REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
 hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
 her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard); BEST SNEAKER STORE /
 IN THE WORLD (his boast - nothing says court, could be a sneaker vlog); BOUGHT IT FROM KIDS (no context); ROBBED DRUG
 DEALERS. JUDGE GAVE THEM $0 ("kinda weak it doesn't make sense" - two clauses jammed together, and "$0" only means
-something once you know it is restitution)."""
+something once you know it is restitution); all three birthday-case captions, 2026-10-01 ("every single thumbnail
+has a bad caption"): "YOU'RE JUST TIMING YOUR USE" (timing what?), TELLS JUDGE I'M DONE / 2 MIN LATER ONCE OR
+TWICE A WEEK (done with what? the drug is never named), JUDGE WARNS HER SON MAY IDENTIFY HER BODY (a whole
+sentence, reads as a riddle)."""
 
 FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
 CONCEPTS_SCHEMA = f"""{{
   "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel or a deputy",
-  "A": {{"angle": "the moment", "title": "...", "words": "2-6 plain words, ALL CAPS", "highlight": "suffix of words to colour yellow",
+  "A": {{"angle": "the moment", "title": "...", "words": "at most 5 plain words, ALL CAPS (one line)", "highlight": "suffix of words to colour yellow",
          "quote": true_if_the_words_are_someone's_exact_line, "defendant_frame": {FRAME}, "boyd_frame": {FRAME},
          "defendant_look": "their real expression in that frame", "boyd_look": "hers"}},
-  "B": {{"angle": "before / after", "title": "...", "left_label": "2-3 words", "right_label": "2-3 words",
+  "B": {{"angle": "before / after", "title": "...", "left_label": "short", "right_label": "short - the pair reads as one story",
          "before_frame": {FRAME}, "after_frame": {FRAME}, "after_detail": "what in the after frame shows the consequence (cuffs, deputy...)"}},
-  "C": {{"angle": "the fact", "title": "...", "words": "2-4 words, ALL CAPS", "frame": {FRAME}, "look": "their real expression"}},
+  "C": {{"angle": "the fact", "title": "...", "words": "a few plain words, ALL CAPS", "frame": {FRAME}, "look": "their real expression"}},
   "why_click": {{"A": "one honest sentence", "B": "...", "C": "..."}}
 }}"""
 
@@ -174,16 +181,19 @@ frame files, Boyd's strongest reactions, what the rival sold and got wrong.
 
 Then write {out / 'concepts.json'} exactly in this shape:
 {CONCEPTS_SCHEMA}
-THE THREE ANGLES (approved by the owner 2026-09-29 - every package is these three, each its own pitch):
-  A  THE MOMENT: the defendant + Boyd side by side; the words are the line that names what happened, ideally Boyd's own
-     line in quotes if it states the whole situation by itself. Approved: "YOU ARE EXTREMELY HIGH" / She Showed Up to
-     Court High on Meth; "PLACE THE HANDCUFFS ON HIM" / 20-Year-Old Handcuffed in the Middle of His Hearing.
-     Pick frames where both real expressions sell it (Boyd pointing / mid-sentence; the defendant stunned, glassy, caught).
-  B  BEFORE / AFTER: how they walked in vs the consequence ON CAMERA (cuffs, a deputy behind them, walked out). Approved:
-     WALKED IN FREE / LEFT IN CUFFS - He Walked Into Court Free and Left in Handcuffs; SHOWED UP HIGH / LEFT IN CUSTODY.
-     If there is no consequence on camera, B is instead the defendant alone, big, with the most telling real frame -
-     and then the labels must say what happened in court (what the judge did, what they admitted), never a boast.
-  C  THE FACT: the single most concrete shocking fact, plain: COCAINE AND METH; USED METH YESTERDAY.
+THE THREE ANGLES (owner 2026-09-29): three different PICTURES, each its own pitch. The angle fixes the layout; the
+WORDS are yours to choose freely - no formula, no quota of quotes. Pick whatever makes anyone who has never seen a court
+clip understand what happened and want to watch, from the thumbnail ALONE (most people never read the title first).
+  A  THE MOMENT: the defendant + Boyd side by side at the peak moment between them. Pick frames where both real
+     expressions sell it (Boyd pointing / mid-sentence; the defendant stunned, glassy, caught). A spoken line in quotes
+     only if it says the whole story to a stranger by itself ("YOU ARE EXTREMELY HIGH" does; "YOU'RE JUST TIMING YOUR
+     USE" does not - timing what?); otherwise plain words for what happened.
+  B  BEFORE / AFTER: how they walked in vs the consequence ON CAMERA (cuffs, a deputy behind them, walked out) -
+     e.g. WALKED IN FREE / LEFT IN CUFFS. With no consequence on camera, B is the defendant alone, big, in the most
+     telling real frame. The two labels read as ONE story to a stranger and name the thing itself (the drug, the
+     crime, the sentence), never a fragment whose meaning lives in the title.
+  C  THE FACT: the defendant close-up and the single most surprising concrete fact, in the fewest plain words.
+Examples show the level, not a template - write the best words for THIS case.
 {WORDS_RULES}
 Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
 edit an expression. Titles at most 70 characters. No defendant names; censor profanity. why_click: honest, per angle.
@@ -273,6 +283,17 @@ STRANGER_NOTE = """
 Here the options are the A/B/C thumbnails of one long-form video. For each, first write `about`: in one
 plain sentence, what you think the video is, as someone who has never seen a court clip would guess from
 these alone. Then score it."""
+# Nathan 2026-10-01 on the birthday redo (11_PVRXnPRc): "every single thumbnail has a bad caption ... the thumbnail
+# needs to be clickable by anyone". All three had passed at 7 because the critic read each caption WITH its title,
+# and the title explained it ("YOU'RE JUST TIMING YOUR USE" + "...Timing Her Cocaine Use Around Court Drug Tests").
+# Most of a feed decides on the picture before reading the title, so every slot is also judged with no title.
+THUMB_ALONE_NOTE = """
+THIS ROUND HAS NO TITLE: you see only the picture and the big words, the way most people meet a thumbnail in a
+feed before reading anything else. The words must work by themselves: from them and the picture alone a stranger
+knows what this person did or what happened to them in court, and wants to see it. A quote, label or phrase that
+only makes sense once you read the title or know the case (who? what drug? once or twice WHAT? done with WHAT?)
+scores 4 or below, however dramatic it sounds."""
+STRANGER_VERSION = "stranger-2026-10-01-thumb-alone"
 
 
 def _options(c: dict) -> dict:
@@ -295,7 +316,7 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
     import hashlib
     from boydclips import locked_packaging as lp
     options = _options(c)
-    shas = {k: hashlib.sha256((lp.TITLE_VERSION + json.dumps(v, sort_keys=True)).encode()).hexdigest()[:16]
+    shas = {k: hashlib.sha256((lp.TITLE_VERSION + STRANGER_VERSION + json.dumps(v, sort_keys=True)).encode()).hexdigest()[:16]
             for k, v in options.items()}
     saved = c.get("stranger_check") or {}
     scores = {k: v for k, v in (saved.get("scores") or {}).items() if v.get("sha") == shas.get(k)}
@@ -303,24 +324,37 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
     if todo:
         schema = {**STRANGER_SCHEMA, "properties": {k: STRANGER_SCHEMA["properties"][k] for k in todo},
                   "required": todo}
+        answered = {k: set() for k in todo}
         for name, ask in (critics if critics is not None else _critics(schema)):
-            try:
-                got = ask(lp.CLICK_PROMPT + STRANGER_NOTE, {k: options[k] for k in todo})
-            except Exception as exc:  # noqa: BLE001 - one critic down: the other's scores stand, noted
-                print(f"stranger check: {name} unavailable ({type(exc).__name__}: {exc})")
-                continue
-            for k in todo:
-                g = got.get(k) or {}
-                score = int(g.get("score", 0))
-                if k not in scores or score < scores[k]["score"]:
-                    scores[k] = {"score": score, "about": str(g.get("about", "")),
-                                 "reason": f"[{name}] {g.get('reason', '')}", "sha": shas[k]}
+            for view in ("with title", "thumbnail alone"):
+                shown = {k: (options[k] if view == "with title" else
+                             {kk: vv for kk, vv in options[k].items() if kk != "title"}) for k in todo}
+                try:
+                    got = ask(lp.CLICK_PROMPT + STRANGER_NOTE + (THUMB_ALONE_NOTE if view == "thumbnail alone" else ""),
+                              shown)
+                except Exception as exc:  # noqa: BLE001 - one critic down: the other's scores stand, noted
+                    print(f"stranger check: {name} unavailable ({type(exc).__name__}: {exc})")
+                    continue
+                for k in todo:
+                    g = got.get(k) or {}
+                    answered[k].add(view)
+                    score = int(g.get("score", 0))
+                    if k not in scores or score < scores[k]["score"]:
+                        scores[k] = {"score": score, "about": str(g.get("about", "")),
+                                     "reason": f"[{name}, {view}] {g.get('reason', '')}", "sha": shas[k]}
+        if any(len(v) < 2 for v in answered.values()) and all(k in scores for k in todo):
+            # a slot judged only with its title is not judged: the title can carry weak words
+            raise RuntimeError("stranger check: the thumbnail-alone view got no answer")
         if any(k not in scores for k in todo):
             raise RuntimeError("stranger check: no critic answered")
     judge_first = [k for k in "ABC" if title_opens_with_judge(options[k]["title"])]
     # Nathan's title rule is 70 characters (2026-10-01 redo set 2: the case-file writer kept writing 83-86 for B/C
     # while this route only enforced YouTube's 100); an over-long title fails like a weak one and gets rewritten.
     too_long = [k for k in "ABC" if len(options[k]["title"]) > MAX_TITLE]
+    # Words a phone can read: the birthday A "JUDGE CATCHES HER COCAINE DRUG TEST TRICK" (7 words) rendered as one
+    # small line, unreadable at feed size (2026-10-01). Legibility only - what the words say stays free.
+    too_wordy = [k for k in "ABC" if (max(len(str(c["B"].get(x) or "").split()) for x in ("left_label", "right_label"))
+                                      > MAX_LABEL_WORDS if k == "B" else len(str(c[k]["words"]).split()) > MAX_WORDS[k])]
     # Nathan's verdict outranks the critic: a slot he rejected fails until its words change (2026-10-01, robbery C
     # "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" passed the critic at 7: "C is kinda weak it doesn't make sense")
     # editor_rejected: the same gate for the reviewer's verdict (R65 - only show what you would click), labelled
@@ -329,8 +363,8 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
     owner = {k: ("" if who == "owner_rejected" else "editor: ") + r["why"]
              for who in ("editor_rejected", "owner_rejected") for k, r in (c.get(who) or {}).items()
              if k in options and r.get("words") == options[k]["thumbnail_words"]}
-    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "too_long": too_long, "owner_rejected": owner,
-           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in too_long or k in owner]}
+    res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "too_long": too_long, "too_wordy": too_wordy, "owner_rejected": owner,
+           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in too_long or k in too_wordy or k in owner]}
     c["stranger_check"] = res
     (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
     return res
@@ -358,6 +392,9 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
                   + (f" | the title is {len(_options(json.loads((out / 'concepts.json').read_text(encoding='utf-8')))[k]['title'])}"
                      f" characters, over {MAX_TITLE}: shorten ONLY the title, keep the words"
                      if k in res.get("too_long", []) else "")
+                  + (f" | the thumbnail has too many words to read on a phone (A at most {MAX_WORDS['A']}, C {MAX_WORDS['C']}, each B label"
+                     f" {MAX_LABEL_WORDS}): fewer, bigger words that still say what happened"
+                     if k in res.get("too_wordy", []) else "")
                   + (f" | THE OWNER REJECTED IT: {res['owner_rejected'][k]}" if k in res.get("owner_rejected", {}) else "")
                   for k in failed)
     prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
