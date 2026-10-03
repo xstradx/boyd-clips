@@ -35,7 +35,7 @@ import house_trim  # noqa: E402
 import tilecache  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("stage", choices=["video", "layers", "finish", "plan", "captions"])
+ap.add_argument("stage", choices=["video", "layers", "finish", "plan", "captions", "timeline"])
 ap.add_argument("--range", nargs=2, type=float, default=None)
 ap.add_argument("--out", default="full.mp4")
 ap.add_argument("--parts", nargs="*", default=[])
@@ -100,7 +100,8 @@ BOTH_MANUAL = [tuple(x[:2]) for x in PLAN.get("two_shots", [])]   # both of them
 BOYD_HOLD = [tuple(x[:2]) for x in PLAN.get("boyd_shots", [])]
 DEF_OFF = [tuple(x[:2]) for x in PLAN.get("defendant_off", [])]  # measured by prep: the defendant's tile is black
 MIN_SHOT = 3.0
-PUSH = tuple(PLAN.get("push", [0.0, 0.0]))
+# push-ins: "pushes" [[a, b, why], ...] since 2026-10-03; a plan from before carries one "push" [a, b]
+PUSHES = [tuple(r[:2]) for r in PLAN.get("pushes", [])] or ([tuple(PLAN["push"][:2])] if PLAN.get("push") else [])
 SLIDE = 0.45
 # (page on, page off, [spans read], title, subtitle)
 REPORT = [(p["on"], p["off"], [tuple(x) for x in p["spans"]], p["title"], p.get("subtitle", "As read by the Court"))
@@ -326,9 +327,12 @@ for n in range(NF):
 
 def zoom_at(n):
     s_ = SRC_T[n]
-    if XS[n] not in (0.0, float(W)) or not (PUSH[0] <= s_ < PUSH[1]):
+    if XS[n] not in (0.0, float(W)):
         return 1.0
-    return 1.0 + 0.08 * eo((s_ - PUSH[0]) / (PUSH[1] - PUSH[0]))
+    for a, b in PUSHES:
+        if a <= s_ < b:
+            return 1.0 + 0.08 * eo((s_ - a) / (b - a))
+    return 1.0
 
 
 # ---------------- subtitles ----------------
@@ -1001,6 +1005,64 @@ if ARGS.stage == "captions":
     sys.exit()
 
 
+def _media_dur(path) -> float:
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        sys.exit(f"timeline: could not read the duration of {path}")
+
+
+OUTRO_S = 6.6                              # the outro's length (the finish renders it; the timeline checks it)
+
+
+def write_timeline(final: Path, sting: Path) -> Path:
+    """<final>.timeline.json: where each part sits in the finished video and, for the body, which source second
+    each body second shows - so the watch-back (tools/house_watch.py) can say what a frame is and send notes back to
+    the plan in source seconds. Measured from the files that went into the final concat."""
+    cold = out_of(COLD[1]) - out_of(COLD[0])
+    sting_s = _media_dur(sting)
+    intro_s = _media_dur(SCR / "casefile_intro.mp4") / 1.07          # the finish plays the intro at atempo 1.07
+    total = _media_dur(final)
+    b0 = cold + sting_s + intro_s
+    # the parts must add up to the file: a video rendered from another version of the plan (another cold open,
+    # body length or intro) does not, and its timeline would point every note at the wrong second (audit 2026-10-03)
+    if abs(total - (b0 + DUR) - OUTRO_S) > 0.35:
+        sys.exit(f"timeline: {final.name} is {total:.2f} s but this plan's parts make {b0 + DUR + OUTRO_S:.2f} s - "
+                 "it was rendered from another version of the plan; re-render it")
+    runs = []
+    for n, w_ in enumerate(shot):
+        if not runs or runs[-1][0] != w_:
+            runs.append([w_, n, n])
+        else:
+            runs[-1][2] = n
+    rec = {"final": str(final), "plan_sha256": plan_stamp(), "total_s": round(total, 3),
+           "parts": {"cold_open": [0.0, round(cold, 3)], "sting": [round(cold, 3), round(cold + sting_s, 3)],
+                     "intro": [round(cold + sting_s, 3), round(b0, 3)], "body": [round(b0, 3), round(b0 + DUR, 3)],
+                     "outro": [round(b0 + DUR, 3), round(total, 3)]},
+           "cold_open_src": list(COLD),
+           # body second -> source second, every half second of the body
+           "body_src": [[round(i / FPS, 2), round(float(SRC_T[i]), 2)] for i in range(0, NF, FPS // 2)],
+           "shots": [[round(b0 + r[1] / FPS, 2), round(b0 + (r[2] + 1) / FPS, 2), r[0]] for r in runs]}
+    out = final.with_name(final.name + ".timeline.json")
+    out.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return out
+
+
+if ARGS.stage == "timeline":                 # for a video rendered before the finish wrote it
+    try:                                     # the layers it was finished with must be this plan's
+        _lay = json.load(open(SCR / "layers.json"))
+    except (OSError, ValueError):
+        sys.exit(f"timeline: no {SCR / 'layers.json'} - cannot tell which plan {ARGS.out} was rendered from")
+    if not isinstance(_lay, dict) or _lay.get("plan_sha256") != plan_stamp():
+        sys.exit(f"timeline: {ARGS.out} was rendered from another version of the plan; re-render it")
+    sys.path.insert(0, str(ROOT / "src"))
+    from boydclips.house import brand_assets  # noqa: E402
+    print("timeline:", write_timeline(SCR / ARGS.out, brand_assets()["sting"]))
+    sys.exit()
+
+
 # ---------------- finish ----------------
 def load(path, ss=None, to=None):
     """Mono float audio at SR; a decode failure or an empty result stops the finish (never a silent gap)."""
@@ -1153,7 +1215,7 @@ bug.save(SCR / "ttt_bug.png")
 BX, BY = WM_RECT[2] - lg.width - pad, WM_RECT[1] - pad
 
 # outro: first the question (Nathan: "an outro asking if you would agree wit da judge"), then the logo fades up
-Q_S, OUT_S = 3.4, 6.6
+Q_S, OUT_S = 3.4, OUTRO_S
 big = Image.open(LOGO).convert("RGBA")
 big = big.resize((760, int(big.height * 760 / big.width)), Image.LANCZOS)
 enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30",
@@ -1235,3 +1297,4 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-c:a", "aac",
                 "-b:a", "384k", str(SCR / ARGS.out)], check=True)
 print("done", SCR / ARGS.out, f"cold open {c1 - c0:.1f}s + sting + intro + body {DUR:.1f}s")
+print("timeline:", write_timeline(SCR / ARGS.out, STING))

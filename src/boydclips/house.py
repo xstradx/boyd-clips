@@ -40,6 +40,8 @@ PLAN_BLOCKERS_RC = 3      # tools/house_plan.py: plan written, BLOCKERS listed a
 PLAN_KEPT_RC = 4          # tools/house_plan.py: a reviewed / hand-edited plan exists; not re-planned (no --replan)
 VOICE_RC = 4              # tools/house_intro.py: the narration must be generated and --approve-voice was not given
 STEP_TIMEOUT_RC = -9      # run_step: the tool ran past its timeout and was killed
+WATCH_REVISE_RC = 5       # tools/house_watch.py: the watch-back says the finished video needs another edit
+WATCH_NAME = "_watch"     # tools/house_watch.py writes its sheets, WATCH.json and WATCH.txt here
 # keys a person adds or the planner stamps: not part of what the planner decided
 _FINGERPRINT_SKIP = ("plan_check", "review", "reviewed")
 # the files a render reads from the house folder (synced into a work folder), and the intro's paid / slow cache
@@ -88,6 +90,46 @@ def plan_cmd(hdir: str | Path, replan: bool = False) -> list[str]:
 
 def check_cmd(hdir: str | Path) -> list[str]:
     return [sys.executable, str(TOOLS / "house_plan.py"), str(Path(hdir).resolve()), "--check"]
+
+
+def watch_cmd(hdir: str | Path, video: str | Path | None = None) -> list[str]:
+    """tools/house_watch.py: the finished video reviewed as a viewer (exit 0 ship, WATCH_REVISE_RC revise)."""
+    return [sys.executable, str(TOOLS / "house_watch.py"), str(Path(hdir).resolve())] + \
+        (["--video", str(Path(video).resolve())] if video else [])
+
+
+def revise_cmd(hdir: str | Path) -> list[str]:
+    """tools/house_plan.py --revise: one revision of the rendered plan from the watch-back's notes."""
+    hdir = Path(hdir).resolve()
+    return [sys.executable, str(TOOLS / "house_plan.py"), str(hdir), "--revise", str(hdir / WATCH_NAME / "WATCH.json")]
+
+
+def keep_first_cut(final: Path, hdir: str | Path) -> Path:
+    """Before a watch-back revision re-renders: the first cut (and its timeline) is copied to *_v1 beside it, and the
+    house folder's _watch to _watch_v1, so the revision never overwrites what it is compared with. Copies, not moves:
+    if the revision stops (blockers), the first cut is still the finished file RENDER.json points at."""
+    v1 = final.with_name(final.stem + "_v1" + final.suffix)
+    old = Path(hdir) / (WATCH_NAME + "_v1")
+    if v1.exists() or old.exists():           # never overwrite a first cut (the loop runs once per video)
+        raise FileExistsError(f"{v1.name} / {old.name} already exist: this video was revised once already")
+    try:
+        # a full copy, never a hard link: the re-render rewrites the final file in place (ffmpeg -y truncates the
+        # same inode), which would silently turn a linked first cut into the revision (caught by the CLI test)
+        shutil.copy2(final, v1)
+        tl = final.with_name(final.name + ".timeline.json")
+        if tl.is_file():
+            rec = json.loads(tl.read_text(encoding="utf-8"))
+            rec["final"] = str(v1)
+            v1.with_name(v1.name + ".timeline.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+        wd = Path(hdir) / WATCH_NAME
+        if wd.is_dir():
+            shutil.copytree(wd, old)
+    except OSError:
+        v1.unlink(missing_ok=True)              # never leave a partial first cut behind
+        if old.is_dir():
+            shutil.rmtree(old, ignore_errors=True)
+        raise
+    return v1
 
 
 def render_cmds(hdir: str | Path, out: str = DEFAULT_OUT, wdir: str | Path | None = None,
@@ -139,13 +181,14 @@ def prep_and_plan(target: str | Path, log_dir: Path | None = None, timeout: floa
 
 
 def is_plan_blockers(exc: BaseException) -> bool:
-    """house_plan wrote EDIT_PLAN.json + PLAN_REVIEW.txt but checks it could not repair remain (exit 3)."""
-    return isinstance(exc, HouseStepError) and exc.step == "plan" and exc.returncode == PLAN_BLOCKERS_RC
+    """house_plan wrote EDIT_PLAN.json + PLAN_REVIEW.txt but checks it could not repair remain (exit 3) - after a
+    plan, or after a watch-back revision (the first cut stays the finished file until the plan renders)."""
+    return isinstance(exc, HouseStepError) and exc.step in ("plan", "revise") and exc.returncode == PLAN_BLOCKERS_RC
 
 
 def is_plan_kept(exc: BaseException) -> bool:
     """house_plan found a reviewed / hand-edited EDIT_PLAN.json and left it alone (exit 4, no --replan)."""
-    return isinstance(exc, HouseStepError) and exc.step == "plan" and exc.returncode == PLAN_KEPT_RC
+    return isinstance(exc, HouseStepError) and exc.step in ("plan", "revise") and exc.returncode == PLAN_KEPT_RC
 
 
 # ------------------------------------------------------------------ reviewed plans

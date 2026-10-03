@@ -14,7 +14,8 @@
                                 approve one case-file title-thumbnail pair (default A)
     boyd package <review_dir>   long-form title + thumbnails, three angles (no spend)
     boyd package <review_dir> --approve   generate the long-form A/B/C (spends credits)
-    boyd house <dir> --stage prep|plan|check|render|all [--out NAME] [--workdir DIR] [--approve-voice]
+    boyd house <dir> --stage prep|plan|check|render|watch|all [--out NAME] [--workdir DIR] [--approve-voice]
+                                [--no-watch] [--no-revise]
                                 house-style long-form (spec/HOUSE_EDIT.md); all = prep + plan, then
                                 STOP for the PLAN_REVIEW.txt read; render only after that review
     boyd thumbs --case <key>    Short cover + package status (no spend)
@@ -548,6 +549,22 @@ def cmd_house(args: argparse.Namespace) -> int:
             house.run_step("check", house.check_cmd(hdir))
             print(f"\nNo blockers. {hdir / house.REVIEW_NAME} rewritten for the plan as it is now.")
             return 0
+        if args.stage == "watch":                     # the watch-back alone, on the last render
+            rec = hdir / "RENDER.json"
+            try:
+                last = Path(json.loads(rec.read_text(encoding="utf-8"))["final"]) if rec.is_file() else None
+            except (OSError, ValueError, KeyError):
+                last = None
+            video = last if last is not None and last.name == out else hdir / out
+            try:
+                house.run_step("watch", house.watch_cmd(hdir, video))
+            except house.HouseStepError as wexc:
+                if wexc.returncode != house.WATCH_REVISE_RC:
+                    raise
+                print(f"\nWatch-back: REVISE - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
+                return house.WATCH_REVISE_RC
+            print(f"\nWatch-back: SHIP - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
+            return 0
         if args.stage == "render":
             if not plan.is_file():
                 print(f"boyd house: no {plan}; run --stage plan (and read {house.REVIEW_NAME}) first")
@@ -558,14 +575,78 @@ def cmd_house(args: argparse.Namespace) -> int:
             except (OSError, RuntimeError) as exc:
                 print(f"boyd house render: {exc}")
                 return 2
-            for step, cmd in house.render_cmds(hdir, out, wdir, getattr(args, "approve_voice", False)):
-                house.run_step(step, cmd)
-            final = wdir / out
-            if not final.is_file():
-                print(f"boyd house render: the chain exited 0 but {final} is missing")
+            def render_once(approve_voice: bool) -> Path | None:
+                for step, cmd in house.render_cmds(hdir, out, wdir, approve_voice):
+                    house.run_step(step, cmd)
+                fin = wdir / out
+                if not fin.is_file():
+                    print(f"boyd house render: the chain exited 0 but {fin} is missing")
+                    return None
+                if wdir != hdir:
+                    house.sync_back(wdir, hdir, fin)
+                else:                                 # a render in place: an older work-folder pointer is stale
+                    (hdir / "RENDER.json").unlink(missing_ok=True)
+                return fin
+
+            def watch(fin: Path) -> int:
+                """The watch-back (tools/house_watch.py): 0 ship, WATCH_REVISE_RC revise; a failure to watch is
+                reported and treated as 'not watched', never as a pass."""
+                try:
+                    house.run_step("watch", house.watch_cmd(hdir, fin))
+                    return 0
+                except house.HouseStepError as wexc:
+                    if wexc.returncode == house.WATCH_REVISE_RC:
+                        return house.WATCH_REVISE_RC
+                    print(f"boyd house render: the watch-back could not run ({wexc}); the video is NOT watched")
+                    return 1
+
+            final = render_once(getattr(args, "approve_voice", False))
+            if final is None:
                 return 1
-            if wdir != hdir:
-                house.sync_back(wdir, hdir, final)
+            watched = None
+            if not getattr(args, "no_watch", False):
+                # Nathan 2026-10-03: "be the pro editer" - the finished video is watched as a viewer, and when it
+                # needs another edit the plan is revised once from those notes and rendered again.
+                watched = watch(final)
+                kept = house.reviewed_plan(hdir) if watched == house.WATCH_REVISE_RC else None
+                try:
+                    revised = json.loads(plan.read_text(encoding="utf-8")).get("watch_revision")
+                except (OSError, ValueError):
+                    revised = None
+                if watched == house.WATCH_REVISE_RC and revised:
+                    print(f"\nWatch-back: REVISE - {hdir / house.WATCH_NAME / 'WATCH.txt'}. This plan is already "
+                          "its one watch-back revision; the notes are for you, not applied again.")
+                elif kept:                              # a person's edits are never re-planned over automatically
+                    print(f"\nWatch-back: REVISE - {hdir / house.WATCH_NAME / 'WATCH.txt'}. The plan was reviewed "
+                          f"by a person ({kept}), so its notes are NOT applied automatically: read them, edit "
+                          f"{plan.name}, render again.")
+                elif watched == house.WATCH_REVISE_RC and not getattr(args, "no_revise", False):
+                    try:
+                        v1 = house.keep_first_cut(final, hdir)
+                    except OSError as exc:
+                        print(f"boyd house render: could not keep the first cut ({exc}); not revised. "
+                              f"Notes: {hdir / house.WATCH_NAME / 'WATCH.txt'}")
+                        return 1
+                    print(f"\nWatch-back: REVISE ({hdir / (house.WATCH_NAME + '_v1') / 'WATCH.txt'}). First cut kept "
+                          f"as {v1}. Revising the plan once and rendering again.")
+                    house.run_step("revise", house.revise_cmd(hdir))
+                    if workdir:
+                        try:
+                            wdir = house.sync_workdir(hdir, workdir)
+                        except (OSError, RuntimeError) as exc:
+                            print(f"boyd house render: {exc} (the revised plan is written; first cut: {v1})")
+                            return 2
+                    # a revised intro is a NEW narration: never paid for under the first render's approval
+                    final = render_once(False)
+                    if final is None:
+                        return 1
+                    watched = watch(final)
+                    print(f"\nRevised cut watched: {'SHIP' if watched == 0 else 'still has notes' if watched == house.WATCH_REVISE_RC else 'NOT watched'}"
+                          f" - {hdir / house.WATCH_NAME / 'WATCH.txt'} (first cut: {v1})")
+                elif watched == house.WATCH_REVISE_RC:
+                    print(f"\nWatch-back: REVISE - {hdir / house.WATCH_NAME / 'WATCH.txt'} (--no-revise: not re-made)")
+                elif watched == 0:
+                    print(f"\nWatch-back: SHIP - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
             st = house.media_stats(final)
 
             def num(v, fmt):
@@ -573,6 +654,9 @@ def cmd_house(args: argparse.Namespace) -> int:
             print(f"\n{final}\n  duration {num(st['duration_s'], '.1f')} s | loudness "
                   f"{num(st['integrated_lufs'], '.1f')} LUFS integrated, LRA {num(st['lra_lu'], '.1f')} LU, "
                   f"true peak {num(st['true_peak_dbtp'], '.1f')} dBTP")
+            if watched == 1:                          # a render nobody watched is not a finished video
+                print("Rendered, but the watch-back did NOT run - watch it: boyd house DIR --stage watch")
+                return 1
     except house.HouseStepError as exc:
         print(f"boyd house {args.stage}: {exc}")
         if house.is_plan_blockers(exc) or (exc.step == "check" and exc.returncode == house.PLAN_BLOCKERS_RC):
@@ -1130,7 +1214,7 @@ def build_parser() -> argparse.ArgumentParser:
         "house", help="house-style long-form (spec/HOUSE_EDIT.md): prep, plan, then render after the plan review")
     house_p.add_argument("dir", help="the case's review, package or house folder "
                                      "(house folder: out/review/<date>_<vid>_<start>_house)")
-    house_p.add_argument("--stage", choices=("prep", "plan", "check", "render", "all"), default="all",
+    house_p.add_argument("--stage", choices=("prep", "plan", "check", "render", "watch", "all"), default="all",
                          help="all = prep + plan, then stop for the PLAN_REVIEW.txt read (default); check = re-check "
                               "an edited plan and rewrite PLAN_REVIEW.txt (no brain call); render = check, disk "
                               "preflight, intro, overlay layers, chunked body + finish")
@@ -1138,6 +1222,10 @@ def build_parser() -> argparse.ArgumentParser:
                          help="finished file name in the house folder (default house_longform.mp4)")
     house_p.add_argument("--replan", action="store_true",
                          help="plan/all: replace a reviewed or hand-edited EDIT_PLAN.json (it is backed up)")
+    house_p.add_argument("--no-watch", action="store_true",
+                         help="render only: skip the watch-back of the finished video (tools/house_watch.py)")
+    house_p.add_argument("--no-revise", action="store_true",
+                         help="render only: watch the finished video but do not revise + re-render on its notes")
     house_p.add_argument("--approve-voice", action="store_true",
                          help="render: allow the ElevenLabs call when the intro narration must be (re)generated "
                               "(spends credits; without it the render stops and prints the character count)")

@@ -27,6 +27,11 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
 
 ## Standing rules the plan must satisfy (sources in memory `boyd-house-edit-style`, `boyd-captions-quality`)
 
+- Edit like a pro, not a template (Nathan 2026-10-03: *"be the pro editer that edits bassed off knowing this like the
+  back of their hand"*, *"sometimes it doesnt always fit perfect with the template"*). The house look is constant;
+  every editing decision inside it is made fresh from this hearing's story, each with its reason. The planner's
+  fields are a toolbox, not a checklist, and their counts are legibility limits, not targets. After the render, the
+  watch-back (`tools/house_watch.py`) reviews the finished video as a viewer and can send it back for one revision.
 - Story first: hook (cold open) -> stakes (intro) -> build -> climax -> resolution. Every overlay serves a beat;
   no decoration. Nathan: *"dont just add stuff, rememeber youre telling a story with your editing"*.
 - Real court: the hearing plays in order; only silences over 1 s are trimmed (renderer does this). Whole off-story
@@ -68,7 +73,8 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
   "trim_edge_db": -50.0,                          // new plans: cut edges move out of audio above this (tools/house_trim.py)
   "speakers_words_range": [a, b],                 // what speakers_words.json covers; outside it every word is "Boyd"
   "defendant_off": [[a, b]],                      // measured by prep: his tile black -> Boyd full screen, no two-shot
-  "push": [a, b],                                 // one slow push-in, the climax (optional)
+  "pushes": [[a, b, "why"]],                      // slow 8 % push-ins on a full-screen face, 0-3, no overlap
+                                                  //   (plans before 2026-10-03 carry one "push": [a, b]; still read)
   "defendant_leaves": 1234.5,                     // null if they never leave frame
   "boyd_off": [[a, b]], "fullcam": [a, b],        // measured by prep: Boyd tile black / Zoom full court camera
   "pages": [{"on": a, "off": b, "spans": [[a, b]], "title": "PROBATION REPORT", "subtitle": "As read by the Court"}],

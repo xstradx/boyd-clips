@@ -93,7 +93,7 @@ def test_render_runs_intro_layers_chunks_and_reports_the_file(tmp_path, monkeypa
     calls = _steps(monkeypatch)
     assert cli.main(["house", str(hdir), "--stage", "render", "--out", "cli_test.mp4"]) == 0
     plan = str(hdir.resolve() / "EDIT_PLAN.json")
-    assert [c[0] for c in calls] == ["check", "preflight", "intro", "layers", "chunks"]
+    assert [c[0] for c in calls] == ["check", "preflight", "intro", "layers", "chunks", "watch"]
     assert calls[0][1][1:] == [str(ROOT / "tools" / "house_plan.py"), str(hdir.resolve()), "--check"]
     assert calls[1][1][1:] == [str(ROOT / "research" / "longform_style" / "run_chunks.py"),
                                str(ROOT / "tools" / "house_longform.py"), "--plan", plan, "--out", "cli_test.mp4",
@@ -102,15 +102,18 @@ def test_render_runs_intro_layers_chunks_and_reports_the_file(tmp_path, monkeypa
     assert calls[3][1][1:] == [str(ROOT / "tools" / "house_longform.py"), "layers", "--plan", plan]
     assert calls[4][1][1:] == [str(ROOT / "research" / "longform_style" / "run_chunks.py"),
                                str(ROOT / "tools" / "house_longform.py"), "--plan", plan, "--out", "cli_test.mp4"]
+    assert calls[5][1][1:] == [str(ROOT / "tools" / "house_watch.py"), str(hdir.resolve()),
+                               "--video", str(hdir.resolve() / "cli_test.mp4")]               # the finished file
     out = capsys.readouterr().out
     assert str(hdir.resolve() / "cli_test.mp4") in out and "1234.5 s" in out and "-14.1 LUFS" in out
+    assert "Watch-back: SHIP" in out
 
 
 def test_render_defaults_to_house_longform_mp4(tmp_path, monkeypatch):
     _, hdir = _case_dirs(tmp_path)
     calls = _steps(monkeypatch)
     assert cli.main(["house", str(hdir), "--stage", "render"]) == 0
-    assert calls[-1][1][-2:] == ["--out", "house_longform.mp4"]
+    assert [c for c in calls if c[0] == "chunks"][0][1][-2:] == ["--out", "house_longform.mp4"]
 
 
 def test_render_without_a_plan_refuses_and_runs_nothing(tmp_path, monkeypatch, capsys):
@@ -524,6 +527,9 @@ def test_render_in_a_work_folder_syncs_inputs_and_points_back(tmp_path, monkeypa
     wdir = work.resolve() / hdir.name
     assert calls[0][1][-2:] == [str(hdir.resolve()), "--check"]                   # the plan is checked where it lives
     for step, cmd in calls[1:]:
+        if step == "watch":                                                        # watches the work folder's file
+            assert cmd[-1] == str(wdir / "house_longform.mp4")
+            continue
         assert cmd[cmd.index("--plan") + 1] == str(wdir / "EDIT_PLAN.json")        # everything else renders there
     for name in ("EDIT_PLAN.json", "words_large.json", "track.npz", "PREP.json", "vo_intro.mp3"):
         assert (wdir / name).read_bytes() == (hdir / name).read_bytes()
@@ -584,3 +590,125 @@ def test_disk_need_counts_the_parts_once_for_the_house_renderer():
     house_need = rc.disk_need_gb(562.4, "tools/house_longform.py")
     assert 20.5 < house_need < 21.5                      # 9.1 GB parts + 3 x 3.6 GB encodes + 1 GB (was ~30 GB)
     assert rc.disk_need_gb(562.4, "research/longform_style/longform_full.py") > house_need + 9
+
+
+# ---------------------------------------------------------------- the watch-back loop (2026-10-03)
+def _watch_steps(monkeypatch, watch_rcs, fail=None):
+    """run_step fake: chunks writes the file (with a marker of which render made it); each watch call raises the
+    next return code from watch_rcs (0 = ship)."""
+    calls, renders = [], [0]
+    rcs = list(watch_rcs)
+
+    def run_step(step, cmd, log_path=None):
+        calls.append((step, cmd))
+        if step == fail:
+            raise house.HouseStepError(step, 3, cmd)
+        if step == "chunks":
+            renders[0] += 1
+            plan = Path(cmd[cmd.index("--plan") + 1])
+            (plan.parent / cmd[cmd.index("--out") + 1]).write_bytes(f"render {renders[0]}".encode())
+        if step == "watch":
+            (Path(cmd[2]) / house.WATCH_NAME).mkdir(exist_ok=True)
+            (Path(cmd[2]) / house.WATCH_NAME / "WATCH.json").write_text("{}", encoding="utf-8")
+            rc = rcs.pop(0)
+            if rc:
+                raise house.HouseStepError(step, rc, cmd)
+    monkeypatch.setattr(house, "run_step", run_step)
+    monkeypatch.setattr(house, "media_stats", lambda p: {"duration_s": 1.0, "integrated_lufs": -14.0,
+                                                         "lra_lu": 6.0, "true_peak_dbtp": -1.6})
+    return calls
+
+
+RENDER = ["check", "preflight", "intro", "layers", "chunks"]
+
+
+def test_a_revise_verdict_revises_the_plan_once_renders_again_and_keeps_the_first_cut(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC, 0])
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == 0
+    assert [c[0] for c in calls] == RENDER + ["watch", "revise"] + RENDER + ["watch"]
+    rev = dict(calls)["revise"]
+    assert rev[1:] == [str(ROOT / "tools" / "house_plan.py"), str(hdir.resolve()), "--revise",
+                       str(hdir.resolve() / "_watch" / "WATCH.json")]
+    assert (hdir / "house_longform_v1.mp4").read_bytes() == b"render 1"          # the first cut is kept
+    assert (hdir / "house_longform.mp4").read_bytes() == b"render 2"             # the revision is the final
+    assert (hdir / "_watch_v1" / "WATCH.json").is_file()
+    assert "Revised cut watched: SHIP" in capsys.readouterr().out
+
+
+def test_the_loop_runs_once_even_when_the_revised_cut_still_has_notes(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC, house.WATCH_REVISE_RC])
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == 0
+    assert [c[0] for c in calls].count("revise") == 1 and [c[0] for c in calls].count("chunks") == 2
+    assert "still has notes" in capsys.readouterr().out
+
+
+def test_no_watch_skips_the_watch_back_and_no_revise_only_reports(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [])
+    assert cli.main(["house", str(hdir), "--stage", "render", "--no-watch"]) == 0
+    assert [c[0] for c in calls] == RENDER
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC])
+    assert cli.main(["house", str(hdir), "--stage", "render", "--no-revise"]) == 0
+    assert [c[0] for c in calls] == RENDER + ["watch"]
+    assert "--no-revise: not re-made" in capsys.readouterr().out
+
+
+def test_a_watch_back_that_cannot_run_fails_the_render_loudly(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    _watch_steps(monkeypatch, [2])
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == 1
+    assert "did NOT run" in capsys.readouterr().out
+
+
+def test_a_revision_with_blockers_stops_and_leaves_the_first_cut_as_the_final(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC], fail="revise")
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == house.PLAN_BLOCKERS_RC
+    assert [c[0] for c in calls] == RENDER + ["watch", "revise"]
+    assert (hdir / "house_longform.mp4").read_bytes() == b"render 1"            # still there: copied, not moved
+
+
+def test_watch_stage_runs_the_watch_back_alone(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC])
+    assert cli.main(["house", str(hdir), "--stage", "watch"]) == house.WATCH_REVISE_RC
+    assert [c[0] for c in calls] == ["watch"]
+    assert calls[0][1][2:] == [str(hdir.resolve()), "--video", str(hdir.resolve() / "house_longform.mp4")]
+
+
+def test_watch_stage_watches_the_work_folder_file_render_json_points_at(tmp_path, monkeypatch):
+    _, hdir = _case_dirs(tmp_path)
+    work = tmp_path / "w" / "house_longform.mp4"
+    (hdir / "RENDER.json").write_text(json.dumps({"final": str(work)}), encoding="utf-8")
+    calls = _watch_steps(monkeypatch, [0])
+    assert cli.main(["house", str(hdir), "--stage", "watch"]) == 0
+    assert calls[0][1][-1] == str(work.resolve())
+
+
+def test_a_second_render_of_a_revised_plan_never_revises_again(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    (hdir / "EDIT_PLAN.json").write_text(json.dumps({"watch_revision": {"verdict": "revise"}}), encoding="utf-8")
+    monkeypatch.setattr(house, "reviewed_plan", lambda h: None)
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC])
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == 0
+    assert [c[0] for c in calls] == RENDER + ["watch"]
+    assert "already its one watch-back revision" in capsys.readouterr().out
+
+
+def test_the_revised_render_never_reuses_the_voice_approval(tmp_path, monkeypatch):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC, 0])
+    assert cli.main(["house", str(hdir), "--stage", "render", "--approve-voice"]) == 0
+    intros = [c[1] for c in calls if c[0] == "intro"]
+    assert "--approve-voice" in intros[0] and "--approve-voice" not in intros[1]
+
+
+def test_a_plan_a_person_reviewed_is_never_revised_automatically(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    (hdir / "EDIT_PLAN.json").write_text(json.dumps({"edit": [1, 2], "review": "Nathan"}), encoding="utf-8")
+    calls = _watch_steps(monkeypatch, [house.WATCH_REVISE_RC])
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == 0
+    assert [c[0] for c in calls] == RENDER + ["watch"]
+    assert "NOT applied automatically" in capsys.readouterr().out

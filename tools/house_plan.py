@@ -513,8 +513,25 @@ def fix_cold_open(plan: dict, words: list[dict], n: Notes):
     plan["cold_open"] = [round(c0, 2), round(c1, 2)]
 
 
+MAX_PUSHES, MAX_BANNERS = 3, 2       # legibility limits (PLAN_SYSTEM); enforced here, not only asked for
+
+
+def cap_banners(plan: dict, n: Notes):
+    """At most MAX_BANNERS stakes banners, the first ones kept."""
+    seen = 0
+    kept = []
+    for o in plan.get("overlays", []):
+        if o["kind"] == "banner":
+            seen += 1
+            if seen > MAX_BANNERS:
+                n.dropped.append(f"banner {o['payload'][0]!r}: more than {MAX_BANNERS} banners")
+                continue
+        kept.append(o)
+    plan["overlays"] = kept
+
+
 def fix_ranges(plan: dict, n: Notes):
-    """react / two_shots / push / pages inside the edit; react before the defendant leaves."""
+    """react / two_shots / pushes / pages inside the edit; react before the defendant leaves."""
     e0, e1 = plan["edit"]
     leaves = plan.get("defendant_leaves")
     s0, s1 = plan["span"]
@@ -536,13 +553,26 @@ def fix_ranges(plan: dict, n: Notes):
                 n.changes.append(f"{key} {r[:2]} -> [{a:.2f}, {b:.2f}]")
             kept.append([round(a, 2), round(b, 2)] + list(r[2:]))
         plan[key] = kept
-    if plan.get("push"):
-        a, b = _clip(*plan["push"][:2], e0, e1)
+    if plan.get("push"):                                     # a one-push plan from before 2026-10-03
+        legacy = list(plan.pop("push")[:2]) + [plan.pop("push_why", "")]
+        plan.setdefault("pushes", []).insert(0, legacy)
+    pushes = []
+    for r in sorted(plan.get("pushes", []), key=lambda r: r[0]):
+        a, b = _clip(r[0], r[1], e0, e1)
         if b - a < 2.0:
-            n.dropped.append(f"push {plan['push']}: outside the edit")
-            plan.pop("push")
-        else:
-            plan["push"] = [round(a, 2), round(b, 2)]
+            n.dropped.append(f"push {r[:2]}: outside the edit")
+            continue
+        if pushes and a < pushes[-1][1]:
+            n.dropped.append(f"push {r[:2]}: overlaps the push at {pushes[-1][:2]}")
+            continue
+        if len(pushes) == MAX_PUSHES:
+            n.dropped.append(f"push {r[:2]}: more than {MAX_PUSHES} push-ins (none of them would land)")
+            continue
+        if (a, b) != (r[0], r[1]):
+            n.changes.append(f"push {r[:2]} -> [{a:.2f}, {b:.2f}]")
+        pushes.append([round(a, 2), round(b, 2)] + list(r[2:3]))
+    if pushes or "pushes" in plan:
+        plan["pushes"] = pushes
     pages = []
     for p in plan.get("pages", []):
         spans = [[max(a, e0), min(b, e1)] for a, b in p["spans"] if min(b, e1) - max(a, e0) > 0.3]
@@ -1344,6 +1374,7 @@ def run_checks(plan: dict, words: list[dict], extra_names: set[str]) -> Notes:
     fix_overlay_text(plan, n)
     fix_overlay_times(plan, n)
     check_overlay_facts(plan, words, n)
+    cap_banners(plan, n)
     fix_brackets(plan, n)
     check_names(plan, terms, n)
     it = plan["intro"]
@@ -1373,7 +1404,7 @@ PLAN_SCHEMA = _obj({
     "story": _arr(_obj({"beat": {"type": "string", "enum": ["hook", "stakes", "build", "climax", "resolution"]},
                         "a": NUM, "b": NUM, "what": STR})),
     "edit": _SPAN, "cuts": _arr(_SPAN), "cold_open": _SPAN, "react": _arr(_SPAN), "two_shots": _arr(_SPAN),
-    "push": _SPAN,
+    "pushes": _arr(_SPAN),
     "defendant_leaves": NUM,
     "pages": _arr(_obj({"on": NUM, "off": NUM, "spans": _arr(_obj({"a": NUM, "b": NUM})), "title": STR,
                         "subtitle": STR, "why": STR})),
@@ -1393,7 +1424,7 @@ PLAN_SCHEMA = _obj({
         "bg_span": _obj({"a": NUM, "b": NUM}), "still_def": NUM, "still_boyd": NUM,
         "sources": _arr(_obj({"fact": STR, "a": NUM, "b": NUM})),
     }),
-}, req=["story", "edit", "cold_open", "react", "two_shots", "push", "defendant_leaves", "pages", "defendant_tag_line",
+}, req=["story", "edit", "cold_open", "react", "two_shots", "pushes", "defendant_leaves", "pages", "defendant_tag_line",
         "brackets", "popups", "banners", "names_masked", "word_fixes", "intro"])      # "cuts" is optional
 
 
@@ -1410,14 +1441,26 @@ Zoom-streamed hearings (187th District Court, Bexar County, Texas) into document
 case from its own case file and its own transcript. There is no template and no example to copy: every choice comes
 from this case's story.
 
-THE VIDEO (fixed format; you decide what goes in it):
-1. Cold open: 3-10 s cut from the hearing - the line that hooks a stranger (usually the climax line).
+HOW TO THINK (Nathan 2026-10-03: "be the pro editor that edits based off knowing this like the back of their hand",
+"sometimes it doesn't always fit perfect with the template"): you are a professional editor in this niche, not a
+form filler. Read the whole hearing first and know the story - who this is, what they did, the turn, the payoff.
+Then edit THIS hearing: decide where a stranger would get bored or confused and what fixes it there (cut it, hold a
+face, show both faces, push in, explain a term, show what is being read, mark the proof, state the stakes - or do
+nothing because the moment carries itself). Every move has a reason in this story; a move with no reason is
+clutter. The tools below are a toolbox, not a checklist: no field has to be used, and the counts given are
+legibility limits, not targets. The house look (sting, case-file intro, captions, colours) stays the same on every
+video so the channel reads as one network; the editing decisions inside it are yours, fresh for every case.
+
+THE PARTS (the order is fixed by the renderer; what happens inside each is yours):
+1. Cold open: 3-10 s cut from the hearing - the moment that makes a stranger need to know what happens. Often the
+   climax line, but not always: sometimes the best hook is a question or a reaction, and the climax is saved.
 2. Channel sting.
 3. Case-file intro: 14-20 s of narration by a calm documentary narrator (described under "intro" below).
 4. The hearing from edit.a to edit.b, in order. Silences over 1 s are trimmed automatically. Shots follow whoever
    speaks automatically (Boyd full screen, the defendant full screen, a quick answer as a two-shot with the defendant
-   LEFT and Boyd RIGHT). You add react ranges, two-shot ranges, one push-in, report pages and overlays.
-5. Outro: "Do you agree with Judge Boyd?".
+   LEFT and Boyd RIGHT). You add react ranges, two-shot ranges, push-ins, report pages, cuts and overlays.
+   END where the story ends: the beat that lands (the ruling and the reaction to it), not leftover procedure.
+5. Outro: "Do you agree with Judge Boyd?" (Nathan asked for it; it is the comment prompt).
 
 RULES (spec/HOUSE_EDIT.md - binding):
 {rules}
@@ -1431,11 +1474,13 @@ beat the choice serves, in a few plain words.
   the resolution. Both must be inside the transcript.
 - cuts: optional, usually none - a stretch inside edit that only repeats what was already shown or is pure paperwork
   (e.g. the same conditions read again for a second case, cause numbers) may be left out; otherwise the hearing plays
-  in order.
+  in order. A cut never removes context the viewer needs or changes what someone meant.
 - cold_open: 3-10 s inside edit, a complete line or two (start at a sentence start, end at a sentence end).
 - react: moments to hold the defendant full screen (their admission, their reaction, their plea), 2-30 s each.
 - two_shots: moments to show both faces (a tense exchange, the hook line), 4-25 s each, not during a report page.
-- push: one slow push-in for the climax, 5-30 s ({{"a": 0, "b": 0}} for none).
+- pushes: slow push-ins (an 8 % zoom over the range) on a single full-screen face, 5-30 s each, where tension
+  builds and you want the viewer leaning in - usually the climax, sometimes also the admission. Not overlapping,
+  0-3 ([] for none); too many and none of them land.
 - defendant_leaves: the source second the defendant is walked out of frame (from the case file's observations), -1 if
   they never leave.
 - pages: a report page shows the words the judge (or a lawyer) READS from a record - conditions, plea terms, a report -
@@ -1450,8 +1495,9 @@ beat the choice serves, in a few plain words.
   a plain-words explanation in two lines of <= 38 characters each, true to how the term is used in this case, and
   never revealing anything the hearing has not shown yet at that moment (no spoilers of the outcome). at = just
   after the term is said, dur 3.5-5 s, never within 1 s of a report page. 0-3. said_at = when the term is said.
-- banners: a red stakes line for the resolution (what happens to the defendant), capitals, <= 24 characters, said or
-  shown in the hearing. 0-1. said_at = when it is said.
+- banners: a red line that states a stakes or outcome fact at the moment it lands - what the State asks for, what the
+  defendant faces, the ruling - so a viewer who half-heard it still gets it. Capitals, <= 24 characters, said in the
+  hearing (a maximum stays "UP TO N", a warning stays conditional). 0-2. said_at = when it is said.
 - names_masked: EVERY person's name said in the transcript except Judge Stephanie Boyd - the defendant, co-defendants,
   partners, relatives, friends, victims, named lawyers or officers. One entry per word, spelled exactly as the
   transcript spells it (first and last names separately). replacement: "" to drop the word, or a placeholder in square
@@ -1468,10 +1514,9 @@ beat the choice serves, in a few plain words.
     questions, no jokes, no names; 42-58 words (14-20 s); it ends on a true tension line (what is at stake as the
     hearing begins). Every fact in it is said in the hearing. The papers are circled and highlighted as the voice
     says what is on them. (Nathan 2026-10-01, after trying a punchier style and other voices: "lets just go back to
-    the basics ... the regular v4 voice and script were better".) Example (the nurse case): "A woman stands before
-    Judge Stephanie Boyd, charged with possessing less than a gram of a controlled substance. She's here to accept a
-    plea deal: probation and an 800 dollar fine. But it's a state jail felony, with up to two years on the table, and
-    the judge doesn't have to accept the deal."
+    the basics ... the regular v4 voice and script were better".) The shape is this case's own: who stands before
+    the judge, the one fact that makes them interesting, what is on the table - in whatever order tells THIS story
+    best. Never reuse another case's sentences.
   - beats: four plain single words from vo_script (freeze, desk, paper, card), each used once, in spoken order, where
     those visuals should land.
   - file_lines: capitals, <= 44 characters each, only what the hearing says; key "" on every line except the one to
@@ -1538,6 +1583,16 @@ Every fact on screen and in the narration must still be said in the hearing (or 
 honest when you change something. Return the whole revised plan in the same shape, and in "editor_notes" say in a few
 plain sentences what you changed and why. If the plan is already good, change little."""
 
+# ============================================================ brain call 1c: the revision after the watch-back
+# Nathan 2026-10-03: "be the pro editer". tools/house_watch.py watches the FINISHED render as a viewer; when it says
+# revise, house_plan.py --revise WATCH.json hands its notes and the plan that was rendered to the editor once.
+WATCH_BRIEF = """THIS IS A REVISION AFTER THE WATCH-BACK. The plan below was rendered, and a senior editor watched the
+finished video the way a stranger on YouTube would. Their notes are below, with the times in the finished video and
+the source seconds they point at. Fix what they found with the plan's tools (edit start/end, cuts, cold open, react,
+two-shots, push-ins, pages, brackets, pop-ups, banners, the intro). A note is evidence about the video, not an order:
+if a suggested fix would break a rule or a fact, solve the problem another way or leave it and say why. Keep what
+works - this is a revision, not a re-plan. In "editor_notes" say what you changed for each note, or why not."""
+
 EDIT_SCHEMA = json.loads(json.dumps(PLAN_SCHEMA))
 EDIT_SCHEMA["properties"]["editor_notes"] = STR
 EDIT_SCHEMA["required"].append("editor_notes")
@@ -1575,9 +1630,7 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
     plan["cold_open_why"] = b["cold_open"]["why"]
     plan["react"] = sorted([[r["a"], r["b"], r["why"]] for r in b["react"] if r["b"] > r["a"]])
     plan["two_shots"] = sorted([[r["a"], r["b"], r["why"]] for r in b["two_shots"] if r["b"] > r["a"]])
-    if b["push"]["b"] - b["push"]["a"] > 0.5:
-        plan["push"] = [b["push"]["a"], b["push"]["b"]]
-        plan["push_why"] = b["push"]["why"]
+    plan["pushes"] = sorted([[r["a"], r["b"], r["why"]] for r in b["pushes"] if r["b"] - r["a"] > 0.5])
     plan["defendant_leaves"] = None if b["defendant_leaves"] < 0 else float(b["defendant_leaves"])
     plan["pages"] = [{"on": p["on"], "off": p["off"], "spans": [[s["a"], s["b"]] for s in p["spans"]],
                       "title": p["title"], "subtitle": p["subtitle"] or "As read by the Court", "why": p["why"]}
@@ -1994,8 +2047,8 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     for key in ("react", "two_shots", "boyd_shots"):
         for r in plan.get(key, []):
             add(f"  {key:9s} {r[0]:7.1f}-{r[1]:7.1f}  body {fmt_t(out_of(r[0]))}  {r[2] if len(r) > 2 else ''}")
-    if plan.get("push"):
-        add(f"  push      {plan['push'][0]:7.1f}-{plan['push'][1]:7.1f}  {plan.get('push_why', '')}")
+    for r in plan.get("pushes", []) + ([plan["push"] + [plan.get("push_why", "")]] if plan.get("push") else []):
+        add(f"  push      {r[0]:7.1f}-{r[1]:7.1f}  body {fmt_t(out_of(r[0]))}  {r[2] if len(r) > 2 else ''}")
     add(f"  defendant leaves: {plan.get('defendant_leaves')}")
     add("")
     add("REPORT PAGES")
@@ -2169,6 +2222,9 @@ def main(argv=None) -> int:
                     help="reuse the brain answers saved in _plan_check/ from an earlier run (no model calls)")
     ap.add_argument("--replan", action="store_true",
                     help="replace an EDIT_PLAN.json a person reviewed or edited (it is backed up first)")
+    ap.add_argument("--revise", type=Path, default=None,
+                    help="WATCH.json from tools/house_watch.py: revise the rendered plan once from the watch-back's "
+                         "notes (instead of planning from scratch)")
     ap.add_argument("--check", action="store_true",
                     help="re-check the existing plan as it is (no brain, no edits); rewrite PLAN_REVIEW.txt; exit 3 "
                          "while blockers remain")
@@ -2190,6 +2246,26 @@ def main(argv=None) -> int:
             return 4
     check_dir = house / "_plan_check"
     check_dir.mkdir(exist_ok=True)
+    watch, base_answer = None, None
+    if a.revise is not None:                               # the watch-back's revision: needs the answer it rendered
+        if a.check or a.reuse_brain:
+            raise SystemExit("--revise cannot be combined with --check or --reuse-brain")
+        watch = load_json(a.revise)
+        if watch.get("verdict") != "revise":
+            raise SystemExit(f"--revise: {a.revise} says {watch.get('verdict')!r}, not 'revise'; nothing to do")
+        cur = load_json(out) if out.exists() else None
+        if (cur or {}).get("watch_revision"):
+            raise SystemExit(f"--revise: {out.name} is already a watch-back revision; one revision per video")
+        fin = check_dir / "brain_final.json"
+        saved = load_json(fin) if fin.is_file() else None
+        sha = ((cur or {}).get("plan_check") or {}).get("planner_sha256")
+        if not saved or not sha or saved.get("planner_sha256") != sha:
+            raise SystemExit(f"--revise: {fin} does not belong to {out.name} (planned before 2026-10-03, or "
+                             "re-planned since); re-plan with --replan first")
+        rendered = (watch.get("timeline") or {}).get("plan_sha256")
+        if rendered != render_stamp(out, house / "words_large.json"):
+            raise SystemExit(f"--revise: {a.revise} watched a render of another version of {out.name}")
+        base_answer = saved["answer"]
     for f in ("words_large.json", "track.npz"):
         if not (house / f).is_file():
             raise SystemExit(f"{house / f} is missing (tools/house_prep.py writes it)")
@@ -2245,6 +2321,22 @@ def main(argv=None) -> int:
         cp.write_text(json.dumps({"prompt_sha256": sha, "label": label, "answer": res}, indent=1), encoding="utf-8")
         return res
 
+    if base_answer is not None:                            # 1c. revise the rendered plan from the watch-back
+        plan, n, b_final = revise_from_watch(call, prep, date, words, extra_names, system, user, base_answer, watch,
+                                             cur)
+        plan["watch_revision"] = {"watch": str(a.revise.resolve()), "verdict": watch.get("verdict"),
+                                  "notes_in": len(watch.get("notes") or [])}
+    else:
+        plan, n, b_final = plan_and_edit(call, prep, date, words, extra_names, system, user, a.no_editor, times)
+    vo_est = plan["intro"].get("_vo_est_s", 0.0)
+    finalize_sources(plan)
+    return finish_plan(a, house, out, review, check_dir, prep, case_file, raw_words, words, speaker_rows,
+                       extra_names, plan, n, b_final, vo_est, times, t_all, backend_name, model, call)
+
+
+def plan_and_edit(call, prep, date, words, extra_names, system, user, no_editor, times):
+    """Brain calls 1 (plan) and 1b (editor pass), each with one blocker repair. Returns (plan, notes, the brain
+    answer the plan was assembled from)."""
     # 1. the plan
     b1 = call("house_plan", system, user, PLAN_SCHEMA, "brain_plan.json")
     if b1 is None:
@@ -2269,7 +2361,7 @@ def main(argv=None) -> int:
             else:
                 n.warnings.append("the brain's repair made things worse; kept the first plan")
     b_cur = b2 if plan.pop("_repaired", False) else b1
-    if not a.no_editor:                                    # 1b. the editor pass: the whole video, judged once
+    if not no_editor:                                      # 1b. the editor pass: the whole video, judged once
         ed_user = user + "\n\n=== THE JUNIOR EDITOR'S PLAN (revise it) ===\n" + json.dumps(b_cur, indent=1)
         if n.warnings:                                     # what the checks measured - information, not orders
             ed_user += ("\n\n=== WHAT THE CHECKS MEASURED ON THIS DRAFT (information, not orders) ===\n" +
@@ -2279,6 +2371,7 @@ def main(argv=None) -> int:
             n.warnings.append("editor pass skipped: no saved answer for these exact inputs")
         else:
             notes = be.pop("editor_notes", "")
+            be_used = be
             plan_e = assemble(prep, be, date)
             ne = run_checks(plan_e, words, extra_names)
             if ne.blockers:                                # the editor fixes its own slips once; never thrown away
@@ -2292,15 +2385,80 @@ def main(argv=None) -> int:
                     plan_e2 = assemble(prep, be2, date)
                     ne2 = run_checks(plan_e2, words, extra_names)
                     if len(ne2.blockers) <= len(ne.blockers):
-                        plan_e, ne = plan_e2, ne2
+                        plan_e, ne, be_used = plan_e2, ne2, be2
             if len(ne.blockers) <= len(n.blockers):
                 plan, n = plan_e, ne
                 plan["editor_notes"] = notes
+                b_cur = be_used
             else:
                 n.warnings.append(f"the editor pass left more blockers ({ne.blockers}); kept the draft plan. "
                                   f"Its notes: {notes}")
-    vo_est = plan["intro"].get("_vo_est_s", 0.0)
-    finalize_sources(plan)
+    return plan, n, b_cur
+
+
+def rendered_summary(plan: dict) -> dict:
+    """The editing decisions of the plan that was rendered, as the renderer read them."""
+    keys = ("edit", "cuts", "cold_open", "react", "two_shots", "boyd_shots", "pushes", "push", "pages", "overlays")
+    return {k: plan[k] for k in keys if k in plan}
+
+
+def revise_from_watch(call, prep, date, words, extra_names, system, user, base, watch, rendered):
+    """Brain call 1c: the rendered plan's answer + the watch-back's notes -> a revised answer, with one blocker
+    repair. A revision that still has blockers is written with them, and the render refuses it (exit 3)."""
+    rev_user = (user + "\n\n=== YOUR PLAN ANSWER (revise this; same shape) ===\n" + json.dumps(base, indent=1) +
+                "\n\n=== THE PLAN AS IT WAS RENDERED (after the checks clipped, moved or dropped things - the "
+                "watch-back describes THIS) ===\n" + json.dumps(rendered_summary(rendered), indent=1) +
+                "\n\n=== THE WATCH-BACK OF THE FINISHED RENDER ===\n" + watch_notes_text(watch))
+    brief = system + "\n\n" + EDIT_BRIEF + "\n\n" + WATCH_BRIEF
+    b = call("house_watch_revise", brief, rev_user, EDIT_SCHEMA, "brain_watch_revise.json")
+    if b is None:
+        raise SystemExit("--revise: the revision call returned nothing")
+    notes = b.pop("editor_notes", "")
+    plan = assemble(prep, b, date)
+    n = run_checks(plan, words, extra_names)
+    if n.blockers:
+        rep_user = (rev_user + "\n\n=== YOUR REVISED PLAN ===\n" + json.dumps(b, indent=1) +
+                    "\n\n=== PROBLEMS THE CHECKS FOUND (fix every one; keep your edits otherwise) ===\n" +
+                    "\n".join(f"- {x}" for x in n.to_brain()))
+        b2 = call("house_watch_repair", brief, rep_user, EDIT_SCHEMA, "brain_watch_repair.json")
+        if b2 is not None:
+            notes2 = b2.pop("editor_notes", "")
+            plan2 = assemble(prep, b2, date)
+            n2 = run_checks(plan2, words, extra_names)
+            if len(n2.blockers) <= len(n.blockers):
+                plan, n, b, notes = plan2, n2, b2, notes2 or notes
+    plan["editor_notes"] = notes
+    return plan, n, b
+
+
+def watch_notes_text(watch: dict) -> str:
+    """The watch-back's verdict and notes as plain lines for the editor."""
+    out = [f"verdict: {watch.get('verdict')}", f"as a viewer: {watch.get('viewer_summary', '')}"]
+    for k in ("opening", "ending"):
+        v = watch.get(k) or {}
+        if v:
+            out.append(f"{k}: {'works' if v.get('works') else 'does NOT work'} - {v.get('note', '')}")
+    for x in watch.get("notes") or []:
+        sa, sb = x.get("src_a"), x.get("src_b")
+        src = f"source {sa:.1f}-{sb:.1f}" if isinstance(sa, (int, float)) and isinstance(sb, (int, float)) and sb > 0 \
+            else "no source time (cold open / sting / intro / outro)"
+        out.append(f"- [{x.get('severity')}/{x.get('kind')}] video {float(x.get('final_s') or 0):.1f}s, {src}: "
+                   f"{x.get('problem')} -> fix: {x.get('fix')}")
+    return "\n".join(out)
+
+
+def render_stamp(plan_path: Path, words_path: Path) -> str:
+    """The stamp house_longform.plan_stamp() puts on a render (and its timeline): the plan file's bytes + the
+    words file's bytes."""
+    import hashlib
+    h = hashlib.sha256(Path(plan_path).read_bytes())
+    h.update(Path(words_path).read_bytes() if Path(words_path).is_file() else b"")
+    return h.hexdigest()
+
+
+def finish_plan(a, house, out, review, check_dir, prep, case_file, raw_words, words, speaker_rows, extra_names,
+                plan, n, b_final, vo_est, times, t_all, backend_name, model, call):
+    """Captions, placement and the write - the same for a fresh plan and a watch-back revision."""
 
     # 2. captions first: a caption fix moves words, which moves the silence trims and so every overlay's body time
     t0 = time.time()
@@ -2359,6 +2517,10 @@ def main(argv=None) -> int:
         shutil.copy2(out, bak)
         LOG.info("backed up the existing %s to %s", out.name, bak.name)
     out.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
+    if b_final is not None:                                # what --revise starts from after a watch-back
+        (check_dir / "brain_final.json").write_text(json.dumps(
+            {"planner_sha256": plan["plan_check"]["planner_sha256"], "answer": b_final}, indent=1,
+            ensure_ascii=False), encoding="utf-8")
     times["total"] = time.time() - t_all
     info = {"house": house, "out": out, "backend": backend_name, "model": model, "words": words, "spans": spans,
             "fixes": fixes, "cap_count": cap_count, "cap_probs": cap_probs, "times": times, "vo_est": vo_est,
