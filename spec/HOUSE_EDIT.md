@@ -52,10 +52,16 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
 - Two-shots: defendant LEFT, Boyd RIGHT. No arrows. No chapter cards. TTT colours.
 - Facts: every fact on screen (intro lines, pop-up definitions of what happened, banners) is said in the hearing or
   in a record; `intro.sources` maps each fact to transcript seconds. Charges/priors never guessed.
-- Names: no defendant or third-party names in caption text or on screen, EXCEPT the intro tag, which shows the
-  defendant's real name only when `intro.name_verified` is true (spelling checked against a record). Nothing looks
-  names up yet: a person sets `name_verified` together with `intro.name_record: {"name", "source"}`; the checks block
-  a verified name without that record or one that differs from it.
+- Names: no defendant or third-party names in caption text or on screen, EXCEPT the intro tag and the narration.
+  `house_prep` reads the name the court states on the record ("State v.", "are you ...", "state your name for the
+  record") and the age the person gives; `records.confirm_defendant` checks it against the Bexar jail search (one
+  person, that age, a recent booking on the hearing's charge breaks a common-name tie; DOB never kept). A match sets
+  `intro.name`, `intro.age`, `intro.name_verified` and `intro.name_record {"name", "source"}`; the tag then shows
+  the name and age (Nathan 2026-10-01: *"you should always put their name and age"*) and the narration says the
+  verified first + last name in its first sentence and no other name (2026-10-04: *"the voice should always say the
+  persons actual name"*). No match: the tag says THE DEFENDANT, the narration says "a man" / "a woman", and the plan
+  carries REVIEW-REQUIRED. The checks block a verified name without its record or one that differs from it. Titles
+  and thumbnails never carry names.
 - Pop-ups sit beside whoever is on screen: a term the judge explains in general (a repeater count, priors) must not
   read as a fact about this defendant unless the hearing says it applies to him (jumpsuit 2026-09-30: REPEATER COUNT
   beside his face implied priors; Boyd said she did not know the facts of his case).
@@ -64,6 +70,9 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
 - Captions: large-v3 with case context; every line read against the case file; misheard words fixed from context
   via `caption_fixes`; truly unintelligible -> "[inaudible]"/"[mumbles]", never a guessed quote.
 - Profanity: stays in audio, censored in all text.
+- Length: 8-20 minutes finished (SPEC section 4). `boyd house --stage render` prints a LENGTH note when the
+  finished file is outside `output.longform.min_duration_s` / `max_duration_s` (2026-10-04: the pizza sequel
+  rendered 5:24 and nothing said so). A note, not a refusal: an entertaining short hearing can still be the pick.
 
 ## Schema (times are SOURCE seconds unless noted)
 

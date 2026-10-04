@@ -1262,8 +1262,8 @@ def find_defendant(words: list[dict], date: str) -> tuple[dict | None, str]:
 
 
 def check_intro_name(intro: dict, n: Notes):
-    """The tag shows a real name only when name_verified is true, and that is set by hand with the record that proves
-    the spelling: intro.name_record {"name", "source"} (house_prep does not look names up; nothing writes it)."""
+    """The tag shows a real name only when name_verified is true, with the record that proves the spelling:
+    intro.name_record {"name", "source"} (written by the planner from house_prep's find_defendant lookup, or by hand)."""
     if not intro.get("name_verified"):
         n.warnings.append("REVIEW-REQUIRED: the intro tag says THE DEFENDANT, not the name and age ("
                           f"{intro.get('name_lookup') or 'no name record'}) - add intro.name, age, name_verified and "

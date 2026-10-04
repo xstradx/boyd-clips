@@ -16,7 +16,7 @@ including the research tables and dead ends, is kept at
 Judge Stephanie Boyd, 187th District Court, clipped for Texas Trial Tracker.
 
     SHORT       the banger moment, as long as it takes (max 3 min), vertical
-    LONG-FORM   the hearing it came from, 8-20 min
+    LONG-FORM   the hearing it came from, 8-20 min, house style (spec/HOUSE_EDIT.md)
 
 The whole job, in his words:
 
@@ -25,8 +25,8 @@ The whole job, in his words:
 > in the bottom, so crop, cut, make the short, make the thumbnail and thats it
 > its so so so simple"
 
-No stacked workers, skills or scorers in the default path. Publishing always
-needs Nathan's OK in that turn.
+No stacked workers, skills or scorers in the default path. Publishing needs
+Nathan's OK (section 6 says what is already OK'd).
 
 ---
 
@@ -121,8 +121,14 @@ not repaired.
    bangers (Warren, Brown, Chavez, Castillo, Morales, Curtis, Williams, Jenkins,
    Ortiz, plus the posted Porus, Moore and Valdez) and must reject the known
    duds (the late-lawyer reset, the paperwork mix-up).
-4. **Nathan sees picks as quoted lines** before anything is cut. Auto-captions
-   are checked against the audio before a cut.
+4. **The next cases come from `docs/VIDEO_QUEUE.md` first** - the list Nathan
+   committed 2026-10-04 (*"keep a mental note of that so we have those video to
+   for sure make"*), found by the entertainment finder
+   (`docs/reference/entertaining_finder_2026-10-04.md`). Anything new proposed to
+   him is a quoted-lines row (NATHAN_RULES R50). Pick on entertainment: never swap
+   a case down for convenience (2026-10-04, *"although you did it corectly its
+   just not as entertaining"*). Auto-captions are checked against the audio
+   before a cut.
 5. **Search YouTube for the case** and record who has already posted it. A
    high-profile case nobody else posted beats a well-packaged ordinary one;
    where someone has posted it, *"we will do it better and add more"*.
@@ -184,12 +190,18 @@ safety.
 ### Long-form
 
 - **8-20 minutes** (*"50 min is way too long"*). Under ~6-7 min is too thin.
-- Branded sting fades in (`output.longform.intro_enabled`, `intro_fade_in_s`),
-  then start at "court is calling".
-- Crop the Zoom logo. High bitrate. Chronological, never reordered.
-- Pauses stay: *"only cut if the screen goes black or she says shes gonna call
-  them back in a couple min"*.
-- Watermark on the body only, never on the sting.
+- **House style is the long-form** (Nathan 2026-09-29: *"okay so every video from
+  now on will be made like that?"*). `spec/HOUSE_EDIT.md` is the format: cold
+  open (both faces) -> sting -> case-file intro (Eric narration, papers
+  highlighted, the records-verified name and age on the tag) -> the hearing in
+  order as real court, off-story stretches left out, story-serving moves
+  (name tags, pop-ups, punch-ins, replays), natural colour, then the watch-back.
+  Edited like a pro, per video, not by a template (2026-10-03).
+- Crop the Zoom logo. High bitrate. Watermark on the body only, never on the
+  sting.
+- The old `boyd run` long-form (sting, then the raw hearing from "court is
+  calling", only black screens and "call them back" cut) is the fallback when a
+  house render cannot be made, said so in the review.
 
 ---
 
@@ -200,7 +212,9 @@ thumbnails"* / *"and titles"*, after the case-file thumbnails
 (`out/review/_casefile_thumbs_2026-09-29/`). The earlier template rules
 (A Audit / B Sentence / C Roast, brain TITLE_PROMPT, click-check scores) are
 superseded - he: *"do not use the pipeline as a anchor ... it was so narrow and
-thats why it kept making slop"*. Research behind this: `docs/reference/PACKAGING_PLAYBOOK.md`.
+thats why it kept making slop"*. Research behind this: `docs/reference/PACKAGING_PLAYBOOK.md`. The old
+packaging spec (Audit-benchmark titles, BOYD_EDITORIAL_V2, the A/B/C pair route) is
+`docs/archive/PACKAGING-2026-08-18-to-09-23.md`.
 
 ### Method (titles and thumbnails, every long-form)
 
@@ -211,8 +225,13 @@ thats why it kept making slop"*. Research behind this: `docs/reference/PACKAGING
 2. **Title + thumbnail words as one pair a normal person understands.** Look at
    the thumbnail and title together: do you know what you're about to watch?
    Plain YouTube language, not headline-speak, not a clever quote that needs the
-   case. The thumbnail is 2-4 plain words (a fact or Boyd's plainest line); the
-   title tells the story. Approved examples: YOU ARE EXTREMELY HIGH / She Showed
+   case. The thumbnail words are plain and free per case (a concrete fact, or
+   Boyd's line when it tells the whole story alone), short enough to read on a
+   phone (A one line of 5 words or fewer, C 6, B labels 6), and the thumbnail
+   must work with NO title (Nathan 2026-10-01: *"the thumbnail needs to be
+   clickable by anyone don't go off of anchored rules holding you back"*). The
+   title tells the story and leads with the person and what happened, never with
+   Judge Boyd (her name goes in the tags and description). Approved examples: YOU ARE EXTREMELY HIGH / She Showed
    Up to Court High on Meth; WANTS A NEW LAWYER / Inmate Tries to Fire His Lawyer
    on the Day of His Trial; HE'S NOT A LAWYER / Rich Dad Tries to Teach Judge Boyd
    the Law; STOLE A CAR; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and Now
@@ -252,8 +271,13 @@ defendant names; no invented expressions or events.
 3. `spec/NATHAN_RULES.md` — his rules with their checkers.
 4. `config/pipeline.yaml` — the numbers the code reads.
 5. `prompts/*.md` — what the model is asked.
-6. `spec/CONTENT_SPEC.md`, `spec/PACKAGING.md`, `spec/RECORDS-API.md` —
+6. `spec/HOUSE_EDIT.md` (the long-form), `spec/CONTENT_SPEC.md`,
+   `spec/RECORDS-API.md`, `spec/REVERSE_EDIT.md`,
+   `spec/LONGFORM_EDIT.md` (the 2026-09-29 plan behind HOUSE_EDIT) —
    subordinate. Where one disagrees with this file, this file wins.
+   `spec/THUMBNAIL_SPEC.md` and `spec/THUMBNAIL_RUBRIC.md` describe the archived
+   compositor and bind nothing (THUMBNAIL_SPEC stays in place only because
+   `tools/floor_stamp.py` hashes it).
 
 `docs/**` binds nothing. Codex-era documents (`AGENTS.md`, `docs/SOL-*.md`,
 `.unlazy/`, `docs/archive/codex-era/`) are history.
@@ -265,8 +289,12 @@ defendant names; no invented expressions or events.
 - Profanity: leave it in the audio, censor every text surface. Mild words
   (ass, damn, hell, piss) stay uncensored — Nathan 2026-09-28: "Leave them".
 - Never declare Made for Kids.
-- **Publishing is a hard stop** and needs Nathan's confirmation in that turn.
-  Rendering locally does not.
+- **Publishing needs Nathan's OK.** Rendering locally does not. Standing OK
+  (2026-10-01, *"What do u mean just schedule ... don't stop on stuff like this
+  tho just always do what's best"*): finished, checked videos are scheduled into
+  the daily slots - long-form 8:00 AM, Short 12:00 PM Central - without asking
+  per batch. Anything else public (outside those slots, changing a live video,
+  deleting a live A/B test) needs his OK in that turn.
 - Court footage is public record. Do not invent rights or privacy restrictions;
   if a real one applies, quote it.
 - Every published clip's manifest records its source timestamps

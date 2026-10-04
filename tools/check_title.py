@@ -9,7 +9,8 @@ TWO THINGS REFUSE (accuracy, never taste):
 EVERYTHING ELSE IS ADVICE, printed as `flag`. The editorial rules are the
 single definition in src/boydclips/editorial.py (Nathan, 2026-09-06):
     one story only · promise a real payoff · specific curiosity, not generic
-    clickbait · "Judge Boyd" when her action is the hook, not mechanically ·
+    clickbait · lead with the person and what happened, never open with Judge
+    Boyd (2026-10-01; her name goes in the tags and description) ·
     plain spoken English, no docket language · hard max 70 (analyze._trim_title
     enforces it), editorial target 45-65 · no empty hype words, no emoji, no
     fake all-caps urgency · candidates from several title FAMILIES.

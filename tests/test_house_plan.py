@@ -794,7 +794,7 @@ def test_find_defendant_takes_the_record_spelling_or_says_why_not(monkeypatch):
     from boydclips import records
     calls = []
 
-    def confirm(heard, day, age):
+    def confirm(heard, day, age, **_kw):   # records.confirm_defendant takes hearing_text= since 64a60de
         calls.append((heard, str(day), age))
         return {"name": "Josue Torres Ramirez", "age": 20, "source": "jail"} if heard == "Josue Torres Ramirez" else None
 
@@ -803,7 +803,7 @@ def test_find_defendant_takes_the_record_spelling_or_says_why_not(monkeypatch):
     rec, why = hp.find_defendant(w, "AUGUST 14, 2023")
     assert rec["name"] == "Josue Torres Ramirez" and rec["age"] == 20 and not why
     assert calls[0] == ("Josue Torres Ramirez", "2023-08-14", 20)
-    monkeypatch.setattr(records, "confirm_defendant", lambda *a: None)
+    monkeypatch.setattr(records, "confirm_defendant", lambda *a, **_kw: None)
     rec, why = hp.find_defendant(w, "AUGUST 14, 2023")
     assert rec is None and "no single jail record" in why
 

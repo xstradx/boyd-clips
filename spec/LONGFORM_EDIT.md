@@ -1,5 +1,8 @@
 # Long-form editing: the plan (2026-09-29, draft for Nathan)
 
+**Status 2026-10-04:** phase 1 (one hearing) is built as the house pipeline; its format is
+`spec/HOUSE_EDIT.md`, which wins where the two differ. SPEC section 4 now points there.
+
 ## Why
 
 Pipeline long-forms (one raw hearing, only black screens and "call them back"

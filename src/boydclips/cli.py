@@ -654,6 +654,11 @@ def cmd_house(args: argparse.Namespace) -> int:
             print(f"\n{final}\n  duration {num(st['duration_s'], '.1f')} s | loudness "
                   f"{num(st['integrated_lufs'], '.1f')} LUFS integrated, LRA {num(st['lra_lu'], '.1f')} LU, "
                   f"true peak {num(st['true_peak_dbtp'], '.1f')} dBTP")
+            lcfg = load_config()
+            note = house.length_note(st["duration_s"], float(lcfg.get("output.longform.min_duration_s", 480)),
+                                     float(lcfg.get("output.longform.max_duration_s", 1200)))
+            if note:
+                print(note)
             if watched == 1:                          # a render nobody watched is not a finished video
                 print("Rendered, but the watch-back did NOT run - watch it: boyd house DIR --stage watch")
                 return 1

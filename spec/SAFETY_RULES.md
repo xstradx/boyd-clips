@@ -85,6 +85,13 @@ of sequence manufactures an exchange that never occurred.
 
 Costs nothing, blocks nothing, prevents the one unrecoverable mistake.
 
+A cold open is not a reorder: one hook line plays first as a preview, then the
+story plays in source order with that line again where it was said (Nathan
+2026-09-29: *"all of the shorts need a really strong hook or people instantly
+swipe away"*). It manufactures no exchange. `payoff_editor.verify_cold_open`
+refuses any other backward jump in a Short; a house long-form's cold open and its
+replays (the moment shown again right after it plays) follow the same principle.
+
 ---
 
 ## R6 — Titles must be supported by the clip's own audio

@@ -40,6 +40,9 @@ render       download ONLY original court minutes, cut, caption, QC
    ↓
 package      long-form title + A/B/C: tools/package_case.py, three angles (case file, no spend)
    ↓
+house        long-form PLAN (house_prep + house_plan, spec/HOUSE_EDIT.md); the render is
+   ↓         `boyd house DIR --stage render` (narration needs --approve-voice), then watch-back
+   ↓         (the old render step's long-form is the fallback)
 thumbnails   Short cover (cover_gen) + package A/B/C from real frames — PENDING until Nathan OKs spend
    ↓
 publish      long-form first → URL → short          gated by autonomy.mode
@@ -122,7 +125,7 @@ don't exist yet.
 | `spec/SAFETY_RULES.md` | What must never be published, and why. Outranks SPEC on safety |
 | `config/pipeline.yaml` | Every threshold, duration, format, and platform switch |
 | `prompts/*.md` | What the model is asked, versioned |
-| `spec/CONTENT_SPEC.md`, `spec/PACKAGING.md` | Subordinate specs. Still read by the tests and the packaging prompt |
+| `spec/HOUSE_EDIT.md`, `spec/CONTENT_SPEC.md` | The house long-form format; the daily unit, profanity mechanics and manifest |
 
 `docs/reference/` is research and binds nothing. `docs/archive/` is superseded —
 do not plan from it. See `spec/SPEC.md` §6 for the full order of authority.

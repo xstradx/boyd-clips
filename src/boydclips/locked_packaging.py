@@ -174,7 +174,13 @@ happened to them, in plain words. The judge scolding or lecturing them is not
 that. A question, pun, joke, quirky label, fragment, legal term, or
 a line that could sit on any probation clip scores 2-5 however clever it sounds;
 a funny title does not rescue weak big words. Never mark an option down for
-revealing the outcome. One short reason each.
+revealing the outcome.
+The owner's second test (2026-10-04): "would this make it to the algorithm".
+YouTube pushes what cold viewers choose: in Browse and Suggested that is the
+click (people who never heard of the channel), and in the Shorts feed it is
+not swiping away in the first second, so a Short cover or title has to be
+understood at a glance with the sound off. Score as that cold viewer, not as
+a fan of court clips. One short reason each.
 """
 _STOP = set("a an the i you he she it we they me him her us them my your his its our "
             "their is am are was were be been do did does to of in on at for and or but "
@@ -616,13 +622,18 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     visible = [hook.upper(), _outcome_copy(outcome, court_line, transcript_text), issue.upper()]
     issue_context = _issue_context(issue)
     question = hook.endswith("?")
-    first = (f"Judge Boyd Wants Answers About {issue_context}" if question
-             else f"Judge Boyd Confronts {issue_context}")
-    second = f"Judge Boyd {action} After {issue_context}"
+    # The no-brain fallback follows the same title rules as the brain (TITLE_LEAD, 2026-10-01): the person and what
+    # happened first, never "Judge Boyd + verb" and never a title that opens with the judge (2026-10-04 rules audit:
+    # these three templates still did both).
+    first = (f"Defendant Questioned About {issue_context}" if question
+             else f"Defendant Confronted Over {issue_context}")
+    if len(first) > 70:
+        first = "Defendant Questioned in Court" if question else "Defendant Confronted in Court"
+    second = f"The Court {action} After {issue_context}"
     if len(second) > 70:
-        second = f"Judge Boyd {action}"
+        second = f"The Court {action}"
     consequence = (_outcome_title(visible[1]) if re.search(r"\b(?:jail|prison)\b", visible[1], re.I)
-                   else f"Judge Boyd {action}")
+                   else f"The Court {action}")
     third = f'"{hook}" — {consequence}'
     template_titles = [first, second, third]
     brain_copy = None

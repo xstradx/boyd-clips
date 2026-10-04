@@ -60,7 +60,7 @@ Everything below is measured from the file, not from the title or metadata.
 - The 2-minute runtime. Texas Trial Tracker's Shorts are 45-55 s; the *structure*
   transfers, the length does not.
 - The narration track. The project has no approved narrator voice asset
-  (`docs/NARRATOR-ROUTE-BRIEF-2026-09-06.md`), so the same job must be done by
+  (`docs/archive/codex-era/NARRATOR-ROUTE-BRIEF-2026-09-06.md`), so the same job must be done by
   selecting a stronger opening line or a short on-screen card.
 - The near-360p picture. It performs anyway — support for the claim that grammar
   beats resolution, not a licence to lower our encode targets.
