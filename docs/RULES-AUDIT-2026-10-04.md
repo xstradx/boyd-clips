@@ -137,7 +137,7 @@ Measured:
   thumbnail slot, up to 3 tries each): ~4.7k tokens of stale instructions removed from each.
 - Root clutter: 26 tracked scratch files -> `archive/2026-10-04-root-scratch/`; 22 ignored logs/wavs/jpg and
   the reserved-name `NUL` file -> `_scratch/root-2026-10-04/`; 9 GATES*.md, RECOMPILED-STATE.md and 22 dated
-  Codex-era/August reports -> `docs/archive/`. Root .md files 16 -> 6; docs/ top-level .md 32 -> 10.
+  Codex-era/August reports -> `docs/archive/`. Root .md files 16 -> 6; docs/ top-level .md 31 -> 11 (incl. this file).
 
 Proposals (not done - each needs his OK or would touch running work):
 - P1 `vertical_source.mp4` opt-in (Needs Nathan 5): ~60 s and ~240 MB per run; 25.2 GB on C: now.
