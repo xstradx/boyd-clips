@@ -224,9 +224,14 @@ def _prep():
         print(f"face: none detected at the freeze frame; using the measured track box {tuple(int(v) for v in fx)}")
     face = (int(fx[0] + fx[2] / 2), int(fx[1] + fx[3] / 2))
     fw_ = int(fx[2] * 2.6)                               # the mugshot slot: a hearing close-up until a real mugshot
+    # a face close to the camera made the crop taller than the frame (pizza sequel, 2026-10-04: 1117 px of 1080):
+    # the crop stays inside the 1920x1080 frame, same shape
+    fw_ = min(fw_, 1920, int(1080 / 1.15))
+    ch_ = int(fw_ * 1.15)
+    cx_ = min(max(0, face[0] - fw_ // 2), 1920 - fw_)
+    cy_ = min(max(0, face[1] - int(fw_ * 0.45)), 1080 - ch_)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.6", "-i", "bgclip.mp4", "-frames:v", "1", "-vf",
-                    f"crop={fw_}:{int(fw_ * 1.15)}:{max(0, face[0] - fw_ // 2)}:{max(0, face[1] - int(fw_ * 0.45))},scale=520:-1",
-                    "still_face.jpg"], check=True)
+                    f"crop={fw_}:{ch_}:{cx_}:{cy_},scale=520:-1", "still_face.jpg"], check=True)
     return dur, face
 
 
@@ -248,8 +253,14 @@ def F(p, s):
 
 WD = json.load(open("vo_words.json"))
 w = {}
+_NUMW = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "         "seventeen eighteen nineteen twenty".split()
 for x in WD:
-    w.setdefault(x[0].lower().strip(".,"), VO + x[1])
+    _k = x[0].lower().strip(".,")
+    w.setdefault(_k, VO + x[1])
+    # the narration comes back transcribed: "ten" is "10" (pizza sequel 2026-10-04, card on "ten"), so a digit also
+    # answers to its word
+    if _k.isdigit() and int(_k) < len(_NUMW):
+        w.setdefault(_NUMW[int(_k)], VO + x[1])
 SCENES = scenes_of(IN)
 _LEAD = {"freeze": -0.2, "paper": -0.3, "replay": -0.15}   # how far before its word a scene lands
 

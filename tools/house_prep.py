@@ -97,6 +97,20 @@ def keep_previous(path: Path) -> Path | None:
 NAME_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})_([A-Za-z0-9_-]{11})_(\d+)(?:_(.*))?$")
 
 
+def load_manifest(review: Path) -> dict:
+    """The Short's manifest; for a Short the editor HELD (2026-10-04, pizza sequel: its cut started mid-sentence),
+    the same case and source from FAILED.json + package_input.json - the long-form does not need the Short to have
+    succeeded, only the hearing it was cut from."""
+    if (review / "manifest.json").exists():
+        return json.load(open(review / "manifest.json", encoding="utf-8"))
+    failed = json.load(open(review / "FAILED.json", encoding="utf-8"))
+    inp = json.load(open(review / "package_input.json", encoding="utf-8"))
+    case = dict(failed.get("case") or {})
+    case.setdefault("case_key", failed.get("case_key") or inp.get("case_key"))
+    return {"case": case, "source": {"file_path": inp.get("section"), "offset_s": inp.get("offset")},
+            "held_short": failed.get("error")}
+
+
 def resolve_case(arg: str) -> dict:
     d = Path(arg).resolve()
     if not d.is_dir():
@@ -108,7 +122,8 @@ def resolve_case(arg: str) -> dict:
     parent = d.parent
 
     def usable(x: Path) -> bool:
-        return (x / "manifest.json").exists() and (x / "speakers_words.json").exists()
+        return (x / "speakers_words.json").exists() and (
+            (x / "manifest.json").exists() or ((x / "FAILED.json").exists() and (x / "package_input.json").exists()))
 
     prev = parent / (prefix + "_house") / PREP_NAME
     prev_review = None
@@ -129,10 +144,10 @@ def resolve_case(arg: str) -> dict:
         if not cands:
             raise Refusal(f"no {prefix}_short_only* folder with manifest.json + speakers_words.json next to {d.name}")
         review = cands[0]
-    man = json.load(open(review / "manifest.json", encoding="utf-8"))
+    man = load_manifest(review)
     case, srcrec = man.get("case") or {}, man.get("source") or {}
     if "start_s" not in case or "end_s" not in case or not srcrec.get("file_path"):
-        raise Refusal(f"{rel(review / 'manifest.json')} has no case start_s/end_s or source.file_path")
+        raise Refusal(f"{rel(review)}: its manifest (or held-Short record) has no case start_s/end_s or source.file_path")
     src = Path(srcrec["file_path"])
     if not src.is_absolute():
         src = ROOT / src
