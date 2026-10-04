@@ -869,8 +869,11 @@ def draw_slam(fr, o, s):
     x0, y0, x1, y1 = o["rect"]
     w_, h_ = int(x1 - x0), int(y1 - y0)
     card = Image.new("RGBA", (w_, h_), (0, 0, 0, 0))
-    ImageDraw.Draw(card).text((w_ / 2, h_ / 2), o["p"][0], font=F(HEAD, SLAM_SIZE), fill=ACCENT + (255,), anchor="mm",
-                              stroke_width=6, stroke_fill=(255, 255, 255, 255))
+    d_ = ImageDraw.Draw(card)
+    # a dark plate under the red: red on an orange jumpsuit was unreadable (pizza sequel 2026-10-04)
+    d_.rounded_rectangle((0, 0, w_ - 1, h_ - 1), 14, fill=GROUND + (225,))
+    d_.text((w_ / 2, h_ / 2), o["p"][0], font=F(HEAD, SLAM_SIZE), fill=ACCENT + (255,), anchor="mm",
+            stroke_width=4, stroke_fill=(255, 255, 255, 255))
     z = 0.7 + 0.3 * min(1.0, eob(c(lt / 0.2)))           # grows into its box with a small overshoot, never past it
     if z < 0.999:
         sc = card.resize((max(1, int(w_ * z)), max(1, int(h_ * z))), Image.BILINEAR)
@@ -1078,6 +1081,9 @@ def _media_dur(path) -> float:
         sys.exit(f"timeline: could not read the duration of {path}")
 
 
+# the case-file intro plays this much faster than it was made (Nathan: "speed up the motion video a tad" -> 1.07;
+# 2026-10-04: "the voice is a little slow" -> 1.12; atempo keeps the pitch)
+INTRO_SPEED = 1.12
 OUTRO_S = 6.6                              # the outro's length (the finish renders it; the timeline checks it)
 
 
@@ -1146,7 +1152,7 @@ def write_timeline(final: Path, sting: Path) -> Path:
     the plan in source seconds. Measured from the files that went into the final concat."""
     cold = out_of(COLD[1]) - out_of(COLD[0])
     sting_s = _media_dur(sting)
-    intro_s = _media_dur(SCR / "casefile_intro.mp4") / 1.07          # the finish plays the intro at atempo 1.07
+    intro_s = _media_dur(SCR / "casefile_intro.mp4") / INTRO_SPEED   # the finish plays the intro at INTRO_SPEED
     total = _media_dur(final)
     b0 = cold + sting_s + intro_s
     # the parts must add up to the file: a video rendered from another version of the plan (another cold open,
@@ -1401,7 +1407,7 @@ BODY_END = _media_dur(BODY_FILE) - 0.5
 def intro_out_lufs(gain):
     """Loudness of the intro's audio exactly as the final chain plays it (tempo, gain, limiter)."""
     r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(SCR / "casefile_intro.mp4"), "-vn", "-af",
-                        f"atempo=1.07,volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled,ebur128", "-f", "null",
+                        f"atempo={INTRO_SPEED},volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled,ebur128", "-f", "null",
                         "-"], capture_output=True, text=True, errors="replace")
     m = re.findall(r"I:\s*(-?[\d.]+) LUFS", r.stderr or "")
     if r.returncode or not m:
@@ -1431,11 +1437,11 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
                 "[2:v][5:v]overlay=%d:%d,fade=t=out:st=%.3f:d=0.5:color=0x15181D,fps=30,format=yuv420p,setsar=1[v2];"
                 "[2:a]afade=t=out:st=%.3f:d=0.5,aformat=sample_rates=48000:channel_layouts=stereo[a2];"
                 "[4:v]fps=30,format=yuv420p,setsar=1[v4];[4:a]aformat=sample_rates=48000:channel_layouts=stereo[a4];"
-                "[3:v]setpts=PTS/1.07,fps=30,format=yuv420p,setsar=1[v3];"          # Nathan: "speed up the motion video a tad"
-                "[3:a]atempo=1.07,volume=%.2fdB,alimiter=limit=0.84:level=disabled,aresample=48000,"
+                "[3:v]setpts=PTS/%s,fps=30,format=yuv420p,setsar=1[v3];"          # Nathan: "speed up the motion video a tad"
+                "[3:a]atempo=%s,volume=%.2fdB,alimiter=limit=0.84:level=disabled,aresample=48000,"
                 "aformat=sample_rates=48000:channel_layouts=stereo[a3];"
                 "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
-                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END, intro_gain),
+                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END, INTRO_SPEED, INTRO_SPEED, intro_gain),
                 "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-c:a", "aac",
                 "-b:a", "384k", str(SCR / ARGS.out)], check=True)
 print("done", SCR / ARGS.out, f"cold open {c1 - c0:.1f}s + sting + intro + body {DUR:.1f}s")

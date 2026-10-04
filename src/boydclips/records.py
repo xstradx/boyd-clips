@@ -238,7 +238,8 @@ def custody_status(name: str) -> dict[str, Any]:
     return {"query": name, "total_hits": res["total"], "people": people}
 
 
-def confirm_defendant(heard: str, on: date, age: int | None = None) -> dict[str, Any] | None:
+def confirm_defendant(heard: str, on: date, age: int | None = None,
+                      hearing_text: str = "") -> dict[str, Any] | None:
     """The record-checked spelling and age of a defendant whose name the court read on the record, for the
     house long-form's intro tag (Nathan 2026-10-01: "you should always put their name and age").
 
@@ -274,6 +275,7 @@ def confirm_defendant(heard: str, on: date, age: int | None = None) -> dict[str,
         return bool(surname) and all(t in firsts or t in surname for t in toks)
 
     people: dict[str, tuple[str, int]] = {}
+    bookings: dict[str, list[tuple[str, str]]] = {}         # SO -> [(booking date, charge text)]
     for query in dict.fromkeys((" ".join(toks), f"{toks[0]} {toks[-1]}")):
         for h in jail_search(query, size=200)["hits"]:
             name = str(h.get("defendantName") or "").upper()
@@ -287,8 +289,31 @@ def confirm_defendant(heard: str, on: date, age: int | None = None) -> dict[str,
             if (age is not None and abs(years - age) > 1) or not 14 <= years <= 99:
                 continue
             people.setdefault(str(h.get("defendantSONum")), (name, years))
+            bookings.setdefault(str(h.get("defendantSONum")), []).append(
+                (str(h.get("bookingDate") or "")[:10],
+                 " ".join(str(c.get("chargeDescription") or "") for c in h.get("charges") or [])))
         if people:
             break
+    if len(people) > 1 and hearing_text:
+        # a common name ("Jacob Harris": two HARRIS, JACOB M, born 1999 and 2002 - XiWwYFPhPn0:10206, 2026-10-04):
+        # keep the person booked in the two years before the hearing on the charge the hearing is about (at least
+        # two of the charge's words said in it); only a single such person counts
+        said = {w.upper() for w in re.findall(r"[A-Za-z]{3,}", hearing_text)}
+
+        def charged_here(so: str) -> bool:
+            for day, charges in bookings.get(so, []):
+                try:
+                    y, m, d = (int(x) for x in day.split("-"))
+                except ValueError:
+                    continue
+                gap = (on - date(y, m, d)).days
+                words = {w for w in re.findall(r"[A-Z]{3,}", charges.upper()) if w not in ("DET", "VEH")}
+                if 0 <= gap <= 730 and len(words & said) >= 2:
+                    return True
+            return False
+        hits_ = [so for so in people if charged_here(so)]
+        if len(hits_) == 1:
+            people = {hits_[0]: people[hits_[0]]}
     if len(people) != 1:
         return None
     so, (name, years) = next(iter(people.items()))

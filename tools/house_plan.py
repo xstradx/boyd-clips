@@ -1206,7 +1206,15 @@ def heard_defendant(words: list[dict]) -> tuple[list[str], int | None]:
     """The defendant's name as the court reads it on the record ("are you Josue Torres Ramirez?", "State of Texas
     versus ...") - candidates, longest first - and the age they give ("how old are you? 20 years old")."""
     text = " ".join(str(w["w"]) for w in words)
-    names = re.findall(r"\b(?:are you|versus|vs\.?) +((?:[A-Z][A-Za-z'\-]+ ){1,3}[A-Z][A-Za-z'\-]+)", text)
+    # how a court actually reads a name (XiWwYFPhPn0:10206, 2026-10-04: "State v. Jacob Harris", "are you the same
+    # Jacob Harris", "State your name for the record. Jacob Montreal Harris", "the defendant, Jacob N. Harris" - the
+    # old "are you|versus|vs" pattern found none of them, and the previous case's name was used instead)
+    nm = r"((?:[A-Z][A-Za-z'\-]+ (?:[A-Z]\. )?){1,3}[A-Z][A-Za-z'\-]+)"
+    lead = (r"\b(?i:are you(?: the same)?,?(?: M[rs]s?\.)?|versus|vs?\.|state your (?:full )?name(?: for the record)?"
+            r"\W+|the defendant,)")
+    names = [re.sub(r" [A-Z]\. ", " ", n_) for n_ in re.findall(lead + r" *" + nm, text)]
+    names = [n_ for n_ in names if n_.split()[0].lower() not in ("mr", "ms", "mrs", "who", "the", "all", "right")
+             and len(n_.split()) >= 2]
     names = sorted(dict.fromkeys(names), key=lambda x: -len(x.split()))
     num = (r"\d{1,2}|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|four|five|six|"
            r"seven|eight|nine))?|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen")
@@ -1244,7 +1252,7 @@ def find_defendant(words: list[dict], date: str) -> tuple[dict | None, str]:
     merged = " ".join(dict.fromkeys(w for n in names[:4] for w in n.split()))
     try:
         for heard in ([merged] if len(names) > 1 else []) + names[:4]:
-            rec = records.confirm_defendant(heard, day, age)
+            rec = records.confirm_defendant(heard, day, age, hearing_text=" ".join(str(w["w"]) for w in words))
             if rec:
                 return {**rec, "heard": heard, "age_heard": age}, ""
     except Exception as exc:  # noqa: BLE001 - the county site is down or walled: the tag waits for a person
@@ -1340,6 +1348,21 @@ def name_terms(plan: dict, extra: set[str]) -> set[str]:
     return {t for t in terms if t not in ALLOWED_NAMES and t not in STOP}
 
 
+def defendant_line(prep: dict) -> str:
+    """The prompt's DEFENDANT line: the records-verified name (and age) the narration says, or why there is none."""
+    rec = prep.get("name_record") or {}
+    if rec.get("name") and rec.get("source"):
+        return f"{rec['name']}" + (f", age {rec['age']}" if rec.get("age") else "") + " (records-verified)"
+    return f"no verified name ({prep.get('name_lookup') or 'not looked up'}) - say 'a man' / 'a woman'"
+
+
+def verified_name_terms(intro: dict) -> set[str]:
+    """The words of the records-verified defendant name: the only name the narration may (and must) say."""
+    if not intro.get("name_verified"):
+        return set()
+    return {w.strip(".,").lower() for w in str(intro.get("name") or "").split() if len(w.strip(".,")) > 1}
+
+
 def check_names(plan: dict, terms: set[str], n: Notes):
     """No defendant or third-party name in any on-screen text (overlays dropped, page titles and intro blocked)."""
     def hits(text):
@@ -1359,10 +1382,17 @@ def check_names(plan: dict, terms: set[str], n: Notes):
     it = plan["intro"]
     texts = [it["vo_script"], it.get("note") or "", it["paper_title"], *(intro_card(it) or it["card"]),
              *[t for _, t in it["file_lines"]], *[t for _, t in it.get("paper_lines") or []]]
-    for t in texts:
+    own = verified_name_terms(it)
+    for i_, t in enumerate(texts):
         h = hits(t)
+        if i_ == 0:                                       # the narration may say the verified defendant name, only
+            h = [x for x in h if x.lower() not in own]
         if h:
             n.blockers.append(f"intro text {t!r} shows a name ({h}); names appear only on a record-verified tag")
+    if own and not any(has_word(it["vo_script"], w_) for w_ in own):
+        # Nathan 2026-10-04: "the voice should always say the persons actual name"
+        n.blockers.append(f"the narration does not say the defendant's name ({it.get('name')}); say it in the first "
+                          "sentence")
     for a, b, t in plan.get("caption_fixes", []):
         if hits(t):
             n.blockers.append(f"caption fix {a}-{b} {t!r} shows a name")
@@ -1553,7 +1583,10 @@ beat the choice serves, in a few plain words.
   viewer sit through the full recital. Likewise a rambling, half-finished explanation that never lands may be trimmed
   to the part the next exchange depends on. A cut never removes context the viewer needs or changes what someone
   meant; real court still plays as real court (Nathan: "you cut out too much ... it's supposed to be real court
-  still") - trim repetition, never the confrontation.
+  still") - trim repetition, never the confrontation. Once the sentence lands, the story ends on his reaction and the
+  goodbye: conditions read after it that raise a subject the video never explained (no contact with a named person,
+  with minors, a program request, jail credit, appeal rights) are cut - they make a stranger ask a question the video
+  will not answer (the watch-back flagged it three times on the first real run).
 - cold_open: 3-10 s inside edit, a complete line or two (start at a sentence start, end at a sentence end). It must
   leave a question OPEN: tension that the hearing has not resolved yet (a confrontation, a threat, a line that makes
   you ask "what did he do?" or "what is she going to do?"). An exchange that answers itself inside the clip (an
@@ -1611,7 +1644,10 @@ beat the choice serves, in a few plain words.
   The classic order (live, freeze, desk, paper, card) is one choice, not the default. A strong reaction can replace a
   paper; a story told by what was said may skip the desk; a quiet case may need no card.
   - vo_script: calm documentary narration, present tense, plain facts, one per sentence, no quips, no rhetorical
-    questions, no jokes, no names; 42-58 words (14-20 s); it ends on a true tension line (what is at stake as the
+    questions, no jokes; it SAYS THE DEFENDANT'S NAME - the records-verified name given above the case file
+    ("DEFENDANT:"), first and last name, in the first sentence (Nathan 2026-10-04: "the voice should always say
+    the persons actual name") - and no other person's name; only when no verified name is given does it say "a
+    man" / "a woman"; 42-58 words (14-20 s); it ends on a true tension line (what is at stake as the
     hearing begins). Every fact in it is said in the hearing. The papers are circled and highlighted as the voice
     says what is on them. (Nathan 2026-10-01, after trying a punchier style and other voices: "lets just go back to
     the basics ... the regular v4 voice and script were better".) The shape is this case's own: who stands before
@@ -1647,6 +1683,8 @@ the renderer can show only ONE full-court-camera span, {fullcam_main} - keep any
   Boyd's tile black: {boyd_off}
   defendant's tile black: {defendant_off}
   full court camera: {fullcam}
+
+DEFENDANT: {defendant}
 
 === CASE FILE (this case only) ===
 {case_file}
@@ -2414,7 +2452,7 @@ def main(argv=None) -> int:
     user = PLAN_USER.format(case=prep["case"], date=date or "unknown", s0=prep["span"][0], s1=prep["span"][1],
                             boyd_off=prep.get("boyd_off") or "none", fullcam=prep.get("fullcam_all") or "none",
                             fullcam_main=prep.get("fullcam") or "none", defendant_off=prep.get("defendant_off") or "none",
-                            case_file=case_file, transcript=transcript)
+                            case_file=case_file, transcript=transcript, defendant=defendant_line(prep))
     system = PLAN_SYSTEM.format(rules=spec_rules())
     (check_dir / "brain_plan_prompt.txt").write_text(system + "\n\n=====USER=====\n" + user, encoding="utf-8")
 

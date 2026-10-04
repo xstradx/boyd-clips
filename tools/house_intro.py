@@ -290,9 +290,10 @@ for _i in range(1, len(STARTS)):
 EFF = [st - 0.3 if x["kind"] == "desk" else st for x, st in zip(SCENES, STARTS)]
 
 T = {x["kind"]: st for x, st in zip(SCENES, STARTS) if x["kind"] in ("freeze", "desk", "paper", "card")}
-# a composed intro that does not open on the live tile freezes it later than _prep measured: find his face in THAT
-# frame (the classic order keeps the measured face, so approved intros render exactly as before)
-if "freeze" in T and IN.get("scenes") and SCENES[0]["kind"] != "live":
+# the freeze lands on a narration word, seconds after the 1.6 s frame _prep measured; a man who moved in between got
+# the zoom and the red box on his chest, his face cut off (pizza sequel 2026-10-04, Nathan: "the part where its
+# supposed to box his face is messed up"): his face is always found in the frame that actually freezes
+if "freeze" in T and abs(T["freeze"] - 1.6) > 0.3:
     import numpy as _np
     from identity import faces_in as _faces_in
     _raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{T['freeze']:.3f}", "-i", "bgclip.mp4", "-frames:v",
