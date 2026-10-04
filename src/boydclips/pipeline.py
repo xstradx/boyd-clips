@@ -1898,7 +1898,11 @@ class Pipeline:
         engage_starts = engage.plan(plan.beats, plan.segments, plan.duration_s, end_card.get("start_s"),
                                     top_punched, sh_cfg, top_faces=top_faces)
         rec["engage"] = {"starts_s": engage_starts, "box": engage.box(engage.cfg_of(sh_cfg)).as_dict()}
-        bad = [c["check"] for c in checks if not c["ok"]]
+        # each failed check WITH what it measured: "top_subject_centered" alone left a held Short undiagnosable
+        # (2026-10-04, pizza case: two holds, no numbers anywhere on disk)
+        bad = [c["check"] + " (" + ", ".join(f"{k}={c[k]}" for k in ("value", "want", "residual", "segment",
+                                                                      "at_zoom_cap", "upscale", "blur_fill_frac")
+                                            if k in c) + ")" for c in checks if not c["ok"]]
         if not overlay["ok"] or bad:
             return hold("layout QC failed: " + "; ".join(([f"overlay {overlay['collisions']}"]
                                                           if not overlay["ok"] else []) + bad), plan)

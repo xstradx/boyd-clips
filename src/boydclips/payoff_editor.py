@@ -1870,8 +1870,17 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
             if (k != opener and p >= 0 and (p not in story or (cold and k == cold[0]))
                     and lines[p].window == lines[k].window
                     and lines[k].start - lines[p].end <= 1.0 and not _ends_sentence(lines[p], words)):
-                problems.append(f"line {k} starts mid-sentence ('{censor(lines[k].text)[:40]}'): "
-                                f"keep line {p} too or start elsewhere")
+                if cold and k == cold[0]:
+                    # a cold open always needs its own sentence start: "keep line p too" can never satisfy this
+                    # (the cold open plays first, whatever the story keeps), so the old message sent the brain round
+                    # the same failure three times (XiWwYFPhPn0:10206, 2026-10-04: the transcript split Boyd's
+                    # sentence across lines 156/157)
+                    problems.append(f"the cold open starts mid-sentence at line {k} ('{censor(lines[k].text)[:40]}'): "
+                                    f"set hook_line to {p}, where that sentence starts, or open on a line that "
+                                    "starts a sentence")
+                else:
+                    problems.append(f"line {k} starts mid-sentence ('{censor(lines[k].text)[:40]}'): "
+                                    f"keep line {p} too or start elsewhere")
         # ...and never STOP mid-sentence at an interior cut: D1KUxuqopi0:13006
         # (2026-09-29) cut "I will not give you any" straight into the
         # defendant's next line.

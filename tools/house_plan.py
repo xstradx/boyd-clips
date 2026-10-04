@@ -1546,10 +1546,18 @@ beat the choice serves, in a few plain words.
 - edit: the story's first and last second. The hearing plays continuously in between, so a is where the story starts
   (standard plea admonishments, waivers, exhibit pauses and scheduling at the start may be left out) and b is after
   the resolution. Both must be inside the transcript.
-- cuts: optional, usually none - a stretch inside edit that only repeats what was already shown or is pure paperwork
-  (e.g. the same conditions read again for a second case, cause numbers) may be left out; otherwise the hearing plays
-  in order. A cut never removes context the viewer needs or changes what someone meant.
-- cold_open: 3-10 s inside edit, a complete line or two (start at a sentence start, end at a sentence end).
+- cuts: optional - a stretch inside edit that only repeats what was already shown or is pure paperwork (e.g. the
+  same conditions read again for a second case, cause numbers) may be left out; otherwise the hearing plays in order.
+  A long list read aloud (every missed month, every item, every condition) is repetition once the viewer has the
+  point: keep its start, its end and the answer to it, and let a report page show the whole list - do not make the
+  viewer sit through the full recital. Likewise a rambling, half-finished explanation that never lands may be trimmed
+  to the part the next exchange depends on. A cut never removes context the viewer needs or changes what someone
+  meant; real court still plays as real court (Nathan: "you cut out too much ... it's supposed to be real court
+  still") - trim repetition, never the confrontation.
+- cold_open: 3-10 s inside edit, a complete line or two (start at a sentence start, end at a sentence end). It must
+  leave a question OPEN: tension that the hearing has not resolved yet (a confrontation, a threat, a line that makes
+  you ask "what did he do?" or "what is she going to do?"). An exchange that answers itself inside the clip (an
+  apology and a polite reply, a question and its full answer) closes the question before the video starts.
 - react: moments to hold the defendant full screen (their admission, their reaction, their plea), 2-30 s each.
 - two_shots: moments to show both faces (a tense exchange, the hook line), 4-25 s each, not during a report page.
 - pushes: slow push-ins (an 8 % zoom over the range) on a single full-screen face, 5-30 s each, where tension
@@ -1559,7 +1567,9 @@ beat the choice serves, in a few plain words.
   admission, the look, the one word - 0.8-6 s each, 0-4, never during a push-in. A push builds; a punch hits.
 - replays: a moment shown AGAIN right after it plays - a quick rewind, then the moment, tagged REPLAY - for the line
   a viewer will want to hear twice (the contradiction, the jaw-dropper). 2-8 s each, inside the edit, not cut,
-  0-2, at least 10 s apart. It is a repeat, so only when the moment earns it; most hearings need none.
+  0-2, at least 10 s apart. It is a repeat, so only when the moment earns it; most hearings need none. Not for a line
+  that is already plain and lands the first time (a punch-in does that job), and never in the run-up to the ruling,
+  where it stalls the momentum the confrontation built.
 - defendant_leaves: the source second the defendant is walked out of frame (from the case file's observations), -1 if
   they never leave.
 - pages: a report page shows the words the judge (or a lawyer) READS from a record - conditions, plea terms, a report -
@@ -1666,7 +1676,10 @@ Things a good editor notices (judge the whole video, not a checklist):
 - Does every overlay, page and pop-up tell you something the footage and captions don't? Cut what just repeats the
   caption on screen, explains in jargon, or decorates.
 - Does the climax land clean, on a face, or is it buried under graphics?
-- Where does it drag? A stretch that only repeats what the viewer already saw (the same conditions read again for a
+- Does the cold open leave a question open, or does the exchange answer itself before the sting?
+- Is every replay a line worth hearing twice, and none of them stalling the run-up to the ruling?
+- Where does it drag? A long list read aloud, a rambling explanation that never lands, a stretch that only repeats
+  what the viewer already saw (the same conditions read again for a
   second case) or is pure paperwork (cause numbers, appeal forms) can be left out with "cuts". Otherwise the hearing
   plays in order - it is real court, not a montage.
 - Do the intro papers read like evidence that matters to this story, or like filler?

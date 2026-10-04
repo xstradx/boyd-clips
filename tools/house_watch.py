@@ -480,6 +480,19 @@ def main(argv=None) -> int:
                 "timeline": {"path": str(video.with_name(video.name + ".timeline.json")), "plan_sha256": stamp}})
     (out_dir / "WATCH.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     (out_dir / "WATCH.txt").write_text(review_text(res), encoding="utf-8")
+    # every verdict, across videos: a note that keeps coming back is a planner rule to fix, not a per-video patch
+    # (Nathan 2026-10-04: "did you fix the root causes of that?")
+    try:
+        log_p = ROOT / "state" / "watch_log.jsonl"
+        log_p.parent.mkdir(exist_ok=True)
+        with open(log_p, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"house": house.name, "video": str(video), "judge": judge, "verdict": res["verdict"],
+                                 "revised_plan": bool(plan.get("watch_revision")),
+                                 "opening_works": res["opening"]["works"], "ending_works": res["ending"]["works"],
+                                 "notes": [{k: x[k] for k in ("kind", "severity", "problem")} for x in res["notes"]]},
+                                ensure_ascii=False) + "\n")
+    except OSError as exc:
+        LOG.warning("could not append to the watch log: %s", exc)
     LOG.info("watch-back: %s (%d notes) -> %s", res["verdict"].upper(), len(res["notes"]), out_dir / "WATCH.txt")
     return RC_SHIP if res["verdict"] == "ship" else RC_REVISE
 
