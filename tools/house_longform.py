@@ -18,6 +18,7 @@ The finish stage refuses layers made from another version of the plan: re-run `l
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -102,7 +103,15 @@ DEF_OFF = [tuple(x[:2]) for x in PLAN.get("defendant_off", [])]  # measured by p
 MIN_SHOT = 3.0
 # push-ins: "pushes" [[a, b, why], ...] since 2026-10-03; a plan from before carries one "push" [a, b]
 PUSHES = [tuple(r[:2]) for r in PLAN.get("pushes", [])] or ([tuple(PLAN["push"][:2])] if PLAN.get("push") else [])
+# punch-ins (2026-10-03, the liked B sample): a fast 12 % zoom onto a full-screen face that snaps in on the moment
+PUNCHES = [tuple(r[:2]) for r in PLAN.get("punches", [])]
+# replays (2026-10-03): a moment shown again right after it plays - a quick rewind, then the moment with a REPLAY tag;
+# spliced into the finished body (captions and graphics come with it) at finish
+REPLAYS = sorted(tuple(r[:2]) for r in PLAN.get("replays", []))
+REWIND_SRC, REWIND_SPEED = 2.0, 3.0                       # the rewind runs back over the last 2 s of the moment at 3x
+REPLAY_LABEL = (96, 84, 446, 160)                        # where the REWIND / REPLAY label is drawn (x0, y0, x1, y1)
 SLIDE = 0.45
+TAG_MIN_S = 2.4                                           # the shortest a name tag may show (a short first shot)
 # (page on, page off, [spans read], title, subtitle)
 REPORT = [(p["on"], p["off"], [tuple(x) for x in p["spans"]], p["title"], p.get("subtitle", "As read by the Court"))
           for p in PLAN.get("pages", [])]
@@ -329,6 +338,9 @@ def zoom_at(n):
     s_ = SRC_T[n]
     if XS[n] not in (0.0, float(W)):
         return 1.0
+    for a, b in PUNCHES:                                  # a punch snaps in fast, holds, eases back out
+        if a <= s_ < b:
+            return 1.0 + 0.12 * eo((s_ - a) / 0.2) * (1 - c((s_ - (b - 0.25)) / 0.25))
     for a, b in PUSHES:
         if a <= s_ < b:
             return 1.0 + 0.08 * eo((s_ - a) / (b - a))
@@ -601,14 +613,23 @@ def resolve_overlays(tr):
             who = o[3][0]
             starts = []
             for n in range(NF):
-                need = int((o[2] + 0.5) * FPS)
-                if shot[n] in (who, "both") and shot_start[n] == n and not in_report(SRC_T[n], 1.0) and \
-                        n + need < NF and all(shot[m] == shot[n] for m in range(n, n + need)):
+                if shot[n] not in (who, "both") or shot_start[n] != n or in_report(SRC_T[n], 1.0):
+                    continue
+                lead = SLIDE + 0.3 if shot[n] == "both" else 0.2
+                run = 0                                       # how long this shot holds (up to the full tag)
+                while n + run < NF and run < int((o[2] + 0.5) * FPS) and shot[n + run] == shot[n]:
+                    run += 1
+                # a name tag introduces someone on their FIRST clean shot: a short shot gets a shorter tag (>= 2.4 s)
+                # instead of the tag waiting minutes for a long one (Boyd's tag at 5:24 in the sneaker case, her
+                # first shot at 0:34 was 3.5 s; watch-back 2026-10-03)
+                d_ = min(o[2], run / FPS - lead - 0.3)
+                if d_ >= TAG_MIN_S and n + run < NF:
                     # a name tag may introduce someone in the two-shot too, once the slide has settled
-                    starts.append(SRC_T[n] + (SLIDE + 0.3 if shot[n] == "both" else 0.2))
+                    starts.append((SRC_T[n] + lead, round(d_, 2)))
             OVL[i] = (o[0], starts, o[2], o[3])
-    for kind, s0s, dur, p in OVL:
+    for kind, s0s, dur0, p in OVL:
       for s0 in (s0s if isinstance(s0s, list) else [s0s]):
+          s0, dur = s0 if isinstance(s0, tuple) else (s0, dur0)
           n0 = int(out_of(s0) * FPS)
           n1 = min(NF, n0 + int(dur * FPS))
           if kind in ("popup", "banner") and n0 < NF:
@@ -630,7 +651,8 @@ def resolve_overlays(tr):
           # ~490 px strip beside it - Boyd, 8BpyYIAS6b8:5127, 2026-09-30); faces are never covered either way
           for k in ((1.0, 0.85) if kind == "tag" else (1.0,)):
               size = {"tag": lambda: tag_size(p[1], p[2], k), "brackets": lambda: label_size(p[1]),
-                      "popup": lambda: (700, 250), "banner": lambda: label_size(p[0], 60)}[kind]()
+                      "popup": lambda: (700, 250),
+                      "banner": lambda: label_size(p[0], SLAM_SIZE if is_slam(p) else 60)}[kind]()
               w_, h_ = size
               hs = {n: heads_on(tr, n) for n in range(n0, n1)}
               cands, bxs = [], {}
@@ -674,6 +696,10 @@ def resolve_overlays(tr):
                           if q.get("bxs"):
                               ok = ok and not any(inter(r, b, 24) for b in q["bxs"].values())
                   ok = ok and not any(in_report(SRC_T[n], 0.6) for n in range(n0, n1))
+                  # the REWIND / REPLAY label is burned top-left over a replayed moment: nothing placed in that
+                  # moment may sit under it (audit 2026-10-03: banners and brackets take that corner first)
+                  ok = ok and not any(inter(r, REPLAY_LABEL, 24) and n0 / FPS < out_of(b_) and out_of(a_) < n1 / FPS
+                                      for a_, b_ in REPLAYS)
                   if not ok:
                       continue
                   torso = np.mean([area(r, tb) for n in frames for _, _, tb in hs[n]]) / (w_ * h_) if frames else 0
@@ -683,7 +709,8 @@ def resolve_overlays(tr):
               if best is not None:
                   break
           if best is None:
-              if s0 is (s0s[-1] if isinstance(s0s, list) else s0s):
+              last = s0s[-1] if isinstance(s0s, list) and s0s else s0s
+              if s0 == (last[0] if isinstance(last, tuple) else last):
                   print("PLACEMENT FAIL (dropped):", kind, p[:2])
               continue
           placed.append({"kind": kind, "s0": s0, "dur": dur, "p": p, "rect": best[2], "slot": best[1],
@@ -824,7 +851,44 @@ def draw_popup(fr, o, s):
     with_shadow(fr, card, (x0 - 60 * (1 - e), y0), e)
 
 
+SLAM_SIZE = 110
+
+
+def is_slam(p):
+    """A banner whose payload says "slam": the stakes line slammed in (style B), not typed."""
+    return len(p) > 1 and p[1] == "slam"
+
+
+def draw_slam(fr, o, s):
+    """Big red stakes line with a white edge that pops in with a decaying shake - inside its own placed box, so it
+    never covers a face (the solver placed it at full size; it only grows into that size)."""
+    lt = s - o["s0"]
+    e = inout(s, o["s0"], o["dur"], 0.06, 0.3)
+    if e <= 0:
+        return
+    x0, y0, x1, y1 = o["rect"]
+    w_, h_ = int(x1 - x0), int(y1 - y0)
+    card = Image.new("RGBA", (w_, h_), (0, 0, 0, 0))
+    ImageDraw.Draw(card).text((w_ / 2, h_ / 2), o["p"][0], font=F(HEAD, SLAM_SIZE), fill=ACCENT + (255,), anchor="mm",
+                              stroke_width=6, stroke_fill=(255, 255, 255, 255))
+    z = 0.7 + 0.3 * min(1.0, eob(c(lt / 0.2)))           # grows into its box with a small overshoot, never past it
+    if z < 0.999:
+        sc = card.resize((max(1, int(w_ * z)), max(1, int(h_ * z))), Image.BILINEAR)
+        card = Image.new("RGBA", (w_, h_), (0, 0, 0, 0))
+        card.alpha_composite(sc, ((w_ - sc.width) // 2, (h_ - sc.height) // 2))
+    k = max(0.0, 1 - lt / 0.35)
+    dx, dy = int(10 * math.sin(lt * 90) * k), int(7 * math.cos(lt * 70) * k)
+    with_shadow(fr, card, (int(x0) + dx, int(y0) + dy), e)
+
+
+def eob(x):
+    x = c(x)
+    return 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2
+
+
 def draw_banner(fr, o, s):
+    if is_slam(o["p"]):
+        return draw_slam(fr, o, s)
     e = inout(s, o["s0"], o["dur"], 0.2, 0.3)
     x0, y0, x1, y1 = o["rect"]
     with_shadow(fr, typed_card(o["p"][0], s, o["s0"], 60, ACCENT, INK, int(x1 - x0)), (x0, y0), e)
@@ -1017,6 +1081,65 @@ def _media_dur(path) -> float:
 OUTRO_S = 6.6                              # the outro's length (the finish renders it; the timeline checks it)
 
 
+def replay_inserts():
+    """Each replay as it lands in the finished body: (insert point in the replay-less body, clip start, clip end,
+    rewind length, inserted length). The insert goes right after the moment ends."""
+    out = []
+    for a, b in REPLAYS:
+        ya, yb = out_of(a), out_of(b)
+        rw = min(REWIND_SRC, yb - ya) / REWIND_SPEED
+        out.append((yb, ya, yb, rw, rw + (yb - ya)))
+    return out
+
+
+def body_with_replays(src: Path, dst: Path) -> float:
+    """dst = src with every replay spliced in after its moment: a VHS-style rewind over the moment's last seconds
+    (reversed, 3x, desaturated, '<< REWIND'), then the moment again, slightly closer, tagged 'REPLAY'. Captions,
+    graphics and the mix come from the finished body itself. Returns dst's length."""
+    ins = replay_inserts()
+    fdir = SCR / "fonts"
+    fdir.mkdir(exist_ok=True)
+    if not (fdir / "consolab.ttf").is_file():
+        shutil.copy("C:/Windows/Fonts/consolab.ttf", fdir / "consolab.ttf")
+    tag = ("drawbox=x=96:y=84:w={w}:h=76:color={c}:t=fill,"
+           "drawtext=fontfile=fonts/consolab.ttf:text='{t}':x=120:y=98:fontsize=50:fontcolor=white")
+    pieces, k, prev = [], 0, 0.0
+    n_in = 1 + 2 * len(ins) + len(ins)
+    graph = [f"[0:v]split={n_in}" + "".join(f"[v{i}]" for i in range(n_in)),
+             f"[0:a]asplit={n_in}" + "".join(f"[a{i}]" for i in range(n_in))]
+    for x, ya, yb, rw, _ in ins:
+        graph.append(f"[v{k}]trim=start={prev:.3f}:end={x:.3f},setpts=PTS-STARTPTS[pv{k}];"
+                     f"[a{k}]atrim=start={prev:.3f}:end={x:.3f},asetpts=PTS-STARTPTS[pa{k}]")
+        pieces.append(k)
+        k += 1
+        r0 = yb - rw * REWIND_SPEED
+        graph.append(f"[v{k}]trim=start={r0:.3f}:end={yb:.3f},setpts=PTS-STARTPTS,reverse,"
+                     f"setpts=PTS/{REWIND_SPEED},fps={FPS},eq=saturation=0.45:contrast=1.08,noise=alls=14:allf=t,"
+                     + tag.format(w=350, t="<< REWIND", c="0x15181D@0.85") + f"[pv{k}];"
+                     f"[a{k}]atrim=start={r0:.3f}:end={yb:.3f},asetpts=PTS-STARTPTS,areverse,atempo=2.0,atempo=1.5,"
+                     f"volume=0.3[pa{k}]")
+        pieces.append(k)
+        k += 1
+        graph.append(f"[v{k}]trim=start={ya:.3f}:end={yb:.3f},setpts=PTS-STARTPTS,crop=iw/1.06:ih/1.06,"
+                     f"scale={W}:{H},setsar=1," + tag.format(w=250, t="REPLAY", c="0xD42B2B@0.92") + f"[pv{k}];"
+                     f"[a{k}]atrim=start={ya:.3f}:end={yb:.3f},asetpts=PTS-STARTPTS[pa{k}]")
+        pieces.append(k)
+        k += 1
+        prev = x
+    graph.append(f"[v{k}]trim=start={prev:.3f},setpts=PTS-STARTPTS[pv{k}];"
+                 f"[a{k}]atrim=start={prev:.3f},asetpts=PTS-STARTPTS[pa{k}]")
+    pieces.append(k)
+    graph.append("".join(f"[pv{i}][pa{i}]" for i in pieces) + f"concat=n={len(pieces)}:v=1:a=1[v][a]")
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", ";".join(graph),
+                    "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "384k", str(dst)], check=True, cwd=str(SCR))
+    want = DUR + sum(x[4] for x in ins)
+    got = _media_dur(dst)
+    if abs(got - want) > 0.5:
+        sys.exit(f"finish: the body with replays is {got:.2f} s, expected {want:.2f} s")
+    return got
+
+
 def write_timeline(final: Path, sting: Path) -> Path:
     """<final>.timeline.json: where each part sits in the finished video and, for the body, which source second
     each body second shows - so the watch-back (tools/house_watch.py) can say what a frame is and send notes back to
@@ -1028,9 +1151,14 @@ def write_timeline(final: Path, sting: Path) -> Path:
     b0 = cold + sting_s + intro_s
     # the parts must add up to the file: a video rendered from another version of the plan (another cold open,
     # body length or intro) does not, and its timeline would point every note at the wrong second (audit 2026-10-03)
-    if abs(total - (b0 + DUR) - OUTRO_S) > 0.35:
-        sys.exit(f"timeline: {final.name} is {total:.2f} s but this plan's parts make {b0 + DUR + OUTRO_S:.2f} s - "
+    ins = replay_inserts()
+    body_s = DUR + sum(x[4] for x in ins)
+    if abs(total - (b0 + body_s) - OUTRO_S) > 0.35:
+        sys.exit(f"timeline: {final.name} is {total:.2f} s but this plan's parts make {b0 + body_s + OUTRO_S:.2f} s - "
                  "it was rendered from another version of the plan; re-render it")
+
+    def shifted(bt):                         # body time in the replay-less body -> body time in the finished body
+        return bt + sum(x[4] for x in ins if x[0] <= bt)
     runs = []
     for n, w_ in enumerate(shot):
         if not runs or runs[-1][0] != w_:
@@ -1039,12 +1167,20 @@ def write_timeline(final: Path, sting: Path) -> Path:
             runs[-1][2] = n
     rec = {"final": str(final), "plan_sha256": plan_stamp(), "total_s": round(total, 3),
            "parts": {"cold_open": [0.0, round(cold, 3)], "sting": [round(cold, 3), round(cold + sting_s, 3)],
-                     "intro": [round(cold + sting_s, 3), round(b0, 3)], "body": [round(b0, 3), round(b0 + DUR, 3)],
-                     "outro": [round(b0 + DUR, 3), round(total, 3)]},
+                     "intro": [round(cold + sting_s, 3), round(b0, 3)], "body": [round(b0, 3), round(b0 + body_s, 3)],
+                     "outro": [round(b0 + body_s, 3), round(total, 3)]},
            "cold_open_src": list(COLD),
-           # body second -> source second, every half second of the body
-           "body_src": [[round(i / FPS, 2), round(float(SRC_T[i]), 2)] for i in range(0, NF, FPS // 2)],
-           "shots": [[round(b0 + r[1] / FPS, 2), round(b0 + (r[2] + 1) / FPS, 2), r[0]] for r in runs]}
+           # body second -> source second, every half second of the body (replays are listed in "inserts")
+           "body_src": [[round(shifted(i / FPS), 2), round(float(SRC_T[i]), 2)] for i in range(0, NF, FPS // 2)],
+           "shots": [[round(b0 + shifted(r[1] / FPS), 2), round(b0 + shifted(r[2] / FPS) + 1 / FPS, 2), r[0]]
+                     for r in runs],
+           # [video start, video end, source a, source b, "replay"]: the rewind + the moment again
+           "inserts": []}
+    acc = 0.0
+    for x, (ra, rb) in zip(ins, REPLAYS):            # each insert starts after the earlier ones it follows
+        st = b0 + x[0] + acc
+        rec["inserts"].append([round(st, 3), round(st + x[4], 3), ra, rb, "replay"])
+        acc += x[4]
     out = final.with_name(final.name + ".timeline.json")
     out.write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return out
@@ -1181,6 +1317,8 @@ for o in PLACED:
     elif o["kind"] == "popup":
         add(V2["sfx_whoosh"], at, 0.039)
         ticks(at + 0.2, o["p"][0], rate=24)
+    elif o["kind"] == "banner" and is_slam(o["p"]):       # slammed: a heavier boom, no typewriter
+        add(V2["sfx_boom"], at, 0.22)
     elif o["kind"] == "banner":
         add(V2["sfx_boom"], at, 0.13)
         ticks(at, o["p"][0])
@@ -1253,7 +1391,11 @@ for k in range(int(OUT_S * 30)):
 enc.stdin.close()
 if enc.wait():
     sys.exit(f"finish: the outro encoder exited {enc.returncode}")
-BODY_END = DUR - 0.5
+BODY_FILE = SCR / "full_body.mp4"
+if REPLAYS:
+    BODY_FILE = SCR / "full_body_rp.mp4"
+    print(f"replays: {len(REPLAYS)} spliced in -> {BODY_FILE.name} ({body_with_replays(SCR / 'full_body.mp4', BODY_FILE):.1f} s)")
+BODY_END = _media_dur(BODY_FILE) - 0.5
 # the case-file intro to the body's level by one measured gain (a single-pass loudnorm left it 1.5-2.5 LU quieter
 # than the body on both builds, so the level jumped when the hearing started)
 def intro_out_lufs(gain):
@@ -1279,7 +1421,7 @@ print(f"intro gain {intro_gain:+.1f} dB -> {intro_out_lufs(intro_gain):.1f} LUFS
 c0, c1 = out_of(COLD[0]), out_of(COLD[1])
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
                 "-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(SCR / "full_body.mp4"),
-                "-i", str(STING), "-i", str(SCR / "full_body.mp4"), "-i", str(SCR / "casefile_intro.mp4"),
+                "-i", str(STING), "-i", str(BODY_FILE), "-i", str(SCR / "casefile_intro.mp4"),
                 "-i", str(SCR / "outro.mp4"), "-i", str(SCR / "ttt_bug.png"),
                 "-filter_complex",
                 "[0:v]fps=30,format=yuv420p,setsar=1,fade=t=out:st=%.3f:d=0.25[v0];"

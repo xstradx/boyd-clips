@@ -341,6 +341,13 @@ analysis:
   # Grok (installed CLI, Nathan's login, no credits) re-scores every title +
   # thumbnail click check cold; each piece keeps the lower score. false = Claude only.
   grok_critic: true
+  # The watch-back's judge (tools/house_watch.py) is a DIFFERENT model from the planner, so it does not share the
+  # planner's blind spots (Nathan 2026-10-03: "why dont you just have another agent unbiasedly judge then"; he chose
+  # Codex Sol 6.1). It runs on his ChatGPT login through the Codex CLI (no API provider). If it fails, the watch falls
+  # back to the main backend and says so in WATCH.json.
+  watch_backend: codex_cli
+  watch_model: "gpt-6.1-sol"
+  watch_effort: "high"
 
   # codex_cli backend only (not live): its API provider and attempt count.
   provider:

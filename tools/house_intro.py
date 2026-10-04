@@ -58,6 +58,15 @@ VOICE_ID = IN.get("voice_id", "cjVigY5qzO86Huf0OWal")   # ElevenLabs "Eric" (Nat
 VO_MODEL = "eleven_v4"                                    # one take, as the nurse intro was made (2026-09-29)
 VO_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}
 ASSETS = _P("intro_assets.json")
+
+# ---- the scenes (Nathan 2026-10-03: "is that still a template?? id want it to make it"): the editor composes the
+# intro from pieces, each landing on a word of the narration (rules shared with the planner: tools/intro_scenes.py)
+from intro_scenes import problems as scene_problems, scenes_of  # noqa: E402
+
+_bad = scene_problems(scenes_of(IN), PLAN.get("span"),
+                      {"defendant": PLAN.get("defendant_off") or [], "boyd": PLAN.get("boyd_off") or []})
+if _bad:
+    sys.exit("house_intro: the intro scenes cannot be played: " + "; ".join(_bad))
 CARD = list(IN["card"])                                   # [lead-in line, big line, line under it]
 
 
@@ -170,6 +179,19 @@ def _prep():
                         "-c:v", "libx264", "-crf", "16", "bgclip.mp4"], check=True)
         rec["bgclip.mp4"] = {"fp": fp_bg}
         save()
+    for i_, sc_ in enumerate(scenes_of(IN)):          # each replay: its moment, cut from the tile it shows
+        if sc_["kind"] != "replay":
+            continue
+        tx, ty, tw, th = PLAN["tiles"][sc_["tile"]]
+        ra, rb = float(sc_["a"]), float(sc_["b"])
+        name = f"replay_{i_}.mp4"
+        fp_r = _fp({"src": PLAN["source"], "offset": off, "tile": [tx, ty, tw, th], "a": ra, "b": rb})
+        if not _P(name).exists() or rec.get(name, {}).get("fp") != fp_r:
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{ra - off}", "-t", f"{rb - ra}", "-i", src,
+                            "-vf", f"crop={tw}:{th}:{tx}:{ty},scale=1920:1080:flags=lanczos,unsharp=5:5:0.6,fps=30",
+                            "-an", "-c:v", "libx264", "-crf", "16", name], check=True)
+            rec[name] = {"fp": fp_r}
+            save()
     for name, t, crop in (("still_def.jpg", IN["still_def"], f"crop={w_}:{h_}:{x}:{y}"),
                           ("still_boyd.jpg", IN["still_boyd"], f"crop={bw}:{bh}:{bx}:{by}")):
         fp_s = _fp({"src": PLAN["source"], "offset": off, "t": t, "crop": crop})
@@ -228,9 +250,61 @@ WD = json.load(open("vo_words.json"))
 w = {}
 for x in WD:
     w.setdefault(x[0].lower().strip(".,"), VO + x[1])
-B_ = IN["beats"]                                          # visual beat -> the narration word it lands on
-T = {"freeze": w[B_["freeze"].lower()] - 0.2, "desk": w[B_["desk"].lower()], "paper": w[B_["paper"].lower()] - 0.3,
-     "card": w[B_["card"].lower()]}
+SCENES = scenes_of(IN)
+_LEAD = {"freeze": -0.2, "paper": -0.3, "replay": -0.15}   # how far before its word a scene lands
+
+
+def _start(sc_):
+    if not sc_["at"]:
+        return 0.0
+    k_ = sc_["at"].lower().strip(".,")
+    if k_ not in w:
+        sys.exit(f"house_intro: the {sc_['kind']} scene's word {sc_['at']!r} is not in the narration as spoken")
+    return w[k_] + _LEAD.get(sc_["kind"], 0.0)
+
+
+STARTS = [_start(x) for x in SCENES]
+# the words must come in order; the leads (a scene lands a little before its word) are clamped so a scene never
+# starts before the one ahead of it (audit 2026-10-03: a paper word spoken < 0.3 s after the desk word stopped the
+# render although the planner had passed it)
+_words_t = [0.0] + [w[x["at"].lower().strip(".,")] for x in SCENES[1:]]
+if _words_t != sorted(_words_t):
+    sys.exit(f"house_intro: the scenes' words come in the narration out of order: "
+             f"{[(x['kind'], x['at']) for x in SCENES]}")
+for _i in range(1, len(STARTS)):
+    _floor = STARTS[_i - 1] + (0.35 if SCENES[_i]["kind"] == "desk" else 0.05)
+    STARTS[_i] = max(STARTS[_i], _floor)
+# where each scene takes over the picture: the desk's camera move starts 0.3 s before its word; the paper is a camera
+# move inside the desk scene, so it never takes over on its own
+EFF = [st - 0.3 if x["kind"] == "desk" else st for x, st in zip(SCENES, STARTS)]
+
+T = {x["kind"]: st for x, st in zip(SCENES, STARTS) if x["kind"] in ("freeze", "desk", "paper", "card")}
+# a composed intro that does not open on the live tile freezes it later than _prep measured: find his face in THAT
+# frame (the classic order keeps the measured face, so approved intros render exactly as before)
+if "freeze" in T and IN.get("scenes") and SCENES[0]["kind"] != "live":
+    import numpy as _np
+    from identity import faces_in as _faces_in
+    _raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{T['freeze']:.3f}", "-i", "bgclip.mp4", "-frames:v",
+                           "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
+    if len(_raw) == 1920 * 1080 * 3:
+        _lim = PLAN.get("face_x_limits", {}).get("defendant", [0, 1920])
+        _fs = [f_ for f_ in _faces_in(_np.frombuffer(_raw, _np.uint8).reshape(1080, 1920, 3), 0.5)
+               if _lim[0] <= f_[0] + f_[2] / 2 <= _lim[1]]
+        if _fs:
+            _fx = max(_fs, key=lambda f_: f_[2] * f_[3])
+            FACE = (int(_fx[0] + _fx[2] / 2), int(_fx[1] + _fx[3] / 2))
+        else:                                             # no face there: the measured track, as _prep does
+            try:
+                _tr = _np.load(_P("track.npz"))["defendant"]
+                _k = int(round((IN["bg_span"][0] + T["freeze"] - PLAN["span"][0]) * 30))
+                _fx = tuple(float(v) for v in _tr[min(max(_k, 0), len(_tr) - 1)])
+            except (OSError, KeyError, IndexError, ValueError) as _exc:
+                sys.exit(f"house_intro: no defendant face at the freeze ({T['freeze']:.2f} s) and no track box ({_exc})")
+            if not all(_np.isfinite(_fx)) or _fx[2] < 20:
+                sys.exit(f"house_intro: no defendant face at the freeze ({T['freeze']:.2f} s) - move the freeze word")
+            FACE = (int(_fx[0] + _fx[2] / 2), int(_fx[1] + _fx[3] / 2))
+_after_desk = [st for x, st in zip(SCENES, EFF) if x["kind"] not in ("desk", "paper") and "desk" in T and st > T["desk"]]
+DESK_END = min(_after_desk) if _after_desk else DUR       # the papers can be marked until the desk scene ends
 # The papers are marked as the voice says what is on them (Nathan 2026-09-30: "I really liked how you had it on
 # paper and outlined as the voice talked"): the circle and each highlight land on the first narration word that is
 # one of their line's words, after the paper is on screen; a line the narration never says is marked on a fixed
@@ -262,13 +336,15 @@ def _line(keys, lines):
     return " ".join(t for k, t in lines if k in keys)
 
 
-T["circle"] = said_at(_line({IN["circle"]}, IN["file_lines"]), T["desk"] - 0.2, T["card"]) or T["desk"] + 0.35
+if "desk" in T:
+    T["circle"] = said_at(_line({IN["circle"]}, IN["file_lines"]), T["desk"] - 0.2, DESK_END) or T["desk"] + 0.35
 _pl = IN.get("paper_lines", [])
-_h1 = said_at(_line({"z1", "z2"}, _pl), T["paper"] + 0.6, T["card"])
-T["hl1"] = _h1 if _h1 is not None else T["paper"] + 1.0
-if any(k == "c1" for k, _ in _pl):
-    _h2 = said_at(_line({"c1", "c2"}, _pl), T["hl1"] + 0.5, T["card"])
-    T["hl2"] = _h2 if _h2 is not None else T["hl1"] + 1.2
+if "paper" in T:
+    _h1 = said_at(_line({"z1", "z2"}, _pl), T["paper"] + 0.6, DESK_END)
+    T["hl1"] = _h1 if _h1 is not None else T["paper"] + 1.0
+    if any(k == "c1" for k, _ in _pl):
+        _h2 = said_at(_line({"c1", "c2"}, _pl), T["hl1"] + 0.5, DESK_END)
+        T["hl2"] = _h2 if _h2 is not None else T["hl1"] + 1.2
 
 
 def c(x):
@@ -380,7 +456,7 @@ KEYS = [((1700, 950), 0.78), ((1560, 640), 1.55), ((2080, 1320), 1.6)]    # (cen
 def desk_view(t):
     """Slow drift: wide over mugshot + stills -> ease onto the charge -> ease onto the priors, with a
     touch of handheld shake and a depth blur at the edges."""
-    a0, a1 = T["desk"] - 0.3, T["paper"] - 0.2
+    a0, a1 = T["desk"] - 0.3, (T["paper"] - 0.2 if "paper" in T else 1e9)
     if t < a1:
         k = eio((t - a0) / 2.2)
         (p0, z0), (p1, z1) = KEYS[0], KEYS[1]
@@ -391,9 +467,9 @@ def desk_view(t):
     cx += 6 * math.sin(t * 2.1) + 3 * math.sin(t * 5.3)
     cy += 5 * math.sin(t * 1.7 + 1) + 3 * math.sin(t * 4.1)
     img = BASE.copy()
-    rc = c((t - T["circle"]) / 0.6)
+    rc = c((t - T.get("circle", 1e9)) / 0.6)
     shadowed(img, paper(1000, 1150, FILE_LINES, "CASE FILE", circle=(IN["circle"], rc)), CH_XY, CH_ROT)
-    hz = c((t - T["hl1"]) / 0.9)
+    hz = c((t - T.get("hl1", 1e9)) / 0.9)
     hc = c((t - T["hl2"]) / 0.9) if "hl2" in T else 0.0
     hk = {"z1": c(hz * 2), "z2": c(hz * 2 - 1), "c1": c(hc * 2), "c2": c(hc * 2 - 1)}
     shadowed(img, paper(840, 620, REPORT_LINES, IN["paper_title"], (238, 236, 226), hl=hk), BK_XY, BK_ROT)
@@ -463,9 +539,64 @@ def brackets(d, box, color, a, L=60, wd=8):
 freeze = None
 
 
+def scene_index(t):
+    i = 0
+    for k_, (x, e) in enumerate(zip(SCENES, EFF)):
+        if x["kind"] != "paper" and t >= e:
+            i = k_
+    return i
+
+
+RP = {}                                                   # replay scene index -> its decoder and last frame
+
+
+def draw_replay(t, i):
+    """A moment from the hearing, silent under the narration: REPLAY marker, a slow push, its own clip."""
+    st = RP.get(i)
+    if st is None:
+        st = RP[i] = {"dec": subprocess.Popen(["ffmpeg", "-loglevel", "error", "-i", f"replay_{i}.mp4", "-f", "rawvideo",
+                                               "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE), "last": None, "n": 0}
+    lt = t - STARTS[i]
+    slot = (EFF[i + 1] if i + 1 < len(SCENES) else DUR) - STARTS[i]
+    clip = float(SCENES[i]["b"]) - float(SCENES[i]["a"])
+    rate = max(1 / 1.5, min(1.0, clip / max(slot, 0.1)))   # a slot longer than the clip plays it slower, never < 2/3
+    while st["n"] <= int(lt * rate * FPS):                # one source frame per output frame at rate 1; then it holds
+        raw = st["dec"].stdout.read(W * H * 3)
+        st["n"] += 1
+        if len(raw) < W * H * 3:
+            st["n"] = 10 ** 9
+            break
+        st["last"] = Image.frombytes("RGB", (W, H), raw)
+    if st["last"] is None:
+        sys.exit(f"house_intro: replay_{i}.mp4 has no frames")
+    z = 1 + 0.06 * eio(lt / max(slot, 0.1))
+    img, _, _ = zoom(st["last"], z, (W // 2, H // 2))
+    f = img.convert("RGBA")
+    d = ImageDraw.Draw(f, "RGBA")
+    a = c(lt / 0.2)
+    if int(lt * 2) % 2 == 0:
+        d.ellipse((110, 100, 138, 128), fill=(230, 30, 30, int(255 * a)))
+    text(f, "REPLAY", F(MONOB, 40), (150, 96), (255, 255, 255), a)
+    lt3 = eo((lt - 0.2) / 0.35)
+    if lt3 > 0:
+        x = 110 - 60 * (1 - lt3)
+        d.rounded_rectangle((x, 900, x + 560, 980), 10, fill=(20, 20, 24, int(220 * lt3)))
+        text(f, "FROM THE HEARING", F(ARIALB, 40), (x + 28, 915), (255, 255, 255), lt3)
+    return f
+
+
 def draw(t, live):
+    i = scene_index(t)
+    kind = SCENES[i]["kind"]
+    if kind == "replay":
+        return draw_replay(t, i)
+    return draw_piece(kind, t, live, t - STARTS[i])
+
+
+def draw_piece(kind, t, live, lt):
     global freeze
-    if t < T["freeze"]:
+    if kind == "live":
+        t = lt                                           # the viewfinder, date and court tag run on the scene's clock
         f = live.convert("RGBA")
         d = ImageDraw.Draw(f, "RGBA")
         vf = 1 - c((t - 1.4) / 0.3)
@@ -486,7 +617,7 @@ def draw(t, live):
         if dc > 0:
             text(f, IN["date"], F(ARIALB, 100), (W / 2, 150), (230, 25, 25), dc, "mm", glow=8)   # above his head, never across his face
         return f
-    if t < T["desk"] - 0.3:
+    if kind == "freeze":
         if freeze is None:
             freeze = live
         k = eo((t - T["freeze"]) / 0.4)
@@ -509,7 +640,7 @@ def draw(t, live):
             if age:                                      # Nathan 2026-10-01: "always put their name and age"
                 typed_tag(f, age, ta + len(s_) / 22 + 0.15, t, (x, fy + 64), size=48)
         return f
-    if t < T["card"]:
+    if kind in ("desk", "paper"):
         f = desk_view(t).convert("RGBA")
         return f
     f = ImageEnhance.Brightness(live.filter(ImageFilter.GaussianBlur(4))).enhance(0.3).convert("RGBA")
@@ -548,9 +679,13 @@ for n in range(int(DUR * FPS)):
     if len(raw) < W * H * 3:
         break
     fr = draw(t, Image.frombytes("RGB", (W, H), raw)).convert("RGB")
-    ft = t - T["freeze"]
+    ft = t - T.get("freeze", -9.0)
     if 0 <= ft < 0.25:
         fr = Image.blend(fr, Image.new("RGB", (W, H), (255, 255, 255)), (1 - ft / 0.25) * 0.85)
+    for x_, st_ in zip(SCENES, STARTS):
+        rt = t - st_
+        if x_["kind"] == "replay" and 0 <= rt < 0.2:
+            fr = Image.blend(fr, Image.new("RGB", (W, H), (255, 255, 255)), (1 - rt / 0.2) * 0.5)
     if t > DUR - 0.6:
         fr = Image.blend(fr, Image.new("RGB", (W, H), (0, 0, 0)), (t - (DUR - 0.6)) / 0.6)
     enc.stdin.write(fr.tobytes())
@@ -558,6 +693,8 @@ for n in range(int(DUR * FPS)):
 enc.stdin.close()
 rc = enc.wait()
 dec.kill()
+for st_ in RP.values():
+    st_["dec"].kill()
 if rc:
     sys.exit(f"house_intro: the video encoder exited {rc}")
 if written < int(DUR * FPS):                              # the intro would stop early, cutting the narration off
@@ -611,20 +748,29 @@ if len(v_env):
     duck[: len(v_env)] = 1 - 0.55 * np.clip(v_env / (v_env.max() * 0.25 + 1e-6), 0, 1)
 put(music * env * duck, 0.0, 0.16)
 put(vo, VO, 1.0)
-put(sfx("shutter_1"), T["freeze"], 0.4)
 wh = sfx("sfx_whoosh")
-for tt in (T["desk"] - 0.4, T["paper"] - 0.3):
-    put(wh, tt, 0.18)
-put(sfx("sfx_boom"), T["card"], 0.45)
-put(sfx("sfx_paper"), T["desk"] - 0.2, 0.25)
+if "freeze" in T:
+    put(sfx("shutter_1"), T["freeze"], 0.4)
+for k_, lead in (("desk", 0.4), ("paper", 0.3)):
+    if k_ in T:
+        put(wh, T[k_] - lead, 0.18)
+for x_, st_ in zip(SCENES, STARTS):                      # into each replay: a softer whoosh
+    if x_["kind"] == "replay":
+        put(wh, st_ - 0.25, 0.14)
+if "card" in T:
+    put(sfx("sfx_boom"), T["card"], 0.45)
+if "desk" in T:
+    put(sfx("sfx_paper"), T["desk"] - 0.2, 0.25)
 mk = sfx("sfx_marker")
-put(mk, T["circle"], 0.18)
+if "circle" in T:
+    put(mk, T["circle"], 0.18)
 for k_ in ("hl1", "hl2"):
-    if k_ in T and T[k_] < T["card"]:                     # a highlight the card has not already covered
+    if k_ in T and T[k_] < DESK_END:                      # a highlight the next scene has not already covered
         put(mk, T[k_], 0.18)
 key = soft(load(str(SFX / "sfx_type.mp3"))[: int(SR * 0.09)] * np.linspace(1, 0, int(SR * 0.09)) ** 0.6, SR)
 rng2 = np.random.default_rng(4)
-for t0, s_ in ((T["freeze"] + 0.25, TAG[0]), (T["freeze"] + 0.25 + len(TAG[0]) / 22 + 0.15, TAG[1])):
+for t0, s_ in (((T["freeze"] + 0.25, TAG[0]), (T["freeze"] + 0.25 + len(TAG[0]) / 22 + 0.15, TAG[1]))
+               if "freeze" in T else ()):
     for i, ch in enumerate(s_):
         if ch != " ":
             put(key, t0 + i / 22, 0.08 * rng2.uniform(0.7, 1.1))

@@ -267,9 +267,11 @@ def extract_json(text: str) -> dict[str, Any]:
 
 
 class CodexCliBackend:
-    """Text-only structured generation through the authenticated Codex CLI."""
+    """Structured generation through the authenticated Codex CLI. Images ride along with `codex exec --image`
+    (attached to the prompt by the CLI itself; the model's own view_image tool stays disabled)."""
 
     name = "codex_cli"
+    supports_images = True
 
     def __init__(self, model: str, effort: str = "medium", timeout_s: int = 1800,
                  attempts: int = 1, log=None, provider: dict[str, Any] | None = None):
@@ -296,6 +298,8 @@ class CodexCliBackend:
         # one, and the usage numbers are the difference).
         self.last_usage: dict[str, Any] = {}
         self.provider = dict(provider or {})
+        # images only on the ChatGPT login's own models; a configured API provider (DeepSeek) is text-only
+        self.supports_images = not self.provider
         env_key = self.provider.get("env_key")
         if env_key and not os.environ.get(str(env_key)):
             # Fail at construction rather than three stages into a nightly run.
@@ -328,7 +332,12 @@ class CodexCliBackend:
                 flags.append(f'model_providers.{name}.{field}="{value}"')
         return flags
 
-    def complete(self, system: str, user: str, schema: dict[str, Any], label: str) -> dict[str, Any]:
+    def complete(self, system: str, user: str, schema: dict[str, Any], label: str,
+                 images: list[Path] | None = None) -> dict[str, Any]:
+        self._images = [Path(p).resolve() for p in (images or [])]
+        for p in self._images:
+            if not p.is_file():
+                raise BackendError(f"image for the codex call is missing: {p}")
         prompt = (
             system + JSON_CONTRACT.format(schema=json.dumps(schema, indent=2))
             + "\n\n---\n\n# USER INPUT\n\n" + user
@@ -423,6 +432,7 @@ class CodexCliBackend:
                 *[arg for flag in self._provider_flags() for arg in ("--config", flag)],
                 "--output-schema", str(schema_path),
                 "--output-last-message", str(output_path),
+                *[arg for img in getattr(self, "_images", []) for arg in ("--image", str(img))],
                 "--json",
                 "--color", "never",
                 "--cd", str(work),

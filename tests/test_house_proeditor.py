@@ -160,13 +160,7 @@ def test_verdict_is_held_to_its_notes(tmp_path, monkeypatch):
         monkeypatch.setattr(hw, "media_duration", lambda p: 136.0)
         monkeypatch.setattr(hw, "build_sheets", lambda *a: [])
 
-        class B:
-            supports_images = True
-
-            def complete(self, *a, **k):
-                return reply
-        import boydclips.llm as llm
-        monkeypatch.setattr(llm, "build_backend", lambda cfg, log=None: B())
+        monkeypatch.setattr(hw, "judge_call", lambda user, sheets: (reply, "stub judge"))
         rc = hw.main([str(house), "--video", str(video)])
         return rc, json.loads((house / "_watch" / "WATCH.json").read_text(encoding="utf-8"))
 

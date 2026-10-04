@@ -333,3 +333,13 @@ def test_codex_backend_keeps_the_rejected_response_and_its_token_usage(monkeypat
         (rejected / "producer_attempt1.usage.json").read_text(encoding="utf-8")
     )
     assert usage == {"input_tokens": 41997, "output_tokens": 8192}
+
+
+def test_images_only_go_to_the_chatgpt_login_models(monkeypatch):
+    import shutil as _sh
+    from boydclips import llm as _llm
+    monkeypatch.setattr(_sh, "which", lambda name: "codex")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
+    assert _llm.CodexCliBackend(model="gpt-6.1-sol").supports_images is True
+    assert _llm.CodexCliBackend(model="m", provider={"name": "deepseek", "env_key": "DEEPSEEK_API_KEY",
+                                                     "base_url": "https://x/", "wire_api": "responses"}).supports_images is False

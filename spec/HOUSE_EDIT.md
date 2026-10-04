@@ -32,6 +32,19 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
   every editing decision inside it is made fresh from this hearing's story, each with its reason. The planner's
   fields are a toolbox, not a checklist, and their counts are legibility limits, not targets. After the render, the
   watch-back (`tools/house_watch.py`) reviews the finished video as a viewer and can send it back for one revision.
+- The intro is composed per video (2026-10-03, *"is that still a template?? id want it to make it"*):
+  `intro.scenes` is an ordered list of live / replay / freeze / desk / paper / card, each starting on a narration
+  word; the rules both the planner and house_intro enforce are in `tools/intro_scenes.py` (freeze right after live,
+  paper right after desk, card last, 0-2 replays of 1.5-8 s from the tile's real footage). A plan without scenes
+  plays the classic order, rendered pixel-identical to before.
+- Body moves (2026-10-03, from the liked B sample): `punches` (fast 12 % punch-in, 0.8-6 s, 0-4, never on a
+  push-in), `replays` (the moment again right after it plays: rewind, then the moment tagged REPLAY, spliced into
+  the finished body with its captions; 2-8 s, 0-2, 10 s apart, never across a cut), and a banner `style: "slam"`
+  (<= 16 characters, pops in beside the face with a heavier boom). Name tags fit a short first shot (>= 2.4 s)
+  instead of waiting for a long one.
+- The watch-back's judge is a different model from the planner (`analysis.watch_backend` / `watch_model`, Codex
+  gpt-6.1-sol on Nathan's ChatGPT login); WATCH.json names the judge, and a failed judge falls back to the main
+  backend, said so.
 - Story first: hook (cold open) -> stakes (intro) -> build -> climax -> resolution. Every overlay serves a beat;
   no decoration. Nathan: *"dont just add stuff, rememeber youre telling a story with your editing"*.
 - Real court: the hearing plays in order; only silences over 1 s are trimmed (renderer does this). Whole off-story
@@ -74,6 +87,8 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
   "speakers_words_range": [a, b],                 // what speakers_words.json covers; outside it every word is "Boyd"
   "defendant_off": [[a, b]],                      // measured by prep: his tile black -> Boyd full screen, no two-shot
   "pushes": [[a, b, "why"]],                      // slow 8 % push-ins on a full-screen face, 0-3, no overlap
+  "punches": [[a, b, "why"]],                     // fast 12 % punch-ins, 0-4, never on a push
+  "replays": [[a, b, "why"]],                     // rewind + the moment again, spliced after it, 0-2
                                                   //   (plans before 2026-10-03 carry one "push": [a, b]; still read)
   "defendant_leaves": 1234.5,                     // null if they never leave frame
   "boyd_off": [[a, b]], "fullcam": [a, b],        // measured by prep: Boyd tile black / Zoom full court camera

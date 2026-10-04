@@ -60,7 +60,8 @@ Judge it as a pro editor in this niche (the owner: "be the pro editor that edits
 back of their hand"; "remember you're telling a story with your editing"; "don't just add stuff"; "if you can make
 the video more entertaining then always go ahead and do that"):
 - Opening: do the cold open and the intro make a stranger need to know what happens? Does the cold open give away
-  what the intro then teases?
+  what the intro then teases? Does the intro feel built for THIS case, or like the same intro every video (the
+  owner: "is that still a template?? id want it to make it")? Its scenes are listed; they can be re-composed.
 - Retention: where would a viewer leave? A long hold on one face while the talk goes nowhere, paperwork, the same
   thing said twice, a stretch nobody would explain to a friend. Say what would fix it there.
 - Clarity: is there a moment a stranger would not understand (who is who, a term, what was just decided)?
@@ -119,6 +120,7 @@ class Timeline:
         self.body_t = [x[0] for x in rec["body_src"]]
         self.src_t = [x[1] for x in rec["body_src"]]
         self.shots = rec["shots"]
+        self.inserts = rec.get("inserts", [])           # [video start, video end, src a, src b, "replay"]
 
     def part(self, t: float) -> str:
         for k in ("cold_open", "sting", "intro", "body", "outro"):
@@ -131,6 +133,10 @@ class Timeline:
         """Source second shown at video time t (body only)."""
         if self.part(t) != "body":
             return None
+        for f0, f1, sa, sb, _ in self.inserts:          # inside a replay: the moment being replayed
+            if f0 <= t < f1:
+                rw = max(0.0, (f1 - f0) - (sb - sa))         # the rewind first (it shows the moment's end), then it
+                return round(sb if t - f0 < rw else sa + (t - f0 - rw), 2)
         i = bisect.bisect_right(self.body_t, t - self.b0) - 1
         return self.src_t[max(0, i)]
 
@@ -143,6 +149,9 @@ class Timeline:
         return self.b0 + self.body_t[i]
 
     def shot_at(self, t: float) -> str:
+        for f0, f1, *_ in self.inserts:
+            if f0 <= t < f1:
+                return "replay"
         for a, b, kind in self.shots:
             if a <= t < b:
                 return kind
@@ -222,6 +231,12 @@ def overlay_times(plan: dict, tl: Timeline) -> list[tuple[float, str]]:
         t = tl.final_of(float(p["on"]))
         if t is not None:
             out.append((t, f"page: {p['title']}"))
+    for f0, f1, sa, sb, _ in tl.inserts:
+        out.append((f0, f"replay of src {sa:.0f}-{sb:.0f} (rewind, then the moment again)"))
+    for r in plan.get("punches", []):
+        t = tl.final_of(float(r[0]))
+        if t is not None:
+            out.append((t, "punch-in"))
     return sorted(out)
 
 
@@ -271,6 +286,14 @@ def frame_label(t: float, tl: Timeline) -> str:
     return f"{fmt(t)} BODY src {s:.0f} {tl.shot_at(t)}"
 
 
+def intro_scenes(intro: dict) -> list[dict]:
+    """The intro's scenes; the classic order for a plan without them."""
+    if intro.get("scenes"):
+        return intro["scenes"]
+    b = intro.get("beats", {})
+    return [{"kind": "live", "at": ""}] + [{"kind": k, "at": b.get(k, "")} for k in ("freeze", "desk", "paper", "card")]
+
+
 def build_sheets(video: Path, times: list[float], tl: Timeline, out_dir: Path) -> list[Path]:
     from PIL import Image, ImageDraw, ImageFont
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -314,6 +337,8 @@ def watch_input(plan: dict, tl: Timeline, captions: list[tuple[float, float, str
         lines.append(f"  {st[2]:10s} src {st[0]:.0f}-{st[1]:.0f}  video {fmt(v) if v is not None else '-'}  {st[3]}")
     lines += ["", f"COLD OPEN: source {plan['cold_open'][0]:.1f}-{plan['cold_open'][1]:.1f}",
               f"INTRO NARRATION: {plan.get('intro', {}).get('vo_script', '')}",
+              "INTRO SCENES: " + " -> ".join(
+                  x["kind"] + (f"@{x['at']}" if x.get("at") else "") for x in intro_scenes(plan.get("intro") or {})),
               "INTRO FACT SOURCES (each checked against the FULL hearing transcript, which starts before the edit):"]
     src = (plan.get("intro") or {}).get("sources") or {}
     lines += [f"  {fact}  <- transcript {where}" for fact, where in (src.items() if isinstance(src, dict) else [])
@@ -340,9 +365,43 @@ def watch_input(plan: dict, tl: Timeline, captions: list[tuple[float, float, str
     return "\n".join(lines)
 
 
+# ------------------------------------------------------------------ the judge
+def judge_call(user: str, sheets: list[Path]) -> tuple[dict | None, str]:
+    """One review by the configured judge - a different model from the planner (analysis.watch_backend, default
+    Codex gpt-6.1-sol on Nathan's ChatGPT login). If it fails, the main backend reviews instead and the verdict says
+    which judge it came from. (None, why) when nothing could watch."""
+    from boydclips.config import load_config
+    from boydclips.llm import BackendError, CodexCliBackend, build_backend
+    cfg = load_config()
+    tries = []
+    wb = cfg.get("analysis.watch_backend", "codex_cli")
+    if wb not in ("codex_cli", "main"):
+        LOG.error("analysis.watch_backend %r is not codex_cli or main; using the main backend", wb)
+    if wb == "codex_cli":
+        tries.append((f"codex_cli {cfg.get('analysis.watch_model', 'gpt-6.1-sol')}",
+                      lambda: CodexCliBackend(model=cfg.get("analysis.watch_model", "gpt-6.1-sol"),
+                                              effort=cfg.get("analysis.watch_effort", "high"),
+                                              timeout_s=int(cfg.get("analysis.watch_timeout_s", 900)), attempts=1,
+                                              log=LOG, provider=None)))
+    tries.append((f"{cfg.get('analysis.backend')} {cfg.get('analysis.model')} (fallback)",
+                  lambda: build_backend(cfg, log=LOG)))
+    for name, make in tries:
+        try:
+            backend = make()
+            if not getattr(backend, "supports_images", False):
+                LOG.error("judge %s cannot see images", name)
+                continue
+            LOG.info("watch-back call (%s, %d sheets) ...", name, len(sheets))
+            return backend.complete(SYSTEM, user, SCHEMA, "house_watch", images=sheets), name
+        except (BackendError, OSError) as exc:
+            LOG.error("judge %s failed: %s", name, str(exc)[:400])
+    return None, "none"
+
+
 # ------------------------------------------------------------------ main
 def review_text(res: dict) -> str:
-    out = [f"WATCH-BACK {res['verdict'].upper()}  ({res['video']})", "", res["viewer_summary"], "",
+    out = [f"WATCH-BACK {res['verdict'].upper()}  ({res['video']})", f"judge: {res.get('judge', '?')}", "",
+           res["viewer_summary"], "",
            f"opening: {'works' if res['opening']['works'] else 'DOES NOT WORK'} - {res['opening']['note']}",
            f"ending:  {'works' if res['ending']['works'] else 'DOES NOT WORK'} - {res['ending']['note']}", ""]
     for x in res["notes"]:
@@ -398,22 +457,14 @@ def main(argv=None) -> int:
     saved_p = out_dir / "brain_watch.json"
     saved = json.loads(saved_p.read_text(encoding="utf-8")) if saved_p.is_file() else None
     if a.reuse and saved and saved.get("input_sha256") == sha:
-        reply = saved["answer"]
+        reply, judge = saved["answer"], saved.get("judge", "unknown (saved)")
         LOG.info("--reuse: the saved answer is for these exact inputs")
     else:
-        from boydclips.config import load_config
-        from boydclips.llm import build_backend
-        cfg = load_config()
-        backend = build_backend(cfg, log=LOG)
-        if not getattr(backend, "supports_images", False):
-            LOG.error("analysis.backend %s cannot see images; the watch-back needs a vision backend (claude_cli)",
-                      cfg.get("analysis.backend"))
+        reply, judge = judge_call(user, sheets)
+        if reply is None:
             return RC_FAIL
-        LOG.info("watch-back call (%s %s, %d sheets) ...", cfg.get("analysis.backend"), cfg.get("analysis.model"),
-                 len(sheets))
-        reply = backend.complete(SYSTEM, user, SCHEMA, "house_watch", images=sheets)
-        saved_p.write_text(json.dumps({"input_sha256": sha, "answer": reply}, indent=1, ensure_ascii=False),
-                           encoding="utf-8")
+        saved_p.write_text(json.dumps({"input_sha256": sha, "answer": reply, "judge": judge}, indent=1,
+                                      ensure_ascii=False), encoding="utf-8")
     res = dict(reply)
     # a "revise" with no medium/high note is a ship; a high note with "ship" is still a revise
     weight = {x["severity"] for x in res["notes"]}
@@ -424,7 +475,8 @@ def main(argv=None) -> int:
     elif res["verdict"] == "ship" and ("high" in weight or broken_frame):
         res["verdict"] = "revise"
         res["verdict_note"] = "ship with a high note or an opening/ending that does not work -> revise"
-    res.update({"version": VERSION, "video": str(video), "frames": len(times), "sheets": [str(p) for p in sheets],
+    res.update({"version": VERSION, "judge": judge, "video": str(video), "frames": len(times),
+                "sheets": [str(p) for p in sheets],
                 "timeline": {"path": str(video.with_name(video.name + ".timeline.json")), "plan_sha256": stamp}})
     (out_dir / "WATCH.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     (out_dir / "WATCH.txt").write_text(review_text(res), encoding="utf-8")
