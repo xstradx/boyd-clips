@@ -828,6 +828,33 @@ def _facecheck(out: Path, plan: dict) -> None:
         sheet.save(out / "FACECHECK.jpg", quality=88)
 
 
+HELD_FILE = "HELD.json"
+
+
+def _write_held(out: Path, vetted: dict, want: list[str]) -> None:
+    """Record in one place the slots deliberately left without an image. A held slot is a correct
+    two-way test (spec/SPEC.md section 5); readiness and upload accept a missing A/B/C image only
+    when it is named here, so an image missing for no recorded reason is still a failure. A slot
+    whose image exists is never held, and a later run that makes it removes it from the record."""
+    path = out / HELD_FILE
+    try:
+        prior = json.loads(path.read_text(encoding="utf-8")).get("held") or {}
+    except (OSError, ValueError, AttributeError):
+        prior = {}
+    held = {k: str(v) for k, v in prior.items() if k in ("A", "B", "C") and not (out / f"{k}.jpg").is_file()}
+    for k in want:
+        if (out / f"{k}.jpg").is_file():
+            held.pop(k, None)
+        elif k in (vetted.get("no_clash") or []):
+            held[k] = "no real clash in the hearing: held, the other slots run as a two-way test"
+        elif k in (vetted.get("failed") or []):
+            held[k] = "held by an objective defect or an explicit rejection (see concepts.json stranger_check)"
+        else:
+            held[k] = "no try kept real, natural faces (see FACE_GATE.json)"
+    path.write_text(json.dumps({"held": dict(sorted(held.items()))}, indent=1, ensure_ascii=False),
+                    encoding="utf-8")
+
+
 def generate(review: Path, only: list[str]) -> None:
     from boydclips import cover_gen
     out = _package_dir(review)
@@ -835,7 +862,8 @@ def generate(review: Path, only: list[str]) -> None:
     want = only or list("ABC")
     if any(k not in ("A", "B", "C") for k in want):
         raise ValueError("--only accepts A, B and/or C")
-    held = [k for k in vet(review, "".join(want))["failed"] if k in want]
+    vetted = vet(review, "".join(want))
+    held = [k for k in vetted["failed"] if k in want]
     # a held slot no longer stops the others (2026-10-04: one held A blocked B and C that passed)
     if held:
         print(f"HELD {', '.join(held)}: objective defect or explicit rejection - see {out / 'concepts.json'} "
@@ -878,6 +906,7 @@ def generate(review: Path, only: list[str]) -> None:
         else:
             (out / f"{slot}.jpg").unlink(missing_ok=True)
             print(f"HELD {slot}: no try kept real, natural faces ({FACE_TRIES} images) - see {gate_log}")
+    _write_held(out, vetted, want)
     _write_selected_title(out, plan["concepts"])
     (out / "TITLES.json").write_text(json.dumps(plan["slots"], indent=1), encoding="utf-8")
     _facecheck(out, plan)

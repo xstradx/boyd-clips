@@ -388,13 +388,20 @@ def _require_case_package(data: dict[str, Any], *, require_images: bool = True,
             if re.search(rf"\b{re.escape(term)}\b", text, re.I):
                 raise ReadinessError(f"case-file package {key} uses the defendant's name")
     folder = Path(str(block["dir"]))
-    missing = [name for name in CASE_PACKAGE_FILES if not (folder / name).is_file()]
+    # A slot package_case held on purpose (no real clash, unnatural faces) has no image and is
+    # named in HELD.json: the rest is a two-way test, a correct result (spec/SPEC.md section 5).
+    # An image missing for no recorded reason is still a failure.
+    held = _held_slots(folder)
+    shown = [label for label in "ABC" if (folder / f"{label}.jpg").is_file()]
+    unexplained = [label for label in "ABC" if label not in shown and label not in held]
+    missing = ([name for name in CASE_PACKAGE_FILES if name.endswith(".txt") and not (folder / name).is_file()]
+               + [f"{label}.jpg" for label in unexplained])
     # three angles (2026-09-29): each slot is its own title + words; older packages share one
     slots = block.get("slots") or {}
     pairs = {label: {"label": label,
                      "title": " ".join(str((slots.get(label) or {}).get("title") or title).split()),
                      "thumbnail_text": " ".join(str((slots.get(label) or {}).get("thumb_text") or thumb).split())}
-             for label in "ABC"}
+             for label in (shown or "ABC")}
     for label, pair in pairs.items():
         if len(pair["title"]) > 100:
             raise ReadinessError(f"case-file package {label} title exceeds YouTube's 100 characters")
@@ -413,15 +420,28 @@ def _require_case_package(data: dict[str, Any], *, require_images: bool = True,
     on_disk = " ".join((folder / "TITLE.txt").read_text(encoding="utf-8").split())
     if on_disk != title:
         raise ReadinessError(f"{folder / 'TITLE.txt'} does not match the manifest's case-file title")
+    if len(shown) < 2:
+        raise ReadinessError(
+            f"case-file package needs at least two of A/B/C for Test & Compare; only "
+            f"{', '.join(shown) or 'none'} has an image in {folder} (held: {', '.join(sorted(held)) or 'none'})")
     candidates: dict[str, str] = {}
-    for label in "ABC":
+    for label in shown:
         try:
             candidates[label] = str(require_thumbnail(folder / f"{label}.jpg").resolve())
         except RuntimeError as exc:
             raise ReadinessError(str(exc)) from exc
-    if len({sha256_file(Path(p)) for p in candidates.values()}) != 3:
-        raise ReadinessError("A/B/C must be three different images, never duplicate files")
+    if len({sha256_file(Path(p)) for p in candidates.values()}) != len(candidates):
+        raise ReadinessError("the package images must all be different, never duplicate files")
     return candidates, pairs
+
+
+def _held_slots(folder: Path) -> dict[str, str]:
+    """{slot: reason} from the package's HELD.json (written by tools/package_case.py), else {}."""
+    try:
+        held = json.loads((folder / "HELD.json").read_text(encoding="utf-8")).get("held")
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return {str(k).upper(): str(v) for k, v in held.items()} if isinstance(held, dict) else {}
 
 
 def _require_case_package_review(block: dict[str, Any], candidates: dict[str, str]) -> None:
@@ -518,11 +538,11 @@ def _bundle_hash(data: dict[str, Any], selected_label: str) -> str:
         }
     block = case_package_block(data)
     if block is not None:
-        # The case-file title and all three Test & Compare images are part of
-        # what was approved (Nathan 2026-09-29).
+        # The case-file title and every Test & Compare image are part of what was
+        # approved (Nathan 2026-09-29); a held slot has no image and is not in the test.
         payload["case_package"] = {"title": block.get("title"), "thumb_text": block.get("thumb_text")}
         payload["test_thumbnails"] = {
-            label: artifacts["thumbnails"][label]["sha256"] for label in "ABC"}
+            label: artifacts["thumbnails"][label]["sha256"] for label in sorted(artifacts["thumbnails"])}
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
@@ -547,13 +567,13 @@ def approve_manifest(manifest_path: Path, selected_label: str, *, probe: bool = 
             artifacts["thumbnails"] = {label: {"path": path, "sha256": sha256_file(Path(path))}
                                        for label, path in sorted(candidates.items())}
     selected_label = str(selected_label or "").upper()
-    if set(candidates) != {"A", "B", "C"}:
+    if len(candidates) < 2 or not set(candidates) <= {"A", "B", "C"}:
         raise ReadinessError(
-            "approval needs the case-file package's A, B and C; this bundle has "
+            "approval needs at least two of the case-file package's A, B and C; this bundle has "
             + (", ".join(sorted(candidates)) or "none")
         )
     if selected_label not in candidates:
-        raise ReadinessError("thumbnail selection must be A, B or C")
+        raise ReadinessError(f"thumbnail selection must be {', '.join(sorted(candidates))}")
     if probe:
         probe_video(Path(longform["file_path"]))
         probe_video(Path(short["file_path"]))

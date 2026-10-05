@@ -92,8 +92,9 @@ def prepare(evidence: dict) -> dict:
     pairs = evidence["pairs"]
     recommended = str(evidence.get("selected_label") or "").upper()
     thumbnails = evidence.get("thumbnails") or {}
-    if set(thumbnails) != set("ABC"):
-        raise ValueError("upload requires A, B and C thumbnails for the same video")
+    # Two or three: a slot package_case held on purpose is not in the test (readiness checked the record).
+    if len(thumbnails) < 2 or not set(thumbnails) <= set("ABC"):
+        raise ValueError("upload requires at least two of the A/B/C thumbnails for the same video")
     selected_label = str(evidence.get("selected_label") or "").upper()
     if selected_label not in pairs:
         raise ValueError("upload requires an approved A, B or C pair")
@@ -105,7 +106,7 @@ def prepare(evidence: dict) -> dict:
     folder.mkdir(parents=True, exist_ok=True)
     variants = []
     delivered = {}
-    for label in "ABC":
+    for label in sorted(thumbnails):
         source = require_thumbnail(Path(thumbnails[label]))
         target = folder / f"{label}{source.suffix.lower() or '.png'}"
         if source.resolve() != target.resolve():
@@ -138,11 +139,12 @@ def apply(publisher, remote_id: str, prepared: dict) -> dict:
     receipt = method(remote_id, prepared["variants"]) if method else {
         "status": "unavailable", "reason": "This upload adapter has no native paired-test capability."}
     status = receipt.get("status")
+    labels = [variant["label"] for variant in prepared["variants"]]       # what was actually uploaded
     if status == "running":
         if (receipt.get("video_id") != remote_id or receipt.get("verified") is not True
-                or receipt.get("labels") != ["A", "B", "C"]
+                or receipt.get("labels") != labels
                 or receipt.get("matched_pairs") is not True):
-            raise ValueError("Test & Compare receipt did not verify A/B/C on the same video")
+            raise ValueError(f"Test & Compare receipt did not verify {'/'.join(labels)} on the same video")
     elif status != "unavailable":
         raise RuntimeError("Test & Compare failed or is unverified; retain the uploaded video ID")
     else:
@@ -151,7 +153,7 @@ def apply(publisher, remote_id: str, prepared: dict) -> dict:
         receipt = {**receipt, "video_id": remote_id, "status": f"fallback_{selected}",
                    "pair": selected, "saved": [delivered.get(label) or
                                                str(Path(prepared["desktop_case_folder"]) / f"{label}.png")
-                                               for label in "ABC" if label != selected]}
+                                               for label in labels if label != selected]}
     receipt["signature"] = prepared["signature"]
     path = Path(prepared["desktop_case_folder"]) / "UPLOAD-RESULT.json"
     path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")

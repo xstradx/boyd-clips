@@ -349,7 +349,7 @@ def publish_pair(
                         and prior.get("verified") is True):
                     if (prior.get("signature") != prepared["signature"]
                             or prior.get("matched_pairs") is not True
-                            or prior.get("labels") != ["A", "B", "C"]):
+                            or prior.get("labels") != [v["label"] for v in prepared["variants"]]):
                         raise ValueError("existing test does not match this package; retain its video ID")
                     report["packaging"] = prior
                 else:
