@@ -282,6 +282,29 @@ def test_cover_text_is_b_thumb_and_at_most_five_words_before_any_frame(tmp_path,
         cover_gen.prepare(tmp_path / "s.mp4", 0.0, {"hook_start_s": 1}, long_pkg, tmp_path, tcfg())
 
 
+def test_a_weak_click_score_flags_the_cover_but_never_holds_it(tmp_path, frames):
+    """spec/SPEC.md section 5: an AI score is advice. The click check used to BLOCK the
+    Short cover (63 of 82 pending covers were held). The score is now recorded on the
+    step and the cover still goes to Nathan's approval."""
+    (tmp_path / "source.mp4").write_bytes(b"source fixture; frames are stubbed")
+    pkg = make_pkg()
+    pkg["click_check"] = {"scores": {"cover": {"score": 3, "reason": "vague"}},
+                          "min_required": 7, "weak": ["cover"]}
+    out = cover_gen.prepare(tmp_path / "source.mp4", 0.0, {"start_s": 10.0, "hook_start_s": 20.0},
+                            pkg, tmp_path, tcfg())
+    record = out["record"]
+    row = record["plan"][0]
+    assert not row.get("blocked") and "click check 3" in row["advisory"]
+    assert record["estimated_images"] == 1 and "blocked" not in record
+    assert cover_gen._plan_order(record, None) == ["cover"]
+    assert cover_gen._plan_order(record, ["cover"]) == ["cover"]          # --approve on it is allowed
+    old = json.loads(json.dumps(record))                                   # a PENDING.json written before this fix
+    old["plan"][0]["blocked"] = "click check 3: vague"
+    assert cover_gen._plan_order(old, ["cover"]) == ["cover"]
+    note = tmp_path / cover_gen.THUMBS / "PENDING.md"
+    assert "ADVISORY" in note.read_text(encoding="utf-8") and "BLOCKED" not in note.read_text(encoding="utf-8")
+
+
 def test_cover_lines_follow_the_moore_split():
     assert cover_gen.cover_lines("REPORTING IS SO EASY") == (["REPORTING", "IS SO EASY"], ["SO", "EASY"])
     assert cover_gen.cover_lines("FOUR YEARS")[0] == ["FOUR", "YEARS"]
@@ -304,7 +327,9 @@ def test_cover_prompt_puts_the_defendant_on_top_with_the_searched_look_and_no_ar
     assert "never a style reference" in prompt and "ONLY from input 1" in prompt
     assert "mid-sentence facing the camera" in prompt and "looking nervous" in prompt
     assert "never softened to neutral" in prompt
-    assert "invent" not in prompt.lower().replace("invented furniture", "").replace("invent audience evidence", "")
+    # the prompt may only forbid inventing: furniture, audience evidence, and (editorial_direction.md) dialogue
+    assert "invent" not in (prompt.lower().replace("invented furniture", "").replace("invent audience evidence", "")
+                            .replace("invented courtroom dialogue", ""))
     unsearched = cover_gen.prompt_cover(copy, _prompt_inputs(), {"defendant_side": "left"}, settings())
     assert "mid-sentence" not in unsearched and "Keep them exactly" in unsearched
 

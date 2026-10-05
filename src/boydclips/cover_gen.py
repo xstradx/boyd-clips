@@ -306,13 +306,12 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
 
     s = settings(tcfg)
     copy = package_copy(pkg)
-    # A cover the click check left under CLICK_MIN is not worth image credits:
-    # its step is BLOCKED in the plan (--approve refuses it until the copy is
-    # rewritten).
+    # A cover the click check left under CLICK_MIN is flagged on its step, never
+    # held: an AI score is advice (spec/SPEC.md section 5), Nathan decides at --approve.
     scores = (pkg.get("click_check") or {}).get("scores") or {}
-    weak = [] if s.get("allow_weak_copy") else list((pkg.get("click_check") or {}).get("weak") or [])
-    blocked = {k: f"click check {scores.get(k, {}).get('score')}: {scores.get(k, {}).get('reason')}"
-               for k in weak if k == "cover"}
+    weak = list((pkg.get("click_check") or {}).get("weak") or [])
+    advisory = {k: f"click check {scores.get(k, {}).get('score')}: {scores.get(k, {}).get('reason')}"
+                for k in weak if k == "cover"}
     review_dir = Path(review_dir)
     thumbs = review_dir / THUMBS
     inputs_dir = thumbs / "inputs"
@@ -334,9 +333,9 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     c_inputs = [src_row, *style_short, def_row, boyd_row]
     steps = [_step("cover", "composite", "cover", "portrait", False, c_inputs,
                    prompt_cover(copy, c_inputs, frames, s) + STYLE_FREEDOM, copy["cover"]["text"])]
-    if blocked:
-        steps[0]["blocked"] = blocked["cover"]
-        log.warning("  Short cover: BLOCKED for weak copy (no credits spent): %s", blocked["cover"])
+    if advisory:
+        steps[0]["advisory"] = advisory["cover"]
+        log.info("  Short cover copy scored low (advice only, not held): %s", advisory["cover"])
     for row in steps:
         brief = row.pop("_brief")
         (thumbs / row["prompt_file"]).parent.mkdir(parents=True, exist_ok=True)
@@ -363,8 +362,8 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
                   "long_form": "not planned here - tools/package_case.py (spec/SPEC.md section 5)",
                   "spend": "nothing is generated until `boyd thumbs ... --approve`"},
         "runner": s["runner"], "model": model_label(s),
-        "estimated_images": sum(1 for row in steps if not row.get("blocked")), "approve_command": approve,
-        "blocked": blocked,
+        "estimated_images": len(steps), "approve_command": approve,
+        "advisory": advisory,
         "frames": frame_record, "copy": copy,
         "settings": {"cover_circle": s.get("cover_circle")},
         "plan": steps,
@@ -387,7 +386,7 @@ def _write_pending_md(path: Path, record: dict[str, Any]) -> None:
              f"(hearing t={record['frames']['source_frame'].get('hearing_s')}s, native, not upscaled)", "",
              "| step | kind | text | prompt |", "|---|---|---|---|"]
     for row in record["plan"]:
-        text = f"BLOCKED ({row['blocked']}) {row['text']}" if row.get("blocked") else row["text"]
+        text = f"ADVISORY ({row['advisory']}) {row['text']}" if row.get("advisory") else row["text"]
         lines.append(f"| {row['step']} | {row['kind']} | {text} | {row['prompt_file']} |")
     path.write_text(chr(10).join(lines) + chr(10), encoding="utf-8")
 
@@ -717,7 +716,8 @@ def quality_checks(step: str, final: Path, ctx: dict[str, Any], s: dict[str, Any
 
 
 def _plan_order(record: dict[str, Any], only: list[str] | None) -> list[str]:
-    blocked = {row["step"] for row in record["plan"] if row.get("blocked")}
+    # A step's old "blocked" flag (PENDING.json written before 2026-10-05) is ignored:
+    # a click score never holds a cover.
     steps = [row["step"] for row in record["plan"]]
     wanted = set(steps)
     if only:
@@ -728,9 +728,7 @@ def _plan_order(record: dict[str, Any], only: list[str] | None) -> list[str]:
                 raise CoverGenError(f"{item!r} is not in this package's plan {steps} (the Short cover is the "
                                     "only step; long-form A/B/C: boyd package DIR --approve)")
             wanted.add(key)
-        if wanted & blocked:
-            raise CoverGenError(f"{sorted(blocked)} failed the click check and are blocked; rewrite the copy first")
-    return [s for s in STEP_ORDER if s in wanted and s not in blocked]
+    return [s for s in STEP_ORDER if s in wanted]
 
 
 def generate(pending_path: str | Path, runner, *, max_images: int, only: list[str] | None = None,
