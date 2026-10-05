@@ -1,4 +1,4 @@
-"""Long-form titles + thumbnails: THREE ANGLES, the method Nathan approved 2026-09-29.
+"""Evidence-backed title and thumbnail ideas, with a producer's recommendation.
 
     python tools/package_case.py casefile  REVIEW_DIR   # whole-hearing CASE_FILE.md + concepts.json
     python tools/package_case.py prepare   REVIEW_DIR   # pull the chosen frames, print the plan (free)
@@ -7,28 +7,17 @@
 REVIEW_DIR is a finished Short's review folder (out/review/<date>_<vid>_<start>[_short_only]);
 everything is written to <REVIEW_DIR minus _short_only>_package/.
 
-Nathan on the handcuffs set (2026-09-29): "fire, i need every future thumbnail to come out like
-this ... kill the older version your version is it". What that version is:
-
-  1. Know the case first: CASE_FILE.md from the whole hearing plus frames actually looked at.
-  2. Three DIFFERENT angles, each its own title + words + real frames (A/B/C in YouTube's Test &
-     Compare are three pitches, not one pitch in three looks):
-       A  the moment  - defendant + Boyd, winner style, one line of words in the lower band
-                        (curly quotes when it is Boyd's exact line: "PLACE THE HANDCUFFS ON HIM")
-       B  before / after - two real frames side by side: how they walked in vs the consequence on
-                        camera (cuffs, deputy), one short label per panel on a solid strip
-       C  the fact    - stark close-up of the defendant, courtroom in black-and-white, the concrete
-                        shocking fact in a red box (COCAINE AND METH)
-  3. Real frames only. A face or an expression is never edited; if the look is wanted, find the
-     real moment where the person has it (nurse A: the real eyes-rolled-up frame at 7679).
-  4. Generate A first, look at it, then B and C. Judge every image as a stranger would, compare
-     each generated face with its source frame (FACECHECK.jpg), and fix small artefacts (a stray
-     period, a distracting background face) before anyone sees it (R65: only show what you'd click).
+Read this hearing and inspect its real frames. Choose three different reasons to watch,
+then recommend the strongest supported idea. A/B/C are test slots, not creative formulas.
+Review the actual generated image against its intended promise, at full and phone size.
+Cold-reader reactions and feed rankings inform judgment; they never authorize automatic
+rewrites or more image spending. Older saved layouts remain reproducible during repairs.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -37,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from boydclips.locked_packaging import TITLE_LEAD, title_opens_with_judge  # noqa: E402 - after sys.path
+from boydclips.creative_direction import current as creative_direction
 from boydclips import face_gate  # noqa: E402
 from boydclips.face_gate import FACE_BRIEF  # noqa: E402
 
@@ -53,36 +43,35 @@ NL = "\n"
 MAX_TITLE = 70   # Nathan's title ceiling (memory boyd-know-case-before-packaging)
 # thumbnail words a phone can read: A is one line under two faces, C and each B label wrap onto two lines
 MAX_WORDS, MAX_LABEL_WORDS = {"A": 5, "C": 6}, 6
-WORDS_RULES = """Words rules - the owner's test: "if there was person that's never seen a court clip before they should
-be able to understand what the video is AND want to watch it". From the picture, the words and the title together, a
-stranger knows it is a judge and a courtroom, what happened there, and wants to see it. Words that could sit on a vlog
-or any other video fail. Plain YouTube language, never headline-speak or a clever line that needs the case. Every
-word true to the hearing. The words are read FIRST and often ALONE: they must name the concrete thing (cocaine,
-a gun, prison, her son, her 60th birthday) - never "it", "that", "once or twice", "I'm done" whose subject is only
-in the title. Read them with the title covered: if a stranger asks "what?", rewrite.
-Say what the PERSON did or what happened to THEM - the act (the crime, the lie, the admission) and, when it fits,
-the consequence. The judge's lecture, threat or question is not an act: WHY AM I GOING TO PRISON?, STOP LIVING
-OFF YOUR MOM and JUDGE THREATENS 180 DAYS were all held - a stranger still can't tell what he did.
-REJECTED by the owner - never write words like: THEN THIS IS YOUR ATTORNEY / NO NEW ATTORNEY (a mid-story line, no
-hook); THAT'S NOT A MISTAKE / YOU MADE CHOICES (scolding, says nothing); SPRAY-PAINTED HER RIMS (makes no sense next to
-her face); TRIAL DAY IN CHAINS / SHE BLAMED ONE ROOM / 7 KIDS. NONE WITH HER. (trying too hard); BEST SNEAKER STORE /
-IN THE WORLD (his boast - nothing says court, could be a sneaker vlog); BOUGHT IT FROM KIDS (no context); ROBBED DRUG
-DEALERS. JUDGE GAVE THEM $0 ("kinda weak it doesn't make sense" - two clauses jammed together, and "$0" only means
-something once you know it is restitution); all three birthday-case captions, 2026-10-01 ("every single thumbnail
-has a bad caption"): "YOU'RE JUST TIMING YOUR USE" (timing what?), TELLS JUDGE I'M DONE / 2 MIN LATER ONCE OR
-TWICE A WEEK (done with what? the drug is never named), JUDGE WARNS HER SON MAY IDENTIFY HER BODY (a whole
-sentence, reads as a riddle)."""
+# Nathan 2026-10-04, on an interrogation thumbnail ("I'm not gay!" over a murder suspect): "anyone scrolling is gonna
+# stop ... and now they wanna figure out why ... the pipeline has to write the thumbnail captions and titles where they
+# wanna figure out why thats happening in judge boyds court room". And on the poll-worker set: "youre too literall you
+# have to make it dramatic like defendant gets loud with judge ... the deputy stepping in was context for YOU".
+WORDS_RULES = """Write for a stranger scrolling past with the sound off. The picture shows one real dramatic moment; the words make them need to know why it happened in a courtroom. Clear words in the wrong setting stop people (a murder suspect shouting "I'm not gay!" in an interrogation); riddles, clever references and plain charge labels get scrolled past. Sell the emotion a viewer will SEE (he gets loud with the judge, she lies to the judge's face, he won't back down), not the paperwork. Details you learned from the hearing (an officer's hand on an arm, a signed stipulation, a report line) help you understand the moment; they are not the words unless they ARE the drama. Title and thumbnail each carry half the story and never repeat the same main words. Truth: text in quotation marks is word for word what that person said (you may fill in the noun from the question they were answering, never change the meaning); never put invented words in Boyd's or anyone's mouth; attribute disputed claims; censor text profanity. There are no permanent approved phrases to imitate."""
+
+# Measured 2026-10-04 (data/audience_2026-10-04/): our Studio CTR, the comments of 10M-view crime videos, and the
+# giant channels' feeds. Evidence, not a template.
+AUDIENCE_EVIDENCE = """Audience evidence: use only supplied, dated and comparable measurements. A prior hit is a clue, not a formula. Views alone do not establish CTR or retention, and a single video does not prove why an idea worked. If no comparable evidence is supplied, describe the creative idea as a hypothesis."""
 
 FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
 CONCEPTS_SCHEMA = f"""{{
   "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel or a deputy",
-  "A": {{"angle": "the moment", "title": "...", "words": "at most 5 plain words, ALL CAPS (one line)", "highlight": "suffix of words to colour yellow",
+  "A": {{"angle": "THEIR WORDS: whose line it is and why it sounds wrong in a courtroom", "viewer_promise": "the question the line raises",
+         "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "visual"}}],
+         "composition": "how this line and frame are arranged", "title": "the truth the line runs into", "words": "their real line, at most 5 words, ALL CAPS (one line)", "highlight": "suffix of words to colour yellow",
          "quote": true_if_the_words_are_someone's_exact_line, "defendant_frame": {FRAME}, "boyd_frame": {FRAME},
-         "defendant_look": "their real expression in that frame", "boyd_look": "hers"}},
-  "B": {{"angle": "before / after", "title": "...", "left_label": "short", "right_label": "short - the pair reads as one story",
-         "before_frame": {FRAME}, "after_frame": {FRAME}, "after_detail": "what in the after frame shows the consequence (cuffs, deputy...)"}},
-  "C": {{"angle": "the fact", "title": "...", "words": "a few plain words, ALL CAPS", "frame": {FRAME}, "look": "their real expression"}},
-  "why_click": {{"A": "one honest sentence", "B": "...", "C": "..."}}
+         "defendant_look": "their real expression and gesture as they say it", "boyd_look": "her real reaction"}},
+  "B": {{"angle": "THE CLASH: the most heated real moment between the defendant and Boyd", "viewer_promise": "the confrontation they want to watch",
+         "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "spoken"}}],
+         "composition": "both faces big: the defendant mid-gesture, Boyd's real reaction, words in the space between", "title": "...", "left_label": "first half of one short sentence naming the conflict", "right_label": "second half - the pair reads as one sentence",
+         "before_frame": {FRAME} (the defendant at the heated moment), "after_frame": {FRAME} (Boyd's real reaction to it) or null, "after_detail": "what Boyd's face or gesture shows in that frame"}},
+  "C": {{"angle": "THE FACT: the single most shocking concrete fact or outcome", "viewer_promise": "the 'wait, what?' they want explained",
+         "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "audio"}}],
+         "composition": "one face, close and stark, the fact in big words", "title": "...", "words": "the fact in a few plain words, ALL CAPS", "frame": {FRAME}, "look": "their real expression"}},
+  "why_click": {{"A": "one honest sentence", "B": "...", "C": "..."}},
+  "producer_selection": {{"slot": "A, B or C", "reason": "why this is the strongest supported reason to watch",
+    "strongest_alternative": "the strongest other idea from this hearing", "why_not_alternative": "the tradeoff",
+    "distinctness": {{"A": "its particular viewer promise", "B": "how its promise differs", "C": "how its promise differs"}}}}
 }}"""
 
 
@@ -139,9 +128,11 @@ def run_after_render(review: Path, case_key: str, video_id: str, section: Path, 
                  f"   why click: {(c.get('why_click') or {}).get(k, '')}",
                  (f"   stranger: {st['score']}/10{' HELD' if k in check['failed'] else ''} - thinks: {st['about']}"
                   if st else f"   stranger: not run ({check.get('error', '')})")]
+    chosen = plan.get("recommended_slot")
     note += [f"Case file: {_package_dir(review) / 'CASE_FILE.md'}",
-             "Images not generated yet - generate A first, judge it, then B,C:",
-             f'  boyd package "{review}" --approve --only A     (spends image credits)']
+             f"Producer recommendation: {chosen or 'not recorded; legacy package' }.",
+             "Images not generated yet - inspect the recommendation, then approve the requested slots:",
+             f'  boyd package "{review}" --approve --only {chosen or "A"}     (spends image credits; explicit request required)']
     (review / "PACKAGE.txt").write_text(NL.join(note) + NL, encoding="utf-8")
     return plan
 
@@ -156,57 +147,132 @@ def _rival(video_id: str) -> str:
     return "; ".join(f'{r.get("channel")}: "{r.get("rival_title")}" ({r.get("views")} views)' for r in rows[:2]) or "none known"
 
 
-def casefile(review: Path) -> None:
+def casefile(review: Path, *, concepts: bool = True) -> None:
     info, out = _load(review), _package_dir(review)
     out.mkdir(exist_ok=True)
     frames_dir = out / "frames_seen"
     sp = Path(info.get("short_plan") or "")
     short_line = (f"- The Short already cut from it: {sp}" if sp.is_file()
                   else "- No Short has been cut yet (this case file feeds the Short editor too).")
-    prompt = f"""Build the CASE FILE for one Judge Stephanie Boyd hearing (187th District Court, Bexar County TX,
+    prompt = creative_direction() + "\n\n" + f"""Build the CASE FILE for one Judge Stephanie Boyd hearing (187th District Court, Bexar County TX,
 streamed on Zoom), then THREE title + thumbnail concepts. Know the case like the back of your hand before you write a word.
 Do NOT generate images, do NOT edit code, do NOT post anything.
 
 - Transcript (whole docket, word times in SOURCE seconds): {info['transcript']}. Find where this hearing is called and
   where it ends (it is around the case {info['case_key']}); read ALL of it. Auto-captions: no speaker labels - infer.
   Before a spoken line goes on a thumbnail, check it is really what was said (captions mishear).
-- Video: {info['section']} - its t=0 is source second {info['offset']}. Pull frames with ffmpeg (every ~15 s plus key
-  moments, and every 1 s around the key moments) into {frames_dir} and LOOK at them with Read. Zoom: Boyd has her own
+- Video: {info['section']} - its t=0 is source second {info['offset']}. Before deciding the key moments, scan the
+  whole hearing visually with frames about every 10-15 s plus visible scene changes. Look for changes in posture,
+  expressions, movement, people approaching or physical contact even when the transcript sounds routine. Inspect
+  a bounded sequence around promising visual changes (about every 1 s over 10-20 s; a few frames per second for
+  brief contact) and compare it with the spoken exchange. Save inspected frames/clips under {frames_dir}.
+  Consider vocal escalation where you can actually review the audio; never infer tone from capitals or claim to
+  have heard audio you did not inspect. Record that limitation. Zoom: Boyd has her own
   tile (her chambers); the courtroom tile shows the defendant with counsel/deputies - learn who is who, and measure
   each tile's pixel box in the 1280x720 frame.
 {short_line}
 - Rival packaging of this hearing: {_rival(info['video'])}
-- Read {PLAYBOOK} (what wins in this niche) before writing concepts.
+- Historical packaging research at {PLAYBOOK} is optional, for a specific comparison only; it is not current direction.
 
 Write {out / 'CASE_FILE.md'}: the story (who, charge, why here, what they claim, what Boyd does, exact outcome), the
-5 most shocking facts with timestamps + verbatim proof, what we SEE (clothes, cuffs, objects, emotion, custody) with
-frame files, Boyd's strongest reactions, what the rival sold and got wrong.
+5 most dramatic moments a stranger would stop scrolling for, ranked - emotion you can SEE and HEAR (someone losing
+their temper, arguing back, lying to the judge's face, refusing, breaking down, getting shut down mid-excuse), not
+the charge - with timestamps and spoken/visual/audio evidence, the defendant's own lines that the hearing proves false
+or that sound wrong in a courtroom (denials, excuses, defiance), what we SEE (clothes, cuffs,
+objects, expressions, movement or contact) with frame/clip files, Boyd's strongest reactions, and what the rival
+sold and got wrong. Compare audiovisual moments as well as lines. Describe observed contact precisely: an officer
+touching an arm does not by itself establish arrest, restraint, intent or a custody order. State uncertainty.
+
+The CASE_FILE.md is also read by the Short editor BEFORE it chooses the cut. Include these source headers on
+their own lines (replace the window placeholders with the verified hearing bounds, in source seconds):
+Source: `{info['video']}`
+Case window: SOURCE_START-SOURCE_END source seconds.
+
+Include the exact heading `## Verified visual moments`. Under it, record only events whose footage you actually
+inspected, using this format (substitute real timestamps, a verbatim grounded quote and existing absolute paths):
+1. **SOURCE_START-SOURCE_END: concise observed event.**
+   - Transcript: "exact spoken quote of at least three words" at SOURCE_TIME.
+   - Visible action: what the inspected sequence actually shows, including uncertainty or limits.
+   - Evidence frame: [Frame](<absolute/path/to/inspected-frame.jpg>).
+   - Evidence clip: [Clip](<absolute/path/to/inspected-clip.mp4>).
+Each numbered range must be no more than 40 seconds, wholly inside this hearing, and include the quoted speech
+and enough context to see the action. Keep continuation bullets indented and do not insert blank lines inside
+an item. Include at least one real inspected local frame or clip link; omit the other if it does not exist.
+Never create a claimed event or an evidence path merely to satisfy the format. Acceptable existing evidence
+files are jpg/jpeg/png/webp or mp4/mkv/webm. Words prove the spoken exchange, not the visible action. These are
+candidate observations, not mandatory hooks or proof that the strongest moment is visual.
+If no event was verified, write the heading followed by: No verified visual moments found in the inspected footage.
+If footage could not be inspected, explicitly report that limitation instead of inventing an event.
 
 Then write {out / 'concepts.json'} exactly in this shape:
 {CONCEPTS_SCHEMA}
-THE THREE ANGLES (owner 2026-09-29): three different PICTURES, each its own pitch. The angle fixes the layout; the
-WORDS are yours to choose freely - no formula, no quota of quotes. Pick whatever makes anyone who has never seen a court
-clip understand what happened and want to watch, from the thumbnail ALONE (most people never read the title first).
-  A  THE MOMENT: the defendant + Boyd side by side at the peak moment between them. Pick frames where both real
-     expressions sell it (Boyd pointing / mid-sentence; the defendant stunned, glassy, caught). A spoken line in quotes
-     only if it says the whole story to a stranger by itself ("YOU ARE EXTREMELY HIGH" does; "YOU'RE JUST TIMING YOUR
-     USE" does not - timing what?); otherwise plain words for what happened.
-  B  BEFORE / AFTER: how they walked in vs the consequence ON CAMERA (cuffs, a deputy behind them, walked out) -
-     e.g. WALKED IN FREE / LEFT IN CUFFS. With no consequence on camera, B is the defendant alone, big, in the most
-     telling real frame. The two labels read as ONE story to a stranger and name the thing itself (the drug, the
-     crime, the sentence), never a fragment whose meaning lives in the title.
-  C  THE FACT: the defendant close-up and the single most surprising concrete fact, in the fewest plain words.
-Examples show the level, not a template - write the best words for THIS case.
+A/B/C are three different bets on why a stranger clicks, the same three every case (Nathan 2026-10-04: "3 very
+different thumbnails each time to ab test"):
+A THEIR WORDS - the defendant's own real line that sounds wrong in a courtroom: a denial, excuse, lie or defiant
+  line that the hearing proves false or that collides with what they did. Clear words, strange setting: the viewer
+  must want to know why they said it there. Pick the frame where their body says it too (hands up, leaning in,
+  mouth open). The title supplies the truth the line runs into. If the defendant never says a usable line, use the
+  sharpest real line said TO them (usually Boyd's) and say so in angle.
+B THE CLASH - the most heated real moment between the defendant and Boyd: raised voice, arguing back, pleading,
+  being cut off, someone stepping in. Both faces big, his gesture and her real reaction. The words name the
+  confrontation as drama in plain words a stranger gets instantly, never the charge.
+C THE FACT - the one concrete fact or outcome that makes people say "wait, what?" (the age, the deal vs the
+  sentence, the absurd reason). One face, close.
+What Nathan's 126 rated test thumbnails showed (docs/taste_bank, 2026-10-05) - evidence for choosing, not a template:
+- Words that won: a LIE or denial the viewer can tell is false ("IT WASN'T MINE.", "I DON'T STEAL CARS" from the man
+  who stole a car), Boyd calling the lie ("I DON'T BELIEVE YOU."), or the shocking act in plain words with its
+  context ("JAIL GUARD TASED HIS OWN TRAINEES"). Words that lost: shrugs and dodges ("I DON'T KNOW, MA'AM.",
+  "I CANNOT REMEMBER ANY NAMES"), Boyd's lecture lines, side jokes, and a bare charge label.
+- Picture that won: the defendant alone, big, with their strongest real expression (42% yes vs 22% for two faces).
+  Two people won only when Boyd holds the proof (a signed confession) or is calling out the lie; two calm faces lose.
+- Lettering: big condensed letters with a thick black outline and NO box behind them. White, yellow, or white with
+  a yellow last word all won on the same image; strips, bars and boxes behind the words lost. Quotes keep their
+  quotation marks ("yes but with quotations").
+- The frame sets the ceiling: with a flat frame no words won (0 of 6); with the defendant's smirk or worried face
+  4 of 6 lines won. Lines that lost even on good frames: side jokes ("JUDGE WOULD BAN HIM FROM PIZZA"), a bare
+  charge label ("64 AND PUNCHED AN ELECTION WORKER"), a sympathetic line with no twist ("ALL I WANTED TO DO WAS
+  GO VOTE"), and lines longer than about six words.
+- Choosing the frame (frame test, same words, only the moment changed): won = eyes up and visible with a face that is
+  wrong for the moment - smug chin-up, a big grin, or wide-eyed like they just got caught mid-denial. Lost = eyes
+  down, face hidden in hands, head down, pleading, or flat mid-sentence talking. Single verdicts are noisy (the same
+  idea re-rendered flipped yes/no), so these are patterns across cases, not rules about one image.
+Decide from the ranked dramatic moments, not from the charge: each slot's picture is one of the strongest moments
+you found. The three must not share the same main words; each sells a different reason to click. If this hearing
+truly has no heated moment, say so in distinctness and give B the strongest honest tension (Boyd shutting down an
+excuse) - never invent an argument the footage does not show.
+For EVERY slot add viewer_promise (what the viewer wants to see resolved or experience, not just the topic)
+and support (a nonempty list of {{"t": source_seconds, "detail": "the verified line, visible event or heard vocal
+change supporting it", "source": "inspected frame/clip path or transcript reference", "kind": "spoken"}}).
+For each support item choose kind from spoken, visual or audio according to what was actually inspected;
+the example kinds do not assign evidence types to slots. Source references and observed detail are required.
+Before finalising words, check each slot as a stranger: would they stop on the picture and words alone, and would
+a plain label of the charge (what happened on paper) lose to the emotion this hearing actually shows? If so, rewrite.
+In producer_selection recommend one slot, explain the strongest alternative and its tradeoff, and say how the
+three viewer promises differ. Different wording, colours or faces alone do not make different promises. If the
+case does not support three strong distinct ideas, say that in distinctness; do not invent one to fill a slot.
+Choose each composition to communicate its promise at phone size; why_click explains why it could work.
+Frames: A supplies the defendant at the line + Boyd's reaction (used small or left out if it weakens the line), B
+supplies the defendant at the heated moment (before_frame) + Boyd's real reaction (after_frame), C supplies one face.
+Add a composition string to each slot describing the fresh arrangement of its real frames and exact text.
+Keep recognizable typography and natural courtroom footage. Do not copy an old winner's composition or expressions.
+{AUDIENCE_EVIDENCE}
 {WORDS_RULES}
 Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
 edit an expression. Titles at most 70 characters. No defendant names; censor profanity. why_click: honest, per angle.
 {TITLE_LEAD}"""
+    if not concepts:
+        prompt = prompt.split("Then write ", 1)[0].replace(
+            "streamed on Zoom), then THREE title + thumbnail concepts.", "streamed on Zoom).")
+        prompt += "\nWrite only CASE_FILE.md and its evidence frames. Do not write or modify concepts, titles, thumbnails or other case assets."
     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Glob Grep", "--output-format", "text"]
     print(f"case file -> {out} (headless Claude; a few minutes)")
     res = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=3600)
     (out / "casefile_run.log").write_text((res.stdout or "") + NL + (res.stderr or ""), encoding="utf-8")
-    if not (out / "concepts.json").is_file():
-        raise SystemExit(f"no concepts.json written - see {out / 'casefile_run.log'}")
+    expected = out / ("concepts.json" if concepts else "CASE_FILE.md")
+    if res.returncode or not expected.is_file():
+        raise SystemExit(f"case file failed (exit {res.returncode}), expected {expected.name} - see {out / 'casefile_run.log'}")
+    if concepts:
+        validate_new_concepts(json.loads(expected.read_text(encoding="utf-8")))
     print(res.stdout[-2000:])
 
 
@@ -292,11 +358,15 @@ these alone. Then score it."""
 # Most of a feed decides on the picture before reading the title, so every slot is also judged with no title.
 THUMB_ALONE_NOTE = """
 THIS ROUND HAS NO TITLE: you see only the picture and the big words, the way most people meet a thumbnail in a
-feed before reading anything else. The words must work by themselves: from them and the picture alone a stranger
-knows what this person did or what happened to them in court, and wants to see it. A quote, label or phrase that
-only makes sense once you read the title or know the case (who? what drug? once or twice WHAT? done with WHAT?)
-scores 4 or below, however dramatic it sounds."""
-STRANGER_VERSION = "stranger-2026-10-01-thumb-alone"
+feed before reading anything else. Report what the actual words and picture communicate and what makes you want
+to watch. Separate incomprehension from useful curiosity: the thumbnail need not explain every fact or reveal
+the answer. A readable incident label is not automatically compelling, and a question is not automatically vague.
+Do not invent context that only the title or knowledge of the hearing could supply."""
+# Nathan 2026-10-04, after the poll-worker set: the stranger test rewarded plain description while the feed test
+# (tools/feed_check.py) rewarded the hook, and the rewriter kept falling back to a charge label. One judge now asks
+# for both: understood AND picked over viral crime videos.
+HOOK_NOTE = """Rate the clarity and specific reason to watch THIS case. Explain the concrete strength or problem. Do not compare against a memorized winner or enforce an angle formula; ratings are advice, not an approval or a rewrite instruction."""
+STRANGER_VERSION = "stranger-2026-10-04-promise-comprehension"
 
 
 def _options(c: dict) -> dict:
@@ -305,13 +375,34 @@ def _options(c: dict) -> dict:
     pic_b = ("two panels: the defendant as they walked in, then " + (b.get("after_detail") or "the consequence")
              if b.get("after_frame") else "the defendant alone, big, in a courtroom")
     return {"A": {"title": c["A"]["title"], "thumbnail_words": c["A"]["words"],
-                  "picture": "the defendant and the judge side by side"},
-            "B": {"title": b["title"], "thumbnail_words": f"{b['left_label']} {b['right_label']}", "picture": pic_b},
+                  "picture": c["A"].get("composition") or "the defendant and the judge side by side"},
+            "B": {"title": b["title"], "thumbnail_words": f"{b['left_label']} {b['right_label']}", "picture": b.get("composition") or pic_b},
             "C": {"title": c["C"]["title"], "thumbnail_words": c["C"]["words"],
-                  "picture": "close-up of the defendant, the courtroom behind in black and white, words in a red box"}}
+                  "picture": c["C"].get("composition") or "close-up of the defendant, the courtroom behind in black and white, words in a red box"}}
 
 
-def stranger_check(out: Path, c: dict, critics=None) -> dict:
+_QUOTE = re.compile(r'[“"]([^”"]{3,})[”"]')
+
+
+def _norm_words(text: str) -> list[str]:
+    return re.sub(r"[^a-z0-9' ]", " ", text.lower().replace("’", "'")).split()
+
+
+def unsaid_quotes(c: dict, transcript_words: list[str]) -> dict:
+    """{slot: [quoted spans not said]} - a quote on a thumbnail or title must be in the hearing word for word
+    (2026-10-04: the feed judge proposed "SHE SWUNG FIRST!" - wrong gender, never said - and the case-file writer
+    nearly put Boyd's "it's self-defense" in the defendant's mouth)."""
+    hay = " " + " ".join(transcript_words) + " "
+    bad = {}
+    for k in "ABC":
+        texts = [str(c[k].get(x) or "") for x in ("title", "words", "left_label", "right_label")]
+        miss = [q for t in texts for q in _QUOTE.findall(t) if " " + " ".join(_norm_words(q)) + " " not in hay]
+        if miss:
+            bad[k] = miss
+    return bad
+
+
+def stranger_check(out: Path, c: dict, critics=None, transcript: Path | None = None) -> dict:
     """Nathan's stranger test on A/B/C, before any image credits: Claude, then Grok cold, each slot keeps the
     lower score (locked_packaging's critic, the same one the Short cover gets). Saved in concepts.json per slot,
     under the words it judged: only a slot whose words changed is judged again (2026-10-01: the same A scored
@@ -333,7 +424,7 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
                 shown = {k: (options[k] if view == "with title" else
                              {kk: vv for kk, vv in options[k].items() if kk != "title"}) for k in todo}
                 try:
-                    got = ask(lp.CLICK_PROMPT + STRANGER_NOTE + (THUMB_ALONE_NOTE if view == "thumbnail alone" else ""),
+                    got = ask(lp.CLICK_PROMPT + STRANGER_NOTE + HOOK_NOTE + (THUMB_ALONE_NOTE if view == "thumbnail alone" else ""),
                               shown)
                 except Exception as exc:  # noqa: BLE001 - one critic down: the other's scores stand, noted
                     print(f"stranger check: {name} unavailable ({type(exc).__name__}: {exc})")
@@ -366,8 +457,16 @@ def stranger_check(out: Path, c: dict, critics=None) -> dict:
     owner = {k: ("" if who == "owner_rejected" else "editor: ") + r["why"]
              for who in ("editor_rejected", "owner_rejected") for k, r in (c.get(who) or {}).items()
              if k in options and r.get("words") == options[k]["thumbnail_words"]}
+    tpath, unsaid = transcript, {}
+    quote_check = bool(tpath and Path(tpath).is_file())
+    if quote_check:
+        tw = _norm_words(" ".join(w["w"] for w in json.loads(Path(tpath).read_text(encoding="utf-8")).get("words", [])))
+        unsaid = unsaid_quotes(c, tw)
     res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "too_long": too_long, "too_wordy": too_wordy, "owner_rejected": owner,
-           "failed": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN or k in judge_first or k in too_long or k in too_wordy or k in owner]}
+           "unsaid_quotes": unsaid, "quote_check_ran": quote_check,
+           "advisory_low": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN],
+           "failed": [k for k in "ABC" if k in judge_first or k in too_long
+                      or k in too_wordy or k in owner or k in unsaid]}
     c["stranger_check"] = res
     (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
     return res
@@ -389,6 +488,7 @@ def _critics(schema: dict = STRANGER_SCHEMA) -> list:
 def _rewrite(review: Path, failed: list[str], res: dict) -> None:
     """One rewrite of the failed slots by the case-file writer, told what the stranger thought it was."""
     out = _package_dir(review)
+    c_now = json.loads((out / "concepts.json").read_text(encoding="utf-8"))
     why = NL.join(f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
                   f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}"
                   + (" | the title opens with Judge Boyd" if k in res.get("judge_first", []) else "")
@@ -399,12 +499,22 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
                      f" {MAX_LABEL_WORDS}): fewer, bigger words that still say what happened"
                      if k in res.get("too_wordy", []) else "")
                   + (f" | THE OWNER REJECTED IT: {res['owner_rejected'][k]}" if k in res.get("owner_rejected", {}) else "")
+                  + (f" | these quotes were never said in the hearing: {res['unsaid_quotes'][k]}" if k in res.get("unsaid_quotes", {}) else "")
+                  + (f" | FEED TEST: lost to the viral videos (ranked {fn['rank']} of 6); the viewer read it as "
+                     f"\"{fn['about']}\" and said: {fn['fix']} - use the idea only if it is TRUE to the hearing"
+                     if (fn := (c_now.get("feed_notes") or {}).get(k)) else "")
                   for k in failed)
     prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
 {why}
 Read {out / 'CASE_FILE.md'} and rewrite ONLY those slots in concepts.json - the words (or B's labels) and the title,
 and the frame only if the new words need a different real moment ({FRAME}). Keep each slot's angle and every other
-key as it is, including "stranger_check". Do NOT generate images, edit code or post anything.
+key as it is, including "stranger_check" and "feed_notes". Do NOT generate images, edit code or post anything.
+Keep each slot's bet (A their words, B the clash, C the fact). The words must BOTH tell a stranger what happened AND hook them
+over viral crime videos - never fall back to a plain label of the charge or sentence.
+{AUDIENCE_EVIDENCE}
+TRUTH: every word true to the hearing. Text in quotation marks must be what was said, word for word, by the person
+it is pinned on - check the transcript. A claim the defendant makes is attributed ("SAYS ...", "TELLS JUDGE ...");
+a fact he disputes or that only a police report states is never written as fact. Never invent a quote.
 {WORDS_RULES}
 {TITLE_LEAD}
 No defendant names; censor profanity; titles at most 70 characters."""
@@ -414,13 +524,22 @@ No defendant names; censor profanity; titles at most 70 characters."""
     (out / "rewrite_run.log").write_text((res_run.stdout or "") + NL + (res_run.stderr or ""), encoding="utf-8")
 
 
-def vet(review: Path, want: str = "ABC", critics=None, rounds: int = 2) -> dict:
-    """The stranger test with up to `rounds` rewrites. Returns the final check; its "failed" slots are held."""
+def _transcript_of(review: Path) -> Path | None:
+    """The hearing transcript for the quote check; None when the case record has none (the check then
+    reports itself not run in stranger_check's result)."""
+    try:
+        return Path(_load(review)["transcript"])
+    except (OSError, KeyError, ValueError, SystemExit):
+        return None
+
+
+def vet(review: Path, want: str = "ABC", critics=None, rounds: int = 0) -> dict:
+    """Record advice; hold objective defects and explicit rejections. Rewrites require an explicit request."""
     out = _package_dir(review)
 
     def check() -> dict:
         return stranger_check(out, _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review),
-                              critics)
+                              critics, transcript=_transcript_of(review))
 
     res = check()
     for _ in range(rounds):
@@ -435,6 +554,49 @@ def vet(review: Path, want: str = "ABC", critics=None, rounds: int = 2) -> dict:
     return res
 
 
+def validate_new_concepts(c: dict) -> None:
+    """New work must contain its reasoning; legacy input remains readable elsewhere."""
+    from feed_check import support_issue
+    for slot in "ABC":
+        concept = c.get(slot) or {}
+        if issue := support_issue(concept):
+            raise ValueError(f"new concept {slot}: {issue}")
+        if not str(concept.get("composition") or "").strip():
+            raise ValueError(f"new concept {slot} needs its own composition")
+    if producer_choice(c) is None:
+        raise ValueError("new concepts need an explicit producer selection and alternative rationale")
+
+
+def producer_choice(c: dict) -> str | None:
+    """An explicit supported recommendation; legacy packages have no inferred choice."""
+    choice = c.get("producer_selection")
+    if choice is None:
+        return None
+    if not isinstance(choice, dict) or choice.get("slot") not in ("A", "B", "C"):
+        raise ValueError("producer_selection needs an explicit A, B or C slot")
+    for key in ("reason", "strongest_alternative", "why_not_alternative"):
+        if not isinstance(choice.get(key), str) or not choice[key].strip():
+            raise ValueError(f"producer_selection is missing {key}")
+    if any(not str((choice.get("distinctness") or {}).get(k) or "").strip() for k in "ABC"):
+        raise ValueError("producer_selection must compare all three viewer promises")
+    from feed_check import support_issue
+    slot = choice["slot"]
+    if issue := support_issue(c[slot]):
+        raise ValueError(f"producer selection {slot}: {issue}")
+    return slot
+
+
+def _write_selected_title(out: Path, c: dict) -> None:
+    slot = producer_choice(c)
+    if slot:
+        (out / "TITLE.txt").write_text(c[slot]["title"] + NL, encoding="utf-8")
+    elif not (out / "TITLE.txt").is_file():
+        # Compatibility for old consumers; this is not a producer recommendation.
+        (out / "TITLE.txt").write_text(str(c.get("title") or c["A"]["title"]) + NL, encoding="utf-8")
+    if slot is None:
+        print("Legacy package: existing/default headline retained; no producer selection recorded.")
+
+
 def prepare(review: Path) -> dict:
     info, out = _load(review), _package_dir(review)
     c = _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review)
@@ -444,19 +606,39 @@ def prepare(review: Path) -> dict:
              "B_before": c["B"]["before_frame"], "B_after": c["B"].get("after_frame"), "C": c["C"]["frame"]}
     frames = {k: str(_frame(info["section"], info["offset"], v, fdir / f"{k}.png", info.get("video", "")))
               for k, v in specs.items() if v}
-    # pipeline + readiness read one headline pair; A is it
-    c["title"], c["thumb_text"] = c["A"]["title"], c["A"]["words"]
-    plan = {"concepts": c, "frames": frames, "section": info["section"], "slots": slots(c)}
+    chosen = producer_choice(c)
+    pairs = slots(c)
+    if chosen:
+        c["title"], c["thumb_text"] = pairs[chosen]["title"], pairs[chosen]["thumb_text"]
+    else:
+        c.setdefault("title", c["A"]["title"])
+        c.setdefault("thumb_text", c["A"]["words"])
+    plan = {"concepts": c, "frames": frames, "section": info["section"], "slots": pairs,
+            "selection_status": "recommended" if chosen else "legacy_unselected",
+            "recommended_slot": chosen}
     (out / "PLAN.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
     for k, s in slots(c).items():
         print(f"{k} {c[k]['angle']:14s} {s['thumb_text']}  |  {s['title']}")
-    print(f"frames -> {fdir}\nLook at the frames. Would a stranger click each pair? (R65) Then: generate --approve --only A")
+    print(f"frames -> {fdir}\nProducer recommendation: {chosen or 'not recorded (legacy package)'}. "
+          "Inspect the intended promise and real frames before approving the requested image slots.")
     return plan
 
 
+# Look and lettering from Nathan's rated tests (docs/taste_bank, 2026-10-04/05): "remember this is reality court",
+# "less ai like and a little grainy" (light grain is added after generation by tools/realify.py), "too much white in
+# the background", "hands are retarded", "yes but with quotations"; the model twice invented a channel tag.
 KEEP = ("Keep every real person's exact likeness, age, skin, hair, clothing and REAL expression as in the frames - "
-        "never redraw, beautify or change an expression, never invent props or events. Crisp, natural colour. "
-        "No Zoom labels, borders or logos. Keep the bottom-right corner clear.")
+        "never redraw, beautify or change an expression, never invent props or events. "
+        "LOOK: a real still from the Zoom court stream, just cleaner - natural camera angles (the courtroom camera low "
+        "at the podium mic looking up at the defendant; Boyd from her own webcam), neutral natural colour with no "
+        "amber or cinematic grade, real skin and fabric texture with no airbrushing or studio sharpness. The ceiling "
+        "lights and bright walls sit clearly darker than the faces. Every visible hand is a clean, natural, still "
+        "hand; crop out any hand that is motion-blurred in the frame. "
+        "LETTERING unless the composition says otherwise: huge condensed heavy white letters with a thick black "
+        "outline, last word bright yellow, NO box, strip or bar behind the words, in the emptiest part of the frame, "
+        "never over any part of a head or face. "
+        "A quoted line keeps its curly quotation marks. Render only the exact text given: no channel name, logo, "
+        "tag or extra caption. No Zoom labels, borders or logos. Keep the bottom-right corner clear.")
 HEAD = ("Use case: compositing / identity-preserve. One finished YouTube long-form thumbnail, exact 16:9 landscape. "
         "The inputs are real stills from a Zoom-streamed court hearing (Judge Stephanie Boyd, 187th District Court) "
         "and the ONLY source of people, faces, clothing and objects. Judge Boyd is on Zoom from her own chambers - "
@@ -492,8 +674,8 @@ def _briefs(c: dict, frames: dict) -> dict:
     else:
         brief_b = (f"{HEAD} Input 2 is the WINNER style reference for colour and typography only.{NL}{who}{NL}ONE "
                    f"person only: the defendant from input 1, big, centred, chest-up, real courtroom softly blurred. "
-                   f"One line of Anton-style caps in the lower band, white then yellow: {b['left_label']} "
-                   f"{b['right_label']}. Exact words only those.{NL}{KEEP}")
+                   f"Two lines of Anton-style caps in the lower band: line 1 white '{b['left_label']}', line 2 yellow "
+                   f"'{b['right_label']}'. Exact words only those.{NL}{KEEP}")
         b_inputs = [frames["B_before"], str(WINNER)]
     cc = c["C"]
     brief_c = (f"{HEAD}{NL}{who}{NL}STYLE: stark close-up. The defendant from input 1 - {cc.get('look', 'real expression')} "
@@ -501,11 +683,29 @@ def _briefs(c: dict, frames: dict) -> dict:
                f"and desaturated almost to black-and-white, background faces soft and dark. Text top-left in a SOLID "
                f"bright-red rectangle, white heavy rounded sans-serif (Montserrat Black), 2 lines, tilted -3 degrees. "
                f"Exact words: {cc['words']}. No other words, no punctuation.{NL}{KEEP}")
-    return {
+    briefs = {
         "A": ([frames["A_defendant"], frames["A_boyd"], str(WINNER)], brief_a, f"{LQ}{words}{RQ}" if quote else words),
         "B": (b_inputs, brief_b, f"{b['left_label']} / {b['right_label']}"),
         "C": ([frames["C"]], brief_c, cc["words"]),
     }
+    # Existing saved plans keep their accepted composition. New plans supply
+    # their own idea and receive only this hearing's real frames, no old winner.
+    for slot in "ABC":
+        if composition := str(c[slot].get("composition") or "").strip():
+            inputs, _, text = briefs[slot]
+            inputs = [p for p in inputs if str(p) != str(WINNER)]
+            briefs[slot] = (inputs,
+                           f"{HEAD}{NL}{who}{NL}COMPOSITION: {composition}{NL}"
+                           f"Recognizable channel type: bold condensed, high contrast, readable on a phone. "
+                           f"Natural courtroom colour. Fit the text without covering faces. "
+                           f"Exact text, no additional words: {text}.{NL}{KEEP}", text)
+        if promise := str(c[slot].get("viewer_promise") or "").strip():
+            inputs, brief, text = briefs[slot]
+            briefs[slot] = (inputs, brief + f"{NL}VIEWER PROMISE: {promise}{NL}"
+                            f"Supporting hearing evidence: {json.dumps(c[slot].get('support') or [], ensure_ascii=False)}. "
+                            "Communicate this idea through the supplied real frames and exact approved text. "
+                            "Evidence describes what happened; it does not authorize inventing a visible event.", text)
+    return briefs
 
 
 def _facecheck(out: Path, plan: dict) -> None:
@@ -537,11 +737,18 @@ def _facecheck(out: Path, plan: dict) -> None:
 def generate(review: Path, only: list[str]) -> None:
     from boydclips import cover_gen
     out = _package_dir(review)
-    # the stranger test before any credits; a rewrite may change words or frames, so the plan is re-made
-    held = [k for k in vet(review, "".join(only) or "ABC")["failed"] if not only or k in only]
+    # Cold-reader advice and objective checks precede spending. Scores never trigger a remake.
+    want = only or list("ABC")
+    if any(k not in ("A", "B", "C") for k in want):
+        raise ValueError("--only accepts A, B and/or C")
+    held = [k for k in vet(review, "".join(want))["failed"] if k in want]
+    # a held slot no longer stops the others (2026-10-04: one held A blocked B and C that passed)
     if held:
-        raise SystemExit(f"HELD {', '.join(held)}: failed the stranger test after a rewrite - see "
-                         f"{out / 'concepts.json'} (stranger_check); fix the words, then generate again")
+        print(f"HELD {', '.join(held)}: objective defect or explicit rejection - see {out / 'concepts.json'} "
+              f"(stranger_check); fix the words, then generate those again")
+    only = [k for k in want if k not in held]
+    if not only:
+        raise SystemExit(f"HELD {', '.join(held)}: nothing passed the stranger test")
     plan = prepare(review)
     runner = cover_gen.make_runner(cover_gen.configured_settings())
     sources = {"A": ["A_defendant", "A_boyd"], "B": ["B_before", "B_after"], "C": ["C"]}
@@ -563,15 +770,34 @@ def generate(review: Path, only: list[str]) -> None:
             gate_log.write_text(json.dumps(gates, indent=1, ensure_ascii=False), encoding="utf-8")
             if verdict["ok"]:
                 trial.replace(out / f"{slot}.jpg")
+                # light grain after the face check (Nathan 2026-10-05: "i only like the lightest level")
+                sys.path.insert(0, str(ROOT / "tools"))
+                from realify import realify
+                from PIL import Image
+                try:
+                    realify(Image.open(out / f"{slot}.jpg"), 1).save(out / f"{slot}.jpg", quality=95)
+                except OSError as exc:  # not a readable image: keep the file, say the grain was not added
+                    print(f"{slot}: light grain NOT added ({exc})")
                 print(slot, "->", out / f"{slot}.jpg", f"faces real (try {attempt})")
                 break
             print(f"{slot} try {attempt}: face not natural - {verdict['why']}")
         else:
             (out / f"{slot}.jpg").unlink(missing_ok=True)
             print(f"HELD {slot}: no try kept real, natural faces ({FACE_TRIES} images) - see {gate_log}")
-    (out / "TITLE.txt").write_text(plan["concepts"]["A"]["title"] + NL, encoding="utf-8")
+    _write_selected_title(out, plan["concepts"])
     (out / "TITLES.json").write_text(json.dumps(plan["slots"], indent=1), encoding="utf-8")
     _facecheck(out, plan)
+    # Review the actual pixels. A cold feed reaction is followed by an informed
+    # comparison with the intended promise; both advise, neither spends again.
+    try:
+        sys.path.insert(0, str(ROOT / "tools"))
+        import feed_check
+        made = "".join(k for k in "ABC" if (not only or k in only) and (out / f"{k}.jpg").is_file())
+        results = feed_check.check_package(out, made)
+        print(feed_check.report({k: results[k] for k in made if k in results}))
+    except Exception as exc:                       # noqa: BLE001 - the images stand; say the check did not run
+        print(f"FEED CHECK DID NOT RUN: {exc}")
+        return
     print(f"Judge each at full size and 168px, and read {out / 'FACECHECK.jpg'} before showing anyone (R65).")
 
 
@@ -583,6 +809,12 @@ def main() -> int:
     ap.add_argument("--only", default="", help="generate: comma list of A,B,C")
     a = ap.parse_args()
     review = a.review_dir.resolve()
+    from boydclips import case_lock
+    with case_lock.folder(review):
+        return _main_locked(a, review)
+
+
+def _main_locked(a, review):
     if a.step == "casefile":
         casefile(review)
     elif a.step == "prepare":

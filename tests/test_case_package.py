@@ -51,11 +51,15 @@ def test_b_without_a_consequence_frame_is_the_defendant_alone():
     assert "ONE person only" in b[1] and str(m.WINNER) in b[0]
 
 
-def test_the_old_single_concept_prompt_is_gone():
-    src = (ROOT / "tools" / "package_case.py").read_text(encoding="utf-8")
-    assert "c_style" not in src and "THE THREE ANGLES" in src
-    for bad in ("THEN THIS IS YOUR ATTORNEY", "SPRAY-PAINTED HER RIMS", "THAT'S NOT A MISTAKE"):
-        assert bad in src                                     # the rejected words stay as warnings
+def test_old_copy_examples_are_not_in_the_active_writer():
+    m = _mod()
+    for stale in ("THEN THIS IS YOUR ATTORNEY", "SPRAY-PAINTED HER RIMS", "THAT'S NOT A MISTAKE"):
+        assert stale not in m.WORDS_RULES
+    src = (ROOT / "tools/package_case.py").read_text(encoding="utf-8")
+    # three fixed bets (Nathan 2026-10-04), not one idea in three outfits; no nudge back to a plain charge label
+    for bet in ("A THEIR WORDS", "B THE CLASH", "C THE FACT"):
+        assert bet in src
+    assert "A plain incident can be the strongest" not in src
 
 
 def test_run_after_render_writes_package_note(tmp_path, monkeypatch):
@@ -97,19 +101,19 @@ def test_stranger_check_keeps_the_lower_score_and_is_not_rerun_on_the_same_words
     critics = [("claude", _critic({"A": 8, "B": 9, "C": 7}, calls)), ("grok", _critic({"A": 9, "B": 4, "C": 8}, calls))]
     c = json.loads((out / "concepts.json").read_text())
     res = m.stranger_check(out, c, critics)
-    assert res["failed"] == ["B"] and res["scores"]["B"]["score"] == 4 and res["scores"]["B"]["reason"].startswith("[grok")
+    assert res["failed"] == [] and res["advisory_low"] == ["B"] and res["scores"]["B"]["score"] == 4 and res["scores"]["B"]["reason"].startswith("[grok")
     # every slot is also judged with no title (2026-10-01 birthday captions passed only because the title explained them)
     assert any("title" not in call["B"] for call in calls) and any("title" in call["B"] for call in calls)
     assert calls[0]["B"]["picture"].startswith("two panels") and calls[0]["B"]["thumbnail_words"] == "WALKED IN FREE LEFT IN CUFFS"
     saved = json.loads((out / "concepts.json").read_text())
-    assert saved["stranger_check"]["failed"] == ["B"]
+    assert saved["stranger_check"]["failed"] == [] and saved["stranger_check"]["advisory_low"] == ["B"]
     assert m.stranger_check(out, saved, critics)["scores"] == saved["stranger_check"]["scores"] and len(calls) == 4   # 2 critics x 2 views
     saved["B"]["right_label"] = "LEFT IN HANDCUFFS"                      # only the changed slot is judged again
     m.stranger_check(out, saved, critics)
     assert len(calls) == 8 and set(calls[-1]) == {"B"}
 
 
-def test_a_failed_slot_gets_one_rewrite_and_is_judged_again(tmp_path, monkeypatch):
+def test_low_ratings_do_not_rewrite_the_selected_words(tmp_path, monkeypatch):
     m = _mod()
     review, out = _pkg(tmp_path)
     rewrites = []
@@ -130,7 +134,8 @@ def test_a_failed_slot_gets_one_rewrite_and_is_judged_again(tmp_path, monkeypatc
         return {k: {"about": "x", "score": 8 if k != "B" else b, "reason": "r"} for k in opts}
 
     res = m.vet(review, critics=[("claude", critic)])
-    assert rewrites == [["B"]] and res["failed"] == [] and seen[-1] == "TOLD THE JUDGE HE'D FAIL"
+    assert rewrites == [] and res["failed"] == [] and res["advisory_low"] == ["B"]
+    assert seen[-1] == "WALKED IN FREE LEFT IN CUFFS"
 
 
 def test_generate_holds_a_slot_that_still_fails(tmp_path, monkeypatch):
@@ -142,14 +147,16 @@ def test_generate_holds_a_slot_that_still_fails(tmp_path, monkeypatch):
         m.generate(review, ["B"])
 
 
-def test_the_critic_and_the_writer_carry_the_owners_test():
+def test_writer_and_critic_use_current_direction_without_old_phrase_lists():
     from boydclips import locked_packaging as lp
     m = _mod()
-    for text in (lp.CLICK_PROMPT, m.WORDS_RULES):
-        assert "never seen a court" in text and "BEST SNEAKER STORE" in text and "BOUGHT IT FROM KIDS" in text
+    assert "Nathan's current request" in lp.CLICK_PROMPT
+    assert "specific reason to watch" in lp.CLICK_PROMPT or "what makes you curious" in lp.CLICK_PROMPT
+    for prompt in (lp.CLICK_PROMPT, lp.TITLE_PROMPT, m.WORDS_RULES):
+        assert "BEST SNEAKER STORE" not in prompt and "BOUGHT IT FROM KIDS" not in prompt
 
 
-def test_a_slot_that_keeps_failing_is_rewritten_twice_then_held(tmp_path, monkeypatch):
+def test_low_ratings_never_start_a_rewrite_loop(tmp_path, monkeypatch):
     m = _mod()
     review, out = _pkg(tmp_path)
     rewrites = []
@@ -162,13 +169,13 @@ def test_a_slot_that_keeps_failing_is_rewritten_twice_then_held(tmp_path, monkey
 
     monkeypatch.setattr(m, "_rewrite", rewrite)
     res = m.vet(review, critics=[("claude", _critic({"A": 8, "B": 3, "C": 8}, []))])
-    assert rewrites == [["B"], ["B"]] and res["failed"] == ["B"]
+    assert rewrites == [] and res["failed"] == [] and res["advisory_low"] == ["B"]
 
 
 
 # Nathan 2026-10-01: "fix the titles from now just better ctr ... judge Boyd shouldn't necessarily be front of title
 # but you could put her in tags and description"
-def test_a_title_that_opens_with_judge_boyd_is_rewritten_even_when_the_critic_likes_it(tmp_path, monkeypatch):
+def test_requested_constraint_is_held_without_silent_rewrite(tmp_path, monkeypatch):
     m = _mod()
     c = json.loads(json.dumps(CONCEPTS))
     c["A"]["title"] = "Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing"
@@ -183,17 +190,13 @@ def test_a_title_that_opens_with_judge_boyd_is_rewritten_even_when_the_critic_li
 
     monkeypatch.setattr(m, "_rewrite", rewrite)
     res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
-    assert asked == [["A"]] and res["failed"] == [] and res["judge_first"] == []
+    assert asked == [] and res["failed"] == ["A"] and res["judge_first"] == ["A"]
 
 
-def test_the_title_writers_lead_with_the_person():
+def test_title_direction_explains_the_audience_without_old_winners():
     from boydclips import locked_packaging as lp
-    m = _mod()
-    assert "broad audience" in lp.TITLE_PROMPT and "Never open a title with Judge Boyd" in lp.TITLE_PROMPT
-    src = (ROOT / "tools" / "package_case.py").read_text(encoding="utf-8")
-    assert "{TITLE_LEAD}" in src and "20-Year-Old Handcuffed in\nthe Middle of His Hearing" in lp.TITLE_LEAD
-    assert "Judge Boyd Had a 20-Year-Old" not in src
-    assert m.title_opens_with_judge("Judge Boyd Had a 20-Year-Old Handcuffed")
+    assert "Lead with the person" in lp.TITLE_LEAD
+    assert "not a saved phrase" in lp.TITLE_LEAD
 
 
 def test_a_slot_the_owner_rejected_fails_until_its_words_change(tmp_path, monkeypatch):
@@ -211,7 +214,7 @@ def test_a_slot_the_owner_rejected_fails_until_its_words_change(tmp_path, monkey
         (out / "concepts.json").write_text(json.dumps(cc), encoding="utf-8")
 
     monkeypatch.setattr(m, "_rewrite", rewrite)
-    res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
+    res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))], rounds=1)
     assert told == [(["C"], {"C": "kinda weak it doesn't make sense"})] and res["failed"] == []
 
 

@@ -1,11 +1,9 @@
 # THE SPEC
 
-**This file governs. If anything else in the repo disagrees with it, this wins
-and the other file is wrong.**
+**Nathan's current instructions govern. This file describes the product and technical boundaries; past examples and approvals are not permanent creative rules.**
 
 Rewritten 2026-09-28 at Nathan's request: *"overwrite the old bs stuff that was
-written in there by the other ais the stuff that makes slop"*. Everything here
-is either his own words (quoted) or a rule he has confirmed. The previous text,
+written in there by the other ais the stuff that makes slop"*. Dated quotes below preserve context, not an instruction to recreate those examples. The previous text,
 including the research tables and dead ends, is kept at
 `docs/archive/codex-era/SPEC-before-2026-09-28-rewrite.md`. It binds nothing.
 
@@ -140,7 +138,7 @@ safety.
 
 ## 4. FORMAT
 
-### Short (locked 2026-09-21)
+### Short
 
 - *"Boyd grilling him, keep the argument, end on the jail sentence"* — or a
   teaser cut on the line itself, like Valdez's "five years".
@@ -150,14 +148,7 @@ safety.
   maximum (3 minutes), and a Short must hold a hook and a payoff. The viewer
   pass (payoff_editor.WATCH_PROMPT) is advisory only: recorded, never obeyed.
   It scored the rivals' own winners 5/10 (a 6.3M-view Short 3/10).
-- **One continuous stretch first.** 25 rival Shorts aligned to the source
-  (research/rival_shorts/REPORT.md, views-weighted): 18/25 are one uncut piece;
-  median 35.8 s (3/25 inside the old 45-59 s); they open on a Boyd line ~5 s
-  into her turn and end on the sentence/consequence (69% of views) or her burn
-  (29%); always chronological. When they cut, it is one cut skipping a Boyd
-  aside or a second exchange. So: cut only what a viewer would skip (aside,
-  paperwork, crosstalk, a dead stretch, a second exchange). Natural pauses
-  stay; only a dead stretch over 2.5 s is cut.
+- Choose the cut from this hearing's story. Keep speech natural, preserve meaning and causal order, and remove stretches that add no value. Historical rival cut statistics are research, not pacing instructions.
 - **Hook first** (Nathan 2026-09-29: *"the crow bar one the hook needs to be
   str0onger for example it should start with her saying why are you going to a
   church thinking its okay to break in with a crowbar ... all of the shorts need
@@ -167,9 +158,7 @@ safety.
   first 3 s), else plays it first as a cold open, then the story in order. That
   one cold open is the only reordering (payoff_editor.verify_cold_open). The
   rivals never reorder (above); this is where we beat them, not copy them.
-- **The brain sees examples**, not a rule list: it gets the 3 most similar
-  rival Shorts as KEPT/CUT source text (`edit_examples.py`,
-  research/rival_shorts/examples) as evidence to beat, not a template. Cut craft (pads, fades) is measured: spec/REVERSE_EDIT.md.
+- **References are optional.** The Short editor receives this hearing and current direction, with no automatic rival-example injection. Supply an example only for an explicit comparison. An empty reference library does not block an edit.
 - No dead air at the head: start when Boyd starts talking.
 - Crop out the Zoom logo and the attorney box. **Defendant on top, Boyd on the
   bottom** (Nathan 2026-09-28: "Defendant on top"; NATHAN_RULES R46), both
@@ -216,59 +205,25 @@ thats why it kept making slop"*. Research behind this: `docs/reference/PACKAGING
 packaging spec (Audit-benchmark titles, BOYD_EDITORIAL_V2, the A/B/C pair route) is
 `docs/archive/PACKAGING-2026-08-18-to-09-23.md`.
 
-### Method (titles and thumbnails, every long-form)
+### Method (titles and thumbnails)
 
-1. **Know the case.** `CASE_FILE.md` from the WHOLE hearing: story, exact
-   outcome, the shocking facts with timestamps, what we SEE (clothes, chains,
-   envelope, pregnancy, custody), Boyd's reactions, what the rival sold and got
-   wrong. Frames are looked at, not guessed (R64).
-2. **Title + thumbnail words as one pair a normal person understands.** Look at
-   the thumbnail and title together: do you know what you're about to watch?
-   Plain YouTube language, not headline-speak, not a clever quote that needs the
-   case. The thumbnail words are plain and free per case (a concrete fact, or
-   Boyd's line when it tells the whole story alone), short enough to read on a
-   phone (A one line of 5 words or fewer, C 6, B labels 6), and the thumbnail
-   must work with NO title (Nathan 2026-10-01: *"the thumbnail needs to be
-   clickable by anyone don't go off of anchored rules holding you back"*). The
-   title tells the story and leads with the person and what happened, never with
-   Judge Boyd (her name goes in the tags and description). Approved examples: YOU ARE EXTREMELY HIGH / She Showed
-   Up to Court High on Meth; WANTS A NEW LAWYER / Inmate Tries to Fire His Lawyer
-   on the Day of His Trial; HE'S NOT A LAWYER / Rich Dad Tries to Teach Judge Boyd
-   the Law; STOLE A CAR; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and Now
-   She's Pregnant Again. Every word true to the hearing (no "fired" when he only
-   tried, no "high" when she only admitted smoking).
-3. **Three angles for Test & Compare** (approved 2026-09-29 on the handcuffs
-   set: *"fire, i need every future thumbnail to come out like this"*), each its
-   own title + words + real frames:
-   A = **the moment** - defendant + Boyd, winner style
-   (`D:/Boyd Clips/boyd-brand/thumb_style_winner_2026-09-29.jpg`: one line of
-   tall condensed heavy type in the lower band; curly quotes when it is Boyd's
-   exact line, "PLACE THE HANDCUFFS ON HIM");
-   B = **before / after** - how they walked in vs the consequence on camera
-   (cuffs, deputy), one short label per panel (WALKED IN FREE / LEFT IN CUFFS);
-   C = **the fact** - stark close-up of the defendant, courtroom in
-   black-and-white, the concrete shocking fact in a red box (COCAINE AND METH).
-   Real frames only; a face or expression is never edited; the defendant is the
-   person the Short tracked, never counsel.
-4. **Honest gate (R65).** Only show Nathan a title+thumbnail you would click
-   yourself. If it is weak, fix it or drop it - no pipeline check overrides this.
+Read the whole hearing and inspect its real frames before pitching. `CASE_FILE.md` holds source facts and proof. Use `prompts/editorial_direction.md` for current taste direction.
 
-Tool: `tools/package_case.py` (case file -> concepts -> frames -> `boyd package
-DIR --approve` spends image credits), run by `boyd run` after the render. It is
-the ONLY long-form title + thumbnail method: Nathan 2026-09-29, *"kill the older
-version your version is it"*. The old locked A/B/C pairs, cover_gen's landscape
-A/B/C plan, direct_gen and the local compositor are archived
-(`archive/2026-09-29-old-packaging/`); approval and publish refuse a bundle
-without a case-file package. The Short's title and cover words still come from
-`locked_packaging.produce` (brain-written, click-checked) and its cover image
-from cover_gen (`boyd thumbs --approve`). Profanity censored in all text; no
-defendant names; no invented expressions or events.
+A/B/C are three different bets on why a stranger clicks, the same three every case (Nathan 2026-10-04: *"at the end were gonna have 3 very different thumbnails each time to ab test"*): **A their words** (the defendant's own real line that sounds wrong in a courtroom, a denial, excuse or defiance; the title supplies the truth it runs into), **B the clash** (the most heated real moment between the defendant and Boyd, both faces big), **C the fact** (one face, the single most shocking fact or outcome). Each slot's moment comes from the hearing's most dramatic moments (emotion you can see and hear), never from a plain label of the charge; the three never share the same main words. Context found in the hearing helps understand a moment and is not automatically the headline (*"the deputy stepping in was context for YOU"*). The bets fix what each slot sells; the words, frames and layout are chosen fresh for each case. Draft notes behind this: `docs/THUMBNAIL_STYLES_SPEC_DRAFT.md`. What Nathan's rated tests showed (words that win, picture, lettering, light grain) is in `docs/taste_bank/README.md`; it informs the choice, it is not a template. New concepts include their own `composition`; the image brief uses their real source frames without injecting the old winner image. Existing saved compositions stay intact during unrelated repairs.
+
+Keep typography recognizable and text readable on a phone. The title and image should make sense to a stranger and offer a specific reason to watch. Preserve source truth, attribution, real identities and expressions, text censorship and current naming preferences. No old approved phrase is a template or a quality ceiling.
+
+AI ratings are recorded as advice, never a rewrite trigger or proof of audience appeal. Explicit rejection and objective source/format defects still hold an artifact. Use Nathan's current feedback first and comparable observed audience results next. A proposed experiment belongs in the existing review notes with its reason; do not turn one win into a universal rule.
+
+`tools/package_case.py` handles long-form concepts and images; image generation requires the video's approval. `boyd run --short-only` makes a Short and its cover plan, without long-form packaging or house planning. Use `boyd package DIR` and `boyd house DIR --stage all` explicitly for those stages. `boyd repair-short DIR --reason "..."` preserves the selected case and original assets in a new candidate revision.
+
+The former compositor and fixed A/B/C copy remain archived. A complete new package still needs its requested assets and actual review; a passing AI score does not make it done.
 
 ## 6. WHAT GOVERNS WHAT
 
 1. `spec/SPEC.md` — this file.
 2. `spec/SAFETY_RULES.md` — safety only; outranks this file on safety.
-3. `spec/NATHAN_RULES.md` — his rules with their checkers.
+3. `prompts/editorial_direction.md` — current creative direction. `spec/NATHAN_RULES.md` is a technical-check and historical-feedback reference, not an accumulated taste checklist.
 4. `config/pipeline.yaml` — the numbers the code reads.
 5. `prompts/*.md` — what the model is asked.
 6. `spec/HOUSE_EDIT.md` (the long-form), `spec/CONTENT_SPEC.md`,
