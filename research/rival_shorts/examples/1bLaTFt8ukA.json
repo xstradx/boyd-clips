@@ -1,0 +1,10762 @@
+{
+ "id": "1bLaTFt8ukA",
+ "url": "https://www.youtube.com/shorts/1bLaTFt8ukA",
+ "channel": "Courtroom Justice TV",
+ "title": "Part 2/2 #courtroom #judge #judgefleischer #fyp #videoviral #courtroomdrama #judgeboyd",
+ "views": 1200,
+ "views_rel_channel": 0.86,
+ "source": {
+  "video_id": "83xkXzL0kfw",
+  "span": [
+   645.81,
+   985.53
+  ],
+  "url": "https://www.youtube.com/watch?v=83xkXzL0kfw&t=645"
+ },
+ "summary": {
+  "n_pieces": 57,
+  "duration_s": 149.37,
+  "n_cuts": 54,
+  "cuts_per_10s": 3.62,
+  "max_cuts_in_10s": 7,
+  "median_piece_s": 1.77,
+  "min_piece_s": 0.46,
+  "max_piece_s": 8.04,
+  "pieces_under_1_8s": 29,
+  "kept_source_s": 135.48,
+  "removed_s": 164.24,
+  "source_span_s": 299.73,
+  "reordered": false,
+  "chronological": true,
+  "removal_labels": {
+   "boyd aside": 22,
+   "filler": 8,
+   "crosstalk/mixed": 8,
+   "pause": 15,
+   "second exchange skipped": 1
+  },
+  "removed_by_label_s": {
+   "boyd aside": 56.51,
+   "filler": 2.41,
+   "crosstalk/mixed": 5.33,
+   "pause": 3.36,
+   "second exchange skipped": 96.63
+  },
+  "open_words": "that Lamborghini is worth more than $10,000 it's running well there's not a problem",
+  "open_speaker": "boyd",
+  "open_mid_sentence": true,
+  "open_is_question": false,
+  "open_s_into_boyd_turn": 0.0,
+  "open_kind": "boyd statement",
+  "last_words": "all right good luck",
+  "end_speaker": "boyd",
+  "end_kind": "burn/statement (Boyd)",
+  "tail_after_last_word_ms": -299.9,
+  "head_before_first_word_ms": -0.7,
+  "after_last_piece_s": 0.3
+ },
+ "pieces": [
+  {
+   "short_start": 0.162,
+   "short_end": 8.2038,
+   "src_start": 665.8062,
+   "src_end": 673.848,
+   "len_s": 8.042,
+   "offset_s": 665.64427,
+   "offset_spread_ms": 0.021,
+   "gcc_sharpness": 4.37,
+   "ncc": 0.976,
+   "explained": 0.289,
+   "speed_drift_ppm": 5958.9,
+   "gain_db": 1.31,
+   "residual_db": 3.9,
+   "start_amb_ms": 32.5,
+   "end_amb_ms": 5.0
+  },
+  {
+   "short_start": 8.839,
+   "short_end": 12.6973,
+   "src_start": 675.1839,
+   "src_end": 679.0422,
+   "len_s": 3.858,
+   "offset_s": 666.34492,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.99,
+   "ncc": 0.964,
+   "explained": 0.993,
+   "speed_drift_ppm": -0.0,
+   "gain_db": 6.69,
+   "residual_db": -21.5,
+   "start_amb_ms": 35.0,
+   "end_amb_ms": 3.25
+  },
+  {
+   "short_start": 12.6973,
+   "short_end": 15.6255,
+   "src_start": 679.1756,
+   "src_end": 682.1039,
+   "len_s": 2.928,
+   "offset_s": 666.47839,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 5.35,
+   "ncc": 0.985,
+   "explained": 0.903,
+   "speed_drift_ppm": null,
+   "gain_db": 6.37,
+   "residual_db": -9.7,
+   "start_amb_ms": 3.25,
+   "end_amb_ms": 4.0
+  },
+  {
+   "short_start": 15.6255,
+   "short_end": 21.3446,
+   "src_start": 682.1706,
+   "src_end": 687.8898,
+   "len_s": 5.719,
+   "offset_s": 666.54515,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 7.3,
+   "ncc": 0.966,
+   "explained": 0.391,
+   "speed_drift_ppm": 7613.9,
+   "gain_db": 2.7,
+   "residual_db": 1.9,
+   "start_amb_ms": 4.0,
+   "end_amb_ms": 59.75
+  },
+  {
+   "short_start": 23.5048,
+   "short_end": 24.279,
+   "src_start": 690.6505,
+   "src_end": 691.4247,
+   "len_s": 0.774,
+   "offset_s": 667.1457,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 18.5,
+   "ncc": 0.95,
+   "explained": 0.967,
+   "speed_drift_ppm": null,
+   "gain_db": 12.63,
+   "residual_db": -14.6,
+   "start_amb_ms": 0.5,
+   "end_amb_ms": 17.5
+  },
+  {
+   "short_start": 24.279,
+   "short_end": 25.4891,
+   "src_start": 691.725,
+   "src_end": 692.9351,
+   "len_s": 1.21,
+   "offset_s": 667.44601,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.47,
+   "ncc": 0.968,
+   "explained": 0.977,
+   "speed_drift_ppm": null,
+   "gain_db": 6.65,
+   "residual_db": -16.2,
+   "start_amb_ms": 17.5,
+   "end_amb_ms": 0.5
+  },
+  {
+   "short_start": 25.746,
+   "short_end": 26.3748,
+   "src_start": 693.4924,
+   "src_end": 694.1212,
+   "len_s": 0.629,
+   "offset_s": 667.74633,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 10.51,
+   "ncc": 0.971,
+   "explained": 0.985,
+   "speed_drift_ppm": null,
+   "gain_db": 7.62,
+   "residual_db": -18.3,
+   "start_amb_ms": 2.5,
+   "end_amb_ms": 4.5
+  },
+  {
+   "short_start": 26.2948,
+   "short_end": 26.9781,
+   "src_start": 694.3081,
+   "src_end": 694.9914,
+   "len_s": 0.683,
+   "offset_s": 668.01325,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 7.7,
+   "ncc": 0.97,
+   "explained": 0.984,
+   "speed_drift_ppm": null,
+   "gain_db": 10.1,
+   "residual_db": -17.9,
+   "start_amb_ms": 4.5,
+   "end_amb_ms": 6.75
+  },
+  {
+   "short_start": 26.9781,
+   "short_end": 32.2335,
+   "src_start": 695.2249,
+   "src_end": 700.4803,
+   "len_s": 5.255,
+   "offset_s": 668.24679,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.69,
+   "ncc": 0.978,
+   "explained": 0.987,
+   "speed_drift_ppm": -0.0,
+   "gain_db": 6.38,
+   "residual_db": -19.0,
+   "start_amb_ms": 6.75,
+   "end_amb_ms": 6.5
+  },
+  {
+   "short_start": 31.8325,
+   "short_end": 38.4647,
+   "src_start": 701.3138,
+   "src_end": 707.9461,
+   "len_s": 6.632,
+   "offset_s": 669.48134,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 7.4,
+   "ncc": 0.978,
+   "explained": 0.303,
+   "speed_drift_ppm": 7662.9,
+   "gain_db": 2.38,
+   "residual_db": 3.6,
+   "start_amb_ms": 32.5,
+   "end_amb_ms": 1.0
+  },
+  {
+   "short_start": 38.4647,
+   "short_end": 39.6888,
+   "src_start": 708.5133,
+   "src_end": 709.7373,
+   "len_s": 1.224,
+   "offset_s": 670.04855,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 2.76,
+   "ncc": 0.768,
+   "explained": 0.964,
+   "speed_drift_ppm": null,
+   "gain_db": 8.66,
+   "residual_db": -14.3,
+   "start_amb_ms": 1.0,
+   "end_amb_ms": 15.25
+  },
+  {
+   "short_start": 39.9253,
+   "short_end": 43.32,
+   "src_start": 710.0406,
+   "src_end": 713.4352,
+   "len_s": 3.395,
+   "offset_s": 670.11529,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 6.73,
+   "ncc": 0.973,
+   "explained": 0.992,
+   "speed_drift_ppm": null,
+   "gain_db": 7.1,
+   "residual_db": -20.8,
+   "start_amb_ms": 0.0,
+   "end_amb_ms": 3.0
+  },
+  {
+   "short_start": 43.32,
+   "short_end": 44.339,
+   "src_start": 713.5687,
+   "src_end": 714.5878,
+   "len_s": 1.019,
+   "offset_s": 670.24876,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 11.08,
+   "ncc": 0.989,
+   "explained": 0.976,
+   "speed_drift_ppm": null,
+   "gain_db": 5.38,
+   "residual_db": -16.1,
+   "start_amb_ms": 3.0,
+   "end_amb_ms": 1.25
+  },
+  {
+   "short_start": 44.339,
+   "short_end": 45.5389,
+   "src_start": 714.9215,
+   "src_end": 716.1213,
+   "len_s": 1.2,
+   "offset_s": 670.58243,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 24.72,
+   "ncc": 0.987,
+   "explained": 0.992,
+   "speed_drift_ppm": null,
+   "gain_db": 5.93,
+   "residual_db": -21.0,
+   "start_amb_ms": 1.25,
+   "end_amb_ms": 8.75
+  },
+  {
+   "short_start": 45.4189,
+   "short_end": 50.6265,
+   "src_start": 716.335,
+   "src_end": 721.5426,
+   "len_s": 5.208,
+   "offset_s": 670.9161,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.5,
+   "ncc": 0.975,
+   "explained": 0.992,
+   "speed_drift_ppm": 0.0,
+   "gain_db": 6.68,
+   "residual_db": -20.9,
+   "start_amb_ms": 8.75,
+   "end_amb_ms": 1.0
+  },
+  {
+   "short_start": 50.7995,
+   "short_end": 52.0793,
+   "src_start": 722.0826,
+   "src_end": 723.3624,
+   "len_s": 1.28,
+   "offset_s": 671.28311,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 4.71,
+   "ncc": 0.982,
+   "explained": 0.986,
+   "speed_drift_ppm": null,
+   "gain_db": 8.88,
+   "residual_db": -18.4,
+   "start_amb_ms": 0.75,
+   "end_amb_ms": 11.75
+  },
+  {
+   "short_start": 52.0793,
+   "short_end": 55.4044,
+   "src_start": 723.7629,
+   "src_end": 727.0879,
+   "len_s": 3.325,
+   "offset_s": 671.68352,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 6.73,
+   "ncc": 0.975,
+   "explained": 0.607,
+   "speed_drift_ppm": null,
+   "gain_db": 5.26,
+   "residual_db": -1.9,
+   "start_amb_ms": 11.75,
+   "end_amb_ms": 39.75
+  },
+  {
+   "short_start": 55.4044,
+   "short_end": 56.5268,
+   "src_start": 727.2881,
+   "src_end": 728.4105,
+   "len_s": 1.122,
+   "offset_s": 671.88372,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 29.02,
+   "ncc": 0.976,
+   "explained": 0.994,
+   "speed_drift_ppm": null,
+   "gain_db": 5.65,
+   "residual_db": -21.9,
+   "start_amb_ms": 39.75,
+   "end_amb_ms": 2.75
+  },
+  {
+   "short_start": 56.5268,
+   "short_end": 58.2993,
+   "src_start": 728.9777,
+   "src_end": 730.7502,
+   "len_s": 1.772,
+   "offset_s": 672.45096,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 18.79,
+   "ncc": 0.985,
+   "explained": 0.992,
+   "speed_drift_ppm": null,
+   "gain_db": 5.74,
+   "residual_db": -21.0,
+   "start_amb_ms": 2.75,
+   "end_amb_ms": 5.0
+  },
+  {
+   "short_start": 58.2993,
+   "short_end": 60.0144,
+   "src_start": 730.8837,
+   "src_end": 732.5987,
+   "len_s": 1.715,
+   "offset_s": 672.58438,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.47,
+   "ncc": 0.969,
+   "explained": 0.992,
+   "speed_drift_ppm": null,
+   "gain_db": 8.1,
+   "residual_db": -21.2,
+   "start_amb_ms": 5.0,
+   "end_amb_ms": 2.25
+  },
+  {
+   "short_start": 60.0144,
+   "short_end": 65.1143,
+   "src_start": 732.7989,
+   "src_end": 737.8989,
+   "len_s": 5.1,
+   "offset_s": 672.78458,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 5.53,
+   "ncc": 0.966,
+   "explained": 0.992,
+   "speed_drift_ppm": 0.0,
+   "gain_db": 7.77,
+   "residual_db": -20.8,
+   "start_amb_ms": 2.25,
+   "end_amb_ms": 3.75
+  },
+  {
+   "short_start": 65.1143,
+   "short_end": 66.0024,
+   "src_start": 738.1324,
+   "src_end": 739.0206,
+   "len_s": 0.888,
+   "offset_s": 673.01817,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 24.75,
+   "ncc": 0.976,
+   "explained": 0.957,
+   "speed_drift_ppm": null,
+   "gain_db": 10.14,
+   "residual_db": -13.4,
+   "start_amb_ms": 3.75,
+   "end_amb_ms": 37.5
+  },
+  {
+   "short_start": 66.0024,
+   "short_end": 66.6159,
+   "src_start": 739.1541,
+   "src_end": 739.7675,
+   "len_s": 0.613,
+   "offset_s": 673.15161,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 11.05,
+   "ncc": 0.941,
+   "explained": 0.994,
+   "speed_drift_ppm": null,
+   "gain_db": 12.67,
+   "residual_db": -22.3,
+   "start_amb_ms": 37.5,
+   "end_amb_ms": 9.25
+  },
+  {
+   "short_start": 66.4959,
+   "short_end": 73.2338,
+   "src_start": 739.7476,
+   "src_end": 746.4856,
+   "len_s": 6.738,
+   "offset_s": 673.25173,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 5.3,
+   "ncc": 0.984,
+   "explained": 0.969,
+   "speed_drift_ppm": 0.0,
+   "gain_db": 7.94,
+   "residual_db": -15.0,
+   "start_amb_ms": 9.25,
+   "end_amb_ms": 1.0
+  },
+  {
+   "short_start": 74.7005,
+   "short_end": 75.7698,
+   "src_start": 748.3859,
+   "src_end": 749.4553,
+   "len_s": 1.069,
+   "offset_s": 673.68547,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 4.3,
+   "ncc": 0.97,
+   "explained": 0.987,
+   "speed_drift_ppm": null,
+   "gain_db": 7.75,
+   "residual_db": -18.9,
+   "start_amb_ms": 59.75,
+   "end_amb_ms": 10.25
+  },
+  {
+   "short_start": 77.9143,
+   "short_end": 79.5371,
+   "src_start": 752.2337,
+   "src_end": 753.8565,
+   "len_s": 1.623,
+   "offset_s": 674.31944,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 16.13,
+   "ncc": 0.985,
+   "explained": 0.995,
+   "speed_drift_ppm": null,
+   "gain_db": 8.4,
+   "residual_db": -22.9,
+   "start_amb_ms": 43.25,
+   "end_amb_ms": 3.0
+  },
+  {
+   "short_start": 79.6905,
+   "short_end": 81.6688,
+   "src_start": 754.11,
+   "src_end": 756.0883,
+   "len_s": 1.978,
+   "offset_s": 674.41951,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 13.0,
+   "ncc": 0.986,
+   "explained": 0.981,
+   "speed_drift_ppm": null,
+   "gain_db": 8.23,
+   "residual_db": -17.1,
+   "start_amb_ms": 38.75,
+   "end_amb_ms": 4.75
+  },
+  {
+   "short_start": 83.0349,
+   "short_end": 84.8197,
+   "src_start": 757.8882,
+   "src_end": 759.673,
+   "len_s": 1.785,
+   "offset_s": 674.85329,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 3.86,
+   "ncc": 0.977,
+   "explained": 0.99,
+   "speed_drift_ppm": null,
+   "gain_db": 6.63,
+   "residual_db": -19.9,
+   "start_amb_ms": 44.75,
+   "end_amb_ms": 4.5
+  },
+  {
+   "short_start": 85.2717,
+   "short_end": 88.8372,
+   "src_start": 760.2585,
+   "src_end": 763.824,
+   "len_s": 3.566,
+   "offset_s": 674.98674,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 10.13,
+   "ncc": 0.973,
+   "explained": 0.986,
+   "speed_drift_ppm": null,
+   "gain_db": 7.04,
+   "residual_db": -18.5,
+   "start_amb_ms": 59.75,
+   "end_amb_ms": 4.75
+  },
+  {
+   "short_start": 89.0058,
+   "short_end": 89.7822,
+   "src_start": 764.1928,
+   "src_end": 764.9691,
+   "len_s": 0.776,
+   "offset_s": 675.18694,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 51.66,
+   "ncc": 0.983,
+   "explained": 0.991,
+   "speed_drift_ppm": null,
+   "gain_db": 7.58,
+   "residual_db": -20.3,
+   "start_amb_ms": 1.5,
+   "end_amb_ms": 2.75
+  },
+  {
+   "short_start": 89.7022,
+   "short_end": 90.4287,
+   "src_start": 764.9892,
+   "src_end": 765.7158,
+   "len_s": 0.727,
+   "offset_s": 675.28703,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 6.93,
+   "ncc": 0.96,
+   "explained": 0.728,
+   "speed_drift_ppm": null,
+   "gain_db": 0.88,
+   "residual_db": -4.3,
+   "start_amb_ms": 2.75,
+   "end_amb_ms": 3.0
+  },
+  {
+   "short_start": 90.4287,
+   "short_end": 94.6388,
+   "src_start": 765.8159,
+   "src_end": 770.0259,
+   "len_s": 4.21,
+   "offset_s": 675.38712,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 5.13,
+   "ncc": 0.979,
+   "explained": 0.988,
+   "speed_drift_ppm": null,
+   "gain_db": 6.54,
+   "residual_db": -19.3,
+   "start_amb_ms": 3.0,
+   "end_amb_ms": 4.0
+  },
+  {
+   "short_start": 94.6388,
+   "short_end": 97.1853,
+   "src_start": 770.1261,
+   "src_end": 772.6725,
+   "len_s": 2.546,
+   "offset_s": 675.48724,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 12.12,
+   "ncc": 0.98,
+   "explained": 0.991,
+   "speed_drift_ppm": null,
+   "gain_db": 7.25,
+   "residual_db": -20.3,
+   "start_amb_ms": 4.0,
+   "end_amb_ms": 5.5
+  },
+  {
+   "short_start": 97.0653,
+   "short_end": 98.9584,
+   "src_start": 772.7527,
+   "src_end": 774.6458,
+   "len_s": 1.893,
+   "offset_s": 675.68742,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 25.12,
+   "ncc": 0.98,
+   "explained": 0.992,
+   "speed_drift_ppm": null,
+   "gain_db": 8.38,
+   "residual_db": -21.2,
+   "start_amb_ms": 5.5,
+   "end_amb_ms": 10.25
+  },
+  {
+   "short_start": 99.1852,
+   "short_end": 100.8473,
+   "src_start": 775.8403,
+   "src_end": 777.5024,
+   "len_s": 1.662,
+   "offset_s": 676.65506,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.11,
+   "ncc": 0.972,
+   "explained": 0.991,
+   "speed_drift_ppm": null,
+   "gain_db": 6.05,
+   "residual_db": -20.4,
+   "start_amb_ms": 34.75,
+   "end_amb_ms": 5.75
+  },
+  {
+   "short_start": 102.7395,
+   "short_end": 103.5721,
+   "src_start": 779.7615,
+   "src_end": 780.5942,
+   "len_s": 0.833,
+   "offset_s": 677.02207,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 2.96,
+   "ncc": 0.966,
+   "explained": 0.975,
+   "speed_drift_ppm": null,
+   "gain_db": 7.79,
+   "residual_db": -15.9,
+   "start_amb_ms": 34.5,
+   "end_amb_ms": 1.0
+  },
+  {
+   "short_start": 103.7549,
+   "short_end": 104.4144,
+   "src_start": 781.144,
+   "src_end": 781.8035,
+   "len_s": 0.66,
+   "offset_s": 677.3891,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 19.83,
+   "ncc": 0.935,
+   "explained": 0.827,
+   "speed_drift_ppm": null,
+   "gain_db": 9.6,
+   "residual_db": -6.8,
+   "start_amb_ms": 0.5,
+   "end_amb_ms": 31.5
+  },
+  {
+   "short_start": 104.4144,
+   "short_end": 107.5397,
+   "src_start": 818.2371,
+   "src_end": 821.3624,
+   "len_s": 3.125,
+   "offset_s": 713.82266,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.7,
+   "ncc": 0.98,
+   "explained": 0.991,
+   "speed_drift_ppm": null,
+   "gain_db": 7.18,
+   "residual_db": -20.4,
+   "start_amb_ms": 31.5,
+   "end_amb_ms": 4.0
+  },
+  {
+   "short_start": 107.4197,
+   "short_end": 107.8765,
+   "src_start": 821.4759,
+   "src_end": 821.9327,
+   "len_s": 0.457,
+   "offset_s": 714.05622,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 24.02,
+   "ncc": 0.964,
+   "explained": 0.96,
+   "speed_drift_ppm": null,
+   "gain_db": 7.88,
+   "residual_db": -13.8,
+   "start_amb_ms": 4.0,
+   "end_amb_ms": 56.75
+  },
+  {
+   "short_start": 107.8765,
+   "short_end": 110.0801,
+   "src_start": 822.7335,
+   "src_end": 824.9372,
+   "len_s": 2.204,
+   "offset_s": 714.85701,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 11.33,
+   "ncc": 0.979,
+   "explained": 0.994,
+   "speed_drift_ppm": null,
+   "gain_db": 8.79,
+   "residual_db": -22.0,
+   "start_amb_ms": 56.75,
+   "end_amb_ms": 11.0
+  },
+  {
+   "short_start": 110.0801,
+   "short_end": 112.2874,
+   "src_start": 826.1383,
+   "src_end": 828.3456,
+   "len_s": 2.207,
+   "offset_s": 716.05819,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 7.87,
+   "ncc": 0.981,
+   "explained": 0.984,
+   "speed_drift_ppm": null,
+   "gain_db": 8.66,
+   "residual_db": -17.8,
+   "start_amb_ms": 11.0,
+   "end_amb_ms": 2.75
+  },
+  {
+   "short_start": 112.2874,
+   "short_end": 113.2527,
+   "src_start": 924.9795,
+   "src_end": 925.9447,
+   "len_s": 0.965,
+   "offset_s": 812.69204,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 30.42,
+   "ncc": 0.988,
+   "explained": 0.968,
+   "speed_drift_ppm": null,
+   "gain_db": 8.47,
+   "residual_db": -14.8,
+   "start_amb_ms": 2.75,
+   "end_amb_ms": 2.0
+  },
+  {
+   "short_start": 113.4759,
+   "short_end": 115.9377,
+   "src_start": 926.2347,
+   "src_end": 928.6965,
+   "len_s": 2.462,
+   "offset_s": 812.7588,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 6.3,
+   "ncc": 0.987,
+   "explained": 0.989,
+   "speed_drift_ppm": null,
+   "gain_db": 5.64,
+   "residual_db": -19.4,
+   "start_amb_ms": 36.75,
+   "end_amb_ms": 4.75
+  },
+  {
+   "short_start": 115.9377,
+   "short_end": 123.95,
+   "src_start": 928.9967,
+   "src_end": 937.0091,
+   "len_s": 8.012,
+   "offset_s": 813.05908,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 3.27,
+   "ncc": 0.985,
+   "explained": 0.582,
+   "speed_drift_ppm": 5003.4,
+   "gain_db": 4.13,
+   "residual_db": -1.4,
+   "start_amb_ms": 4.75,
+   "end_amb_ms": 12.25
+  },
+  {
+   "short_start": 124.749,
+   "short_end": 127.3027,
+   "src_start": 938.0417,
+   "src_end": 940.5953,
+   "len_s": 2.554,
+   "offset_s": 813.29266,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 2.74,
+   "ncc": 0.976,
+   "explained": 0.972,
+   "speed_drift_ppm": null,
+   "gain_db": 6.36,
+   "residual_db": -15.5,
+   "start_amb_ms": 21.75,
+   "end_amb_ms": 3.75
+  },
+  {
+   "short_start": 127.3027,
+   "short_end": 129.3485,
+   "src_start": 940.7288,
+   "src_end": 942.7746,
+   "len_s": 2.046,
+   "offset_s": 813.4261,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.78,
+   "ncc": 0.975,
+   "explained": 0.987,
+   "speed_drift_ppm": null,
+   "gain_db": 5.69,
+   "residual_db": -18.9,
+   "start_amb_ms": 3.75,
+   "end_amb_ms": 4.25
+  },
+  {
+   "short_start": 129.3485,
+   "short_end": 131.7278,
+   "src_start": 942.8414,
+   "src_end": 945.2206,
+   "len_s": 2.379,
+   "offset_s": 813.49286,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 11.68,
+   "ncc": 0.978,
+   "explained": 0.938,
+   "speed_drift_ppm": null,
+   "gain_db": 6.5,
+   "residual_db": -11.8,
+   "start_amb_ms": 4.25,
+   "end_amb_ms": 8.75
+  },
+  {
+   "short_start": 133.2159,
+   "short_end": 135.4646,
+   "src_start": 947.1091,
+   "src_end": 949.3579,
+   "len_s": 2.249,
+   "offset_s": 813.89325,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.72,
+   "ncc": 0.975,
+   "explained": 0.969,
+   "speed_drift_ppm": null,
+   "gain_db": 6.47,
+   "residual_db": -15.0,
+   "start_amb_ms": 37.0,
+   "end_amb_ms": 1.5
+  },
+  {
+   "short_start": 135.7304,
+   "short_end": 136.4071,
+   "src_start": 950.5579,
+   "src_end": 951.2346,
+   "len_s": 0.677,
+   "offset_s": 814.82749,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 25.53,
+   "ncc": 0.986,
+   "explained": 0.994,
+   "speed_drift_ppm": null,
+   "gain_db": 5.67,
+   "residual_db": -22.0,
+   "start_amb_ms": 36.0,
+   "end_amb_ms": 1.0
+  },
+  {
+   "short_start": 136.4071,
+   "short_end": 137.7467,
+   "src_start": 951.5683,
+   "src_end": 952.9079,
+   "len_s": 1.34,
+   "offset_s": 815.16118,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.25,
+   "ncc": 0.984,
+   "explained": 0.746,
+   "speed_drift_ppm": null,
+   "gain_db": 6.32,
+   "residual_db": -4.7,
+   "start_amb_ms": 1.0,
+   "end_amb_ms": 3.0
+  },
+  {
+   "short_start": 137.7467,
+   "short_end": 139.2549,
+   "src_start": 952.9746,
+   "src_end": 954.4828,
+   "len_s": 1.508,
+   "offset_s": 815.2279,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.97,
+   "ncc": 0.983,
+   "explained": 0.917,
+   "speed_drift_ppm": null,
+   "gain_db": 6.1,
+   "residual_db": -10.4,
+   "start_amb_ms": 3.0,
+   "end_amb_ms": 4.25
+  },
+  {
+   "short_start": 139.2549,
+   "short_end": 141.1071,
+   "src_start": 954.5495,
+   "src_end": 956.4018,
+   "len_s": 1.852,
+   "offset_s": 815.29463,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 3.71,
+   "ncc": 0.968,
+   "explained": 0.947,
+   "speed_drift_ppm": null,
+   "gain_db": 6.72,
+   "residual_db": -12.6,
+   "start_amb_ms": 4.25,
+   "end_amb_ms": 4.5
+  },
+  {
+   "short_start": 141.1071,
+   "short_end": 142.7981,
+   "src_start": 956.5018,
+   "src_end": 958.1928,
+   "len_s": 1.691,
+   "offset_s": 815.39472,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 14.22,
+   "ncc": 0.962,
+   "explained": 0.991,
+   "speed_drift_ppm": null,
+   "gain_db": 7.67,
+   "residual_db": -20.2,
+   "start_amb_ms": 4.5,
+   "end_amb_ms": 3.75
+  },
+  {
+   "short_start": 142.7981,
+   "short_end": 144.2144,
+   "src_start": 958.2596,
+   "src_end": 959.6759,
+   "len_s": 1.416,
+   "offset_s": 815.46143,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.86,
+   "ncc": 0.987,
+   "explained": 0.919,
+   "speed_drift_ppm": null,
+   "gain_db": 6.11,
+   "residual_db": -10.6,
+   "start_amb_ms": 3.75,
+   "end_amb_ms": 2.75
+  },
+  {
+   "short_start": 144.2144,
+   "short_end": 146.7058,
+   "src_start": 960.0763,
+   "src_end": 962.5676,
+   "len_s": 2.491,
+   "offset_s": 815.86184,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 7.13,
+   "ncc": 0.984,
+   "explained": 0.982,
+   "speed_drift_ppm": null,
+   "gain_db": 6.12,
+   "residual_db": -17.4,
+   "start_amb_ms": 2.75,
+   "end_amb_ms": 1.5
+  },
+  {
+   "short_start": 146.8781,
+   "short_end": 147.7185,
+   "src_start": 963.2404,
+   "src_end": 964.0808,
+   "len_s": 0.84,
+   "offset_s": 816.36234,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 27.91,
+   "ncc": 0.985,
+   "explained": 0.997,
+   "speed_drift_ppm": null,
+   "gain_db": 7.98,
+   "residual_db": -25.0,
+   "start_amb_ms": 4.75,
+   "end_amb_ms": 1.0
+  },
+  {
+   "short_start": 147.7185,
+   "short_end": 149.0692,
+   "src_start": 964.1809,
+   "src_end": 965.5316,
+   "len_s": 1.351,
+   "offset_s": 816.46243,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 3.37,
+   "ncc": 0.974,
+   "explained": 0.735,
+   "speed_drift_ppm": null,
+   "gain_db": 4.0,
+   "residual_db": -4.4,
+   "start_amb_ms": 1.0,
+   "end_amb_ms": 1.5
+  }
+ ],
+ "cuts": [
+  {
+   "short_t": 8.2038,
+   "src_out": 673.848,
+   "src_in": 675.1839,
+   "ambiguity_ms": 35.0,
+   "inserted_s": 0.635,
+   "out_after_word_end_ms": -535.5,
+   "in_before_onset_ms": -3.4,
+   "out_after_whisper_word_end_ms": 8.0,
+   "out_before_next_whisper_word_ms": -8.0,
+   "in_before_whisper_word_ms": -23.9,
+   "in_after_prev_whisper_word_end_ms": 23.9,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 635.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.336,
+   "reorder": false,
+   "removed_words": "great and I",
+   "removed_speakers": {
+    "boyd": 2,
+    "defendant": 1
+   },
+   "last_word": "great",
+   "next_word": "I",
+   "label": "boyd aside",
+   "picture_offset_ms": -329.3,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 12.6973,
+   "src_out": 679.0422,
+   "src_in": 679.1756,
+   "ambiguity_ms": 3.2,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -5.3,
+   "in_before_onset_ms": 161.9,
+   "out_after_whisper_word_end_ms": 723.2,
+   "out_before_next_whisper_word_ms": 36.8,
+   "in_before_whisper_word_ms": 104.4,
+   "in_after_prev_whisper_word_end_ms": 96.6,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 290.0,
+   "join_pause_ms": 161.9,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.133,
+   "reorder": false,
+   "removed_words": "the",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "the",
+   "next_word": "the",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 15.6255,
+   "src_out": 682.1039,
+   "src_in": 682.1706,
+   "ambiguity_ms": 4.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 71.4,
+   "in_before_onset_ms": 152.9,
+   "out_after_whisper_word_end_ms": 24.9,
+   "out_before_next_whisper_word_ms": -24.9,
+   "in_before_whisper_word_ms": 28.4,
+   "in_after_prev_whisper_word_end_ms": -28.4,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 291.0,
+   "src_pause_before_in_ms": 291.0,
+   "join_pause_ms": 224.3,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.067,
+   "reorder": false,
+   "removed_words": "I",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "I",
+   "next_word": "I",
+   "label": "filler",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 21.3446,
+   "src_out": 687.8898,
+   "src_in": 690.6505,
+   "ambiguity_ms": 59.8,
+   "inserted_s": 2.16,
+   "out_after_word_end_ms": 96.3,
+   "in_before_onset_ms": -69.0,
+   "out_after_whisper_word_end_ms": 130.8,
+   "out_before_next_whisper_word_ms": 110.2,
+   "in_before_whisper_word_ms": 108.5,
+   "in_after_prev_whisper_word_end_ms": 130.5,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "voiced sound",
+   "src_pause_after_out_ms": 168.0,
+   "join_pause_ms": 2256.3,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 60,
+   "overlap_ms": null,
+   "removed_s": 2.761,
+   "reorder": false,
+   "removed_words": "no no how long did you have this vehicle almost",
+   "removed_speakers": {
+    "unknown": 3,
+    "defendant": 2,
+    "boyd": 5
+   },
+   "last_word": "no",
+   "next_word": "almost",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 24.279,
+   "src_out": 691.4247,
+   "src_in": 691.725,
+   "ambiguity_ms": 17.5,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 23.2,
+   "in_before_onset_ms": 123.5,
+   "out_after_whisper_word_end_ms": 504.7,
+   "out_before_next_whisper_word_ms": 175.3,
+   "in_before_whisper_word_ms": 34.0,
+   "in_after_prev_whisper_word_end_ms": 125.0,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 162.0,
+   "src_pause_before_in_ms": 263.0,
+   "join_pause_ms": 146.7,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.3,
+   "reorder": false,
+   "removed_words": "did",
+   "removed_speakers": {
+    "defendant": 1
+   },
+   "last_word": "weeks",
+   "next_word": "did",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": -321.7,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 25.4891,
+   "src_out": 692.9351,
+   "src_in": 693.4924,
+   "ambiguity_ms": 2.5,
+   "inserted_s": 0.257,
+   "out_after_word_end_ms": -93.4,
+   "in_before_onset_ms": -4.9,
+   "out_after_whisper_word_end_ms": 496.1,
+   "out_before_next_whisper_word_ms": 383.9,
+   "in_before_whisper_word_ms": 826.6,
+   "in_after_prev_whisper_word_end_ms": 173.4,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 257.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 60,
+   "overlap_ms": null,
+   "removed_s": 0.557,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "glove",
+   "next_word": "compartment",
+   "label": "pause",
+   "picture_offset_ms": -230.5,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 26.3348,
+   "src_out": 694.1212,
+   "src_in": 694.3081,
+   "ambiguity_ms": 4.5,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -10.3,
+   "in_before_onset_ms": 229.4,
+   "out_after_whisper_word_end_ms": 802.2,
+   "out_before_next_whisper_word_ms": 197.8,
+   "in_before_whisper_word_ms": 10.9,
+   "in_after_prev_whisper_word_end_ms": -10.9,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 406.0,
+   "join_pause_ms": 229.4,
+   "curve": "crossfade",
+   "fade_out_ms": null,
+   "fade_in_ms": null,
+   "overlap_ms": 80,
+   "removed_s": 0.187,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "compartment",
+   "next_word": "compartment",
+   "label": "pause",
+   "picture_offset_ms": 692.2,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 26.9781,
+   "src_out": 694.9914,
+   "src_in": 695.2249,
+   "ambiguity_ms": 6.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 28.9,
+   "in_before_onset_ms": 153.6,
+   "out_after_whisper_word_end_ms": 431.4,
+   "out_before_next_whisper_word_ms": 128.6,
+   "in_before_whisper_word_ms": 55.1,
+   "in_after_prev_whisper_word_end_ms": 104.9,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 416.0,
+   "src_pause_before_in_ms": 416.0,
+   "join_pause_ms": 182.5,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.234,
+   "reorder": false,
+   "removed_words": "so",
+   "removed_speakers": {
+    "defendant": 1
+   },
+   "last_word": "ma'am",
+   "next_word": "so",
+   "label": "filler",
+   "picture_offset_ms": 48.9,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 32.2335,
+   "src_out": 700.4803,
+   "src_in": 701.3138,
+   "ambiguity_ms": 32.5,
+   "inserted_s": -0.401,
+   "out_after_word_end_ms": 26.8,
+   "in_before_onset_ms": 560.7,
+   "out_after_whisper_word_end_ms": 1120.3,
+   "out_before_next_whisper_word_ms": 158.7,
+   "in_before_whisper_word_ms": 325.2,
+   "in_after_prev_whisper_word_end_ms": 753.8,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 505.0,
+   "src_pause_before_in_ms": 781.0,
+   "join_pause_ms": 186.5,
+   "curve": "inserted: overlap: both pieces audible together (mixed / long crossfade)",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 0.834,
+   "reorder": false,
+   "removed_words": "insurance",
+   "removed_speakers": {
+    "defendant": 1
+   },
+   "last_word": "no",
+   "next_word": "insurance",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 38.4647,
+   "src_out": 707.9461,
+   "src_in": 708.5133,
+   "ambiguity_ms": 1.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -215.4,
+   "in_before_onset_ms": -32.8,
+   "out_after_whisper_word_end_ms": 226.1,
+   "out_before_next_whisper_word_ms": 413.9,
+   "in_before_whisper_word_ms": 565.7,
+   "in_after_prev_whisper_word_end_ms": 153.3,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 0.0,
+   "curve": "sequential",
+   "fade_out_ms": 40,
+   "fade_in_ms": 120,
+   "overlap_ms": 0.0,
+   "removed_s": 0.567,
+   "reorder": false,
+   "removed_words": "that",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "that",
+   "next_word": "no",
+   "label": "boyd aside",
+   "picture_offset_ms": 274.0,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 39.6888,
+   "src_out": 709.7373,
+   "src_in": 710.0406,
+   "ambiguity_ms": 15.2,
+   "inserted_s": 0.237,
+   "out_after_word_end_ms": -78.2,
+   "in_before_onset_ms": 18.9,
+   "out_after_whisper_word_end_ms": 658.3,
+   "out_before_next_whisper_word_ms": 182.7,
+   "in_before_whisper_word_ms": 398.4,
+   "in_after_prev_whisper_word_end_ms": 120.6,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 244.0,
+   "join_pause_ms": 255.9,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 60,
+   "overlap_ms": null,
+   "removed_s": 0.303,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "so",
+   "next_word": "basically",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 43.32,
+   "src_out": 713.4352,
+   "src_in": 713.5687,
+   "ambiguity_ms": 3.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 28.7,
+   "in_before_onset_ms": 125.8,
+   "out_after_whisper_word_end_ms": 875.2,
+   "out_before_next_whisper_word_ms": 124.8,
+   "in_before_whisper_word_ms": -8.7,
+   "in_after_prev_whisper_word_end_ms": 8.7,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 288.0,
+   "src_pause_before_in_ms": 288.0,
+   "join_pause_ms": 154.5,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 120,
+   "overlap_ms": 0.0,
+   "removed_s": 0.133,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "knowing",
+   "next_word": "knowing",
+   "label": "pause",
+   "picture_offset_ms": 323.6,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 44.339,
+   "src_out": 714.5878,
+   "src_in": 714.9215,
+   "ambiguity_ms": 1.2,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 50.3,
+   "in_before_onset_ms": 122.0,
+   "out_after_whisper_word_end_ms": 587.8,
+   "out_before_next_whisper_word_ms": 851.2,
+   "in_before_whisper_word_ms": 517.5,
+   "in_after_prev_whisper_word_end_ms": 921.5,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 343.0,
+   "src_pause_before_in_ms": 133.0,
+   "join_pause_ms": 172.3,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 120,
+   "overlap_ms": 0.0,
+   "removed_s": 0.334,
+   "reorder": false,
+   "removed_words": "if",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "if",
+   "next_word": "if",
+   "label": "boyd aside",
+   "picture_offset_ms": -28.1,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 45.4789,
+   "src_out": 716.1213,
+   "src_in": 716.335,
+   "ambiguity_ms": 8.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 232.8,
+   "in_before_onset_ms": 63.5,
+   "out_after_whisper_word_end_ms": 921.3,
+   "out_before_next_whisper_word_ms": 317.7,
+   "in_before_whisper_word_ms": 104.0,
+   "in_after_prev_whisper_word_end_ms": 1135.0,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 510.0,
+   "src_pause_before_in_ms": 510.0,
+   "join_pause_ms": 296.3,
+   "curve": "crossfade",
+   "fade_out_ms": null,
+   "fade_in_ms": null,
+   "overlap_ms": 120,
+   "removed_s": 0.214,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "somebody",
+   "next_word": "somebody",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 50.6265,
+   "src_out": 721.5426,
+   "src_in": 722.0826,
+   "ambiguity_ms": 1.0,
+   "inserted_s": 0.173,
+   "out_after_word_end_ms": -38.9,
+   "in_before_onset_ms": 31.9,
+   "out_after_whisper_word_end_ms": 622.6,
+   "out_before_next_whisper_word_ms": 377.4,
+   "in_before_whisper_word_ms": 37.4,
+   "in_after_prev_whisper_word_end_ms": 162.6,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 533.0,
+   "join_pause_ms": 204.9,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 120,
+   "overlap_ms": null,
+   "removed_s": 0.54,
+   "reorder": false,
+   "removed_words": "if",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "$1,500",
+   "next_word": "if",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 52.0793,
+   "src_out": 723.3624,
+   "src_in": 723.7629,
+   "ambiguity_ms": 11.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 335.9,
+   "in_before_onset_ms": -252.4,
+   "out_after_whisper_word_end_ms": 923.4,
+   "out_before_next_whisper_word_ms": 76.6,
+   "in_before_whisper_word_ms": 517.1,
+   "in_after_prev_whisper_word_end_ms": 162.9,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "voiced sound",
+   "src_pause_after_out_ms": 484.0,
+   "join_pause_ms": 335.9,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.4,
+   "reorder": false,
+   "removed_words": "you",
+   "removed_speakers": {
+    "unknown": 1
+   },
+   "last_word": "true",
+   "next_word": "knew",
+   "label": "filler",
+   "picture_offset_ms": 72.8,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 55.4044,
+   "src_out": 727.0879,
+   "src_in": 727.2881,
+   "ambiguity_ms": 39.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 141.4,
+   "in_before_onset_ms": -5.6,
+   "out_after_whisper_word_end_ms": 8.9,
+   "out_before_next_whisper_word_ms": -8.9,
+   "in_before_whisper_word_ms": 150.9,
+   "in_after_prev_whisper_word_end_ms": 89.1,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "voiced sound",
+   "src_pause_after_out_ms": 336.0,
+   "join_pause_ms": 141.4,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.2,
+   "reorder": false,
+   "removed_words": "and",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "and",
+   "next_word": "here's",
+   "label": "filler",
+   "picture_offset_ms": -82.5,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 56.5268,
+   "src_out": 728.4105,
+   "src_in": 728.9777,
+   "ambiguity_ms": 2.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 27.0,
+   "in_before_onset_ms": 133.8,
+   "out_after_whisper_word_end_ms": 570.5,
+   "out_before_next_whisper_word_ms": 429.5,
+   "in_before_whisper_word_ms": 262.3,
+   "in_after_prev_whisper_word_end_ms": 137.7,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 728.0,
+   "src_pause_before_in_ms": 728.0,
+   "join_pause_ms": 160.8,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.567,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "problem",
+   "next_word": "whoever",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 58.2993,
+   "src_out": 730.7502,
+   "src_in": 730.8837,
+   "ambiguity_ms": 5.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 100.7,
+   "in_before_onset_ms": 2.8,
+   "out_after_whisper_word_end_ms": 111.2,
+   "out_before_next_whisper_word_ms": 49.8,
+   "in_before_whisper_word_ms": 36.3,
+   "in_after_prev_whisper_word_end_ms": 83.7,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "voiced sound",
+   "src_pause_after_out_ms": 237.0,
+   "src_pause_before_in_ms": 237.0,
+   "join_pause_ms": 103.5,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 120,
+   "overlap_ms": 0.0,
+   "removed_s": 0.133,
+   "reorder": false,
+   "removed_words": "have",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "have",
+   "next_word": "have",
+   "label": "boyd aside",
+   "picture_offset_ms": 392.7,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 60.0144,
+   "src_out": 732.5987,
+   "src_in": 732.7989,
+   "ambiguity_ms": 2.2,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -35.8,
+   "in_before_onset_ms": 188.6,
+   "out_after_whisper_word_end_ms": 678.7,
+   "out_before_next_whisper_word_ms": 81.3,
+   "in_before_whisper_word_ms": 1.1,
+   "in_after_prev_whisper_word_end_ms": -1.1,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 353.0,
+   "join_pause_ms": 188.6,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.2,
+   "reorder": false,
+   "removed_words": "they",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "listed",
+   "next_word": "they",
+   "label": "boyd aside",
+   "picture_offset_ms": 112.3,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 65.1143,
+   "src_out": 737.8989,
+   "src_in": 738.1324,
+   "ambiguity_ms": 3.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -7.6,
+   "in_before_onset_ms": 172.1,
+   "out_after_whisper_word_end_ms": 579.9,
+   "out_before_next_whisper_word_ms": 141.1,
+   "in_before_whisper_word_ms": 387.6,
+   "in_after_prev_whisper_word_end_ms": 92.4,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 398.0,
+   "join_pause_ms": 172.1,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.234,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "to",
+   "next_word": "you",
+   "label": "pause",
+   "picture_offset_ms": 217.6,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 66.0024,
+   "src_out": 739.0206,
+   "src_in": 739.1541,
+   "ambiguity_ms": 37.5,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 67.1,
+   "in_before_onset_ms": 103.4,
+   "out_after_whisper_word_end_ms": 500.6,
+   "out_before_next_whisper_word_ms": 178.4,
+   "in_before_whisper_word_ms": 44.9,
+   "in_after_prev_whisper_word_end_ms": 634.1,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "breath/noise",
+   "src_pause_after_out_ms": 304.0,
+   "src_pause_before_in_ms": 304.0,
+   "join_pause_ms": 170.5,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.133,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "understand",
+   "next_word": "understand",
+   "label": "pause",
+   "picture_offset_ms": -36.5,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 66.5559,
+   "src_out": 739.7675,
+   "src_in": 739.7476,
+   "ambiguity_ms": 9.2,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 65.0,
+   "in_before_onset_ms": 177.9,
+   "out_after_whisper_word_end_ms": 47.5,
+   "out_before_next_whisper_word_ms": 111.5,
+   "in_before_whisper_word_ms": -27.6,
+   "in_after_prev_whisper_word_end_ms": 27.6,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 223.0,
+   "src_pause_before_in_ms": 223.0,
+   "join_pause_ms": 242.9,
+   "curve": "crossfade",
+   "fade_out_ms": null,
+   "fade_in_ms": null,
+   "overlap_ms": 120,
+   "removed_s": -0.02,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "how",
+   "next_word": "do",
+   "label": "pause",
+   "picture_offset_ms": -590.0,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 73.2338,
+   "src_out": 746.4856,
+   "src_in": 748.3859,
+   "ambiguity_ms": 59.8,
+   "inserted_s": 1.467,
+   "out_after_word_end_ms": -79.9,
+   "in_before_onset_ms": 42.6,
+   "out_after_whisper_word_end_ms": 486.6,
+   "out_before_next_whisper_word_ms": 314.4,
+   "in_before_whisper_word_ms": -25.9,
+   "in_after_prev_whisper_word_end_ms": 25.9,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 238.0,
+   "join_pause_ms": 1509.6,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.9,
+   "reorder": false,
+   "removed_words": "no I don't right now all right does",
+   "removed_speakers": {
+    "defendant": 6,
+    "unknown": 1,
+    "boyd": 1
+   },
+   "last_word": "car",
+   "next_word": "does",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 75.7698,
+   "src_out": 749.4553,
+   "src_in": 752.2337,
+   "ambiguity_ms": 43.2,
+   "inserted_s": 2.144,
+   "out_after_word_end_ms": -31.2,
+   "in_before_onset_ms": -3.2,
+   "out_after_whisper_word_end_ms": 415.3,
+   "out_before_next_whisper_word_ms": 104.7,
+   "in_before_whisper_word_ms": 486.3,
+   "in_after_prev_whisper_word_end_ms": 34.7,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 2144.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 2.778,
+   "reorder": false,
+   "removed_words": "no she doesn't she uh step does oh your",
+   "removed_speakers": {
+    "defendant": 8,
+    "boyd": 1
+   },
+   "last_word": "car",
+   "next_word": "your",
+   "label": "boyd aside",
+   "picture_offset_ms": -261.0,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 79.5371,
+   "src_out": 753.8565,
+   "src_in": 754.11,
+   "ambiguity_ms": 38.8,
+   "inserted_s": 0.153,
+   "out_after_word_end_ms": -1.0,
+   "in_before_onset_ms": -5.5,
+   "out_after_whisper_word_end_ms": 16.5,
+   "out_before_next_whisper_word_ms": -16.5,
+   "in_before_whisper_word_ms": 10.0,
+   "in_after_prev_whisper_word_end_ms": -10.0,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 153.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 60,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 0.254,
+   "reorder": false,
+   "removed_words": "and does",
+   "removed_speakers": {
+    "unknown": 1,
+    "boyd": 1
+   },
+   "last_word": "and",
+   "next_word": "does",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 81.6688,
+   "src_out": 756.0883,
+   "src_in": 757.8882,
+   "ambiguity_ms": 44.8,
+   "inserted_s": 1.366,
+   "out_after_word_end_ms": -45.2,
+   "in_before_onset_ms": 3.3,
+   "out_after_whisper_word_end_ms": 449.3,
+   "out_before_next_whisper_word_ms": 110.7,
+   "in_before_whisper_word_ms": 110.8,
+   "in_after_prev_whisper_word_end_ms": 88.2,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "src_pause_before_in_ms": 438.0,
+   "join_pause_ms": 1369.3,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.8,
+   "reorder": false,
+   "removed_words": "no she doesn't J all right",
+   "removed_speakers": {
+    "unknown": 1,
+    "defendant": 4,
+    "boyd": 1
+   },
+   "last_word": "car",
+   "next_word": "right",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 84.8197,
+   "src_out": 759.673,
+   "src_in": 760.2585,
+   "ambiguity_ms": 59.8,
+   "inserted_s": 0.452,
+   "out_after_word_end_ms": -40.5,
+   "in_before_onset_ms": 84.0,
+   "out_after_whisper_word_end_ms": 313.0,
+   "out_before_next_whisper_word_ms": 687.0,
+   "in_before_whisper_word_ms": 101.5,
+   "in_after_prev_whisper_word_end_ms": 898.5,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 177.0,
+   "join_pause_ms": 536.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 0.585,
+   "reorder": false,
+   "removed_words": "stepfather",
+   "removed_speakers": {
+    "defendant": 1
+   },
+   "last_word": "stepfather",
+   "next_word": "stepfather",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": 665.7,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 88.8372,
+   "src_out": 763.824,
+   "src_in": 764.1928,
+   "ambiguity_ms": 4.8,
+   "inserted_s": 0.169,
+   "out_after_word_end_ms": -43.5,
+   "in_before_onset_ms": 20.7,
+   "out_after_whisper_word_end_ms": 625.0,
+   "out_before_next_whisper_word_ms": 136.0,
+   "in_before_whisper_word_ms": 6.2,
+   "in_after_prev_whisper_word_end_ms": -6.2,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 346.0,
+   "join_pause_ms": 189.7,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 80,
+   "overlap_ms": null,
+   "removed_s": 0.369,
+   "reorder": false,
+   "removed_words": "and",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "car",
+   "next_word": "and",
+   "label": "filler",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 89.7422,
+   "src_out": 764.9691,
+   "src_in": 764.9892,
+   "ambiguity_ms": 2.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 38.6,
+   "in_before_onset_ms": 221.3,
+   "out_after_whisper_word_end_ms": 9.1,
+   "out_before_next_whisper_word_ms": -9.1,
+   "in_before_whisper_word_ms": -29.2,
+   "in_after_prev_whisper_word_end_ms": 29.2,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 280.0,
+   "src_pause_before_in_ms": 280.0,
+   "join_pause_ms": 259.9,
+   "curve": "crossfade",
+   "fade_out_ms": null,
+   "fade_in_ms": null,
+   "overlap_ms": 80,
+   "removed_s": 0.02,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "oh",
+   "next_word": "say",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 90.4287,
+   "src_out": 765.7158,
+   "src_in": 765.8159,
+   "ambiguity_ms": 3.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 126.3,
+   "in_before_onset_ms": 52.6,
+   "out_after_whisper_word_end_ms": 155.8,
+   "out_before_next_whisper_word_ms": 244.2,
+   "in_before_whisper_word_ms": 144.1,
+   "in_after_prev_whisper_word_end_ms": 255.9,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 279.0,
+   "src_pause_before_in_ms": 279.0,
+   "join_pause_ms": 178.9,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 120,
+   "overlap_ms": 0.0,
+   "removed_s": 0.1,
+   "reorder": false,
+   "removed_words": "somebody",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "somebody",
+   "next_word": "somebody",
+   "label": "boyd aside",
+   "picture_offset_ms": 395.4,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 94.6388,
+   "src_out": 770.0259,
+   "src_in": 770.1261,
+   "ambiguity_ms": 4.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 91.4,
+   "in_before_onset_ms": 161.4,
+   "out_after_whisper_word_end_ms": -14.1,
+   "out_before_next_whisper_word_ms": 14.1,
+   "in_before_whisper_word_ms": 113.9,
+   "in_after_prev_whisper_word_end_ms": 86.1,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 353.0,
+   "src_pause_before_in_ms": 353.0,
+   "join_pause_ms": 252.8,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.1,
+   "reorder": false,
+   "removed_words": "then",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "then",
+   "next_word": "then",
+   "label": "boyd aside",
+   "picture_offset_ms": 89.2,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 97.1253,
+   "src_out": 772.6725,
+   "src_in": 772.7527,
+   "ambiguity_ms": 5.5,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 229.0,
+   "in_before_onset_ms": 24.8,
+   "out_after_whisper_word_end_ms": 152.5,
+   "out_before_next_whisper_word_ms": 86.5,
+   "in_before_whisper_word_ms": 6.3,
+   "in_after_prev_whisper_word_end_ms": -6.3,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 334.0,
+   "src_pause_before_in_ms": 334.0,
+   "join_pause_ms": 253.8,
+   "curve": "crossfade",
+   "fade_out_ms": null,
+   "fade_in_ms": null,
+   "overlap_ms": 120,
+   "removed_s": 0.08,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "no",
+   "next_word": "no",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 98.9584,
+   "src_out": 774.6458,
+   "src_in": 775.8403,
+   "ambiguity_ms": 34.8,
+   "inserted_s": 0.227,
+   "out_after_word_end_ms": -64.7,
+   "in_before_onset_ms": -4.8,
+   "out_after_whisper_word_end_ms": 805.8,
+   "out_before_next_whisper_word_ms": 154.2,
+   "in_before_whisper_word_ms": 199.7,
+   "in_after_prev_whisper_word_end_ms": 40.3,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 227.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.194,
+   "reorder": false,
+   "removed_words": "title",
+   "removed_speakers": {
+    "unknown": 1
+   },
+   "last_word": "a",
+   "next_word": "title",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 100.8473,
+   "src_out": 777.5024,
+   "src_in": 779.7615,
+   "ambiguity_ms": 34.5,
+   "inserted_s": 1.892,
+   "out_after_word_end_ms": -77.1,
+   "in_before_onset_ms": -279.0,
+   "out_after_whisper_word_end_ms": 22.4,
+   "out_before_next_whisper_word_ms": -22.4,
+   "in_before_whisper_word_ms": 38.5,
+   "in_after_prev_whisper_word_end_ms": 201.5,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 1892.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 2.259,
+   "reorder": false,
+   "removed_words": "but hey I got a great deal you see",
+   "removed_speakers": {
+    "boyd": 7,
+    "defendant": 2
+   },
+   "last_word": "but",
+   "next_word": "see",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 103.5721,
+   "src_out": 780.5942,
+   "src_in": 781.144,
+   "ambiguity_ms": 1.0,
+   "inserted_s": 0.183,
+   "out_after_word_end_ms": -107.3,
+   "in_before_onset_ms": -5.5,
+   "out_after_whisper_word_end_ms": 674.2,
+   "out_before_next_whisper_word_ms": 2525.8,
+   "in_before_whisper_word_ms": 1976.0,
+   "in_after_prev_whisper_word_end_ms": 24.0,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 183.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 50,
+   "overlap_ms": null,
+   "removed_s": 0.55,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "we're",
+   "next_word": "we're",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 104.4144,
+   "src_out": 781.8035,
+   "src_in": 818.2371,
+   "ambiguity_ms": 31.5,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -8.0,
+   "in_before_onset_ms": -20.6,
+   "out_after_whisper_word_end_ms": 683.5,
+   "out_before_next_whisper_word_ms": 1316.5,
+   "in_before_whisper_word_ms": 81.9,
+   "in_after_prev_whisper_word_end_ms": 38.1,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 0.0,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 36.434,
+   "reorder": false,
+   "removed_words": "going is there an amount to pay for the complainant I guess it's amount for use and I'm sure they want their card detailed because somebody's been in it so if they want it detailed let the court know and you're going to pay for that detailing just and guess what if you want a good detailing it's about 800 but since she probably wants to fumigate and everything else because who knows been in her seat they there may be more all right there's",
+   "removed_speakers": {
+    "boyd": 79,
+    "defendant": 5,
+    "unknown": 1
+   },
+   "last_word": "we're",
+   "next_word": "there's",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 107.4797,
+   "src_out": 821.3624,
+   "src_in": 821.4759,
+   "ambiguity_ms": 4.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 240.9,
+   "in_before_onset_ms": 46.6,
+   "out_after_whisper_word_end_ms": 82.4,
+   "out_before_next_whisper_word_ms": 197.6,
+   "in_before_whisper_word_ms": 84.1,
+   "in_after_prev_whisper_word_end_ms": 195.9,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 401.0,
+   "src_pause_before_in_ms": 401.0,
+   "join_pause_ms": 287.5,
+   "curve": "crossfade",
+   "fade_out_ms": null,
+   "fade_in_ms": null,
+   "overlap_ms": 120,
+   "removed_s": 0.114,
+   "reorder": false,
+   "removed_words": "thank",
+   "removed_speakers": {
+    "defendant": 1
+   },
+   "last_word": "thank",
+   "next_word": "thank",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": 394.7,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 107.8765,
+   "src_out": 821.9327,
+   "src_in": 822.7335,
+   "ambiguity_ms": 56.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -34.8,
+   "in_before_onset_ms": 143.0,
+   "out_after_whisper_word_end_ms": 372.7,
+   "out_before_next_whisper_word_ms": 627.3,
+   "in_before_whisper_word_ms": 106.5,
+   "in_after_prev_whisper_word_end_ms": 173.5,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 909.0,
+   "join_pause_ms": 143.0,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.801,
+   "reorder": false,
+   "removed_words": "you three",
+   "removed_speakers": {
+    "defendant": 2
+   },
+   "last_word": "you",
+   "next_word": "three",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": -2.1,
+   "picture_kind": "sync"
+  },
+  {
+   "short_t": 110.0801,
+   "src_out": 824.9372,
+   "src_in": 826.1383,
+   "ambiguity_ms": 11.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 53.7,
+   "in_before_onset_ms": 102.2,
+   "out_after_whisper_word_end_ms": 577.2,
+   "out_before_next_whisper_word_ms": 22.8,
+   "in_before_whisper_word_ms": 60.7,
+   "in_after_prev_whisper_word_end_ms": 178.3,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 1357.0,
+   "src_pause_before_in_ms": 1357.0,
+   "join_pause_ms": 155.9,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 1.201,
+   "reorder": false,
+   "removed_words": "adjudication there's",
+   "removed_speakers": {
+    "defendant": 1,
+    "boyd": 1
+   },
+   "last_word": "adjudication",
+   "next_word": "there's",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 112.2874,
+   "src_out": 828.3456,
+   "src_in": 924.9795,
+   "ambiguity_ms": 2.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -53.9,
+   "in_before_onset_ms": 133.0,
+   "out_after_whisper_word_end_ms": 865.6,
+   "out_before_next_whisper_word_ms": 1093.4,
+   "in_before_whisper_word_ms": -19.5,
+   "in_after_prev_whisper_word_end_ms": 19.5,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 522.0,
+   "join_pause_ms": 133.0,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 96.634,
+   "reorder": false,
+   "removed_words": "any to Francis party h rty y 120 hours of community service restitution I'll order parenting classes once he completes that uh community service hours will be deemed satisfied there's to be regular reporting by Zoom or in person there's to be random regular uas a tap evaluation out of custody uh follow recommendations proof of employment within 30 days no employment as a home health care provider or with minors Bill visits one time per month for five months and then at probation's discretion uh probation is there anything else is there anything else you need from the court to be successful did you review the document entitled trial court certification of defendants rights to appeal with your attorney did you understand it and did you sign it because this is a plea bargain agreement because I followed your plea bargain agreement and because you wave your right to appeal you do not have the Court's permission to appeal do you understand sure all right we can go the record here's the thing sometimes probation will ask for a theft course here's my theft course tailored to your unauthorized use",
+   "removed_speakers": {
+    "boyd": 166,
+    "defendant": 17,
+    "unknown": 4
+   },
+   "last_word": "if",
+   "next_word": "use",
+   "label": "second exchange skipped",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 113.2527,
+   "src_out": 925.9447,
+   "src_in": 926.2347,
+   "ambiguity_ms": 36.8,
+   "inserted_s": 0.223,
+   "out_after_word_end_ms": -17.8,
+   "in_before_onset_ms": -2.2,
+   "out_after_whisper_word_end_ms": 704.7,
+   "out_before_next_whisper_word_ms": 95.3,
+   "in_before_whisper_word_ms": 125.3,
+   "in_after_prev_whisper_word_end_ms": 194.7,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 223.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 30,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 0.29,
+   "reorder": false,
+   "removed_words": "drive",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "not",
+   "next_word": "drive",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 115.9377,
+   "src_out": 928.6965,
+   "src_in": 928.9967,
+   "ambiguity_ms": 4.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 65.0,
+   "in_before_onset_ms": 119.8,
+   "out_after_whisper_word_end_ms": 817.5,
+   "out_before_next_whisper_word_ms": 143.5,
+   "in_before_whisper_word_ms": 82.3,
+   "in_after_prev_whisper_word_end_ms": 156.7,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 485.0,
+   "src_pause_before_in_ms": 485.0,
+   "join_pause_ms": 184.8,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.3,
+   "reorder": false,
+   "removed_words": "do",
+   "removed_speakers": {
+    "unknown": 1
+   },
+   "last_word": "yours",
+   "next_word": "do",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 123.95,
+   "src_out": 937.0091,
+   "src_in": 938.0417,
+   "ambiguity_ms": 21.8,
+   "inserted_s": 0.799,
+   "out_after_word_end_ms": -393.4,
+   "in_before_onset_ms": -263.2,
+   "out_after_whisper_word_end_ms": 169.1,
+   "out_before_next_whisper_word_ms": 510.9,
+   "in_before_whisper_word_ms": 37.3,
+   "in_after_prev_whisper_word_end_ms": 521.7,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 799.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.033,
+   "reorder": false,
+   "removed_words": "understand sure",
+   "removed_speakers": {
+    "boyd": 1,
+    "defendant": 1
+   },
+   "last_word": "understand",
+   "next_word": "sure",
+   "label": "boyd aside",
+   "picture_offset_ms": -193.0,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 127.3027,
+   "src_out": 940.5953,
+   "src_in": 940.7288,
+   "ambiguity_ms": 3.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -8.2,
+   "in_before_onset_ms": 153.7,
+   "out_after_whisper_word_end_ms": -4.7,
+   "out_before_next_whisper_word_ms": 4.7,
+   "in_before_whisper_word_ms": 30.2,
+   "in_after_prev_whisper_word_end_ms": 128.8,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 279.0,
+   "join_pause_ms": 153.7,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.133,
+   "reorder": false,
+   "removed_words": "if",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "if",
+   "next_word": "if",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 129.3485,
+   "src_out": 942.7746,
+   "src_in": 942.8414,
+   "ambiguity_ms": 4.2,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 137.1,
+   "in_before_onset_ms": 76.1,
+   "out_after_whisper_word_end_ms": 94.6,
+   "out_before_next_whisper_word_ms": 65.4,
+   "in_before_whisper_word_ms": -1.4,
+   "in_after_prev_whisper_word_end_ms": 1.4,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 280.0,
+   "src_pause_before_in_ms": 280.0,
+   "join_pause_ms": 213.2,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 120,
+   "overlap_ms": 0.0,
+   "removed_s": 0.067,
+   "reorder": false,
+   "removed_words": "and",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "and",
+   "next_word": "and",
+   "label": "filler",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 131.7278,
+   "src_out": 945.2206,
+   "src_in": 947.1091,
+   "ambiguity_ms": 37.0,
+   "inserted_s": 1.488,
+   "out_after_word_end_ms": -29.9,
+   "in_before_onset_ms": -4.6,
+   "out_after_whisper_word_end_ms": 60.6,
+   "out_before_next_whisper_word_ms": 98.4,
+   "in_before_whisper_word_ms": 170.9,
+   "in_after_prev_whisper_word_end_ms": 30.1,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 1488.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.888,
+   "reorder": false,
+   "removed_words": "they're gonna have an issue we had",
+   "removed_speakers": {
+    "unknown": 2,
+    "boyd": 5
+   },
+   "last_word": "they're",
+   "next_word": "had",
+   "label": "boyd aside",
+   "picture_offset_ms": 370.8,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 135.4646,
+   "src_out": 949.3579,
+   "src_in": 950.5579,
+   "ambiguity_ms": 36.0,
+   "inserted_s": 0.266,
+   "out_after_word_end_ms": -128.6,
+   "in_before_onset_ms": -7.4,
+   "out_after_whisper_word_end_ms": 77.9,
+   "out_before_next_whisper_word_ms": 922.1,
+   "in_before_whisper_word_ms": 42.1,
+   "in_after_prev_whisper_word_end_ms": 277.9,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 266.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.2,
+   "reorder": false,
+   "removed_words": "about a",
+   "removed_speakers": {
+    "defendant": 1,
+    "unknown": 1
+   },
+   "last_word": "about",
+   "next_word": "a",
+   "label": "crosstalk/mixed",
+   "picture_offset_ms": 204.3,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 136.4071,
+   "src_out": 951.2346,
+   "src_in": 951.5683,
+   "ambiguity_ms": 1.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -38.9,
+   "in_before_onset_ms": 153.2,
+   "out_after_whisper_word_end_ms": 634.6,
+   "out_before_next_whisper_word_ms": 165.4,
+   "in_before_whisper_word_ms": 111.7,
+   "in_after_prev_whisper_word_end_ms": 168.3,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 448.0,
+   "join_pause_ms": 153.2,
+   "curve": "sequential",
+   "fade_out_ms": 2,
+   "fade_in_ms": 40,
+   "overlap_ms": 0.0,
+   "removed_s": 0.334,
+   "reorder": false,
+   "removed_words": "ended",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "guy",
+   "next_word": "ended",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 137.7467,
+   "src_out": 952.9079,
+   "src_in": 952.9746,
+   "ambiguity_ms": 3.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -66.6,
+   "in_before_onset_ms": 167.9,
+   "out_after_whisper_word_end_ms": 28.9,
+   "out_before_next_whisper_word_ms": -28.9,
+   "in_before_whisper_word_ms": 144.4,
+   "in_after_prev_whisper_word_end_ms": 95.6,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "breath/noise",
+   "src_pause_before_in_ms": 168.0,
+   "join_pause_ms": 167.9,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.067,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "he",
+   "next_word": "he",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 139.2549,
+   "src_out": 954.4828,
+   "src_in": 954.5495,
+   "ambiguity_ms": 4.2,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -6.7,
+   "in_before_onset_ms": 180.0,
+   "out_after_whisper_word_end_ms": 2.8,
+   "out_before_next_whisper_word_ms": -2.8,
+   "in_before_whisper_word_ms": 170.5,
+   "in_after_prev_whisper_word_end_ms": 69.5,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 240.0,
+   "join_pause_ms": 180.0,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.067,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "cuz",
+   "next_word": "cuz",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 141.1071,
+   "src_out": 956.4018,
+   "src_in": 956.5018,
+   "ambiguity_ms": 4.5,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -10.7,
+   "in_before_onset_ms": 187.7,
+   "out_after_whisper_word_end_ms": 681.8,
+   "out_before_next_whisper_word_ms": 37.2,
+   "in_before_whisper_word_ms": 338.2,
+   "in_after_prev_whisper_word_end_ms": 62.8,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 277.0,
+   "join_pause_ms": 187.7,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.1,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "someone",
+   "next_word": "someone",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 142.7981,
+   "src_out": 958.1928,
+   "src_in": 958.2596,
+   "ambiguity_ms": 3.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -12.7,
+   "in_before_onset_ms": 179.9,
+   "out_after_whisper_word_end_ms": 832.8,
+   "out_before_next_whisper_word_ms": 126.2,
+   "in_before_whisper_word_ms": 59.4,
+   "in_after_prev_whisper_word_end_ms": 899.6,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 234.0,
+   "join_pause_ms": 179.9,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.067,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "vehicle",
+   "next_word": "vehicle",
+   "label": "pause",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 144.2144,
+   "src_out": 959.6759,
+   "src_in": 960.0763,
+   "ambiguity_ms": 2.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 66.4,
+   "in_before_onset_ms": 131.2,
+   "out_after_whisper_word_end_ms": 755.9,
+   "out_before_next_whisper_word_ms": 244.1,
+   "in_before_whisper_word_ms": 42.7,
+   "in_after_prev_whisper_word_end_ms": 156.3,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 598.0,
+   "src_pause_before_in_ms": 598.0,
+   "join_pause_ms": 197.6,
+   "curve": "sequential",
+   "fade_out_ms": 120,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.4,
+   "reorder": false,
+   "removed_words": "and",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "stolen",
+   "next_word": "and",
+   "label": "filler",
+   "picture_offset_ms": 196.5,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 146.7058,
+   "src_out": 962.5676,
+   "src_in": 963.2404,
+   "ambiguity_ms": 4.8,
+   "inserted_s": 0.172,
+   "out_after_word_end_ms": -76.9,
+   "in_before_onset_ms": 30.1,
+   "out_after_whisper_word_end_ms": 568.6,
+   "out_before_next_whisper_word_ms": 431.4,
+   "in_before_whisper_word_ms": 279.6,
+   "in_after_prev_whisper_word_end_ms": 241.4,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 626.0,
+   "join_pause_ms": 202.1,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 120,
+   "fade_in_ms": 80,
+   "overlap_ms": null,
+   "removed_s": 0.673,
+   "reorder": false,
+   "removed_words": "you",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "vehicle",
+   "next_word": "you",
+   "label": "filler",
+   "picture_offset_ms": 374.5,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 147.7185,
+   "src_out": 964.0808,
+   "src_in": 964.1809,
+   "ambiguity_ms": 1.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 58.3,
+   "in_before_onset_ms": 146.6,
+   "out_after_whisper_word_end_ms": 560.8,
+   "out_before_next_whisper_word_ms": 439.2,
+   "in_before_whisper_word_ms": 339.1,
+   "in_after_prev_whisper_word_end_ms": 660.9,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 305.0,
+   "src_pause_before_in_ms": 305.0,
+   "join_pause_ms": 204.9,
+   "curve": "sequential",
+   "fade_out_ms": 2,
+   "fade_in_ms": 40,
+   "overlap_ms": 0.0,
+   "removed_s": 0.1,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "understand",
+   "next_word": "understand",
+   "label": "pause",
+   "picture_offset_ms": 29.1,
+   "picture_kind": "J (audio leads)"
+  }
+ ],
+ "ending": {
+  "last_source_audio_s": 149.0692,
+  "video_end_s": 149.374,
+  "last_word": "you.",
+  "last_word_end_s": 149.1,
+  "video_end_after_last_word_ms": 274,
+  "picture_change_after_last_word_s": 148.949
+ },
+ "picture": {
+  "zooms": [],
+  "layouts": [
+   {
+    "t": 0.0,
+    "dividers_pct": []
+   }
+  ],
+  "holds": [
+   {
+    "t0": 34.6346,
+    "t1": 35.035000000000004
+   }
+  ],
+  "picture_only_cuts": [
+   62.1955,
+   148.9488
+  ],
+  "fps": 29.97002997002997,
+  "size": [
+   720,
+   1280
+  ]
+ },
+ "captions": {
+  "band_rows_pct": [
+   27,
+   80
+  ],
+  "on_fraction": 0.9964245810055866,
+  "words_per_card_median": 3.0,
+  "highlight_events_per_word": 0.08
+ },
+ "sound": {
+  "lufs_i": -12.3,
+  "lra": 3.1,
+  "true_peak_dbfs": -0.9
+ },
+ "residual_under_speech_db": -13.2,
+ "nonsource": [
+  {
+   "t0": 8.2,
+   "t1": 8.84,
+   "rms_dbfs": -13.2
+  },
+  {
+   "t0": 21.34,
+   "t1": 23.5,
+   "rms_dbfs": -14.7
+  },
+  {
+   "t0": 25.49,
+   "t1": 25.75,
+   "rms_dbfs": -47.8
+  },
+  {
+   "t0": 39.69,
+   "t1": 39.93,
+   "rms_dbfs": -42.8
+  },
+  {
+   "t0": 50.63,
+   "t1": 50.8,
+   "rms_dbfs": -43.9
+  },
+  {
+   "t0": 73.23,
+   "t1": 74.7,
+   "rms_dbfs": -19.3
+  },
+  {
+   "t0": 75.77,
+   "t1": 77.91,
+   "rms_dbfs": -18.3
+  },
+  {
+   "t0": 81.67,
+   "t1": 83.03,
+   "rms_dbfs": -24.7
+  },
+  {
+   "t0": 84.82,
+   "t1": 85.25,
+   "rms_dbfs": -42.9
+  },
+  {
+   "t0": 88.84,
+   "t1": 89.01,
+   "rms_dbfs": -49.3
+  },
+  {
+   "t0": 98.96,
+   "t1": 99.19,
+   "rms_dbfs": -46.8
+  },
+  {
+   "t0": 100.85,
+   "t1": 102.74,
+   "rms_dbfs": -13.1
+  },
+  {
+   "t0": 103.57,
+   "t1": 103.75,
+   "rms_dbfs": -51.4
+  },
+  {
+   "t0": 113.25,
+   "t1": 113.48,
+   "rms_dbfs": -54.6
+  },
+  {
+   "t0": 123.95,
+   "t1": 124.75,
+   "rms_dbfs": -19.0
+  },
+  {
+   "t0": 131.73,
+   "t1": 133.22,
+   "rms_dbfs": -13.6
+  },
+  {
+   "t0": 135.46,
+   "t1": 135.73,
+   "rms_dbfs": -47.9
+  },
+  {
+   "t0": 146.71,
+   "t1": 146.88,
+   "rms_dbfs": -43.4
+  }
+ ],
+ "lines": [
+  {
+   "t0": 646.639,
+   "t1": 648.0,
+   "speaker": "defendant",
+   "text": "I didn't I wasn't thinking",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 648.0,
+   "t1": 648.759,
+   "speaker": "boyd",
+   "text": "I'm sorry what I",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 648.759,
+   "t1": 649.0,
+   "speaker": "unknown",
+   "text": "wasn't",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 649.0,
+   "t1": 650.079,
+   "speaker": "defendant",
+   "text": "thinking I was just",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 650.079,
+   "t1": 650.24,
+   "speaker": "unknown",
+   "text": "no",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 650.24,
+   "t1": 653.4,
+   "speaker": "boyd",
+   "text": "you didn't ask for a title because you knew there was an issue with it",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 15
+  },
+  {
+   "t0": 653.4,
+   "t1": 653.56,
+   "speaker": "unknown",
+   "text": "it's",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 653.56,
+   "t1": 661.16,
+   "speaker": "boyd",
+   "text": "sort of like if somebody if I see somebody with a Lamborghini and they come up to me and tell me",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 21
+  },
+  {
+   "t0": 661.16,
+   "t1": 661.639,
+   "speaker": "defendant",
+   "text": "oh",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 661.639,
+   "t1": 665.48,
+   "speaker": "boyd",
+   "text": "if you give us $10,000 for this Lamborghini we'll sell it to you",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 13
+  },
+  {
+   "t0": 665.48,
+   "t1": 665.8,
+   "speaker": "defendant",
+   "text": "I know",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 665.8,
+   "t1": 674.84,
+   "speaker": "boyd",
+   "text": "that Lamborghini is worth more than $10,000 it's running well there's not a problem I open I open the hood and the engines there everything's great",
+   "status": "partial",
+   "kept_words": 25,
+   "words": 26
+  },
+  {
+   "t0": 674.84,
+   "t1": 675.0,
+   "speaker": "defendant",
+   "text": "and",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 675.0,
+   "t1": 681.639,
+   "speaker": "boyd",
+   "text": "I give them that $110,000 if I think it's a legitimate sale the first thing I'm going to want to know is",
+   "status": "partial",
+   "kept_words": 21,
+   "words": 22
+  },
+  {
+   "t0": 681.639,
+   "t1": 682.079,
+   "speaker": "unknown",
+   "text": "hey",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 682.079,
+   "t1": 687.759,
+   "speaker": "boyd",
+   "text": "I need the title or something because I got to get insurance on this vehicle did you get insurance on this vehicle",
+   "status": "partial",
+   "kept_words": 21,
+   "words": 22
+  },
+  {
+   "t0": 687.759,
+   "t1": 688.0,
+   "speaker": "unknown",
+   "text": "no",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 688.0,
+   "t1": 688.48,
+   "speaker": "defendant",
+   "text": "no",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 688.48,
+   "t1": 688.759,
+   "speaker": "unknown",
+   "text": "how long",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 688.759,
+   "t1": 690.52,
+   "speaker": "boyd",
+   "text": "did you have this vehicle",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 690.52,
+   "t1": 691.759,
+   "speaker": "defendant",
+   "text": "almost two weeks did",
+   "status": "partial",
+   "kept_words": 3,
+   "words": 4
+  },
+  {
+   "t0": 691.759,
+   "t1": 694.319,
+   "speaker": "boyd",
+   "text": "you open up the glove compartment",
+   "status": "kept",
+   "kept_words": 6,
+   "words": 6
+  },
+  {
+   "t0": 694.319,
+   "t1": 695.28,
+   "speaker": "defendant",
+   "text": "no ma'am so",
+   "status": "partial",
+   "kept_words": 2,
+   "words": 3
+  },
+  {
+   "t0": 695.28,
+   "t1": 696.96,
+   "speaker": "boyd",
+   "text": "you didn't put insurance on the vehicle",
+   "status": "kept",
+   "kept_words": 7,
+   "words": 7
+  },
+  {
+   "t0": 696.96,
+   "t1": 697.48,
+   "speaker": "unknown",
+   "text": "no",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 697.48,
+   "t1": 697.92,
+   "speaker": "defendant",
+   "text": "so you're just",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 697.92,
+   "t1": 700.56,
+   "speaker": "boyd",
+   "text": "driving around in the vehicle with no",
+   "status": "kept",
+   "kept_words": 7,
+   "words": 7
+  },
+  {
+   "t0": 700.639,
+   "t1": 701.8,
+   "speaker": "defendant",
+   "text": "insurance when",
+   "status": "partial",
+   "kept_words": 1,
+   "words": 2
+  },
+  {
+   "t0": 701.8,
+   "t1": 705.319,
+   "speaker": "boyd",
+   "text": "your mother turned over the vehic her vehicle to you",
+   "status": "kept",
+   "kept_words": 10,
+   "words": 10
+  },
+  {
+   "t0": 705.319,
+   "t1": 705.52,
+   "speaker": "unknown",
+   "text": "and you",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 705.52,
+   "t1": 708.36,
+   "speaker": "boyd",
+   "text": "got the title from it did you have insurance on that",
+   "status": "partial",
+   "kept_words": 10,
+   "words": 11
+  },
+  {
+   "t0": 708.36,
+   "t1": 709.079,
+   "speaker": "defendant",
+   "text": "no",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 709.079,
+   "t1": 722.439,
+   "speaker": "boyd",
+   "text": "so basically this whole thing about you not knowing that if somebody uh gave you a $20,000 for a $220,000 car for $1,500 if that's",
+   "status": "partial",
+   "kept_words": 24,
+   "words": 25
+  },
+  {
+   "t0": 722.439,
+   "t1": 723.6,
+   "speaker": "unknown",
+   "text": "true you",
+   "status": "partial",
+   "kept_words": 1,
+   "words": 2
+  },
+  {
+   "t0": 723.6,
+   "t1": 739.199,
+   "speaker": "boyd",
+   "text": "knew that the car was stolen you knew there was an issue and here's the problem whoever that car belongs to they have the complainant's name listed they didn't want anybody else driving their vehicle some complete stranger that they didn't give permission to you understand",
+   "status": "partial",
+   "kept_words": 43,
+   "words": 46
+  },
+  {
+   "t0": 739.199,
+   "t1": 739.72,
+   "speaker": "defendant",
+   "text": "I do",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 739.72,
+   "t1": 740.8,
+   "speaker": "boyd",
+   "text": "how old do you have",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 740.8,
+   "t1": 742.04,
+   "speaker": "defendant",
+   "text": "children how old",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 742.04,
+   "t1": 742.759,
+   "speaker": "boyd",
+   "text": "are they two",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 742.759,
+   "t1": 743.48,
+   "speaker": "defendant",
+   "text": "and one",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 743.48,
+   "t1": 744.92,
+   "speaker": "boyd",
+   "text": "two and one",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 744.92,
+   "t1": 745.04,
+   "speaker": "unknown",
+   "text": "how",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 745.04,
+   "t1": 746.8,
+   "speaker": "boyd",
+   "text": "would you do you have a car",
+   "status": "kept",
+   "kept_words": 7,
+   "words": 7
+  },
+  {
+   "t0": 746.8,
+   "t1": 747.8,
+   "speaker": "defendant",
+   "text": "no I don't right now all",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 6
+  },
+  {
+   "t0": 747.8,
+   "t1": 748.199,
+   "speaker": "unknown",
+   "text": "right",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 748.199,
+   "t1": 749.56,
+   "speaker": "boyd",
+   "text": "does your mom have a car car",
+   "status": "partial",
+   "kept_words": 6,
+   "words": 7
+  },
+  {
+   "t0": 749.56,
+   "t1": 752.04,
+   "speaker": "defendant",
+   "text": "no she doesn't she uh step does oh",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 8
+  },
+  {
+   "t0": 752.04,
+   "t1": 753.28,
+   "speaker": "boyd",
+   "text": "your stepfather has a car",
+   "status": "partial",
+   "kept_words": 4,
+   "words": 5
+  },
+  {
+   "t0": 753.28,
+   "t1": 753.84,
+   "speaker": "defendant",
+   "text": "yes",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 753.84,
+   "t1": 753.96,
+   "speaker": "unknown",
+   "text": "and",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 753.96,
+   "t1": 756.199,
+   "speaker": "boyd",
+   "text": "does your mom use the stepdad's car",
+   "status": "partial",
+   "kept_words": 6,
+   "words": 7
+  },
+  {
+   "t0": 756.199,
+   "t1": 756.52,
+   "speaker": "unknown",
+   "text": "no",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 756.52,
+   "t1": 757.8,
+   "speaker": "defendant",
+   "text": "she doesn't J all",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 757.8,
+   "t1": 759.36,
+   "speaker": "boyd",
+   "text": "right so do you love your",
+   "status": "kept",
+   "kept_words": 6,
+   "words": 6
+  },
+  {
+   "t0": 759.36,
+   "t1": 760.72,
+   "speaker": "defendant",
+   "text": "stepfather I do how",
+   "status": "partial",
+   "kept_words": 3,
+   "words": 4
+  },
+  {
+   "t0": 760.72,
+   "t1": 760.96,
+   "speaker": "unknown",
+   "text": "would you",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 760.96,
+   "t1": 774.8,
+   "speaker": "boyd",
+   "text": "feel if somebody like you were to take his car and say oh somebody offered me his car for $200 and they take it for $200 then they stand before a judge and they say no I didn't get I didn't get a",
+   "status": "partial",
+   "kept_words": 41,
+   "words": 43
+  },
+  {
+   "t0": 774.8,
+   "t1": 775.8,
+   "speaker": "unknown",
+   "text": "title",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 775.8,
+   "t1": 779.48,
+   "speaker": "boyd",
+   "text": "uh didn't get it insured but hey I got a great deal",
+   "status": "partial",
+   "kept_words": 5,
+   "words": 12
+  },
+  {
+   "t0": 779.48,
+   "t1": 779.8,
+   "speaker": "defendant",
+   "text": "you see",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 779.8,
+   "t1": 781.12,
+   "speaker": "boyd",
+   "text": "where we're",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 783.12,
+   "t1": 787.439,
+   "speaker": "boyd",
+   "text": "going is there an amount to pay for the complainant",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 10
+  },
+  {
+   "t0": 787.439,
+   "t1": 787.52,
+   "speaker": "defendant",
+   "text": "I",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 787.52,
+   "t1": 789.44,
+   "speaker": "boyd",
+   "text": "guess it's amount for",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 795.439,
+   "t1": 796.439,
+   "speaker": "defendant",
+   "text": "use",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 796.439,
+   "t1": 803.36,
+   "speaker": "boyd",
+   "text": "and I'm sure they want their card detailed because somebody's been in it so if they want it detailed",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 19
+  },
+  {
+   "t0": 803.36,
+   "t1": 803.6,
+   "speaker": "defendant",
+   "text": "let",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 803.6,
+   "t1": 806.199,
+   "speaker": "boyd",
+   "text": "the court know and you're going to pay for that detailing",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 11
+  },
+  {
+   "t0": 806.199,
+   "t1": 807.04,
+   "speaker": "defendant",
+   "text": "just",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 807.04,
+   "t1": 816.36,
+   "speaker": "boyd",
+   "text": "and guess what if you want a good detailing it's about 800 but since she probably wants to fumigate and everything else because who knows been in her seat they there may be",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 33
+  },
+  {
+   "t0": 816.36,
+   "t1": 817.36,
+   "speaker": "defendant",
+   "text": "more",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 817.36,
+   "t1": 817.56,
+   "speaker": "unknown",
+   "text": "all",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 817.56,
+   "t1": 821.28,
+   "speaker": "boyd",
+   "text": "right there's a $500 fine that would be probated",
+   "status": "partial",
+   "kept_words": 7,
+   "words": 9
+  },
+  {
+   "t0": 821.28,
+   "t1": 822.84,
+   "speaker": "defendant",
+   "text": "thank you three",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 822.84,
+   "t1": 824.36,
+   "speaker": "boyd",
+   "text": "years deferred",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 824.96,
+   "t1": 825.96,
+   "speaker": "defendant",
+   "text": "adjudication",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 825.96,
+   "t1": 828.68,
+   "speaker": "boyd",
+   "text": "there's to be restitution if",
+   "status": "partial",
+   "kept_words": 4,
+   "words": 5
+  },
+  {
+   "t0": 829.439,
+   "t1": 831.639,
+   "speaker": "boyd",
+   "text": "any to",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 832.4,
+   "t1": 835.44,
+   "speaker": "boyd",
+   "text": "Francis party h rty",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 836.24,
+   "t1": 850.199,
+   "speaker": "boyd",
+   "text": "y 120 hours of community service restitution I'll order parenting classes once he completes that uh community service hours will be deemed satisfied there's to be regular reporting by Zoom",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 30
+  },
+  {
+   "t0": 850.199,
+   "t1": 850.439,
+   "speaker": "defendant",
+   "text": "or",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 850.439,
+   "t1": 851.04,
+   "speaker": "boyd",
+   "text": "in",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 851.04,
+   "t1": 852.04,
+   "speaker": "defendant",
+   "text": "person",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 852.04,
+   "t1": 855.399,
+   "speaker": "boyd",
+   "text": "there's to be random regular",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 856.84,
+   "t1": 858.04,
+   "speaker": "defendant",
+   "text": "uas a",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 858.04,
+   "t1": 860.92,
+   "speaker": "boyd",
+   "text": "tap evaluation out of custody",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 860.92,
+   "t1": 861.079,
+   "speaker": "defendant",
+   "text": "uh",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 861.079,
+   "t1": 862.279,
+   "speaker": "boyd",
+   "text": "follow",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 864.6,
+   "t1": 865.879,
+   "speaker": "defendant",
+   "text": "recommendations proof",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 865.879,
+   "t1": 867.32,
+   "speaker": "boyd",
+   "text": "of employment",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 869.639,
+   "t1": 875.24,
+   "speaker": "boyd",
+   "text": "within 30 days no employment as a home health care provider or with",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 13
+  },
+  {
+   "t0": 876.079,
+   "t1": 878.279,
+   "speaker": "boyd",
+   "text": "minors Bill",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 879.92,
+   "t1": 880.92,
+   "speaker": "defendant",
+   "text": "visits",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 880.92,
+   "t1": 883.879,
+   "speaker": "boyd",
+   "text": "one time per month for",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 883.879,
+   "t1": 884.96,
+   "speaker": "boyd",
+   "text": "five",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 884.96,
+   "t1": 885.96,
+   "speaker": "defendant",
+   "text": "months",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 885.96,
+   "t1": 887.759,
+   "speaker": "boyd",
+   "text": "and then at probation's",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 888.92,
+   "t1": 891.879,
+   "speaker": "boyd",
+   "text": "discretion uh probation is there anything",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 6
+  },
+  {
+   "t0": 891.879,
+   "t1": 892.879,
+   "speaker": "defendant",
+   "text": "else",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 892.879,
+   "t1": 895.16,
+   "speaker": "boyd",
+   "text": "is there anything else you need from the court to be",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 11
+  },
+  {
+   "t0": 895.16,
+   "t1": 896.319,
+   "speaker": "defendant",
+   "text": "successful did",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 896.319,
+   "t1": 905.439,
+   "speaker": "boyd",
+   "text": "you review the document entitled trial court certification of defendants rights to appeal with your attorney did you understand it and did you sign it because this is a plea bargain",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 31
+  },
+  {
+   "t0": 905.439,
+   "t1": 906.16,
+   "speaker": "unknown",
+   "text": "agreement",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 906.16,
+   "t1": 910.24,
+   "speaker": "boyd",
+   "text": "because I followed your plea bargain agreement and because you wave your right to appeal you",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 16
+  },
+  {
+   "t0": 910.24,
+   "t1": 910.6,
+   "speaker": "unknown",
+   "text": "do not",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 910.6,
+   "t1": 913.4,
+   "speaker": "boyd",
+   "text": "have the Court's permission to appeal do you understand",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 9
+  },
+  {
+   "t0": 913.4,
+   "t1": 914.199,
+   "speaker": "defendant",
+   "text": "sure all",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 914.199,
+   "t1": 914.559,
+   "speaker": "boyd",
+   "text": "right we",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 914.559,
+   "t1": 914.8,
+   "speaker": "unknown",
+   "text": "can",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 914.8,
+   "t1": 919.079,
+   "speaker": "boyd",
+   "text": "go the record here's the thing sometimes probation will ask for a theft",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 13
+  },
+  {
+   "t0": 919.4,
+   "t1": 920.6,
+   "speaker": "defendant",
+   "text": "course here's",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 920.6,
+   "t1": 928.84,
+   "speaker": "boyd",
+   "text": "my theft course tailored to your unauthorized use do not drive in a vehicle that is not yours",
+   "status": "partial",
+   "kept_words": 9,
+   "words": 18
+  },
+  {
+   "t0": 928.84,
+   "t1": 929.079,
+   "speaker": "unknown",
+   "text": "do",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 929.079,
+   "t1": 937.52,
+   "speaker": "boyd",
+   "text": "not pay less than the appropriate value for a vehicle unless somebody's going to give you the title to that vehicle and you get insurance on it do you understand",
+   "status": "partial",
+   "kept_words": 29,
+   "words": 30
+  },
+  {
+   "t0": 937.52,
+   "t1": 938.079,
+   "speaker": "defendant",
+   "text": "sure",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 938.079,
+   "t1": 945.16,
+   "speaker": "boyd",
+   "text": "because I can tell you right now there are some people if they report their car is stolen and then they see somebody driving around in it",
+   "status": "partial",
+   "kept_words": 26,
+   "words": 27
+  },
+  {
+   "t0": 945.16,
+   "t1": 945.319,
+   "speaker": "unknown",
+   "text": "they're",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 945.319,
+   "t1": 946.8,
+   "speaker": "boyd",
+   "text": "gonna have an issue",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 946.8,
+   "t1": 946.96,
+   "speaker": "unknown",
+   "text": "we",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 946.96,
+   "t1": 949.28,
+   "speaker": "boyd",
+   "text": "had a case in this court and you know what it was",
+   "status": "partial",
+   "kept_words": 11,
+   "words": 12
+  },
+  {
+   "t0": 949.28,
+   "t1": 950.28,
+   "speaker": "defendant",
+   "text": "about",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 950.28,
+   "t1": 950.6,
+   "speaker": "unknown",
+   "text": "a",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 950.6,
+   "t1": 963.52,
+   "speaker": "boyd",
+   "text": "guy ended up being shot he died and you know why cuz he was driving in someone else's vehicle that was stolen and that person was like that's my vehicle you",
+   "status": "partial",
+   "kept_words": 29,
+   "words": 31
+  },
+  {
+   "t0": 963.52,
+   "t1": 964.8,
+   "speaker": "defendant",
+   "text": "understand all right",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 964.8,
+   "t1": 964.999,
+   "speaker": "unknown",
+   "text": "good",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 964.999,
+   "t1": 966.24,
+   "speaker": "boyd",
+   "text": "luck to",
+   "status": "partial",
+   "kept_words": 1,
+   "words": 2
+  },
+  {
+   "t0": 966.24,
+   "t1": 967.44,
+   "speaker": "unknown",
+   "text": "you",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 967.68,
+   "t1": 968.8,
+   "speaker": "defendant",
+   "text": "yes are",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 968.8,
+   "t1": 972.72,
+   "speaker": "boyd",
+   "text": "y'all ready we're not ready on Noah nellum are",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 9
+  },
+  {
+   "t0": 974.16,
+   "t1": 975.36,
+   "speaker": "defendant",
+   "text": "we",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 975.559,
+   "t1": 978.399,
+   "speaker": "boyd",
+   "text": "okay all right who's here",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 978.639,
+   "t1": 979.639,
+   "speaker": "defendant",
+   "text": "on",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 979.639,
+   "t1": 981.199,
+   "speaker": "boyd",
+   "text": "Carlos tasus",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 981.199,
+   "t1": 985.439,
+   "speaker": "defendant",
+   "text": "Jud I'm present on that he's out",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 7
+  },
+  {
+   "t0": 985.439,
+   "t1": 985.92,
+   "speaker": "unknown",
+   "text": "hello",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  }
+ ],
+ "source_transcript": [
+  {
+   "t": 646.639,
+   "e": 646.8,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 646.8,
+   "e": 647.0,
+   "w": "didn't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 647.0,
+   "e": 647.12,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 647.12,
+   "e": 647.4,
+   "w": "wasn't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 647.4,
+   "e": 648.0,
+   "w": "thinking",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 648.0,
+   "e": 648.12,
+   "w": "I'm",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 648.12,
+   "e": 648.439,
+   "w": "sorry",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 648.439,
+   "e": 648.68,
+   "w": "what",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 648.68,
+   "e": 648.759,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 648.759,
+   "e": 649.0,
+   "w": "wasn't",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 649.0,
+   "e": 649.52,
+   "w": "thinking",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 649.52,
+   "e": 649.6,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 649.6,
+   "e": 649.759,
+   "w": "was",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 649.759,
+   "e": 650.079,
+   "w": "just",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 650.079,
+   "e": 650.24,
+   "w": "no",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 650.24,
+   "e": 650.36,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 650.36,
+   "e": 650.6,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 650.6,
+   "e": 650.759,
+   "w": "ask",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 650.759,
+   "e": 650.879,
+   "w": "for",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 650.879,
+   "e": 651.0,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 651.0,
+   "e": 651.36,
+   "w": "title",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 651.36,
+   "e": 651.48,
+   "w": "because",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 651.48,
+   "e": 651.56,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 651.56,
+   "e": 651.759,
+   "w": "knew",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 651.759,
+   "e": 651.92,
+   "w": "there",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 651.92,
+   "e": 652.12,
+   "w": "was",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 652.12,
+   "e": 652.36,
+   "w": "an",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 652.36,
+   "e": 652.68,
+   "w": "issue",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 652.68,
+   "e": 652.84,
+   "w": "with",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 652.84,
+   "e": 653.4,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 653.4,
+   "e": 653.56,
+   "w": "it's",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 653.56,
+   "e": 653.759,
+   "w": "sort",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 653.759,
+   "e": 653.96,
+   "w": "of",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 653.96,
+   "e": 654.12,
+   "w": "like",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 654.12,
+   "e": 654.319,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 654.319,
+   "e": 655.12,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 655.12,
+   "e": 655.28,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 655.28,
+   "e": 655.4,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 655.4,
+   "e": 655.72,
+   "w": "see",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 655.72,
+   "e": 656.12,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 656.12,
+   "e": 656.28,
+   "w": "with",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 656.28,
+   "e": 657.48,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 657.639,
+   "e": 658.639,
+   "w": "Lamborghini",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 658.639,
+   "e": 659.24,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 659.24,
+   "e": 659.4,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 659.4,
+   "e": 659.6,
+   "w": "come",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 659.6,
+   "e": 659.72,
+   "w": "up",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 659.72,
+   "e": 659.879,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 659.879,
+   "e": 660.04,
+   "w": "me",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 660.04,
+   "e": 660.199,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 660.199,
+   "e": 660.439,
+   "w": "tell",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 660.439,
+   "e": 661.16,
+   "w": "me",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 661.16,
+   "e": 661.639,
+   "w": "oh",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 661.639,
+   "e": 661.72,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 661.72,
+   "e": 661.879,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 661.879,
+   "e": 662.04,
+   "w": "give",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 662.04,
+   "e": 662.12,
+   "w": "us",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 662.12,
+   "e": 663.079,
+   "w": "$10,000",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 663.079,
+   "e": 663.28,
+   "w": "for",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 663.28,
+   "e": 663.48,
+   "w": "this",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 663.48,
+   "e": 664.079,
+   "w": "Lamborghini",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 664.079,
+   "e": 664.28,
+   "w": "we'll",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 664.28,
+   "e": 664.52,
+   "w": "sell",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 664.52,
+   "e": 664.639,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 664.639,
+   "e": 664.84,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 664.84,
+   "e": 665.48,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 665.48,
+   "e": 665.6,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 665.6,
+   "e": 665.8,
+   "w": "know",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 665.8,
+   "e": 666.0,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 666.0,
+   "e": 666.56,
+   "w": "Lamborghini",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 666.56,
+   "e": 666.68,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 666.68,
+   "e": 666.92,
+   "w": "worth",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 666.92,
+   "e": 667.16,
+   "w": "more",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 667.16,
+   "e": 667.319,
+   "w": "than",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 667.319,
+   "e": 668.319,
+   "w": "$10,000",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 668.319,
+   "e": 668.48,
+   "w": "it's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 668.48,
+   "e": 668.879,
+   "w": "running",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 668.879,
+   "e": 669.16,
+   "w": "well",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 669.16,
+   "e": 669.4,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 669.4,
+   "e": 669.56,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 669.56,
+   "e": 669.84,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 669.84,
+   "e": 670.48,
+   "w": "problem",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 670.48,
+   "e": 670.639,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 670.639,
+   "e": 671.12,
+   "w": "open",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 671.12,
+   "e": 671.28,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 671.28,
+   "e": 671.56,
+   "w": "open",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 671.56,
+   "e": 671.68,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 671.68,
+   "e": 671.96,
+   "w": "hood",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 671.96,
+   "e": 672.439,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 672.439,
+   "e": 672.56,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 672.56,
+   "e": 673.04,
+   "w": "engines",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 673.04,
+   "e": 673.319,
+   "w": "there",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 673.319,
+   "e": 673.84,
+   "w": "everything's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 673.84,
+   "e": 674.84,
+   "w": "great",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 674.84,
+   "e": 675.0,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 675.0,
+   "e": 675.16,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 675.16,
+   "e": 675.28,
+   "w": "give",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 675.28,
+   "e": 675.439,
+   "w": "them",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 675.439,
+   "e": 675.8,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 675.8,
+   "e": 676.8,
+   "w": "$110,000",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 676.8,
+   "e": 677.04,
+   "w": "if",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 677.04,
+   "e": 677.24,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 677.24,
+   "e": 677.439,
+   "w": "think",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 677.439,
+   "e": 677.6,
+   "w": "it's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 677.6,
+   "e": 677.759,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 677.759,
+   "e": 678.319,
+   "w": "legitimate",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 678.319,
+   "e": 679.079,
+   "w": "sale",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 679.079,
+   "e": 679.28,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 679.28,
+   "e": 679.6,
+   "w": "first",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 679.6,
+   "e": 679.92,
+   "w": "thing",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 679.92,
+   "e": 680.079,
+   "w": "I'm",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 680.079,
+   "e": 680.199,
+   "w": "going",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 680.199,
+   "e": 680.319,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 680.319,
+   "e": 680.439,
+   "w": "want",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 680.439,
+   "e": 680.6,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 680.6,
+   "e": 681.0,
+   "w": "know",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 681.0,
+   "e": 681.639,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 681.639,
+   "e": 682.079,
+   "w": "hey",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 682.079,
+   "e": 682.199,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 682.199,
+   "e": 682.439,
+   "w": "need",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 682.439,
+   "e": 682.639,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 682.639,
+   "e": 683.079,
+   "w": "title",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 683.079,
+   "e": 683.28,
+   "w": "or",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 683.28,
+   "e": 683.639,
+   "w": "something",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 683.639,
+   "e": 683.84,
+   "w": "because",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 683.84,
+   "e": 683.92,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 683.92,
+   "e": 684.0,
+   "w": "got",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 684.0,
+   "e": 684.16,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 684.16,
+   "e": 684.36,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 684.36,
+   "e": 684.8,
+   "w": "insurance",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 684.8,
+   "e": 685.0,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 685.0,
+   "e": 685.199,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 685.199,
+   "e": 685.84,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 685.84,
+   "e": 686.0,
+   "w": "did",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 686.0,
+   "e": 686.16,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 686.16,
+   "e": 686.36,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 686.36,
+   "e": 686.72,
+   "w": "insurance",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 686.72,
+   "e": 686.92,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 686.92,
+   "e": 687.079,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 687.079,
+   "e": 687.759,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 687.759,
+   "e": 688.0,
+   "w": "no",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 688.0,
+   "e": 688.48,
+   "w": "no",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 688.48,
+   "e": 688.6,
+   "w": "how",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 688.6,
+   "e": 688.759,
+   "w": "long",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 688.759,
+   "e": 688.879,
+   "w": "did",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 688.879,
+   "e": 689.199,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 689.199,
+   "e": 689.36,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 689.36,
+   "e": 689.52,
+   "w": "this",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 689.52,
+   "e": 690.52,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 690.52,
+   "e": 690.759,
+   "w": "almost",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 690.759,
+   "e": 690.92,
+   "w": "two",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 690.92,
+   "e": 691.6,
+   "w": "weeks",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 691.6,
+   "e": 691.759,
+   "w": "did",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 691.759,
+   "e": 691.92,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 691.92,
+   "e": 692.16,
+   "w": "open",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 692.16,
+   "e": 692.319,
+   "w": "up",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 692.319,
+   "e": 692.439,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 692.439,
+   "e": 693.319,
+   "w": "glove",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 693.319,
+   "e": 694.319,
+   "w": "compartment",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 694.319,
+   "e": 694.56,
+   "w": "no",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 694.56,
+   "e": 695.12,
+   "w": "ma'am",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 695.12,
+   "e": 695.28,
+   "w": "so",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 695.28,
+   "e": 695.4,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 695.4,
+   "e": 695.639,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 695.639,
+   "e": 695.84,
+   "w": "put",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 695.84,
+   "e": 696.199,
+   "w": "insurance",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 696.199,
+   "e": 696.36,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 696.36,
+   "e": 696.48,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 696.48,
+   "e": 696.96,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 696.96,
+   "e": 697.48,
+   "w": "no",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 697.48,
+   "e": 697.56,
+   "w": "so",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 697.56,
+   "e": 697.68,
+   "w": "you're",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 697.68,
+   "e": 697.92,
+   "w": "just",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 697.92,
+   "e": 698.319,
+   "w": "driving",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 698.319,
+   "e": 698.52,
+   "w": "around",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 698.52,
+   "e": 698.68,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 698.68,
+   "e": 698.84,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 698.84,
+   "e": 699.199,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 699.199,
+   "e": 699.36,
+   "w": "with",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 699.36,
+   "e": 700.56,
+   "w": "no",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 700.639,
+   "e": 701.639,
+   "w": "insurance",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 701.639,
+   "e": 701.8,
+   "w": "when",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 701.8,
+   "e": 702.0,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 702.0,
+   "e": 702.319,
+   "w": "mother",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 702.319,
+   "e": 702.759,
+   "w": "turned",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 702.759,
+   "e": 703.04,
+   "w": "over",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 703.04,
+   "e": 703.24,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 703.24,
+   "e": 703.6,
+   "w": "vehic",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 703.6,
+   "e": 703.879,
+   "w": "her",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 703.879,
+   "e": 704.24,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 704.24,
+   "e": 704.48,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 704.48,
+   "e": 705.319,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 705.319,
+   "e": 705.4,
+   "w": "and",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 705.4,
+   "e": 705.52,
+   "w": "you",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 705.52,
+   "e": 705.68,
+   "w": "got",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 705.68,
+   "e": 705.84,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 705.84,
+   "e": 706.199,
+   "w": "title",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 706.199,
+   "e": 706.4,
+   "w": "from",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 706.4,
+   "e": 706.6,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 706.6,
+   "e": 706.72,
+   "w": "did",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 706.72,
+   "e": 706.879,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 706.879,
+   "e": 707.079,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 707.079,
+   "e": 707.52,
+   "w": "insurance",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 707.52,
+   "e": 707.72,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 707.72,
+   "e": 708.36,
+   "w": "that",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 708.36,
+   "e": 709.079,
+   "w": "no",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 709.079,
+   "e": 709.92,
+   "w": "so",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 709.92,
+   "e": 710.439,
+   "w": "basically",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 710.439,
+   "e": 710.639,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 710.639,
+   "e": 711.0,
+   "w": "whole",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 711.0,
+   "e": 711.68,
+   "w": "thing",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 711.68,
+   "e": 712.04,
+   "w": "about",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 712.04,
+   "e": 712.24,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 712.24,
+   "e": 712.56,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 712.56,
+   "e": 713.56,
+   "w": "knowing",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 713.56,
+   "e": 714.0,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 714.0,
+   "e": 715.2,
+   "w": "if",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 715.439,
+   "e": 716.439,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 716.439,
+   "e": 716.72,
+   "w": "uh",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 716.72,
+   "e": 716.92,
+   "w": "gave",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 716.92,
+   "e": 717.079,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 717.079,
+   "e": 717.28,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 717.28,
+   "e": 718.28,
+   "w": "$20,000",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 718.28,
+   "e": 719.04,
+   "w": "for",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 719.04,
+   "e": 719.079,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 719.079,
+   "e": 719.96,
+   "w": "$220,000",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 719.96,
+   "e": 720.12,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 720.12,
+   "e": 720.92,
+   "w": "for",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 720.92,
+   "e": 721.92,
+   "w": "$1,500",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 721.92,
+   "e": 722.12,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 722.12,
+   "e": 722.439,
+   "w": "that's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 722.439,
+   "e": 723.439,
+   "w": "true",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 723.439,
+   "e": 723.6,
+   "w": "you",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 723.6,
+   "e": 724.28,
+   "w": "knew",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 724.28,
+   "e": 724.439,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 724.439,
+   "e": 724.6,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 724.6,
+   "e": 724.8,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 724.8,
+   "e": 724.96,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 724.96,
+   "e": 725.439,
+   "w": "stolen",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 725.439,
+   "e": 725.56,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 725.56,
+   "e": 725.8,
+   "w": "knew",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 725.8,
+   "e": 725.92,
+   "w": "there",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 725.92,
+   "e": 726.079,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 726.079,
+   "e": 726.319,
+   "w": "an",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 726.319,
+   "e": 727.079,
+   "w": "issue",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 727.079,
+   "e": 727.199,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 727.199,
+   "e": 727.439,
+   "w": "here's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 727.439,
+   "e": 727.84,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 727.84,
+   "e": 728.84,
+   "w": "problem",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 728.84,
+   "e": 729.24,
+   "w": "whoever",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 729.24,
+   "e": 729.4,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 729.4,
+   "e": 729.639,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 729.639,
+   "e": 730.079,
+   "w": "belongs",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 730.079,
+   "e": 730.639,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 730.639,
+   "e": 730.8,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 730.8,
+   "e": 730.92,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 730.92,
+   "e": 731.079,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 731.079,
+   "e": 731.639,
+   "w": "complainant's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 731.639,
+   "e": 731.92,
+   "w": "name",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 731.92,
+   "e": 732.68,
+   "w": "listed",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 732.68,
+   "e": 732.8,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 732.8,
+   "e": 732.999,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 732.999,
+   "e": 733.199,
+   "w": "want",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 733.199,
+   "e": 733.56,
+   "w": "anybody",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 733.56,
+   "e": 733.84,
+   "w": "else",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 733.84,
+   "e": 734.199,
+   "w": "driving",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 734.199,
+   "e": 734.48,
+   "w": "their",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 734.48,
+   "e": 734.999,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 734.999,
+   "e": 735.24,
+   "w": "some",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 735.24,
+   "e": 735.639,
+   "w": "complete",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 735.639,
+   "e": 736.199,
+   "w": "stranger",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 736.199,
+   "e": 736.319,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 736.319,
+   "e": 736.439,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 736.439,
+   "e": 736.68,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 736.68,
+   "e": 736.92,
+   "w": "give",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 736.92,
+   "e": 737.319,
+   "w": "permission",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 737.319,
+   "e": 738.04,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 738.04,
+   "e": 738.52,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 738.52,
+   "e": 739.199,
+   "w": "understand",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 739.199,
+   "e": 739.36,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 739.36,
+   "e": 739.72,
+   "w": "do",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 739.72,
+   "e": 739.879,
+   "w": "how",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 739.879,
+   "e": 740.079,
+   "w": "old",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 740.079,
+   "e": 740.199,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 740.199,
+   "e": 740.319,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 740.319,
+   "e": 740.8,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 740.8,
+   "e": 741.8,
+   "w": "children",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 741.8,
+   "e": 741.879,
+   "w": "how",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 741.879,
+   "e": 742.04,
+   "w": "old",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 742.04,
+   "e": 742.24,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 742.24,
+   "e": 742.56,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 742.56,
+   "e": 742.759,
+   "w": "two",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 742.759,
+   "e": 742.879,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 742.879,
+   "e": 743.48,
+   "w": "one",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 743.48,
+   "e": 743.68,
+   "w": "two",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 743.68,
+   "e": 743.92,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 743.92,
+   "e": 744.92,
+   "w": "one",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 744.92,
+   "e": 745.04,
+   "w": "how",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 745.04,
+   "e": 745.16,
+   "w": "would",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 745.16,
+   "e": 745.319,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 745.319,
+   "e": 745.4,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 745.4,
+   "e": 745.56,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 745.56,
+   "e": 745.68,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 745.68,
+   "e": 745.999,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 745.999,
+   "e": 746.8,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 746.8,
+   "e": 746.96,
+   "w": "no",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 746.96,
+   "e": 747.04,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 747.04,
+   "e": 747.28,
+   "w": "don't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 747.28,
+   "e": 747.4,
+   "w": "right",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 747.4,
+   "e": 747.68,
+   "w": "now",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 747.68,
+   "e": 747.8,
+   "w": "all",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 747.8,
+   "e": 748.199,
+   "w": "right",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 748.199,
+   "e": 748.36,
+   "w": "does",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 748.36,
+   "e": 748.48,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 748.48,
+   "e": 748.639,
+   "w": "mom",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 748.639,
+   "e": 748.759,
+   "w": "have",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 748.759,
+   "e": 748.8,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 748.8,
+   "e": 749.04,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 749.04,
+   "e": 749.56,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 749.56,
+   "e": 749.879,
+   "w": "no",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 749.879,
+   "e": 750.079,
+   "w": "she",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 750.079,
+   "e": 750.319,
+   "w": "doesn't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 750.319,
+   "e": 750.6,
+   "w": "she",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 750.6,
+   "e": 750.8,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 750.8,
+   "e": 751.28,
+   "w": "step",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 751.28,
+   "e": 751.879,
+   "w": "does",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 751.879,
+   "e": 752.04,
+   "w": "oh",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 752.04,
+   "e": 752.199,
+   "w": "your",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 752.199,
+   "e": 752.72,
+   "w": "stepfather",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 752.72,
+   "e": 752.84,
+   "w": "has",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 752.84,
+   "e": 752.96,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 752.96,
+   "e": 753.28,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 753.28,
+   "e": 753.84,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 753.84,
+   "e": 753.96,
+   "w": "and",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 753.96,
+   "e": 754.12,
+   "w": "does",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 754.12,
+   "e": 754.4,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 754.4,
+   "e": 754.639,
+   "w": "mom",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 754.639,
+   "e": 754.879,
+   "w": "use",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 754.879,
+   "e": 755.079,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 755.079,
+   "e": 755.639,
+   "w": "stepdad's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 755.639,
+   "e": 756.199,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 756.199,
+   "e": 756.52,
+   "w": "no",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 756.52,
+   "e": 756.68,
+   "w": "she",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 756.68,
+   "e": 756.96,
+   "w": "doesn't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 756.96,
+   "e": 757.639,
+   "w": "J",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 757.639,
+   "e": 757.8,
+   "w": "all",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 757.8,
+   "e": 757.999,
+   "w": "right",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 757.999,
+   "e": 758.199,
+   "w": "so",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 758.199,
+   "e": 758.319,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 758.319,
+   "e": 758.439,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 758.439,
+   "e": 758.639,
+   "w": "love",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 758.639,
+   "e": 759.36,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 759.36,
+   "e": 760.36,
+   "w": "stepfather",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 760.36,
+   "e": 760.48,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 760.48,
+   "e": 760.639,
+   "w": "do",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 760.639,
+   "e": 760.72,
+   "w": "how",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 760.72,
+   "e": 760.879,
+   "w": "would",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 760.879,
+   "e": 760.96,
+   "w": "you",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 760.96,
+   "e": 761.24,
+   "w": "feel",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 761.24,
+   "e": 761.439,
+   "w": "if",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 761.439,
+   "e": 761.879,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 761.879,
+   "e": 762.079,
+   "w": "like",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 762.079,
+   "e": 762.36,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 762.36,
+   "e": 762.56,
+   "w": "were",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 762.56,
+   "e": 762.759,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 762.759,
+   "e": 762.999,
+   "w": "take",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 762.999,
+   "e": 763.199,
+   "w": "his",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 763.199,
+   "e": 763.96,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 763.96,
+   "e": 764.199,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 764.199,
+   "e": 764.96,
+   "w": "say",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 764.96,
+   "e": 765.56,
+   "w": "oh",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 765.56,
+   "e": 765.96,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 765.96,
+   "e": 766.28,
+   "w": "offered",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 766.28,
+   "e": 766.439,
+   "w": "me",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 766.439,
+   "e": 766.639,
+   "w": "his",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 766.639,
+   "e": 766.879,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 766.879,
+   "e": 767.199,
+   "w": "for",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 767.199,
+   "e": 768.199,
+   "w": "$200",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 768.199,
+   "e": 768.319,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 768.319,
+   "e": 768.439,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 768.439,
+   "e": 768.6,
+   "w": "take",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 768.6,
+   "e": 768.72,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 768.72,
+   "e": 769.04,
+   "w": "for",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 769.04,
+   "e": 770.04,
+   "w": "$200",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 770.04,
+   "e": 770.24,
+   "w": "then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 770.24,
+   "e": 770.36,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 770.36,
+   "e": 770.72,
+   "w": "stand",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 770.72,
+   "e": 770.96,
+   "w": "before",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 770.96,
+   "e": 771.16,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 771.16,
+   "e": 771.52,
+   "w": "judge",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 771.52,
+   "e": 771.68,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 771.68,
+   "e": 771.84,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 771.84,
+   "e": 772.52,
+   "w": "say",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 772.52,
+   "e": 772.759,
+   "w": "no",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 772.759,
+   "e": 772.96,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 772.96,
+   "e": 773.24,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 773.24,
+   "e": 773.48,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 773.48,
+   "e": 773.52,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 773.52,
+   "e": 773.72,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 773.72,
+   "e": 773.84,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 773.84,
+   "e": 774.8,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 774.8,
+   "e": 775.8,
+   "w": "title",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 775.8,
+   "e": 776.04,
+   "w": "uh",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 776.04,
+   "e": 776.319,
+   "w": "didn't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 776.319,
+   "e": 776.439,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 776.439,
+   "e": 776.639,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 776.639,
+   "e": 777.48,
+   "w": "insured",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 777.48,
+   "e": 777.759,
+   "w": "but",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 777.759,
+   "e": 777.92,
+   "w": "hey",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 777.92,
+   "e": 777.999,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 777.999,
+   "e": 778.12,
+   "w": "got",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 778.12,
+   "e": 778.28,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 778.28,
+   "e": 778.48,
+   "w": "great",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 778.48,
+   "e": 779.48,
+   "w": "deal",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 779.48,
+   "e": 779.56,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 779.56,
+   "e": 779.8,
+   "w": "see",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 779.8,
+   "e": 779.92,
+   "w": "where",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 779.92,
+   "e": 781.12,
+   "w": "we're",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 783.12,
+   "e": 784.12,
+   "w": "going",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 784.12,
+   "e": 784.28,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 784.28,
+   "e": 784.439,
+   "w": "there",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 784.439,
+   "e": 784.68,
+   "w": "an",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 784.68,
+   "e": 785.199,
+   "w": "amount",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 785.199,
+   "e": 785.48,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 785.48,
+   "e": 785.72,
+   "w": "pay",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 785.72,
+   "e": 785.96,
+   "w": "for",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 785.96,
+   "e": 786.439,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 786.439,
+   "e": 787.439,
+   "w": "complainant",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 787.439,
+   "e": 787.52,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 787.52,
+   "e": 787.68,
+   "w": "guess",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 787.68,
+   "e": 787.92,
+   "w": "it's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 787.92,
+   "e": 788.24,
+   "w": "amount",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 788.24,
+   "e": 789.44,
+   "w": "for",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 795.439,
+   "e": 796.439,
+   "w": "use",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 796.439,
+   "e": 796.6,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 796.6,
+   "e": 796.72,
+   "w": "I'm",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 796.72,
+   "e": 796.96,
+   "w": "sure",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 796.96,
+   "e": 797.079,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 797.079,
+   "e": 797.28,
+   "w": "want",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 797.28,
+   "e": 797.48,
+   "w": "their",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 797.48,
+   "e": 797.8,
+   "w": "card",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 797.8,
+   "e": 798.319,
+   "w": "detailed",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 798.319,
+   "e": 798.52,
+   "w": "because",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 798.52,
+   "e": 798.96,
+   "w": "somebody's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 798.96,
+   "e": 799.16,
+   "w": "been",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 799.16,
+   "e": 799.319,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 799.319,
+   "e": 799.92,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 799.92,
+   "e": 800.8,
+   "w": "so",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 800.8,
+   "e": 800.96,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 800.96,
+   "e": 801.079,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 801.079,
+   "e": 801.24,
+   "w": "want",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 801.24,
+   "e": 802.36,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 802.36,
+   "e": 803.36,
+   "w": "detailed",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 803.36,
+   "e": 803.6,
+   "w": "let",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 803.6,
+   "e": 803.72,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 803.72,
+   "e": 803.96,
+   "w": "court",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 803.96,
+   "e": 804.16,
+   "w": "know",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.16,
+   "e": 804.28,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.28,
+   "e": 804.4,
+   "w": "you're",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.4,
+   "e": 804.48,
+   "w": "going",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.48,
+   "e": 804.639,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.639,
+   "e": 804.8,
+   "w": "pay",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.8,
+   "e": 804.999,
+   "w": "for",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 804.999,
+   "e": 805.199,
+   "w": "that",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 805.199,
+   "e": 806.199,
+   "w": "detailing",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 806.199,
+   "e": 807.04,
+   "w": "just",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 807.04,
+   "e": 807.28,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 807.28,
+   "e": 807.48,
+   "w": "guess",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 807.48,
+   "e": 807.639,
+   "w": "what",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 807.639,
+   "e": 807.72,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 807.72,
+   "e": 807.8,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 807.8,
+   "e": 807.92,
+   "w": "want",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 807.92,
+   "e": 808.079,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 808.079,
+   "e": 808.28,
+   "w": "good",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 808.28,
+   "e": 808.96,
+   "w": "detailing",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 808.96,
+   "e": 809.16,
+   "w": "it's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 809.16,
+   "e": 809.36,
+   "w": "about",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 809.36,
+   "e": 809.999,
+   "w": "800",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 809.999,
+   "e": 810.12,
+   "w": "but",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 810.12,
+   "e": 810.36,
+   "w": "since",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 810.36,
+   "e": 810.56,
+   "w": "she",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 810.56,
+   "e": 810.8,
+   "w": "probably",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 810.8,
+   "e": 811.04,
+   "w": "wants",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 811.04,
+   "e": 811.24,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 811.24,
+   "e": 811.759,
+   "w": "fumigate",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 811.759,
+   "e": 811.96,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 811.96,
+   "e": 812.319,
+   "w": "everything",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 812.319,
+   "e": 812.6,
+   "w": "else",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 812.6,
+   "e": 813.04,
+   "w": "because",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 813.04,
+   "e": 813.24,
+   "w": "who",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 813.24,
+   "e": 813.6,
+   "w": "knows",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 813.6,
+   "e": 813.8,
+   "w": "been",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 813.8,
+   "e": 813.96,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 813.96,
+   "e": 814.4,
+   "w": "her",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 814.4,
+   "e": 815.4,
+   "w": "seat",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 815.4,
+   "e": 815.639,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 815.639,
+   "e": 815.8,
+   "w": "there",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 815.8,
+   "e": 815.96,
+   "w": "may",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 815.96,
+   "e": 816.36,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 816.36,
+   "e": 817.36,
+   "w": "more",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 817.36,
+   "e": 817.56,
+   "w": "all",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 817.56,
+   "e": 818.04,
+   "w": "right",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 818.04,
+   "e": 818.199,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 818.199,
+   "e": 818.319,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 818.319,
+   "e": 819.28,
+   "w": "$500",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 819.28,
+   "e": 819.759,
+   "w": "fine",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 819.759,
+   "e": 819.879,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 819.879,
+   "e": 820.04,
+   "w": "would",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 820.04,
+   "e": 820.28,
+   "w": "be",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 820.28,
+   "e": 821.28,
+   "w": "probated",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 821.28,
+   "e": 821.56,
+   "w": "thank",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 821.56,
+   "e": 822.56,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 822.56,
+   "e": 822.84,
+   "w": "three",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 822.84,
+   "e": 823.16,
+   "w": "years",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 823.16,
+   "e": 824.36,
+   "w": "deferred",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 824.96,
+   "e": 825.96,
+   "w": "adjudication",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 825.96,
+   "e": 826.199,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 826.199,
+   "e": 826.36,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 826.36,
+   "e": 826.639,
+   "w": "be",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 826.639,
+   "e": 827.48,
+   "w": "restitution",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 827.48,
+   "e": 828.68,
+   "w": "if",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 829.439,
+   "e": 830.439,
+   "w": "any",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 830.439,
+   "e": 831.639,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 832.4,
+   "e": 833.4,
+   "w": "Francis",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 833.4,
+   "e": 833.84,
+   "w": "party",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 833.84,
+   "e": 834.24,
+   "w": "h",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 834.24,
+   "e": 835.44,
+   "w": "rty",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 836.24,
+   "e": 837.24,
+   "w": "y",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 837.24,
+   "e": 837.96,
+   "w": "120",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 837.96,
+   "e": 838.199,
+   "w": "hours",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 838.199,
+   "e": 838.4,
+   "w": "of",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 838.4,
+   "e": 838.999,
+   "w": "community",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 838.999,
+   "e": 839.4,
+   "w": "service",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 839.4,
+   "e": 840.079,
+   "w": "restitution",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 840.079,
+   "e": 840.319,
+   "w": "I'll",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 840.319,
+   "e": 840.72,
+   "w": "order",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 840.72,
+   "e": 841.28,
+   "w": "parenting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 841.28,
+   "e": 841.8,
+   "w": "classes",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 841.8,
+   "e": 841.999,
+   "w": "once",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 841.999,
+   "e": 842.199,
+   "w": "he",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 842.199,
+   "e": 842.72,
+   "w": "completes",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 842.72,
+   "e": 843.68,
+   "w": "that",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 843.68,
+   "e": 843.84,
+   "w": "uh",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 843.84,
+   "e": 844.28,
+   "w": "community",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 844.28,
+   "e": 844.639,
+   "w": "service",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 844.639,
+   "e": 844.96,
+   "w": "hours",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 844.96,
+   "e": 845.079,
+   "w": "will",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 845.079,
+   "e": 845.24,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 845.24,
+   "e": 846.16,
+   "w": "deemed",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 846.16,
+   "e": 847.16,
+   "w": "satisfied",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 847.16,
+   "e": 847.36,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 847.36,
+   "e": 847.52,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 847.52,
+   "e": 847.68,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 847.68,
+   "e": 848.12,
+   "w": "regular",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 848.12,
+   "e": 848.999,
+   "w": "reporting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 848.999,
+   "e": 849.319,
+   "w": "by",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 849.319,
+   "e": 850.199,
+   "w": "Zoom",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 850.199,
+   "e": 850.439,
+   "w": "or",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 850.439,
+   "e": 851.04,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 851.04,
+   "e": 852.04,
+   "w": "person",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 852.04,
+   "e": 852.24,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 852.24,
+   "e": 852.4,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 852.4,
+   "e": 853.199,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 853.199,
+   "e": 854.199,
+   "w": "random",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 854.199,
+   "e": 855.399,
+   "w": "regular",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 856.84,
+   "e": 857.84,
+   "w": "uas",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 857.84,
+   "e": 858.04,
+   "w": "a",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 858.04,
+   "e": 858.439,
+   "w": "tap",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 858.439,
+   "e": 859.12,
+   "w": "evaluation",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 859.12,
+   "e": 859.319,
+   "w": "out",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 859.319,
+   "e": 859.92,
+   "w": "of",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 859.92,
+   "e": 860.92,
+   "w": "custody",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 860.92,
+   "e": 861.079,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 861.079,
+   "e": 862.279,
+   "w": "follow",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 864.6,
+   "e": 865.6,
+   "w": "recommendations",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 865.6,
+   "e": 865.879,
+   "w": "proof",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 865.879,
+   "e": 866.12,
+   "w": "of",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 866.12,
+   "e": 867.32,
+   "w": "employment",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 869.639,
+   "e": 869.999,
+   "w": "within",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 869.999,
+   "e": 870.439,
+   "w": "30",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 870.439,
+   "e": 871.24,
+   "w": "days",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 871.24,
+   "e": 871.6,
+   "w": "no",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 871.6,
+   "e": 872.199,
+   "w": "employment",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 872.199,
+   "e": 872.319,
+   "w": "as",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 872.319,
+   "e": 872.48,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 872.48,
+   "e": 872.84,
+   "w": "home",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 872.84,
+   "e": 873.199,
+   "w": "health",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 873.199,
+   "e": 873.4,
+   "w": "care",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 873.4,
+   "e": 873.8,
+   "w": "provider",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 873.8,
+   "e": 874.04,
+   "w": "or",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 874.04,
+   "e": 875.24,
+   "w": "with",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 876.079,
+   "e": 877.079,
+   "w": "minors",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 877.079,
+   "e": 878.279,
+   "w": "Bill",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 879.92,
+   "e": 880.92,
+   "w": "visits",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 880.92,
+   "e": 881.24,
+   "w": "one",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 881.24,
+   "e": 881.559,
+   "w": "time",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 881.559,
+   "e": 882.52,
+   "w": "per",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 882.52,
+   "e": 883.52,
+   "w": "month",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 883.52,
+   "e": 883.879,
+   "w": "for",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 883.879,
+   "e": 884.96,
+   "w": "five",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 884.96,
+   "e": 885.96,
+   "w": "months",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 885.96,
+   "e": 886.12,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 886.12,
+   "e": 886.319,
+   "w": "then",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 886.319,
+   "e": 886.559,
+   "w": "at",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 886.559,
+   "e": 887.759,
+   "w": "probation's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 888.92,
+   "e": 889.92,
+   "w": "discretion",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 889.92,
+   "e": 890.12,
+   "w": "uh",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 890.12,
+   "e": 890.559,
+   "w": "probation",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 890.559,
+   "e": 890.68,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 890.68,
+   "e": 890.879,
+   "w": "there",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 890.879,
+   "e": 891.879,
+   "w": "anything",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 891.879,
+   "e": 892.879,
+   "w": "else",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 892.879,
+   "e": 892.96,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 892.96,
+   "e": 893.12,
+   "w": "there",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 893.12,
+   "e": 893.36,
+   "w": "anything",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 893.36,
+   "e": 893.52,
+   "w": "else",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 893.52,
+   "e": 893.639,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 893.639,
+   "e": 893.8,
+   "w": "need",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 893.8,
+   "e": 893.92,
+   "w": "from",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 893.92,
+   "e": 894.04,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 894.04,
+   "e": 894.24,
+   "w": "court",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 894.24,
+   "e": 894.36,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 894.36,
+   "e": 895.16,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 895.16,
+   "e": 896.16,
+   "w": "successful",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 896.16,
+   "e": 896.319,
+   "w": "did",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 896.319,
+   "e": 896.439,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 896.439,
+   "e": 896.759,
+   "w": "review",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 896.759,
+   "e": 896.96,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 896.96,
+   "e": 897.28,
+   "w": "document",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 897.28,
+   "e": 897.759,
+   "w": "entitled",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 897.759,
+   "e": 898.04,
+   "w": "trial",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 898.04,
+   "e": 898.319,
+   "w": "court",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 898.319,
+   "e": 899.04,
+   "w": "certification",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 899.04,
+   "e": 899.199,
+   "w": "of",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 899.199,
+   "e": 899.72,
+   "w": "defendants",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 899.72,
+   "e": 899.96,
+   "w": "rights",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 899.96,
+   "e": 900.16,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 900.16,
+   "e": 900.52,
+   "w": "appeal",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 900.52,
+   "e": 900.639,
+   "w": "with",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 900.639,
+   "e": 900.84,
+   "w": "your",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 900.84,
+   "e": 901.639,
+   "w": "attorney",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 901.639,
+   "e": 901.759,
+   "w": "did",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 901.759,
+   "e": 902.28,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 902.28,
+   "e": 902.439,
+   "w": "understand",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 902.439,
+   "e": 902.639,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 902.639,
+   "e": 902.759,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 902.759,
+   "e": 902.879,
+   "w": "did",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 902.879,
+   "e": 903.079,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 903.079,
+   "e": 903.28,
+   "w": "sign",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 903.28,
+   "e": 904.199,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 904.199,
+   "e": 904.48,
+   "w": "because",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 904.48,
+   "e": 904.6,
+   "w": "this",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 904.6,
+   "e": 904.68,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 904.68,
+   "e": 904.84,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 904.84,
+   "e": 905.079,
+   "w": "plea",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 905.079,
+   "e": 905.439,
+   "w": "bargain",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 905.439,
+   "e": 906.16,
+   "w": "agreement",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 906.16,
+   "e": 906.4,
+   "w": "because",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 906.4,
+   "e": 906.559,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 906.559,
+   "e": 906.92,
+   "w": "followed",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 906.92,
+   "e": 907.079,
+   "w": "your",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 907.079,
+   "e": 907.319,
+   "w": "plea",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 907.319,
+   "e": 907.68,
+   "w": "bargain",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 907.68,
+   "e": 908.079,
+   "w": "agreement",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 908.079,
+   "e": 908.24,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 908.24,
+   "e": 908.439,
+   "w": "because",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 908.439,
+   "e": 908.6,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 908.6,
+   "e": 908.879,
+   "w": "wave",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 908.879,
+   "e": 909.079,
+   "w": "your",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 909.079,
+   "e": 909.24,
+   "w": "right",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 909.24,
+   "e": 909.48,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 909.48,
+   "e": 910.12,
+   "w": "appeal",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 910.12,
+   "e": 910.24,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 910.24,
+   "e": 910.4,
+   "w": "do",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 910.4,
+   "e": 910.6,
+   "w": "not",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 910.6,
+   "e": 910.759,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 910.759,
+   "e": 910.879,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 910.879,
+   "e": 911.24,
+   "w": "Court's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 911.24,
+   "e": 911.639,
+   "w": "permission",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 911.639,
+   "e": 911.879,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 911.879,
+   "e": 912.319,
+   "w": "appeal",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 912.319,
+   "e": 912.439,
+   "w": "do",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 912.439,
+   "e": 912.84,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 912.84,
+   "e": 913.4,
+   "w": "understand",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 913.4,
+   "e": 914.04,
+   "w": "sure",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 914.04,
+   "e": 914.199,
+   "w": "all",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 914.199,
+   "e": 914.439,
+   "w": "right",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 914.439,
+   "e": 914.559,
+   "w": "we",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 914.559,
+   "e": 914.8,
+   "w": "can",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 914.8,
+   "e": 915.04,
+   "w": "go",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 915.04,
+   "e": 915.16,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 915.16,
+   "e": 915.48,
+   "w": "record",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 915.48,
+   "e": 915.68,
+   "w": "here's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 915.68,
+   "e": 915.8,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 915.8,
+   "e": 916.4,
+   "w": "thing",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 916.4,
+   "e": 916.68,
+   "w": "sometimes",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 916.68,
+   "e": 917.12,
+   "w": "probation",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 917.12,
+   "e": 917.36,
+   "w": "will",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 917.36,
+   "e": 917.559,
+   "w": "ask",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 917.559,
+   "e": 917.72,
+   "w": "for",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 917.72,
+   "e": 917.879,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 917.879,
+   "e": 919.079,
+   "w": "theft",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 919.4,
+   "e": 920.4,
+   "w": "course",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 920.4,
+   "e": 920.6,
+   "w": "here's",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 920.6,
+   "e": 920.8,
+   "w": "my",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 920.8,
+   "e": 921.24,
+   "w": "theft",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 921.24,
+   "e": 922.24,
+   "w": "course",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 922.24,
+   "e": 922.68,
+   "w": "tailored",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 922.68,
+   "e": 922.879,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 922.879,
+   "e": 923.079,
+   "w": "your",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 923.079,
+   "e": 923.96,
+   "w": "unauthorized",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 923.96,
+   "e": 924.96,
+   "w": "use",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 924.96,
+   "e": 925.24,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 925.24,
+   "e": 926.04,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 926.04,
+   "e": 926.36,
+   "w": "drive",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 926.36,
+   "e": 926.52,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 926.52,
+   "e": 926.759,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 926.759,
+   "e": 927.319,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 927.319,
+   "e": 927.439,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 927.439,
+   "e": 927.6,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 927.6,
+   "e": 927.879,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 927.879,
+   "e": 928.84,
+   "w": "yours",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 928.84,
+   "e": 929.079,
+   "w": "do",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 929.079,
+   "e": 929.36,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 929.36,
+   "e": 929.92,
+   "w": "pay",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 929.92,
+   "e": 930.199,
+   "w": "less",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 930.199,
+   "e": 930.36,
+   "w": "than",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 930.36,
+   "e": 930.52,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 930.52,
+   "e": 930.999,
+   "w": "appropriate",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 930.999,
+   "e": 931.319,
+   "w": "value",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 931.319,
+   "e": 931.48,
+   "w": "for",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 931.48,
+   "e": 931.639,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 931.639,
+   "e": 932.04,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 932.04,
+   "e": 932.4,
+   "w": "unless",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 932.4,
+   "e": 932.84,
+   "w": "somebody's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 932.84,
+   "e": 932.96,
+   "w": "going",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 932.96,
+   "e": 933.119,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 933.119,
+   "e": 933.24,
+   "w": "give",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 933.24,
+   "e": 933.4,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 933.4,
+   "e": 933.559,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 933.559,
+   "e": 933.879,
+   "w": "title",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 933.879,
+   "e": 934.079,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 934.079,
+   "e": 934.36,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 934.36,
+   "e": 935.04,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 935.04,
+   "e": 935.16,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 935.16,
+   "e": 935.28,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 935.28,
+   "e": 935.52,
+   "w": "get",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 935.52,
+   "e": 935.96,
+   "w": "insurance",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 935.96,
+   "e": 936.119,
+   "w": "on",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 936.119,
+   "e": 936.28,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 936.28,
+   "e": 936.4,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 936.4,
+   "e": 936.84,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 936.84,
+   "e": 937.52,
+   "w": "understand",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 937.52,
+   "e": 938.079,
+   "w": "sure",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 938.079,
+   "e": 938.319,
+   "w": "because",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 938.319,
+   "e": 938.4,
+   "w": "I",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 938.4,
+   "e": 938.559,
+   "w": "can",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 938.559,
+   "e": 938.759,
+   "w": "tell",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 938.759,
+   "e": 938.999,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 938.999,
+   "e": 939.16,
+   "w": "right",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 939.16,
+   "e": 939.36,
+   "w": "now",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 939.36,
+   "e": 939.439,
+   "w": "there",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 939.439,
+   "e": 939.639,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 939.639,
+   "e": 939.92,
+   "w": "some",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 939.92,
+   "e": 940.6,
+   "w": "people",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 940.6,
+   "e": 940.759,
+   "w": "if",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 940.759,
+   "e": 940.92,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 940.92,
+   "e": 941.28,
+   "w": "report",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 941.28,
+   "e": 941.48,
+   "w": "their",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 941.48,
+   "e": 941.72,
+   "w": "car",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 941.72,
+   "e": 941.879,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 941.879,
+   "e": 942.68,
+   "w": "stolen",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 942.68,
+   "e": 942.84,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 942.84,
+   "e": 943.079,
+   "w": "then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 943.079,
+   "e": 943.199,
+   "w": "they",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 943.199,
+   "e": 943.52,
+   "w": "see",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 943.52,
+   "e": 943.92,
+   "w": "somebody",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 943.92,
+   "e": 944.28,
+   "w": "driving",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 944.28,
+   "e": 944.6,
+   "w": "around",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 944.6,
+   "e": 944.8,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 944.8,
+   "e": 945.16,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 945.16,
+   "e": 945.319,
+   "w": "they're",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 945.319,
+   "e": 945.559,
+   "w": "gonna",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 945.559,
+   "e": 945.68,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 945.68,
+   "e": 945.92,
+   "w": "an",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 945.92,
+   "e": 946.8,
+   "w": "issue",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 946.8,
+   "e": 946.96,
+   "w": "we",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 946.96,
+   "e": 947.079,
+   "w": "had",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 947.079,
+   "e": 947.28,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 947.28,
+   "e": 947.52,
+   "w": "case",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 947.52,
+   "e": 947.68,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 947.68,
+   "e": 947.8,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 947.8,
+   "e": 948.079,
+   "w": "court",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 948.079,
+   "e": 948.199,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 948.199,
+   "e": 948.28,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 948.28,
+   "e": 948.439,
+   "w": "know",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 948.439,
+   "e": 948.559,
+   "w": "what",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 948.559,
+   "e": 948.68,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 948.68,
+   "e": 949.28,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 949.28,
+   "e": 950.28,
+   "w": "about",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 950.28,
+   "e": 950.6,
+   "w": "a",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 950.6,
+   "e": 951.4,
+   "w": "guy",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 951.4,
+   "e": 951.68,
+   "w": "ended",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 951.68,
+   "e": 951.92,
+   "w": "up",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 951.92,
+   "e": 952.24,
+   "w": "being",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 952.24,
+   "e": 952.879,
+   "w": "shot",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 952.879,
+   "e": 953.119,
+   "w": "he",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 953.119,
+   "e": 953.52,
+   "w": "died",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 953.52,
+   "e": 953.6,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 953.6,
+   "e": 953.759,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 953.759,
+   "e": 953.999,
+   "w": "know",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 953.999,
+   "e": 954.48,
+   "w": "why",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 954.48,
+   "e": 954.72,
+   "w": "cuz",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 954.72,
+   "e": 954.879,
+   "w": "he",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 954.879,
+   "e": 955.24,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 955.24,
+   "e": 955.72,
+   "w": "driving",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 955.72,
+   "e": 956.439,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 956.439,
+   "e": 956.84,
+   "w": "someone",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 956.84,
+   "e": 957.36,
+   "w": "else's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 957.36,
+   "e": 958.319,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 958.319,
+   "e": 958.48,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 958.48,
+   "e": 958.92,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 958.92,
+   "e": 959.92,
+   "w": "stolen",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 959.92,
+   "e": 960.119,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 960.119,
+   "e": 960.28,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 960.28,
+   "e": 960.68,
+   "w": "person",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 960.68,
+   "e": 961.04,
+   "w": "was",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 961.04,
+   "e": 961.4,
+   "w": "like",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 961.4,
+   "e": 961.68,
+   "w": "that's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 961.68,
+   "e": 961.999,
+   "w": "my",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 961.999,
+   "e": 962.999,
+   "w": "vehicle",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 962.999,
+   "e": 963.52,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 963.52,
+   "e": 964.52,
+   "w": "understand",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 964.52,
+   "e": 964.639,
+   "w": "all",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 964.639,
+   "e": 964.8,
+   "w": "right",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 964.8,
+   "e": 964.999,
+   "w": "good",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 964.999,
+   "e": 965.16,
+   "w": "luck",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 965.16,
+   "e": 966.24,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 966.24,
+   "e": 967.44,
+   "w": "you",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 967.68,
+   "e": 968.68,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 968.68,
+   "e": 968.8,
+   "w": "are",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 968.8,
+   "e": 969.199,
+   "w": "y'all",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 969.199,
+   "e": 970.04,
+   "w": "ready",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 970.04,
+   "e": 970.199,
+   "w": "we're",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 970.199,
+   "e": 970.36,
+   "w": "not",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 970.36,
+   "e": 970.6,
+   "w": "ready",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 970.6,
+   "e": 970.8,
+   "w": "on",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 970.8,
+   "e": 971.119,
+   "w": "Noah",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 971.119,
+   "e": 971.52,
+   "w": "nellum",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 971.52,
+   "e": 972.72,
+   "w": "are",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 974.16,
+   "e": 975.36,
+   "w": "we",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 975.559,
+   "e": 976.559,
+   "w": "okay",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 976.559,
+   "e": 976.68,
+   "w": "all",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 976.68,
+   "e": 976.84,
+   "w": "right",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 976.84,
+   "e": 977.199,
+   "w": "who's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 977.199,
+   "e": 978.399,
+   "w": "here",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 978.639,
+   "e": 979.639,
+   "w": "on",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 979.639,
+   "e": 980.199,
+   "w": "Carlos",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 980.199,
+   "e": 981.199,
+   "w": "tasus",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 981.199,
+   "e": 981.439,
+   "w": "Jud",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 981.439,
+   "e": 981.6,
+   "w": "I'm",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 981.6,
+   "e": 981.879,
+   "w": "present",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 981.879,
+   "e": 982.079,
+   "w": "on",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 982.079,
+   "e": 982.68,
+   "w": "that",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 982.68,
+   "e": 983.88,
+   "w": "he's",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 984.439,
+   "e": 985.439,
+   "w": "out",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 985.439,
+   "e": 985.92,
+   "w": "hello",
+   "spk": "unknown",
+   "kept": false
+  }
+ ],
+ "opening_line": {
+  "t0": 665.8,
+  "t1": 674.84,
+  "speaker": "boyd",
+  "text": "that Lamborghini is worth more than $10,000 it's running well there's not a problem I open I open the hood and the engines there everything's great",
+  "status": "partial",
+  "kept_words": 25,
+  "words": 26
+ },
+ "ending_line": {
+  "t0": 964.999,
+  "t1": 966.24,
+  "speaker": "boyd",
+  "text": "luck to",
+  "status": "partial",
+  "kept_words": 1,
+  "words": 2
+ },
+ "kept_intervals_src": [
+  [
+   665.8062,
+   673.848
+  ],
+  [
+   675.1839,
+   679.0422
+  ],
+  [
+   679.1756,
+   682.1039
+  ],
+  [
+   682.1706,
+   687.8898
+  ],
+  [
+   690.6505,
+   691.4247
+  ],
+  [
+   691.725,
+   692.9351
+  ],
+  [
+   693.4924,
+   694.1212
+  ],
+  [
+   694.3081,
+   694.9914
+  ],
+  [
+   695.2249,
+   700.4803
+  ],
+  [
+   701.3138,
+   707.9461
+  ],
+  [
+   708.5133,
+   709.7373
+  ],
+  [
+   710.0406,
+   713.4352
+  ],
+  [
+   713.5687,
+   714.5878
+  ],
+  [
+   714.9215,
+   716.1213
+  ],
+  [
+   716.335,
+   721.5426
+  ],
+  [
+   722.0826,
+   723.3624
+  ],
+  [
+   723.7629,
+   727.0879
+  ],
+  [
+   727.2881,
+   728.4105
+  ],
+  [
+   728.9777,
+   730.7502
+  ],
+  [
+   730.8837,
+   732.5987
+  ],
+  [
+   732.7989,
+   737.8989
+  ],
+  [
+   738.1324,
+   739.0206
+  ],
+  [
+   739.1541,
+   739.7675
+  ],
+  [
+   739.7476,
+   746.4856
+  ],
+  [
+   748.3859,
+   749.4553
+  ],
+  [
+   752.2337,
+   753.8565
+  ],
+  [
+   754.11,
+   756.0883
+  ],
+  [
+   757.8882,
+   759.673
+  ],
+  [
+   760.2585,
+   763.824
+  ],
+  [
+   764.1928,
+   764.9691
+  ],
+  [
+   764.9892,
+   765.7158
+  ],
+  [
+   765.8159,
+   770.0259
+  ],
+  [
+   770.1261,
+   772.6725
+  ],
+  [
+   772.7527,
+   774.6458
+  ],
+  [
+   775.8403,
+   777.5024
+  ],
+  [
+   779.7615,
+   780.5942
+  ],
+  [
+   781.144,
+   781.8035
+  ],
+  [
+   818.2371,
+   821.3624
+  ],
+  [
+   821.4759,
+   821.9327
+  ],
+  [
+   822.7335,
+   824.9372
+  ],
+  [
+   826.1383,
+   828.3456
+  ],
+  [
+   924.9795,
+   925.9447
+  ],
+  [
+   926.2347,
+   928.6965
+  ],
+  [
+   928.9967,
+   937.0091
+  ],
+  [
+   938.0417,
+   940.5953
+  ],
+  [
+   940.7288,
+   942.7746
+  ],
+  [
+   942.8414,
+   945.2206
+  ],
+  [
+   947.1091,
+   949.3579
+  ],
+  [
+   950.5579,
+   951.2346
+  ],
+  [
+   951.5683,
+   952.9079
+  ],
+  [
+   952.9746,
+   954.4828
+  ],
+  [
+   954.5495,
+   956.4018
+  ],
+  [
+   956.5018,
+   958.1928
+  ],
+  [
+   958.2596,
+   959.6759
+  ],
+  [
+   960.0763,
+   962.5676
+  ],
+  [
+   963.2404,
+   964.0808
+  ],
+  [
+   964.1809,
+   965.5316
+  ]
+ ],
+ "cut_intervals_src": [
+  [
+   673.848,
+   675.1839,
+   "boyd aside"
+  ],
+  [
+   679.0422,
+   679.1756,
+   "boyd aside"
+  ],
+  [
+   682.1039,
+   682.1706,
+   "filler"
+  ],
+  [
+   687.8898,
+   690.6505,
+   "boyd aside"
+  ],
+  [
+   691.4247,
+   691.725,
+   "crosstalk/mixed"
+  ],
+  [
+   692.9351,
+   693.4924,
+   "pause"
+  ],
+  [
+   694.1212,
+   694.3081,
+   "pause"
+  ],
+  [
+   694.9914,
+   695.2249,
+   "filler"
+  ],
+  [
+   700.4803,
+   701.3138,
+   "crosstalk/mixed"
+  ],
+  [
+   707.9461,
+   708.5133,
+   "boyd aside"
+  ],
+  [
+   709.7373,
+   710.0406,
+   "pause"
+  ],
+  [
+   713.4352,
+   713.5687,
+   "pause"
+  ],
+  [
+   714.5878,
+   714.9215,
+   "boyd aside"
+  ],
+  [
+   716.1213,
+   716.335,
+   "pause"
+  ],
+  [
+   721.5426,
+   722.0826,
+   "boyd aside"
+  ],
+  [
+   723.3624,
+   723.7629,
+   "filler"
+  ],
+  [
+   727.0879,
+   727.2881,
+   "filler"
+  ],
+  [
+   728.4105,
+   728.9777,
+   "pause"
+  ],
+  [
+   730.7502,
+   730.8837,
+   "boyd aside"
+  ],
+  [
+   732.5987,
+   732.7989,
+   "boyd aside"
+  ],
+  [
+   737.8989,
+   738.1324,
+   "pause"
+  ],
+  [
+   739.0206,
+   739.1541,
+   "pause"
+  ],
+  [
+   746.4856,
+   748.3859,
+   "boyd aside"
+  ],
+  [
+   749.4553,
+   752.2337,
+   "boyd aside"
+  ],
+  [
+   753.8565,
+   754.11,
+   "boyd aside"
+  ],
+  [
+   756.0883,
+   757.8882,
+   "boyd aside"
+  ],
+  [
+   759.673,
+   760.2585,
+   "crosstalk/mixed"
+  ],
+  [
+   763.824,
+   764.1928,
+   "filler"
+  ],
+  [
+   765.7158,
+   765.8159,
+   "boyd aside"
+  ],
+  [
+   770.0259,
+   770.1261,
+   "boyd aside"
+  ],
+  [
+   772.6725,
+   772.7527,
+   "pause"
+  ],
+  [
+   774.6458,
+   775.8403,
+   "crosstalk/mixed"
+  ],
+  [
+   777.5024,
+   779.7615,
+   "boyd aside"
+  ],
+  [
+   780.5942,
+   781.144,
+   "pause"
+  ],
+  [
+   781.8035,
+   818.2371,
+   "boyd aside"
+  ],
+  [
+   821.3624,
+   821.4759,
+   "crosstalk/mixed"
+  ],
+  [
+   821.9327,
+   822.7335,
+   "crosstalk/mixed"
+  ],
+  [
+   824.9372,
+   826.1383,
+   "boyd aside"
+  ],
+  [
+   828.3456,
+   924.9795,
+   "second exchange skipped"
+  ],
+  [
+   925.9447,
+   926.2347,
+   "boyd aside"
+  ],
+  [
+   928.6965,
+   928.9967,
+   "crosstalk/mixed"
+  ],
+  [
+   937.0091,
+   938.0417,
+   "boyd aside"
+  ],
+  [
+   940.5953,
+   940.7288,
+   "boyd aside"
+  ],
+  [
+   942.7746,
+   942.8414,
+   "filler"
+  ],
+  [
+   945.2206,
+   947.1091,
+   "boyd aside"
+  ],
+  [
+   949.3579,
+   950.5579,
+   "crosstalk/mixed"
+  ],
+  [
+   951.2346,
+   951.5683,
+   "boyd aside"
+  ],
+  [
+   952.9079,
+   952.9746,
+   "pause"
+  ],
+  [
+   954.4828,
+   954.5495,
+   "pause"
+  ],
+  [
+   956.4018,
+   956.5018,
+   "pause"
+  ],
+  [
+   958.1928,
+   958.2596,
+   "pause"
+  ],
+  [
+   959.6759,
+   960.0763,
+   "filler"
+  ],
+  [
+   962.5676,
+   963.2404,
+   "filler"
+  ],
+  [
+   964.0808,
+   964.1809,
+   "pause"
+  ]
+ ]
+}

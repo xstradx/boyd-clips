@@ -1,0 +1,1726 @@
+{
+ "id": "kIeQsO_lKNk",
+ "url": "https://www.youtube.com/shorts/kIeQsO_lKNk",
+ "channel": "Trial & Truth",
+ "title": "“Judge Boyd Shuts Down ‘Black Excellence’ Excuse in Courtroom 😳 | Sentenced to 3 Years!” #judgeboyd",
+ "views": 3200,
+ "views_rel_channel": 1.12,
+ "source": {
+  "video_id": "EgbcqJnuXIs",
+  "span": [
+   6258.13,
+   6348.66
+  ],
+  "url": "https://www.youtube.com/watch?v=EgbcqJnuXIs&t=6258"
+ },
+ "summary": {
+  "n_pieces": 1,
+  "duration_s": 51.2,
+  "n_cuts": 0,
+  "cuts_per_10s": 0.0,
+  "max_cuts_in_10s": 0,
+  "median_piece_s": 50.53,
+  "min_piece_s": 50.53,
+  "max_piece_s": 50.53,
+  "pieces_under_1_8s": 0,
+  "kept_source_s": 50.53,
+  "removed_s": 0,
+  "source_span_s": 50.53,
+  "reordered": false,
+  "chronological": true,
+  "removal_labels": {},
+  "removed_by_label_s": {},
+  "open_words": "many mothers three all right that is not black excellence the fact that you're",
+  "open_speaker": "boyd",
+  "open_mid_sentence": true,
+  "open_is_question": false,
+  "open_s_into_boyd_turn": 0.48,
+  "open_kind": "boyd statement",
+  "last_words": "defer to adjudication there's to be no contact with Jose Aguilar there's to be restitution if",
+  "end_speaker": "boyd",
+  "end_kind": "sentence/consequence",
+  "tail_after_last_word_ms": -203.1,
+  "head_before_first_word_ms": -14.2,
+  "after_last_piece_s": 0.58
+ },
+ "pieces": [
+  {
+   "short_start": 0.0949,
+   "short_end": 50.6246,
+   "src_start": 6278.1347,
+   "src_end": 6328.6644,
+   "len_s": 50.53,
+   "offset_s": 6278.03975,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 10.95,
+   "ncc": 0.992,
+   "explained": 0.979,
+   "speed_drift_ppm": 2.0,
+   "gain_db": 8.84,
+   "residual_db": -16.7,
+   "start_amb_ms": 57.25,
+   "end_amb_ms": 38.0
+  }
+ ],
+ "cuts": [],
+ "ending": {
+  "last_source_audio_s": 50.6246,
+  "video_end_s": 51.2,
+  "last_word": "any.",
+  "last_word_end_s": 50.31,
+  "video_end_after_last_word_ms": 890
+ },
+ "picture": {
+  "zooms": [],
+  "layouts": [
+   {
+    "t": 0.0,
+    "dividers_pct": [
+     50
+    ]
+   },
+   {
+    "t": 2.5,
+    "dividers_pct": []
+   },
+   {
+    "t": 4.17,
+    "dividers_pct": [
+     50
+    ]
+   },
+   {
+    "t": 6.84,
+    "dividers_pct": []
+   },
+   {
+    "t": 13.51,
+    "dividers_pct": [
+     50
+    ]
+   },
+   {
+    "t": 15.52,
+    "dividers_pct": []
+   },
+   {
+    "t": 23.19,
+    "dividers_pct": [
+     50
+    ]
+   },
+   {
+    "t": 25.36,
+    "dividers_pct": []
+   },
+   {
+    "t": 28.36,
+    "dividers_pct": [
+     50
+    ]
+   },
+   {
+    "t": 35.54,
+    "dividers_pct": []
+   },
+   {
+    "t": 37.87,
+    "dividers_pct": [
+     50
+    ]
+   },
+   {
+    "t": 40.71,
+    "dividers_pct": []
+   }
+  ],
+  "holds": [],
+  "picture_only_cuts": [
+   8.8088
+  ],
+  "fps": 29.97002997002997,
+  "size": [
+   720,
+   1280
+  ]
+ },
+ "captions": {
+  "band_rows_pct": [
+   0,
+   83
+  ],
+  "on_fraction": 1.0,
+  "words_per_card_median": null,
+  "highlight_events_per_word": 0.13
+ },
+ "sound": {
+  "lufs_i": -12.3,
+  "lra": 11.0,
+  "true_peak_dbfs": 0.5
+ },
+ "residual_under_speech_db": -16.7,
+ "nonsource": [],
+ "lines": [
+  {
+   "t0": 6258.519,
+   "t1": 6265.239,
+   "speaker": "defendant",
+   "text": "in federal court awaiting this position in that case be credited towards any time given in that case in the event he's syntax",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 23
+  },
+  {
+   "t0": 6266.439,
+   "t1": 6266.919,
+   "speaker": "defendant",
+   "text": "all",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6266.919,
+   "t1": 6267.039,
+   "speaker": "boyd",
+   "text": "right",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6267.039,
+   "t1": 6267.82,
+   "speaker": "defendant",
+   "text": "do",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6267.82,
+   "t1": 6269.22,
+   "speaker": "boyd",
+   "text": "you have any children",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 6269.22,
+   "t1": 6270.22,
+   "speaker": "unknown",
+   "text": "what",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6270.22,
+   "t1": 6270.82,
+   "speaker": "boyd",
+   "text": "are their ages",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 6270.82,
+   "t1": 6273.459,
+   "speaker": "defendant",
+   "text": "four three two one six",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 6273.459,
+   "t1": 6276.459,
+   "speaker": "boyd",
+   "text": "months and where are they who are they with",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 9
+  },
+  {
+   "t0": 6276.459,
+   "t1": 6277.78,
+   "speaker": "defendant",
+   "text": "their mothers",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 6277.78,
+   "t1": 6278.86,
+   "speaker": "boyd",
+   "text": "how many mothers",
+   "status": "partial",
+   "kept_words": 2,
+   "words": 3
+  },
+  {
+   "t0": 6278.86,
+   "t1": 6279.519,
+   "speaker": "defendant",
+   "text": "three",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6279.519,
+   "t1": 6282.52,
+   "speaker": "boyd",
+   "text": "all right that is not black excellence",
+   "status": "kept",
+   "kept_words": 7,
+   "words": 7
+  },
+  {
+   "t0": 6284.56,
+   "t1": 6291.1,
+   "speaker": "boyd",
+   "text": "the fact that you're here is not black excellence unless that's the name of a building but I'm assuming it's",
+   "status": "kept",
+   "kept_words": 20,
+   "words": 20
+  },
+  {
+   "t0": 6291.1,
+   "t1": 6292.3,
+   "speaker": "unknown",
+   "text": "not",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6293.14,
+   "t1": 6293.439,
+   "speaker": "defendant",
+   "text": "so",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6293.439,
+   "t1": 6301.6,
+   "speaker": "boyd",
+   "text": "you are not showing black Excellence to your ancestors or to your mother your grandmother or anyone you understand",
+   "status": "kept",
+   "kept_words": 19,
+   "words": 19
+  },
+  {
+   "t0": 6303.1,
+   "t1": 6306.28,
+   "speaker": "boyd",
+   "text": "so don't wear like Excellence if you're not showing it",
+   "status": "kept",
+   "kept_words": 10,
+   "words": 10
+  },
+  {
+   "t0": 6306.28,
+   "t1": 6306.999,
+   "speaker": "defendant",
+   "text": "yes",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6306.999,
+   "t1": 6308.199,
+   "speaker": "unknown",
+   "text": "ma'am",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6309.16,
+   "t1": 6310.6,
+   "speaker": "boyd",
+   "text": "all right are you employed",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 6310.6,
+   "t1": 6311.499,
+   "speaker": "defendant",
+   "text": "yes ma'am",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 6311.499,
+   "t1": 6312.4,
+   "speaker": "boyd",
+   "text": "what do you do",
+   "status": "kept",
+   "kept_words": 4,
+   "words": 4
+  },
+  {
+   "t0": 6312.4,
+   "t1": 6314.26,
+   "speaker": "defendant",
+   "text": "okay packing moving",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 6314.26,
+   "t1": 6315.459,
+   "speaker": "unknown",
+   "text": "Apple Moving",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 6315.459,
+   "t1": 6316.419,
+   "speaker": "defendant",
+   "text": "Service",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6316.419,
+   "t1": 6317.56,
+   "speaker": "unknown",
+   "text": "okay",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6317.56,
+   "t1": 6328.24,
+   "speaker": "boyd",
+   "text": "all right this is what the court is going to do Court will sentence you to three years defer to adjudication there's to be no contact with Jose Aguilar there's to be restitution if",
+   "status": "kept",
+   "kept_words": 34,
+   "words": 34
+  },
+  {
+   "t0": 6328.24,
+   "t1": 6330.28,
+   "speaker": "defendant",
+   "text": "any to",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 6330.28,
+   "t1": 6331.48,
+   "speaker": "boyd",
+   "text": "FedEx",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6333.76,
+   "t1": 6335.679,
+   "speaker": "boyd",
+   "text": "regular reporting",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 6342.34,
+   "t1": 6347.679,
+   "speaker": "boyd",
+   "text": "by Zoom or in person regular uas",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 7
+  }
+ ],
+ "source_transcript": [
+  {
+   "t": 6258.519,
+   "e": 6258.58,
+   "w": "in",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6258.58,
+   "e": 6258.76,
+   "w": "federal",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6258.76,
+   "e": 6258.939,
+   "w": "court",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6258.939,
+   "e": 6259.419,
+   "w": "awaiting",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6259.419,
+   "e": 6259.539,
+   "w": "this",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6259.539,
+   "e": 6259.72,
+   "w": "position",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6259.72,
+   "e": 6259.959,
+   "w": "in",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6259.959,
+   "e": 6260.14,
+   "w": "that",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6260.14,
+   "e": 6260.26,
+   "w": "case",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6260.26,
+   "e": 6260.499,
+   "w": "be",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6260.499,
+   "e": 6260.86,
+   "w": "credited",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6260.86,
+   "e": 6261.16,
+   "w": "towards",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6261.16,
+   "e": 6261.34,
+   "w": "any",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6261.34,
+   "e": 6261.519,
+   "w": "time",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6261.519,
+   "e": 6262.419,
+   "w": "given",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6262.419,
+   "e": 6262.84,
+   "w": "in",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6262.84,
+   "e": 6263.019,
+   "w": "that",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6263.019,
+   "e": 6263.14,
+   "w": "case",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6263.14,
+   "e": 6263.439,
+   "w": "in",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6263.439,
+   "e": 6263.56,
+   "w": "the",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6263.56,
+   "e": 6263.68,
+   "w": "event",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6263.68,
+   "e": 6264.039,
+   "w": "he's",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6264.039,
+   "e": 6265.239,
+   "w": "syntax",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6266.439,
+   "e": 6266.919,
+   "w": "all",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6266.919,
+   "e": 6267.039,
+   "w": "right",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6267.039,
+   "e": 6267.82,
+   "w": "do",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6267.82,
+   "e": 6267.939,
+   "w": "you",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6267.939,
+   "e": 6268.06,
+   "w": "have",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6268.06,
+   "e": 6268.24,
+   "w": "any",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6268.24,
+   "e": 6269.22,
+   "w": "children",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6269.22,
+   "e": 6270.22,
+   "w": "what",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6270.22,
+   "e": 6270.34,
+   "w": "are",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6270.34,
+   "e": 6270.459,
+   "w": "their",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6270.459,
+   "e": 6270.82,
+   "w": "ages",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6270.82,
+   "e": 6271.72,
+   "w": "four",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6271.72,
+   "e": 6272.2,
+   "w": "three",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6272.2,
+   "e": 6272.56,
+   "w": "two",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6272.56,
+   "e": 6272.979,
+   "w": "one",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6272.979,
+   "e": 6273.459,
+   "w": "six",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6273.459,
+   "e": 6274.659,
+   "w": "months",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6274.84,
+   "e": 6275.38,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6275.38,
+   "e": 6275.56,
+   "w": "where",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6275.56,
+   "e": 6275.68,
+   "w": "are",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6275.68,
+   "e": 6275.8,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6275.8,
+   "e": 6275.979,
+   "w": "who",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6275.979,
+   "e": 6276.16,
+   "w": "are",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6276.16,
+   "e": 6276.28,
+   "w": "they",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6276.28,
+   "e": 6276.459,
+   "w": "with",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6276.459,
+   "e": 6276.76,
+   "w": "their",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6276.76,
+   "e": 6277.78,
+   "w": "mothers",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6277.78,
+   "e": 6278.26,
+   "w": "how",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6278.26,
+   "e": 6278.38,
+   "w": "many",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6278.38,
+   "e": 6278.86,
+   "w": "mothers",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6278.86,
+   "e": 6279.519,
+   "w": "three",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6279.519,
+   "e": 6280.3,
+   "w": "all",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6280.3,
+   "e": 6280.479,
+   "w": "right",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6280.479,
+   "e": 6280.72,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6280.72,
+   "e": 6280.9,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6280.9,
+   "e": 6281.08,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6281.08,
+   "e": 6281.32,
+   "w": "black",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6281.32,
+   "e": 6282.52,
+   "w": "excellence",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6284.56,
+   "e": 6285.16,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6285.16,
+   "e": 6285.28,
+   "w": "fact",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6285.28,
+   "e": 6285.519,
+   "w": "that",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6285.519,
+   "e": 6285.64,
+   "w": "you're",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6285.64,
+   "e": 6285.88,
+   "w": "here",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6285.88,
+   "e": 6286.06,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6286.06,
+   "e": 6286.24,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6286.24,
+   "e": 6286.479,
+   "w": "black",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6286.479,
+   "e": 6287.62,
+   "w": "excellence",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6287.62,
+   "e": 6288.28,
+   "w": "unless",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6288.28,
+   "e": 6288.519,
+   "w": "that's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6288.519,
+   "e": 6288.7,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6288.7,
+   "e": 6288.82,
+   "w": "name",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6288.82,
+   "e": 6288.999,
+   "w": "of",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6288.999,
+   "e": 6289.18,
+   "w": "a",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6289.18,
+   "e": 6290.08,
+   "w": "building",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6290.08,
+   "e": 6290.439,
+   "w": "but",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6290.439,
+   "e": 6290.62,
+   "w": "I'm",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6290.62,
+   "e": 6290.979,
+   "w": "assuming",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6290.979,
+   "e": 6291.1,
+   "w": "it's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6291.1,
+   "e": 6292.3,
+   "w": "not",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6293.14,
+   "e": 6293.439,
+   "w": "so",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6293.439,
+   "e": 6293.74,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6293.74,
+   "e": 6293.86,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6293.86,
+   "e": 6293.979,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6293.979,
+   "e": 6294.34,
+   "w": "showing",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6294.34,
+   "e": 6294.58,
+   "w": "black",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6294.58,
+   "e": 6295.24,
+   "w": "Excellence",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6295.24,
+   "e": 6295.6,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6295.6,
+   "e": 6295.84,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6295.84,
+   "e": 6296.88,
+   "w": "ancestors",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6296.88,
+   "e": 6297.88,
+   "w": "or",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6297.88,
+   "e": 6298.24,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6298.24,
+   "e": 6298.66,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6298.66,
+   "e": 6298.78,
+   "w": "mother",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6298.78,
+   "e": 6299.08,
+   "w": "your",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6299.08,
+   "e": 6299.499,
+   "w": "grandmother",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6299.499,
+   "e": 6299.68,
+   "w": "or",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6299.68,
+   "e": 6300.039,
+   "w": "anyone",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6300.039,
+   "e": 6300.4,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6300.4,
+   "e": 6301.6,
+   "w": "understand",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6303.1,
+   "e": 6303.64,
+   "w": "so",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6303.64,
+   "e": 6303.82,
+   "w": "don't",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6303.82,
+   "e": 6304.12,
+   "w": "wear",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6304.12,
+   "e": 6304.539,
+   "w": "like",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6304.539,
+   "e": 6305.14,
+   "w": "Excellence",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6305.14,
+   "e": 6305.439,
+   "w": "if",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6305.439,
+   "e": 6305.56,
+   "w": "you're",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6305.56,
+   "e": 6305.74,
+   "w": "not",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6305.74,
+   "e": 6306.1,
+   "w": "showing",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6306.1,
+   "e": 6306.28,
+   "w": "it",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6306.28,
+   "e": 6306.999,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6306.999,
+   "e": 6308.199,
+   "w": "ma'am",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6309.16,
+   "e": 6309.58,
+   "w": "all",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6309.58,
+   "e": 6309.76,
+   "w": "right",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6309.76,
+   "e": 6309.939,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6309.939,
+   "e": 6310.12,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6310.12,
+   "e": 6310.6,
+   "w": "employed",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6310.6,
+   "e": 6311.26,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6311.26,
+   "e": 6311.499,
+   "w": "ma'am",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6311.499,
+   "e": 6312.039,
+   "w": "what",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6312.039,
+   "e": 6312.16,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6312.16,
+   "e": 6312.22,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6312.22,
+   "e": 6312.4,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6312.4,
+   "e": 6312.999,
+   "w": "okay",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6312.999,
+   "e": 6313.959,
+   "w": "packing",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6313.959,
+   "e": 6314.26,
+   "w": "moving",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6314.26,
+   "e": 6315.039,
+   "w": "Apple",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6315.039,
+   "e": 6315.459,
+   "w": "Moving",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6315.459,
+   "e": 6316.419,
+   "w": "Service",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6316.419,
+   "e": 6317.56,
+   "w": "okay",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6317.56,
+   "e": 6318.1,
+   "w": "all",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6318.1,
+   "e": 6318.34,
+   "w": "right",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6318.34,
+   "e": 6318.82,
+   "w": "this",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6318.82,
+   "e": 6318.88,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6318.88,
+   "e": 6319.06,
+   "w": "what",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.06,
+   "e": 6319.18,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.18,
+   "e": 6319.3,
+   "w": "court",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.3,
+   "e": 6319.539,
+   "w": "is",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.539,
+   "e": 6319.72,
+   "w": "going",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.72,
+   "e": 6319.84,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.84,
+   "e": 6319.9,
+   "w": "do",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6319.9,
+   "e": 6320.26,
+   "w": "Court",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6320.26,
+   "e": 6320.499,
+   "w": "will",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6320.499,
+   "e": 6320.8,
+   "w": "sentence",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6320.8,
+   "e": 6320.979,
+   "w": "you",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6320.979,
+   "e": 6321.1,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6321.1,
+   "e": 6321.28,
+   "w": "three",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6321.28,
+   "e": 6321.4,
+   "w": "years",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6321.4,
+   "e": 6321.88,
+   "w": "defer",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6321.88,
+   "e": 6321.999,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6321.999,
+   "e": 6322.419,
+   "w": "adjudication",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6322.419,
+   "e": 6322.78,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6322.78,
+   "e": 6323.019,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6323.019,
+   "e": 6323.08,
+   "w": "be",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6323.08,
+   "e": 6323.38,
+   "w": "no",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6323.38,
+   "e": 6323.62,
+   "w": "contact",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6323.62,
+   "e": 6324.039,
+   "w": "with",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6324.039,
+   "e": 6324.28,
+   "w": "Jose",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6324.28,
+   "e": 6325.48,
+   "w": "Aguilar",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6325.959,
+   "e": 6326.499,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6326.499,
+   "e": 6326.8,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6326.8,
+   "e": 6326.919,
+   "w": "be",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6326.919,
+   "e": 6327.58,
+   "w": "restitution",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6327.58,
+   "e": 6328.24,
+   "w": "if",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 6328.24,
+   "e": 6329.44,
+   "w": "any",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6329.68,
+   "e": 6330.28,
+   "w": "to",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6330.28,
+   "e": 6331.48,
+   "w": "FedEx",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6333.76,
+   "e": 6334.479,
+   "w": "regular",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6334.479,
+   "e": 6335.679,
+   "w": "reporting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6342.34,
+   "e": 6343.12,
+   "w": "by",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6343.12,
+   "e": 6343.539,
+   "w": "Zoom",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6343.539,
+   "e": 6343.9,
+   "w": "or",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6343.9,
+   "e": 6344.14,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6344.14,
+   "e": 6345.34,
+   "w": "person",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6345.7,
+   "e": 6346.479,
+   "w": "regular",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6346.479,
+   "e": 6347.679,
+   "w": "uas",
+   "spk": "boyd",
+   "kept": false
+  }
+ ],
+ "opening_line": {
+  "t0": 6277.78,
+  "t1": 6278.86,
+  "speaker": "boyd",
+  "text": "how many mothers",
+  "status": "partial",
+  "kept_words": 2,
+  "words": 3
+ },
+ "ending_line": {
+  "t0": 6317.56,
+  "t1": 6328.24,
+  "speaker": "boyd",
+  "text": "all right this is what the court is going to do Court will sentence you to three years defer to adjudication there's to be no contact with Jose Aguilar there's to be restitution if",
+  "status": "kept",
+  "kept_words": 34,
+  "words": 34
+ },
+ "kept_intervals_src": [
+  [
+   6278.1347,
+   6328.6644
+  ]
+ ],
+ "cut_intervals_src": []
+}

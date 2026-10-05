@@ -1,0 +1,1393 @@
+{
+ "id": "9Vz-GBXF7jc",
+ "url": "https://www.youtube.com/shorts/9Vz-GBXF7jc",
+ "channel": "Boyd's Court",
+ "title": "He Started  crying in court after confessing  #courtroom #judgeboyd #sentencing",
+ "views": 1100,
+ "views_rel_channel": 0.65,
+ "source": {
+  "video_id": "K8f9HE7fGY8",
+  "span": [
+   6850.65,
+   6944.57
+  ],
+  "url": "https://www.youtube.com/watch?v=K8f9HE7fGY8&t=6850"
+ },
+ "summary": {
+  "n_pieces": 1,
+  "duration_s": 54.1,
+  "n_cuts": 0,
+  "cuts_per_10s": 0.0,
+  "max_cuts_in_10s": 0,
+  "median_piece_s": 53.91,
+  "min_piece_s": 53.91,
+  "max_piece_s": 53.91,
+  "pieces_under_1_8s": 0,
+  "kept_source_s": 53.91,
+  "removed_s": 0,
+  "source_span_s": 53.91,
+  "reordered": false,
+  "chronological": true,
+  "removal_labels": {},
+  "removed_by_label_s": {},
+  "open_words": "your actions mean until you see it and and I that hurts more than",
+  "open_speaker": "defendant",
+  "open_mid_sentence": true,
+  "open_is_question": false,
+  "open_kind": "unknown speaker",
+  "last_words": "in pain I um and uh that hurts more than anything and I am deeply sorry",
+  "end_speaker": "defendant",
+  "end_kind": "statement (speaker unknown)",
+  "tail_after_last_word_ms": -131.0,
+  "head_before_first_word_ms": -5.2,
+  "after_last_piece_s": 0.03
+ },
+ "pieces": [
+  {
+   "short_start": 0.1576,
+   "short_end": 54.0695,
+   "src_start": 6870.6547,
+   "src_end": 6924.5665,
+   "len_s": 53.912,
+   "offset_s": 6870.49705,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 6.82,
+   "ncc": 0.99,
+   "explained": 0.98,
+   "speed_drift_ppm": -0.2,
+   "gain_db": 6.48,
+   "residual_db": -16.8,
+   "start_amb_ms": 52.75,
+   "end_amb_ms": 0.0
+  }
+ ],
+ "cuts": [],
+ "ending": {
+  "last_source_audio_s": 54.0695,
+  "video_end_s": 54.102,
+  "last_word": "sorry.",
+  "last_word_end_s": 53.35,
+  "video_end_after_last_word_ms": 752
+ },
+ "picture": {
+  "zooms": [],
+  "layouts": [
+   {
+    "t": 0.33,
+    "dividers_pct": [
+     45,
+     55,
+     85
+    ]
+   },
+   {
+    "t": 9.5,
+    "dividers_pct": [
+     45,
+     55
+    ]
+   },
+   {
+    "t": 11.0,
+    "dividers_pct": [
+     45,
+     55,
+     85
+    ]
+   },
+   {
+    "t": 23.67,
+    "dividers_pct": [
+     45,
+     55
+    ]
+   },
+   {
+    "t": 25.17,
+    "dividers_pct": [
+     45,
+     55,
+     85
+    ]
+   },
+   {
+    "t": 27.67,
+    "dividers_pct": [
+     45,
+     55
+    ]
+   },
+   {
+    "t": 29.33,
+    "dividers_pct": [
+     45,
+     55,
+     85
+    ]
+   },
+   {
+    "t": 31.5,
+    "dividers_pct": [
+     45,
+     55
+    ]
+   },
+   {
+    "t": 33.67,
+    "dividers_pct": [
+     45,
+     55,
+     85
+    ]
+   },
+   {
+    "t": 38.17,
+    "dividers_pct": [
+     45,
+     55
+    ]
+   },
+   {
+    "t": 42.83,
+    "dividers_pct": [
+     45,
+     55,
+     85
+    ]
+   }
+  ],
+  "holds": [
+   {
+    "t0": 5.133333333333334,
+    "t1": 5.6
+   },
+   {
+    "t0": 5.833333333333333,
+    "t1": 6.233333333333333
+   },
+   {
+    "t0": 15.866666666666667,
+    "t1": 16.3
+   },
+   {
+    "t0": 50.86666666666667,
+    "t1": 51.3
+   },
+   {
+    "t0": 51.333333333333336,
+    "t1": 52.06666666666667
+   }
+  ],
+  "picture_only_cuts": [],
+  "fps": 30.0,
+  "size": [
+   720,
+   1280
+  ]
+ },
+ "captions": {
+  "band_rows_pct": [
+   50,
+   97
+  ],
+  "on_fraction": 1.0,
+  "words_per_card_median": null,
+  "highlight_events_per_word": 0.44
+ },
+ "sound": {
+  "lufs_i": -21.5,
+  "lra": 14.3,
+  "true_peak_dbfs": -3.9
+ },
+ "residual_under_speech_db": -16.8,
+ "nonsource": [],
+ "lines": [
+  {
+   "t0": 6851.08,
+   "t1": 6876.46,
+   "speaker": "defendant",
+   "text": "were you aware of the mental health issues with the victim prior to your relationship with her no ma'am okay did reading that open your eyes yes okay how so you you don't think what your actions mean until you see it and",
+   "status": "partial",
+   "kept_words": 9,
+   "words": 43
+  },
+  {
+   "t0": 6878.499,
+   "t1": 6885.58,
+   "speaker": "defendant",
+   "text": "and I that hurts more than all of this I",
+   "status": "kept",
+   "kept_words": 10,
+   "words": 10
+  },
+  {
+   "t0": 6886.9,
+   "t1": 6889.78,
+   "speaker": "defendant",
+   "text": "I you know being responsible",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 6891.039,
+   "t1": 6894.04,
+   "speaker": "defendant",
+   "text": "for those feelings and",
+   "status": "kept",
+   "kept_words": 4,
+   "words": 4
+  },
+  {
+   "t0": 6895.419,
+   "t1": 6898.06,
+   "speaker": "defendant",
+   "text": "and uh",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 6903.34,
+   "t1": 6910.84,
+   "speaker": "defendant",
+   "text": "um that hurts because I don't want to be responsible uh",
+   "status": "kept",
+   "kept_words": 11,
+   "words": 11
+  },
+  {
+   "t0": 6911.32,
+   "t1": 6912.22,
+   "speaker": "unknown",
+   "text": "or",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 6912.22,
+   "t1": 6915.58,
+   "speaker": "defendant",
+   "text": "someone being in pain I",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 6916.9,
+   "t1": 6924.64,
+   "speaker": "defendant",
+   "text": "um and uh that hurts more than anything and I am deeply sorry",
+   "status": "kept",
+   "kept_words": 13,
+   "words": 13
+  },
+  {
+   "t0": 6924.64,
+   "t1": 6925.72,
+   "speaker": "unknown",
+   "text": "I just hope",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 6925.72,
+   "t1": 6928.539,
+   "speaker": "defendant",
+   "text": "that you know God",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 6928.539,
+   "t1": 6928.539,
+   "speaker": "unknown",
+   "text": "helps",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6928.539,
+   "t1": 6929.2,
+   "speaker": "defendant",
+   "text": "you",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6929.2,
+   "t1": 6929.62,
+   "speaker": "unknown",
+   "text": "everyone",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6929.62,
+   "t1": 6933.46,
+   "speaker": "defendant",
+   "text": "and um know and",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 6934.3,
+   "t1": 6935.86,
+   "speaker": "defendant",
+   "text": "now when you say you don't want to be",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 9
+  },
+  {
+   "t0": 6935.86,
+   "t1": 6936.4,
+   "speaker": "unknown",
+   "text": "responsible",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6936.4,
+   "t1": 6937.78,
+   "speaker": "defendant",
+   "text": "you understand you are",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 6937.78,
+   "t1": 6938.26,
+   "speaker": "boyd",
+   "text": "responsible",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 6938.26,
+   "t1": 6944.74,
+   "speaker": "defendant",
+   "text": "yes ma'am you're not denying anything no man and if the judge grants you your supervision or",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 17
+  }
+ ],
+ "source_transcript": [
+  {
+   "t": 6851.08,
+   "e": 6851.8,
+   "w": "were",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6851.8,
+   "e": 6851.919,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6851.919,
+   "e": 6852.4,
+   "w": "aware",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6852.4,
+   "e": 6853.3,
+   "w": "of",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6853.3,
+   "e": 6853.84,
+   "w": "the",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6853.84,
+   "e": 6854.26,
+   "w": "mental",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6854.26,
+   "e": 6854.439,
+   "w": "health",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6854.439,
+   "e": 6855.28,
+   "w": "issues",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6855.28,
+   "e": 6856.18,
+   "w": "with",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6856.18,
+   "e": 6856.36,
+   "w": "the",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6856.36,
+   "e": 6856.72,
+   "w": "victim",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6856.72,
+   "e": 6857.26,
+   "w": "prior",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6857.26,
+   "e": 6857.919,
+   "w": "to",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6857.919,
+   "e": 6858.16,
+   "w": "your",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6858.16,
+   "e": 6858.58,
+   "w": "relationship",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6858.58,
+   "e": 6858.82,
+   "w": "with",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6858.82,
+   "e": 6858.999,
+   "w": "her",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6858.999,
+   "e": 6859.24,
+   "w": "no",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6859.24,
+   "e": 6859.72,
+   "w": "ma'am",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6859.72,
+   "e": 6860.92,
+   "w": "okay",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6861.4,
+   "e": 6862.06,
+   "w": "did",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6862.06,
+   "e": 6862.479,
+   "w": "reading",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6862.479,
+   "e": 6862.66,
+   "w": "that",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6862.66,
+   "e": 6863.019,
+   "w": "open",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6863.019,
+   "e": 6863.32,
+   "w": "your",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6863.32,
+   "e": 6863.56,
+   "w": "eyes",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6863.56,
+   "e": 6864.459,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6864.459,
+   "e": 6865.3,
+   "w": "okay",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6865.3,
+   "e": 6865.6,
+   "w": "how",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 6865.6,
+   "e": 6866.8,
+   "w": "so",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 6867.34,
+   "e": 6868.12,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6868.12,
+   "e": 6868.479,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6868.479,
+   "e": 6868.84,
+   "w": "don't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6868.84,
+   "e": 6870.04,
+   "w": "think",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6870.28,
+   "e": 6870.999,
+   "w": "what",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6870.999,
+   "e": 6871.3,
+   "w": "your",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6871.3,
+   "e": 6872.019,
+   "w": "actions",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6872.019,
+   "e": 6872.58,
+   "w": "mean",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6872.58,
+   "e": 6873.58,
+   "w": "until",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6873.58,
+   "e": 6873.939,
+   "w": "you",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6873.939,
+   "e": 6874.12,
+   "w": "see",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6874.12,
+   "e": 6875.26,
+   "w": "it",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6875.26,
+   "e": 6876.46,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6878.499,
+   "e": 6879.06,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6879.06,
+   "e": 6880.08,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6880.08,
+   "e": 6881.08,
+   "w": "that",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6881.08,
+   "e": 6881.439,
+   "w": "hurts",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6881.439,
+   "e": 6882.639,
+   "w": "more",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6882.76,
+   "e": 6883.3,
+   "w": "than",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6883.3,
+   "e": 6883.84,
+   "w": "all",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6883.84,
+   "e": 6884.019,
+   "w": "of",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6884.019,
+   "e": 6884.38,
+   "w": "this",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6884.38,
+   "e": 6885.58,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6886.9,
+   "e": 6887.019,
+   "w": "I",
+   "spk": null,
+   "kept": true
+  },
+  {
+   "t": 6887.019,
+   "e": 6887.86,
+   "w": "you",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6887.86,
+   "e": 6887.979,
+   "w": "know",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6887.979,
+   "e": 6888.58,
+   "w": "being",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6888.58,
+   "e": 6889.78,
+   "w": "responsible",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6891.039,
+   "e": 6891.459,
+   "w": "for",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6891.459,
+   "e": 6891.64,
+   "w": "those",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6891.64,
+   "e": 6892.84,
+   "w": "feelings",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6892.84,
+   "e": 6894.04,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6895.419,
+   "e": 6896.619,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6896.86,
+   "e": 6898.06,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6903.34,
+   "e": 6904.36,
+   "w": "um",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6904.36,
+   "e": 6904.959,
+   "w": "that",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6904.959,
+   "e": 6905.979,
+   "w": "hurts",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6905.979,
+   "e": 6906.519,
+   "w": "because",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6906.519,
+   "e": 6906.999,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6906.999,
+   "e": 6907.12,
+   "w": "don't",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6907.12,
+   "e": 6907.419,
+   "w": "want",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6907.419,
+   "e": 6907.72,
+   "w": "to",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6907.72,
+   "e": 6907.959,
+   "w": "be",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6907.959,
+   "e": 6909.159,
+   "w": "responsible",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6909.64,
+   "e": 6910.84,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6911.32,
+   "e": 6912.22,
+   "w": "or",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 6912.22,
+   "e": 6912.519,
+   "w": "someone",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6912.519,
+   "e": 6912.939,
+   "w": "being",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6912.939,
+   "e": 6913.24,
+   "w": "in",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6913.24,
+   "e": 6914.38,
+   "w": "pain",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6914.38,
+   "e": 6915.58,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6916.9,
+   "e": 6918.1,
+   "w": "um",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6918.34,
+   "e": 6918.939,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6918.939,
+   "e": 6919.66,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6919.66,
+   "e": 6920.439,
+   "w": "that",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6920.439,
+   "e": 6920.74,
+   "w": "hurts",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6920.74,
+   "e": 6920.979,
+   "w": "more",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6920.979,
+   "e": 6921.16,
+   "w": "than",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6921.16,
+   "e": 6921.999,
+   "w": "anything",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6921.999,
+   "e": 6922.419,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6922.419,
+   "e": 6922.84,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6922.84,
+   "e": 6923.2,
+   "w": "am",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6923.2,
+   "e": 6923.56,
+   "w": "deeply",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6923.56,
+   "e": 6924.64,
+   "w": "sorry",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 6924.64,
+   "e": 6925.06,
+   "w": "I",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6925.06,
+   "e": 6925.479,
+   "w": "just",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6925.479,
+   "e": 6925.72,
+   "w": "hope",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6925.72,
+   "e": 6926.62,
+   "w": "that",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6926.62,
+   "e": 6927.16,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6927.16,
+   "e": 6927.34,
+   "w": "know",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6927.34,
+   "e": 6928.539,
+   "w": "God",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6928.539,
+   "e": 6928.539,
+   "w": "helps",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6928.539,
+   "e": 6929.2,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6929.2,
+   "e": 6929.62,
+   "w": "everyone",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6929.62,
+   "e": 6930.76,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6930.76,
+   "e": 6931.479,
+   "w": "um",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6931.479,
+   "e": 6932.26,
+   "w": "know",
+   "spk": null,
+   "kept": false
+  },
+  {
+   "t": 6932.26,
+   "e": 6933.46,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6934.3,
+   "e": 6934.78,
+   "w": "now",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6934.78,
+   "e": 6935.019,
+   "w": "when",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.019,
+   "e": 6935.14,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.14,
+   "e": 6935.26,
+   "w": "say",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.26,
+   "e": 6935.38,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.38,
+   "e": 6935.56,
+   "w": "don't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.56,
+   "e": 6935.68,
+   "w": "want",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.68,
+   "e": 6935.74,
+   "w": "to",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.74,
+   "e": 6935.86,
+   "w": "be",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6935.86,
+   "e": 6936.4,
+   "w": "responsible",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 6936.4,
+   "e": 6936.88,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6936.88,
+   "e": 6937.06,
+   "w": "understand",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6937.06,
+   "e": 6937.6,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6937.6,
+   "e": 6937.78,
+   "w": "are",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6937.78,
+   "e": 6938.26,
+   "w": "responsible",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 6938.26,
+   "e": 6938.62,
+   "w": "yes",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6938.62,
+   "e": 6938.919,
+   "w": "ma'am",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6938.919,
+   "e": 6939.519,
+   "w": "you're",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6939.519,
+   "e": 6939.64,
+   "w": "not",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6939.64,
+   "e": 6940.12,
+   "w": "denying",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6940.12,
+   "e": 6940.3,
+   "w": "anything",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6940.3,
+   "e": 6940.78,
+   "w": "no",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6940.78,
+   "e": 6941.019,
+   "w": "man",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6941.019,
+   "e": 6941.979,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6941.979,
+   "e": 6942.34,
+   "w": "if",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6942.34,
+   "e": 6942.519,
+   "w": "the",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6942.519,
+   "e": 6942.939,
+   "w": "judge",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6942.939,
+   "e": 6943.539,
+   "w": "grants",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6943.539,
+   "e": 6943.66,
+   "w": "you",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6943.66,
+   "e": 6943.84,
+   "w": "your",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6943.84,
+   "e": 6944.26,
+   "w": "supervision",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 6944.26,
+   "e": 6944.74,
+   "w": "or",
+   "spk": "defendant",
+   "kept": false
+  }
+ ],
+ "opening_line": {
+  "t0": 6851.08,
+  "t1": 6876.46,
+  "speaker": "defendant",
+  "text": "were you aware of the mental health issues with the victim prior to your relationship with her no ma'am okay did reading that open your eyes yes okay how so you you don't think what your actions mean until you see it and",
+  "status": "partial",
+  "kept_words": 9,
+  "words": 43
+ },
+ "ending_line": {
+  "t0": 6916.9,
+  "t1": 6924.64,
+  "speaker": "defendant",
+  "text": "um and uh that hurts more than anything and I am deeply sorry",
+  "status": "kept",
+  "kept_words": 13,
+  "words": 13
+ },
+ "kept_intervals_src": [
+  [
+   6870.6547,
+   6924.5665
+  ]
+ ],
+ "cut_intervals_src": []
+}

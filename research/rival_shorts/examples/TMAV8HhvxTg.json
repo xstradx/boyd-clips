@@ -1,0 +1,2242 @@
+{
+ "id": "TMAV8HhvxTg",
+ "url": "https://www.youtube.com/shorts/TMAV8HhvxTg",
+ "channel": "SUSBITCHIOUS (@BexarCountyJudge)",
+ "title": "Judge Boyd: Shocking List Daughter's Credit Card Spree on Vulnerable Mom",
+ "views": 1400,
+ "views_rel_channel": 1.78,
+ "source": {
+  "video_id": "5DQRSdQGAw0",
+  "span": [
+   9528.08,
+   9627.91
+  ],
+  "url": "https://www.youtube.com/watch?v=5DQRSdQGAw0&t=9528"
+ },
+ "summary": {
+  "n_pieces": 12,
+  "duration_s": 47.09,
+  "n_cuts": 11,
+  "cuts_per_10s": 2.34,
+  "max_cuts_in_10s": 6,
+  "median_piece_s": 2.46,
+  "min_piece_s": 1.27,
+  "max_piece_s": 10.94,
+  "pieces_under_1_8s": 3,
+  "kept_source_s": 41.3,
+  "removed_s": 18.53,
+  "source_span_s": 59.83,
+  "reordered": false,
+  "chronological": true,
+  "removal_labels": {
+   "boyd aside": 6,
+   "filler": 1,
+   "pause": 4
+  },
+  "removed_by_label_s": {
+   "boyd aside": 12.04,
+   "filler": 1.22,
+   "pause": 5.28
+  },
+  "open_words": "mean there are many things with Dobby nails,",
+  "open_speaker": "boyd",
+  "open_mid_sentence": true,
+  "open_is_question": false,
+  "open_s_into_boyd_turn": 5.2,
+  "open_kind": "boyd statement",
+  "last_words": "she uh KFC",
+  "end_speaker": "boyd",
+  "end_kind": "burn/statement (Boyd)",
+  "tail_after_last_word_ms": -2239.2,
+  "head_before_first_word_ms": -6.0,
+  "after_last_piece_s": 1.38
+ },
+ "pieces": [
+  {
+   "short_start": 0.5396,
+   "short_end": 3.4336,
+   "src_start": 9548.0755,
+   "src_end": 9550.9695,
+   "len_s": 2.894,
+   "offset_s": 9547.5359,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 3.98,
+   "ncc": 0.971,
+   "explained": 0.97,
+   "speed_drift_ppm": null,
+   "gain_db": 8.12,
+   "residual_db": -15.2,
+   "start_amb_ms": 34.75,
+   "end_amb_ms": 6.0
+  },
+  {
+   "short_start": 3.4336,
+   "short_end": 14.3692,
+   "src_start": 9552.8695,
+   "src_end": 9563.8051,
+   "len_s": 10.936,
+   "offset_s": 9549.43592,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 8.09,
+   "ncc": 0.967,
+   "explained": 0.859,
+   "speed_drift_ppm": -0.0,
+   "gain_db": 7.24,
+   "residual_db": -7.8,
+   "start_amb_ms": 6.0,
+   "end_amb_ms": 59.75
+  },
+  {
+   "short_start": 14.3692,
+   "short_end": 16.4939,
+   "src_start": 9565.0252,
+   "src_end": 9567.1499,
+   "len_s": 2.125,
+   "offset_s": 9550.65594,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 9.55,
+   "ncc": 0.969,
+   "explained": 0.95,
+   "speed_drift_ppm": null,
+   "gain_db": 8.36,
+   "residual_db": -12.7,
+   "start_amb_ms": 59.75,
+   "end_amb_ms": 5.25
+  },
+  {
+   "short_start": 16.5991,
+   "short_end": 17.8734,
+   "src_start": 9568.3751,
+   "src_end": 9569.6493,
+   "len_s": 1.274,
+   "offset_s": 9551.77594,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 4.32,
+   "ncc": 0.972,
+   "explained": 0.934,
+   "speed_drift_ppm": null,
+   "gain_db": 8.08,
+   "residual_db": -11.5,
+   "start_amb_ms": 33.5,
+   "end_amb_ms": 0.0
+  },
+  {
+   "short_start": 17.8734,
+   "short_end": 20.1131,
+   "src_start": 9570.9093,
+   "src_end": 9573.149,
+   "len_s": 2.24,
+   "offset_s": 9553.03594,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.91,
+   "ncc": 0.969,
+   "explained": 0.976,
+   "speed_drift_ppm": null,
+   "gain_db": 8.87,
+   "residual_db": -16.1,
+   "start_amb_ms": 0.0,
+   "end_amb_ms": 48.75
+  },
+  {
+   "short_start": 20.2031,
+   "short_end": 21.6344,
+   "src_start": 9574.639,
+   "src_end": 9576.0703,
+   "len_s": 1.431,
+   "offset_s": 9554.43594,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 21.78,
+   "ncc": 0.962,
+   "explained": 0.925,
+   "speed_drift_ppm": null,
+   "gain_db": 7.98,
+   "residual_db": -10.9,
+   "start_amb_ms": 26.5,
+   "end_amb_ms": 0.75
+  },
+  {
+   "short_start": 21.8071,
+   "short_end": 23.3334,
+   "src_start": 9576.7631,
+   "src_end": 9578.2893,
+   "len_s": 1.526,
+   "offset_s": 9554.95594,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 16.43,
+   "ncc": 0.956,
+   "explained": 0.958,
+   "speed_drift_ppm": null,
+   "gain_db": 11.12,
+   "residual_db": -13.6,
+   "start_amb_ms": 4.75,
+   "end_amb_ms": 0.75
+  },
+  {
+   "short_start": 23.3334,
+   "short_end": 26.1402,
+   "src_start": 9578.8293,
+   "src_end": 9581.6362,
+   "len_s": 2.807,
+   "offset_s": 9555.49596,
+   "offset_spread_ms": null,
+   "gcc_sharpness": 2.97,
+   "ncc": 0.956,
+   "explained": 0.955,
+   "speed_drift_ppm": null,
+   "gain_db": 8.63,
+   "residual_db": -13.3,
+   "start_amb_ms": 0.75,
+   "end_amb_ms": 59.75
+  },
+  {
+   "short_start": 26.1402,
+   "short_end": 33.4,
+   "src_start": 9582.9362,
+   "src_end": 9590.196,
+   "len_s": 7.26,
+   "offset_s": 9556.79596,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 13.67,
+   "ncc": 0.966,
+   "explained": 0.697,
+   "speed_drift_ppm": 0.1,
+   "gain_db": 6.9,
+   "residual_db": -3.6,
+   "start_amb_ms": 59.75,
+   "end_amb_ms": 0.75
+  },
+  {
+   "short_start": 34.0741,
+   "short_end": 38.1534,
+   "src_start": 9591.47,
+   "src_end": 9595.5493,
+   "len_s": 4.079,
+   "offset_s": 9557.39596,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.85,
+   "ncc": 0.968,
+   "explained": 0.95,
+   "speed_drift_ppm": -0.0,
+   "gain_db": 8.58,
+   "residual_db": -12.8,
+   "start_amb_ms": 0.5,
+   "end_amb_ms": 0.75
+  },
+  {
+   "short_start": 38.1534,
+   "short_end": 40.1933,
+   "src_start": 9596.3094,
+   "src_end": 9598.3493,
+   "len_s": 2.04,
+   "offset_s": 9558.15599,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 3.51,
+   "ncc": 0.967,
+   "explained": 0.986,
+   "speed_drift_ppm": null,
+   "gain_db": 8.23,
+   "residual_db": -18.5,
+   "start_amb_ms": 0.75,
+   "end_amb_ms": 0.0
+  },
+  {
+   "short_start": 43.025,
+   "short_end": 45.7133,
+   "src_start": 9605.2209,
+   "src_end": 9607.9093,
+   "len_s": 2.688,
+   "offset_s": 9562.19599,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.14,
+   "ncc": 0.971,
+   "explained": 0.803,
+   "speed_drift_ppm": null,
+   "gain_db": 8.79,
+   "residual_db": -6.1,
+   "start_amb_ms": 16.0,
+   "end_amb_ms": 3.0
+  }
+ ],
+ "cuts": [
+  {
+   "short_t": 3.4336,
+   "src_out": 9550.9695,
+   "src_in": 9552.8695,
+   "ambiguity_ms": 6.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -73.0,
+   "in_before_onset_ms": -301.0,
+   "out_after_whisper_word_end_ms": 929.5,
+   "out_before_next_whisper_word_ms": 1550.5,
+   "in_before_whisper_word_ms": 130.5,
+   "in_after_prev_whisper_word_end_ms": 109.5,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 0.0,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 1.9,
+   "reorder": false,
+   "removed_words": "uh, going",
+   "removed_speakers": {
+    "boyd": 2
+   },
+   "last_word": "nails,",
+   "next_word": "going",
+   "label": "boyd aside",
+   "picture_offset_ms": -166.9,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 14.3692,
+   "src_out": 9563.8051,
+   "src_in": 9565.0252,
+   "ambiguity_ms": 59.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 51.6,
+   "in_before_onset_ms": 111.3,
+   "out_after_whisper_word_end_ms": 1045.1,
+   "out_before_next_whisper_word_ms": 473.9,
+   "in_before_whisper_word_ms": -25.2,
+   "in_after_prev_whisper_word_end_ms": 25.2,
+   "out_lands_on": "breath/noise",
+   "in_lands_on": "room tone/silence",
+   "src_pause_after_out_ms": 428.0,
+   "src_pause_before_in_ms": 469.0,
+   "join_pause_ms": 162.9,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 1.22,
+   "reorder": false,
+   "removed_words": "uh,",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "Hotel,",
+   "next_word": "uh,",
+   "label": "filler",
+   "picture_offset_ms": -135.9,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 16.4939,
+   "src_out": 9567.1499,
+   "src_in": 9568.3751,
+   "ambiguity_ms": 33.5,
+   "inserted_s": 0.105,
+   "out_after_word_end_ms": -325.6,
+   "in_before_onset_ms": -226.6,
+   "out_after_whisper_word_end_ms": 709.9,
+   "out_before_next_whisper_word_ms": 969.1,
+   "in_before_whisper_word_ms": 304.9,
+   "in_after_prev_whisper_word_end_ms": 735.1,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 105.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 2,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.225,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "Reggie,",
+   "next_word": "Specs",
+   "label": "pause",
+   "picture_offset_ms": -160.6,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 17.8734,
+   "src_out": 9569.6493,
+   "src_in": 9570.9093,
+   "ambiguity_ms": 0.0,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -175.2,
+   "in_before_onset_ms": 141.2,
+   "out_after_whisper_word_end_ms": 969.3,
+   "out_before_next_whisper_word_ms": 1190.7,
+   "in_before_whisper_word_ms": 410.7,
+   "in_after_prev_whisper_word_end_ms": 1029.3,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 1226.0,
+   "join_pause_ms": 141.2,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 1.26,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "Liquor,",
+   "next_word": "Crown",
+   "label": "pause",
+   "picture_offset_ms": -140.1,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 20.1131,
+   "src_out": 9573.149,
+   "src_in": 9574.639,
+   "ambiguity_ms": 48.8,
+   "inserted_s": 0.09,
+   "out_after_word_end_ms": -88.5,
+   "in_before_onset_ms": -101.5,
+   "out_after_whisper_word_end_ms": 629.0,
+   "out_before_next_whisper_word_ms": 1291.0,
+   "in_before_whisper_word_ms": 361.0,
+   "in_after_prev_whisper_word_end_ms": 919.0,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 90.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.49,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "are",
+   "next_word": "Dobby's",
+   "label": "pause",
+   "picture_offset_ms": -13.1,
+   "picture_kind": "sync"
+  },
+  {
+   "short_t": 21.6344,
+   "src_out": 9576.0703,
+   "src_in": 9576.7631,
+   "ambiguity_ms": 4.8,
+   "inserted_s": 0.173,
+   "out_after_word_end_ms": -127.2,
+   "in_before_onset_ms": -72.6,
+   "out_after_whisper_word_end_ms": 430.3,
+   "out_before_next_whisper_word_ms": 1489.7,
+   "in_before_whisper_word_ms": 796.9,
+   "in_after_prev_whisper_word_end_ms": 1123.1,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 173.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 2,
+   "fade_in_ms": 60,
+   "overlap_ms": null,
+   "removed_s": 0.693,
+   "reorder": false,
+   "removed_words": "7224",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "7224",
+   "next_word": "7224",
+   "label": "boyd aside",
+   "picture_offset_ms": null,
+   "picture_kind": "no picture cut found"
+  },
+  {
+   "short_t": 23.3334,
+   "src_out": 9578.2893,
+   "src_in": 9578.8293,
+   "ambiguity_ms": 0.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": 290.8,
+   "in_before_onset_ms": -109.8,
+   "out_after_whisper_word_end_ms": 1449.3,
+   "out_before_next_whisper_word_ms": 310.7,
+   "in_before_whisper_word_ms": 90.7,
+   "in_after_prev_whisper_word_end_ms": 229.3,
+   "out_lands_on": "room tone/silence",
+   "in_lands_on": "voiced sound",
+   "src_pause_after_out_ms": 721.0,
+   "join_pause_ms": 290.8,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.54,
+   "reorder": false,
+   "removed_words": "Another",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "4.",
+   "next_word": "Another",
+   "label": "boyd aside",
+   "picture_offset_ms": -133.4,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 26.1402,
+   "src_out": 9581.6362,
+   "src_in": 9582.9362,
+   "ambiguity_ms": 59.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -43.3,
+   "in_before_onset_ms": 440.3,
+   "out_after_whisper_word_end_ms": 556.2,
+   "out_before_next_whisper_word_ms": 1522.8,
+   "in_before_whisper_word_ms": 222.8,
+   "in_after_prev_whisper_word_end_ms": 1856.2,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "room tone/silence",
+   "src_pause_before_in_ms": 1697.0,
+   "join_pause_ms": 440.3,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 1.3,
+   "reorder": false,
+   "removed_words": "",
+   "removed_speakers": {},
+   "last_word": "7224",
+   "next_word": "all",
+   "label": "pause",
+   "picture_offset_ms": 93.1,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 33.4,
+   "src_out": 9590.196,
+   "src_in": 9591.47,
+   "ambiguity_ms": 0.8,
+   "inserted_s": 0.674,
+   "out_after_word_end_ms": -24.5,
+   "in_before_onset_ms": -20.5,
+   "out_after_whisper_word_end_ms": 77.0,
+   "out_before_next_whisper_word_ms": 1043.0,
+   "in_before_whisper_word_ms": 10.0,
+   "in_after_prev_whisper_word_end_ms": -10.0,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 674.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 1.274,
+   "reorder": false,
+   "removed_words": "Ross. Then",
+   "removed_speakers": {
+    "boyd": 2
+   },
+   "last_word": "Ross.",
+   "next_word": "Then",
+   "label": "boyd aside",
+   "picture_offset_ms": 400.0,
+   "picture_kind": "J (audio leads)"
+  },
+  {
+   "short_t": 38.1534,
+   "src_out": 9595.5493,
+   "src_in": 9596.3094,
+   "ambiguity_ms": 0.8,
+   "inserted_s": 0.0,
+   "out_after_word_end_ms": -68.2,
+   "in_before_onset_ms": -40.9,
+   "out_after_whisper_word_end_ms": 549.3,
+   "out_before_next_whisper_word_ms": 729.7,
+   "in_before_whisper_word_ms": 290.6,
+   "in_after_prev_whisper_word_end_ms": 109.4,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 0.0,
+   "curve": "sequential",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": 0.0,
+   "removed_s": 0.76,
+   "reorder": false,
+   "removed_words": "Best,",
+   "removed_speakers": {
+    "boyd": 1
+   },
+   "last_word": "Best,",
+   "next_word": "Dollar",
+   "label": "boyd aside",
+   "picture_offset_ms": -153.4,
+   "picture_kind": "L (picture leads)"
+  },
+  {
+   "short_t": 40.1933,
+   "src_out": 9598.3493,
+   "src_in": 9605.2209,
+   "ambiguity_ms": 16.0,
+   "inserted_s": 2.832,
+   "out_after_word_end_ms": -308.2,
+   "in_before_onset_ms": -54.4,
+   "out_after_whisper_word_end_ms": 1029.3,
+   "out_before_next_whisper_word_ms": 1050.7,
+   "in_before_whisper_word_ms": 18.1,
+   "in_after_prev_whisper_word_end_ms": -18.1,
+   "out_lands_on": "voiced sound",
+   "in_lands_on": "voiced sound",
+   "join_pause_ms": 2832.0,
+   "curve": "inserted: non-source audio",
+   "fade_out_ms": 0,
+   "fade_in_ms": 0,
+   "overlap_ms": null,
+   "removed_s": 6.872,
+   "reorder": false,
+   "removed_words": "Wine, and More, Chili's. So",
+   "removed_speakers": {
+    "boyd": 5
+   },
+   "last_word": "Burlington,",
+   "next_word": "So",
+   "label": "boyd aside",
+   "picture_offset_ms": 340.0,
+   "picture_kind": "J (audio leads)"
+  }
+ ],
+ "ending": {
+  "last_source_audio_s": 45.7133,
+  "video_end_s": 47.09,
+  "last_word": "Don",
+  "last_word_end_s": 45.88,
+  "video_end_after_last_word_ms": 1210,
+  "nonsource_audio_at_end_from_s": 45.71
+ },
+ "picture": {
+  "zooms": [],
+  "layouts": [
+   {
+    "t": 0.0,
+    "dividers_pct": []
+   }
+  ],
+  "holds": [
+   {
+    "t0": 4.1,
+    "t1": 4.5
+   },
+   {
+    "t0": 22.733333333333334,
+    "t1": 23.133333333333333
+   },
+   {
+    "t0": 26.333333333333332,
+    "t1": 26.8
+   },
+   {
+    "t0": 28.4,
+    "t1": 28.8
+   },
+   {
+    "t0": 28.833333333333332,
+    "t1": 29.333333333333332
+   },
+   {
+    "t0": 36.13333333333333,
+    "t1": 36.6
+   },
+   {
+    "t0": 39.333333333333336,
+    "t1": 40.0
+   },
+   {
+    "t0": 40.06666666666667,
+    "t1": 40.96666666666667
+   },
+   {
+    "t0": 42.166666666666664,
+    "t1": 42.56666666666667
+   },
+   {
+    "t0": 45.6,
+    "t1": 46.266666666666666
+   }
+  ],
+  "picture_only_cuts": [
+   5.6
+  ],
+  "fps": 30.0,
+  "size": [
+   720,
+   1280
+  ]
+ },
+ "captions": {
+  "band_rows_pct": [
+   40,
+   83
+  ],
+  "on_fraction": 1.0,
+  "words_per_card_median": 7.5,
+  "highlight_events_per_word": 0.04
+ },
+ "sound": {
+  "lufs_i": -17.7,
+  "lra": 2.7,
+  "true_peak_dbfs": -3.3
+ },
+ "residual_under_speech_db": -10.0,
+ "nonsource": [
+  {
+   "t0": 21.63,
+   "t1": 21.81,
+   "rms_dbfs": -43.8
+  },
+  {
+   "t0": 33.4,
+   "t1": 34.07,
+   "rms_dbfs": -15.8
+  },
+  {
+   "t0": 40.19,
+   "t1": 41.95,
+   "rms_dbfs": -17.2
+  },
+  {
+   "t0": 41.55,
+   "t1": 43.02,
+   "rms_dbfs": -19.5
+  },
+  {
+   "t0": 45.71,
+   "t1": 47.09,
+   "rms_dbfs": -16.8
+  }
+ ],
+ "lines": [
+  {
+   "t0": 9528.279,
+   "t1": 9530.199,
+   "speaker": "boyd",
+   "text": "a witness, she's given up the right to remain",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 9
+  },
+  {
+   "t0": 9530.199,
+   "t1": 9531.32,
+   "speaker": "defendant",
+   "text": "silent,",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 9531.32,
+   "t1": 9542.6,
+   "speaker": "boyd",
+   "text": "but in the PSI, she's saying that she was given the credit card, but in looking through things, she wasn't given the credit card",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 24
+  },
+  {
+   "t0": 9542.6,
+   "t1": 9542.84,
+   "speaker": "unknown",
+   "text": "and",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 9542.84,
+   "t1": 9547.319,
+   "speaker": "boyd",
+   "text": "what she's spending the credit card on.",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 7
+  },
+  {
+   "t0": 9547.8,
+   "t1": 9551.24,
+   "speaker": "boyd",
+   "text": "I mean there are many things with Dobby nails,",
+   "status": "partial",
+   "kept_words": 8,
+   "words": 9
+  },
+  {
+   "t0": 9552.52,
+   "t1": 9554.52,
+   "speaker": "boyd",
+   "text": "uh, going to the dermatologist,",
+   "status": "partial",
+   "kept_words": 4,
+   "words": 5
+  },
+  {
+   "t0": 9555.159,
+   "t1": 9568.68,
+   "speaker": "boyd",
+   "text": "going to HB, going to 7Eleven, Best Buy, Shell Station, the Alamo Cafe, Best Western Hotel, uh, SQZ, Trip Reggie, Specs",
+   "status": "partial",
+   "kept_words": 20,
+   "words": 21
+  },
+  {
+   "t0": 9568.68,
+   "t1": 9569.88,
+   "speaker": "defendant",
+   "text": "Liquor,",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 9570.84,
+   "t1": 9573.72,
+   "speaker": "boyd",
+   "text": "Crown Cap, and there are",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 9574.44,
+   "t1": 9576.84,
+   "speaker": "boyd",
+   "text": "Dobby's nail 7224",
+   "status": "partial",
+   "kept_words": 2,
+   "words": 3
+  },
+  {
+   "t0": 9577.56,
+   "t1": 9578.6,
+   "speaker": "defendant",
+   "text": "4.",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 9578.6,
+   "t1": 9581.08,
+   "speaker": "boyd",
+   "text": "Another Dobby's nail 7224",
+   "status": "partial",
+   "kept_words": 3,
+   "words": 4
+  },
+  {
+   "t0": 9583.159,
+   "t1": 9585.0,
+   "speaker": "boyd",
+   "text": "all in the same day.",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 9585.0,
+   "t1": 9585.64,
+   "speaker": "boyd",
+   "text": ">> Then there's",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 9585.64,
+   "t1": 9586.36,
+   "speaker": "unknown",
+   "text": "Walmart.",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 9586.36,
+   "t1": 9587.88,
+   "speaker": "boyd",
+   "text": "Then there's Five Below.",
+   "status": "kept",
+   "kept_words": 4,
+   "words": 4
+  },
+  {
+   "t0": 9587.88,
+   "t1": 9589.64,
+   "speaker": "boyd",
+   "text": "Then there's Specs Liquor.",
+   "status": "kept",
+   "kept_words": 4,
+   "words": 4
+  },
+  {
+   "t0": 9589.64,
+   "t1": 9591.239,
+   "speaker": "boyd",
+   "text": "Then there's Ross.",
+   "status": "partial",
+   "kept_words": 2,
+   "words": 3
+  },
+  {
+   "t0": 9591.239,
+   "t1": 9592.76,
+   "speaker": "boyd",
+   "text": "Then there's Sushi Place.",
+   "status": "partial",
+   "kept_words": 3,
+   "words": 4
+  },
+  {
+   "t0": 9592.76,
+   "t1": 9593.8,
+   "speaker": "boyd",
+   "text": "Then there's FedEx.",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 9593.8,
+   "t1": 9598.52,
+   "speaker": "boyd",
+   "text": "Then there's American Best, Dollar Tree, Burlington,",
+   "status": "partial",
+   "kept_words": 6,
+   "words": 7
+  },
+  {
+   "t0": 9599.4,
+   "t1": 9601.319,
+   "speaker": "boyd",
+   "text": "Wine, and More,",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 9602.6,
+   "t1": 9603.8,
+   "speaker": "boyd",
+   "text": "Chili's.",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 9604.92,
+   "t1": 9610.52,
+   "speaker": "boyd",
+   "text": "So she uh KFC tort and bins liquor.",
+   "status": "partial",
+   "kept_words": 3,
+   "words": 8
+  },
+  {
+   "t0": 9612.36,
+   "t1": 9614.76,
+   "speaker": "boyd",
+   "text": "So is she still insisting",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 5
+  },
+  {
+   "t0": 9615.48,
+   "t1": 9616.76,
+   "speaker": "boyd",
+   "text": "Oh, salt grass.",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 9616.76,
+   "t1": 9618.6,
+   "speaker": "boyd",
+   "text": "Is she still in",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 9621.48,
+   "t1": 9624.359,
+   "speaker": "boyd",
+   "text": ">> and it says in the stipulations",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 6
+  },
+  {
+   "t0": 9625.64,
+   "t1": 9628.6,
+   "speaker": "boyd",
+   "text": "that her mom is at a retirement community.",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 8
+  }
+ ],
+ "source_transcript": [
+  {
+   "t": 9528.279,
+   "e": 9528.44,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9528.44,
+   "e": 9528.76,
+   "w": "witness,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9528.76,
+   "e": 9529.08,
+   "w": "she's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9529.08,
+   "e": 9529.239,
+   "w": "given",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9529.239,
+   "e": 9529.4,
+   "w": "up",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9529.4,
+   "e": 9529.56,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9529.56,
+   "e": 9529.72,
+   "w": "right",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9529.72,
+   "e": 9529.88,
+   "w": "to",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9529.88,
+   "e": 9530.199,
+   "w": "remain",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9530.199,
+   "e": 9531.32,
+   "w": "silent,",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 9531.32,
+   "e": 9531.88,
+   "w": "but",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9531.88,
+   "e": 9532.119,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9532.119,
+   "e": 9532.36,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9532.36,
+   "e": 9533.56,
+   "w": "PSI,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9533.88,
+   "e": 9534.279,
+   "w": "she's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9534.279,
+   "e": 9535.479,
+   "w": "saying",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9535.56,
+   "e": 9536.6,
+   "w": "that",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9536.6,
+   "e": 9536.84,
+   "w": "she",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9536.84,
+   "e": 9537.0,
+   "w": "was",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9537.0,
+   "e": 9537.239,
+   "w": "given",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9537.239,
+   "e": 9537.48,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9537.48,
+   "e": 9537.72,
+   "w": "credit",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9537.72,
+   "e": 9538.76,
+   "w": "card,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9538.76,
+   "e": 9539.0,
+   "w": "but",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9539.0,
+   "e": 9539.32,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9539.32,
+   "e": 9539.56,
+   "w": "looking",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9539.56,
+   "e": 9539.88,
+   "w": "through",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9539.88,
+   "e": 9540.279,
+   "w": "things,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9540.279,
+   "e": 9540.52,
+   "w": "she",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9540.52,
+   "e": 9540.84,
+   "w": "wasn't",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9540.84,
+   "e": 9541.08,
+   "w": "given",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9541.08,
+   "e": 9541.32,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9541.32,
+   "e": 9541.56,
+   "w": "credit",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9541.56,
+   "e": 9542.6,
+   "w": "card",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9542.6,
+   "e": 9542.84,
+   "w": "and",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 9542.84,
+   "e": 9543.159,
+   "w": "what",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9543.159,
+   "e": 9543.48,
+   "w": "she's",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9543.48,
+   "e": 9544.68,
+   "w": "spending",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9545.0,
+   "e": 9545.32,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9545.32,
+   "e": 9545.64,
+   "w": "credit",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9545.64,
+   "e": 9546.119,
+   "w": "card",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9546.119,
+   "e": 9547.319,
+   "w": "on.",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9547.8,
+   "e": 9548.04,
+   "w": "I",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9548.04,
+   "e": 9548.199,
+   "w": "mean",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9548.199,
+   "e": 9548.36,
+   "w": "there",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9548.36,
+   "e": 9548.52,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9548.52,
+   "e": 9549.0,
+   "w": "many",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9549.0,
+   "e": 9549.239,
+   "w": "things",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9549.239,
+   "e": 9549.56,
+   "w": "with",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9549.56,
+   "e": 9550.04,
+   "w": "Dobby",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9550.04,
+   "e": 9551.24,
+   "w": "nails,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9552.52,
+   "e": 9552.76,
+   "w": "uh,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9552.76,
+   "e": 9553.0,
+   "w": "going",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9553.0,
+   "e": 9553.159,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9553.159,
+   "e": 9553.32,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9553.32,
+   "e": 9554.52,
+   "w": "dermatologist,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9555.159,
+   "e": 9555.48,
+   "w": "going",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9555.48,
+   "e": 9555.72,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9555.72,
+   "e": 9556.68,
+   "w": "HB,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9556.68,
+   "e": 9556.92,
+   "w": "going",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9556.92,
+   "e": 9557.159,
+   "w": "to",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9557.159,
+   "e": 9558.119,
+   "w": "7Eleven,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9558.119,
+   "e": 9558.44,
+   "w": "Best",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9558.44,
+   "e": 9559.159,
+   "w": "Buy,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9559.159,
+   "e": 9559.64,
+   "w": "Shell",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9559.64,
+   "e": 9560.119,
+   "w": "Station,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9560.119,
+   "e": 9560.36,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9560.36,
+   "e": 9560.92,
+   "w": "Alamo",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9560.92,
+   "e": 9561.88,
+   "w": "Cafe,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9561.88,
+   "e": 9562.279,
+   "w": "Best",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9562.279,
+   "e": 9562.76,
+   "w": "Western",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9562.76,
+   "e": 9563.96,
+   "w": "Hotel,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9564.279,
+   "e": 9565.0,
+   "w": "uh,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9565.0,
+   "e": 9566.04,
+   "w": "SQZ,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9566.04,
+   "e": 9566.44,
+   "w": "Trip",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9566.44,
+   "e": 9567.64,
+   "w": "Reggie,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9568.119,
+   "e": 9568.68,
+   "w": "Specs",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9568.68,
+   "e": 9569.88,
+   "w": "Liquor,",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 9570.84,
+   "e": 9571.32,
+   "w": "Crown",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9571.32,
+   "e": 9571.96,
+   "w": "Cap,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9571.96,
+   "e": 9572.279,
+   "w": "and",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9572.279,
+   "e": 9572.52,
+   "w": "there",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9572.52,
+   "e": 9573.72,
+   "w": "are",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9574.44,
+   "e": 9575.0,
+   "w": "Dobby's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9575.0,
+   "e": 9575.64,
+   "w": "nail",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9575.64,
+   "e": 9576.84,
+   "w": "7224",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9577.56,
+   "e": 9578.6,
+   "w": "4.",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 9578.6,
+   "e": 9578.92,
+   "w": "Another",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9578.92,
+   "e": 9579.48,
+   "w": "Dobby's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9579.48,
+   "e": 9579.88,
+   "w": "nail",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9579.88,
+   "e": 9581.08,
+   "w": "7224",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9583.159,
+   "e": 9583.4,
+   "w": "all",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9583.4,
+   "e": 9583.64,
+   "w": "in",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9583.64,
+   "e": 9583.8,
+   "w": "the",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9583.8,
+   "e": 9583.96,
+   "w": "same",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9583.96,
+   "e": 9585.0,
+   "w": "day.",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9585.0,
+   "e": 9585.239,
+   "w": ">> Then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9585.239,
+   "e": 9585.64,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9585.64,
+   "e": 9586.36,
+   "w": "Walmart.",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 9586.36,
+   "e": 9586.52,
+   "w": "Then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9586.52,
+   "e": 9586.84,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9586.84,
+   "e": 9587.239,
+   "w": "Five",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9587.239,
+   "e": 9587.88,
+   "w": "Below.",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9587.88,
+   "e": 9588.119,
+   "w": "Then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9588.119,
+   "e": 9588.44,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9588.44,
+   "e": 9589.0,
+   "w": "Specs",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9589.0,
+   "e": 9589.64,
+   "w": "Liquor.",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9589.64,
+   "e": 9589.8,
+   "w": "Then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9589.8,
+   "e": 9590.119,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9590.119,
+   "e": 9591.239,
+   "w": "Ross.",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9591.239,
+   "e": 9591.48,
+   "w": "Then",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9591.48,
+   "e": 9591.8,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9591.8,
+   "e": 9592.279,
+   "w": "Sushi",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9592.279,
+   "e": 9592.76,
+   "w": "Place.",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9592.76,
+   "e": 9592.92,
+   "w": "Then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9592.92,
+   "e": 9593.159,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9593.159,
+   "e": 9593.8,
+   "w": "FedEx.",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9593.8,
+   "e": 9593.96,
+   "w": "Then",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9593.96,
+   "e": 9594.36,
+   "w": "there's",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9594.36,
+   "e": 9595.0,
+   "w": "American",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9595.0,
+   "e": 9596.2,
+   "w": "Best,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9596.279,
+   "e": 9596.6,
+   "w": "Dollar",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9596.6,
+   "e": 9597.32,
+   "w": "Tree,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9597.32,
+   "e": 9598.52,
+   "w": "Burlington,",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9599.4,
+   "e": 9599.88,
+   "w": "Wine,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9599.88,
+   "e": 9600.119,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9600.119,
+   "e": 9601.319,
+   "w": "More,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9602.6,
+   "e": 9603.8,
+   "w": "Chili's.",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9604.92,
+   "e": 9605.239,
+   "w": "So",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9605.239,
+   "e": 9605.72,
+   "w": "she",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9605.72,
+   "e": 9606.04,
+   "w": "uh",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9606.04,
+   "e": 9607.24,
+   "w": "KFC",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 9607.4,
+   "e": 9608.6,
+   "w": "tort",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9608.6,
+   "e": 9608.84,
+   "w": "and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9608.84,
+   "e": 9609.32,
+   "w": "bins",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9609.32,
+   "e": 9610.52,
+   "w": "liquor.",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9612.36,
+   "e": 9612.68,
+   "w": "So",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9612.68,
+   "e": 9612.76,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9612.76,
+   "e": 9613.08,
+   "w": "she",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9613.08,
+   "e": 9613.56,
+   "w": "still",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9613.56,
+   "e": 9614.76,
+   "w": "insisting",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9615.48,
+   "e": 9615.88,
+   "w": "Oh,",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9615.88,
+   "e": 9616.279,
+   "w": "salt",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9616.279,
+   "e": 9616.76,
+   "w": "grass.",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9616.76,
+   "e": 9616.92,
+   "w": "Is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9616.92,
+   "e": 9617.159,
+   "w": "she",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9617.159,
+   "e": 9617.4,
+   "w": "still",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9617.4,
+   "e": 9618.6,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9621.48,
+   "e": 9621.72,
+   "w": ">> and",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9621.72,
+   "e": 9622.04,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9622.04,
+   "e": 9622.52,
+   "w": "says",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9622.52,
+   "e": 9622.76,
+   "w": "in",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9622.76,
+   "e": 9623.159,
+   "w": "the",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9623.159,
+   "e": 9624.359,
+   "w": "stipulations",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9625.64,
+   "e": 9625.96,
+   "w": "that",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9625.96,
+   "e": 9626.199,
+   "w": "her",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9626.199,
+   "e": 9626.44,
+   "w": "mom",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9626.44,
+   "e": 9626.6,
+   "w": "is",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9626.6,
+   "e": 9626.84,
+   "w": "at",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9626.84,
+   "e": 9627.0,
+   "w": "a",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9627.0,
+   "e": 9627.64,
+   "w": "retirement",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 9627.64,
+   "e": 9628.6,
+   "w": "community.",
+   "spk": "boyd",
+   "kept": false
+  }
+ ],
+ "opening_line": {
+  "t0": 9547.8,
+  "t1": 9551.24,
+  "speaker": "boyd",
+  "text": "I mean there are many things with Dobby nails,",
+  "status": "partial",
+  "kept_words": 8,
+  "words": 9
+ },
+ "ending_line": {
+  "t0": 9604.92,
+  "t1": 9610.52,
+  "speaker": "boyd",
+  "text": "So she uh KFC tort and bins liquor.",
+  "status": "partial",
+  "kept_words": 3,
+  "words": 8
+ },
+ "kept_intervals_src": [
+  [
+   9548.0755,
+   9550.9695
+  ],
+  [
+   9552.8695,
+   9563.8051
+  ],
+  [
+   9565.0252,
+   9567.1499
+  ],
+  [
+   9568.3751,
+   9569.6493
+  ],
+  [
+   9570.9093,
+   9573.149
+  ],
+  [
+   9574.639,
+   9576.0703
+  ],
+  [
+   9576.7631,
+   9578.2893
+  ],
+  [
+   9578.8293,
+   9581.6362
+  ],
+  [
+   9582.9362,
+   9590.196
+  ],
+  [
+   9591.47,
+   9595.5493
+  ],
+  [
+   9596.3094,
+   9598.3493
+  ],
+  [
+   9605.2209,
+   9607.9093
+  ]
+ ],
+ "cut_intervals_src": [
+  [
+   9550.9695,
+   9552.8695,
+   "boyd aside"
+  ],
+  [
+   9563.8051,
+   9565.0252,
+   "filler"
+  ],
+  [
+   9567.1499,
+   9568.3751,
+   "pause"
+  ],
+  [
+   9569.6493,
+   9570.9093,
+   "pause"
+  ],
+  [
+   9573.149,
+   9574.639,
+   "pause"
+  ],
+  [
+   9576.0703,
+   9576.7631,
+   "boyd aside"
+  ],
+  [
+   9578.2893,
+   9578.8293,
+   "boyd aside"
+  ],
+  [
+   9581.6362,
+   9582.9362,
+   "pause"
+  ],
+  [
+   9590.196,
+   9591.47,
+   "boyd aside"
+  ],
+  [
+   9595.5493,
+   9596.3094,
+   "boyd aside"
+  ],
+  [
+   9598.3493,
+   9605.2209,
+   "boyd aside"
+  ]
+ ]
+}

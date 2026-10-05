@@ -1,0 +1,1549 @@
+{
+ "id": "RwOBDEaUz4Y",
+ "url": "https://www.youtube.com/shorts/RwOBDEaUz4Y",
+ "channel": "Boyd's Court",
+ "title": "Judge Laughs at Attorny Explaination #attorney #judgeboyd #teencase",
+ "views": 3400,
+ "views_rel_channel": 2.0,
+ "source": {
+  "video_id": "bUsEZShP5Lk",
+  "span": [
+   10384.0,
+   10450.36
+  ],
+  "url": "https://www.youtube.com/watch?v=bUsEZShP5Lk&t=10384"
+ },
+ "summary": {
+  "n_pieces": 1,
+  "duration_s": 29.35,
+  "n_cuts": 0,
+  "cuts_per_10s": 0.0,
+  "max_cuts_in_10s": 0,
+  "median_piece_s": 26.36,
+  "min_piece_s": 26.36,
+  "max_piece_s": 26.36,
+  "pieces_under_1_8s": 0,
+  "kept_source_s": 26.36,
+  "removed_s": 0,
+  "source_span_s": 26.36,
+  "reordered": false,
+  "chronological": true,
+  "removal_labels": {},
+  "removed_by_label_s": {},
+  "open_words": "wouldn't give to be 18 again and if uh you know if he only",
+  "open_speaker": "defendant",
+  "open_mid_sentence": true,
+  "open_is_question": false,
+  "open_kind": "unknown speaker",
+  "last_words": "know um and it's given the totality of the circumstances of this young man's life [Music]",
+  "end_speaker": "defendant",
+  "end_kind": "statement (speaker unknown)",
+  "tail_after_last_word_ms": 950.0,
+  "head_before_first_word_ms": -313.5,
+  "after_last_piece_s": 2.95
+ },
+ "pieces": [
+  {
+   "short_start": 0.0363,
+   "short_end": 26.3997,
+   "src_start": 10404.0,
+   "src_end": 10430.3635,
+   "len_s": 26.363,
+   "offset_s": 10403.96372,
+   "offset_spread_ms": 0.0,
+   "gcc_sharpness": 4.58,
+   "ncc": 0.975,
+   "explained": 0.956,
+   "speed_drift_ppm": 0.4,
+   "gain_db": 13.7,
+   "residual_db": -13.4,
+   "start_amb_ms": 0.25,
+   "end_amb_ms": 0.0
+  }
+ ],
+ "cuts": [],
+ "ending": {
+  "last_source_audio_s": 26.3997,
+  "video_end_s": 29.35,
+  "last_word": "um",
+  "last_word_end_s": 24.7,
+  "video_end_after_last_word_ms": 4650
+ },
+ "picture": {
+  "zooms": [],
+  "layouts": [
+   {
+    "t": 0.0,
+    "dividers_pct": [
+     10,
+     55
+    ]
+   }
+  ],
+  "holds": [
+   {
+    "t0": 19.366666666666667,
+    "t1": 20.0
+   }
+  ],
+  "picture_only_cuts": [],
+  "fps": 30.0,
+  "size": [
+   720,
+   1280
+  ]
+ },
+ "captions": {
+  "band_rows_pct": [
+   47,
+   80
+  ],
+  "on_fraction": 1.0,
+  "words_per_card_median": null,
+  "highlight_events_per_word": 0.22
+ },
+ "sound": {
+  "lufs_i": -11.8,
+  "lra": 6.3,
+  "true_peak_dbfs": 0.0
+ },
+ "residual_under_speech_db": -13.4,
+ "nonsource": [],
+ "lines": [
+  {
+   "t0": 10384.119,
+   "t1": 10384.36,
+   "speaker": "defendant",
+   "text": "as",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10384.36,
+   "t1": 10384.6,
+   "speaker": "unknown",
+   "text": "odd",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10384.6,
+   "t1": 10385.48,
+   "speaker": "defendant",
+   "text": "as this will sound",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 10385.48,
+   "t1": 10385.64,
+   "speaker": "unknown",
+   "text": "your",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10385.64,
+   "t1": 10386.0,
+   "speaker": "defendant",
+   "text": "honor",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10386.0,
+   "t1": 10386.64,
+   "speaker": "boyd",
+   "text": "it may sound",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 10386.64,
+   "t1": 10394.44,
+   "speaker": "defendant",
+   "text": "odd to everyone at this courtroom but what I wouldn't give as a 58-year-old male to being Mr",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 18
+  },
+  {
+   "t0": 10394.44,
+   "t1": 10394.8,
+   "speaker": "unknown",
+   "text": "Pettis",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10394.8,
+   "t1": 10409.96,
+   "speaker": "defendant",
+   "text": "his uh position right now even though he's in an orange jumpsuit and in handcuffs he's 18 years old he has his whole future ahead of him and what I wouldn't give to be 18 again and if uh you know if he only knew now what uh",
+   "status": "partial",
+   "kept_words": 18,
+   "words": 48
+  },
+  {
+   "t0": 10409.96,
+   "t1": 10410.199,
+   "speaker": "unknown",
+   "text": "what",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 10410.199,
+   "t1": 10411.279,
+   "speaker": "defendant",
+   "text": "what I know",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 10411.279,
+   "t1": 10411.48,
+   "speaker": "unknown",
+   "text": "and",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 10411.48,
+   "t1": 10415.52,
+   "speaker": "defendant",
+   "text": "what we um um and the judges uh",
+   "status": "kept",
+   "kept_words": 8,
+   "words": 8
+  },
+  {
+   "t0": 10415.52,
+   "t1": 10416.079,
+   "speaker": "unknown",
+   "text": "far far",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 10416.079,
+   "t1": 10416.279,
+   "speaker": "boyd",
+   "text": "away",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 10416.279,
+   "t1": 10416.52,
+   "speaker": "unknown",
+   "text": "from",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 10416.52,
+   "t1": 10417.84,
+   "speaker": "defendant",
+   "text": "my Advanced years",
+   "status": "kept",
+   "kept_words": 3,
+   "words": 3
+  },
+  {
+   "t0": 10417.84,
+   "t1": 10418.239,
+   "speaker": "unknown",
+   "text": "but but",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 10418.239,
+   "t1": 10418.88,
+   "speaker": "defendant",
+   "text": "we now",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 10418.88,
+   "t1": 10421.52,
+   "speaker": "unknown",
+   "text": "know um",
+   "status": "kept",
+   "kept_words": 2,
+   "words": 2
+  },
+  {
+   "t0": 10421.56,
+   "t1": 10425.6,
+   "speaker": "defendant",
+   "text": "and it's given the totality of the",
+   "status": "kept",
+   "kept_words": 7,
+   "words": 7
+  },
+  {
+   "t0": 10425.6,
+   "t1": 10426.279,
+   "speaker": "boyd",
+   "text": "circumstances",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 10426.279,
+   "t1": 10426.52,
+   "speaker": "unknown",
+   "text": "of",
+   "status": "kept",
+   "kept_words": 1,
+   "words": 1
+  },
+  {
+   "t0": 10426.52,
+   "t1": 10429.79,
+   "speaker": "defendant",
+   "text": "this young man's life [Music]",
+   "status": "kept",
+   "kept_words": 5,
+   "words": 5
+  },
+  {
+   "t0": 10432.4,
+   "t1": 10433.6,
+   "speaker": "boyd",
+   "text": "um",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10434.039,
+   "t1": 10435.039,
+   "speaker": "unknown",
+   "text": "s",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10435.039,
+   "t1": 10436.159,
+   "speaker": "defendant",
+   "text": "society would not",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 10436.159,
+   "t1": 10437.359,
+   "speaker": "boyd",
+   "text": "be",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10437.52,
+   "t1": 10440.479,
+   "speaker": "defendant",
+   "text": "harmed um given the",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 4
+  },
+  {
+   "t0": 10441.36,
+   "t1": 10442.36,
+   "speaker": "unknown",
+   "text": "localized",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10442.36,
+   "t1": 10442.96,
+   "speaker": "defendant",
+   "text": "tension that",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 2
+  },
+  {
+   "t0": 10442.96,
+   "t1": 10443.68,
+   "speaker": "unknown",
+   "text": "gave rise to",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 10443.68,
+   "t1": 10443.88,
+   "speaker": "boyd",
+   "text": "this",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10443.88,
+   "t1": 10444.72,
+   "speaker": "unknown",
+   "text": "event",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10444.72,
+   "t1": 10447.76,
+   "speaker": "defendant",
+   "text": "uh and him being given an opportunity and if",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 9
+  },
+  {
+   "t0": 10447.76,
+   "t1": 10447.92,
+   "speaker": "unknown",
+   "text": "that",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10447.92,
+   "t1": 10449.96,
+   "speaker": "defendant",
+   "text": "opportunity also includes",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 3
+  },
+  {
+   "t0": 10449.96,
+   "t1": 10450.239,
+   "speaker": "unknown",
+   "text": "we've",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  },
+  {
+   "t0": 10450.239,
+   "t1": 10450.68,
+   "speaker": "defendant",
+   "text": "discussed",
+   "status": "cut",
+   "kept_words": 0,
+   "words": 1
+  }
+ ],
+ "source_transcript": [
+  {
+   "t": 10384.119,
+   "e": 10384.36,
+   "w": "as",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10384.36,
+   "e": 10384.6,
+   "w": "odd",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10384.6,
+   "e": 10384.76,
+   "w": "as",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10384.76,
+   "e": 10384.92,
+   "w": "this",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10384.92,
+   "e": 10385.119,
+   "w": "will",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10385.119,
+   "e": 10385.48,
+   "w": "sound",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10385.48,
+   "e": 10385.64,
+   "w": "your",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10385.64,
+   "e": 10386.0,
+   "w": "honor",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10386.0,
+   "e": 10386.119,
+   "w": "it",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 10386.119,
+   "e": 10386.32,
+   "w": "may",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 10386.32,
+   "e": 10386.64,
+   "w": "sound",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 10386.64,
+   "e": 10386.88,
+   "w": "odd",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10386.88,
+   "e": 10387.52,
+   "w": "to",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10387.52,
+   "e": 10387.8,
+   "w": "everyone",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10387.8,
+   "e": 10387.96,
+   "w": "at",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10387.96,
+   "e": 10388.199,
+   "w": "this",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10388.199,
+   "e": 10389.199,
+   "w": "courtroom",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10389.199,
+   "e": 10389.6,
+   "w": "but",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10389.6,
+   "e": 10389.84,
+   "w": "what",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10389.84,
+   "e": 10390.0,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10390.0,
+   "e": 10390.52,
+   "w": "wouldn't",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10390.52,
+   "e": 10391.239,
+   "w": "give",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10391.239,
+   "e": 10391.44,
+   "w": "as",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10391.44,
+   "e": 10391.92,
+   "w": "a",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10391.92,
+   "e": 10392.84,
+   "w": "58-year-old",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10392.84,
+   "e": 10393.56,
+   "w": "male",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10393.56,
+   "e": 10393.72,
+   "w": "to",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10393.72,
+   "e": 10394.239,
+   "w": "being",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10394.239,
+   "e": 10394.44,
+   "w": "Mr",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10394.44,
+   "e": 10394.8,
+   "w": "Pettis",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10394.8,
+   "e": 10395.44,
+   "w": "his",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10395.44,
+   "e": 10395.6,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10395.6,
+   "e": 10396.079,
+   "w": "position",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10396.079,
+   "e": 10396.239,
+   "w": "right",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10396.239,
+   "e": 10396.6,
+   "w": "now",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10396.6,
+   "e": 10396.84,
+   "w": "even",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10396.84,
+   "e": 10396.96,
+   "w": "though",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10396.96,
+   "e": 10397.119,
+   "w": "he's",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10397.119,
+   "e": 10397.239,
+   "w": "in",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10397.239,
+   "e": 10397.4,
+   "w": "an",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10397.4,
+   "e": 10397.68,
+   "w": "orange",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10397.68,
+   "e": 10398.68,
+   "w": "jumpsuit",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10398.68,
+   "e": 10398.84,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10398.84,
+   "e": 10399.199,
+   "w": "in",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10399.199,
+   "e": 10400.199,
+   "w": "handcuffs",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10400.199,
+   "e": 10400.4,
+   "w": "he's",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10400.4,
+   "e": 10400.8,
+   "w": "18",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10400.8,
+   "e": 10401.0,
+   "w": "years",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10401.0,
+   "e": 10401.32,
+   "w": "old",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10401.32,
+   "e": 10401.4,
+   "w": "he",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10401.4,
+   "e": 10401.52,
+   "w": "has",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10401.52,
+   "e": 10401.68,
+   "w": "his",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10401.68,
+   "e": 10401.84,
+   "w": "whole",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10401.84,
+   "e": 10402.32,
+   "w": "future",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10402.32,
+   "e": 10402.56,
+   "w": "ahead",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10402.56,
+   "e": 10402.68,
+   "w": "of",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10402.68,
+   "e": 10403.48,
+   "w": "him",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10403.48,
+   "e": 10403.76,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10403.76,
+   "e": 10403.92,
+   "w": "what",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10403.92,
+   "e": 10404.039,
+   "w": "I",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10404.039,
+   "e": 10404.32,
+   "w": "wouldn't",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10404.32,
+   "e": 10404.48,
+   "w": "give",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10404.48,
+   "e": 10404.64,
+   "w": "to",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10404.64,
+   "e": 10404.8,
+   "w": "be",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10404.8,
+   "e": 10405.32,
+   "w": "18",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10405.32,
+   "e": 10406.039,
+   "w": "again",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10406.039,
+   "e": 10406.239,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10406.239,
+   "e": 10406.64,
+   "w": "if",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10406.64,
+   "e": 10406.96,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10406.96,
+   "e": 10407.119,
+   "w": "you",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10407.119,
+   "e": 10407.32,
+   "w": "know",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10407.32,
+   "e": 10407.44,
+   "w": "if",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10407.44,
+   "e": 10407.64,
+   "w": "he",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10407.64,
+   "e": 10407.88,
+   "w": "only",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10407.88,
+   "e": 10408.279,
+   "w": "knew",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10408.279,
+   "e": 10409.159,
+   "w": "now",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10409.159,
+   "e": 10409.6,
+   "w": "what",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10409.6,
+   "e": 10409.96,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10409.96,
+   "e": 10410.199,
+   "w": "what",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10410.199,
+   "e": 10410.44,
+   "w": "what",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10410.44,
+   "e": 10410.56,
+   "w": "I",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10410.56,
+   "e": 10411.279,
+   "w": "know",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10411.279,
+   "e": 10411.48,
+   "w": "and",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10411.48,
+   "e": 10411.68,
+   "w": "what",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10411.68,
+   "e": 10412.44,
+   "w": "we",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10412.44,
+   "e": 10413.239,
+   "w": "um",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10413.239,
+   "e": 10414.0,
+   "w": "um",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10414.0,
+   "e": 10414.6,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10414.6,
+   "e": 10414.72,
+   "w": "the",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10414.72,
+   "e": 10415.32,
+   "w": "judges",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10415.32,
+   "e": 10415.52,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10415.52,
+   "e": 10415.84,
+   "w": "far",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10415.84,
+   "e": 10416.079,
+   "w": "far",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10416.079,
+   "e": 10416.279,
+   "w": "away",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 10416.279,
+   "e": 10416.52,
+   "w": "from",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10416.52,
+   "e": 10417.079,
+   "w": "my",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10417.079,
+   "e": 10417.48,
+   "w": "Advanced",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10417.48,
+   "e": 10417.84,
+   "w": "years",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10417.84,
+   "e": 10418.039,
+   "w": "but",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10418.039,
+   "e": 10418.239,
+   "w": "but",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10418.239,
+   "e": 10418.4,
+   "w": "we",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10418.4,
+   "e": 10418.88,
+   "w": "now",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10418.88,
+   "e": 10420.08,
+   "w": "know",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10420.32,
+   "e": 10421.52,
+   "w": "um",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10421.56,
+   "e": 10422.76,
+   "w": "and",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10423.159,
+   "e": 10424.199,
+   "w": "it's",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10424.199,
+   "e": 10424.48,
+   "w": "given",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10424.48,
+   "e": 10424.72,
+   "w": "the",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10424.72,
+   "e": 10425.279,
+   "w": "totality",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10425.279,
+   "e": 10425.44,
+   "w": "of",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10425.44,
+   "e": 10425.6,
+   "w": "the",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10425.6,
+   "e": 10426.279,
+   "w": "circumstances",
+   "spk": "boyd",
+   "kept": true
+  },
+  {
+   "t": 10426.279,
+   "e": 10426.52,
+   "w": "of",
+   "spk": "unknown",
+   "kept": true
+  },
+  {
+   "t": 10426.52,
+   "e": 10426.68,
+   "w": "this",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10426.68,
+   "e": 10426.88,
+   "w": "young",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10426.88,
+   "e": 10427.52,
+   "w": "man's",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10427.52,
+   "e": 10428.59,
+   "w": "life",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10428.59,
+   "e": 10429.79,
+   "w": "[Music]",
+   "spk": "defendant",
+   "kept": true
+  },
+  {
+   "t": 10432.4,
+   "e": 10433.6,
+   "w": "um",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 10434.039,
+   "e": 10435.039,
+   "w": "s",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10435.039,
+   "e": 10435.6,
+   "w": "society",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10435.6,
+   "e": 10435.88,
+   "w": "would",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10435.88,
+   "e": 10436.159,
+   "w": "not",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10436.159,
+   "e": 10437.359,
+   "w": "be",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 10437.52,
+   "e": 10438.52,
+   "w": "harmed",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10438.52,
+   "e": 10438.88,
+   "w": "um",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10438.88,
+   "e": 10439.279,
+   "w": "given",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10439.279,
+   "e": 10440.479,
+   "w": "the",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10441.36,
+   "e": 10442.36,
+   "w": "localized",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10442.36,
+   "e": 10442.76,
+   "w": "tension",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10442.76,
+   "e": 10442.96,
+   "w": "that",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10442.96,
+   "e": 10443.199,
+   "w": "gave",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10443.199,
+   "e": 10443.44,
+   "w": "rise",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10443.44,
+   "e": 10443.68,
+   "w": "to",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10443.68,
+   "e": 10443.88,
+   "w": "this",
+   "spk": "boyd",
+   "kept": false
+  },
+  {
+   "t": 10443.88,
+   "e": 10444.72,
+   "w": "event",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10444.72,
+   "e": 10444.84,
+   "w": "uh",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10444.84,
+   "e": 10445.039,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10445.039,
+   "e": 10445.199,
+   "w": "him",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10445.199,
+   "e": 10445.44,
+   "w": "being",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10445.44,
+   "e": 10445.68,
+   "w": "given",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10445.68,
+   "e": 10446.32,
+   "w": "an",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10446.32,
+   "e": 10447.32,
+   "w": "opportunity",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10447.32,
+   "e": 10447.56,
+   "w": "and",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10447.56,
+   "e": 10447.76,
+   "w": "if",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10447.76,
+   "e": 10447.92,
+   "w": "that",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10447.92,
+   "e": 10448.88,
+   "w": "opportunity",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10448.88,
+   "e": 10449.199,
+   "w": "also",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10449.199,
+   "e": 10449.96,
+   "w": "includes",
+   "spk": "defendant",
+   "kept": false
+  },
+  {
+   "t": 10449.96,
+   "e": 10450.239,
+   "w": "we've",
+   "spk": "unknown",
+   "kept": false
+  },
+  {
+   "t": 10450.239,
+   "e": 10450.68,
+   "w": "discussed",
+   "spk": "defendant",
+   "kept": false
+  }
+ ],
+ "opening_line": {
+  "t0": 10394.8,
+  "t1": 10409.96,
+  "speaker": "defendant",
+  "text": "his uh position right now even though he's in an orange jumpsuit and in handcuffs he's 18 years old he has his whole future ahead of him and what I wouldn't give to be 18 again and if uh you know if he only knew now what uh",
+  "status": "partial",
+  "kept_words": 18,
+  "words": 48
+ },
+ "ending_line": {
+  "t0": 10426.52,
+  "t1": 10429.79,
+  "speaker": "defendant",
+  "text": "this young man's life [Music]",
+  "status": "kept",
+  "kept_words": 5,
+  "words": 5
+ },
+ "kept_intervals_src": [
+  [
+   10404.0,
+   10430.3635
+  ]
+ ],
+ "cut_intervals_src": []
+}
