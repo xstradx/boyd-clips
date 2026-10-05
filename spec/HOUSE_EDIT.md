@@ -2,7 +2,7 @@
 
 Nathan 2026-09-29, after the handcuffs and nurse long-forms: *"okay so every video from now on will be made like
 that?"* -> *"okay then can you do that surgecily?"*, and *"there were still mistakes in there ... just dont
-anchor"*. The nurse and handcuffs builds are the approved editing style, not a template: every case is planned fresh from its
+anchor"*. The nurse and handcuffs builds are historical references, not the current quality ceiling or a template: every case is planned fresh from its
 own CASE_FILE.md and transcript.
 
 Pipeline (all new files; the old `longform.build_longform` path is untouched and stays the fallback):
@@ -25,7 +25,9 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
   stops at the intro and prints the character count. Cached intro assets are fingerprinted (`intro_assets.json`)
   and remade when the plan fields they come from change.
 
-## Standing rules the plan must satisfy (sources in memory `boyd-house-edit-style`, `boyd-captions-quality`)
+## Standing rules and renderer contract
+
+Current creative direction: `prompts/editorial_direction.md`. Historical taste examples below do not require imitation. Select story-serving moves freely within the supported renderer; do not make a new global rule from a single critique.
 
 - Edit like a pro, not a template (Nathan 2026-10-03: *"be the pro editer that edits bassed off knowing this like the
   back of their hand"*, *"sometimes it doesnt always fit perfect with the template"*). The house look is constant;

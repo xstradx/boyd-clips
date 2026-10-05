@@ -6,17 +6,9 @@ He said, 2026-08-29:
 > every one and you keep brining me the same exact flaws give or take with all of
 > them and you have taken them all as a fix and you didnt rememeber them"
 
-He is right, and the cause is structural rather than forgetfulness. Each
-complaint was fixed **in the image in front of me** instead of being encoded as a
-constraint checked on every build. Nothing then stopped it regressing, so he
-became the regression test.
+**Current use (2026-10-04):** a reference for specific source-integrity and technical checks, plus dated feedback. Nathan now explicitly wants room for fresh judgment and experiments. Past acceptance does not make an example a permanent template. Do not load this whole catalog to guide a new creative decision. Current creative direction lives in `prompts/editorial_direction.md`; older taste entries cannot override it. Objective checks remain testable; subjective observations are not automatically defects to encode.
 
-**This file is the fix.** Every rule he has stated is here with the measurement
-that decides it and the count of how many times he has had to say it. A rule
-without a runnable check is marked NOT AUTOMATED and that is itself a defect to
-close, not a note to leave.
-
-**Scope (2026-10-04).** This file holds the rules that bind the LIVE routes:
+**Scope (2026-10-04).** This file records checks and dated decisions for the LIVE routes:
 long-form titles and thumbnails from `tools/package_case.py` (spec/SPEC.md section 5),
 the Short cover from cover_gen, the Short from `boyd run` -> payoff_editor -> render,
 and the house long-form (spec/HOUSE_EDIT.md). The rules written for the archived

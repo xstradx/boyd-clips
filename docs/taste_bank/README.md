@@ -61,3 +61,8 @@ Zoom-court look, and every quote is a real line from the hearing.
   wrong for the moment (smug chin-up, a big grin, wide-eyed caught mid-denial or stunned). No = eyes down, face in
   hands, head down, pleading, flat mid-sentence talking. Noise check: the pizza smirk with "I DON'T STEAL CARS" got
   yes once and no once on two renders, so trust patterns that repeat across cases.
+- **First unattended run (2026-10-05, #242-246, two hearings the pipeline had not seen):** the pipeline followed the
+  look and lettering on its own, but three gaps showed, and Nathan asked for all three fixes (*"1 2 and 3 pls"*):
+  B was padded when the case file itself said "there is no heated argument in this hearing"; A and C were the same
+  man at the same size with different words; every face was calm. Now in `tools/package_case.py`: B holds when there is
+  no real clash, the three pictures must differ, and every face is picked from a burst of frames (an all-calm slot holds).

@@ -1,5 +1,18 @@
 # Boyd Clips
 
+## Local production scope (2026-10-04)
+
+- `python -m boydclips.cli run --at VIDEO:SECOND --short-only`: new Short and cover plan. It does not run long-form packaging or house planning.
+- `python -m boydclips.cli repair-short "EXISTING_REVIEW_DIR" --reason "Keep the selected hook; correct this caption"`: uses the saved source, transcript and hearing; writes a new candidate, preserving the original and its selected title/cover. Review whether preserved packaging still fits.
+- `python -m boydclips.cli package "REVIEW_DIR"`: long-form packaging, explicitly requested.
+- `python -m boydclips.cli house "REVIEW_DIR" --stage all --resume`: reuse a verified unchanged prep/plan; otherwise run the missing work. Reviewed plans still require `--replan` before replacement.
+- `python tools/run_case_batch.py VIDEO:SECOND --log logs/batch/NAME.log`: sequential explicit case batch with exact output receipts, streamed logs and terminal status. Reuse the same log to resume unchanged Short receipts. `--after` accepts only a parent log made by this tool; failure/deadline stops the waiter. The old dated batch scripts are historical and should not be relaunched.
+
+Image and narration generation keep their existing approval requirements. One hearing has one writer across run, repair, house and packaging commands. A BUSY response identifies its lock; never remove it before checking for surviving workers. Long-form timeouts terminate the process tree started by that command.
+
+Creative direction: `prompts/editorial_direction.md`. Old examples are optional research. Ratings advise; they do not trigger automatic copy rewrites. A new thumbnail can specify its own composition using real case frames.
+
+
 Choose a workflow for one named case: `boyd run --case VIDEO_ID:START_SECONDS`
 for a long-form plus same-case Short package, or add `--short-only` for one
 Short, one cover, a vertical source, and review evidence. Use `boyd bank` to

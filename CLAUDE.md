@@ -6,28 +6,16 @@ short entry point with one home per rule (the previous version is
 `docs/archive/CLAUDE-before-2026-10-04.md`; why each line changed is in
 `docs/RULES-AUDIT-2026-10-04.md`).
 
-## Read in this order
+## Read only the current task's context
 
-1. **`STATE.md`** - what is rendered, posted, blocked and next, with the command that
-   measured each claim. Update it as you work, not at the end.
-2. **`spec/SPEC.md`** - the contract. Its section 6 says what governs what.
-3. **`spec/HOUSE_EDIT.md`** for any long-form; **`spec/NATHAN_RULES.md`** before
-   reporting a thumbnail, title or Short as done.
-4. `README.md` only when the task touches how the pipeline is wired.
+1. `STATE.md`: current artifacts and active work. Old entries are history, not a queue.
+2. `prompts/editorial_direction.md`: current creative direction, shared with the actual editor and packaging prompts.
+3. `spec/SPEC.md` and `spec/SAFETY_RULES.md`: product, source truth and operational boundaries. For a house edit, also read the renderer contract in `spec/HOUSE_EDIT.md`.
+4. Consult `README.md` for commands and `spec/NATHAN_RULES.md` for a specific technical check. Do not load the historical rule catalog as a creative checklist.
 
-## Where the truth lives
+Nathan's current words outrank old approvals, memories and model-written summaries, regardless of which model wrote them. An accepted example is evidence about that artifact at that time. Research and archives are optional references for a stated question, never default templates. Do not bulk-load old examples or convert each taste correction into another standing rule.
 
-| | |
-|---|---|
-| `spec/SAFETY_RULES.md` > `spec/SPEC.md` > `spec/NATHAN_RULES.md` > `config/pipeline.yaml` > `prompts/` > the other `spec/*.md` | **binds** |
-| memory `C:\Users\natha\.claude\projects\C--\memory\boyd-*.md` and `...\C--Users-natha\memory\` (index: each `MEMORY.md`) | Nathan's dated words and decisions |
-| `docs/reference/**` | research; informs, binds nothing |
-| `docs/archive/**`, `archive/**`, `AGENTS.md`, `docs/SOL-*.md`, `.unlazy/` | history (`AGENTS.md` and the SOL docs are Codex-era, 2026-09-05 to 09-27) |
-
-When two places disagree, Nathan's newest dated words win; fix the losing place in
-the same turn (edit it, don't add a note beside it). Codex-era text never beats
-Claude-era text. If two of his statements conflict and you can't tell which is
-newer, ask him.
+Own the creative judgment: identify the strongest source-backed reason to watch, inspect the finished artifact, and fix the specific weakness before handing it over. Nathan's examples communicate intent; they do not automatically prescribe a layout or technique. Preserve what he explicitly likes when correcting one thing. Readability, a valid render and an AI score do not establish that the creative work is good. The shared brief and existing package reviews carry this reasoning; do not add another global rule catalog.
 
 ## One home per rule
 
@@ -44,7 +32,9 @@ newer, ask him.
 | Floor stamps (a Short built on an old floor is rebuilt) | NATHAN_RULES R40 (`tools/floor_stamp.py`) |
 | Posting in Studio | skill `youtube-channel` (`tools/studio_upload.ps1`) |
 
-## A video is done when
+## A complete new video package is done when
+
+For a bounded repair, only the requested artifact is rebuilt and reviewed. A complete new package needs:
 
 1. the case's minutes are downloaded from the source stream;
 2. the long-form is the house edit (`boyd house DIR --stage render`, watched back),
@@ -58,14 +48,8 @@ newer, ask him.
 
 ## How to work on it
 
-- **Fix the pipeline's judgment, not the video in front of you.** Nathan 2026-09-30:
-  *"I'm not talking about just this video I'm talking about when it runs and makes a
-  video by yourself I need to make sure it's good"*. Prove a fix with a clean re-run.
-- Write his new rule down in its home the same turn. Add a runnable check for an
-  objective defect (faces, names, profanity, sync, loudness, length); taste goes to
-  the editor's judgment and the watch-back, not into more rules (2026-09-30:
-  *"youre putting to much rules now i feel like thats what makes slop"*). Say out
-  loud which rules are not automated.
+- Match the requested scope. A correction to one Short uses `boyd repair-short DIR --reason "the requested correction"`; preserve the source, selected case, title and cover. Fix a recurring objective defect at its responsible code layer and verify it without rebuilding unrelated media.
+- Record a durable rule only when Nathan actually makes one. Put current case feedback and an experiment's reason in that artifact's existing review notes; do not promote them into global instructions. Objective defects need checks; taste needs judgment and review. Use his feedback first, comparable audience results next, AI scores as advice.
 - Before showing a build: `python tools/check_rules_refs.py` and
   `python tools/selftest_all.py` both print `ALL_OK`. His verdicts go to
   `docs/verdicts/team_A_verdicts.md` the same turn.

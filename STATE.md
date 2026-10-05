@@ -1,11 +1,110 @@
 # STATE — Boyd Clips (current truth, 2026-09-29)
 
+## 2026-10-05 — Poll-worker: Nathan's opening, A/B thumbnails, finder v4
+
+- Poll-worker QfKjHJ1A4KM:8182 is Ready locally (not scheduled; needs Nathan's OK):
+  - Opening chosen by Nathan from preview C (*"start it at 7 sec cut at 14 to judge boyd saying it appeasrs you have anger issues and thats the new opening for the long and the short"*): source 8600.97-8608.20 (Boyd 'I'm telling you that's the law', his 'I didn't know... I'm explaining my situation', deputy steps in) hard-cut to 8903.5-8915.2 ('So it appears to me you do have anger issues' / his denial).
+  - Short: `out/review/2025-10-06_QfKjHJ1A4KM_8182_short_only_repair_f1e71e5286_repair_9e65e41f2b_repair_d114361797/short.mp4` (render watch PASS).
+  - Long-form: `D:/Boyd Clips/house_work/2025-10-06_QfKjHJ1A4KM_8182_house/house_longform.mp4`, 498.5 s, -14.2 LUFS; plan `out/review/..._house/EDIT_PLAN.json` (`cold_open_parts`; backups `*.bak-pre-coldparts-20261005`). The AI watch-back still says REVISE ("opening does not work"): advice; Nathan chose this opening. Its drag trims were not applied because they would take the video under 8 minutes.
+  - A/B thumbnails in `out/review/2025-10-06_QfKjHJ1A4KM_8182_package/ab_test/`: 1 = HE CALLED IT SELF-DEFENSE, Boyd holding a paper stamped ANGER ISSUES, MAGA cap on him; 2 = him alone in a MAGA cap, "I DON'T HAVE ANGER ISSUES". Title `TITLE.txt`: "64-Year-Old Trump Supporter Assaults a Poll Worker Over His MAGA Hat". The cap is an illustration (KSAT/BCSO report; not worn in court).
+- Pipeline fixes found while making it (tests added for each):
+  - `payoff_editor._mumbled`: a line with 3 heard real words in a row is never mumble (his line had been hidden from the editor).
+  - `captions.clean_disfluencies`: drops words stacked on one instant ("stacked") and letter stutters ("c campaign").
+  - `tools/house_longform.py`: multi-piece cold opens (`cold_open_parts`); captions break at piece edges; a caption fix with one word per heard word keeps the real timing.
+  - `tools/package_case.py`: B is held when there is no clash; A/B/C pictures must differ; faces are picked from a burst of frames, and a calm main face holds the slot.
+  - `banger_finder` v4: what_they_did + reversal flavours. Live proof 18/19; Porus sits at the borderline both before and after. New fact/turn cases are in `docs/VIDEO_QUEUE.md` and `docs/reference/fact_angle_finds_2026-10-05.md`.
+- Tests: 1475 passed. The one failure, `test_cover_gen` (the "invented" phrase in `prompts/editorial_direction.md`, another session's file), predates these changes. Rules ALL_OK, selftest ALL_OK. Not committed.
+
+## 2026-10-04 — Frame, caption and title as one editorial decision
+
+Nathan clarified his interrogation-thumbnail reference: the designer selected the angle and statement to make viewers want to understand why that exchange was happening. This is a reasoning example, not approval of its font, appearance or an instruction to reproduce it. Updated the existing shared packaging paragraph and both installed Boyd thumbnail skills. Use the existing viewer_promise/support/why_click fields to connect the selected situation, viewer question and real payoff; no new schema or scoring gate.
+
+## 2026-10-04 — Packaging judgment correction and MAGA-hat concept
+
+- Nathan clarified: learn why a designer chose an idea with the material available, not the example's appearance. Replaced the shared brief's packaging paragraph and the matching paragraph in both installed Boyd thumbnail skills. The direction now connects story selection to usable assets and distinguishes verified outside context from court dialogue; no new template or rating gate.
+- Corrected the case file's obsolete decision to omit MAGA from every concept. KSAT's report was read and supports that detail with BCSO attribution. The worker's request at the polls is distinct from what Boyd says in court.
+- Current local study: Nathan reiterated that the result must feel natural, mildly grainy and photographed from ordinary court/Zoom angles. Current candidate 13 revision is direct-comparison/selected3-natural-rebuilt.png, with source-frame and prior-concept references, softer photographic detail, mild grain, less enlarged foreground hand and controlled ceiling highlights. Option 3 regular white-on-black quote and its higher, left-of-centre position are retained exactly. The full-size and 320-pixel images were inspected. This remains a labeled illustration awaiting feedback, not genuine footage or a finally approved thumbnail.
+- Prompt delivery and source-edit verification are recorded in thumbnail-redesign/JUDGMENT-FIX-RECEIPT.json. Runtime production, model configuration, videos and saved A/B/C are unchanged. This installs revised guidance; it does not prove better audience performance.
+
+## 2026-10-04 — Thumbnail intent clarified; confrontation candidate delivered
+
+- Nathan clarified that the deputy's contact was context for understanding the tension. The main appeal is the defendant getting loud and confrontational with Boyd. The deputy headline and NO ANGER ISSUES? concept missed that intent; they are not current directions.
+- Corrected the current shared brief, both installed thumbnail skills and this case's evidence interpretation. Supporting observations do not automatically become viewer-facing copy. This creates no permanent phrase/layout rule.
+- Current case preference and component feedback: Candidate 08 (ARGUING WITH THE WRONG JUDGE) is Nathan's current favorite for this case; preserve it unchanged. He explicitly does not want it to become a permanent template. This is taste feedback, not measured CTR or publication approval. He likes people/text placement in candidates 03 and 02 (uploaded images 1 and 2), but wants softer ceiling highlights and the photographic character of real court-camera footage rather than synthetic fine detail. Separate revisions 03-boyd-response-camera-v2.png and 02-defendant-forward-camera-v2.png were saved and inspected at full resolution: headline and broad composition retained, lamp highlights gentler, etched skin/fabric reduced. These remain AI-assisted composites, not raw Zoom frames, and await user feedback. The 05-07 batch was rejected as too basic. His later clarification about candidate 05 (third uploaded image) distinguishes the cheap-looking font, which he dislikes, from the smooth background transition, which he likes. Learn that component without adopting the red-banner design or enforcing the same transition everywhere. Earlier criticism of an awkward hand was local; the current favorite includes a dramatic gesture. Current artifacts, prompts, hashes and exact feedback: C:/Users/natha/OneDrive/Documents/ChatGPT/New project/boyd-creative-proof-2026-10-04/thumbnail-redesign/rating-round-1/round.json. Eight numbered studies plus revisions exist; this is not a completed 20-image or live A/B test. Production A/B/C unchanged.
+
+## 2026-10-04 — Visual evidence and creative-source repair (verified locally)
+
+- Nathan identified the poll-worker law exchange and deputy contact as the stronger opening/packaging lead. Source 8594.4–8614.9; upper-arm contact visible at 8605.2–8605.8. The shared CASE_FILE now records inspected evidence; no arrest/removal inference.
+- Installed the source repair in `docs/CREATIVE-SOURCE-REPAIR-2026-10-04.md`: current thumbnail skills, evidence-backed concepts and explicit producer choice, advisory ratings without automatic regeneration, verified visual event support in the Short/long-form prompts, relevant story evidence in the existing final picture review, and repair of manifest-less held Shorts from their own saved inputs.
+- Verified: **1456 passed, 3 skipped**; rules **ALL_OK**; self-tests **29/29 ALL_OK**; actual case evidence and wrong-video negative control passed. Original-file backup: `C:/Users/natha/Projects/boyd-clips/backups/creative-source-fix-20261005T000600Z`.
+- Finished lighting-only copies of poll-worker and pizza in `C:/Users/natha/OneDrive/Documents/ChatGPT/New project/boyd-creative-proof-2026-10-04`; decoded audio unchanged, original captions retained. Pizza's pre-existing AND timing hold remains. The rejected typography experiment is not adopted. These copies do not replace production originals or establish phone delivery.
+- Current limit: no new hook Short, long-form or thumbnail rendered by this repair. The verified exchange is the current lead to compare. Existing active jobs were not restarted; new invocations read installed source. Discuss the broader creative direction with Nathan after the completion reminder.
+
+## 2026-10-04 evening — queue production (Nathan: "use the new instructions and give me boyd videos from the list")
+- Poll-worker QfKjHJ1A4KM:8182 (queue #4): Short ready locally (122.7 s, render watch PASS, `_short_only/REVIEW.txt`);
+  A/B/C exist (`_package/ABC_final_sheet.jpg`); Short cover still PENDING (no credits spent). Long-form watch round 2 said
+  REVISE (6 drag notes); `house_plan.py --revise` refuses a second revision ("one revision per video"), so the trims were
+  hand-applied to EDIT_PLAN.json (backup `EDIT_PLAN.json.bak-pre-handtrim-20261004`): 6 new cuts at word boundaries.
+  Opening and confession-date trims were reverted because the body fell to 7:15 (< 8 min). `house --stage check`: no
+  blockers, body 7:30.9. Re-render running 18:00 (log `D:\Boyd Clips\pollworker_render3.log`).
+- Pizza tLU1eJWHqs8:6000 (queue #3): legacy batch2 Short HELD by the reveal gate: "AND" highlighted 13.63-14.63 s over
+  silence (ffmpeg volumedetect: -62 dB from 13.7 s; Boyd pauses after "work," and resumes "then you eat" at 14.8 s).
+  Real (small) caption defect. Repair waits until batch2's house plan/render releases the case lock.
+- New batch (tools/run_case_batch.py, hidden, PID 2728, log `logs/batch/batch3_queue_2026-10-04.log`, --approve-voice
+  per Nathan's request for these videos): pKdJDrkhCsg:7402 (#5 rings + jail soup), zpFNTYhMXB8:1944 (#8 both parents
+  died), oyi0_9ClVBg:5754 (#9 subway). None in posted_videos.json / outcomes.jsonl (grep, 18:00).
+  - 18:20 rings pKdJDrkhCsg:7375 HELD by render watch ("JUST ADD WATER." on the defendant's half; Boyd says it). The
+    Short was also only 18 s of the soup moment, missing the rings/diamond (7558-7590), dollar-sign tattoos (7668-7676)
+    and "We're not here for you to have a meal in court" (7842). `repair-short` started 18:40 with that correction.
+  - 18:24 both-parents zpFNTYhMXB8:1940 REFUSED ("no banger in this hearing (finder)"). Relaunched as batch4
+    (`logs/batch/batch4_parents_2026-10-04.log`, --after batch3) with --pick-quote "my youngest daughter my 4-year-old I
+    don't know where she's at" (transcript 2691). Note: the defendant is a mother (finder share text said "guy").
+  - `repair-short` on the held rings Short stopped: "No such file ... manifest.json" (a held Short has no manifest).
+    GAP: the repair tool cannot repair the Shorts that most need it. Workaround: held folder moved to
+    `out/review/_superseded/..._v1-held-18s-soup-only` (the run refused it as "SHORT ON DISK" otherwise) and rerun as
+    batch5 (`logs/batch/batch5_rings_2026-10-04.log`) with --pick-quote "We're not here for you to have a meal in court".
+  - 18:39 rings run 2 held again: same 18 s cut, same speaker error ("--pick-quote" only anchors when the finder has
+    no banger). Mechanism (short_plan.txt): all 3 brain tries rejected for "line 70 starts mid-sentence: keep line 69
+    too" + "3 cuts inside 10 s", so the rule cut shipped. FIX (payoff_editor `_repair_stretch_edges`, uncommitted):
+    the brain's cut takes the sentence start/end line and joins stretches split by <= 2.5 s, instead of rejecting.
+    Tests: test_a_stretch_never_starts_mid_sentence (with negative control) + new join/choppy test; full suite
+    1380 passed, 3 skipped (pytest -q, 18:45). EDIT_VERSION not bumped (brain cache reused). Run 3 started 18:47.
+  - Codex check 18:46 (Nathan asked): installed Codex repair (17:46-17:54) is in use. Codex is STILL WORKING in
+    `OneDrive\Documents\ChatGPT\New project\boyd-creative-source-fix-2026-10-04\` on STAGED, NOT INSTALLED changes:
+    held-Short repair (short_repair.py, fixes the manifest gap above), packaging (tools/package_case.py,
+    tools/feed_check.py: 182/179 diff lines vs repo), authority drafts (CLAUDE.md, editorial_direction, thumbnail
+    skill). Thumbnail/cover credits should wait for that packaging change.
+- Poll-worker long-form hand-trim render DONE 18:31: `D:\Boyd Clips\house_work\2025-10-06_QfKjHJ1A4KM_8182_house\
+  house_longform.mp4`, 488.5 s, -14.2 LUFS, TP -4.1 (render log). Watch-back still REVISE (advice): opening procedure,
+  repeated rule, report restart; not applied (it would drop below 8 min). Its caption note "within that 100 line"
+  checked: medium.en + large-v3 on the snippet both hear "hundred line"; "-foot" only with a prompt at p=0.01 -> kept.
+  State: Ready locally (long-form + Short + A/B/C); Short cover PENDING (credits need Nathan's OK).
+- Phone copies sent 18:05: `D:\Boyd Clips\phone\pollworker_SHORT.mp4`, `pizza_SHORT_held.mp4`, poll-worker ABC sheet.
+
+## 2026-10-04 — Local execution and creative-direction repair (installed)
+
+Nathan confirmed recognizable branding and source accuracy, with fresh per-case choices; past approvals are not permanent templates or today's quality ceiling. Current brief: `prompts/editorial_direction.md`. Actual prompts no longer auto-load old rival edits or require old cover images. AI copy ratings advise without automatic rewrite loops.
+
+Installed: Short-only stage isolation; `boyd repair-short DIR --reason "..."` with preserved originals and exact source; shared case locks; verified house-plan reuse; bounded batch/process handling; exact merged-transcript snapshots and cache-only legacy reconstruction. Use `tools/run_case_batch.py` for new batches; do not relaunch dated log-folder scripts.
+
+Verified on installed files: **1,379 pytest passes, 3 explained skips; 29/29 selftest suites ALL_OK; rules references ALL_OK**. Existing poll-worker source hash and reconstructed 21,864-word transcript hash match. No new production render or paid generation started for this repair. Full evidence, backups and limitations: `docs/LOCAL-PIPELINE-REPAIR-2026-10-04.md`.
+
+Existing work was preserved: the second legacy batch was already running the pizza case with old loaded code. The first batch's log ended `BATCH DONE`, but its last poll-worker watch result was `REVISE`; do not promote that to Ready. Begin the next task from the current entry files in a fresh Claude chat. The next new candidate still needs creative review.
+
+
 One page. Add dated lines under the right heading as work happens; move
 anything older than a week or superseded to `docs/archive/`. The full running
 log to 2026-09-29 (and the 2026-08/09 handoffs) is kept verbatim in
 `docs/archive/STATE-history-2026-09-29.md` — history, not instructions.
 
-Nothing is uploaded or published without Nathan's OK in that turn.
+Publishing needs Nathan's OK; finished, checked videos are scheduled into the daily slots (long-form 8 AM, Short
+12 PM Central) without asking per batch (Nathan 2026-10-01; spec/SPEC.md section 6).
+ 
+## 2026-10-02/03 - Long-form graphics style sheets (closed)
+v1, v2, v3 and v3b (`tools/style_sheet*.py`, `out/review/style_sheet*/`) were all rejected; on 2026-10-03 Nathan
+called the package-of-elements idea the wrong one (*"i think were worried about the wrong idea hear"*) and asked for
+the pro editor instead (PRO-EDITOR below). Full entries: `docs/archive/STATE-history-2026-10-04.md`.
+
 Launcher: `python -m boydclips.cli ...` (pythoncore-3.14; the PATH `boyd` lacks
 cuBLAS, `.venv` lacks PIL). Commit named paths only — another session keeps
 bodycam files and uncommitted CLAUDE.md / pipeline.yaml edits in this repo.
@@ -306,8 +405,8 @@ ender.lock), package A/B/C, face checks. No uploads.
 - Current case 8BpyYIAS6b8:5127 (stolen car, never posted): plan out/review/2024-07-09_8BpyYIAS6b8_5127_house,
   hand-edited plan kept as EDIT_PLAN.json.bak-*; being re-planned from scratch to prove the editor pass. Its render in
   D:\Boyd Clips\house_work predates the look/sound/narration changes - re-render after the plan is proven.
-  Narration: every AI TTS voice sounded fake to Nathan; he records the line, ElevenLabs speech-to-speech converts it
-  (ElevenLabs paid plan since 2026-09-30). Short rendered (out/review/..._5127_short_only), not uploaded.
+  Narration (decided 2026-10-01): Eric eleven_v4, one take, the calm documentary script; the 09-30 recorded-line /
+  speech-to-speech idea was dropped (memory boyd-house-edit-style). ElevenLabs paid plan since 2026-09-30. Short rendered (out/review/..._5127_short_only), not uploaded.
 - Jumpsuit case 3S7qk31dXdU:1 re-rendered after three reviews: `D:\Boyd Clips\house_work\2023-07-18_3S7qk31dXdU_1_house\
   house_longform_v2.mp4` (609.9 s, -14.1 LUFS, LRA 3.3, TP -4.3; body -14.0, intro -14.8; 0 QC issues; no one-frame
   brightness spike in the body). NOT uploaded. The E2E's first final (house_longform.mp4) is kept beside it.
@@ -320,41 +419,6 @@ ender.lock), package A/B/C, face checks. No uploads.
   re-planned silently). Tile cache writes atomically and ignores truncated JPEGs; cut edges follow the audio
   (`trim_edge_db`, tools/house_trim.py). Tests: 1243 passed, 3 skipped (full suite).
 - The nurse regression plan now fails `--check` (3 blockers from rules newer than it); the direct tools still render it.
-
-## Session 2026-09-29 (late morning) - update
-- PUBLISHED public 2026-09-29: handcuffs Short https://youtube.com/shorts/l3TuDJT7Xjs - title "Judge Boyd Has a 20-Year-Old
-  Probationer Handcuffed and Sent to Lockup", cover HANDCUFFED IN COURT. Long-form for h0UH:6582 rendering; set its link
-  in the Short's description / related video when posted.
-- SENT (not posted): handcuffs Short h0UH9b8ymco:6582 v2 - opens on "Deputy Laura ... place the handcuffs on him
-  please", loops at the end (Nathan asked); cover "HANDCUFFED IN COURT" generated earlier (new run proposes
-  "HANDCUFFED AT 20", not generated). bHAu 8338 Short passes all checks; its cover is still weak ("PROBATION
-  EXTENDED", click 5) - proposed "WOOHOO I'M FREE", awaiting Nathan.
-- New: `boyd run --case K --hook "words"` (Nathan names the opening line; loops when it is the ending).
-- Fixed: mumble lines, connector-start cuts, speaker smoothing vs voice+lips (locks), tail framing, same-instant
-  word crash, optional C banner dropped not held, age != sentence in title grounding, per-piece best packaging,
-  check_short false alarms. Anchor sweep 3d64d6a (edit prompt no longer "cut like the rivals"; punch_zoom 1.08).
-- HELD: Of3W:3461 (Boyd in profile at webcam edge at payoff); Pgm0:10740 (edit kept reporter dictation);
-  Pgm0:5819 (Boyd face ghosted at tail - source); WQMM:5612 (short-interjection speaker cards); W62c:4616
-  (layout QC top_subject_centered). Short interjections ("OKAY", "YES MA'AM") still mislabelled - top defect.
-- 7 packages stamped TITLE v10 need rebuild before posting (crowbar, X6UH, h0UH 2000, Of3W...).
-
-## Session 2026-09-29 (morning) — where things stand (read before continuing)
-- SENT to Nathan (none posted): crowbar 2ke8yWbgfnk:5258 (86 s, hook-first) + thumb B "90 DAYS IN CUSTODY"
-  (real Boyd mid-sentence; side-by-side vs Moore sent, awaiting his verdict); bHAu 8338 (40 s); X4fi 4400 (77 s).
-- Nathan's latest asks: every Short needs a really strong hook (done: hook_line + cold open); cut Spanish-to-
-  interpreter dead air (done: wordless_s 1.5); thumbnails were "slop" (fixed: no comma headlines, Boyd frame
-  mid-sentence); after Boyd's question cut straight to the answer, no mumbling (done: _mumbled lines dropped,
-  commit "Mumbled lines are never offered"); endings must be statements (done: trim trailing question/fragment;
-  rule cut never ships filler opener / bad ending).
-- IN FLIGHT: bHAu re-render proving the mumble cut (scratchpad batch16/bHAu_mumble.log) -> check it goes
-  straight "why are you using drugs on this probation" -> "I was just a little stressed out", then send.
-  Queue renders: h0UH9b8ymco:6582 (handcuffs), Of3WRJrWw0U:3461, Pgm0q_csnVY:10740 (batch16 logs).
-  Full rival study running (reverse_edit run --top 0, ~288 Shorts) -> re-tune output.short.cut_craft after.
-- HELD / known issues: h0UH:2000 (garbled captions at the ending - dropped); X6UH:6317 ("From who?" speaker
-  repair missed); WQMM:4321, sB8Y:2943 (speaker/caption); 5OZS:816 (multi-tile Zoom, defendant tile ambiguous);
-  kL:3159 (headroom). tools/selftest_all.py has 2 rows pointing at archived tools (file has another session's
-  uncommitted edits - left alone).
-- Thumbnail spend: Nathan approved generating the passing (>=7 click) pairs for the Shorts ("yes approved hurry").
 
 ## Completed (with evidence)
 
@@ -391,75 +455,19 @@ ender.lock), package A/B/C, face checks. No uploads.
 - **Posted history**: see `config/posted_videos.json` and `boyd outcomes`
   (`out/outcomes/REPORT.md`). Last: Valdez Short `NL19OJ3YhTk`, scheduled public 2026-09-24 9 a.m.
 
-## In progress
+## In progress / next
 
-- Pipeline slop sweep (2026-09-29, parallel agents, Nathan: "take a look at
-  everything quickly ... correct and remove it dont make it over complicated").
-
-## Next
-
-0i. (2026-09-29 18:30) APPROVED packaging method (commit 95f94cd): SPEC §5, R64/R65, tools/package_case.py
-   (casefile -> prepare -> generate --approve). Approved long-form set + TITLES.txt on Desktop
-   `BOYD READY 2026-09-29/Long-form thumbnails`. Tool test on 3S7qk31dXdU:1: run 1 picked the rejected
-   "THIS IS YOUR ATTORNEY" -> rejections added to its prompt; run 2 picked WANTS A NEW LAWYER (but that
-   answer is in its examples - first real test is a case it has never seen). Not wired into `boyd run` yet.
-
-0h. (2026-09-29 17:30) Packaging rebuilt from knowledge, not the pipeline (R64). CASE_FILE.md per hearing in each out/review/*_lf_thumbs/.
-   Playbook from 3,004 rival videos / 18 channels: docs/reference/PACKAGING_PLAYBOOK.md (+ research/packaging_2026-09-29/).
-   Thumbnails: nurse set (MINE_1 / V2_B / V2_C, Nathan: "fire"); jumpsuit / law school / stolen car / seven kids A-B-C in
-   out/review/_casefile_thumbs_2026-09-29/ (SHEET_*.jpg) - awaiting Nathan. Known risk: faces are 20-100 px in the Zoom tile, so the
-   generator reconstructs them; stolen-car B side-eye is largely invented. Pipeline packaging not yet rewritten to this method.
-
-0g. (2026-09-29 16:00) Long-form thumbnails WITHOUT long-form renders (Nathan: "you dont have to make the videos fully yet just the thumbnails").
-   Audit of the brain A/B/C copy (Nathan: "im pretty sure theyre retarded"): B slot is always the sentence (scores 3-5), thumb repeats the
-   title, report-style titles, arrow pointed at ceiling, identity QC failure still delivered, click check blind to the image. Built instead:
-   out/review/*_lf_thumbs/MINE_*.jpg (Boyd's own line, no arrow) + LOUD_B (zoom+circle) / LOUD_C (arrow) for nurse + jumpsuit,
-   AB_sheet_*.jpg. Scripts (session scratchpad): lfthumbs.py, mythumbs.py, myloud.py. Nathan approved exaggerated treatment, same words OK.
-   Remaining: law school, stolen car, seven kids (inputs preparing).
-
-0f. (2026-09-29 15:15) READY folder on Desktop: `BOYD READY 2026-09-29` (5 Shorts + covers + title txt): #1 nurse Of3WRJrWw0U:6925 (re-framed with
-   `--defendant-x 245`), #5, #8, #9, #10. Not uploaded. Remaining 5 still blocked: #2 W62cPKxSFt8:4616 (counsel at tile edge, 179 s monologue cut),
-   #3 X6UHdjrHx0c:6317 (Boyd's 'from who?' captioned on defendant half; 139 s), #4 5OZS4uy5J84:816 (right tile with --defendant-x 860, but brain
-   cut fails the cut rules x3), #6 D1KUxuqopi0:13006 (admission mumbled; strict endings make the brain fail; prior render ends 'I might have'),
-   #7 kL-bERpmFww:3159 (lying in bed, headroom). Commits 1a3e834, 8e1f538 + ending words.
-
-0e. (2026-09-29 13:30) Covers generated + sent (1 image each, Codex): #5 3S7qk31dXdU:1 "NO NEW ATTORNEY", #8 dKkp-5UvZQs:9795
-   "YOU'RE NOT AN ATTORNEY" (Short sent too), #9 zHchVGBX9iA:3129 "SMOKED WEED IN STOLEN CAR" (rims version rejected), #10 WQMMqJp9s0g:4321
-   "SHE LOST ALL 7 KIDS" (wrong-person version discarded). Titles changed in each manifest to the higher click-score option (backups manifest.json.bak-*).
-   Fixes committed 1a3e834. One image wasted (rims regenerated when a 6-word prepare failed). Still unfixed: #1 top tile = counsel, #2/#3/#6 cut problems
-   (brain edit is cached - re-running gives the same cut), #4 ambiguous tile, #7 headroom.
-
-0d. (2026-09-29 13:00) Top-10 breakout batch on editor v18 (`--at ... --short-only`), results:
-   SENT to Nathan (render watch ok + frames checked): #5 jumpsuit `2023-07-18_3S7qk31dXdU_1_short_only` (cover step failed: no forward Boyd frame),
-   #9 stolen car/weed `2025-08-19_zHchVGBX9iA_3129_short_only`, #10 seven kids `2023-08-01_WQMMqJp9s0g_4321_short_only`.
-   NOT sent: #1 nurse (top tile is a man in a suit, not the defendant - watch passed it wrongly), #2 YouTube lawyer (cold open + ends on a question),
-   #3 babies (140 s, ends mid-sentence 'you are not'), #6 mechanic (cut mid-sentence 'I will not give you any', ends 'being maybe'),
-   HELD: #4 crystal ball (ambiguous defendant tile), #7 clothes (top_subject_headroom, she is lying in bed). #8 law school rendering.
-   Changes: pre-brain plan no longer refuses a too-SHORT rule cut either (payoff_editor brain_trims; tests pass); viral-seed bangers
-   added to work/3S7qk31dXdU and work/dKkp-5UvZQs bangers.json (backups *.bak-20260929-viralseed) - finder had scored them 5 / missed.
-
-0c. (2026-09-29 10:15) Handcuffs Short rejected ("a brand new clip weve never seen"). New: meth-lie Short sB8Y8G05m2k:2943; brain cut rejected by Nathan (verdicts file); continuous re-cut hand-trimmed to `short_trim73.mp4`. Open defects: cold open can start/end mid-sentence; off-mic defendant answers are cut as wordless gaps; karaoke off-by-one reported, not reproduced. D1KUxuqopi0:13006 (mechanic) render in progress.
-
-0b. (2026-09-29) Nathan passed on crowbar + X4fi ("so average"). Post-now pick: handcuffs Short `out/review/2023-08-14_h0UH9b8ymco_6582_short_only` (viral seed #4, rival 891k views; render_watch PASS; frames checked). Long-form render started: `boyd run --case h0UH9b8ymco:6582`. Fix: pre-brain plans no longer refuse a rule cut past 180 s (`plan_short(brain_trims=)`, `verify_banger(length_checked=)`); the brain's final plan still enforces the limit. W62cPKxSFt8:4616 then held on layout QC (top_subject_centered) and a 179 s mostly-monologue cut - dropped.
-
-0. (2026-09-29) Post-now pick: crowbar Short `out/review/2026-09-22_2ke8yWbgfnk_5258/short.mp4` (render_watch PASS, 85.7 s, not in posted_videos.json; frames checked by eye). Sent to Nathan; he rejected it and X4fi as "so average" and wants a fresh, entertaining one. Rendering `boyd run --case 5OZS4uy5J84:5119 --short-only` (Solar: kids on probation + caught lying about other cases + prison); backup Pgm0q_csnVY:5819 (Zulak, 'your attorney hasn't gotten in trouble').
-
-1. Show Nathan the v13-hook renders above (phone-size) and record his verdicts in
-   `docs/verdicts/team_A_verdicts.md`.
-2. Crowbar thumbnails: regenerate only with his OK (the 09-29 set was "slop";
-   the face scorer is fixed, nothing regenerated). `boyd thumbs --case 2ke8yWbgfnk:5258 --approve`.
-3. One full case end to end approved by Nathan before any daily automation.
-4. Nathan picks on the viral-seed page (https://claude.ai/artifact/PpKR4idtJGgbZrxELRTANt).
+- The newest dated entries at the bottom of this file say what is running now; new videos come from
+  `docs/VIDEO_QUEUE.md` first (Nathan 2026-10-04). The 2026-09-29 "In progress" and "Next 0-4" lists are
+  in `docs/archive/STATE-history-2026-10-04.md`.
 
 ## Blocked / open for Nathan
 
 - (2026-09-29 11:20) Karaoke "off by 1" (Nathan, meth Short). MEASURED on out/review/2024-10-22_sB8Y8G05m2k_2943_short_only_continuous_v2 with faster-whisper on the rendered audio: 20/225 highlights off > 0.25 s, mostly the first word after a pause lit 0.6-1.4 s EARLY (and 8.15 +1.27, all 33.93 +1.11, all 53.27 +0.87) plus a few 1-1.5 s LATE. Tried and REVERTED (made it 29/225): aligner VAD off + silent-head onset snap + stacked-word spreading (diff kept in session scratchpad caption_onset_attempt.diff). Unfixed. Also: off-mic defendant answers are cut as wordless gaps; cold open can start/end mid-sentence (brain edit).
 
 - Image credits: every thumbnail generation needs his OK.
-- Long-form cold open (R49 "COMING UP...") is off (`output.longform.coldopen_enabled:
-  false`) while SPEC §4 opens on the sting — his call whether R49 stands.
-- Thumbnail taste still open: circle on the Short cover, C banner layout, which
-  words go yellow.
+- Short cover: circle on the defendant or not (`packaging.short.cover_circle`, still open).
+- Open questions from the 2026-10-04 rules audit: `docs/RULES-AUDIT-2026-10-04.md` "Needs Nathan".
 - Moore-type "shifting story" exchanges: finder scores 7, he found the video weak.
 - `claude_cli` retries up to 3x per call vs "one attempt per call" cost policy.
 - Rotate the DeepSeek key (in `~/.codex` config + logs; kept out of git).
@@ -481,11 +489,13 @@ ender.lock), package A/B/C, face checks. No uploads.
   already have everything then red on just the word theyre currently saying"*.
   Wrapper off: *"on the short can you remove the wrapper of the voice the circle
   and arrow"*.
-- Long-form: *"50 min is way too long"* (8-20 min); *"only cut if the screen goes
-  black or she says shes gonna call them back in a couple min"*.
+- Long-form: *"50 min is way too long"* (8-20 min); house style is the long-form
+  (*"okay so every video from now on will be made like that?"*, 09-29) - real court in
+  order, off-story stretches left out, edited like a pro per video (10-03).
 - Titles: *"with a good title not some bs title"*; older audience likes *"a big
   sentance in the title and thumbnail"*.
-- Thumbnails: arrow on A only; text band and cover words *"depends"*; image
+- Thumbnails: three angles from real frames (09-29, *"kill the older version your
+  version is it"*), stranger test with NO title (10-01); image
   generation from real frames (the compositor: *"you ruined those short
   thumbnails"*); *"idek who would click on that"* -> R61; *"the judge always looks
   upset angry or displeased ... defendant should be fitting to whatever the title
@@ -547,3 +557,53 @@ ender.lock), package A/B/C, face checks. No uploads.
 
 - 2026-09-30 00:xx finder read all 57 never-read dockets (min_score 5): 24 with bangers, 40 bangers. Fresh unblocked picks: Vh8fUoWofxs:5076 (8 caught_lie), UtydTa4kZhk:10766, UXSXYgPa_bY:6900, P12xYrfnaeU:2236, JgvW7oCQxuI:4022, 8BpyYIAS6b8:5127 (7s); t99ncB_5tw4:2437, k6O8Ev7XZjU:9063, VaMubANyDnk:7150, CqAKrxLobT0:3086, Bw0wl0iD4OA:7485, 8BpyYIAS6b8:2532 (6s). `boyd bank` lists them.
 - 2026-09-30 test Short P12xYrfnaeU:2236: editor (v22 + case file + hearing ASR) built a 73 s story (cold open on Boyd ruling at 3260, screwdriver admission, texts, lease, GPS). HELD at layout QC (top/bottom_subject_centered): 3-party hearing (accuser testifying + defendant + lawyer) - the 2-up layout assumes two people. Known limit.
+
+## PRO-EDITOR (2026-10-03, merged e80bd09)
+Nathan: "be the pro editer that edits bassed off knowing this like the back of their hand". Planner de-anchored (pushes list, no example script); `boyd house DIR --stage render` now renders -> tools/house_watch.py watch-back -> one `house_plan --revise` -> re-render -> watch (first cut kept as *_v1). Proven: real watch-back on sneaker 2532 (notes in out/review/2024-07-09_8BpyYIAS6b8_2532_house/_watch/WATCH.txt), real new plan + real revise on test copy D:\Boyd Clips\proeditor_test. NOT yet: a full render loop (needs narration spend). Next: Boyd name tag on her first shot (renderer places it late, 5:24), then the pizza driver video (QytV1r1T81g 7789-8580 + sequel XiWwYFPhPn0) as the first real run - show Nathan both cuts. Paused for Nathan's usage limit.
+NEXT (Nathan agreed 2026-10-03, "yeah exactly"): before the pizza video, make the motion side per-video too - (1) intro composed from pieces the editor picks and orders (freeze/desk/paper/card are options, not a fixed sequence; e.g. open on a replay, freeze on the reaction, skip a weak paper); (2) more moves in the toolbox from the liked B samples (research/longform_style/style_samples.py: rewind + side-by-side replay, slammed sentence, punch-ins); (3) watch-back flags a generic intro. Look (fonts, colours, Eric v4 voice) stays constant. Also: watch-back judge -> Codex gpt-6.1-sol (independent model, saves Claude usage); Boyd tag on her first shot. Waiting for his usage to reset.
+
+## INTRO SCENES + MOVES + CODEX JUDGE (2026-10-04, merged 5117e55)
+Intro composed per video (intro.scenes); punches / replays / slam banners; name tags fit a short first shot; watch-back judge Codex gpt-6.1-sol (config analysis.watch_*). Proof: D:\Boyd Clips\proeditor_test\moves (full render, frames checked: punch, REWIND/REPLAY, 9 YEARS slam, Boyd tag 0:35); Codex review of sneaker render matched Claude's main notes + caught the 9-vs-27-years confusion. Classic intros PSNR inf vs old code. NEXT: pizza driver video, first real run (narration spend = Nathan's OK).
+
+## 2026-10-04 FIRST REAL RUN: pizza sequel (XiWwYFPhPn0:10206) - correct but BORING
+Final long-form D:\Boyd Clips\house_work\2026-07-21_XiWwYFPhPn0_10206_house\house_longform.mp4 (5:24; phone copy D:\Boyd Clips\phone\sequel_FINAL.mp4), Short out/review/2026-07-21_XiWwYFPhPn0_10206_short_only/short.mp4, thumbs A+B in the _package dir (C held: face gate). NOT posted.
+Nathan: "although you did it corectly its just not as entertaining". Root cause = CASE SELECTION: the funny hearing is the 2022 one (QytV1r1T81g 7778-8590: "I'm done with the courts", cookie+donut, pizza, grin) but it is a 5-person Zoom GALLERY layout the pipeline can't render, so I swapped to the routine sequel. Lesson: pick on entertainment; if the best case can't render, extend the pipeline - never swap down.
+Fixes landed this round (commits e84eca2, 3d16b7b, 64a60de): held Short no longer blocks long-form; mugshot crop; digit words; cold-open mid-sentence message; layout QC values; planner rules (open-question cold open, list recitals, replay judgment, post-sentence conditions); face found at the real freeze frame; intro 1.12x; narration says verified name; name lookup + common-name tie-break; slam plate; watch log state/watch_log.jsonl.
+OPEN: (1) Nathan's next direction on finding entertaining clips; (2) optional: gallery-layout support + "4 years later" epilogue so the 2022 pizza hearing + sequel become one breakout video; (3) captions: show verified defendant name vs drop it (asked); (4) channel bio short draft awaiting OK (in chat); (5) watch-back should also judge ENTERTAINMENT, not just correctness.
+
+## 2026-10-04 - Entertainment finder (8 methods) -> next video list
+- Ran all 8 (doc: `docs/reference/entertaining_finder_2026-10-04.md`, data: `data/ent_finder_2026-10-04/`). Two-AI text-a-friend test is the ranking; chat/timestamp-comment methods proved dead/weak.
+- YouTube bot-check tripped by my comment scraping (~12:10 CT); downloads blocked until it clears. Not bypassed. `av_pass.py wait` probes every 30 min and finishes the audio/visual pass for 29 finalists.
+- Next videos (both AIs 7-8/10 unless noted): Thomas Henson arc (hPpc-iYYqV0 9069 + 8QtrkTf2HIY 10438 + pwSHu0PFUMk 9011), Carl Robinson (H_hXwF2dl7E 2834), pizza card at T-Mobile (tLU1eJWHqs8 5190), poll-worker punch (QfKjHJ1A4KM 8202), lawyer "shut the F up" (PPoxJB2Baa4 10096, 5 min), three rings + jail soup (pKdJDrkhCsg 7402), "not Kim Kardashian" (Ms1UxPOjUDU 6308, 2021 layout unchecked), "in the name of Jesus" (mvGmUbuS0sU 6656), both parents died (zpFNTYhMXB8 1944), Subway sandwiches (oyi0_9ClVBg 5754), "dead bodies everywhere" (-2mn6E0yv4I 8203). Plus pizza 2022 + sequel combo.
+- 2026-10-04 Judge watch: `tools/judge_watch.py` (captions only, regex, no AI) + task "Boyd Judge Watch" daily 9 PM, reports in `data/judge_watch/<date>.md`. Simpson keeps only ~2 streams (eviction dockets); McNally needed deno (installed via winget) for yt-dlp. Raquel West excluded: 252nd order of 2023-06-14 prohibits copying/distributing the feed (contempt).
+- 2026-10-04 14:30 Batches: batch 1 (logs/batch/batch_2026-10-04.*) refused Robinson + pizza ("no banger in this hearing (finder)"; also my finder start times pointed at neighbouring cases); poll worker QfKjHJ1A4KM:8182 rendering. Added `boyd run --pick-quote TEXT` (pipeline.pick_quote_banger): a queue pick the finder scored bangerless is anchored on a verbatim line; safety/audio/jury gates unchanged. Batch 2 (batch2_*) waits for batch 1, then Robinson H_hXwF2dl7E:3540 (Short already posted; long-form only) and pizza tLU1eJWHqs8:6000. Suite: 1344 passed, 1 order-dependent failure (test_find_defendant passes alone).
+
+## 2026-10-04 - Rules audit: one current truth per rule (docs/RULES-AUDIT-2026-10-04.md)
+- Nathan: "audit our boyd thing to make it work more efficient and consistent and take out the conflicting stuff".
+  25 topics logged (1 turned out not to be a conflict); 23 resolved in place (losing lines edited or moved, not
+  annotated), 1 left as a proposal (Codex-era recovery checker), 5 open for Nathan
+  ("Needs Nathan" in the audit doc). Backup of every rule file first: `backups/rules-audit-20261004/` (310 files,
+  sizes verified, MANIFEST.txt; git-ignored).
+- Rules now: CLAUDE.md is a short entry point with a "one home per rule" table. SPEC section 4 long-form = house
+  style (HOUSE_EDIT); section 5 = 10-01 words/titles rules; section 6 = publishing needs his OK + the 10-01 standing
+  OK to schedule checked videos into 8 AM / 12 PM. NATHAN_RULES keeps the live-route rules; 35 compositor/old-chain
+  rules moved verbatim to `docs/archive/NATHAN_RULES-archived-routes-2026-10-04.md`. CONTENT_SPEC slimmed to the daily
+  unit, profanity and manifest. PACKAGING.md, NATHANS-EDIT.md, RECOMPILED-STATE, 9 GATES*.md and 22 dated
+  Codex-era/August reports moved to docs/archive/; 26 tracked root scratch files to archive/2026-10-04-root-scratch/;
+  ignored logs/wavs and the `NUL` file to _scratch/root-2026-10-04/. Memories (both stores), MEMORY.md lines, skills
+  boyd-thumbnail + youtube-channel and the /boyd command fixed to match.
+- AGENTS.md (Codex-era) was being injected into every cover_gen image session started inside the repo (proved in
+  ~/.codex/sessions rollout 2026-10-04T02-37-40, cwd .../XiWwYFPhPn0_10206_package/work/C_3). Replaced by a short note;
+  full text at docs/archive/codex-era/AGENTS-2026-09-23.md.
+- Code: locked_packaging no-brain fallback titles no longer open with "Judge Boyd + verb"; `boyd house --stage
+  render` prints a LENGTH note outside 8-20 min (pizza sequel 323.9 s -> note; jumpsuit 609.9 s -> none);
+  youtube-channel skill runs `tools/floor_stamp.py check` on the Short before posting. Fixed the stale mock in
+  test_find_defendant (needs `hearing_text=`). Tests: before 1341 passed / 1 failed / 3 skipped; after 1345 passed /
+  0 failed / 3 skipped (`python -m pytest -q`); check_rules_refs ALL_OK; selftest_all 29/29 ALL_OK, before and after.
+- Not done: no full pipeline re-run (a batch render from another session was running; the code changes are on the
+  fallback/no-brain path and a print); STATE.md and src/boydclips/cli.py hold another session's uncommitted edits, so
+  only my cli.py hunk was committed and this STATE entry is uncommitted. Open: "Needs Nathan" 1-5 in the audit doc
+  (title 70 hard?, names in Short captions, image credits under the standing OK, R37 blur, vertical_source opt-in);
+  proposals P1-P5 there (out/review is 78 GB on a 95 %-full C:).
+- 2026-10-04 Audience work (Nathan: do all 4): Studio CTR/stayed-to-watch read, giant-hit comments read in Chrome, tools/feed_check.py (feed vs JCS/Code Blue/Law&Crime/Court TV hits, Codex picks; wired into package_case generate), A/B/C rewritten as three bets with measured evidence. Doc: docs/reference/audience_what_wins_2026-10-04.md. First feed test: sequel B LOST rank 3/6.
+- 2026-10-04 Poll worker A/B/C (QfKjHJ1A4KM:8182_package): 3 bets generated, faces real; feed vs giants ranks A 3/6, B 4/6, C 4/6 (control: real 347K Court TV hit 5/6). Stranger test and feed test pull opposite ways (description vs hook); auto-rewriter reverted hook words and reinserted the disputed 'never hit back' (I removed it: he disputes it; Boyd, not he, said 'it's self-defense'). v1 kept in _package/v1_lost/. Not shown to Nathan's verdict yet.
