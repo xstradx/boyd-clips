@@ -1540,10 +1540,21 @@ def spec_rules() -> str:
     return "\n\n".join(m.group(0).strip() for m in (rules, rend) if m)
 
 
-PLAN_SYSTEM = """You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
+from boydclips.creative_direction import current as creative_direction
+
+PLAN_SYSTEM = creative_direction() + "\n\n" + """You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
 Zoom-streamed hearings (187th District Court, Bexar County, Texas) into documentary-style long-form videos. You plan ONE
 case from its own case file and its own transcript. There is no template and no example to copy: every choice comes
 from this case's story.
+
+Before choosing the opening, compare the transcript's strongest exchanges with any VERIFIED VISUAL MOMENTS in
+this case file. A documented expression, movement or interaction can make an exchange more compelling than an
+offense-summary line. Consider those observations together with the actual dialogue and surrounding context;
+neither a ranked line nor a visual event automatically wins. Transcript words establish what was said; source
+images/video establish what was visible. Do not turn contact into a claim of arrest or invent speech from a frame.
+When a chosen hook depends on visible action, keep that action inside the selected source span and visible in the
+shot. Do not obscure it with a close-up, page or overlay. If the available framing cannot show it, flag the limitation
+for review rather than claiming the action is shown. This changes selection, not the accepted caption or brand style.
 
 HOW TO THINK (Nathan 2026-10-03: "be the pro editor that edits based off knowing this like the back of their hand",
 "sometimes it doesn't always fit perfect with the template"): you are a professional editor in this niche, not a
@@ -1700,7 +1711,7 @@ low-confidence word: never put it on screen or in the narration.
 # Nathan 2026-09-30: "I'm not talking about just this video I'm talking about when it runs and makes a video by
 # yourself I need to make sure it's good". The draft plan is reviewed once as a whole video - judgment, not a
 # checklist - before captions and placement. The editor sees the same field instructions as the planner.
-EDIT_BRIEF = """You are the senior editor of Texas Trial Tracker. A junior editor planned a long-form video of one Judge
+EDIT_BRIEF = creative_direction() + "\n\n" + """You are the senior editor of Texas Trial Tracker. A junior editor planned a long-form video of one Judge
 Stephanie Boyd hearing; you get their plan, the case file and the transcript. Before anything is rendered, watch the
 video in your head the way a stranger on YouTube would - cold open, channel sting, the case-file intro with its
 narration, the hearing, the outro - and make it better. The owner's words: "remember you're telling a story with your
@@ -1729,7 +1740,7 @@ plain sentences what you changed and why. If the plan is already good, change li
 # ============================================================ brain call 1c: the revision after the watch-back
 # Nathan 2026-10-03: "be the pro editer". tools/house_watch.py watches the FINISHED render as a viewer; when it says
 # revise, house_plan.py --revise WATCH.json hands its notes and the plan that was rendered to the editor once.
-WATCH_BRIEF = """THIS IS A REVISION AFTER THE WATCH-BACK. The plan below was rendered, and a senior editor watched the
+WATCH_BRIEF = creative_direction() + "\n\n" + """THIS IS A REVISION AFTER THE WATCH-BACK. The plan below was rendered, and a senior editor watched the
 finished video the way a stranger on YouTube would. Their notes are below, with the times in the finished video and
 the source seconds they point at. Fix what they found with the plan's tools (edit start/end, cuts, cold open, react,
 two-shots, push-ins, punch-ins, replays, pages, brackets, pop-ups, banners, the intro and its scenes). A note is evidence about the video, not an order:
@@ -2385,6 +2396,12 @@ def main(argv=None) -> int:
                     help="re-check the existing plan as it is (no brain, no edits); rewrite PLAN_REVIEW.txt; exit 3 "
                          "while blockers remain")
     a = ap.parse_args(argv)
+    from boydclips import case_lock
+    with case_lock.folder(Path(a.house_dir)):
+        return _main_locked(a)
+
+
+def _main_locked(a):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     house = a.house_dir.resolve()
     out = Path(a.out)

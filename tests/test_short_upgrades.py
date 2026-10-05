@@ -44,7 +44,7 @@ def test_bare_run_never_opens_pipeline_and_one_case_command_is_unchanged(monkeyp
     monkeypatch.setattr(cli, "setup_logging", lambda *a: None)
     pipe = factory.return_value
     pipe.run_case.return_value = None
-    assert cli.main(["run", "--case", "synthetic:100"]) == 0
+    assert cli.main(["run", "--case", "synthetic:100"]) == 1  # requested case produced no artifact
     pipe.run_case.assert_called_once_with("synthetic:100", dry_run=False, revisit_reason=None, workflow="full_pair")
     pipe.run_daily.assert_not_called()
 

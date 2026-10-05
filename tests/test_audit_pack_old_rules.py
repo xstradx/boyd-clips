@@ -27,16 +27,16 @@ def test_title_prompt_drops_judge_boyd_verb_formula_and_carries_rejections():
     # old: A_thumb = "her verdict on the person ... else her bluntest line" (scolding lines won)
     assert "bluntest line" not in p
     for rejected in ("THIS IS YOUR ATTORNEY", "THAT'S NOT A MISTAKE", "TRIAL DAY IN CHAINS"):
-        assert rejected in p
-    assert "YOU ARE EXTREMELY HIGH" in p and "She Showed Up to Court High on Meth" in p
+        assert rejected not in p
+    assert "YOU ARE EXTREMELY HIGH" not in p and "Nathan's current request" in p
 
 
 def test_click_critic_no_longer_rewards_the_judge_scolding():
     p = _flat(locked_packaging.CLICK_PROMPT)
     # old: "Big words that state what happens to the person, or the judge's blunt judgment of them, score 7+"
     assert "blunt judgment" not in p
-    assert "THAT'S NOT A MISTAKE" in p and "THIS IS YOUR ATTORNEY" in p
-    assert "knows what they are about to watch" in p
+    assert "THAT'S NOT A MISTAKE" not in p and "THIS IS YOUR ATTORNEY" not in p
+    assert "what you understand" in p
 
 
 def _record(orientations):

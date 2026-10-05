@@ -45,6 +45,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import case_lock
 from .config import load_config
 try:
     from .pipeline import Pipeline, setup_logging
@@ -279,6 +280,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     # --hook applies to every route (it was set only for --case, so
     # `run --at ... --hook` silently ignored it; nurse Short 2026-09-29)
     pipe._hook_request = getattr(args, "hook", None)
+    pipe._pick_quote = getattr(args, "pick_quote", None)
     if getattr(args, "moment", None):
         one = pipe.run_moment(args.moment, dry_run=args.dry_run)
         results = [one] if one else []
@@ -301,8 +303,14 @@ def cmd_run(args: argparse.Namespace) -> int:
 
     if not results:
         print("\nno clips produced this run")
-        return 0
+        return 0 if args.dry_run or not (args.case or at or getattr(args, "moment", None)) else 1
 
+    if getattr(args, "receipt", None):
+        receipt = Path(args.receipt).resolve()
+        receipt.parent.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(json.dumps({"requested": args.case or at, "results": [
+            {"case_key": r.get("case_key"), "review_dir": str(Path(r["review_dir"]).resolve())}
+            for r in results]}, indent=2), encoding="utf-8")
     print(f"\n{len(results)} review bundle(s) produced:")
     for r in results:
         print(f"  {r['review_dir']}")
@@ -315,6 +323,21 @@ def cmd_run(args: argparse.Namespace) -> int:
         if not short_only:
             print("  boyd approve <case_key> --concept A|B|C   (case_key is in manifest.json)")
     return 0
+
+
+def cmd_repair_short(args: argparse.Namespace) -> int:
+    from .short_repair import repair
+    pipe = Pipeline()
+    setup_logging(pipe.cfg, args.verbose)
+    try:
+        result = repair(pipe, Path(args.dir), args.reason)
+        print(f"Short repair candidate: {result['review_dir']}\nPrevious cut and packaging preserved; review before release.")
+        return 0
+    except (OSError, ValueError, KeyError, case_lock.CaseBusyError) as exc:
+        print(f"Short repair stopped: {exc}")
+        return 1
+    finally:
+        pipe.close()
 
 
 def cmd_docket(args: argparse.Namespace) -> int:
@@ -469,6 +492,7 @@ def _thumbs_manifest(args: argparse.Namespace) -> Path:
     raise FileNotFoundError(f"no review manifest found for case {args.case}; pass --manifest PATH")
 
 
+@case_lock.command("review_dir")
 def cmd_package(args: argparse.Namespace) -> int:
     """boyd package DIR: case file + concepts + frames (free); --approve generates A/B/C."""
     import importlib.util
@@ -500,6 +524,7 @@ def cmd_package(args: argparse.Namespace) -> int:
     return 0
 
 
+@case_lock.command("dir")
 def cmd_house(args: argparse.Namespace) -> int:
     """boyd house DIR --stage prep|plan|check|render|all: the house-style long-form (spec/HOUSE_EDIT.md).
 
@@ -521,6 +546,9 @@ def cmd_house(args: argparse.Namespace) -> int:
         return 2
     plan = hdir / house.PLAN_NAME
     replan = getattr(args, "replan", False)
+    if getattr(args, "resume", False) and not replan and args.stage in ("plan", "all") and house.plan_current(hdir):
+        print(f"Reused completed house prep and plan: {plan} (input fingerprints match). NOT rendered.")
+        return 0
     if args.stage in ("plan", "all") and not replan:
         kept = house.reviewed_plan(hdir)
         if kept:                                      # the review stop is the point: never plan over it silently
@@ -538,6 +566,7 @@ def cmd_house(args: argparse.Namespace) -> int:
                 print(f"boyd house: no house folder {hdir}; run --stage prep first")
                 return 2
             house.run_step("plan", house.plan_cmd(hdir, replan))
+            house.save_plan_receipt(hdir)
         if args.stage == "all":
             print(f"\nPlanned, NOT rendered. Read {hdir / house.REVIEW_NAME} (story beats, overlays, every caption "
                   f"line) and fix {plan.name} if needed, then:\n  boyd house \"{hdir}\" --stage render")
@@ -1150,10 +1179,15 @@ def build_parser() -> argparse.ArgumentParser:
                           "day's top pick (see `boyd bank` for keys)")
     run.add_argument("--at", default=None, metavar="VIDEO_ID:SECONDS",
                      help="analyse that stream if needed, then render the hearing holding that second")
+    run.add_argument("--receipt", default=None, metavar="PATH",
+                     help="write the exact successful case and review folder for a batch driver")
     run.add_argument("--short-only", action="store_true",
                      help="with --case, render one Short, one cover and a vertical source; skip long-form and A/B/C")
     run.add_argument("--hook", default=None, metavar="TEXT",
                      help="words of the line the Short must open on (a cold open; loops when it is the ending)")
+    run.add_argument("--pick-quote", default=None, metavar="TEXT",
+                     help="a queue pick (docs/VIDEO_QUEUE.md) the banger finder scored as having no banger: "
+                          "this verbatim line anchors the Short; safety, audio and jury gates still apply")
     run.add_argument("--defendant-x", type=float, default=None, metavar="PX",
                      help="source-pixel x of the defendant's face in the courtroom tile, when counsel "
                           "stands beside them and the speaking measure picks the wrong face")
@@ -1215,6 +1249,11 @@ def build_parser() -> argparse.ArgumentParser:
     package.add_argument("--redo", action="store_true", help="rebuild the case file and concepts first")
     package.set_defaults(func=cmd_package)
 
+    repair = sub.add_parser("repair-short", help="correct one saved Short; preserve the selected case and packaging")
+    repair.add_argument("dir", help="existing Short review folder")
+    repair.add_argument("--reason", required=True, help="the exact correction requested")
+    repair.set_defaults(func=cmd_repair_short)
+
     house_p = sub.add_parser(
         "house", help="house-style long-form (spec/HOUSE_EDIT.md): prep, plan, then render after the plan review")
     house_p.add_argument("dir", help="the case's review, package or house folder "
@@ -1225,6 +1264,8 @@ def build_parser() -> argparse.ArgumentParser:
                               "preflight, intro, overlay layers, chunked body + finish")
     house_p.add_argument("--out", default=None, metavar="NAME",
                          help="finished file name in the house folder (default house_longform.mp4)")
+    house_p.add_argument("--resume", action="store_true",
+                         help="reuse completed prep and plan only when their saved inputs still match")
     house_p.add_argument("--replan", action="store_true",
                          help="plan/all: replace a reviewed or hand-edited EDIT_PLAN.json (it is backed up)")
     house_p.add_argument("--no-watch", action="store_true",
@@ -1329,6 +1370,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return args.func(args)
+    except case_lock.CaseBusyError as exc:
+        print(f"BUSY: {exc}")
+        return 75
     except KeyboardInterrupt:
         print("\ninterrupted")
         return 130

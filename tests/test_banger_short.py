@@ -734,7 +734,8 @@ def test_the_brain_picks_its_own_opening_and_ending():
     kept, note, _, _cold = pe._brain_cut(lambda rows, err: seen.extend(rows) or pick, lines, set(range(2, 20)), 2,
                                   19, 0, None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
     assert kept == set(range(4, 14)) and "brain (" in note
-    assert seen and all(set(r) == {"n", "speaker", "seconds", "text"} for r in seen)
+    assert seen and all(set(r) == {"n", "speaker", "seconds", "text", "start_s", "end_s"} for r in seen)
+    assert all(r["start_s"] < r["end_s"] for r in seen)  # source coordinates, not rule-editor hints
 
 
 def test_pacing_counts_story_cuts_not_trimmed_pauses():
@@ -753,14 +754,41 @@ def test_pacing_counts_story_cuts_not_trimmed_pauses():
 
 
 def test_a_stretch_never_starts_mid_sentence():
-    """v7 opened a stretch on 'is to be no contact with'."""
+    """v7 opened a stretch on 'is to be no contact with'. Since 2026-10-04 the brain's cut takes the
+    sentence's start (line 18) instead of being rejected for it (pKdJDrkhCsg:7375 shipped an 18 s rule cut)."""
     from boydclips import payoff_editor as pe
     lines = _mk_lines()
     lines[18].words[-1].w = "there is"                               # no sentence end, 1 s before 19
     pick = {"keep": list(range(2, 17)) + [19], "hook_line": 2, "reason": "y"}
     kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 19, 0,
                                None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
+    assert {18, 19} <= kept and "brain (" in note
+    # negative control: without the repair the same pick is rejected for the mid-sentence start
+    orig = pe._repair_stretch_edges
+    pe._repair_stretch_edges = lambda *a, **k: None
+    try:
+        kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 19, 0,
+                                   None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
+    finally:
+        pe._repair_stretch_edges = orig
     assert kept == set(range(2, 20)) and "mid-sentence" in note
+
+
+def test_a_short_skipped_answer_joins_two_stretches_but_a_choppy_pick_is_still_rejected():
+    """pKdJDrkhCsg:7375: two stretches split only by a 1 s "Yes, ma'am." count as one."""
+    from boydclips import payoff_editor as pe
+    lines = _mk_lines()
+    for k in (5, 9, 13):
+        lines[k].words[-1].e = lines[k].words[-1].t + 1.0           # a 1 s answer between stretches
+    pick = {"keep": [2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16], "hook_line": 2, "reason": "y"}
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: pick, lines, set(range(2, 20)), 2, 19, 0,
+                               None, _dur_of(lines), editor.MIN_S, editor.MAX_S)
+    assert kept == set(range(2, 17)) and "brain (" in note
+    plain = _mk_lines()
+    choppy = {"keep": [2, 4, 6, 8, 10, 12, 14, 16], "hook_line": 2, "reason": "y"}   # 3 s lines skipped
+    kept, note, _, _cold = pe._brain_cut(lambda rows, err: choppy, plain, set(range(2, 20)), 2, 19, 0,
+                               None, _dur_of(plain), editor.MIN_S, editor.MAX_S)
+    assert "cuts inside 10 s" in note
 
 
 def test_brain_cut_out_of_length_falls_back_to_rules():
@@ -873,6 +901,15 @@ def test_mumbled_lines_are_never_offered_to_the_edit():
     assert not pe._mumbled(answer, ws)
     unheard, ws = line("the thing that happened", heard=False)       # the audio never heard these words
     assert pe._mumbled(unheard, ws)
+    # QfKjHJ1A4KM:8605 (2026-10-05): caption junk stacked in front of a clearly heard phrase is not mumble
+    junk = [W(t=0, e=0.04, w=w, aligned=False) for w in ("I", "I'm", "didn't", "like")]
+    said = [W(t=1 + i, e=1.5 + i, w=w, aligned=True) for i, w in enumerate(("explaining", "my", "situation."))]
+    ws = junk + said
+    real = pe._Line([pe._Token(i, w.t, w.e, w.w) for i, w in enumerate(ws)], 0, True)
+    assert not pe._mumbled(real, ws)
+    ws = junk + said[:2]                                                # two heard words after the junk: still mumble
+    short = pe._Line([pe._Token(i, w.t, w.e, w.w) for i, w in enumerate(ws)], 0, True)
+    assert pe._mumbled(short, ws)
 
 
 def test_a_stretch_after_a_cut_starts_on_a_real_word():

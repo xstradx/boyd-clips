@@ -56,7 +56,7 @@ def test_render_marks_kept_and_cut_with_lengths(lib):
     assert "#court" not in text and "Boyd:" in text
 
 
-def test_short_edit_sends_the_examples_and_refuses_without_them(monkeypatch):
+def test_short_edit_references_are_optional_and_never_auto_loaded(monkeypatch):
     from boydclips.analyze import Analyzer
     sent = {}
     a = Analyzer.__new__(Analyzer)
@@ -65,9 +65,10 @@ def test_short_edit_sends_the_examples_and_refuses_without_them(monkeypatch):
     case = {"banger": {"flavour": "caught_lie", "why": "w", "exchange": ["x"]}}
     a.short_edit(case, [{"n": 1}], examples=["EXAMPLE 1: ..."])
     assert sent["examples"] == ["EXAMPLE 1: ..."] and sent["lines"] == [{"n": 1}]
-    monkeypatch.setattr(ee, "for_banger", lambda *a, **k: [])
-    with pytest.raises(RuntimeError, match="no worked examples"):
-        a.short_edit(case, [{"n": 1}])
+    sent.clear()
+    monkeypatch.setattr(ee, "for_banger", lambda *a, **k: pytest.fail("old examples auto-loaded"))
+    a.short_edit(case, [{"n": 1}])
+    assert "examples" not in sent and sent["lines"] == [{"n": 1}]
 
 
 def test_the_real_library_is_present_and_renders():

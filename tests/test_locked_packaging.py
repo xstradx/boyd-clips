@@ -307,26 +307,25 @@ def _clicks(**scores):
     return base
 
 
-def test_low_click_score_triggers_a_rewrite_told_why(tmp_path):
+def test_low_click_score_is_advice_not_an_automatic_rewrite(tmp_path):
     better = {**BRAIN, "C": "Man Who Never Once Checked In Makes Judge Boyd SNAP"}
     analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
                                packaging_titles=Mock(side_effect=[BRAIN, better]),
                                packaging_click_check=Mock(side_effect=[_clicks(C=3), _clicks()]))
     pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
-    assert analyzer.packaging_titles.call_count == 2
-    assert "C scored 3" in analyzer.packaging_titles.call_args_list[1].args[1]
-    assert pkg["brain_titles"]["C"] == better["C"] and pkg["click_check"]["weak"] == []
+    assert analyzer.packaging_titles.call_count == 1
+    assert pkg["brain_titles"]["C"] == BRAIN["C"] and pkg["click_check"]["weak"] == ["C"]
     seen = analyzer.packaging_click_check.call_args_list[0].args[0]
     assert "transcript" not in json.dumps(seen) and set(seen) == {"A", "B", "C", "cover"}
 
 
-def test_still_weak_after_three_tries_keeps_the_best_and_flags_it(tmp_path):
+def test_weak_copy_is_flagged_without_spending_three_rounds(tmp_path):
     analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
                                packaging_titles=Mock(return_value=BRAIN),
                                packaging_click_check=Mock(side_effect=[_clicks(C=2), _clicks(C=4), _clicks(C=3)]))
     pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
-    assert analyzer.packaging_titles.call_count == 3
-    assert pkg["click_check"]["weak"] == ["C"] and pkg["click_check"]["scores"]["C"]["score"] == 4
+    assert analyzer.packaging_titles.call_count == 1
+    assert pkg["click_check"]["weak"] == ["C"] and pkg["click_check"]["scores"]["C"]["score"] == 2
     _rebuilt_pairs(pkg)
 
 

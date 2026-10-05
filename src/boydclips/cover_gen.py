@@ -1,18 +1,10 @@
-"""The Short's vertical cover, generated from a real hearing frame (the Moore
-recipe), behind a spend gate - and the image runner tools/package_case.py uses.
+"""The Short's vertical cover, generated from a real hearing frame, behind a spend gate - and the image runner tools/package_case.py uses.
 
-Every cover Nathan loved was image-model generation from a real hearing frame
-plus a style reference - recipe
-`out/review/2026-09-21_Moore-final-package/evidence/thumbnail-prompts.md`,
-approved cover `assets/reference/short_cover_moore.png`. The Short cover puts the
-DEFENDANT on top and Judge Boyd on the bottom, no arrow (2026-09-28).
-
-LONG-FORM thumbnails are NOT made here. Nathan 2026-09-29: "kill the older
-version your version is it" - the only long-form title + thumbnail method is
-tools/package_case.py (three angles: A the moment, B before/after, C the fact),
-which calls make_runner / Job / normalize from this module. The old landscape
-A/B/C plan (A_base, text-swap B/C, arrow-edit A, click-check blocking) is in
-archive/2026-09-29-old-packaging/.
+New covers use the current case's real frames and current editorial direction.
+Historical style images are optional explicit references. Preserve the channel's
+recognizable defendant-top / Boyd-bottom layout and typography, with no arrow.
+Long-form thumbnails are planned in tools/package_case.py, which shares this
+module's image runner. Saved approved compositions are not silently replaced.
 
 Three steps, and only the middle one spends anything:
 
@@ -76,8 +68,7 @@ DEFAULTS: dict[str, Any] = {
     # One approval covers at most this many generated images (the cover).
     "max_images_per_approval": 1,
     "style_refs": {
-        "short": ["docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png",
-                  "docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png"],
+        "short": [],
     },
     # Moore recipe: red circle around the defendant on the cover. Not decided
     # on 2026-09-28 (only the arrow was) - a setting, reported as open.
@@ -101,6 +92,9 @@ DEFAULTS: dict[str, Any] = {
     "text_min_height_frac": 0.05,
     "max_text_face_overlap": 0.10,
 }
+
+
+from .creative_direction import current as creative_direction
 
 
 class CoverGenError(ValueError):
@@ -249,10 +243,12 @@ def prompt_cover(copy: dict[str, Any], inputs: list[dict[str, Any]], frames: dic
               f"image and clear of the text.\n") if s.get("cover_circle", True) else ""
     src = _n(inputs, "source_frame")
     one_sheet = sum(r['role'] == 'style_ref' for r in inputs) == 1
-    sheets = (f"Input {_style_numbers(inputs)} is a sheet" if one_sheet
-              else f"Inputs {_style_numbers(inputs)} are sheets")
-    return f"""Use case: compositing / identity-preserve.
-Create ONE finished vertical YouTube Shorts cover, exact 9:16 portrait, 1080x1920 or proportional high resolution. Input {src} is the real hearing and the ONLY source of people. {sheets} of saved Shorts cover STYLE references, not people or text to reuse. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {src} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {src} showing Judge Stephanie Boyd. Output one cover only, no grid or user interface.
+    sheets = ((f"Input {_style_numbers(inputs)} is an optional style reference." if one_sheet
+               else f"Inputs {_style_numbers(inputs)} are optional style references.")
+              if any(r["role"] == "style_ref" for r in inputs) else
+              "No historical style image is supplied. Choose details for this case within the channel's branding.")
+    return creative_direction() + "\n\n" + f"""Use case: compositing / identity-preserve.
+Create ONE finished vertical YouTube Shorts cover, exact 9:16 portrait, 1080x1920 or proportional high resolution. Input {src} is the real hearing and the ONLY source of people. {sheets} Reference images never supply people, expressions or wording. Input {_n(inputs, 'identity_defendant')} is an unaltered crop of input {src} showing the defendant (the {frames['defendant_side']} Zoom panel); input {_n(inputs, 'identity_boyd')} is an unaltered crop of input {src} showing Judge Stephanie Boyd. Output one cover only, no grid or user interface.
 Layout: the defendant in a tight recognizable photographic head-and-shoulders crop in the TOP half; Judge Stephanie Boyd, in her black robe, in the BOTTOM half. Both centred, the same size. Exclude attorneys and all bystanders. {_faces_rule(frames, src)} Preserve their photographic likeness, hair, skin and clothing; no idealized portraits. {FACE_BRIEF}
 Use each subject's real courtroom background, no invented furniture or prison bars. Large fully visible faces, both eyes and mouths clear. Source screenshot crops reassembled vertically, no black letterbox bars, Zoom branding, green outlines or name labels.
 Place exactly this headline across the middle seam in {layout_lines}:
@@ -287,8 +283,6 @@ def _style_inputs(s: dict[str, Any], kind: str, dest: Path) -> list[dict[str, An
         shutil.copy2(src, target)
         rows.append({"role": "style_ref", "path": str(target.resolve()), "sha256": sha256(target),
                      "origin": str(raw)})
-    if not rows:
-        raise CoverGenError(f"no {kind} style reference configured (packaging.thumbnail.generate.style_refs.{kind})")
     return rows
 
 
@@ -363,7 +357,7 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     record = {
         "receipt_type": PENDING_TYPE, "status": PENDING, "mode": MODE, "created_at": _now(),
         "case_key": case.get("case_key"), "manifest_path": str(manifest_path),
-        "recipe": RECIPE, "approved_cover": APPROVED_COVER,
+        "recipe": "prompts/editorial_direction.md", "approved_cover": None,
         "rules": {"arrow": "none on the Short cover (Nathan 2026-09-28: arrow is \"A only\")",
                   "short_cover": "defendant top, Judge Boyd bottom (2026-09-28)",
                   "long_form": "not planned here - tools/package_case.py (spec/SPEC.md section 5)",
@@ -447,7 +441,7 @@ def check_pending(pending_path: str | Path, expected_sha: str | None = None) -> 
             if sha256(file) != item.get("sha256"):
                 raise CoverGenError(f"{step} input {item.get('role')} changed after it was recorded")
         if row.get("kind") == "composite":
-            for role in ("source_frame", "style_ref", "identity_defendant", "identity_boyd"):
+            for role in ("source_frame", "identity_defendant", "identity_boyd"):
                 if role not in roles:
                     raise CoverGenError(f"{step} composite has no {role} input")
         _require_step_shape(step, row)
@@ -991,8 +985,6 @@ def _receipt(path: Any, step: str) -> dict[str, Any]:
     if rec.get("kind") == "composite":
         if not (rec.get("source_frame") or {}).get("sha256"):
             raise CoverGenError(f"{step} receipt records no source hearing frame")
-        if not rec.get("style_refs"):
-            raise CoverGenError(f"{step} receipt records no style reference")
     return rec
 
 

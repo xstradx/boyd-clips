@@ -31,6 +31,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .process import run_process
+
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = ROOT / "tools"
 RUN_CHUNKS = ROOT / "research" / "longform_style" / "run_chunks.py"
@@ -155,11 +157,11 @@ def run_step(step: str, cmd: list[str], log_path: Path | None = None, timeout: f
     try:
         if log_path is None:
             print(f"--- house {step}: {' '.join(cmd)}", flush=True)
-            rc = subprocess.run(cmd, cwd=str(ROOT), env=env, timeout=timeout).returncode
+            rc = run_process(cmd, cwd=str(ROOT), env=env, timeout=timeout).returncode
         else:
             Path(log_path).parent.mkdir(parents=True, exist_ok=True)
             with open(log_path, "w", encoding="utf-8", errors="replace") as fh:
-                rc = subprocess.run(cmd, cwd=str(ROOT), env=env, stdout=fh, stderr=subprocess.STDOUT,
+                rc = run_process(cmd, cwd=str(ROOT), env=env, stdout=fh, stderr=subprocess.STDOUT,
                                     timeout=timeout).returncode
     except subprocess.TimeoutExpired:
         raise HouseStepError(step, STEP_TIMEOUT_RC, cmd, timeout) from None
@@ -177,7 +179,49 @@ def prep_and_plan(target: str | Path, log_dir: Path | None = None, timeout: floa
             raise FileNotFoundError(f"tools/{tool} is not installed")
     run_step("prep", prep_cmd(target), log_dir and Path(log_dir) / "house_prep.log", timeout)
     run_step("plan", plan_cmd(hdir), log_dir and Path(log_dir) / "house_plan.log", timeout)
+    save_plan_receipt(hdir)
     return hdir
+
+
+def _plan_inputs(hdir: Path) -> dict:
+    """Bind reuse to the actual prep, transcript, tracking and source inputs."""
+    prep = json.loads((hdir / "PREP.json").read_text(encoding="utf-8"))
+    if prep.get("ok") is not True:
+        raise ValueError("prep is incomplete")
+    files = [hdir / "PREP.json", hdir / "words_large.json", hdir / "track.npz"]
+    for field in ("case_file",):
+        p = Path(prep[field])
+        files.append(p if p.is_absolute() else ROOT / p)
+    source = Path(prep["source"])
+    if not source.is_absolute():
+        source = ROOT / source
+    st = source.stat()
+    return {"files": {str(p.resolve()): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
+            "source": {"path": str(source.resolve()), "size": st.st_size, "mtime_ns": st.st_mtime_ns}}
+
+
+def save_plan_receipt(hdir: str | Path) -> bool:
+    hdir = Path(hdir)
+    try:
+        plan = json.loads((hdir / PLAN_NAME).read_text(encoding="utf-8"))
+        if not plan or not (hdir / REVIEW_NAME).is_file():
+            return False
+        rec = {"inputs": _plan_inputs(hdir), "plan_sha256": plan_fingerprint(plan)}
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    (hdir / "PLAN_INPUTS.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
+    return True
+
+
+def plan_current(hdir: str | Path) -> bool:
+    hdir = Path(hdir)
+    try:
+        rec = json.loads((hdir / "PLAN_INPUTS.json").read_text(encoding="utf-8"))
+        plan = json.loads((hdir / PLAN_NAME).read_text(encoding="utf-8"))
+        return bool((hdir / REVIEW_NAME).is_file() and rec["inputs"] == _plan_inputs(hdir)
+                    and rec["plan_sha256"] == plan_fingerprint(plan))
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
 
 
 def is_plan_blockers(exc: BaseException) -> bool:

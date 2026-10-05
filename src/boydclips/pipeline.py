@@ -25,6 +25,8 @@ from typing import Any, Sequence
 from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, readiness, render, render_watch
 from .analyze import Analyzer, RefusalError
 from .censor import censor
+from . import case_lock
+from .case_lock import CaseBusyError as HearingBusyError
 from .config import SPEC_VERSION, Config, load_config
 from .publish import publish_pair
 from .short_validator import MAX_S as SHORTS_MAX_S
@@ -70,10 +72,6 @@ class StoryReuseError(RuntimeError):
     re-scored hearing produces a new `<video>:<start>` row. The story ledger can,
     and this error is what stops the render before a single byte is downloaded.
     """
-
-
-class HearingBusyError(RuntimeError):
-    """Another process holds this hearing's lock (Pipeline._hearing_lock)."""
 
 
 class DailyRunError(RuntimeError):
@@ -260,6 +258,32 @@ def short_measured_region(case: dict[str, Any], offset: float, src_len: float, p
     lo = max(float(case["start_s"]), offset, lo)
     hi = min(float(case["end_s"]), offset + src_len, hi)
     return lo, hi
+
+
+def pick_quote_banger(words: list[dict], quote: str, case: dict[str, Any],
+                      why: str) -> dict[str, Any] | None:
+    """An operator's queue pick anchors the Short on a verbatim line.
+
+    2026-10-04: the two-AI "text a friend" test (docs/VIDEO_QUEUE.md) picked
+    cases the banger finder scored as having no banger; Nathan wants those
+    made. The line must be in this case's transcript window - a quote that
+    is not found anchors nothing and the case stays refused.
+    """
+    norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower()).split()
+    target = norm(quote)[:12]
+    if len(target) < 3:
+        return None
+    inside = [w for w in words if case["start_s"] <= float(w["t"]) <= case["end_s"]]
+    toks = [(norm(str(w["w"])) or [""])[0] for w in inside]
+    n = len(target)
+    for i in range(len(toks) - n + 1):
+        if toks[i:i + n] == target:
+            t0 = float(inside[i]["t"])
+            t1 = float(inside[min(len(inside) - 1, i + n + 20)]["t"])
+            return {"start_s": max(case["start_s"], t0 - 45.0), "end_s": min(case["end_s"], t1 + 4.0),
+                    "score": 7.0, "flavour": "other", "why": why,
+                    "start_quote": quote, "end_quote": quote, "source": "operator_pick"}
+    return None
 
 
 def _stored_docket(row: Any) -> discover.Docket:
@@ -645,29 +669,9 @@ class Pipeline:
                         log.error("  could not write FAILED.json in %s: %s", review_dir, record_exc)
                 raise
 
-    @contextlib.contextmanager
     def _hearing_lock(self, video_id: str, start_s: float):
-        """state/locks/<video>_<start>.lock, created exclusively, removed on exit.
-
-        The lock folder sits beside work/ (the project's state/ in production).
-        A lock left by a killed process is not cleared automatically; the error
-        names the file so it can be deleted once no run is active.
-        """
-        lock_dir = self.work.parent / "state" / "locks"
-        lock_dir.mkdir(parents=True, exist_ok=True)
-        path = lock_dir / f"{video_id}_{int(round(float(start_s)))}.lock"
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            raise HearingBusyError(
-                f"{video_id}:{int(round(float(start_s)))} is being produced by another run "
-                f"({path}); delete the lock only if no run is active") from None
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(json.dumps({"pid": os.getpid(), "started_at": _now()}))
-        try:
-            yield path
-        finally:
-            path.unlink(missing_ok=True)
+        return case_lock.hold(f"{video_id}:{int(round(float(start_s)))}",
+                              self.work.parent / "state" / "locks", inherit=False)
 
     def _review_dir(self, docket: discover.Docket, case: dict[str, Any], workflow: str) -> Path:
         # The folder name must include the case, not just the docket.
@@ -949,6 +953,12 @@ class Pipeline:
             self._manifest_transcript = {**_transcript_provenance(transcript),
                                          "hearing_asr": {k: v for k, v in asr_rec.items() if k != "listened_again"}}
 
+        from .short_repair import save_transcript_snapshot
+        from .transcribe import Transcript
+        if isinstance(transcript, Transcript):
+            self._manifest_transcript = {**(self._manifest_transcript or {}),
+                                         **save_transcript_snapshot(transcript, review_dir)}
+
         if workflow == "short_only":
             return self._produce_short_only(docket, case, story_case, case_key,
                                             transcript, source, offset, review_dir, sh_cfg)
@@ -1164,7 +1174,7 @@ class Pipeline:
         crop = render.detect_content_crop(source) if short_cfg.get("autocrop", True) else None
         bg_crop = crop or (render.detect_content_crop(source, min_agreement=0.25)
                            if short_cfg.get("autocrop", True) else None)
-        short_case = self._with_case_file(review_dir, case_key, docket.video_id, source, offset, short_case)
+        short_case = self._with_case_file(review_dir, case_key, docket.video_id, source, offset, short_case, concepts=False)
         self._short_banger(source, offset, short_case, case_key, pkg, review_dir,
                           short_cfg, crop, bg_crop, transcript, result)
         if not result.get("short"):
@@ -1204,10 +1214,8 @@ class Pipeline:
         result["vertical_source"] = self._vertical_source(source, review_dir, short_cfg)
         if not (result["vertical_source"] or {}).get("file_path"):
             raise RuntimeError("Short-only vertical source failed; review bundle is incomplete")
-        self._case_package(review_dir, case_key, docket.video_id, source, offset, result, story_case)
         self._write_short_only_manifest(review_dir, docket, story_case, source, offset, pkg, result)
         self._copy_review_package(review_dir, result)
-        self._house_plan(review_dir, result)     # after the Short is delivered; plans only, never renders
         return result
 
     def _short_only_cover(self, source: Path, offset: float, case: dict[str, Any],
@@ -1257,7 +1265,8 @@ class Pipeline:
                     "outputs": {"short": short, "vertical_source": vertical,
                                 "short_cover": cover},
                     "sha256": {"short.mp4": readiness.sha256_file(Path(short["file_path"])),
-                               "vertical_source.mp4": readiness.sha256_file(Path(vertical["file_path"])),
+                               "vertical_source.mp4": (readiness.sha256_file(Path(vertical["file_path"]))
+                                                       if vertical.get("file_path") else None),
                                # None while the generated cover waits for approval
                                "short_cover.png": (readiness.sha256_file(Path(cover["file_path"]))
                                                    if cover.get("file_path") else None)}}
@@ -1274,7 +1283,8 @@ class Pipeline:
                   else f"Cover: {Path(cover['file_path']).name} ({pkg['short_cover_text']})" if cover.get("file_path")
                   else f"Cover: generation PENDING ({pkg['short_cover_text']}) - nothing generated; "
                        f"approve with: {cover.get('approve_command') or 'boyd thumbs --manifest <manifest> --approve'}"),
-                 "Vertical source: vertical_source.mp4 (full downloaded case section)",
+                 (f"Vertical source: {vertical['file_path']} (full downloaded case section)"
+                  if vertical.get("file_path") else "Vertical source: not requested for this repair"),
                  "Edit plan: short_plan.json and short_plan.txt",
                  f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
                  *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch"))]
@@ -1402,7 +1412,7 @@ class Pipeline:
             log.warning("  house long-form: could not record %s in REVIEW.txt/manifest: %s", block.get("status"), exc)
 
     def _with_case_file(self, review_dir: Path, case_key: str, video_id: str, source: Path, offset: float,
-                        case: dict[str, Any]) -> dict[str, Any]:
+                        case: dict[str, Any], *, concepts: bool = True) -> dict[str, Any]:
         """The whole-hearing CASE_FILE.md, written BEFORE the Short edit so the editor
         cuts from the story, not from one scored moment (2026-09-29: the nurse Short
         came out 19 s and missed the hook's second sentence until the story was known).
@@ -1425,7 +1435,7 @@ class Pipeline:
                                   / f"{video_id}.transcript.json")}, indent=1), encoding="utf-8")
             cf = mod._package_dir(review_dir) / "CASE_FILE.md"
             if not cf.is_file():
-                mod.casefile(review_dir)
+                mod.casefile(review_dir, concepts=concepts)
             text = cf.read_text(encoding="utf-8") if cf.is_file() else ""
             if text:
                 log.info("  case file -> Short editor (%d chars)", len(text))
@@ -2570,6 +2580,19 @@ class Pipeline:
         # operator-bounded re-score, 2026-09-06: Miosek 71 = HOLD). The
         # re-score branch above checks eligibility; this one applies the same
         # gate to rows that arrive already current.
+        pick = getattr(self, "_pick_quote", None)
+        if (pick and not case.get("eligible", True)
+                and str(case.get("ineligible_reason", "")).startswith("no banger")):
+            vid = case_key.split(":")[0]
+            tpath = Path(self.work) / vid / f"{vid}.transcript.json"
+            words = json.loads(tpath.read_text(encoding="utf-8")).get("words", []) if tpath.exists() else []
+            anchor = pick_quote_banger(words, pick, case, "operator pick (docs/VIDEO_QUEUE.md)")
+            if anchor is None:
+                log.error("case %s: --pick-quote %r is not in this hearing's transcript", case_key, pick)
+                return None
+            log.warning("case %s: finder found no banger; operator pick anchors the Short at %.0fs",
+                        case_key, anchor["start_s"])
+            case = {**case, "banger": anchor, "eligible": True, "ineligible_reason": ""}
         if not case.get("eligible", True):
             log.error("case %s is not eligible: %s — refusing to render",
                       case_key, case.get("ineligible_reason"))

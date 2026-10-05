@@ -562,6 +562,12 @@ def main():
                     help=f"remake steps (none listed = all): {', '.join(STEPS)}")
     ap.add_argument("--workers", type=int, default=0, help="face-detection processes (0 = size from free memory)")
     args = ap.parse_args()
+    from boydclips import case_lock
+    with case_lock.folder(Path(args.case_dir)):
+        return _main_locked(args)
+
+
+def _main_locked(args):
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")     # inherited by the worker processes
     force = set(STEPS) if args.force == [] else set(args.force or [])
     bad = force - set(STEPS)

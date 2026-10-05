@@ -40,3 +40,21 @@ def _face_gate_passes_unless_a_test_says_otherwise(monkeypatch):
         return
     monkeypatch.setattr(face_gate, "check", lambda generated, sources, backend=None:
                         {"ok": True, "faces": [], "why": "", "version": "test"})
+
+
+# The owned-process runner also launches house tools. Keep the same production
+# guards when testing that path; no real model or long-form process in a test.
+from boydclips import house as _guard_house, process as _guard_process
+_real_owned_run = _guard_process.run_process
+
+
+def _guarded_owned_run(cmd, *args, **kwargs):
+    if isinstance(cmd, (list, tuple)) and any(str(x).replace("\\", "/").endswith(_HOUSE_TOOLS) for x in cmd[1:3]):
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="house tools blocked in tests")
+    if isinstance(cmd, (list, tuple)) and cmd and "claude" in str(cmd[0]).lower() and "-p" in cmd:
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="headless claude blocked in tests")
+    return _real_owned_run(cmd, *args, **kwargs)
+
+
+_guard_process.run_process = _guarded_owned_run
+_guard_house.run_process = _guarded_owned_run

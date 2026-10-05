@@ -18,12 +18,13 @@ Short rendered once more (watch_and_repair); only a second failure holds.
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 from pathlib import Path
 from typing import Any, Sequence
 
-VERSION = "render-watch-2026-09-29-v4"
+VERSION = "render-watch-2026-10-04-v5"
 
 STEP_S = 1.5
 TILE_W, TILE_H = 360, 640
@@ -32,13 +33,35 @@ LABEL_H = 34
 RULER_FRAC = 0.20                      # a face centre outside +/-20 % of the tile width is off-centre
 RULER_PX = int(TILE_W * RULER_FRAC)
 FIX_WINDOW_S = 2.0                     # a caption fix matches words within this distance of its t
+MAX_VISUAL_MOMENTS = 6
+MAX_SOURCE_IMAGES = 2
 
 PROMPT = """You are a picky short-form video editor taking the last look at a finished
 YouTube Short of Judge Stephanie Boyd's public court livestream before it posts.
 You get contact sheets of frames from the RENDERED Short, each labelled with its
 time in seconds (CUT-/CUT+ either side of an edit, SIDE where the caption moves
 halves, OPEN for the first second, END CARD, LAST), and the edit plan: every
-kept line with its time and the speaker the pipeline attributed it to.
+kept line with its time and the speaker the pipeline attributed it to. These
+are sampled stills, not continuous playback or an audio review. Do not claim
+you watched or listened to the entire video.
+
+When present, story gives the existing plan's viewer question, hook, payoff,
+and selected visual_moments. Each moment's output_ranges_s maps its source
+observation to the finished Short. These are relevant source observations,
+not a requirement to show every overlapping event. Use the viewer question,
+hook, payoff and exchange to decide whether an action is actually promised
+or necessary to understand this cut. Judge whether the picture communicates
+that story, not only whether two faces fit inside their tiles.
+Source evidence images, when supplied, are explicitly listed separately from
+the rendered sheets and appended AFTER them. They show the original source,
+not the Short: never count an action visible only there as visible in the
+render. Their availability does not prove an interpretation such as arrest.
+Missing or unattached evidence is labelled. Do not invent what it shows.
+If matched rendered frames demonstrate that the crop hides a relevant promised action
+needed to understand the exchange, report the problem with the output time
+and the source evidence supporting it. A moment absent between sampled frames
+is not proof the edit omitted it; report that uncertainty in the summary,
+not as an established critical defect.
 
 The intended picture:
 - a fixed 50/50 vertical stack: the DEFENDANT fills the TOP half, JUDGE BOYD
@@ -59,16 +82,18 @@ The intended picture:
 - the Short ends on the payoff line, then a "FULL VIDEO OUT NOW" end card.
 
 Centring ruler: marks on each half's top and bottom edges - cyan = the tile's
-centre line, magenta = 20 % of the tile width either side. Judge the CROP
-against the marks: a face centre outside the magenta marks in most frames of a
-stretch = critical; a person leaning out for one or two frames while the crop
-holds = minor.
+centre line, magenta = 20 % of the tile width either side. The ruler is a crop
+guide, not an automatic failure. A wider frame may intentionally keep a deputy,
+object, gesture or physical action visible. When the important faces remain
+readable and the action benefits, off-centre alone is not a critical defect.
+A person leaning out for one or two frames while the crop holds is minor.
 
 Report each real problem as {t, what, severity}, naming the frame time, what is
 wrong and on which half:
 - critical = Nathan would reject the Short on sight: the wrong person in a
-  tile or the same person in both; a face cut off or kept off-centre by the
-  crop; a caption on the half of the person NOT saying it; a caption covering
+  tile or the same person in both; a face cut off or made unreadable by the
+  crop; a promised physical action demonstrably hidden by the crop; a caption
+  on the half of the person NOT saying it; a caption covering
   eyes or mouth; a frozen, black, duplicated or garbage tile; a smeared or
   blurred person in frames MORE than
   1 s apart (a lasting fault); the end card covering the punchline while it
@@ -212,6 +237,79 @@ def plan_lines(plan: dict[str, Any]) -> list[dict[str, Any]]:
                      **({"caption": "/".join(sides)} if sides else {}),
                      **({"key_line": True} if beat.get("key") else {})})
     return rows
+
+
+def story_context(plan: dict[str, Any]) -> tuple[dict[str, Any], list[Path]]:
+    """Bound existing story context and attach up to two available source stills.
+
+    Selected moments are supplied by the plan, not inferred from dialogue here.
+    Evidence availability is checked locally; that is not event verification.
+    """
+    story = plan.get("story") or {}
+    if not isinstance(story, dict):
+        return {}, []
+    compact = {key: story[key][:500] for key in ("viewer_question", "hook_line", "payoff_line")
+               if isinstance(story.get(key), str) and story[key]}
+    segments = []
+    elapsed = 0.0
+    for segment in plan.get("segments") or []:
+        try:
+            start, end = map(float, segment)
+        except (ValueError, TypeError):
+            continue
+        if math.isfinite(start) and math.isfinite(end) and end > start:
+            segments.append((start, end, elapsed))
+            elapsed += end - start
+    images: list[Path] = []
+    moments = []
+    selected = story.get("visual_moments") or []
+    for moment in (selected if isinstance(selected, list) else [])[:MAX_VISUAL_MOMENTS]:
+        if not isinstance(moment, dict) or not isinstance(moment.get("detail"), str):
+            continue
+        try:
+            start, end = float(moment["start_s"]), float(moment["end_s"])
+        except (KeyError, ValueError, TypeError):
+            continue
+        if not math.isfinite(start) or not math.isfinite(end) or end <= start:
+            continue
+        ranges = [[round(t + max(a, start) - a, 3), round(t + min(b, end) - a, 3)]
+                  for a, b, t in segments if max(a, start) < min(b, end)]
+        if not ranges:
+            continue
+        evidence = []
+        refs = moment.get("evidence") or []
+        for ref in (refs if isinstance(refs, list) else [])[:4]:
+            if not isinstance(ref, str):
+                continue
+            path = Path(ref)
+            record = {"file": ref, "status": "missing_or_nonlocal"}
+            if path.is_absolute() and path.is_file():
+                if path.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+                    record["status"] = "reference_not_attached"
+                elif path in images:
+                    record["status"] = "attached_source_image"
+                elif len(images) >= MAX_SOURCE_IMAGES:
+                    record["status"] = "not_attached_image_limit"
+                else:
+                    from PIL import Image
+                    try:
+                        if path.stat().st_size > 10 * 1024 * 1024:
+                            raise ValueError("source image exceeds 10 MiB")
+                        with Image.open(path) as image:
+                            if image.format not in {"JPEG", "PNG", "WEBP"}:
+                                raise ValueError("unsupported source image")
+                            image.verify()
+                    except (OSError, ValueError, Image.DecompressionBombError):
+                        record["status"] = "invalid_or_oversized_image"
+                    else:
+                        images.append(path)
+                        record["status"] = "attached_source_image"
+            evidence.append(record)
+        moments.append({"start_s": start, "end_s": end, "detail": moment["detail"][:700],
+                        "output_ranges_s": ranges[:8], "evidence": evidence})
+    if moments:
+        compact["visual_moments"] = moments
+    return compact, images
 
 
 # ------------------------------------------------------------------ frames
@@ -379,18 +477,32 @@ def watch(analyzer: Any, video: Path, plan: dict[str, Any], duration: float,
         except OSError:
             pass
     lines = plan_lines(plan)
-    user = json.dumps({
+    story, source_images = story_context(plan)
+    evidence_images = [{"file": str(path), "image_index": len(sheets) + k + 1,
+                        "kind": "source_evidence_not_rendered_short"} for k, path in enumerate(source_images)]
+    payload = {
         "duration_s": round(duration, 2),
         "cuts_s": cut_points(plan.get("segments") or []),
         "end_card_s": end_card_s,
         "layout": {"top": "defendant", "bottom": "boyd"},
-        "sheets": [{"file": p.name, "frames": [f"{t:.2f}" for t, _ in samples[k * COLS * ROWS:(k + 1) * COLS * ROWS]]}
+        "sheets": [{"file": p.name, "image_index": k + 1,
+                    "frames": [f"{t:.2f}" for t, _ in samples[k * COLS * ROWS:(k + 1) * COLS * ROWS]]}
                    for k, p in enumerate(sheets)],
         "kept_lines": lines,
-    }, ensure_ascii=False)
-    reply = analyzer.render_watch(user, sheets)
+    }
+    if story:
+        payload["story"] = story
+    if evidence_images:
+        payload["source_evidence_images"] = evidence_images
+    user = json.dumps(payload, ensure_ascii=False)
+    reply = analyzer.render_watch(user, [*sheets, *source_images])
     result = verdict(reply)
     result.update({"version": VERSION, "sheets": [str(p) for p in sheets], "frames": len(samples),
-                   "lines": len(lines), "raw": reply})
+                   "lines": len(lines), "raw": reply,
+                   "review_scope": "sampled rendered frames with selected source evidence; no audio review"})
+    if story:
+        result["story"] = story
+    if evidence_images:
+        result["source_evidence_images"] = evidence_images
     (out_dir / "render_watch.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result

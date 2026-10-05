@@ -23,7 +23,7 @@ exchange[], start_quote, end_quote} from src/boydclips/banger_finder.py.
     dead_air_s, and - when the whole stretch runs past the Shorts limit - the
     second exchange between the banger and a later ending, in one cut;
   * lines are cut whole; natural pauses stay. One reordering only: the brain
-    edit's hook line (Boyd naming the act) may play first as a cold open,
+    edit's hook line or verified continuous exchange may play first as a cold open,
     then the story in order (Nathan 2026-09-29: "all of the shorts need a
     really strong hook or people instantly swipe away").
 
@@ -37,6 +37,7 @@ from bisect import bisect_right
 from dataclasses import asdict, dataclass, field
 from difflib import SequenceMatcher
 import math
+from pathlib import Path
 import re
 from typing import Any, Sequence
 
@@ -149,7 +150,8 @@ class ShortPlan:
     speakers_method: str = "none"
     omissions: list[dict] = field(default_factory=list)
     # The story the Short tells: the question its hook plants, its hook line and
-    # its payoff line. Packaging sells exactly this (locked_packaging.produce).
+    # its payoff line, plus any selected verified visual observations. Packaging
+    # sells this story; final visual review also receives its evidenced actions.
     story: dict = field(default_factory=dict)
     # The hook played first, out of source order (the one reordering allowed):
     # {start_s, end_s, n_segments, repeated, text}; {} when the Short plays in order.
@@ -994,7 +996,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
 # from (Of3WRJrWw0U:6925 opened on "This is why you're going in custody."
 # without "You are extremely high today." until Nathan forced it with --hook);
 # rival examples are evidence only, listed last.
-EDIT_VERSION = "brain-edit-2026-10-01-v23-short-answer"
+EDIT_VERSION = "brain-edit-2026-10-04-v25-visual-context"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1026,15 +1028,19 @@ EDIT_SCHEMA = {
 # where they were sloppy, never the model to copy (Nathan: "i dont want you
 # anchoring anything especially if its retarded youre sopposed to mog still").
 # The viewer pass (WATCH_PROMPT) is advisory.
-EDIT_PROMPT = """You cut a YouTube Short from Judge Boyd's courtroom livestream.
+from .creative_direction import current as creative_direction
+
+EDIT_PROMPT = creative_direction() + "\n\n" + """You cut a YouTube Short from Judge Boyd's courtroom livestream.
 
 `case_file`, when present, is the case file for this hearing, written by
 someone who read the whole transcript and looked at the frames: the story,
-the most shocking facts with times and verbatim proof, Boyd's strongest lines
-ranked, and what is on camera (custody, a deputy, cuffs). Cut from that
+the most shocking facts with times and verbatim proof, possible opening lines,
+and verified visual moments with source evidence. Cut from that
 knowledge. Its times are source seconds; the lines it cites carry a
-`case_file` tag ("Boyd's strongest line 1", "shocking fact 3"). Where it and a
-line disagree, the line is what was said.
+`case_file` tag ("Boyd's strongest line 1", "shocking fact 3", "verified visual moment 1").
+The transcript establishes spoken words and speakers; source images/video establish visible actions.
+Do not invent dialogue from a visual description or infer arrest from mere contact.
+Where the case file and a transcript line disagree, the line is what was said.
 
 `moment` is the exchange that picked this hearing. `lines` are the numbered
 lines of the whole hearing, with speaker and seconds. Speaker "other" is
@@ -1044,38 +1050,36 @@ only what a stranger would skip (an aside, paperwork, crosstalk, a dead
 stretch).
 
 Read the WHOLE hearing before you cut, not just the moment. The Short:
-- OPENS on the strongest line that names what happened - the whole thought,
-  a sentence or two: "This is why you're going in custody. You are extremely
-  high today." is both sentences, never just the first. Usually the case
-  file's Boyd's strongest line 1.
+- OPENS on the strongest source-backed reason to keep watching THIS hearing.
+  Compare what is said with verified visible reactions and actions. A complete
+  exchange whose tension is visible can beat a line summarizing the offense;
+  a case-file rank is a suggestion, not the opening decision. Keep the whole
+  thought and enough surrounding dialogue to understand the moment.
 - KEEPS THE CATCH that earned the payoff: the lie, the dodge, the ridiculous
   answer, the admission - often minutes earlier. When the catch is minutes
   before the payoff, keep both and jump-cut over the paperwork between them.
   A Short that is only the payoff, with the catch that earned it left out, is
-  half a story - the nurse Short (2026-09-29) was 19 s of Boyd explaining
-  custody while "what are you going to be positive for? ... Drugs." sat three
-  minutes earlier, unused.
+  half a story. Choose the catch and payoff from this hearing, not an old example.
 - KEEPS THE CONSEQUENCE when it happens on camera (Boyd orders custody, the
   deputy steps in, they are led out).
 - ENDS on a line that pays off, or on one that loops into the hook.
 
 hook_line: the Short OPENS on this line wherever it was said. hook_end: the
 last line of the hook - the same number when the hook is one line, the next
-line when Boyd runs straight on with the same point. Boyd's single strongest
-line that tells a stranger what this person did and makes them judge it - a
-pointed question or callout naming the act - or the payoff itself when it
-happens on camera (Boyd ordering the handcuffs, the sentence): open cold on it
-and end the story on the line just before it, so the replay loops straight
-into it. Never a greeting, "all right", a name, paperwork, a lawyer, or a
-question without the act in it.
+line when Boyd runs straight on with the same point. Start on Boyd, but her
+line need not name the offense. For a tagged verified visual moment, hook_end
+may include the immediate reply and visible action within that same continuous
+moment. Keep the action and the dialogue that explains it together, within the
+existing cold-open length limit. Show the important action in the crop; a face
+close-up that hides it loses the hook. Never infer words or speaker identity
+from an image. Never a greeting, "all right", a name or paperwork.
 
 The hook plays FIRST wherever it sits. Every other kept line then plays in
 hearing order from the EARLIEST one - which may be minutes before the hook and
 need not be Boyd (a question to the defendant, the defendant's answer). So
 keeping an earlier catch never makes it the opening: hook first, then the catch,
 then the payoff. Ending on the defendant's question that the hook answers
-("How long do I have to be gone?" -> hook "This is why you're going in
-custody") is allowed when the hook is a cold open: the replay loops into it.
+is allowed when the hook is a cold open and the replay completes that thought.
 
 `examples` (last in the input) are rival Shorts of this judge, each showing
 the source around the edit, every stretch marked [KEPT n s] or [CUT n s], and
@@ -1091,7 +1095,7 @@ file decide the cut.
 2. keep: exactly the lines of your beats, in order.
 3. reason: what you cut and why a stranger stays to the end.
 
-Code rejects a cut whose hook (its first 3 s) is not Boyd naming the act, a stretch that
+Code rejects a cut whose hook does not start on Boyd, a stretch that
 starts mid-sentence, an ending mid-choice ("... or"), or more than 2 cuts in
 any 10 s. Code completes a hook Boyd runs straight on from (the same point,
 within half a second).
@@ -1138,7 +1142,9 @@ _CF_HEAD = re.compile(r"^\s{0,3}(?:#{1,6}\s+(.+?)\s*#*|\*\*([^*]+)\*\*:?)\s*$")
 _CF_ITEM = re.compile(r"^\s{0,3}(?:\d{1,2}[.)]\s+|[-*+]\s+|\|)")
 _CF_TIME = re.compile(r"(?<![\w.$/-])(\d{2,6}(?:\.\d+)?)(?:\s*[-–—]\s*(\d{2,6}(?:\.\d+)?))?(?![\w%$])")
 _CF_QUOTE = re.compile(r'["“]([^"“”]+)["”]')
-_CF_SECTIONS = (("strongest", "Boyd's strongest line"), ("shocking", "shocking fact"))
+_CF_SECTIONS = (("strongest", "Boyd's strongest line"), ("shocking", "shocking fact"),
+                ("verified visual moments", "verified visual moment"))
+_CF_LINK = re.compile(r"\[[^\]]*\]\((?:<([^>]+)>|([^\)]+))\)")
 
 
 def case_file_text(case: dict) -> str:
@@ -1149,8 +1155,8 @@ def case_file_text(case: dict) -> str:
 
 
 def case_file_items(text: str) -> list[dict]:
-    """The ranked items of the case file's strongest-lines and shocking-facts
-    sections, strongest lines first: [{kind, rank, text}]. Numbered, bulleted
+    """The case file's ranked dialogue, facts and verified visual moments.
+    Existing dialogue fallback order is unchanged: [{kind, rank, text}]. Numbered, bulleted
     and table-row items; an item runs on over its continuation lines."""
     found: dict[str, list[str]] = {label: [] for _key, label in _CF_SECTIONS}
     label: str | None = None
@@ -1166,6 +1172,9 @@ def case_file_items(text: str) -> list[dict]:
             continue
         if not raw.strip():
             current = None
+            continue
+        if label == "verified visual moment" and current is not None and raw[:1].isspace():
+            current[-1] += " " + raw.strip()  # nested evidence belongs to its numbered observation
             continue
         if _CF_ITEM.match(raw):
             if raw.lstrip().startswith("|") and (re.fullmatch(r"[\s|:-]+", raw)
@@ -1221,13 +1230,80 @@ def _cf_ground(quote: str, lines: list[_Line], times: list[float], lo: float,
     return start, end
 
 
-def _case_file_citations(text: str, lines: list[_Line]) -> dict[int, list[str]]:
+def _visual_quote_hit(quote: str, lines: list[_Line], a: float, b: float):
+    """Exact normalized words inside the cited span; no fuzzy addition of a missing word."""
+    want = _ntok(quote)
+    tokens = [(token, k, i) for k, line in enumerate(lines) for i, word in enumerate(line.words)
+              if a <= word.t < b for token in _ntok(word.w)]
+    for offset in range(len(tokens) - len(want) + 1):
+        run = tokens[offset:offset + len(want)]
+        if len(want) >= 3 and [row[0] for row in run] == want:
+            return (run[0][1], run[0][2]), (run[-1][1], run[-1][2])
+    return None
+
+
+def _verified_visual_events(text: str, lines: list[_Line], case_key: str | None) -> list[dict]:
+    """Bounded visual observations with local evidence and dialogue in this hearing.
+
+    The section records an upstream visual review; file existence does not prove
+    its interpretation. These candidates never create transcript words or speakers.
+    A source mismatch, missing evidence or unsupported quote cannot widen a hook.
+    """
+    if not lines or not case_key:
+        return []
+    source = re.search(r"(?im)^\s*Source:\s*`?([\w-]+)", text)
+    if not source or source.group(1) != str(case_key).split(":")[0]:
+        return []
+    out = []
+    lo, hi = lines[0].start, lines[-1].end
+    for item in case_file_items(text):
+        if item["kind"] != "verified visual moment":
+            continue
+        match = _CF_TIME.search(item["text"])
+        if not match or match.group(2) is None:
+            continue
+        a, b = map(float, match.groups())
+        if not (lo - 0.5 <= a < b <= hi + 0.5 and b - a <= 40.0):
+            continue
+        evidence = []
+        for link in _CF_LINK.finditer(item["text"]):
+            path = Path(link.group(1) or link.group(2))
+            if not path.is_absolute():
+                path = Path(__file__).resolve().parents[2] / path
+            if path.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".mp4", ".mkv", ".webm") and path.is_file():
+                evidence.append(str(path))
+        if not evidence:
+            continue
+        quotes = []
+        quoted_lines: set[int] = set()
+        for quote in _cf_quotes(item["text"]):
+            hit = _visual_quote_hit(quote, lines, a, b)
+            if hit is None:
+                continue
+            (first, fi), (last, li) = hit
+            if not (a <= lines[first].words[fi].t <= lines[last].words[li].t < b):
+                continue
+            quotes.append(quote)
+            quoted_lines.update(range(first, last + 1))
+        if not quotes:
+            continue
+        ids = [k for k, line in enumerate(lines) if a <= line.start and line.end <= b + 0.25]
+        if not quoted_lines <= set(ids):
+            continue
+        out.append({**item, "start_s": a, "end_s": b, "lines": ids,
+                    "quoted_lines": sorted(quoted_lines), "quotes": quotes, "evidence": evidence})
+    return out
+
+
+def _case_file_citations(text: str, lines: list[_Line], case_key: str | None = None) -> dict[int, list[str]]:
     """line index -> the case-file items that quote it ("Boyd's strongest line 1")."""
     if not text or not lines:
         return {}
     lo, hi = lines[0].start, lines[-1].end
     out: dict[int, list[str]] = {}
     for item in case_file_items(text):
+        if item["kind"] == "verified visual moment":
+            continue  # visual timing and evidence need the stricter checks below
         times = _cf_times(item["text"], lo, hi)
         tag = f"{item['kind']} {item['rank']}"
         for quote in _cf_quotes(item["text"]):
@@ -1237,10 +1313,16 @@ def _case_file_citations(text: str, lines: list[_Line]) -> dict[int, list[str]]:
             for k in range(hit[0][0], hit[1][0] + 1):
                 if tag not in out.setdefault(k, []):
                     out[k].append(tag)
+    for item in _verified_visual_events(text, lines, case_key):
+        tag = f"{item['kind']} {item['rank']}"
+        for k in item["lines"]:
+            if tag not in out.setdefault(k, []):
+                out[k].append(tag)
     return out
 
 
-def case_file_banger(case: dict, words: Sequence[Word], speakers: dict | None = None) -> dict | None:
+def case_file_banger(case: dict, words: Sequence[Word], speakers: dict | None = None,
+                     case_key: str | None = None) -> dict | None:
     """A banger-shaped anchor from the case file, for a hearing with no
     banger (a judged moment, `boyd run --moment`, never had one and could
     never make a Short). The anchor is the first item - Boyd's strongest line
@@ -1254,10 +1336,13 @@ def case_file_banger(case: dict, words: Sequence[Word], speakers: dict | None = 
     if not lines:
         return None
     lo, hi = float(case["start_s"]), float(case["end_s"])
-    for item in case_file_items(text):
+    items = [item for item in case_file_items(text) if item["kind"] != "verified visual moment"]
+    items += _verified_visual_events(text, lines, case_key or case.get("case_key") or case.get("video_id"))
+    for item in items:
         times = _cf_times(item["text"], lo, hi)
-        for quote in _cf_quotes(item["text"]):
-            hit = _cf_ground(quote, lines, times, lo, hi)
+        for quote in item.get("quotes", _cf_quotes(item["text"])):
+            hit = (_visual_quote_hit(quote, lines, item["start_s"], item["end_s"])
+                   if item["kind"] == "verified visual moment" else _cf_ground(quote, lines, times, lo, hi))
             if hit is None:
                 continue
             (a, ai), (z, zi) = hit
@@ -1280,9 +1365,16 @@ def edit_payload(case: dict, rows: list[dict], examples: list[str], previous_err
     text = case_file_text(case)
     if text:
         payload["case_file"] = text
+    if case.get("edit_request"):
+        payload["requested_correction"] = str(case["edit_request"])
+        payload["previous_edit"] = case.get("previous_edit")
+        payload["repair_scope"] = ("Correct the requested issue in this existing Short. Preserve the selected hearing "
+                                   "and unaffected dialogue. Do not replace the story with another moment. "
+                                   "If the correction cannot be made from these source lines, report why.")
     payload["moment"] = {k: banger.get(k) for k in ("flavour", "why", "exchange")}
     payload["lines"] = rows
-    payload["examples"] = examples
+    if examples:
+        payload["examples"] = examples
     if previous_error:
         payload["previous_cut_rejected_because"] = previous_error
     return payload
@@ -1327,7 +1419,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         if not banger and str(case.get("case_file") or "").strip():
             # a judged moment (`boyd run --moment`) or a hearing the finder
             # missed: the case file's strongest line anchors the Short
-            banger = case_file_banger(case, words, speakers)
+            banger = case_file_banger(case, words, speakers, case_key)
             if not banger:
                 raise ShortPlanError("no banger on this case, and none of the case file's strongest lines or "
                                      "facts is in this hearing's transcript - nothing to build the Short around")
@@ -1512,7 +1604,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             kept, brain_note, strategy, cold = _brain_cut(
                 choose, lines, kept, opener, ending_last, window, speakers, dur, MIN_S, hi_s,
                 words=words, watch=watch, hook_request=case.get("hook_request"),
-                case_file=str(case.get("case_file") or "")[:CASE_FILE_MAX_CHARS])
+                case_file=str(case.get("case_file") or "")[:CASE_FILE_MAX_CHARS], case_key=case_key)
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
                 # the brain chose its own ending (an override): its last line is the ending
@@ -1657,6 +1749,15 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                                                     for k in hook_ids)) if hook_ids
                                     else job_text("hook", [order[0]])),
                       "payoff_line": job_text("payoff", list(range(ending, ending_last + 1)))}
+        visual_moments = [
+            {"start_s": event["start_s"], "end_s": event["end_s"],
+             "detail": censor(_CF_LINK.sub("[source evidence]", event["text"])), "evidence": event["evidence"]}
+            for event in _verified_visual_events(str(case.get("case_file") or "")[:CASE_FILE_MAX_CHARS], lines, case_key)
+            if any(segment.start_s < event["end_s"] and segment.end_s > event["start_s"]
+                   for segment in plan.segments)
+        ]
+        if visual_moments:
+            plan.story["visual_moments"] = visual_moments
         lo_t, hi_t = kept_lines[0].start, kept_lines[-1].end
         plan.omissions = [{"start_s": lines[k].start, "end_s": lines[k].end, "text": censor(lines[k].text),
                            "reason": omitted.get(k, "left out by the edit")}
@@ -1719,7 +1820,7 @@ def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None
 
 
 def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
-               dur, lo_s, hi_s, words=None, watch=None, hook_request=None, case_file=None):
+               dur, lo_s, hi_s, words=None, watch=None, hook_request=None, case_file=None, case_key=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
     Each run of adjacent lines counts as one stretch. Returns (keep, note,
     strategy, cold open lines); strategy is {} when the rule cut stands.
@@ -1746,9 +1847,19 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
              and not _mumbled(lines[k], words, heard_known)]
     in_window = [k for k in range(len(lines)) if lines[k].window == window]
     cited = {}
+    visual_events = []
     if case_file:
-        cited = _case_file_citations(case_file, [ln for ln in lines if ln.window == window])
+        window_lines = [lines[k] for k in in_window]
+        cited = _case_file_citations(case_file, window_lines, case_key)
         cited = {in_window[j]: tags for j, tags in cited.items()}
+        visual_events = _verified_visual_events(case_file, window_lines, case_key)
+        for event in visual_events:
+            event["lines"] = [in_window[j] for j in event["lines"]]
+            event["quoted_lines"] = [in_window[j] for j in event["quoted_lines"]]
+        # A verified event must reach the editor even outside the finder moment's
+        # lookback. Only this hearing's actual, audible transcript rows are added.
+        cands = sorted(set(cands) | {k for event in visual_events for k in event["lines"]
+                                     if not _mumbled(lines[k], words, heard_known)})
     if len(cands) > MAX_BRIEF_LINES:
         # nearest to the moment, but every line the case file quotes (and its
         # neighbours) always reaches the brain, however far away it is
@@ -1763,6 +1874,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     # source-second times need no arithmetic against line numbers.
     cites = cited
     rows = [{"n": k, "speaker": _line_speaker(lines[k], speakers),
+             "start_s": round(lines[k].start, 3), "end_s": round(lines[k].end, 3),
              "seconds": round(lines[k].end - lines[k].start, 1), "text": censor(lines[k].text),
              **({"case_file": "; ".join(cites[k])} if k in cites else {})}
             for k in cands]
@@ -1806,7 +1918,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
             continue
         problems = []
         cold, story, how = _arrange_hook(picked.get("hook_line"), keep, cands, lines, speakers, words, dur,
-                                         picked.get("hook_end"), trusted_end=requested)
+                                         picked.get("hook_end"), trusted_end=requested, visual_events=visual_events)
         if not story:
             error = "keep holds nothing but the hook" if cold else how
             continue
@@ -1821,6 +1933,8 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                 break
             story.add(nxt)
             order.append(nxt)
+        _repair_stretch_edges(story, set(cands), lines, words, opener, dur)
+        order = sorted(story)
         # Repair, don't reject: a trailing question or fragment is trimmed off
         # the brain's otherwise good cut (h0UH9b8ymco:2000: the brain ended on
         # a probation question three times and the unchecked rule cut shipped).
@@ -1892,6 +2006,11 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                                 f"keep line {n} too or end the stretch elsewhere")
         first = cold or [k for k in _complete_hook(lines, _hook_span(lines, order[0], speakers, words),
                                                    speakers, words, cands) if k in story]
+        if not cold and isinstance(picked.get("hook_end"), int):
+            wider = list(range(order[0], picked["hook_end"] + 1))
+            if (wider and set(wider) <= story and _visual_hook_context(wider, visual_events)
+                    and not _hook_end_ok(lines, wider, speakers, cands, visual_events)):
+                first = wider
         hook_bad = hook_problem([lines[k] for k in first], speakers)
         if hook_bad:
             # the retry must not read this as "earlier lines cannot be kept"
@@ -1950,6 +2069,37 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     return rule_kept, f"Edit: rule cut (brain cut rejected: {error})", {}, []
 
 
+def _repair_stretch_edges(story: set[int], cands: set[int], lines, words, opener: int, dur,
+                          max_gap_s: float = 2.5) -> None:
+    """Grow the brain's kept lines in place instead of rejecting them for joins it can be told to fix.
+
+    A stretch that starts mid-sentence takes the line before it, one that stops mid-sentence at a cut takes
+    the line after it, and two stretches separated only by a short skipped span (<= max_gap_s, e.g. "Yes,
+    ma'am.") are joined. pKdJDrkhCsg:7375 (2026-10-04): all three brain tries were rejected for "keep line 69
+    too" and cut density, and the 18 s rule cut shipped without the rings, the tattoos and the "meal in court"
+    line the brain had chosen. A deliberately choppy pick (longer skipped lines) is still rejected below."""
+    for _ in range(8):
+        order = sorted(story)
+        grown: set[int] = set()
+        for i, k in enumerate(order):
+            p, n = k - 1, k + 1
+            if (k != opener and p >= 0 and p not in story and p in cands and lines[p].window == lines[k].window
+                    and lines[k].start - lines[p].end <= 1.0 and not _ends_sentence(lines[p], words)
+                    and not (i == 0 and _lead_len(lines[k]))):
+                grown.add(p)
+            if (i < len(order) - 1 and n not in story and n in cands and lines[n].window == lines[k].window
+                    and lines[n].start - lines[k].end <= 1.0 and not _ends_sentence(lines[k], words)):
+                grown.add(n)
+            if i < len(order) - 1:
+                gap = set(range(k + 1, order[i + 1]))
+                if gap and gap <= cands and dur(gap) <= max_gap_s and all(
+                        lines[j].window == lines[k].window for j in gap):
+                    grown |= gap
+        if not grown:
+            return
+        story |= grown
+
+
 _FILLER = {"um", "uh", "er", "ah", "hmm", "mm", "mhm", "like"}
 
 
@@ -1963,7 +2113,7 @@ def _mumbled(line: _Line, words: Sequence[Word] | None, heard_known: bool = True
     toks = line.words
     if not toks or len(toks) > 10:
         return False
-    bad, prev = 0, None
+    bad, prev, run, best = 0, None, 0, 0
     for t in toks:
         w = t.w.lower().strip(".,?!'\"")
         # only a word the aligner listened to can be "not heard": outside the
@@ -1973,8 +2123,15 @@ def _mumbled(line: _Line, words: Sequence[Word] | None, heard_known: bool = True
                  or not getattr(words[t.i], "measured", True))
         if w in _FILLER or w == prev or not heard:
             bad += 1
+            run = 0
+        else:
+            run += 1
+            best = max(best, run)
         prev = w
-    return bad >= 2 and bad / len(toks) >= 0.33
+    # Three heard real words in a row are speech, whatever junk the captions stacked in front of them: QfKjHJ1A4KM:8605
+    # "I I'm didn't like explaining my situation" (four caption words on one instant, unheard) hid the line Nathan chose
+    # for the poll-worker opening from the editor, twice (2026-10-05).
+    return bad >= 2 and bad / len(toks) >= 0.33 and best < 3
 
 
 def _bad_ending(text: str) -> bool:
@@ -2067,7 +2224,7 @@ def hook_problem(first: Sequence[_Line], speakers: dict | None) -> str | None:
     text = " ".join(line.text for line in first)
     who = _line_speaker(first[0], speakers)
     if speakers and who != _BOYD:
-        return f"the Short opens on {who}'s line ('{censor(text)[:50]}'), not Boyd naming the act"
+        return f"the Short opens on {who}'s line ('{censor(text)[:50]}'), not Boyd"
     if first[-1].end - first[0].start < 1.0:
         return f"the opening line ('{censor(text)[:50]}') is too short to hook"
     if _ACK.fullmatch(text.strip()) or _PROCEDURE.search(text) or _PAPERWORK.search(text):
@@ -2108,12 +2265,22 @@ def _complete_hook(lines: list[_Line], span: list[int], speakers: dict | None,
     return span + more
 
 
-def _hook_end_ok(lines: list[_Line], span: list[int], speakers: dict | None, cands: Sequence[int]) -> str | None:
-    """Why the brain's hook_end cannot close the hook, or None: every line
-    offered, one speaker, one appearance, one cold open's length."""
+def _visual_hook_context(span: Sequence[int], visual_events: Sequence[dict]) -> bool:
+    """The proposed continuous hook belongs to one evidenced moment and quotes it."""
+    return bool(span) and any(set(span) <= set(event["lines"]) and span[0] in event["quoted_lines"]
+                              for event in visual_events)
+
+
+def _hook_end_ok(lines: list[_Line], span: list[int], speakers: dict | None, cands: Sequence[int],
+                 visual_events: Sequence[dict] = ()) -> str | None:
+    """Every line offered, one hearing and one cold open's length. A speaker
+    change needs the continuous context of a verified visual observation."""
     if any(j not in cands for j in span):
         return "a line in it was not offered"
-    if len({lines[j].window for j in span}) > 1 or len({_line_speaker(lines[j], speakers) for j in span}) > 1:
+    if len({lines[j].window for j in span}) > 1:
+        return "it changes hearing"
+    if (len({_line_speaker(lines[j], speakers) for j in span}) > 1
+            and not _visual_hook_context(span, visual_events)):
         return "it changes speaker"
     if lines[span[-1]].end - lines[span[0]].start > COLD_OPEN_MAX_S - 1.0:
         return f"it runs past {COLD_OPEN_MAX_S - 1.0:.0f} s"
@@ -2122,7 +2289,7 @@ def _hook_end_ok(lines: list[_Line], span: list[int], speakers: dict | None, can
 
 def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[_Line], speakers: dict | None,
                   words: Sequence[Word] | None, dur, hook_end: int | None = None,
-                  trusted_end: bool = False) -> tuple[list[int], set[int], str]:
+                  trusted_end: bool = False, visual_events: Sequence[dict] = ()) -> tuple[list[int], set[int], str]:
     """(cold open lines, story lines, how). The hook plays first:
       * already where the story starts, or within its first HOOK_S s: the
         story starts exactly on it (the setup before it is dropped);
@@ -2150,7 +2317,7 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
         end = None
     if end is not None and end > span[-1]:
         wider = list(range(k, end + 1))
-        bad = None if trusted_end else _hook_end_ok(lines, wider, speakers, cands)
+        bad = None if trusted_end else _hook_end_ok(lines, wider, speakers, cands, visual_events)
         if bad:
             note = f"; hook_end {end} ignored ({bad})"
         else:
@@ -2164,12 +2331,21 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
         return [], {j for j in keep if j >= span[0]} | set(span), f"line {k}{note}, setup before it dropped"
     rest = keep - set(span)
     nxt = min((j for j in rest if j > span[-1]), default=None)
-    repeat = bool(keep & set(span)) and nxt is not None and lines[nxt].start - lines[span[-1]].end <= 2.0
+    # A long hook is not replayed: the poll-worker Short (2026-10-04) showed its 8 s cold open again word for word
+    # at 47.9-55.7 s, and the watch-back called it a repeat the viewer had already seen. A short line still repeats
+    # where it was said when the next kept line answers or finishes it.
+    # It still repeats when someone else answers it next (a question and its answer belong together).
+    short_hook = lines[span[-1]].end - lines[span[0]].start <= REPEAT_HOOK_MAX_S
+    answered = (nxt is not None and speakers is not None
+                and _line_speaker(lines[nxt], speakers) != _line_speaker(lines[span[-1]], speakers))
+    repeat = ((short_hook or answered) and bool(keep & set(span)) and nxt is not None
+              and lines[nxt].start - lines[span[-1]].end <= 2.0)
     story = keep | set(span) if repeat else rest
     return span, story, f"line {k}{note}, cold open" + (" (repeated where it was said)" if repeat else "")
 
 
 COLD_OPEN_MAX_S = 15.0
+REPEAT_HOOK_MAX_S = 4.0     # a cold open longer than this is not played again where it was said
 
 
 def verify_cold_open(plan: ShortPlan, words: Sequence[Word]) -> None:

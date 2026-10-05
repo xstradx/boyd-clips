@@ -47,7 +47,9 @@ COLS, ROWS = 5, 4            # 20 frames a sheet
 QUIET_S = 25.0               # a stretch this long with no shot change and no graphic is listed for the editor
 RC_SHIP, RC_REVISE, RC_FAIL, RC_NOT_WATCHED = 0, 5, 2, 6
 
-SYSTEM = """You are the senior editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
+from boydclips.creative_direction import current as creative_direction
+
+SYSTEM = creative_direction() + "\n\n" + """You are the senior editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
 Zoom-streamed hearings into documentary-style long-form videos. The video below is RENDERED - this is the last look
 before the owner sees it. Watch it the way a stranger scrolling YouTube would, who has never seen a court clip.
 
@@ -335,7 +337,8 @@ def watch_input(plan: dict, tl: Timeline, captions: list[tuple[float, float, str
     for st in plan.get("story", []):
         v = tl.final_of(st[0])
         lines.append(f"  {st[2]:10s} src {st[0]:.0f}-{st[1]:.0f}  video {fmt(v) if v is not None else '-'}  {st[3]}")
-    lines += ["", f"COLD OPEN: source {plan['cold_open'][0]:.1f}-{plan['cold_open'][1]:.1f}",
+    cold = plan.get("cold_open_parts") or [plan["cold_open"]]
+    lines += ["", "COLD OPEN: source " + " + ".join(f"{a:.1f}-{b:.1f}" for a, b in cold),
               f"INTRO NARRATION: {plan.get('intro', {}).get('vo_script', '')}",
               "INTRO SCENES: " + " -> ".join(
                   x["kind"] + (f"@{x['at']}" if x.get("at") else "") for x in intro_scenes(plan.get("intro") or {})),
@@ -480,7 +483,7 @@ def main(argv=None) -> int:
                 "timeline": {"path": str(video.with_name(video.name + ".timeline.json")), "plan_sha256": stamp}})
     (out_dir / "WATCH.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     (out_dir / "WATCH.txt").write_text(review_text(res), encoding="utf-8")
-    # every verdict, across videos: a note that keeps coming back is a planner rule to fix, not a per-video patch
+    # Keep review observations as evidence. Repeated taste notes do not automatically become standing rules.
     # (Nathan 2026-10-04: "did you fix the root causes of that?")
     try:
         log_p = ROOT / "state" / "watch_log.jsonl"

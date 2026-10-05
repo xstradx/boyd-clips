@@ -451,8 +451,7 @@ packaging:
       timeout_s: 900
       max_images_per_approval: 3  # the Short cover + up to 2 remakes when face_gate finds an unnatural face (2026-10-01)
       style_refs:
-        short: [docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19.png,
-                docs/reference/SHORTS-THUMBNAIL-REFERENCE-2026-09-19-B.png]
+        short: []  # optional explicit comparison; old approved images are not default templates
       # OPEN for Nathan: the approved Moore cover circles the defendant;
       # only the arrow was decided (none on the cover).
       cover_circle: true

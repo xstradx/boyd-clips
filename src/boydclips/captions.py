@@ -245,6 +245,13 @@ def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
         else:
             t, w = x[0], x[1]
             out.append({"i": k, "t": float(t), "w": str(w), "speaker": None, "src_t": None, "src": [k]})
+        # The aligner can return a hyphenated word as two tokens ("self" "-defense."): a caption then split it
+        # across two cards and left "-DEFENSE." alone under the end card (poll-worker Short, 2026-10-04).
+        if (len(out) > 1 and out[-1]["w"].startswith("-") and len(out[-1]["w"]) > 1
+                and out[-1]["speaker"] == out[-2]["speaker"] and not _ends_punct(out[-2]["w"])):
+            tail = out.pop()
+            out[-1]["w"] += tail["w"]
+            out[-1]["src"] = out[-1]["src"] + tail["src"]
     return out
 
 
@@ -342,6 +349,29 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
             if FILLER_TOKEN.match(strip_caption_artifact(src[k]["w"]).strip() or "x"):
                 keep[k], reason[k] = False, "filler"
 
+        # 1b. caption words stacked on one instant: three or more words stamped within 0.02 s of each other were
+        # guessed by the auto-captions, not timed speech (QfKjHJ1A4KM:8605 "I I'm didn't like" flashed for a quarter
+        # second in the poll-worker opening, 2026-10-05). Omitted whole, like an abandoned fragment.
+        k = lo
+        while k < hi:
+            j = k
+            while j + 1 < hi and abs(src[j + 1]["t"] - src[k]["t"]) <= 0.02:
+                j += 1
+            if j - k + 1 >= 3:
+                original = " ".join(src[m]["w"] for m in range(k, j + 1))
+                negs = [src[m]["w"] for m in range(k, j + 1) if _norm(src[m]["w"]) in NEGATIONS]
+                for m in range(k, j + 1):
+                    if keep[m]:
+                        keep[m], reason[m] = False, "stacked"
+                        note[m] = (f"{j - k + 1} words on one instant, original: {original!r}"
+                                   + (f"; negation inside: {negs}" if negs else ""))
+            k = j + 1
+        # 1c. a lone letter before a word that starts with it is a stutter: "c campaign" -> "campaign" (same Short)
+        for k in range(lo, hi - 1):
+            a, b = _norm(src[k]["w"]), _norm(src[k + 1]["w"])
+            if keep[k] and len(a) == 1 and a.isalpha() and a not in ("a", "i") and len(b) > 1 and b.startswith(a):
+                keep[k], reason[k], note[k] = False, "stutter", f"before {src[k + 1]['w']!r}"
+
         def alive() -> list[int]:
             return [k for k in range(lo, hi) if keep[k]]
 
@@ -413,7 +443,7 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
         for k in range(lo, hi):
             if keep[k] or _norm(src[k]["w"]) not in NEGATIONS:
                 continue
-            if reason[k] == "abandoned_fragment":
+            if reason[k] in ("abandoned_fragment", "stacked"):
                 continue
             if reason[k] == "repeat":
                 nn = _norm(src[k]["w"])
@@ -983,7 +1013,7 @@ def kinetic_states(cards: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
 
 # ---------------------------------------------------------------- QC
 
-ALLOWED_OMISSIONS = {"filler", "repeat", "restart", "abandoned_fragment"}
+ALLOWED_OMISSIONS = {"filler", "repeat", "restart", "abandoned_fragment", "stacked", "stutter"}
 
 
 def kinetic_qc(cards: Sequence[dict[str, Any]], display: Sequence[Any], style: dict[str, Any] | None,

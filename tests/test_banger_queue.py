@@ -237,5 +237,5 @@ def test_cli_at_is_routed_to_run_at(monkeypatch):
     monkeypatch.setattr(cli, "Pipeline", FakePipe)
     monkeypatch.setattr(cli, "setup_logging", lambda *a, **k: None)
     args = cli.build_parser().parse_args(["run", "--at", "X6UHdjrHx0c:6791.6", "--short-only"])
-    assert cli.cmd_run(args) == 0
+    assert cli.cmd_run(args) == 1  # a requested case with no output is a failure
     assert calls == [("X6UHdjrHx0c", 6791.6, "short_only")]

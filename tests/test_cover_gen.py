@@ -206,8 +206,8 @@ def test_pending_cover_that_changed_or_lost_an_input_is_a_readiness_failure(tmp_
         readiness._require_vertical_short_thumbnail(short)
     prompt.write_text(original, encoding="utf-8")
     readiness._require_vertical_short_thumbnail(short)                  # positive control
-    next((thumbs / "inputs").glob("style_short_1.*")).unlink()
-    with pytest.raises(readiness.ReadinessError, match="style_ref is missing"):
+    (thumbs / "inputs" / "identity_defendant.png").unlink()
+    with pytest.raises(readiness.ReadinessError, match="identity_defendant is missing"):
         readiness._require_vertical_short_thumbnail(short)
 
 
@@ -304,7 +304,7 @@ def test_cover_prompt_puts_the_defendant_on_top_with_the_searched_look_and_no_ar
     assert "never a style reference" in prompt and "ONLY from input 1" in prompt
     assert "mid-sentence facing the camera" in prompt and "looking nervous" in prompt
     assert "never softened to neutral" in prompt
-    assert "invent" not in prompt.lower().replace("invented furniture", "")
+    assert "invent" not in prompt.lower().replace("invented furniture", "").replace("invent audience evidence", "")
     unsearched = cover_gen.prompt_cover(copy, _prompt_inputs(), {"defendant_side": "left"}, settings())
     assert "mid-sentence" not in unsearched and "Keep them exactly" in unsearched
 

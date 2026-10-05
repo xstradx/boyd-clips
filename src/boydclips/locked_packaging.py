@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .case_names import _name_terms  # noqa: F401 - re-exported for tools/package_case.py
 from .censor import censor
+from .creative_direction import current as creative_direction
 
 VERSION = "locked-abc-2026-09-22-v2"
 COPY_VERSION = "source-concepts-2026-09-23-v1"
@@ -58,10 +59,7 @@ class NoDecision(ValueError):
 # ect because I feel like it would be seen by a broader audience and judge Boyd shouldn't necessarily be front of
 # title but you could put her in tags and description" (config packaging.longform.tags + both description
 # templates carry her name).
-TITLE_LEAD = """Titles - the same stranger test as the thumbnail words; the title is half of the click. Lead with
-the person and what happened, for a broad audience that has never heard of Judge Boyd: "20-Year-Old Handcuffed in
-the Middle of His Hearing", "She Showed Up to Court High on Meth". Never open a title with Judge Boyd - her name is
-in the tags and description, where search finds it; later in a title only when she is part of what happened."""
+TITLE_LEAD = """Lead with the person and what happens so someone unfamiliar with Judge Boyd can understand the pitch. Put Judge Boyd in search metadata; do not start every title with her name. Choose the wording from this case, not a saved phrase."""
 _JUDGE_FIRST = re.compile(r"^\W*judge\b", re.I)
 
 
@@ -76,7 +74,7 @@ def title_opens_with_judge(title: str) -> bool:
 # thumbnail words, which produced THIS IS YOUR ATTORNEY (3S7qk31dXdU:1, rejected)
 # and a critic that scored scolding lines 7+. The approved examples and
 # rejections now sit in both prompts. TITLE_VERSION keys the saved-title cache.
-TITLE_VERSION = "brain-titles-2026-10-01-v12-stranger"
+TITLE_VERSION = "brain-titles-2026-10-04-v13-current-direction"
 TITLE_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {**{key: {"type": "string"} for key in ("A", "B", "C", "A_thumb", "B_thumb", "C_banner",
@@ -84,47 +82,18 @@ TITLE_SCHEMA = {
                    "overrides": {"type": "array", "items": {"type": "string"}}},
     "required": ["A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text", "defendant_look"],
 }
-TITLE_PROMPT = f"""Write the packaging for one Judge Boyd court clip. The audience skews
-older. Each title is A/B tested with its own thumbnail words.
-
-What clicks (the owner's verdicts, 2026-09-29): a normal person looks at the
-title and the thumbnail words together and knows what they are about to watch.
-Plain YouTube language that tells the story. Approved pairs: YOU ARE EXTREMELY
-HIGH / She Showed Up to Court High on Meth; WANTS A NEW LAWYER / Inmate Tries
-to Fire His Lawyer on the Day of His Trial; HE'S NOT A LAWYER / Rich Dad Tries
-to Teach Judge Boyd the Law; LOST ALL 7 KIDS / Mom of 7 Lost All Her Kids, and
-Now She's Pregnant Again.
-What does not: a line from the middle of the story ("THIS IS YOUR ATTORNEY"),
-Boyd scolding that says nothing about what happened ("THAT'S NOT A MISTAKE",
-"YOU MADE CHOICES", "YOU'RE NOT A CHILD"), headline-speak and trying too hard
-("TRIAL DAY IN CHAINS", "SHE BLAMED ONE ROOM"), questions, jokes and quirky
-labels ("CROWBAR FOR SNACKS"), details that need the case ("SURGERY IN
-EUROPE"), fragments, comma-joined headlines ("BROKE INTO CHURCH, JAILED").
-All thumbnail words read like something a person says out loud.
-
-short_story (else best_moment) is the story the Short tells; everything sells it.
-A: what the person did or claimed that Boyd catches. A_thumb: Boyd's exact
-  words, 2-5 words, ONLY a line that states the whole situation by itself
-  ("YOU ARE EXTREMELY HIGH"); never a scolding line or a mid-story line.
-B: the court's actual outcome, with the duration when there is one. B_thumb:
-  that outcome in 1-4 plain words, max 24 characters ("8 MONTHS IN JAIL").
-C: what the person did. C_banner: 2-4 words about it ("TEXTED HER AGAIN",
-  "IN BED ON ZOOM"); different from B_thumb.
-cover_text (the vertical Short's cover): 1-4 words, max 24 characters, from what
-  the Short shows: the consequence ("8 MONTHS") or Boyd's cutting line when it
-  states the whole situation on its own ("REPORTING IS SO EASY").
-defendant_look: shocked, scared, angry, smug, nervous or serious - to fit the titles.
-
-Titles: 15-70 characters that tell the story in plain words: who the person
-is and what they did or what happened to them. Never the "Judge Boyd + verb"
-formula (Shuts Down, Calls Out, Grills, Shreds).
-{TITLE_LEAD} At most 3 ALL-CAPS words. Three
-different angles. Facts only from the transcript; numbers only from what the
-court actually ordered - never an offer, a choice or a maximum. Keep
-alleged/contested posture. No names except Judge Boyd. No puns.
-overrides: if breaking a length or caps limit makes one clearly better, break it
-and add "rule: why" (title_length, caps, a_thumb_length, b_thumb_length,
-c_banner_length, cover_length).
+TITLE_PROMPT = creative_direction() + "\n\n" + TITLE_LEAD + "\n" + """Write the Short's packaging from short_story (else best_moment) and the supplied source evidence.
+Return three distinct possible pitches in A/B/C. These are alternatives, not prescribed categories.
+B becomes the Short title, so put the strongest fitting title there. Choose the angles from this story.
+A_thumb: an exact source quote if useful, otherwise empty. B_thumb: concise grounded words, at most 24 characters.
+C_banner: optional short grounded words, different from B_thumb. cover_text: the Short's best readable cover text,
+at most 24 characters unless an explained override is needed. The title and cover should complement each other.
+defendant_look: shocked, scared, angry, smug, nervous or serious, based on visible evidence, not an invented reaction.
+Titles: 15-70 characters, at most 3 all-caps words. Preserve alleged/contested posture, actual outcomes and units.
+No defendant names; censor text profanity. Any quoted words must be said in the source. Never invent a face or event.
+Use plain language and a specific reason to watch. Questions, humor and revealing an outcome are options when they work.
+Return overrides as 'rule: reason' when readability justifies a length/caps exception (title_length, caps,
+a_thumb_length, b_thumb_length, c_banner_length, cover_length).
 """
 # Nathan 2026-09-28 on the Moore C thumbnail ("SURGERY IN EUROPE"): "idek who
 # would click on that". The title rules can't decide clickability, so a second
@@ -139,48 +108,11 @@ CLICK_SCHEMA = {
                            "required": ["score", "reason"]} for label in ("A", "B", "C", "cover")},
     "required": ["A", "B", "C", "cover"],
 }
-CLICK_PROMPT = """You judge YouTube packaging for a Judge Boyd court-clip channel
-whose audience skews older. For each option you see ONLY a video title and the
-big words on its thumbnail (the cover option is a vertical Short), and - when
-given - what the picture shows. No transcript, no legal background. Would a
-stranger scrolling on a phone stop and click? Score each 1-10, strictly: most
-court clips are 3-5.
-The owner's test (2026-10-01): "if there was person that's never seen a court
-clip before they should be able to understand what the video is AND want to
-watch it". Both halves: someone who has never seen a court clip knows from
-these alone that it is a judge and a courtroom, and what happened there - and
-wants to see it. Words that could sit on a vlog or any other kind of video fail.
-The channel owner's real rejections:
-  REJECTED: "BEST SNEAKER STORE IN THE WORLD" (the defendant's boast - nothing
-  says court or what happened; it could be a sneaker vlog),
-  "BOUGHT IT FROM KIDS" (weak, no context - bought what? why is this in court?),
-  "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" ("doesn't make sense": two clauses
-  jammed together; "$0" means nothing until you know it is restitution),
-  "I'M EXTENDING YOU" (no act - a stranger can't tell what happened),
-  "BROKE INTO CHURCH, JAILED" (headline-speak nobody says out loud), "SURGERY IN
-  EUROPE" (needs the case), "WHAT IF SHE CHEATED?", "LEAVE OR ACCEPT IT!", "THE
-  PHONE QUESTION", "NO TRUST LEFT", "THIS IS YOUR ATTORNEY" (a line from the
-  middle of the story), "THAT'S NOT A MISTAKE" / "YOU MADE CHOICES" (the judge
-  scolding - says nothing about what happened), "TRIAL DAY IN CHAINS" (trying
-  too hard), and all three of one case's captions ("every single thumbnail has a
-  bad caption"): "YOU'RE JUST TIMING YOUR USE" (timing what?), "TELLS JUDGE I'M
-  DONE / 2 MIN LATER ONCE OR TWICE A WEEK" (done with what? the drug is never
-  named), "JUDGE WARNS HER SON MAY IDENTIFY HER BODY" (a riddle of a sentence).
-  APPROVED: "YOU ARE EXTREMELY HIGH" with "She Showed Up to Court High on Meth";
-  "WANTS A NEW LAWYER" with "Inmate Tries to Fire His Lawyer on the Day of His Trial".
-Score 7+ only when, from the title and the words together, a stranger knows what
-they are about to watch and wants to see it: what this person did or what
-happened to them, in plain words. The judge scolding or lecturing them is not
-that. A question, pun, joke, quirky label, fragment, legal term, or
-a line that could sit on any probation clip scores 2-5 however clever it sounds;
-a funny title does not rescue weak big words. Never mark an option down for
-revealing the outcome.
-The owner's second test (2026-10-04): "would this make it to the algorithm".
-YouTube pushes what cold viewers choose: in Browse and Suggested that is the
-click (people who never heard of the channel), and in the Shorts feed it is
-not swiping away in the first second, so a Short cover or title has to be
-understood at a glance with the sound off. Score as that cold viewer, not as
-a fan of court clips. One short reason each.
+CLICK_PROMPT = creative_direction() + "\n\n" + """Assess this specific title and thumbnail as a stranger scrolling on a phone. Give each option a 1-10 score and a
+short concrete reason: what you understand, what makes you curious, what seems confusing or generic. Judge the
+actual wording and picture description. Do not demand a familiar formula or penalize questions, humor, unusual
+angles or disclosed outcomes automatically. You are not seeing audience results; do not predict CTR or algorithm
+eligibility. Your ratings advise the editor and never constitute Nathan's approval.
 """
 _STOP = set("a an the i you he she it we they me him her us them my your his its our "
             "their is am are was were be been do did does to of in on at for and or but "
@@ -791,7 +723,7 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
         error, best, rule_error, off_angle = "", None, "", None
         rounds: list = []
         rule_tries = click_rounds = 0
-        while rule_tries < 3 and click_rounds < 3:   # rule fixes and click rewrites budgeted apart
+        while rule_tries < 3 and click_rounds < 1:   # rule fixes and click rewrites budgeted apart
             titles = analyzer.packaging_titles(context, error)
             try:
                 try:
@@ -820,11 +752,7 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
             if best is None or worst > best[2]:
                 best = (titles, clicks, worst)
             rounds.append((titles, clicks or {}))
-            if not low:
-                break
-            error = f"Your last copy {json.dumps(titles, ensure_ascii=False)} - a stranger would not click: " + "; ".join(
-                f"{k} scored {v.get('score')} ({v.get('reason')})" for k, v in low.items()) + \
-                ". Rewrite those so a stranger instantly wants to see this person and what happened."
+            break  # a rating is advice, never an automatic rewrite order
         if best is None and off_angle is None:
             raise ValueError(f"brain titles failed the title rules three times: {rule_error}")
         # Off the Short's angle only: kept, and held by angle_match below.
@@ -837,7 +765,7 @@ def produce(analyzer, transcript, case: dict, case_key: str, review_dir: Path,
         pkg = build(fields, text, titles=titles, forbidden=forbidden)
         if clicks:
             # Advisory record, not part of validate(): a pair under CLICK_MIN
-            # after three tries is shipped for review, flagged, never hidden.
+            # is presented for editorial review, flagged, never hidden.
             pkg["click_check"] = {"scores": clicks, "min_required": CLICK_MIN,
                                   "weak": sorted(k for k, v in clicks.items()
                                                  if int(v.get("score", 0)) < CLICK_MIN)}

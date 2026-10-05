@@ -56,6 +56,10 @@ TNF = int((S1 - S0) * FPS)
 E0, E1 = PLAN["edit"]                                    # the story's first and last second
 GAP, KEEP = 1.0, 0.3
 COLD = tuple(PLAN["cold_open"])
+# A cold open can be spliced from several moments, in order, hard-cut together (Nathan 2026-10-05 on the poll-worker
+# video: his "I'm explaining my situation" cut off straight into Boyd's "it appears to me you do have anger issues").
+# "cold_open" stays the first piece so older readers keep working.
+COLD_PARTS = [tuple(x) for x in (PLAN.get("cold_open_parts") or [PLAN["cold_open"]])]
 WORDS_FILE, TRACK_FILE = SCR / "words_large.json", SCR / "track.npz"
 INTRO = SCR / "casefile_intro.mp4"
 
@@ -162,8 +166,14 @@ for x in twords:
         _j.append(dict(x))
 twords = _j
 for a, b, text in LINE_FIX:
+    heard = [x for x in twords if a <= x["t"] < b]
     twords = [x for x in twords if not a <= x["t"] < b]
     ws = text.split()
+    if len(ws) == len(heard):
+        # one corrected word per heard word: keep the real timing. Spread evenly, the poll-worker fix put "it doesn't"
+        # on screen while he was still saying "situation" (2026-10-05)
+        twords += [{"t": x["t"], "e": x["e"], "w": w_, "p": 1.0} for x, w_ in zip(heard, ws)]
+        continue
     for i, w_ in enumerate(ws):
         t0 = a + (b - a) * i / len(ws)
         twords.append({"t": round(t0, 3), "e": round(t0 + (b - a) / len(ws) * 0.9, 3), "w": w_, "p": 1.0})
@@ -365,11 +375,16 @@ def _lines(sent):
 
 
 TITLES = ("mr.", "mrs.", "ms.", "dr.")                     # "Mr." never ends a caption sentence: it stays with the name
+# a caption never runs across either edge of a cold-open piece: the piece is cut from the finished body, and a line
+# that crossed an edge showed words the viewer never hears there (poll-worker 2026-10-05: "somebody to be hitting on
+# them so it" over "So it appears to me you do have anger issues"). The word under the cut starts the new line.
+COLD_CUTS = sorted({v_ for part in COLD_PARTS for v_ in part})    # where each piece starts and where it ends
 sents, cur = [], []
 for x in [x for x in twords if E0 <= x["t"] < E1]:
     gap = x["t"] - cur[-1]["e"] if cur else 0
     title = bool(cur) and cur[-1]["w"].lower() in TITLES
-    if cur and (gap > 1.5 or (cur[-1]["w"][-1:] in ".?!" and not title)
+    at_cut = bool(cur) and any(cur[-1]["e"] <= c_ < x["e"] for c_ in COLD_CUTS)
+    if cur and (gap > 1.5 or at_cut or (cur[-1]["w"][-1:] in ".?!" and not title)
                 or (x["label"] != cur[-1]["label"] and gap > 0.3 and not title)):
         sents.append(cur)
         cur = []
@@ -1150,7 +1165,7 @@ def write_timeline(final: Path, sting: Path) -> Path:
     """<final>.timeline.json: where each part sits in the finished video and, for the body, which source second
     each body second shows - so the watch-back (tools/house_watch.py) can say what a frame is and send notes back to
     the plan in source seconds. Measured from the files that went into the final concat."""
-    cold = out_of(COLD[1]) - out_of(COLD[0])
+    cold = sum(out_of(b_) - out_of(a_) for a_, b_ in COLD_PARTS)
     sting_s = _media_dur(sting)
     intro_s = _media_dur(SCR / "casefile_intro.mp4") / INTRO_SPEED   # the finish plays the intro at INTRO_SPEED
     total = _media_dur(final)
@@ -1175,7 +1190,7 @@ def write_timeline(final: Path, sting: Path) -> Path:
            "parts": {"cold_open": [0.0, round(cold, 3)], "sting": [round(cold, 3), round(cold + sting_s, 3)],
                      "intro": [round(cold + sting_s, 3), round(b0, 3)], "body": [round(b0, 3), round(b0 + body_s, 3)],
                      "outro": [round(b0 + body_s, 3), round(total, 3)]},
-           "cold_open_src": list(COLD),
+           "cold_open_src": list(COLD) if len(COLD_PARTS) == 1 else [list(x) for x in COLD_PARTS],
            # body second -> source second, every half second of the body (replays are listed in "inserts")
            "body_src": [[round(shifted(i / FPS), 2), round(float(SRC_T[i]), 2)] for i in range(0, NF, FPS // 2)],
            "shots": [[round(b0 + shifted(r[1] / FPS), 2), round(b0 + shifted(r[2] / FPS) + 1 / FPS, 2), r[0]]
@@ -1424,9 +1439,25 @@ intro_gain = min(intro_gain, intro_gain0 + 2.0)
 print(f"intro gain {intro_gain:+.1f} dB -> {intro_out_lufs(intro_gain):.1f} LUFS (body -14.0)")
 
 # cold open (from the finished body) -> sting -> case-file intro -> body -> outro
-c0, c1 = out_of(COLD[0]), out_of(COLD[1])
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y",
-                "-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(SCR / "full_body.mp4"),
+if len(COLD_PARTS) == 1:
+    c0, c1 = out_of(COLD[0]), out_of(COLD[1])
+    cold_in = ["-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(SCR / "full_body.mp4")]
+else:
+    # each piece cut from the finished body, a 30 ms audio fade at every join so the hard cuts don't click
+    pieces = [(out_of(a_), out_of(b_)) for a_, b_ in COLD_PARTS]
+    args, chains, cat = [], [], ""
+    for i, (pa, pb) in enumerate(pieces):
+        args += ["-ss", f"{pa:.3f}", "-to", f"{pb:.3f}", "-i", str(SCR / "full_body.mp4")]
+        chains.append(f"[{i}:v]fps=30,format=yuv420p,setsar=1[cv{i}];[{i}:a]aformat=sample_rates=48000:channel_layouts="
+                      f"stereo,afade=t=in:d=0.03,afade=t=out:st={pb - pa - 0.03:.3f}:d=0.03[ca{i}]")
+        cat += f"[cv{i}][ca{i}]"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args, "-filter_complex",
+                    ";".join(chains) + f";{cat}concat=n={len(pieces)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+                    "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-c:a", "pcm_s16le",
+                    str(SCR / "cold_open.mkv")], check=True)
+    c0, c1 = 0.0, sum(pb - pa for pa, pb in pieces)
+    cold_in = ["-i", str(SCR / "cold_open.mkv")]
+subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *cold_in,
                 "-i", str(STING), "-i", str(BODY_FILE), "-i", str(SCR / "casefile_intro.mp4"),
                 "-i", str(SCR / "outro.mp4"), "-i", str(SCR / "ttt_bug.png"),
                 "-filter_complex",

@@ -43,6 +43,21 @@ NL = "\n"
 MAX_TITLE = 70   # Nathan's title ceiling (memory boyd-know-case-before-packaging)
 # thumbnail words a phone can read: A is one line under two faces, C and each B label wrap onto two lines
 MAX_WORDS, MAX_LABEL_WORDS = {"A": 5, "C": 6}, 6
+# Nathan 2026-10-05, after the first unattended run on two new hearings ("1 2 and 3 pls"): (1) the pizza case file said
+# "there is no heated argument in this hearing" and still made B - two calm faces and words that fit any court clip;
+# (2) A and C were the same man at the same size and angle with different words, not "3 very different thumbnails
+# each time to ab test"; (3) every face was calm, and in his frame test a flat face won 0 of 6.
+PICTURES = ("defendant close", "defendant wide", "boyd close", "both faces", "courtroom wide")
+EXPRESSIONS = ("calm", "smug", "smirk", "grin", "laughing", "wide-eyed", "shocked", "angry", "shouting", "crying",
+               "pleading", "eye-roll", "skeptical", "glaring", "disgusted")
+NO_CLASH = "NONE"
+
+
+def picture_of(concept: dict) -> str | None:
+    """The slot's picture from PICTURES; the writer may add a description after it ("defendant close - head and chest")."""
+    pic = str((concept or {}).get("picture") or "").strip().lower()
+    return next((p for p in PICTURES if pic == p or pic.startswith(p + " ") or pic.startswith(p + "-")
+                 or pic.startswith(p + ",") or pic.startswith(p + ":") or pic.startswith(p + ";")), None)
 # Nathan 2026-10-04, on an interrogation thumbnail ("I'm not gay!" over a murder suspect): "anyone scrolling is gonna
 # stop ... and now they wanna figure out why ... the pipeline has to write the thumbnail captions and titles where they
 # wanna figure out why thats happening in judge boyds court room". And on the poll-worker set: "youre too literall you
@@ -54,20 +69,28 @@ WORDS_RULES = """Write for a stranger scrolling past with the sound off. The pic
 AUDIENCE_EVIDENCE = """Audience evidence: use only supplied, dated and comparable measurements. A prior hit is a clue, not a formula. Views alone do not establish CTR or retention, and a single video does not prove why an idea worked. If no comparable evidence is supplied, describe the creative idea as a hypothesis."""
 
 FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
+PICTURE = f'one of {" | ".join(PICTURES)} - who is in it and how big; no two slots the same'
+FACES = ('[{"who": "defendant" or "boyd", "t": source_second, "expression": one of ' + " | ".join(EXPRESSIONS)
+         + ', "burst": "absolute path of the side-by-side sheet of the frames you compared for this face", '
+         '"why": "why this frame beat the others in the burst"}] - every face shown, the biggest first')
 CONCEPTS_SCHEMA = f"""{{
   "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel or a deputy",
   "A": {{"angle": "THEIR WORDS: whose line it is and why it sounds wrong in a courtroom", "viewer_promise": "the question the line raises",
          "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "visual"}}],
          "composition": "how this line and frame are arranged", "title": "the truth the line runs into", "words": "their real line, at most 5 words, ALL CAPS (one line)", "highlight": "suffix of words to colour yellow",
          "quote": true_if_the_words_are_someone's_exact_line, "defendant_frame": {FRAME}, "boyd_frame": {FRAME},
-         "defendant_look": "their real expression and gesture as they say it", "boyd_look": "her real reaction"}},
+         "defendant_look": "their real expression and gesture as they say it", "boyd_look": "her real reaction",
+         "picture": "{PICTURE}", "faces": {FACES}}},
   "B": {{"angle": "THE CLASH: the most heated real moment between the defendant and Boyd", "viewer_promise": "the confrontation they want to watch",
+         "clash_seen": "the verified heated exchange (raised voice, arguing back, refusing, cut off, someone stepping in, or Boyd confronting the lie with the proof) and its source second - or {NO_CLASH} if this hearing has none",
          "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "spoken"}}],
-         "composition": "both faces big: the defendant mid-gesture, Boyd's real reaction, words in the space between", "title": "...", "left_label": "first half of one short sentence naming the conflict", "right_label": "second half - the pair reads as one sentence",
-         "before_frame": {FRAME} (the defendant at the heated moment), "after_frame": {FRAME} (Boyd's real reaction to it) or null, "after_detail": "what Boyd's face or gesture shows in that frame"}},
+         "composition": "both faces big, each showing its real reaction: the defendant mid-gesture, Boyd's real reaction, words in the space between", "title": "...", "left_label": "first half of one short sentence naming the conflict", "right_label": "second half - the pair reads as one sentence",
+         "before_frame": {FRAME} (the defendant at the heated moment), "after_frame": {FRAME} (Boyd's real reaction to it) or null, "after_detail": "what Boyd's face or gesture shows in that frame",
+         "picture": "{PICTURE}", "faces": {FACES}}},
   "C": {{"angle": "THE FACT: the single most shocking concrete fact or outcome", "viewer_promise": "the 'wait, what?' they want explained",
          "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "audio"}}],
-         "composition": "one face, close and stark, the fact in big words", "title": "...", "words": "the fact in a few plain words, ALL CAPS", "frame": {FRAME}, "look": "their real expression"}},
+         "composition": "a picture that looks different from A's at a glance, the fact in big words", "title": "...", "words": "the fact in a few plain words, ALL CAPS", "frame": {FRAME}, "look": "their real expression",
+         "picture": "{PICTURE}", "faces": {FACES}}},
   "why_click": {{"A": "one honest sentence", "B": "...", "C": "..."}},
   "producer_selection": {{"slot": "A, B or C", "reason": "why this is the strongest supported reason to watch",
     "strongest_alternative": "the strongest other idea from this hearing", "why_not_alternative": "the tradeoff",
@@ -214,10 +237,23 @@ A THEIR WORDS - the defendant's own real line that sounds wrong in a courtroom: 
   mouth open). The title supplies the truth the line runs into. If the defendant never says a usable line, use the
   sharpest real line said TO them (usually Boyd's) and say so in angle.
 B THE CLASH - the most heated real moment between the defendant and Boyd: raised voice, arguing back, pleading,
-  being cut off, someone stepping in. Both faces big, his gesture and her real reaction. The words name the
-  confrontation as drama in plain words a stranger gets instantly, never the charge.
+  being cut off, someone stepping in, or Boyd confronting the lie with the proof. Both faces big, his gesture and
+  her real reaction. The words name the confrontation as drama in plain words a stranger gets instantly, never the
+  charge. If this hearing has no real clash, set B.clash_seen to "{NO_CLASH}" (still fill B's other keys): B is then held
+  and A/C run as a two-way test. A held B is a correct result; a padded one is not (two calm faces won 22% in
+  Nathan's ratings, and "SHE ASKS WHY / HE HAS NO ANSWER" fit any court clip).
 C THE FACT - the one concrete fact or outcome that makes people say "wait, what?" (the age, the deal vs the
-  sentence, the absurd reason). One face, close.
+  sentence, the absurd reason), in a picture that looks different from A's.
+Three different pictures (Nathan: "3 very different thumbnails each time to ab test"): give each slot a picture
+from {", ".join(PICTURES)}, no two slots the same. The same person at the same size twice is one thumbnail with new
+words. If A is the defendant close, C can be Boyd's real reaction to the fact (boyd close), the defendant at a
+different moment shown wider (defendant wide: the podium, the deputies, the cuffs) or the whole courtroom tile.
+Faces that react: for every face you put on a thumbnail, pull a burst of that person's tile around the moment (a
+frame every 0.25-0.5 s across about 8 s), put them side by side in one sheet under {frames_dir}, look at it, and
+pick the frame whose expression is most wrong for the moment. Record each face in "faces", biggest first, with that
+sheet's path. "calm" is an honest answer, but a slot whose main face is calm is held (with both faces at equal size,
+when both are calm): a flat face won 0 of 6 in Nathan's frame test, and a small reacting inset does not rescue it
+(insets won 1 of 12). When the defendant never reacts, the reacting face is often Boyd's - make her the main face.
 What Nathan's 126 rated test thumbnails showed (docs/taste_bank, 2026-10-05) - evidence for choosing, not a template:
 - Words that won: a LIE or denial the viewer can tell is false ("IT WASN'T MINE.", "I DON'T STEAL CARS" from the man
   who stole a car), Boyd calling the lie ("I DON'T BELIEVE YOU."), or the shocking act in plain words with its
@@ -237,9 +273,8 @@ What Nathan's 126 rated test thumbnails showed (docs/taste_bank, 2026-10-05) - e
   down, face hidden in hands, head down, pleading, or flat mid-sentence talking. Single verdicts are noisy (the same
   idea re-rendered flipped yes/no), so these are patterns across cases, not rules about one image.
 Decide from the ranked dramatic moments, not from the charge: each slot's picture is one of the strongest moments
-you found. The three must not share the same main words; each sells a different reason to click. If this hearing
-truly has no heated moment, say so in distinctness and give B the strongest honest tension (Boyd shutting down an
-excuse) - never invent an argument the footage does not show.
+you found. The three must not share the same main words; each sells a different reason to click. Never invent an
+argument the footage does not show.
 For EVERY slot add viewer_promise (what the viewer wants to see resolved or experience, not just the topic)
 and support (a nonempty list of {{"t": source_seconds, "detail": "the verified line, visible event or heard vocal
 change supporting it", "source": "inspected frame/clip path or transcript reference", "kind": "spoken"}}).
@@ -252,7 +287,8 @@ three viewer promises differ. Different wording, colours or faces alone do not m
 case does not support three strong distinct ideas, say that in distinctness; do not invent one to fill a slot.
 Choose each composition to communicate its promise at phone size; why_click explains why it could work.
 Frames: A supplies the defendant at the line + Boyd's reaction (used small or left out if it weakens the line), B
-supplies the defendant at the heated moment (before_frame) + Boyd's real reaction (after_frame), C supplies one face.
+supplies the defendant at the heated moment (before_frame) + Boyd's real reaction (after_frame), C supplies the
+frame for its own picture.
 Add a composition string to each slot describing the fresh arrangement of its real frames and exact text.
 Keep recognizable typography and natural courtroom footage. Do not copy an old winner's composition or expressions.
 {AUDIENCE_EVIDENCE}
@@ -402,6 +438,38 @@ def unsaid_quotes(c: dict, transcript_words: list[str]) -> dict:
     return bad
 
 
+def b_has_no_clash(c: dict) -> bool:
+    """A new plan's B whose writer found no real clash in the hearing (legacy plans have no clash_seen and are not held)."""
+    b = c.get("B") or {}
+    return "clash_seen" in b and (not str(b["clash_seen"] or "").strip()
+                                  or str(b["clash_seen"]).strip().upper().startswith(NO_CLASH))
+
+
+def picture_holds(c: dict) -> dict:
+    """Objective holds from a new plan's pictures, before any image credits: B with no real clash, a slot whose faces
+    are all calm, and a slot that repeats an earlier slot's picture. Legacy plans carry none of these keys.
+    Faces are listed biggest first: a calm main face is not rescued by a reacting inset (insets won 1 of 12 in
+    Nathan's ratings); with two faces at equal size one reacting face carries it (Boyd calling the lie)."""
+    no_clash = ["B"] if b_has_no_clash(c) else []
+
+    def calm(f: dict) -> bool:
+        return str(f.get("expression") or "").strip().lower() == "calm"
+
+    all_calm = [k for k in "ABC" if k not in no_clash and isinstance(c[k].get("faces"), list) and c[k]["faces"]
+                and (all(calm(f) for f in c[k]["faces"]) if picture_of(c[k]) == "both faces"
+                     else calm(c[k]["faces"][0]))]
+    seen, same = {}, {}
+    for k in "ABC":
+        pic = picture_of(c[k]) or str(c[k].get("picture") or "").strip().lower()
+        if k in no_clash or not pic:
+            continue
+        if pic in seen:
+            same[k] = seen[pic]
+        else:
+            seen[pic] = k
+    return {"no_clash": no_clash, "all_calm": all_calm, "same_picture": same}
+
+
 def stranger_check(out: Path, c: dict, critics=None, transcript: Path | None = None) -> dict:
     """Nathan's stranger test on A/B/C, before any image credits: Claude, then Grok cold, each slot keeps the
     lower score (locked_packaging's critic, the same one the Short cover gets). Saved in concepts.json per slot,
@@ -449,6 +517,7 @@ def stranger_check(out: Path, c: dict, critics=None, transcript: Path | None = N
     # small line, unreadable at feed size (2026-10-01). Legibility only - what the words say stays free.
     too_wordy = [k for k in "ABC" if (max(len(str(c["B"].get(x) or "").split()) for x in ("left_label", "right_label"))
                                       > MAX_LABEL_WORDS if k == "B" else len(str(c[k]["words"]).split()) > MAX_WORDS[k])]
+    holds = picture_holds(c)
     # Nathan's verdict outranks the critic: a slot he rejected fails until its words change (2026-10-01, robbery C
     # "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" passed the critic at 7: "C is kinda weak it doesn't make sense")
     # editor_rejected: the same gate for the reviewer's verdict (R65 - only show what you would click), labelled
@@ -463,10 +532,11 @@ def stranger_check(out: Path, c: dict, critics=None, transcript: Path | None = N
         tw = _norm_words(" ".join(w["w"] for w in json.loads(Path(tpath).read_text(encoding="utf-8")).get("words", [])))
         unsaid = unsaid_quotes(c, tw)
     res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "too_long": too_long, "too_wordy": too_wordy, "owner_rejected": owner,
-           "unsaid_quotes": unsaid, "quote_check_ran": quote_check,
+           "unsaid_quotes": unsaid, "quote_check_ran": quote_check, **holds,
            "advisory_low": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN],
            "failed": [k for k in "ABC" if k in judge_first or k in too_long
-                      or k in too_wordy or k in owner or k in unsaid]}
+                      or k in too_wordy or k in owner or k in unsaid
+                      or k in holds["no_clash"] or k in holds["all_calm"] or k in holds["same_picture"]]}
     c["stranger_check"] = res
     (out / "concepts.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
     return res
@@ -498,6 +568,11 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
                   + (f" | the thumbnail has too many words to read on a phone (A at most {MAX_WORDS['A']}, C {MAX_WORDS['C']}, each B label"
                      f" {MAX_LABEL_WORDS}): fewer, bigger words that still say what happened"
                      if k in res.get("too_wordy", []) else "")
+                  + (" | every face on it is calm (a flat face won 0 of 6 in Nathan's frame test): pick a burst frame"
+                     " where the face reacts, or use Boyd's real reaction; record it in faces"
+                     if k in res.get("all_calm", []) else "")
+                  + (f" | it repeats {res['same_picture'][k]}'s picture: give it a different picture ({', '.join(PICTURES)})"
+                     " from real frames" if k in res.get("same_picture", {}) else "")
                   + (f" | THE OWNER REJECTED IT: {res['owner_rejected'][k]}" if k in res.get("owner_rejected", {}) else "")
                   + (f" | these quotes were never said in the hearing: {res['unsaid_quotes'][k]}" if k in res.get("unsaid_quotes", {}) else "")
                   + (f" | FEED TEST: lost to the viral videos (ranked {fn['rank']} of 6); the viewer read it as "
@@ -507,7 +582,8 @@ def _rewrite(review: Path, failed: list[str], res: dict) -> None:
     prompt = f"""The thumbnail concepts in {out / 'concepts.json'} failed the stranger test for {', '.join(failed)}:
 {why}
 Read {out / 'CASE_FILE.md'} and rewrite ONLY those slots in concepts.json - the words (or B's labels) and the title,
-and the frame only if the new words need a different real moment ({FRAME}). Keep each slot's angle and every other
+and the frame only if the new words need a different real moment ({FRAME}) or the problem is the picture or a calm
+face; then update that slot's picture and faces too (a new burst sheet under {out / 'frames_seen'}). Keep each slot's angle and every other
 key as it is, including "stranger_check" and "feed_notes". Do NOT generate images, edit code or post anything.
 Keep each slot's bet (A their words, B the clash, C the fact). The words must BOTH tell a stranger what happened AND hook them
 over viral crime videos - never fall back to a plain label of the charge or sentence.
@@ -543,7 +619,8 @@ def vet(review: Path, want: str = "ABC", critics=None, rounds: int = 0) -> dict:
 
     res = check()
     for _ in range(rounds):
-        failed = [k for k in res["failed"] if k in want]
+        # a B held for having no real clash stays held: a rewrite would have to invent one
+        failed = [k for k in res["failed"] if k in want and k not in res.get("no_clash", [])]
         if not failed:
             break
         _rewrite(review, failed, res)
@@ -563,6 +640,21 @@ def validate_new_concepts(c: dict) -> None:
             raise ValueError(f"new concept {slot}: {issue}")
         if not str(concept.get("composition") or "").strip():
             raise ValueError(f"new concept {slot} needs its own composition")
+        if slot == "B" and not str(concept.get("clash_seen") or "").strip():
+            raise ValueError(f"new concept B needs clash_seen: the verified heated exchange, or {NO_CLASH}")
+        if slot == "B" and b_has_no_clash(c):
+            continue   # held, never generated: no picture plan needed
+        if picture_of(concept) is None:
+            raise ValueError(f"new concept {slot}: picture must be one of {', '.join(PICTURES)}")
+        faces = concept.get("faces")
+        if not isinstance(faces, list) or not faces:
+            raise ValueError(f"new concept {slot} needs faces: every face shown, each picked from a burst of frames")
+        for face in faces:
+            if not isinstance(face, dict) or face.get("expression") not in EXPRESSIONS:
+                raise ValueError(f"new concept {slot}: each face's expression must be one of {', '.join(EXPRESSIONS)}")
+            if not Path(str(face.get("burst") or "")).is_file():
+                raise ValueError(f"new concept {slot}: the burst sheet for {face.get('who')} does not exist "
+                                 f"({face.get('burst')}) - compare real frames before choosing one")
     if producer_choice(c) is None:
         raise ValueError("new concepts need an explicit producer selection and alternative rationale")
 
@@ -574,6 +666,8 @@ def producer_choice(c: dict) -> str | None:
         return None
     if not isinstance(choice, dict) or choice.get("slot") not in ("A", "B", "C"):
         raise ValueError("producer_selection needs an explicit A, B or C slot")
+    if choice["slot"] == "B" and b_has_no_clash(c):
+        raise ValueError("producer_selection cannot be B: B is held because the hearing has no real clash")
     for key in ("reason", "strongest_alternative", "why_not_alternative"):
         if not isinstance(choice.get(key), str) or not choice[key].strip():
             raise ValueError(f"producer_selection is missing {key}")

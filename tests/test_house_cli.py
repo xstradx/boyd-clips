@@ -175,11 +175,11 @@ def test_run_step_raises_with_the_step_named_and_runs_from_the_repo_root(monkeyp
     def fake_run(cmd, **kw):
         seen.update(kw)
         return subprocess.CompletedProcess(cmd, 5)
-    monkeypatch.setattr(house.subprocess, "run", fake_run)
+    monkeypatch.setattr(house, "run_process", fake_run)
     with pytest.raises(house.HouseStepError, match=r"'plan' failed \(exit 5\)"):
         house.run_step("plan", ["python", "x.py"])
     assert seen["cwd"] == str(ROOT)
-    monkeypatch.setattr(house.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(house, "run_process", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0))
     house.run_step("plan", ["python", "x.py"])                              # exit 0: no raise
 
 
@@ -506,7 +506,7 @@ def test_run_step_times_out_and_names_the_step(monkeypatch):
     def fake_run(cmd, **kw):
         assert kw["timeout"] == 5.0
         raise subprocess.TimeoutExpired(cmd, kw["timeout"])
-    monkeypatch.setattr(house.subprocess, "run", fake_run)
+    monkeypatch.setattr(house, "run_process", fake_run)
     with pytest.raises(house.HouseStepError, match=r"'prep' failed \(timed out after 5 s\)") as ei:
         house.run_step("prep", ["python", "x.py"], timeout=5.0)
     assert ei.value.returncode == house.STEP_TIMEOUT_RC

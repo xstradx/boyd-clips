@@ -230,7 +230,7 @@ def _decode(decoder: Any, kind: str, wav: Path) -> tuple[Any, Any]:
 
 def hear_window(section_path: Path, offset_s: float, t0: float, t1: float, model: str = DEFAULT_MODEL,
                 cache_dir: Path | None = None, *, video_id: str | None = None,
-                whisper: Any = None) -> tuple[list[AWord], dict[str, Any]]:
+                whisper: Any = None, cached_only: bool = False) -> tuple[list[AWord], dict[str, Any]]:
     """(words, record) for source seconds [t0, t1] of `section_path` (whose
     time 0 is source second `offset_s`). Cached; `whisper` injects a decoder
     with faster-whisper's transcribe() (tests)."""
@@ -251,6 +251,8 @@ def hear_window(section_path: Path, offset_s: float, t0: float, t1: float, model
         except (OSError, ValueError, KeyError) as exc:
             log.warning("  hearing_asr: cache %s unreadable (%s); hearing again", path.name, exc)
 
+    if cached_only:
+        raise ValueError(f"saved hearing ASR cache is missing or incompatible: {path}")
     started = time.perf_counter()
     if whisper is None:
         decoder, device, kind = _decoder(model)
@@ -418,7 +420,7 @@ def _listen(decoder: Any, kind: str, section_path: Path, offset_s: float, a: flo
 
 
 def repair_window(section_path: Path, offset_s: float, caption_words: Sequence[Any], heard: Sequence[AWord],
-                  hrec: dict[str, Any], model: str = DEFAULT_MODEL, whisper: Any = None
+                  hrec: dict[str, Any], model: str = DEFAULT_MODEL, whisper: Any = None, cached_only: bool = False
                   ) -> tuple[list[AWord], dict[str, Any]]:
     """Listen again where the captions have words and the recogniser heard
     nothing. Whisper's output depends on where its chunks fall: on the nurse
@@ -457,6 +459,8 @@ def repair_window(section_path: Path, offset_s: float, caption_words: Sequence[A
         key = f"{a:.2f}-{b:.2f}"
         listens = cached["slices"].get(key)
         if not isinstance(listens, dict):
+            if cached_only:
+                raise ValueError(f"saved hearing repair cache is missing: {store} [{key}]")
             if decoder is None:
                 decoder, _dev, kind = _decoder(model) if whisper is None else (
                     whisper, None, getattr(whisper, "kind", "batched"))
@@ -492,8 +496,9 @@ def repair_window(section_path: Path, offset_s: float, caption_words: Sequence[A
                                "was": " ".join(h.w for h in old), "heard": " ".join(h.w for h in best)})
     rec["seconds"] = round(time.perf_counter() - started, 2)
     try:
-        store.parent.mkdir(parents=True, exist_ok=True)
-        transcribe.atomic_write_text(store, json.dumps(cached, ensure_ascii=False, indent=0))
+        if not cached_only:
+            store.parent.mkdir(parents=True, exist_ok=True)
+            transcribe.atomic_write_text(store, json.dumps(cached, ensure_ascii=False, indent=0))
     except OSError as exc:
         log.warning("  hearing_asr: repairs not cached (%s)", exc)
     log.info("  hearing_asr: listened again at %d span(s), took %d (%.1fs)",
@@ -623,15 +628,16 @@ def _fixes(words: list[AWord], video_id: str | None, rec: dict[str, Any]) -> tup
 
 def hearing_transcript(transcript: Any, section_path: Path, offset_s: float, t0: float, t1: float,
                        model: str = DEFAULT_MODEL, cache_dir: Path | None = None,
-                       whisper: Any = None) -> tuple[Any, dict[str, Any]]:
+                       whisper: Any = None, cached_only: bool = False) -> tuple[Any, dict[str, Any]]:
     """A copy of `transcript` whose words inside [t0, t1] are heard ones
     (hear_window, repair_window, merge_window). The original transcript is
     not changed.
     Returns (transcript, record); record["used"] False means the captions
     stand for the window and record["reason"] says why."""
     vid = transcript.video_id
-    heard, hrec = hear_window(section_path, offset_s, t0, t1, model, cache_dir, video_id=vid, whisper=whisper)
-    heard, rrec = repair_window(section_path, offset_s, transcript.words, heard, hrec, model, whisper)
+    extra = {"cached_only": True} if cached_only else {}
+    heard, hrec = hear_window(section_path, offset_s, t0, t1, model, cache_dir, video_id=vid, whisper=whisper, **extra)
+    heard, rrec = repair_window(section_path, offset_s, transcript.words, heard, hrec, model, whisper, **extra)
     words, mrec = merge_window(transcript.words, heard, hrec["t0"], hrec["t1"], vid)
     rec = {**{k: v for k, v in hrec.items() if k != "options"}, **mrec, "listened_again": rrec}
     out = transcribe.Transcript(video_id=vid, words=words, cache_path=transcript.cache_path,

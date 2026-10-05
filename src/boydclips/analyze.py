@@ -382,16 +382,12 @@ class Analyzer:
     def short_edit(self, case: dict[str, Any], rows: list[dict[str, Any]], previous_error: str = "",
                    examples: list[str] | None = None) -> dict[str, Any]:
         """The brain's retention edit of the Short: which numbered lines to keep,
-        shown the rival Shorts most similar to this banger as evidence
-        (edit_examples; `examples` overrides the pick, e.g. a held-out eval)."""
-        from . import edit_examples, payoff_editor
+        grounded in this hearing. `examples` supplies optional references for
+        an explicitly requested comparison; production injects none by default."""
+        from . import payoff_editor
         self.prompt_versions["short_edit"] = payoff_editor.EDIT_VERSION
-        banger = case.get("banger") or {}
-        if examples is None:
-            examples = edit_examples.for_banger(banger)
-        if not examples:
-            raise RuntimeError("no worked examples (research/rival_shorts/examples missing or empty) - "
-                               "the example-driven edit cannot run")
+        # References are opt-in for a specific comparison, never mandatory old templates.
+        examples = [] if examples is None else examples
         # the case file first, the rival examples last (payoff_editor.edit_payload)
         payload = payoff_editor.edit_payload(case, rows, examples, previous_error)
         return self._complete("short_edit", payoff_editor.EDIT_VERSION, payoff_editor.EDIT_PROMPT,

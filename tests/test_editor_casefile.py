@@ -234,7 +234,8 @@ def test_the_prompt_cuts_from_the_case_file_and_keeps_examples_as_evidence_only(
     p = editor.EDIT_PROMPT
     assert editor.EDIT_VERSION != "brain-edit-2026-09-29-v20-storybeforehook"
     assert "`case_file`" in p and "Cut from that" in p
-    assert f"{HOOK_A[:-1]}" in p and "You are extremely" in p and "never just the first" in p
+    assert "verified visual moment" in p and "whole thought" in " ".join(p.split()) and "surrounding dialogue" in p
+    assert "You are extremely high today" not in p and "nurse Short" not in p
     assert "KEEPS THE CATCH" in p and "KEEPS THE CONSEQUENCE" in p and "loops into the hook" in p
     # the rival examples come after everything that decides the cut, as evidence only
     assert p.index("`examples`") > p.index("`case_file`") > -1
