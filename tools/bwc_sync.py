@@ -139,7 +139,13 @@ def _xcorr_full(a, b):
 
 
 def pair_offset(fa, fb, hop=HOP, sr=SR, min_overlap=0.30):
-    """-> (offset_seconds, z, papr). Positive offset means B starts LATER than
+    """-> (offset_seconds, z, papr). See pair_match() for the peak Pearson r."""
+    off, z, papr, _ = pair_match(fa, fb, hop, sr, min_overlap)
+    return off, z, papr
+
+
+def pair_match(fa, fb, hop=HOP, sr=SR, min_overlap=0.30):
+    """-> (offset_seconds, z, papr, peak_r). Positive offset means B starts LATER than
     A, i.e. B must be delayed by `offset` to line up with A.
 
     TWO CORRECTIONS THE SELFTEST FORCED, both of which silently produced
@@ -163,7 +169,7 @@ def pair_offset(fa, fb, hop=HOP, sr=SR, min_overlap=0.30):
        agreement.
     """
     if len(fa) < 8 or len(fb) < 8:
-        return None, 0.0, 0.0
+        return None, 0.0, 0.0, 0.0
     c = _xcorr_full(fa, fb)
     lags = np.arange(-(len(fb) - 1), len(fa))
     # Overlap must be counted in LIVE frames, not total frames. Silence is
@@ -177,7 +183,7 @@ def pair_offset(fa, fb, hop=HOP, sr=SR, min_overlap=0.30):
     need = max(8.0, min_overlap * min(la.sum(), lb.sum()))
     valid = ov >= need
     if not valid.any():
-        return None, 0.0, 0.0
+        return None, 0.0, 0.0, 0.0
     # EXACT PEARSON PER LAG. Dividing the raw correlation by the overlap count
     # gives a mean product, which systematically rewards SHORT overlaps: with
     # that normalisation a known 5.00 s offset scored best at lag +17.10 s,
@@ -207,7 +213,7 @@ def pair_offset(fa, fb, hop=HOP, sr=SR, min_overlap=0.30):
         floor = 0.25 * ov
         valid = valid & (va > floor) & (vb > floor) & np.isfinite(cn)
     if not valid.any():
-        return None, 0.0, 0.0
+        return None, 0.0, 0.0, 0.0
     cn = np.where(valid, cn, 0.0)
     v = np.abs(cn[valid])
     k = int(np.argmax(np.abs(np.where(valid, cn, 0.0))))
@@ -226,7 +232,7 @@ def pair_offset(fa, fb, hop=HOP, sr=SR, min_overlap=0.30):
     # footage came out reversed. It was caught only by OCRing the burned-in
     # Axon clock (tools/verify_stamp.py, now a gate): magnitudes were exact to
     # under a second, every start time reversed.
-    return lags[k] * hop / float(sr), float(z), float(papr)
+    return lags[k] * hop / float(sr), float(z), float(papr), float(peak)
 
 
 # ------------------------------------------------------------------ graph

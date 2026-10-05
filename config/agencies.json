@@ -60,7 +60,8 @@
    "patterns": [
     "critical incident(?: summary)?\\s*[:\\-]\\s*(?P<loc>.+?)$",
     "critical incident summary\\s+(?P<loc>.+?)$",
-    "^(?P<loc>[^:]+?)\\s*:\\s*critical incident\\s*$"
+    "^(?P<loc>[^:]+?)\\s*:\\s*critical incident\\s*$",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|dash ?cam|video release|press conference|media briefing|news briefing).*)$"
    ],
    "channel_id": "UCYnpt7m1D7RVGX3xS9lJrmA",
    "expect_unparsed": 0.65
@@ -88,7 +89,10 @@
    "patterns": [
     "critical incident briefing:\\s*(?:officer[- ]involved shooting|use of force)[,:\\s-]*(?P<loc>.+?)$",
     "critical incident briefing:\\s*(?P<loc>.+?officer[- ]involved.*?)$",
-    "critical incident briefing:\\s*(?P<loc>.+?)$"
+    "critical incident briefing:\\s*(?P<loc>.+?)$",
+    "^(?P<officer>second angle|news conference \\d)\\s*-\\s*(?P<loc>berkeley officer-involved shooting)",
+    "^(?P<loc>berkeley officer-involved shooting)",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|dash ?cam|video release|press conference|media briefing|news briefing).*)$"
    ],
    "channel_id": "UCedDHcqSgiaOk4J0vkAC5LQ",
    "expect_unparsed": 0.97
@@ -98,13 +102,25 @@
    "url": "https://www.youtube.com/@slcpd/videos",
    "per_officer": true,
    "enabled": true,
-   "note": "106 relevant of 294. 'SLCPD Releases Body-Worn Camera Footage from <Month DD, YYYY>, OICI...' repeated IDENTICALLY up to 5x per incident - these ARE separate officer angles, but the officer is not named in the title. Second confirmed multi-angle source after HPD. Angle identity must come from the video, not the title. Widened 2026-09-03: accepts 'from' OR 'in' before the date and 'OICI' OR spelled-out 'Officer Involved Shooting'. 911-call releases are intentionally NOT parsed - a 911 call is a different medium, not a camera angle.",
+   "note": "106 relevant of 294. 'SLCPD Releases Body-Worn Camera Footage from <Month DD, YYYY>, OICI...' repeated IDENTICALLY up to 5x per incident - these ARE separate officer angles, but the officer is not named in the title. Second confirmed multi-angle source after HPD. Angle identity must come from the video, not the title. Widened 2026-09-03: accepts 'from' OR 'in' before the date and 'OICI' OR spelled-out 'Officer Involved Shooting'. 911-call releases are intentionally NOT parsed - a 911 call is a different medium, not a camera angle. 2026-09-28: keyed by DATE only (loc text differs between the BWC and 911 titles of one incident); undated identical titles grouped as CONSECUTIVE runs via run_patterns (tools/incidents.py parse_all).",
    "patterns": [
-    "body[- ]worn[- ]?camera footage (?:from|in) (?P<date>[A-Z][a-z]+ \\d{1,2},? \\d{4})[,\\s]*(?P<loc>(?:oici|officer[- ]involved).*?)$",
-    "body[- ]worn[- ]?camera (?:footage )?.*?(?P<date>[A-Z][a-z]+ \\d{1,2},? \\d{4})[,\\s]*(?P<loc>(?:oici|officer[- ]involved).*?)$"
+    "(?:body[- ]worn[- ]?camera(?:[- ](?:footage|videos?))?|bwc videos?)\\s+(?:from|in)\\s+(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})",
+    "(?P<officer>9-?1-?1 ?calls?)\\s+from\\s+(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})",
+    "bwc videos from (?P<date>[A-Z][a-z]+ \\d{4}) (?P<loc>death investigation)",
+    "(?P<officer>drone footage)\\s*[-–—]\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})",
+    "video release (?P<loc>\\d{2}-\\d{3,7})",
+    "^(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})\\s+officer[- ]involved critical incident",
+    "^(?P<loc>.*(?:critical incident|body[- ]?worn|body camera|oici).*)$"
    ],
    "angles_share_title": true,
-   "expect_unparsed": 0.7
+   "expect_unparsed": 0.7,
+   "run_patterns": [
+    "releases? body[- ]worn[- ]?(?:camera[- ]?)?(?:footage|videos?)",
+    "releases 9-1-1 calls?",
+    "invokes oici protocol",
+    "body[- ]worn[- ]?camera (?:footage|video)",
+    "9-?1-?1 calls?"
+   ]
   },
   "lvmpd": {
    "name": "Las Vegas Metropolitan Police",
@@ -115,7 +131,12 @@
    "patterns": [
     "ois\\s*#\\s*(?P<loc>\\d+)\\s+of\\s+(?P<date>\\d{4})",
     "investigates (?P<loc>\\d+)(?:st|nd|rd|th) (?:officer[- ]involved shooting|ois) of (?P<date>\\d{4})",
-    "ois\\s*#?\\s*(?P<loc>\\d+)\\s+for\\s+(?P<date>\\d{4})"
+    "ois\\s*#?\\s*(?P<loc>\\d+)\\s+for\\s+(?P<date>\\d{4})",
+    "(?:ois|officer[- ]involved[- ]shooting)\\s*#?\\s*(?P<loc>\\d+)(?:st|nd|rd|th)?\\s*(?:for|of|in|-)?\\s*(?P<date>\\d{4})",
+    "investigates (?P<loc>\\d+)(?:st|nd|rd|th)? (?:ois|officer[- ]involved[- ]shooting) (?:of|in) (?P<date>\\d{4})",
+    "ois (?P<loc>\\d+)(?:st|nd|rd|th) of (?P<date>\\d{4})",
+    "ois\\s*#\\s*(?P<loc>\\d+)\\s.*?(?P<date>\\d{1,2}/\\d{1,2}/\\d{2,4})",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|dash ?cam|video release|press conference|media briefing|news briefing).*)$"
    ],
    "channel_id": "UC_x5qmiVMZYVkQpsrFpujfw",
    "expect_unparsed": 0.8
@@ -153,10 +174,131 @@
    "enabled": true,
    "note": "20 relevant of 2986 - ATXN is the whole city channel so a huge unparsed fraction is EXPECTED here and is not a registry error. Also posts a Spanish ('- Espanol') duplicate of each briefing.",
    "patterns": [
-    "critical incident (?:community )?briefing[:\\s]*[-–—]?\\s*(?P<date>[A-Z][a-z]+ \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})\\s*[-–—]\\s*(?P<loc>.+?)$"
+    "critical incident (?:community )?briefing[:\\s]*[-–—]?\\s*(?P<date>[A-Z][a-z]+ \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})\\s*[-–—]\\s*(?P<loc>.+?)$",
+    "critical incident (?:community )?briefing\\s*[-:]\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? ?\\d{4})\\s*$",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|dash ?cam|video release|press conference|media briefing|news briefing).*)$"
    ],
    "variant_suffix": "\\s*-\\s*Espa(?:n|\\u00f1)ol\\s*$",
    "expect_unparsed": 0.995
+  },
+  "aurora": {
+   "name": "Aurora Police (Colorado)",
+   "url": "https://www.youtube.com/channel/UCWu-Puzkp8hv9eSpnWkNxjA/videos",
+   "channel_id": "UCWu-Puzkp8hv9eSpnWkNxjA",
+   "per_officer": true,
+   "enabled": true,
+   "note": "Added 2026-09-28 by footage_finder work. 488 videos. Colorado C.R.S. 24-31-902 agency. Posts SEVERAL videos per incident: 'Officer-Involved Shooting June 1, 2023 Additional Video 1..5' plus 'Body-Camera Footage - Officer-Involved Shooting on June 1, 2023'. Separators include hyphen, double hyphen and a mis-encoded dash (U+FFFD).",
+   "patterns": [
+    "officer[- ]involved shooting (?:on )?(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})\\s+(?P<officer>additional video \\d+)",
+    "body[- ]camera footage\\s*[-–—�]+\\s*(?P<loc>officer[- ]involved shooting) on (?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})",
+    "critical incident (?:briefing|video)\\s*[:\\-–—�]+\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})",
+    "body camera footage from officer involved shooting\\s*-\\s*(?P<loc>.+?)\\s+(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})",
+    "(?:OIS|officer[- ]involved[- ]shooting)\\s+(?:at|in the)\\s+(?P<loc>.+?)\\s+(?P<officer>911 call #\\d+)\\s*$",
+    "(?:radio traffic from|press conference[:\\s-]*(?:regarding the )?)\\s*(?:OIS|officer[- ]involved shooting)\\s+(?:at|in the)\\s+(?P<loc>.+?)\\.?\\s*$",
+    "(?:OIS|officer[- ]involved[- ]shooting)\\s*(?:-|on)?\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})",
+    "(?:OIS)\\s+in the\\s+(?P<loc>.+?)\\s+(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})",
+    "(?P<loc>in-custody death)",
+    "^(?P<loc>.*(?:body ?cam|body[- ]camera|body worn|press conference|media briefing|critical incident|radio transmission|911 call).*)$"
+   ],
+   "expect_unparsed": 0.95
+  },
+  "cspd": {
+   "name": "Colorado Springs Police Department",
+   "url": "https://www.youtube.com/channel/UC6547e-x50KWl7FGnr9-fVg/videos",
+   "channel_id": "UC6547e-x50KWl7FGnr9-fVg",
+   "per_officer": false,
+   "enabled": true,
+   "note": "Added 2026-09-28. 133 videos. 'Significant Event Briefing[ Video]: <kind>, <date>' / 'Significant Event: <kind> on <date>'. One combined briefing per incident - single angle.",
+   "patterns": [
+    "significant event(?: briefing)?(?: video)?:?\\s*(?:(?P<loc>[^,]+?),\\s*|(?P<loc2>.+?) on\\s+)?(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2}(?:st|nd|rd|th)?,? \\d{4})",
+    "^(?P<loc>.*(?:body[- ]worn|body ?cam|press conference|critical incident).*)$"
+   ],
+   "expect_unparsed": 0.9
+  },
+  "dcmpd": {
+   "name": "DC Metropolitan Police Department",
+   "url": "https://www.youtube.com/channel/UC7GY6TMThbQJqeorxApNw3A/videos",
+   "channel_id": "UC7GY6TMThbQJqeorxApNw3A",
+   "per_officer": true,
+   "enabled": true,
+   "note": "Added 2026-09-28. 6,764 videos, ~62 incident releases. PER-OFFICER: '<kind>, <m/d/yy>, <block>, Involved Officer 1 BWC Redacted' / '// IO2 Redacted BWC' / 'Witness Officer BWC'. One incident's date is spelled several ways; incidents.norm_date() unifies them.",
+   "patterns": [
+    "(?P<date>\\d{1,2}/\\d{1,2}/\\d{2,4}).*?(?://\\s*|,\\s*)(?P<officer>(?:involved|witness) officer ?\\d*|IO ?\\d+|WO ?\\d*)\\s*(?:redacted\\s*)?bwc",
+    "^(?P<officer>redacted bwc video):.*?(?P<date>\\d{1,2}/\\d{1,2}/\\d{2,4})",
+    "community briefing:.*?(?P<date>\\d{1,2}/\\d{1,2}/\\d{2,4})",
+    "community briefing:.*?(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*\\d{4})",
+    "(?P<date>\\d{1,2}/\\d{1,2}/\\d{2,4})",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|\\bbwc\\b|dash ?cam|video release|press conference|media briefing|community briefing).*)$"
+   ],
+   "expect_unparsed": 0.99
+  },
+  "sparks": {
+   "name": "Sparks Police (Nevada)",
+   "url": "https://www.youtube.com/channel/UCA6hBzHD03zYBmZQId1bVxA/videos",
+   "channel_id": "UCA6hBzHD03zYBmZQId1bVxA",
+   "per_officer": true,
+   "enabled": true,
+   "note": "Added 2026-09-28. PER-OFFICER: '<place> OIS Officer 1 BWC', '<place> OIS CICB Officer 2 Body Worn Camera', '<place> OIS CICB'. Undated; place is the key.",
+   "patterns": [
+    "^(?P<loc>.+?)\\s+OIS\\b.*?(?P<officer>officer \\d+)",
+    "^(?P<loc>.+?)\\s+OIS\\b",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|\\bbwc\\b|dash ?cam|video release|press conference|media briefing|community briefing).*)$"
+   ],
+   "expect_unparsed": 0.6
+  },
+  "anchorage": {
+   "name": "Anchorage Police Department",
+   "url": "https://www.youtube.com/channel/UCYmo67-J81Ntn3PsF8h1HkQ/videos",
+   "channel_id": "UCYmo67-J81Ntn3PsF8h1HkQ",
+   "per_officer": true,
+   "enabled": true,
+   "note": "Added 2026-09-28. 'Critical Incident Body Cam: <date> (OIS 1 of 3)', 'Critical Incident Summary - <date>', 'OIS Press Conference <date>'.",
+   "patterns": [
+    "critical incident body cam:\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*\\d{4})(?:\\s*\\((?P<officer>ois \\d+ of \\d+)\\))?",
+    "critical incident summary\\s*-\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*\\d{4})",
+    "ois (?:press conference|statement):?\\s*(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*\\d{4})",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|\\bbwc\\b|dash ?cam|video release|press conference|media briefing|community briefing).*)$"
+   ],
+   "expect_unparsed": 0.6
+  },
+  "riverside": {
+   "name": "Riverside County Sheriff",
+   "url": "https://www.youtube.com/channel/UCVt0YK8fknXqLL6LD-1pt8w/videos",
+   "channel_id": "UCVt0YK8fknXqLL6LD-1pt8w",
+   "per_officer": false,
+   "enabled": true,
+   "note": "Added 2026-09-28. 'Critical Incident Video MM-DD-YYYY' - one combined video per incident.",
+   "patterns": [
+    "critical incident video\\s+(?P<date>\\d{1,2}-\\d{1,2}-\\d{4})",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|\\bbwc\\b|dash ?cam|video release|press conference|media briefing|community briefing).*)$"
+   ],
+   "expect_unparsed": 0.7
+  },
+  "lasd": {
+   "name": "Los Angeles County Sheriff's Department",
+   "url": "https://www.youtube.com/channel/UClrCXRurpUlzY7gt7AUJPSw/videos",
+   "channel_id": "UClrCXRurpUlzY7gt7AUJPSw",
+   "per_officer": false,
+   "enabled": true,
+   "note": "Added 2026-09-28. 'Critical Incident Briefing - <station>, MM/DD/YY'. One briefing per incident.",
+   "patterns": [
+    "critical incident (?:briefing|video)\\s*-\\s*(?P<loc>.+?),\\s*(?P<date>\\d{1,2}/\\d{1,2}/\\d{2,4})",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|\\bbwc\\b|dash ?cam|video release|press conference|media briefing|community briefing).*)$"
+   ],
+   "expect_unparsed": 0.85
+  },
+  "detroit": {
+   "name": "Detroit Police Department",
+   "url": "https://www.youtube.com/channel/UCY9iSE2u_lwWRmPAUYxWFtw/videos",
+   "channel_id": "UCY9iSE2u_lwWRmPAUYxWFtw",
+   "per_officer": false,
+   "enabled": true,
+   "note": "Added 2026-09-28. 'Critical Incident Community Briefing - <cross streets>[ - <date>]'. One briefing per incident.",
+   "patterns": [
+    "critical incident community briefing\\s*[-–—�]+\\s*(?P<loc>.+?)(?:\\s*[-–—�,]+\\s*(?:[A-Z][a-z]+day,?\\s*)?(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s*\\d{4}))?\\s*$",
+    "^(?P<loc>.*(?:critical incident|officer[- ]involved|\\bois\\b|body[- ]?worn|bodycam|body cam|\\bbwc\\b|dash ?cam|video release|press conference|media briefing|community briefing).*)$"
+   ],
+   "expect_unparsed": 0.95
   }
  }
 }

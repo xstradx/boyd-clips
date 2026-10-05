@@ -1,0 +1,223 @@
+{
+ "_readme": "Built by tools/footage_finder.py from https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Police-Department/Publicly-Released-Recordings",
+ "fetched": "2026-09-28",
+ "incidents": [
+  {
+   "date": "2020-06-22",
+   "label": "E. 35th Place & Sable Street - Officer-Involved Shooting",
+   "folder": "1wGi9xBLLSYhB1ZHvyv9qry6vyiBShF0v",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "2020-08-30",
+   "label": "100 block E. Colfax Avenue - Arrest",
+   "folder": "1LyHeLLsdITDjrlfa99yMyNAg_hT71pR0",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2021-01-08",
+   "label": "700 block N. Vrain Street - Arrest",
+   "folder": "1jydsQ4m5VWSUx-sNm8tC3XA_QqcIfQX8",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2021-03-08",
+   "label": "1499 N. Broadway Street - Arrest",
+   "folder": "1mJ6V2_QZjRH08PFigeENeYbVrjO7xeM-",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "",
+   "label": "4/6/2021 - 9200 E. Mansfield Avenue - Warrant Arrest",
+   "folder": "1vZHJpxQVaSG-dZmv40HtqDgj0neA09A4",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2021-05-30",
+   "label": "S. Platte River Drive & W. Alameda Avenue - Officer-Involved Shooting",
+   "folder": "15Vk2B16bBJbOD8vmSyPrvg53oNCOaXIK",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "",
+   "label": "6/5/2021 - 500 Block N. Kalamath Street - Aggravated Assault Contact",
+   "folder": "1KWV6KANZMAQq5_-bY0XYvsgSeFdeIH2T",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2021-06-13",
+   "label": "E. Colfax Avenue & N. Yosemite Street - Officer-Involved Shooting",
+   "folder": "1v2CUsG41eWl7oUug9uDA5PyZEgX5GTE_",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "",
+   "label": "11/4/2021 - 4411 Peoria Street - Nature Unknown",
+   "folder": "1p76v63qpqGR2--VLhEw4Sgi82hM5WfqU",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2021-12-08",
+   "label": "7700 W. Quincy Avenue - Contact",
+   "folder": "1S8hz1B9VKH8Tmy9gw1-YJR_BFzGIX82C",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2022-01-04",
+   "label": "5300 block N. Worchester St - Search Warrant",
+   "folder": "1wyF9Z6eql6oxge1RxOURnRnpjT5MzaHP",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2022-02-25",
+   "label": "8700 Pe\u00f1a Boulevard - Trespass",
+   "folder": "11bXB8oPuzgV8fs5AUwCU-21iT59pw3Lx",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2022-03-02",
+   "label": "E. Yale Avenue & S. Colorado Boulevard - Officer-Involved Shooting",
+   "folder": "1kXIohCDz_y8hxy-dYYaM2g4w8EnrTCq7",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "2022-05-05",
+   "label": "1100 block N. Xenia St - Homicide",
+   "folder": "1KzqTW7x1a8dvfH9XIV2eLX5HnrHtn5Ns",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "2022-07-17",
+   "label": "20th Street and Larimer Street - Officer-Involved Shooting",
+   "folder": "12V6Zq68N9Wie7SkIQS0Lk7Yv-qUXsoo-",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "2023-05-08",
+   "label": "2300 block W. Cedar Ave - Officer-Involved Shooting",
+   "folder": "1Q3_31Gs_zwk86xYehZcwXcA1sjshFhH-",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "2023-07-24",
+   "label": "12900 block E. Elk Place - Warrant",
+   "folder": "1JOXuJm3ZdYxF40ZKc3eD-Z5k2Xxq89K-",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2023-10-05",
+   "label": "850 block S. Knox Ct. - Auto Theft-Injury",
+   "folder": "1pGI0UdUE6bNfkBy2TLwzR7KHs9iYIgCw",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "",
+   "label": "10/22/2023 - 600 Block S. Quitman Street - Warrant",
+   "folder": "1pHAMpR7dwBFmB9E8AEk-ZUnmwqmQK-gF",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2024-01-01",
+   "label": "2500 South Zenobia Street - Homicide",
+   "folder": "1GJTSMnCq32n_BihJXpgiT4IvXAAiBteO",
+   "graphic": true,
+   "ordinary": false
+  },
+  {
+   "date": "2024-04-30",
+   "label": "500 block N. Raritan Way - Trespass",
+   "folder": "1ptoMHudctBIM2-iHpNvqcG1g3wF2pd1O",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2024-09-01",
+   "label": "20th Street and Larimer Street - Arrest",
+   "folder": "1-KWnPPLL4ZSrnR38szmmDvOXkw8azO0r",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "",
+   "label": "3/14/25 - 2500 Block 15th Street - Vehicle Search",
+   "folder": "1zaHFLviD-N1pL-lw5EMrL92Mroqak4Mk",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "",
+   "label": "3/28/2025 - 701 S Franklin St - Trespass",
+   "folder": "1KADxcz3ksdGbWAB0pLQ3kHKhNgKeahUj",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2025-05-22",
+   "label": "1500 Block N Downing St - Arrest",
+   "folder": "1zLZfmTqsR-rvB4nERN_JblOqf8prrhba",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2025-06-14",
+   "label": "W Colfax Ave and N Bannock St - Protest",
+   "folder": "1X71ivAasxIoHxan63KYYjPe3bmC6Ql7r",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2025-08-19",
+   "label": "4700 Block North Tower Road - Arrest",
+   "folder": "1fYT9MY_xiC8Y9c-UwzhMiV1Ndn7SYwxG",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2025-08-23",
+   "label": "200 S Julian Street - Traffic Stop",
+   "folder": "12nglva7Pn3zkRv-wQeqMNI58k_62hc73",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2025-10-17",
+   "label": "3300 Block N Jasmine St - Arrest",
+   "folder": "1GTfH-Tc18avK7DFDtpatZ3JRrXcvBSye",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2026-01-10",
+   "label": "16th and Stout - Obstruction",
+   "folder": "187oPq1ieEvM1pTJEUNuqvaBjGcykvBMD",
+   "graphic": false,
+   "ordinary": true
+  },
+  {
+   "date": "2026-03-03",
+   "label": "8000 Block E 11th - Theft",
+   "folder": "1-cv9r6OlH8JublG7MvX8Y9ADnrBfWKdB",
+   "graphic": false,
+   "ordinary": true
+  }
+ ]
+}

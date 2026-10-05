@@ -165,12 +165,35 @@ def parse_title(title, patterns):
     return None
 
 
+_MONTHS = {m: i for i, m in enumerate(
+    "jan feb mar apr may jun jul aug sep oct nov dec".split(), 1)}
+
+
+def norm_date(s):
+    """Any of the date spellings agencies use -> YYYY-MM-DD, else the input.
+    DC MPD writes ONE incident as '9/6/2026', '6/24/26' and 'November 17,
+    2025' across its angle titles; keyed raw, those angles would split."""
+    t = (s or "").strip()
+    m = re.match(r"^(\d{4})[-\s](\d{1,2})[-\s](\d{1,2})$", t)
+    if m:
+        return "%s-%02d-%02d" % (m.group(1), int(m.group(2)), int(m.group(3)))
+    m = re.match(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{2}|\d{4})$", t)
+    if m:
+        y = int(m.group(3))
+        y = y + 2000 if y < 100 else y
+        return "%d-%02d-%02d" % (y, int(m.group(1)), int(m.group(2)))
+    m = re.match(r"^([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})$", t)
+    if m and m.group(1).lower() in _MONTHS:
+        return "%s-%02d-%02d" % (m.group(3), _MONTHS[m.group(1).lower()], int(m.group(2)))
+    return t
+
+
 def incident_key(agency, parsed):
     """The grouping key. Location is normalised so '4100 Westheimer' and
     '4100  westheimer.' land together."""
     loc = re.sub(r"[^a-z0-9 ]+", " ", parsed["loc"].lower())
     loc = re.sub(r"\s+", " ", loc).strip()
-    return "%s|%s|%s" % (agency, parsed["date"], loc)
+    return "%s|%s|%s" % (agency, norm_date(parsed["date"]), loc)
 
 
 def strip_variants(title, ag):
@@ -186,6 +209,53 @@ def strip_variants(title, ag):
         if pat:
             t = re.sub(pat, "", t, flags=re.I)
     return t.strip()
+
+
+def run_family(title, ag):
+    """-> a family string when `title` is one of the agency's UNDATED
+    run-titles, else None. SLCPD posts every angle of an incident back to back
+    under one identical, undated title ('SLCPD Releases Body-Worn Camera
+    Footage in Officer Involved Critical Incident' x6), and the same title
+    recurs for a different incident months later. Grouping identical titles
+    would weld those incidents together; grouping CONSECUTIVE uploads does
+    not. The family drops the footage-kind words so a run's '...Releases 9-1-1
+    Calls' joins the '...Releases Body-Worn Camera Footage' beside it."""
+    for pat in ag.get("run_patterns") or []:
+        if re.search(pat, title, re.I):
+            fam = re.sub(r"body[- ]worn(?:[- ]camera)?(?: footage| video)?|9-?1-?1 calls?|bwc(?: videos?)?",
+                         "", title, flags=re.I)
+            return re.sub(r"[^a-z]+", " ", fam.lower()).strip()
+    return None
+
+
+RUN_GAP = 1   # one unrelated upload may sit inside a run (measured: SLCPD idx 65)
+
+
+def parse_all(key, ag, videos):
+    """-> [(video, base_title, parsed_or_None)], in channel order. Parsed by
+    the agency's patterns first; undated run-titles get a run key."""
+    pats = ag.get("patterns") or []
+    out, run_id, run_fam, gap = [], None, None, 0
+    for v in videos:
+        base = strip_variants(v["title"], ag)
+        p = parse_title(base, pats)
+        if p and not p["date"] and p["loc"] == base.strip(" -–—.,")                 and run_family(base, ag) is not None:
+            # a catch-all "whole title" parse carries no identity; for a
+            # run-title the upload order is the identity, so the run wins
+            p = None
+        if p is None:
+            fam = run_family(base, ag)
+            if fam is not None:
+                if fam != run_fam or run_id is None:
+                    run_id, run_fam = v["id"], fam
+                gap = 0
+                p = {"date": "", "loc": "run %s" % run_id, "officer": None}
+            else:
+                gap += 1
+                if gap > RUN_GAP:
+                    run_id, run_fam = None, None
+        out.append((v, base, p))
+    return out
 
 
 def group(agency_keys=None, min_angles=MIN_ANGLES, path=AGENCIES):
@@ -205,11 +275,8 @@ def group(agency_keys=None, min_angles=MIN_ANGLES, path=AGENCIES):
         data = load_cached(key)
         if not data:
             continue
-        pats = ag.get("patterns") or []
         shared = bool(ag.get("angles_share_title"))
-        for v in data["videos"]:
-            base = strip_variants(v["title"], ag)
-            p = parse_title(base, pats)
+        for v, base, p in parse_all(key, ag, data["videos"]):
             if not p:
                 unparsed.append({"agency": key, "title": v["title"], "id": v["id"]})
                 continue
@@ -421,6 +488,13 @@ def selftest():
     t(incident_key("hpd", a) != incident_key("hpd", d),
       "KNOWN-BAD CONTROL: same date, different address does NOT group")
 
+    print("norm_date - one incident, three spellings")
+    t(norm_date("9/6/2026") == norm_date("September 6, 2026") == "2026-09-06", "m/d/yyyy == Month d, yyyy")
+    t(norm_date("6/24/26") == "2026-06-24", "two-digit year")
+    t(norm_date("Sept. 18, 2025") == "2025-09-18", "'Sept.' abbreviation")
+    t(norm_date("2026-08-08") == "2026-08-08", "ISO unchanged (HPD keys stable)")
+    t(norm_date("August 2024") == "August 2024", "KNOWN-BAD: a month-only date is left as-is, not guessed")
+
     print("strip_variants - a republication is not a second camera")
     sapd = {"variant_prefix": r"^\s*RAW\s+"}
     a = strip_variants("RAW San Antonio Police Critical Incident Video Release: 600 Aurora Ave", sapd)
@@ -433,6 +507,26 @@ def selftest():
     t(strip_variants("HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Leon", {}) ==
       "HPD Critical Incident - 2026-08-08 at 8820 Westheimer - Leon",
       "an agency with no variant rules is left untouched")
+
+    print("run grouping - consecutive undated uploads, never across time")
+    slc = {"angles_share_title": True, "patterns": [],
+           "run_patterns": [r"releases body-worn camera footage in officer involved", r"invokes oici protocol"]}
+    T = "SLCPD Releases Body-Worn Camera Footage in Officer Involved Critical Incident"
+    vids = [{"id": "a", "title": T}, {"id": "b", "title": T}, {"id": "x", "title": "Chief update"},
+            {"id": "y", "title": "Bike safety"}, {"id": "c", "title": T},
+            {"id": "d", "title": "SLCPD Invokes OICI Protocol, Releases Body-Worn Camera Footage"},
+            {"id": "e", "title": "SLCPD Invokes OICI Protocol, Releases 9-1-1 Calls"},
+            {"id": "z", "title": "Car burglaries"},
+            {"id": "f", "title": "SLCPD Invokes OICI Protocol, Releases Body-Worn Camera Footage"}]
+    keys = {v["id"]: (p and incident_key("slcpd", p)) for v, _, p in parse_all("slcpd", slc, vids)}
+    t(keys["a"] == keys["b"], "back-to-back identical titles share one incident")
+    t(keys["c"] != keys["a"], "KNOWN-BAD: the same title after a 2-upload gap is a DIFFERENT incident")
+    t(keys["d"] == keys["e"] == keys["f"], "a run's 911 upload and a 1-upload gap stay in the run")
+    t(keys["x"] is None, "unrelated uploads stay unparsed")
+    slc2 = dict(slc, patterns=[r"^(?P<loc>.*critical incident.*)$"])
+    k2 = {v["id"]: (p and incident_key("slcpd", p)) for v, _, p in parse_all("slcpd", slc2, vids)}
+    t(k2["a"] == k2["b"] and k2["c"] != k2["a"],
+      "KNOWN-BAD: a catch-all whole-title pattern does not override run grouping")
 
     print("flags")
     t(bool(_GRAPHIC.search("Officer Involved Shooting at 100 Main")), "shooting flagged graphic")

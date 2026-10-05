@@ -11,6 +11,81 @@ the niche does the multi-angle part — PoliceActivity chapters angles
 
 ---
 
+## 2026-09-28 (after v1) — v1 was dull; pick for ACTION, and the action is age-gated
+
+Nathan on v1: *"nothing crazy reaklly happeend tho"*. Correct: it was picked for 9 angles; the footage is a close-up ground struggle. Lesson saved as memory `bodycam-pick-for-action-not-angles`.
+
+New `tools/incident_demand.py` (`INCIDENT_DEMAND_SELFTEST_OK`): for each multi-angle agency incident, searches YouTube for other channels' versions (city + month/street must both match), keeps the most-viewed title = what happened + proven interest. Ran on 94 incidents → `data/finder/demand.json`. Best action candidates: HPD Aspen Meadow 2025-08-10 (9 angles; 15-min chase ends with suspect holding handgun + rifle), HPD Buxley 2025-05-07 (4 angles; man in body armour shoots at police; 178K-view reupload), HPD Mykawa 2025-07-17 (sergeant shot), Anchorage 2026-06-16 ("trauma plate stopped it, then he fired back"), SLCPD 2025-10-29 (rock thrower + 911).
+
+**Blocker, measured:** every one of those is AGE-RESTRICTED on YouTube ("Sign in to confirm your age") — HPD, Anchorage and the SLCPD 2025 set alike. The dramatic incidents are exactly the gated ones; that is why the reupload channels exist. Downloading needs a signed-in, age-verified account's cookies. Not using Nathan's channel account without his say-so (bulk downloads could flag it). Non-gated fallback: Denver Drive (e.g. 2026-03-03 E 11th "wrong door", 4 cams) — tamer, and Drive has per-file quota.
+
+## 2026-09-28 (cut) — first multi-angle cut rendered: SLCPD 2022-08-14, v1 (Ready locally, not uploaded)
+
+Nathan: *"okay cut it then"*. File: `D:/Boyd Clips/bodycam/slcpd_20220814/SLCPD_20220814_multiangle_v1.mp4` — 5:15, 1920x1080/30, -14.5 LUFS, true peak -1.8 dBTP (master_audio MASTER_OK). Plan: `cut_plan.json` beside it.
+
+**Content warning I missed when recommending it:** the man (Nykon Brandon, 35, per SLCPD release) DIED — officers gave Narcan/CPR; notified of death 4:16 p.m. The finder's graphic flag never fired because no title says "death". The cut ends at 3:25 p.m. (custody, "we're gonna need a wrap") and states the rest on text cards; no medical aid is shown. Ad suitability and whether to publish a death at all is Nathan's call. TODO: the finder must read the release/description for death words, not just titles.
+
+**How it was built (all new tools, all with selftests):**
+- 9 bodycams + 911 downloaded one at a time (YouTube, 720p). 9 distinct Axon serials = 9 physical cameras.
+- `bwc_sync.py`: 5 cameras on one clock, loop closure 0.010 s; 4 shared no audio.
+- `tools/axon_clock.py` (new): OCRs the burned-in clock + serial every 6 s at two thresholds; ALL 9 placed. Independent cross-check vs the audio sync: disagreement 0.01–0.58 s. `AXON_CLOCK_SELFTEST_OK` uses that real control.
+- `tools/bwc_cut.py` (new): plan on the incident clock → parts → concat → compressor → master_audio. Refuses: moments outside a camera's recording, unplaced/unlabelled cameras, uncensored profanity in any text; warns on shots inside the 30 s silent Axon buffer. `BWC_CUT_SELFTEST_OK`.
+- Transcripts: faster-whisper medium.en on CPU (VAD filter dropped shouted speech — off). Whisper hallucinated "Oh my God" x15 on one camera, so bodycam dialogue is NOT captioned; the 911 call is (medium model, clean).
+- Structure: cold open (officer 3 arrives "STOP, RIGHT NOW" → the gun-grab moment) → title card → 911 call with captions (dead air cut) → 3:22–3:25 multi-angle, 18 hard cuts across officers 1,2,3,4,5,7, labels "OFFICER n · BODYCAM", time chyrons from the release → release-timeline end cards with source line.
+- Defects found in review and fixed: CRLF in drawtext files rendered as box glyphs; 911 captions collided with SLCPD's card text; loudness refused at -15.3 LUFS until a compressor evened the cameras (LRA 10.4 → 6.4).
+
+**Open decisions for Nathan:** publish a death incident or switch to an ad-safe one; narration (no TTS on machine; references use a paid human VO); captions on bodycam dialogue (needs a better transcript); the silent text cards (8.5 s + 15 s) — add a bed/sting?; officer labels are numbers because the release names no officers.
+
+## 2026-09-28 (audio run) — first live audio proof, and what it can and cannot prove
+
+The bot check cleared after ~25 min; downloading one at a time with a 20 s pause, 8 cases (up to 8 uploads each) all analysed.
+
+- **SAME-recording verdicts are trustworthy** (every one r ≥ 0.91, z 15–51). Real finds: Debra Newton's "Full Interrogation" upload CONTAINS the arrest bodycam (r 0.988), so the "4 uploads" were one recording; two Murdaugh 911 uploads are one call (r 0.91).
+- **Partial-audio links are NOT proof of a second camera.** First run reported 6 "different camera" links between unrelated Epstein news clips (z 10.5–13, r 0.17–0.48), and the Sarah Boone 911 call vs the same call "played in court" scored z 21.7 r 0.535 — inside the real second-camera range (Denver z 11–24.8, r 0.27–0.73). Relabelled SHARED (lead for eyes, never counted as an angle) and requires z ≥ 15, r ≥ 0.25; both Epstein measurements are known-bad controls in `pov_audio.py --selftest`.
+- Consequence: on YouTube re-cuts, audio can COLLAPSE duplicates but cannot PROVE a new camera. Proven multi-camera material remains the agency-labelled sets (HPD, Denver, SLCPD, DC, Sparks, Anchorage).
+- AI check: "interrogation" now defined as law-enforcement questioning; it had accepted an Epstein media interview. Verdicts re-run whenever the instructions change (the signature covers them).
+
+## 2026-09-28 (later) — the "missing" list: audio proof, 8 more agencies, smarter AI check
+
+Nathan: *"ok continue missing pls"*.
+
+**1. Audio proof of distinct cameras — `tools/pov_audio.py` (built, tested on real audio; live run blocked).**
+Correlates every pair of a case's uploads (bwc_sync.pair_match, now also returns peak r). Measured both sides of the line: same recording re-uploaded r = 0.957 (synthetic re-encode) and **0.970 (two channels' Caleb Flynn interrogation, real)**; different officers' cameras of one scene r = 0.27–0.73 (Denver 200 S Julian, 6 pairs). Rule: z ≥ 10 and r ≥ 0.85 → same recording; z ≥ 10 and r < 0.85 → **different camera, same moment (a proven extra angle)**; else no shared audio. `--selftest` → `POV_AUDIO_SELFTEST_OK`, using the REAL Denver cameras as the second-camera control (a synthetic second camera was either cleaner than any real pair, r=0.907, or too weak to pass z; it was not tuned until green). Results feed the report badge and the AI check.
+**Blocked:** YouTube's bot check returned after 3 parallel downloads (~4 files) and was still up after the block. mweb/web_safari clients pass the check but get no formats (PO token). Downloads are now one at a time with a 20 s pause, stop at the first bot error and resume from cache. Not using Nathan's browser cookies without asking — bulk downloads on the account that runs his channels could flag it.
+
+**2. Agencies: 11 → 19, and the coverage gate passes for all of them for the first time.** It had been failing on austin, lvmpd, reno, slcpd, stlcounty (the shortlist was under-counting). Added Aurora (CO), Colorado Springs, **DC MPD (per-officer: Involved/Witness Officer BWC)**, **Sparks NV (per-officer, incl. Fleet Camera = dashcam; Derby Dam = 8 cameras)**, **Anchorage (OIS 1 of 12)**, Riverside Sheriff, LA County Sheriff, Detroit. 16,338 agency videos; multi-angle (≥2) agency incidents 62 → 87; SLCPD 13 → 22.
+- `incidents.parse_all()` (shared by footage_finder): SLCPD posts every angle under one identical UNDATED title, back to back; consecutive runs are grouped (`run_patterns`, gap of 1 allowed), never identical titles across time. Controls in `--selftest`.
+- `incidents.norm_date()`: DC writes one incident as 9/6/2026, 6/24/26 and November 17, 2025. Keys now use ISO dates (HPD keys unchanged).
+- Illinois: no agency YouTube channel found. Chicago COPA stays Vimeo-on-website (not harvested).
+- Backup of the registry before edits: `backups/agencies.json.bak-20260928`.
+
+**3. AI check sees more than titles.** Each candidate now carries its search-result description snippet, view count and any audio verdicts; the model may also list extra distinct bodycams, which only count if audio has not proven them re-uploads. It rejected whole non-cases (TV hosts Dan Abrams, John Oliver, Nolan Wells → 0 POVs), and those are dropped from the report.
+
+**Smaller:** Denver durations read from the mp4 `mvhd` box via range requests (no download). **Google Drive returned "Quota exceeded" on 121/215 Denver files** — a per-file daily download cap that will also limit pulling Denver video; zeros retry next run. Lead-channel datelines deprioritised: listings carry no description, per-video metadata hits the bot-limited endpoint, and cases the big channels already covered are the saturated ones anyway.
+
+**Now:** 133 cases with ≥3 distinct angles, 18 with interrogation + another POV (after AI rejections). Full-POV AI-verified: Jeremy Dewitte 5/5, Alex Murdaugh 4/4, Chris Watts 4/4, Sarah Boone 4/4.
+
+## 2026-09-28 — `tools/footage_finder.py`: one finder for every POV, interrogations included
+
+Nathan, 2026-09-28: *"it was supposed to find really good body cam footage that we would be able to piece together to show every single pov ... a smart working intelligent system with multiple sources and techniques"*, then *"and interogation footage"*.
+
+**Why the Codex/Scout attempt never worked:** `src/texas_case_scout` researches Texas court cases and outputs "LIKELY FOOTAGE — predictions, not located recordings". It never returned a playable video, and Texas is the wrong state (see DECIDED). The finder starts from footage that is already public instead.
+
+**What it does** (`python tools/footage_finder.py --run`, then `--verify 15`):
+- Sources: 11 agency YouTube channels (incidents.py cache), Denver Drive (31 folders, 216 recordings), 26-query keyless YouTube search bank (bodycam/dashcam/interrogation/911/surveillance/jail/aerial), lead channels (Code Blue Cam, PoliceActivity, JCS, EWU, Law&Crime), then targeted expansion searches (`<name> bodycam / interrogation / dashcam / 911 call / surveillance / jail video`) for the top 25 overall + top 25 named cases.
+- One upload joins exactly one case (no name chaining). Agency/Denver files count one angle per file; search uploads count **one angle per POV type** (re-edits of one tape are not angles).
+- AI verify (`claude -p`, sonnet, tools off, isolated dir): per POV type picks the one upload that is real primary footage of THIS case, or null. Ids it returns are only accepted if they were shown to it.
+- Output: `data/finder/REPORT.html`, `data/finder/cases.json`, `data/finder/verified.json`. Store: `data/finder/finder.sqlite3` (19,554 recordings on first run).
+- `--selftest` → `FOOTAGE_FINDER_SELFTEST_OK`, with known-bad controls for each defect found below. Registered in `selftest_all.py`.
+
+**Defects found and fixed during the build (each has a control in --selftest):** LVMPD `Nth OIS of YYYY` keys + name chaining welded 591 videos into one case; stoplist name detection let "Million Lawsuit" through (now needs a given name, `config/given_names.txt`); 12 re-edits of the Ryan Waller tape counted as 12 angles; a title listing three POV types counted as three angles; "City of" matched as a police agency; description words tagged a politics clip as dashcam.
+
+**Measured 2026-09-28:** 89 cases with ≥3 distinct angles (almost all agency-labelled HPD/Denver/Phoenix); 21 with interrogation + another POV. AI-verified full-POV cases include Jeremy Dewitte (5/5), Alex Murdaugh (4/4), Chris Watts (4/4), Sarah Boone (4/4), Gabby Petito (4/5); low-saturation interrogation+bodycam: Debra Newton, Levi Trumbull, Keith Johansen.
+
+**YouTube downloads work again** for normal videos (20 s audio test on `gCjUzXphBcw` succeeded); HPD uploads still fail on age sign-in. `config/denver_incidents.json` had never been committed and was missing; the finder rebuilds it from the live Denver page.
+
+**Not done / next:** (1) prove distinct cameras for search-found cases by audio overlap (`bwc_sync.py`) now that downloads work; (2) lead channels title by archetype, not name ("Man ..."), so they seed few leads — read their description datelines instead; (3) Denver files have no duration in the listing (shows "?"); (4) more agencies (Colorado, Illinois) is still the supply lever; (5) the verify prompt sees only titles, so a well-titled fake passes.
+
 ## 2026-09-12 — Texas monitor-to-Scout connection active
 
 Nathan's requested goal is: “the goal ... find enough body cam footage ... full video ... all the angles from all the cops perspectives ... switch back and forth to tell the full story.” He asked Astra to orchestrate and GPT-5.6 Sol to execute and perform substantive source review. That goal is not current proof of every responding camera, complete coverage, clean synchronization, or an edit-ready video.
