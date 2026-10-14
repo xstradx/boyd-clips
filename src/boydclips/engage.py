@@ -323,6 +323,13 @@ def plan(beats: Sequence[dict[str, Any]], segments: Sequence[Any], duration_s: f
         spans = map_spans_to_timeline([(float(b["start_s"]), float(b["end_s"]))], segments)
         if spans:
             ends.append(max(e for _s, e in spans))
+    # Never over the other side's answer: the nudge covered the defendant's reply in the target
+    # Short at 19-21.5 s (2026-10-07). Every beat spoken by someone other than the judge is kept clear.
+    replies: list[tuple[float, float]] = []
+    for b in beats:
+        if str(b.get("speaker") or "boyd").lower() not in ("boyd", "judge"):
+            replies += map_spans_to_timeline([(float(b["start_s"]), float(b["end_s"]))], segments)
+    busy = list(top_punched) + replies
     starts: list[float] = []
     for e in sorted(set(round(x, 3) for x in ends)):
         t0 = e + float(c["delay_s"])
@@ -330,7 +337,7 @@ def plan(beats: Sequence[dict[str, Any]], segments: Sequence[Any], duration_s: f
             continue
         if starts and t0 - starts[-1] < float(c["min_gap_s"]):
             continue
-        if any(a < t0 + dur and t0 < b for a, b in top_punched):
+        if any(a < t0 + dur and t0 < b for a, b in busy):
             continue
         if _face_clash(t0, dur, top_faces, box(c)):
             continue
@@ -340,7 +347,7 @@ def plan(beats: Sequence[dict[str, Any]], segments: Sequence[Any], duration_s: f
     if not starts:
         # no marked beat fits: the middle of the story, still clear of hook and card
         t0 = max(float(c["earliest_s"]), 0.45 * float(duration_s))
-        if (t0 + dur <= stop and not any(a < t0 + dur and t0 < b for a, b in top_punched)
+        if (t0 + dur <= stop and not any(a < t0 + dur and t0 < b for a, b in busy)
                 and not _face_clash(t0, dur, top_faces, box(c))):
             starts.append(round(t0, 3))
     return starts

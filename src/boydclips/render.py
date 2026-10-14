@@ -14,6 +14,7 @@ import logging
 import os
 import re
 import subprocess
+import tempfile
 import uuid
 from collections import Counter
 from dataclasses import dataclass
@@ -22,6 +23,39 @@ from typing import Any, Sequence
 
 from .censor import censor, unbleep
 from .transcribe import Word, loop_unit
+
+
+def ffmpeg_fonts_dir(fonts_dir: Path | str, work_dir: Path | str) -> str:
+    """The fontsdir value for an `ass=` filter run with cwd=work_dir, to put inside '...'.
+    Relative when both are on one drive; otherwise the absolute path with the drive colon
+    escaped for the filter parser ("C\\:/Users/..."), because os.path.relpath raises across
+    drives (2026-10-07: a review folder or temp dir on D: broke every Short render)."""
+    try:
+        return os.path.relpath(fonts_dir, work_dir).replace("\\", "/")
+    except ValueError:
+        return str(Path(fonts_dir).resolve()).replace("\\", "/").replace(":", "\\:")
+
+
+def disk_preflight(paths: Sequence[Path | str], min_free_gb: float) -> dict[str, float]:
+    """Free GB on the drive of every path; raises RuntimeError naming the drive when one has less
+    than `min_free_gb` (2026-10-07: C: fell to ~100 MB in the middle of a Short render). Run it
+    before the render so a full disk fails early with a clear message instead of a broken file."""
+    import shutil
+    free: dict[str, float] = {}
+    for raw in paths:
+        p = Path(raw)
+        while not p.exists() and p.parent != p:
+            p = p.parent
+        drive = (p.drive or p.anchor or str(p)).upper()
+        if drive in free:
+            continue
+        free[drive] = round(shutil.disk_usage(p).free / 1e9, 2)
+        if free[drive] < float(min_free_gb):
+            raise RuntimeError(f"not enough disk on {drive} for the render: {free[drive]:.2f} GB free, "
+                               f"{float(min_free_gb):.1f} GB needed (output and temp: {', '.join(map(str, paths))}); "
+                               f"free space or point TEMP/TMP at another drive")
+    return free
+
 
 log = logging.getLogger("boydclips.render")
 
@@ -209,13 +243,47 @@ def align_body_to_court_call(
 
 
 def _run(cmd: Sequence[str], cwd: Path | None = None, timeout: int = 3600) -> None:
-    proc = subprocess.run(
-        list(cmd), cwd=str(cwd) if cwd else None,
-        capture_output=True, text=True, timeout=timeout,
-    )
+    # Detailed eased camera tracks can exceed Windows' command-line ceiling.
+    # FFmpeg reads the identical graph from a file; no cut or motion is removed.
+    with tempfile.TemporaryDirectory(prefix='boyd-filter-') as directory:
+        command = _filter_script_command(cmd, Path(directory))
+        proc = subprocess.run(
+            command, cwd=str(cwd) if cwd else None,
+            capture_output=True, text=True, timeout=timeout,
+        )
     if proc.returncode != 0:
         tail = "\n".join(proc.stderr.strip().splitlines()[-25:])
         raise RuntimeError(f"command failed: {cmd[0]}\n{tail}")
+
+
+def _filter_script_command(cmd: Sequence[str], directory: Path) -> list[str]:
+    command = list(cmd)
+    if os.name == 'nt' and len(subprocess.list2cmdline(command)) >= 30000 and '-filter_complex' in command:
+        index = command.index('-filter_complex')
+        path = directory / 'graph.ffscript'
+        path.write_text(command[index + 1], encoding='utf-8')
+        command[index:index + 2] = ['-filter_complex_script', str(path)]
+    return command
+
+
+# The raw cropdetect samples and source size per (resolved path, byte size, mtime): a Short asks
+# twice for the same file with only min_agreement changed (the foreground crop, then the
+# backdrop's looser one), and each ask decoded the whole source again (9 s for a 22-min section,
+# speed audit 2026-10-12). Same command, same parsing; only the vote is re-run. A changed file
+# has a new key. Off switch: BOYD_CROP_SAMPLE_CACHE=0.
+_CROP_SAMPLES: dict[tuple[str, int, int], tuple[tuple[tuple[str, str, str, str], ...],
+                                                tuple[int, int]]] = {}
+
+
+def _crop_sample_key(source: Path) -> tuple[str, int, int] | None:
+    if os.environ.get("BOYD_CROP_SAMPLE_CACHE", "1").strip() == "0":
+        return None
+    try:
+        path = Path(source).resolve()
+        st = path.stat()
+    except (OSError, TypeError, ValueError):
+        return None
+    return (str(path), int(st.st_size), int(st.st_mtime_ns))
 
 
 def detect_content_crop(
@@ -247,23 +315,35 @@ def detect_content_crop(
 
     Returns an ffmpeg `crop=` argument, or None when the frame is already full.
     """
-    proc = subprocess.run(
-        [
-            "ffmpeg", "-hide_banner", "-nostats",
-            "-i", str(source),
-            "-vf", "fps=1,cropdetect=limit=24:round=2:reset=1",
-            "-f", "null", "-",
-        ],
-        capture_output=True, text=True, timeout=900,
-    )
+    key = _crop_sample_key(source)
+    cached = _CROP_SAMPLES.get(key) if key is not None else None
+    if cached is not None:
+        crops, (src_w, src_h) = list(cached[0]), cached[1]
+    else:
+        proc = subprocess.run(
+            [
+                "ffmpeg", "-hide_banner", "-nostats",
+                "-i", str(source),
+                "-vf", "fps=1,cropdetect=limit=24:round=2:reset=1",
+                "-f", "null", "-",
+            ],
+            capture_output=True, text=True, timeout=900,
+        )
 
-    crops = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", proc.stderr)
-    if not crops:
-        return None
+        crops = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", proc.stderr)
+        if not crops:
+            return None
 
-    src_w, src_h = probe_dimensions(source)
-    if not src_w or not src_h:
-        return None
+        src_w, src_h = probe_dimensions(source)
+        if not src_w or not src_h:
+            return None
+        if key is not None:
+            try:
+                while len(_CROP_SAMPLES) >= 32:          # bounded: oldest source first
+                    _CROP_SAMPLES.pop(next(iter(_CROP_SAMPLES)), None)
+                _CROP_SAMPLES[key] = (tuple(crops), (src_w, src_h))
+            except RuntimeError:                         # another thread resized it; skip the memo
+                pass
 
     def _usable(c: tuple[str, str, str, str]) -> bool:
         """A crop worth applying: not the whole frame, not a dark-shot misread.
@@ -1029,6 +1109,158 @@ def speed_up(src: Path, dst: Path, factor: float) -> None:
                 "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "384k", "-movflags", "+faststart", str(dst)])
 
 
+# Upload encode (Nathan 2026-10-05: "i would like highest bit rate ofc"; approved
+# "slow setting ~12 Mbps, both videos, and upload Shorts at 1440x2560").
+# Measured 2026-10-05 on a 20 s excerpt of the poll-worker short_1x.mp4: CRF 12
+# slow gives 8.2 Mbps at 1080x1920 and 15.2 at 1440x2560, CRF 10 gives 10.7 at
+# 1080; the old speed-up encode (CRF 18 medium) gave 3.6. A sharper near-lossless
+# intermediate raises these numbers, so the CRF is the target and maxrate a cap.
+DELIVERY_DEFAULTS: dict[str, Any] = {
+    "preset": "slow", "profile": "high", "crf": 11, "maxrate": "28M", "bufsize": "56M",
+    "gop_s": 2.0, "bframes": 2, "audio_bitrate": "384k",
+    "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+    # GPU delivery (2026-10-10, numbers in out/team-2026-10-07/gpu-render.md):
+    # h264_nvenc is the default, with an automatic fallback to the libx264 settings
+    # above when NVENC is missing or a run fails. `encoder: x264` forces the CPU path.
+    "encoder": "nvenc",
+    "nvenc": {"preset": "p4", "tune": "hq", "cq": 18, "lookahead": 20, "aq_strength": 8},
+}
+
+_NVENC_STATE: dict[str, bool] = {}
+
+
+def nvenc_available(refresh: bool = False) -> bool:
+    """True when this machine's ffmpeg can really encode with h264_nvenc: a
+    3-frame test encode succeeds (a driver or session problem shows up here, not
+    in the encoder list). Cached per process."""
+    if refresh or "ok" not in _NVENC_STATE:
+        ok = False
+        try:
+            proc = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                 "color=c=black:s=640x360:r=30", "-frames:v", "3", "-c:v", "h264_nvenc",
+                 "-f", "null", "-"], capture_output=True, text=True, timeout=60)
+            ok = proc.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            ok = False
+        _NVENC_STATE["ok"] = ok
+    return _NVENC_STATE["ok"]
+
+
+def resolve_encoder(policy: dict[str, Any] | None) -> str:
+    """"nvenc" or "x264" for a delivery policy. `BOYD_ENCODER` (nvenc|x264) in
+    the environment overrides the config; nvenc degrades to x264, with a log
+    line, when the GPU encoder is unavailable."""
+    want = str(os.environ.get("BOYD_ENCODER") or (policy or {}).get("encoder")
+               or DELIVERY_DEFAULTS["encoder"]).strip().lower()
+    if want in ("x264", "libx264", "cpu"):
+        return "x264"
+    if want in ("nvenc", "h264_nvenc", "gpu", "auto"):
+        if nvenc_available():
+            return "nvenc"
+        log.warning("h264_nvenc unavailable; delivery encode falls back to libx264")
+        return "x264"
+    raise ValueError(f"unknown encoder: {want}")
+
+
+def nvenc_delivery_args(p: dict[str, Any], fps: float) -> list[str]:
+    """h264_nvenc arguments for the same delivery file: High profile 4:2:0,
+    constant-quality VBV-capped VBR (`-cq`, no target bitrate) under the same
+    maxrate/bufsize as x264, p4 + hq tune with spatial and temporal AQ, 2
+    B-frames, a closed IDR GOP of `gop_s` seconds, BT.709 tags in limited range."""
+    nv = {**DELIVERY_DEFAULTS["nvenc"], **(p.get("nvenc") or {})}
+    gop = max(1, int(round(float(p["gop_s"]) * float(fps))))
+    args = ["-c:v", "h264_nvenc", "-preset", str(nv["preset"]), "-tune", str(nv["tune"]),
+            "-profile:v", str(p["profile"]), "-rc", "vbr", "-cq", str(nv["cq"]), "-b:v", "0"]
+    if p.get("maxrate"):
+        args += ["-maxrate", str(p["maxrate"]), "-bufsize", str(p.get("bufsize") or p["maxrate"])]
+    args += ["-spatial-aq", "1", "-temporal-aq", "1", "-aq-strength", str(nv["aq_strength"]),
+             "-rc-lookahead", str(nv["lookahead"]), "-bf", str(int(p["bframes"])),
+             "-b_ref_mode", "middle", "-g", str(gop), "-forced-idr", "1", "-pix_fmt", "yuv420p",
+             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+    return args
+
+
+def delivery_encode_args(policy: dict[str, Any] | None, fps: float = 30.0, encoder: str | None = None) -> list[str]:
+    """Video arguments for a file that is uploaded, encoded once at high
+    quality. `encoder` is "nvenc" or "x264"; None resolves it from the policy
+    (config, BOYD_ENCODER, availability). The x264 form is High profile, 4:2:0,
+    CRF with a VBV cap, a closed GOP of about `gop_s` seconds with 2 B-frames
+    (YouTube's upload recommendation), BT.709 tags in limited range. Audio and
+    container flags are the caller's."""
+    p = {**DELIVERY_DEFAULTS, **(policy or {})}
+    if (encoder or resolve_encoder(p)) == "nvenc":
+        return nvenc_delivery_args(p, fps)
+    gop = max(1, int(round(float(p["gop_s"]) * float(fps))))
+    args = ["-c:v", "libx264", "-preset", str(p["preset"]), "-profile:v", str(p["profile"]),
+            "-crf", str(p["crf"])]
+    if p.get("maxrate"):
+        args += ["-maxrate", str(p["maxrate"]), "-bufsize", str(p.get("bufsize") or p["maxrate"])]
+    args += ["-g", str(gop), "-keyint_min", str(max(1, gop // 2)), "-bf", str(int(p["bframes"])),
+             "-flags", "+cgop", "-pix_fmt", "yuv420p",
+             # ffmpeg 8 takes the colour tags from the frames, which a filter
+             # graph leaves unspecified; x264's VUI flags write them regardless
+             "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709",
+             "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+    return args
+
+
+def run_delivery(build_cmd, policy: dict[str, Any] | None, **kw: Any) -> str:
+    """Run a delivery encode, `build_cmd(encoder)` giving the ffmpeg command for
+    "nvenc" or "x264". A failed NVENC run (busy GPU, driver reset) is retried once
+    on libx264 so a render never dies on the GPU. Returns the encoder used."""
+    enc = resolve_encoder(policy)
+    try:
+        _run(build_cmd(enc), **kw)
+    except RuntimeError as exc:
+        if enc != "nvenc":
+            raise
+        log.warning("nvenc delivery encode failed (%s); retrying on libx264", str(exc).splitlines()[-1][:160])
+        enc = "x264"
+        _run(build_cmd(enc), **kw)
+    return enc
+
+
+def short_delivery(cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """The Short's `delivery` block merged over the defaults, or None when it
+    is absent or `enabled: false` (then speed_up stays the final step)."""
+    block = cfg.get("delivery")
+    if not isinstance(block, dict) or block.get("enabled") is False:
+        return None
+    return {**DELIVERY_DEFAULTS, **block}
+
+
+def deliver_short(src: Path, dst: Path, factor: float, cfg: dict[str, Any]) -> dict[str, Any]:
+    """dst = the uploaded Short, made from the near-lossless 1x master `src` in
+    ONE high-quality encode: the speed-up (picture retimed, audio atempo with
+    pitch kept, as speed_up), a lanczos upscale to delivery width x height
+    (1440x2560 makes YouTube serve the Short from its higher-bitrate ladder),
+    and the delivery encode. Every check runs on `src` before this step; a
+    uniform time-stretch and scale move nothing relative to the canvas."""
+    d = short_delivery(cfg) or dict(DELIVERY_DEFAULTS)
+    base_w, base_h = (list(cfg.get("resolution") or [1080, 1920]) + [1080, 1920])[:2]
+    w, h = int(d.get("width") or base_w), int(d.get("height") or base_h)
+    w, h = w - w % 2, h - h % 2
+    fps = float(cfg.get("fps", 30))
+    vf, af = [], "anull"
+    if abs(factor - 1.0) > 1e-6:
+        vf.append(f"setpts=PTS/{factor:.4f}")
+        af = f"atempo={factor:.4f}"
+    if (w, h) != (int(base_w), int(base_h)):
+        vf.append(f"scale={w}:{h}:flags={d['scale_flags']}")
+    vf += ["setsar=1", "format=yuv420p"]
+    enc = run_delivery(lambda e: ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(src),
+                                  "-filter_complex", f"[0:v]{','.join(vf)}[v];[0:a]{af}[a]",
+                                  "-map", "[v]", "-map", "[a]", *delivery_encode_args(d, fps, e),
+                                  "-c:a", "aac", "-b:a", str(d["audio_bitrate"]), "-ar", "48000", "-ac", "2",
+                                  "-movflags", "+faststart", str(dst)], d)
+    nv = {**DELIVERY_DEFAULTS["nvenc"], **(d.get("nvenc") or {})}
+    return {"width": w, "height": h, "factor": round(float(factor), 4), "encoder": enc,
+            "preset": nv["preset"] if enc == "nvenc" else d["preset"],
+            "crf": nv["cq"] if enc == "nvenc" else d["crf"], "maxrate": d.get("maxrate"),
+            "gop_frames": int(round(float(d["gop_s"]) * fps))}
+
+
 def probe_duration(path: Path) -> float:
     proc = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -1391,6 +1623,23 @@ SECTION_MIN_HEIGHT = 720
 # Sidecar written beside every downloaded section (see download_section).
 SECTION_SIDECAR_SUFFIX = ".section.json"
 
+# Full-docket fetch for a long span (speed audit 2026-10-12). yt-dlp's ranged section fetch ran at
+# about 0.55 s per source second on 2026-10-12 (a 25-min section took 809 s); the whole docket
+# through the fragment downloader (-N 8, the tools/fetch_docket.py command) took 35-195 s for
+# 455-1612 MB. Above FULL_DOCKET_MIN_SPAN_S the docket is fetched once, then cut locally with the
+# same stream copy the hand-fetched full docket already uses. Any failure falls back to the
+# section download. Only a caller that passes full_docket_min_s gets it (the Shorts pipeline).
+FULL_DOCKET_MIN_SPAN_S = 300.0
+FULL_DOCKET_MIN_FREE_GB = 10.0      # free space the docket's drive must have before the fetch
+FULL_DOCKET_TIMEOUT_S = 900         # the slowest measured full fetch took 523 s
+FULL_DOCKET_LOCK_STALE_S = 2 * 3600
+
+
+def section_format(min_height: int = SECTION_MIN_HEIGHT) -> str:
+    """The yt-dlp selector for a section: avc1+mp4a at >= min_height and <= 1080p."""
+    return (f"bv*[vcodec^=avc1][height>={min_height}][height<=1080]+ba[acodec^=mp4a]/"
+            f"bv*[height>={min_height}][height<=1080]+ba/b[height>={min_height}]")
+
 
 class SectionDownloadError(RuntimeError):
     """No client produced a section that decodes, covers the window and meets
@@ -1588,8 +1837,15 @@ def download_section(
     min_height: int = SECTION_MIN_HEIGHT,
     clients: Sequence[str] | None = None,
     margin_s: float = SECTION_MARGIN_S,
+    full_docket_min_s: float | None = None,
+    full_docket_min_free_gb: float = FULL_DOCKET_MIN_FREE_GB,
 ) -> tuple[Path, float]:
     """Fetch just the requested window, by stream copy, with a margin.
+
+    full_docket_min_s: when set and the section is longer than this, with no
+    local full docket yet, the whole docket is fetched once (fetch_full_docket)
+    and the section is cut from it locally; any failure there falls back to the
+    section download below. None (the default) keeps the section download.
 
     Returns (path, t0): t0 is the SOURCE time of the file's decoded first
     frame, read from the file's sidecar. Everything downstream expresses cut
@@ -1656,6 +1912,27 @@ def download_section(
             raise
         return publish(record)
 
+    if full_docket_min_s is not None and section_end - section_start > float(full_docket_min_s):
+        client_list = SECTION_PLAYER_CLIENTS if clients is None else tuple(clients)
+        if client_list and fetch_full_docket(video_id, full, min_height=min_height,
+                                             client=client_list[0], need_start=need_start,
+                                             need_end=need_end,
+                                             min_free_gb=full_docket_min_free_gb):
+            try:
+                cut_section(full, section_start, section_end, tmp)
+                record = _finish_section(
+                    tmp, video_id=video_id, section_start=section_start,
+                    section_end=section_end, need_start=need_start, need_end=need_end,
+                    method="local full docket, stream copy", client=None,
+                    format_note=full.name, min_height=min_height)
+                log.info("  download: %s cut from the full docket, %sp, t0 %.3f", out_path.name,
+                         record["height"], record["t0_source_s"])
+                return publish(record)
+            except Exception as exc:  # noqa: BLE001 - the section download below still stands
+                discard()
+                log.warning("  download: cut from the fetched full docket failed (%s) - "
+                            "section download instead", str(exc)[:200])
+
     attempts: list[str] = []
     for client in (SECTION_PLAYER_CLIENTS if clients is None else tuple(clients)):
         cmd = [
@@ -1679,9 +1956,7 @@ def download_section(
             # avc1+mp4a at >= min_height, explicitly: the generic selector
             # once picked AV1, and a client that only offers itag 18 (360p)
             # now fails here instead of being accepted.
-            "-f",
-            f"bv*[vcodec^=avc1][height>={min_height}][height<=1080]+ba[acodec^=mp4a]/"
-            f"bv*[height>={min_height}][height<=1080]+ba/b[height>={min_height}]",
+            "-f", section_format(min_height),
             "--merge-output-format", "mp4",
             "--print", "after_move:SECTION_FORMAT %(format_id)s %(resolution)s",
             "-o", str(tmp),
@@ -1724,6 +1999,98 @@ def download_section(
 def full_docket_path(video_id: str, work_dir: Path) -> Path:
     """Where tools/fetch_docket.py puts the complete stream for a docket."""
     return work_dir / f"{video_id}.full.mp4"
+
+
+def fetch_full_docket(video_id: str, full: Path, *, min_height: int = SECTION_MIN_HEIGHT,
+                      client: str = "web_embedded", need_start: float = 0.0,
+                      need_end: float = 0.0, min_free_gb: float = FULL_DOCKET_MIN_FREE_GB,
+                      timeout_s: float = FULL_DOCKET_TIMEOUT_S) -> bool:
+    """Fetch the whole docket to `full` once; True when `full` is there and usable.
+
+    The tools/fetch_docket.py command (fragment downloader, -N 8, one player
+    client) with download_section's own selector, so the file carries the same
+    720p floor and the same avc1+mp4a format a section would. It is written to
+    a per-call temp name, checked (height floor, audio, covers the requested
+    window, decodes at both ends) and only then moved to `full`. False, never
+    an exception, on any failure: the caller falls back to the section
+    download. Skipped (False) when the drive has under `min_free_gb` free or
+    another run is already fetching this docket (a lock file beside it).
+    """
+    import shutil
+    import time as _time
+
+    full = Path(full)
+    try:
+        full.parent.mkdir(parents=True, exist_ok=True)
+        free_gb = shutil.disk_usage(full.parent).free / 1e9
+    except OSError as exc:
+        log.warning("  download: full docket skipped (%s)", exc)
+        return False
+    if free_gb < float(min_free_gb):
+        log.info("  download: full docket skipped - %.1f GB free on %s, %.1f GB wanted",
+                 free_gb, full.anchor or full.parent, float(min_free_gb))
+        return False
+    lock = full.with_name(full.name + ".fetching")
+    try:
+        if lock.exists() and _time.time() - lock.stat().st_mtime > FULL_DOCKET_LOCK_STALE_S:
+            lock.unlink(missing_ok=True)                     # a crashed run's lock
+        fd = os.open(str(lock), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        log.info("  download: another run is fetching %s - section download instead", full.name)
+        return False
+    except OSError as exc:
+        log.warning("  download: full docket skipped (lock: %s)", exc)
+        return False
+    os.write(fd, str(os.getpid()).encode("ascii"))
+    os.close(fd)
+    tmp = full.with_name(f"{full.stem}.dl-{os.getpid()}-{uuid.uuid4().hex[:8]}{full.suffix}")
+    try:
+        if full.exists():                                    # landed while we took the lock
+            return True
+        log.info("  download: fetching the full docket once via %s (-N 8) -> %s", client, full.name)
+        t0 = _time.time()
+        cmd = [
+            "yt-dlp", "--no-warnings", "--ignore-config", "--retries", "10", "--fragment-retries", "10",
+            "--extractor-retries", "5", "--retry-sleep", "exp=2:60", "--js-runtimes", "node",
+            "-N", "8", "--match-filter", "!is_live", "-f", section_format(min_height),
+            "--merge-output-format", "mp4",
+            "--print", "after_move:FULL_FORMAT %(format_id)s %(resolution)s", "-o", str(tmp),
+            *(() if client == "default" else ("--extractor-args", f"youtube:player_client={client}")),
+            f"https://www.youtube.com/watch?v={video_id}",
+        ]
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=float(timeout_s))
+        except (OSError, subprocess.SubprocessError) as exc:
+            log.warning("  download: full docket fetch failed (%s) - section download instead",
+                        str(exc)[:200])
+            return False
+        if proc.returncode != 0 or not tmp.exists():
+            tail = (proc.stderr or "").strip().splitlines()[-1:] or ["no file written"]
+            log.warning("  download: full docket fetch failed (%s) - section download instead",
+                        tail[0][:200])
+            return False
+        info = _probe_section(tmp)
+        problem = _section_problem(tmp, info["format_start_s"], info, need_start, need_end, min_height)
+        if problem:
+            log.warning("  download: fetched full docket refused (%s) - section download instead", problem)
+            return False
+        fmt = next((ln.split(" ", 1)[1] for ln in (proc.stdout or "").splitlines()
+                    if ln.startswith("FULL_FORMAT ")), None)
+        tmp.replace(full)
+        log.info("  download: full docket %s in %.0f s (%.0f MB, %s, %sp)", full.name,
+                 _time.time() - t0, full.stat().st_size / 1e6, fmt, info["height"])
+        return True
+    except Exception as exc:  # noqa: BLE001 - the section download still stands
+        log.warning("  download: full docket fetch failed (%s: %s) - section download instead",
+                    type(exc).__name__, str(exc)[:200])
+        return full.exists()
+    finally:
+        for stale in full.parent.glob(f"{tmp.stem}*"):       # this call's temp and yt-dlp parts
+            try:
+                stale.unlink()
+            except OSError:
+                pass
+        lock.unlink(missing_ok=True)
 
 
 def cut_section(full: Path, section_start: float, section_end: float, out_path: Path) -> Path:
@@ -2125,6 +2492,307 @@ def ass_font_scale(font: str) -> float:
     return k
 
 
+def _pill_path(w: float, h: float) -> str:
+    """An ASS drawing of a w x h rounded pill (radius h/2), origin top-left."""
+    r = h / 2.0
+    k = 0.5523 * r
+    f = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")  # noqa: E731
+    return (f"m {f(r)} 0 l {f(w - r)} 0 b {f(w - r + k)} 0 {f(w)} {f(r - k)} {f(w)} {f(r)} "
+            f"b {f(w)} {f(r + k)} {f(w - r + k)} {f(h)} {f(w - r)} {f(h)} l {f(r)} {f(h)} "
+            f"b {f(r - k)} {f(h)} 0 {f(r + k)} 0 {f(r)} b 0 {f(r - k)} {f(r - k)} 0 {f(r)} 0")
+
+
+SEAM_SPEAKERS = ("other", "unknown")
+
+
+def _seam_or_primary(card: dict[str, Any], style: dict[str, Any], sided: bool, primary: str) -> str:
+    """A card's fill colour. spec/SPEC.md section 4: anyone who is not Boyd or the defendant is "other" and is
+    captioned in grey on the seam. In a sided layout that was decided by the card's side only, so with every
+    card centred (glide) counsel rendered white like Boyd (burrito run 5, 2026-10-07); the speaker decides too."""
+    seam = str(style.get("seam_color") or "")
+    if not seam:
+        return primary
+    if str(card.get("speaker") or "") in SEAM_SPEAKERS:
+        return seam
+    return seam if sided and str(card.get("side") or "center") == "center" else primary
+
+
+def _ass_seconds_of(t: str) -> float:
+    """H:MM:SS.cc (an .ass time string) back to seconds."""
+    h, m, sec = t.split(":")
+    return int(h) * 3600 + int(m) * 60 + float(sec)
+
+
+def smart_card_events(c: dict[str, Any], style: dict[str, Any], total_duration_s: float, fill: str,
+                      primary: str, active: str, lag: float, tag_until: float | None = None) -> list[str]:
+    """CAPTIONS 2.0 (style "smart", captions.smart_pass) karaoke events of one
+    card. The same timing contract as the classic karaoke card - the whole
+    card from its first spoken word (+ reveal_lag_s), the current word red,
+    one state per word, the card gone at clear_s - plus:
+
+      lines      the punch phrase ~1.4x on its own line under the words before
+                 it, the words after it continuing at plain size on the same
+                 baseline (captions.smart_lines); every line \\an5-anchored at
+                 captions.smart_geometry's position, unspoken words laid out
+                 but never drawn earlier than the classic card draws them;
+      punch      white until spoken, then red with a soft red glow (layer 0,
+                 blurred border, fill transparent), and it stays red;
+      pop        the word being spoken is drawn on its own (layer 2) at its own
+                 centre and baseline, scaled 100 -> peak -> 100 %, while its
+                 slot in the line stays laid out but invisible - a pop never
+                 re-lays out the line: the rail's pop_peak / pop_ms for a normal
+                 word, loudness.loud_pop_peak / loud_pop_ms for a shouted one,
+                 none for a quiet one (a punch word always pops);
+      tag        the speaker pill over the first card of a turn, from the
+                 card's first word for speaker_tag.hold_s, fading out, never
+                 past `tag_until` (the end of the turn). \\pos comes before \\an
+                 in its events: a tag is not a caption word.
+    """
+    from . import captions as _cap
+    cfg = _cap.smart_cfg(style)
+    geo = _cap.smart_geometry(c, cfg)
+    pc, tc = cfg["punch"], cfg["speaker_tag"]
+    kf = ass_font_scale(str(style.get("font", "Anton")))
+    E = float(style.get("font_size", 96))
+    toks = list(c["tokens"])
+    sm = c.get("smart") or {}
+    pr = sm.get("punch")
+    in_punch = (lambda j: bool(pr) and int(pr[0]) <= j < int(pr[1]))  # noqa: E731
+    lines = geo["lines"]
+    line_of = {}
+    for li, ln in enumerate(lines):
+        for j in range(int(ln["k0"]), int(ln["k1"])):
+            line_of[j] = li
+
+    def em_of(j: int) -> float:
+        ln = lines[line_of[j]]
+        return float(ln["ems"][j - int(ln["k0"])])
+
+    def fs(em: float) -> str:
+        return f"\\fs{round(em * kf, 1):g}"
+
+    # (start, end, text, token index) - multi-word tokens split as the classic card does
+    timed: list[tuple[float, float, str, int]] = []
+    for j, token in enumerate(toks):
+        start = float(c["words"][j][0]) + lag
+        end = (float(c["words"][j + 1][0]) + lag) if j + 1 < len(toks) else float(c["clear_s"]) + lag
+        parts = token.split()                # "ALL RIGHT.": no pop (captions.pop_plan)
+        for q, part in enumerate(parts):
+            timed.append((start + (end - start) * q / len(parts), start + (end - start) * (q + 1) / len(parts),
+                          part, j))
+    rise_frac = float(style.get("pop_rise_ms", 55)) / max(1.0, float(style.get("pop_ms", 110)))
+    ease_rise = float(style.get("ease_rise", 0.6))
+    ease_settle = float(style.get("ease_settle", 1.3))
+    tint = f"{{\\c{fill}}}" if fill != primary else ""
+
+    def words_of(li: int, render) -> str:
+        """The line's words through `render(q, word, j)`, with an \\fs switch
+        before every word whose size differs from the one before it, and each
+        space between two words widened by its \\fscx (the reserved pop room,
+        captions.line_layout)."""
+        ln = lines[li]
+        scales = list(ln.get("space_scale") or [])
+        out, cur, prev = "", E, None
+        for q, (_a, _b, word, j) in enumerate(timed):
+            if line_of[j] != li:
+                continue
+            if prev is not None:
+                k = prev - int(ln["k0"])
+                sc = scales[k] if j != prev and k < len(scales) else 100.0
+                out += " " if sc == 100.0 else f"{{\\fscx{sc:g}}} {{\\fscx100}}"
+            size = "" if em_of(j) == cur else f"{{{fs(em_of(j))}}}"
+            cur = em_of(j)
+            out += size + render(q, word, j)
+            prev = j
+        return out
+
+    def head(li: int) -> str:
+        ln = lines[li]
+        return f"{{\\an5\\pos({int(round(ln['x']))},{int(round(ln['y']))})}}"
+
+    events: list[str] = []
+    tg = geo.get("tag")
+    if tg:
+        t0 = max(0.0, float(c["words"][0][0]) + lag)
+        t1 = t0 + float(tc["hold_s"]) + float(tc["fade_ms"]) / 1000.0
+        if tag_until is not None:
+            t1 = min(t1, float(tag_until))
+        t1 = min(t1, float(total_duration_s))
+        if _ass_time_up(t1) > _ass_time_up(t0):
+            x0, y0, x1, y1 = tg["box"]
+            fade = int(tc["fade_ms"])
+            kt = ass_font_scale(str(tc["font"]))
+            events.append(f"Dialogue: 1,{_ass_time_up(t0)},{_ass_time_up(t1)},Rail,,0,0,0,,"
+                          f"{{\\pos({int(round(x0))},{int(round(y0))})\\an7\\bord0\\shad0\\1c{tc['box_color']}"
+                          f"\\1a{tc['box_alpha']}\\fad(0,{fade})\\p1}}{_pill_path(x1 - x0, y1 - y0)}{{\\p0}}")
+            events.append(f"Dialogue: 2,{_ass_time_up(t0)},{_ass_time_up(t1)},Rail,,0,0,0,,"
+                          f"{{\\pos({int(round(tg['x']))},{int(round(tg['y']))})\\an5\\fn{tc['font']}\\b1"
+                          f"\\fs{round(float(tc['font_size']) * kt, 1):g}\\bord0\\shad0\\1c{tc['color']}"
+                          f"\\fad(0,{fade})}}{tg['text']}")
+    glow_restore = f"\\1a&HFF&\\3a{pc['glow_alpha']}"
+    # GLIDE (rail motion "glide", Nathan 2026-10-05, picked from three prototypes): the whole line arrives as ONE
+    # piece - fades in over 120 ms, rises 36 px and grows 92 -> 100 % with an ease-out over 260 ms - the red slides
+    # onto each word as it is said and off the word before, and the line leaves fading and shrinking 10 % over
+    # 100 ms. No per-word pops ("I don't like how they keep popping up").
+    glide = str(style.get("motion") or "") == "glide"
+    n_timed = len(timed)
+    # Fades are a small part of a card's life: on fast speech a 120 ms fade-in and a 100 ms fade-out
+    # covered most of a 0.3-0.5 s card, which sampled as washed out (target run 2, 2026-10-07).
+    card_ms = max(1, int(round((max(e for _s, e, _w, _j in timed) - min(s for s, _e, _w, _j in timed)) * 1000))) \
+        if timed else 1
+    f_in, f_out = min(120, card_ms // 8), min(100, card_ms // 8)
+
+    def motion(ln: dict[str, Any], i: int, ta: str, tb: str) -> str:
+        x, y = int(round(ln["x"])), int(round(ln["y"]))
+        dur = max(1, int(round((_ass_seconds_of(tb) - _ass_seconds_of(ta)) * 1000)))
+        if i == 0:
+            out = (f"\\an5\\move({x},{y + 36},{x},{y},0,{min(260, dur)})\\fscx92\\fscy92"
+                   f"\\t(0,{min(260, dur)},0.45,\\fscx100\\fscy100)")
+        else:
+            out = f"\\an5\\pos({x},{y})"
+        fin = min(f_out, dur) if i == n_timed - 1 else 0
+        if i == 0 or fin:
+            out += f"\\fad({min(f_in, dur) if i == 0 else 0},{fin})"
+        if fin:
+            out += f"\\t({max(0, dur - fin)},{dur},\\fscx90\\fscy90)"
+        return out
+    for i, (start, end, word, j) in enumerate(timed):
+        start, end = max(0.0, start), min(float(total_duration_s), end)
+        if _ass_time_up(end) <= _ass_time_up(start) or end <= start:
+            continue
+        # the pop the line reserved room for (captions.smart_lines: a line that
+        # could not afford a pop inside safe_width gave it up)
+        lnj = lines[line_of[j]]
+        peak = float(lnj["peaks"][j - int(lnj["k0"])])
+        dur = float(lnj["pop_ms"][j - int(lnj["k0"])])
+        # One state per word, as the classic card: splitting at the pop's end
+        # would add a "new" state mid-word (the reveal gate reads every event
+        # start as a mark - 132.35 s on the poll-worker Short).
+        popping = peak > 100 and dur > 0 and not glide
+        ta, tb = _ass_time_up(start), _ass_time_up(end)
+        li = line_of[j]
+        for lk in range(len(lines)):
+            if pr and lines[lk]["punch"] and any(q <= i and in_punch(jq) for q, (*_r, jq) in enumerate(timed)):
+                glow = words_of(lk, lambda q, w, jq: w if q <= i and in_punch(jq)
+                                else f"{{\\alpha&HFF&}}{w}{{{glow_restore}}}")
+                ln = lines[lk]
+                events.append(f"Dialogue: 0,{ta},{tb},Rail,,0,0,0,,"
+                              f"{{{motion(ln, i, ta, tb)}"
+                              f"\\1a&HFF&\\3c{pc['glow_color']}\\3a{pc['glow_alpha']}\\bord{pc['glow_bord']}"
+                              f"\\blur{pc['glow_blur']}\\shad0}}{glow}")
+
+            def draw(q: int, w: str, jq: int) -> str:
+                if q == i:
+                    if glide:        # the red slides on over 90 ms
+                        return f"{{\\c{fill}\\t(0,90,\\c{active})}}{w}{{\\c{fill}}}"
+                    return (f"{{\\alpha&HFF&}}{w}{{\\alpha&H00&}}" if popping
+                            else f"{{\\c{active}}}{w}{{\\c{fill}}}")
+                if q < i and in_punch(jq):
+                    return f"{{\\c{pc['color']}}}{w}{{\\c{fill}}}"
+                if glide and q == i - 1:   # ... and off the word just said over 150 ms
+                    return f"{{\\c{active}\\t(0,150,\\c{fill})}}{w}{{\\c{fill}}}"
+                return w
+            hd = f"{{{motion(lines[lk], i, ta, tb)}}}" if glide else head(lk)
+            events.append(f"Dialogue: 1,{ta},{tb},Rail,,0,0,0,,{hd}{tint}{words_of(lk, draw)}")
+        if popping:
+            ms = max(1, int(round(min(end - start, dur / 1000.0) * 1000)))
+            rise = max(1, int(round(ms * rise_frac)))
+            ln = lines[li]
+            k = j - int(ln["k0"])
+            size = fs(em_of(j)) if em_of(j) != E else ""
+            events.append(f"Dialogue: 2,{ta},{tb},Rail,,0,0,0,,"
+                          f"{{\\an5\\pos({int(round(ln['word_cx'][k]))},{int(round(ln['word_y'][k]))}){size}"
+                          f"\\t(0,{rise},{ease_rise:g},\\fscx{peak:g}\\fscy{peak:g})"
+                          f"\\t({rise},{ms},{ease_settle:g},\\fscx100\\fscy100)}}{{\\c{active}}}{word}{{\\r}}")
+    return events
+
+
+def pop_overlap_check(cards: Sequence[dict[str, Any]], style: dict[str, Any], work_dir: Path,
+                      only_loud: bool = True, w: int = 1080, h: int = 1920) -> dict[str, Any]:
+    """MEASURED: a popped word never touches its neighbours (integrator
+    2026-10-05, the shouted WALKED read IWALKEDAWAY at its peak). For every
+    popping word of every smart card (only the shouted ones by default): the
+    word alone, frozen at its peak scale, and the rest of its card in the same
+    state (its own slot invisible) are rendered with libass on a mid-grey
+    canvas, so the black outline counts as ink; the two ink masks must not
+    intersect. `clearance_px` is the smallest distance from the popped word's
+    ink to any other caption ink. Returns {ok, checked, rows, worst}."""
+    import cv2
+    import numpy as np
+    work_dir = Path(work_dir)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    primary = style.get("primary_color", "&H00FFFFFF")
+    active = style.get("active_color", "&H003FD2FF")
+    sided = any(str(c.get("side") or "center") != "center" for c in cards)
+    seam_fill = str(style.get("seam_color") or "") if sided else ""
+    pop_re = re.compile(r"\\t\([^)]*\)")
+    slots: list[tuple[dict[str, Any], list[str], list[str]]] = []
+    for k, c in enumerate(cards):
+        sm = c.get("smart")
+        if not sm or not c.get("words"):
+            continue
+        fill = _seam_or_primary(c, style, sided, primary)
+        events = smart_card_events(c, style, 1e6, fill, primary, active, 0.0)
+        by_start: dict[str, list[str]] = {}
+        for e in events:
+            by_start.setdefault(e.split(",")[1], []).append(e)
+        for ln in sm.get("lines") or []:
+            for jj, peak in enumerate(ln.get("peaks") or []):
+                j = int(ln["k0"]) + jj
+                level = (sm.get("level") or [0] * len(c["tokens"]))[j]
+                if peak <= 100 or (only_loud and int(level) <= 0):
+                    continue
+                state = by_start.get(_ass_time_up(float(c["words"][j][0])), [])
+                pops = [e for e in state if e.startswith("Dialogue: 2,") and "\\t(" in e]
+                rest = [e for e in state if e.startswith("Dialogue: 1,") and e.split(",", 9)[9].startswith("{\\an5")]
+                if not pops:
+                    continue
+                frozen = pop_re.sub("", pops[0].split(",", 9)[9]).replace(
+                    "}{\\c", f"\\fscx{peak:g}\\fscy{peak:g}}}{{\\c", 1)
+                slots.append(({"card": k, "word": c["tokens"][j], "peak": peak, "level": int(level)},
+                              [frozen], [e.split(",", 9)[9] for e in rest]))
+    rows: list[dict[str, Any]] = []
+    if not slots:
+        return {"ok": True, "checked": 0, "rows": rows, "worst": None}
+    font = style.get("font", "Anton")
+    size_ass = round(int(style.get("font_size", 96)) * ass_font_scale(str(font)), 1)
+    header = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 2\n"
+              "ScaledBorderAndShadow: yes\n\n[V4+ Styles]\n"
+              "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, "
+              "Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+              "MarginL, MarginR, MarginV, Encoding\n"
+              f"Style: Rail,{font},{size_ass},{primary},{primary},{style.get('outline_color', '&H00000000')},"
+              f"&H80000000,-1,0,0,0,100,100,0,0,1,{style.get('outline', 6)},{style.get('shadow', 2)},4,0,0,0,1\n\n"
+              "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
+    rel = ffmpeg_fonts_dir(fonts_dir, work_dir)
+    masks = {}
+    for name, idx in (("pop", 1), ("rest", 2)):
+        lines = [f"Dialogue: 0,{_ass_time(float(n))},{_ass_time(n + 1.0)},Rail,,0,0,0,,{t}"
+                 for n, slot in enumerate(slots) for t in slot[idx]]
+        ass = work_dir / f"pop_check_{name}.ass"
+        ass.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
+        proc = subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=0x808080:s={w}x{h}:r=2:d={len(slots)}",
+             "-vf", f"ass={ass.name}:fontsdir='{rel}'", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+            capture_output=True, cwd=work_dir)
+        if proc.returncode != 0:
+            raise RuntimeError("pop overlap render failed: " + proc.stderr.decode("utf-8", "replace")[-300:])
+        buf = np.frombuffer(proc.stdout, dtype=np.uint8)
+        frames = buf[: (len(buf) // (w * h * 3)) * w * h * 3].reshape(-1, h, w, 3)
+        masks[name] = [np.abs(frames[2 * n + 1].astype(np.int16) - 128).max(axis=2) > 40
+                       for n in range(len(slots))]       # the second frame of each 1 s slot (t = n + 0.5)
+    for n, (info, _p, _r) in enumerate(slots):
+        pop, rest = masks["pop"][n], masks["rest"][n]
+        overlap = int((pop & rest).sum())
+        dist = cv2.distanceTransform((~rest).astype(np.uint8), cv2.DIST_L2, 3)
+        clear = float(dist[pop].min()) if pop.any() and rest.any() else None
+        rows.append(dict(info, overlap_px=overlap, clearance_px=None if clear is None else round(clear, 1),
+                         ok=overlap == 0))
+    worst = min(rows, key=lambda r: (r["clearance_px"] if r["clearance_px"] is not None else 1e9))
+    return {"ok": all(r["ok"] for r in rows), "checked": len(rows), "rows": rows, "worst": worst}
+
+
 def build_rail_ass(
     cards: Sequence[dict[str, Any]],
     style: dict[str, Any],
@@ -2217,8 +2885,17 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     sided = any(str(c.get("side") or "center") != "center" for c in cards)
     seam_fill = str(style.get("seam_color") or "") if sided else ""
     events: list[str] = []
-    for c in cards:
-        fill = seam_fill if seam_fill and str(c.get("side") or "center") == "center" else primary
+    # CAPTIONS 2.0: style "smart" cards (captions.smart_pass) draw through
+    # smart_card_events; a speaker tag lasts at most until the turn ends.
+    smart = mode == "karaoke" and str(style.get("style", "classic")).lower() == "smart"
+    turn_end: dict[int, float] = {}
+    if smart:
+        for k in range(len(cards) - 1, -1, -1):
+            nxt = cards[k + 1] if k + 1 < len(cards) else None
+            same = nxt is not None and str(nxt.get("speaker")) == str(cards[k].get("speaker"))
+            turn_end[k] = turn_end[k + 1] if same else float(cards[k]["clear_s"]) + lag
+    for k_card, c in enumerate(cards):
+        fill = _seam_or_primary(c, style, sided, primary)
         toks = list(c["tokens"])
         # the origin of the COMPLETED phrase, centred on its visual box
         # (captions.caption_origin, calibrated by calibrate_caption_positions);
@@ -2236,6 +2913,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             pos = f"{{\\an7\\pos({x_left},{int(c.get('y_top', base_y + gap))})}}"
         else:
             pos = f"{{\\an4\\pos({x_left},{rail_y})}}"
+        if smart and c.get("smart"):
+            events += smart_card_events(c, style, total_duration_s, fill, primary, active, lag,
+                                        turn_end.get(k_card))
+            continue
         if mode == "karaoke":
             # The card's word timings and completed phrase origin. A few
             # source tokens contain multiple words (e.g. "All right."); divide
@@ -2256,10 +2937,31 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 # then red on just the word theyre currently saying". The whole
                 # card shows from its FIRST spoken word (never before); only the
                 # current word is red.
-                text = " ".join(f"{{\\c{active}}}{word}{{\\c{fill}}}" if j == i else word
-                                for j, (_a, _b, word) in enumerate(timed))
+                if str(style.get("motion") or "") == "glide":
+                    # glide (Nathan 2026-10-05): the line rises and fades in once, the red slides on (90 ms) and
+                    # off the word before (150 ms), the line fades out over its last 100 ms
+                    text = " ".join(f"{{\\c{fill}\\t(0,90,\\c{active})}}{word}{{\\c{fill}}}" if j == i
+                                    else (f"{{\\c{active}\\t(0,150,\\c{fill})}}{word}{{\\c{fill}}}" if j == i - 1
+                                          else word)
+                                    for j, (_a, _b, word) in enumerate(timed))
+                    ms = max(1, int(round((_ass_seconds_of(_ass_time_up(end))
+                                           - _ass_seconds_of(_ass_time_up(start))) * 1000)))
+                    m = re.match(r"\{\\(an\d)\\pos\((-?\d+),(-?\d+)\)\}", pos)
+                    head = pos
+                    if m and i == 0:
+                        an, px, py = m.group(1), int(m.group(2)), int(m.group(3))
+                        span_ms = int(round((float(timed[-1][1]) - float(timed[0][0])) * 1000))
+                        head = (f"{{\\{an}\\move({px},{py + 36},{px},{py},0,{min(260, ms)})"
+                                f"\\fad({min(120, ms, span_ms // 8)},{min(100, span_ms // 8) if i == len(timed) - 1 else 0})}}")
+                    elif i == len(timed) - 1:
+                        span_ms = int(round((float(timed[-1][1]) - float(timed[0][0])) * 1000))
+                        head = pos[:-1] + f"\\fad(0,{min(100, span_ms // 8)})}}"
+                else:
+                    text = " ".join(f"{{\\c{active}}}{word}{{\\c{fill}}}" if j == i else word
+                                    for j, (_a, _b, word) in enumerate(timed))
+                    head = pos
                 tint = f"{{\\c{fill}}}" if fill != primary else ""
-                events.append(f"Dialogue: 0,{_ass_time_up(start)},{_ass_time_up(end)},Rail,,0,0,0,,{pos}{tint}{text}")
+                events.append(f"Dialogue: 0,{_ass_time_up(start)},{_ass_time_up(end)},Rail,,0,0,0,,{head}{tint}{text}")
             continue
         if mode == "static":
             start = max(0.0, float(c["start_s"]))
@@ -2298,12 +3000,27 @@ def measure_caption_centering(ass_path: Path, cards: Sequence[dict[str, Any]], s
     pop_s = float(style.get("pop_ms", 110)) / 1000.0
     karaoke = str(style.get("mode", "kinetic")).lower() == "karaoke"
     lag = float(style.get("reveal_lag_s", 0.0) or 0.0)
+    # CAPTIONS 2.0: a two-line punch card reaches further from the rail than
+    # one line; the pop has to settle before the box is read
+    smart = karaoke and str(style.get("style", "classic")).lower() == "smart"
+    settle_s = max(float(style.get("pop_ms", 110)),
+                   float(((style.get("loudness") or {}).get("loud_pop_ms")) or 180)) / 1000.0 + 0.03
+    band_px = 420 if smart else 160
     picks: list[tuple[int, float]] = []
     for k, c in enumerate(cards):
         evs = c.get("events") or []
         if not evs:
             continue
-        if karaoke:
+        if karaoke and smart and c.get("smart"):
+            # a smart card's last word pops (up to loud_pop_ms): measure once it has settled
+            last_t = float(c["words"][-1][0]) + lag
+            lvl = ((c["smart"].get("level") or [0])[-1])
+            settle = (settle_s if lvl > 0 else 0.05 if lvl < 0 and not c["smart"].get("punch")
+                      else float(style.get("pop_ms", 110)) / 1000.0 + 0.03)
+            t = min(last_t + settle, float(c["clear_s"]) + lag - 0.03)
+            if t < last_t + settle - 0.005:
+                continue
+        elif karaoke:
             # the completed phrase exists only once its LAST word has started
             last_t = float(c["words"][-1][0]) + lag
             t = min(last_t + 0.05, float(c["clear_s"]) + lag - 0.03)
@@ -2322,7 +3039,7 @@ def measure_caption_centering(ass_path: Path, cards: Sequence[dict[str, Any]], s
     frames = sorted({int(round(t * fps)) for _k, t in picks})
     sel = "+".join(f"eq(n\\,{n})" for n in frames)
     fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
-    rel = os.path.relpath(fonts_dir, ass_path.parent).replace("\\", "/")
+    rel = ffmpeg_fonts_dir(fonts_dir, ass_path.parent)
     dur = max(t for _k, t in picks) + 0.5
     proc = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={dur:.2f}",
@@ -2337,7 +3054,7 @@ def measure_caption_centering(ass_path: Path, cards: Sequence[dict[str, Any]], s
     # changing the active word cannot shift the calibrated phrase origin.
     imgs = buf[: got * w * h * 3].reshape(got, h, w, 3).max(axis=3)
     by_frame = {n: imgs[i] for i, n in enumerate(frames[:got])}
-    y0, y1 = max(0, rail_y - 160), min(h, rail_y + 160)
+    y0, y1 = max(0, rail_y - band_px), min(h, rail_y + band_px)
     for k, t in picks:
         n = int(round(t * fps))
         if n not in by_frame:
@@ -2488,6 +3205,12 @@ def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str,
         if not c.get("words"):
             continue
         t = float(c["words"][-1][0]) + lag + 0.06
+        if str(style.get("motion") or "") == "glide":
+            # a glide card rises in over its first 0.26 s, its colours slide for 0.15 s after each word starts and
+            # it fades over its last 0.1 s: look at it settled, after the last word's slide, before the exit
+            t = min(max(float(c["words"][0][0]) + lag + 0.30,
+                        float(c["words"][-1][0]) + lag + 0.20),
+                    float(c["clear_s"]) + lag - 0.14)
         if t < float(c["clear_s"]) + lag - 0.03:
             picks.append((k, t))
     picks = side_sample(picks, cards, max_cards)
@@ -2497,7 +3220,7 @@ def caption_side_frames(sh_path: Path, ass_path: Path, cards: Sequence[dict[str,
     frames = sorted({int(round(t * fps)) for _k, t in picks})
     sel = "+".join(f"eq(n\\,{n})" for n in frames)
     fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
-    rel = os.path.relpath(fonts_dir, ass_path.parent).replace("\\", "/")
+    rel = ffmpeg_fonts_dir(fonts_dir, ass_path.parent)
     dur = max(t for _k, t in picks) + 0.5
     proc = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={dur:.2f}",
@@ -2790,7 +3513,8 @@ def _concat_filter(
     return ";".join(parts), concat, "[vc]"
 
 
-def camera_grade_filter(color_cfg: dict[str, Any] | None, role: str) -> str:
+def camera_grade_filter(color_cfg: dict[str, Any] | None, role: str,
+                        measured: str | None = None) -> str:
     """The PER-CAMERA correction for one tile, applied to that tile before
     the two are assembled (Nathan, 2026-09-06: the defendant camera's
     fluorescent ceiling blows out; the two cameras do not share exposure).
@@ -2801,15 +3525,27 @@ def camera_grade_filter(color_cfg: dict[str, Any] | None, role: str) -> str:
     range is rolled off) and/or `eq` (an `eq=` string, the floor's
     convention). Missing or empty → no per-camera stage. The common floor
     grade (short_grade_filter) still runs on the assembled frame afterwards.
+
+    `measured` is the per-video highlight roll-off for this tile
+    (highlights.plan_tile; "" = this camera has no hot spots). When
+    `output.short.color.highlights.enabled` is on and a measurement is given,
+    it REPLACES the role's fixed `curve` (Nathan 2026-10-05, "A: tame the hot
+    spots"): the two must not stack and double-darken. The fixed curve stays
+    reachable by turning highlights off. The role's `eq` is kept either way.
     """
+    hl_on = bool(((color_cfg or {}).get("highlights") or {}).get("enabled"))
+    use_measured = hl_on and measured is not None
     spec = (color_cfg or {}).get(role)
     if not spec:
-        return ""
+        return (measured or "").strip().strip(",") if use_measured else ""
     if isinstance(spec, str):
         return spec.strip().strip(",")
     parts: list[str] = []
     curve = spec.get("curve")
-    if curve:
+    if use_measured:
+        if measured:
+            parts.append(measured.strip().strip(","))
+    elif curve:
         parts.append(f"curves=all='{curve}'")
     eq = spec.get("eq")
     if eq:
@@ -3003,6 +3739,12 @@ def _watermark_chain(
     # a single top-right mark lands on the upper participant only, leaving the
     # judge's half unbranded — castillo_FINAL.mp4 carries the mark over Judge
     # Boyd's tile, which is the house precedent.
+    if str(cfg.get("watermark_position") or "") == "center":
+        # Nathan 2026-10-05: "the TTT should be more faint, bigger, and directly in the middle ... just so you
+        # can like barely see it" - one mark dead centre, drawn before (under) the captions.
+        return (["-i", str(path.resolve())],
+                f"[{wm_index}:v]scale={wm_w}:-1,format=rgba,colorchannelmixer=aa={opacity:.4f}[wm];"
+                f"[{in_label}][wm]overlay=(W-w)/2:(H-h)/2[{out_label}]")
     tops = [margin] if y is None else ([y] if isinstance(y, int) else list(y))
     tops = [int(v) for v in tops]
 
@@ -3639,6 +4381,16 @@ def render_short(
     # top end DOWN to 0.97 so the highlights roll off instead of clipping.
     # Brighter picture, whites intact.
     fonts_dir = Path(__file__).resolve().parents[2] / "assets" / "fonts"
+    # Hold the last frame BEFORE the captions and the card are burned. The card
+    # starts after the last word, inside the hold, so a hold added after the
+    # card cloned a frame without it (h0UH9b8ymco:2000 and crowbar: "end card
+    # missing"); a hold added after the CAPTIONS froze the last caption on
+    # screen under the card for the whole hold (robbery and target Shorts,
+    # 2026-10-07: "FOR ANY TIME SERVED." over TEXAS TRIAL TRACKER). On the
+    # clean held picture each caption clears at its own time.
+    hold = float(end_card.get("hold_s") or 0.0)
+    if hold > 0:
+        tail += f",tpad=stop_mode=clone:stop_duration={hold:.3f}"
     if ass_path is not None:
         # ffmpeg's filter parser mangles Windows drive letters and backslashes,
         # so run with cwd set to the file's directory and reference it by name.
@@ -3647,7 +4399,7 @@ def render_short(
         # Windows. Without this libass silently falls back to a default face,
         # which renders but looks nothing like the design.
         if fonts_dir.is_dir() and any(fonts_dir.iterdir()):
-            rel = os.path.relpath(fonts_dir, ass_path.parent).replace("\\", "/")
+            rel = ffmpeg_fonts_dir(fonts_dir, ass_path.parent)
             tail += f":fontsdir='{rel}'"
     # the end card's text, burned last so nothing grades or covers it. Named
     # after the output: short.mp4 and vertical_source.mp4 render into the same
@@ -3656,13 +4408,7 @@ def render_short(
     card_dir.mkdir(parents=True, exist_ok=True)
     card_ass = _cta_mod.write_end_card_ass(end_card, card_dir / f"{out_path.stem}_end_card.ass")
     end_card["ass_path"] = str(card_ass)
-    # Hold the last frame BEFORE the card is burned: the card starts after the
-    # last word, inside the hold, so a hold added after the burn cloned a
-    # frame without the card (h0UH9b8ymco:2000 and crowbar: "end card missing").
-    hold = float(end_card.get("hold_s") or 0.0)
-    if hold > 0:
-        tail += f",tpad=stop_mode=clone:stop_duration={hold:.3f}"
-    tail += f",ass={card_ass.name}:fontsdir='{os.path.relpath(fonts_dir, card_dir).replace(chr(92), '/')}'"
+    tail += f",ass={card_ass.name}:fontsdir='{ffmpeg_fonts_dir(fonts_dir, card_dir)}'"
     tail += "[vbase]"
 
     # Shorts are 1080 wide against a 1920-tall canvas, so the same 6% used on the
@@ -3676,7 +4422,8 @@ def render_short(
     # SHORTS_EDITOR_V2 keeps ONE mark in its reserved top-right box
     # (layout.watermark_box): the second, seam-pinned mark of the legacy stack
     # would sit inside the caption rail on the divider.
-    if mode == "duo_fill" and cfg.get("watermark_per_tile", True) and not punched:
+    if (mode == "duo_fill" and cfg.get("watermark_per_tile", True) and not punched
+            and str(cfg.get("watermark_position") or "") != "center"):
         wm_y = [wm_margin, h // 2 + wm_margin]
     wm_in, wm_filter = _watermark_chain(cfg, w, h, "vbase", "vwm", 0.11,
                                         y=wm_y)

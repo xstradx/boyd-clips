@@ -184,12 +184,14 @@ def test_consequence_on_camera_ends_on_the_consequence_landing():
     assert "two years" not in " ".join(b["text"] for b in plan.beats)
 
 
-def test_the_opener_is_boyds_line_when_speakers_are_known():
+def test_selected_opener_keeps_its_known_source_speaker():
     case, words, speakers = banger_case("visible_foolery")               # no press lookback: starts on the banger
     assert speakers[next(i for i, w in enumerate(words) if w.w == "My")] == "defendant"
     plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
     assert plan.ok, plan.refusal
-    assert plan.beats[0]["speaker"] == "boyd"
+    assert plan.beats[0]["speaker"] == "defendant"
+    assert plan.beats[0]["text"].startswith("My")
+    assert editor.verify_banger(plan, words, case, {}) is not None
 
 
 def test_time_served_is_not_a_sentencing_line():
@@ -207,6 +209,11 @@ def test_verify_refuses_a_boundary_that_chops_a_word():
     seg = next(s for s in bad.segments if s.start_s <= w.t < s.end_s)
     seg.end_s = w.t + 0.1                                                  # inside "tattoo"
     with pytest.raises(editor.ShortPlanError):
+        editor.verify_banger(bad, words, case)
+    # A provisional source-region preview can reach measured alignment.
+    # It does not make the chopped edit deliverable: the final default refuses.
+    editor.verify_banger(bad, words, case, edges_checked=False)
+    with pytest.raises(editor.ShortPlanError, match="chops the word"):
         editor.verify_banger(bad, words, case)
 
 
@@ -558,7 +565,7 @@ def test_a_diarisation_failure_is_recorded_not_skipped(monkeypatch):
 
 
 def test_cards_carry_their_speakers_side():
-    style = live_caption_style()
+    style = dict(live_caption_style(), side_by_speaker={"defendant": "above", "boyd": "below"})   # the sided rail (glide centres everything since 2026-10-05)
     stream = [{"i": k, "t": 0.3 * k, "w": w, "speaker": s} for k, (w, s) in enumerate(
         [("Why", "boyd"), ("did", "boyd"), ("you", "boyd"), ("go?", "boyd"),
          ("Because", "defendant"), ("I", "defendant"), ("was", "defendant"), ("late.", "defendant")])]
@@ -968,3 +975,101 @@ def test_an_age_is_not_a_sentence_length():
     from boydclips import locked_packaging as lp
     assert lp._durations_in("Judge Boyd Calls Out 20-Year-Old Doing Nothing") == set()
     assert lp._durations_in("gets 20 years in prison") == {(20, "year")}
+
+
+def test_gap_join_keeps_a_deliberately_cut_sentence_out():
+    """QfKjHJ1A4KM:8182 (2026-10-05): a skipped whole sentence ("He was quite wasted.") stays cut, while a
+    short acknowledgement between two kept stretches is still joined."""
+    from boydclips import payoff_editor as pe
+
+    def line(i0, t, text):
+        ws = text.split()
+        return pe._Line([pe._Token(i0 + j, t + 0.3 * j, t + 0.3 * j + 0.25, w) for j, w in enumerate(ws)], 0)
+
+    def run(mid):
+        lines = [line(0, 0.0, "I was walking out."), line(10, 1.4, mid), line(20, 2.6, "Did he not tell you?")]
+        story, cands = {0, 2}, {0, 1, 2}
+        pe._repair_stretch_edges(story, cands, lines, None, 0, lambda g: sum(lines[j].end - lines[j].start for j in g))
+        return story
+
+    assert run("He was quite wasted.") == {0, 2}
+    assert run("Yes, ma'am.") == {0, 1, 2}
+
+
+def test_final_cut_skips_a_breath_inside_the_last_word():
+    """QfKjHJ1A4KM:8182 (2026-10-05): "Texas" ran a second past its transcript end, through a 0.25 s dip;
+    the Short must end in the real pause after it, but a real pause right after the word still ends it."""
+    from boydclips import payoff_editor as pe
+    cfg = {**pe.BANGER_DEFAULTS, "head_pad_s": 0.05, "join_in_s": 0.11, "join_out_s": 0.14, "final_tail_s": 0.25,
+           "dead_air_s": 2.5, "snap_s": 0.6}
+    dip = [(9262.5, 9262.65), (9264.2, 9264.45), (9265.55, 9266.0)]
+    out = pe._fit_to_audio([pe.Segment(9262.7, 9264.17)], dip, cfg)
+    assert out[-1].end_s >= 9265.55
+    clean = [(9262.5, 9262.65), (9264.2, 9264.8)]
+    out = pe._fit_to_audio([pe.Segment(9262.7, 9264.17)], clean, cfg)
+    assert out[-1].end_s <= 9264.5
+
+
+def test_glide_cards_glide_in_and_slide_the_red(tmp_path):
+    """Nathan 2026-10-05 picked "glide": the whole line glides in once (move + fade + grow), the red slides on and
+    off each word, no per-word pop events, every card centred on the seam."""
+    from boydclips import render
+    style = live_caption_style()
+    assert style.get("motion") == "glide" and not style.get("side_by_speaker")
+    stream = [{"i": k, "t": 0.4 * k, "e": 0.4 * k + 0.3, "w": w, "speaker": s} for k, (w, s) in enumerate(
+        [("Why", "boyd"), ("did", "boyd"), ("you", "boyd"), ("go?", "boyd"),
+         ("Because", "defendant"), ("I", "defendant"), ("was", "defendant"), ("late.", "defendant")])]
+    cards = captions.plan_captions(stream, style)["cards"]
+    assert {c["side"] for c in cards} == {"center"}
+    ass = tmp_path / "c.ass"
+    render.build_rail_ass(cards, style, 4.0, ass)
+    text = ass.read_text(encoding="utf-8")
+    assert r"\move(" in text and r"\fad(" in text and r"\t(0,90,\c" in text
+    assert "Dialogue: 2," not in text                     # no pop layer
+    plain = dict(style, motion="")
+    render.build_rail_ass(cards, plain, 4.0, ass)
+    assert r"\move(" not in ass.read_text(encoding="utf-8")   # negative control: without glide, no glide
+
+
+def test_a_requested_cut_point_ends_the_line_there():
+    """Nathan 2026-10-05, "cuts should be surgical": `repair-short --break-at` ends a line at the word nearest
+    the requested source second (the sentence list stops at "community service"), and that line counts as a
+    finished thought; without the request the long line stays whole."""
+    from dataclasses import dataclass
+    from boydclips import payoff_editor as pe
+
+    @dataclass
+    class W:
+        t: float
+        w: str
+        e: float
+
+    text = "There's going to be a $500 fine, 200 hours of community service restitution, proof of employment."
+    words = [W(10 + 0.3 * k, w, 10 + 0.3 * k + 0.25) for k, w in enumerate(text.split())]
+    case = {"start_s": 9.0, "end_s": 20.0}
+    assert len(pe._lines(case, words)) == 1
+    t_service = next(w.e for w in words if w.w == "service")
+    lines = pe._lines(dict(case, cut_breaks=[t_service]), words)
+    assert [ln.words[-1].w for ln in lines] == ["service", "employment."]
+    assert pe._ends_sentence(lines[0], words) and lines[0].forced_end
+
+
+def test_the_live_line_builder_honours_requested_cut_points():
+    """The banger route builds its lines with _banger_lines: a --break-at point must end a line there too."""
+    from dataclasses import dataclass
+    from boydclips import payoff_editor as pe
+
+    @dataclass
+    class W:
+        t: float
+        w: str
+        e: float
+
+    text = "There's going to be a $500 fine, 200 hours of community service restitution, proof of employment."
+    words = [W(10 + 0.3 * k, w, 10 + 0.3 * k + 0.25) for k, w in enumerate(text.split())]
+    case = {"start_s": 9.0, "end_s": 20.0}
+    t_cut = next(w.e for w in words if w.w == "service")
+    lines = pe._banger_lines(dict(case, cut_breaks=[t_cut]), words)
+    ends = [ln.words[-1].w for ln in lines]
+    assert "service" in ends and pe._ends_sentence(lines[ends.index("service")], words)
+    assert "service" not in [ln.words[-1].w for ln in pe._banger_lines(case, words)]

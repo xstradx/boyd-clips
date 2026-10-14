@@ -93,6 +93,15 @@ update yt-dlp separately after testing the update.
 
 ### Daily schedule
 
+Publishing uses one daily 10 AM America/Chicago slot: the approved long-form,
+then its matching Short the next day after the full video is verified public
+and its native Related video is saved and read back. The durable
+`python -m boydclips.cli release` workflow is read-only by default; see
+[release operations and recovery](docs/RELEASE_WORKFLOW.md). Its recurring runner
+and live Studio integration are not activated by installing the code. Short
+scheduling currently fails closed until pre-release dependency monitoring is
+deployed; a valid content approval cannot override that deployment hold.
+
 The repository includes the guarded driver below, but this task does not install
 the schedule automatically. Install it only after a reviewed live rehearsal:
 
@@ -123,7 +132,7 @@ don't exist yet.
 | `boyd analyze` | Bank a stream's hearings; no download or render |
 | `boyd thumbs --case KEY [--approve \| --reviewed]` | Thumbnail status; `--approve` spends image credits (Nathan's OK); `--reviewed` records his look |
 | `boyd queue` / `boyd outcomes` | Posting order of Ready-locally folders / views and comments of posted videos |
-| `boyd auth youtube` | One-time OAuth |
+| `boyd auth youtube` | Show connection requirements without login; `--confirm-youtube-access` starts the explicitly approved local OAuth setup |
 | `boyd release-check <packet>` | Verify the selected long-form and thumbnail for manual Studio release; no production or upload |
 
 `release-check` reads an existing release JSON packet and checks its exact video/thumbnail hashes, media, title, description and Not Made for Kids setting. It reuses the selected files without requiring a Short or unselected A/B/C arms. `local_files_verified` is an integrity result, not editorial approval, upload or scheduling confirmation. The full-package/API release checks remain unchanged.
@@ -154,7 +163,9 @@ can always tell which version produced a given clip.
 `autonomy.mode` in `config/pipeline.yaml`:
 
 - **`manual`** (current) — renders everything to `out/review/<date>_<id>/`,
-  publishes nothing. Each folder has a `REVIEW.txt` and a `manifest.json`.
+  publishes nothing through the production pipeline. Each folder has a `REVIEW.txt` and a `manifest.json`.
+  Explicit `release ... --apply` operations separately require their exact human
+  approval packets and current holds to pass; manual mode is not itself approval.
 - **`assisted`** — uploads as private/draft; you flip to public.
 - **`auto`** — publishes with no human in the loop.
 

@@ -46,6 +46,13 @@ def qc_flags(step, final, ctx, s):
     return {"ok": False, "gates": [{"gate": "identity_boyd", "ok": False, "detail": "test flag"}]}
 
 
+@pytest.fixture(autouse=True)
+def legacy_fake_face_review_control(monkeypatch):
+    """Legacy fake-review tests opt in locally; disabled-policy controls override this."""
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
+
+
 @pytest.fixture
 def frames(tmp_path, monkeypatch):
     """A 1280x720 two-tile Zoom frame; the real frame prep runs on it with the
@@ -369,6 +376,8 @@ def test_review_requires_accepting_flagged_qc_and_binds_bytes(tmp_path, frames):
 
 
 def test_codex_runner_uses_its_own_model_key_and_runs_package_case_jobs(tmp_path, monkeypatch):
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # fake run_codex, never a live transport
     """tools/package_case.py sends landscape A/B/C jobs straight to this runner."""
     s = settings()
     brain = str(load_config().require("analysis.model"))
@@ -517,3 +526,104 @@ def test_a_cover_face_that_stays_uncanny_is_kept_only_as_failed_qc(tmp_path, fra
     assert summary["images_generated_total"] == 1                       # never past the approval
     rec = json.loads((manifest.parent / "thumbs" / "receipts" / "cover.json").read_text(encoding="utf-8"))
     assert rec["qc"]["ok"] is False and any(g["gate"] == "faces_natural" and not g["ok"] for g in rec["qc"]["gates"])
+
+
+def test_paid_cover_preflight_preserves_pending_and_art_without_calling_runner(tmp_path, frames, monkeypatch):
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    manifest = make_bundle(tmp_path)
+    pending = manifest.parent / "thumbs/PENDING.json"
+    prior_pending, prior_manifest = pending.read_bytes(), manifest.read_bytes()
+    accepted = manifest.parent / "short_cover.jpg"
+    accepted.write_bytes(b"accepted art must remain unchanged")
+    runner = cover_gen.CodexRunner(settings())
+    monkeypatch.setattr(runner, "generate", lambda *a: pytest.fail("preflight called paid image runner"))
+    with pytest.raises(cover_gen.CoverGenError, match="Generation route pending"):
+        cover_gen.approve_and_generate(manifest, runner, max_images=3, qc=qc_ok, s=settings())
+    assert pending.read_bytes() == prior_pending and manifest.read_bytes() == prior_manifest
+    assert accepted.read_bytes() == b"accepted art must remain unchanged"
+    route = json.loads((pending.parent / "GENERATION_ROUTE_PENDING.json").read_text())
+    assert route["images_generated_total"] == 0 and "native image-tool handoff" in route["reason"]
+    assert not (pending.parent / "generation_log.json").exists()
+
+
+def test_unknown_face_review_keeps_one_safe_candidate_and_receipt_without_retry(tmp_path, frames, monkeypatch):
+    from boydclips import face_gate, llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    manifest = make_bundle(tmp_path)
+    runner = cover_gen.FakeRunner()
+    monkeypatch.setattr(face_gate, "check", lambda *a, **k: pytest.fail("disabled generation called vision face review"))
+    monkeypatch.setattr(face_gate, "face_sharpness", lambda *a: [500])
+    summary = cover_gen.approve_and_generate(manifest, runner, max_images=3, qc=qc_ok, s=settings())
+    assert len(runner.calls) == 1 and summary["images_generated_total"] == 1
+    receipt = json.loads(Path(summary["receipts"]["cover"]).read_text())
+    assert receipt["review_status"] == "manual_review_required" and receipt["qc"]["ok"] is False
+    assert any(g["gate"] == "faces_natural" and g["ok"] is None for g in receipt["qc"]["gates"])
+    short = json.loads(manifest.read_text())["outputs"]["short"]
+    assert Path(short["vertical_thumbnail"]["file_path"]).is_file()
+    with pytest.raises(readiness.ReadinessError, match="visual review"):
+        readiness._require_cover_review(short)
+
+
+def test_new_safe_candidate_does_not_replace_existing_art_or_receipt(tmp_path, frames, monkeypatch):
+    from boydclips import face_gate, llm
+    manifest = make_bundle(tmp_path)
+    first = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=1, qc=qc_ok, s=settings())
+    first_receipt = Path(first["receipts"]["cover"])
+    first_bytes = first_receipt.read_bytes()
+    record = json.loads(first_bytes)
+    bundle = json.loads(manifest.read_text())
+    bundle["outputs"]["short_cover"] = dict(bundle["outputs"]["short"]["vertical_thumbnail"])
+    manifest.write_text(json.dumps(bundle))
+    cover_gen.record_review(manifest)
+    approved = json.loads(manifest.read_text())["outputs"]
+    preserved = {p: p.read_bytes() for p in (Path(record["output"]["path"]), Path(record["native"]["path"]))}
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    monkeypatch.setattr(face_gate, "check", lambda *a, **k: {
+        "ok": None, "status": "manual_review_required", "faces": [], "why": "manual look needed"})
+    second = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=3, qc=qc_ok, s=settings())
+    assert Path(second["receipts"]["cover"]) != first_receipt
+    assert first_receipt.read_bytes() == first_bytes
+    assert all(p.read_bytes() == content for p, content in preserved.items())
+    assert json.loads(Path(second["receipts"]["cover"]).read_text())["review_status"] == "manual_review_required"
+    outputs = json.loads(manifest.read_text())["outputs"]
+    assert outputs["short"]["vertical_thumbnail"] == approved["short"]["vertical_thumbnail"]
+    assert outputs["short_cover"] == approved["short_cover"]
+    candidate = outputs["short"]["vertical_thumbnail_candidate"]
+    assert candidate["visual_review"] is None and candidate["short_sha256"] == approved["short"]["vertical_thumbnail"]["short_sha256"]
+    assert cover_gen.status(manifest)["candidate"]["file_path"] == candidate["file_path"]
+    before_review = manifest.read_bytes()
+    with pytest.raises(cover_gen.CoverGenError, match="accept-qc-failures"):
+        cover_gen.record_review(manifest)
+    assert manifest.read_bytes() == before_review
+    cover_gen.record_review(manifest, accept_qc_failures=True)
+    promoted = json.loads(manifest.read_text())["outputs"]
+    assert promoted["short"]["vertical_thumbnail"]["file_path"] == candidate["file_path"]
+    assert promoted["short"]["vertical_thumbnail"]["visual_review"]["sha256"] == candidate["sha256"]
+    assert "vertical_thumbnail_candidate" not in promoted["short"] and "short_cover_candidate" not in promoted
+    readiness._require_cover_review(promoted["short"])
+
+
+@pytest.mark.parametrize("changed", ["candidate", "source", "short"])
+def test_changed_candidate_or_source_cannot_replace_accepted_binding(tmp_path, frames, monkeypatch, changed):
+    from boydclips import llm
+    manifest = make_bundle(tmp_path)
+    cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=1, qc=qc_ok, s=settings())
+    cover_gen.record_review(manifest)
+    selected = json.loads(manifest.read_text())["outputs"]["short"]["vertical_thumbnail"]
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=3, qc=qc_ok, s=settings())
+    after_generation = manifest.read_bytes()
+    short = json.loads(after_generation)["outputs"]["short"]
+    candidate = short["vertical_thumbnail_candidate"]
+    if changed == "candidate":
+        target = Path(candidate["file_path"])
+    elif changed == "short":
+        target = Path(short["file_path"])
+    else:
+        target = Path(json.loads(Path(candidate["receipt_path"]).read_text())["inputs"][0]["path"])
+    target.write_bytes(b"changed after generation")
+    with pytest.raises(cover_gen.CoverGenError, match="changed|not the file|current Short"):
+        cover_gen.record_review(manifest, accept_qc_failures=True)
+    assert manifest.read_bytes() == after_generation
+    assert json.loads(manifest.read_text())["outputs"]["short"]["vertical_thumbnail"] == selected

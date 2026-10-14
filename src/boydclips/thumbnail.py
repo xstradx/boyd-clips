@@ -452,10 +452,23 @@ def prepare_packaging_frames(source: Path, offset: float, case: dict, out_dir: P
     with tempfile.TemporaryDirectory(prefix="packaging-frames-", dir=out_dir) as temp:
         work = Path(temp)
         frame = _sharpest_frame(source, around, window, samples, work)
-        tiles = render.detect_tile_crops(source)
-        if tiles is None:
-            raise ValueError("A/B/C layouts need identifiable Boyd and defendant tiles")
-        side, side_source = _judge_tile_side(frame, tiles, cfg)
+        short_tiles = case.get("short_tiles") or {}
+        if short_tiles.get("boyd") and short_tiles.get("defendant"):
+            # The tiles the Short itself verified (short_tiles: Boyd by face recognition, the defendant by
+            # speaking activity). On a multi-person Zoom grid the two-tile detector below paired a jail-camera
+            # tile with the courtroom for robbery's cover (2026-10-08); the cover now shows the Short's people.
+            # Keep the (left, right) order the rest of this function and the cover prompt's
+            # "the right Zoom panel" wording assume: on ycXsNBnijBg:2330 Boyd is the RIGHT tile.
+            boyd_t, def_t = str(short_tiles["boyd"]), str(short_tiles["defendant"])
+            boyd_left = int(boyd_t.split(":")[2]) <= int(def_t.split(":")[2])
+            tiles = (boyd_t, def_t) if boyd_left else (def_t, boyd_t)
+            side = "left" if boyd_left else "right"
+            side_source = "the Short's verified tiles (short_render_result.json)"
+        else:
+            tiles = render.detect_tile_crops(source)
+            if tiles is None:
+                raise ValueError("A/B/C layouts need identifiable Boyd and defendant tiles")
+            side, side_source = _judge_tile_side(frame, tiles, cfg)
         candidates = list(work.glob('cand_*.png')) or [frame]
         no_boyd_here = None
         try:

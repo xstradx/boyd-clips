@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "objective": "One canonical footage-first bodycam operating system: find already-public original footage for Texas shootings, gunfire, armed confrontations and homicide investigations, keep every fact source-linked, and never promote an unverified claim to story readiness.",
+  "scope": {
+    "priority_state": "TX",
+    "older_cases_qualify": true,
+    "target_classes": [
+      "SHOOTING",
+      "GUNFIRE",
+      "ARMED_CONFRONTATION",
+      "HOMICIDE_INVESTIGATION"
+    ],
+    "excluded_classes": [
+      "ROUTINE_ARREST",
+      "TRAFFIC_STOP",
+      "IMPAIRED_DRIVING",
+      "PROPERTY_CRIME",
+      "PURSUIT_NO_WEAPON",
+      "DISORDERLY"
+    ],
+    "avoid": [
+      "routine arrests",
+      "headline-only leads",
+      "duplicates",
+      "unchanged alerts"
+    ],
+    "records_requests": "later-only; never submitted by this tool",
+    "network": "CLI boundary only: this tool is offline and reads local caches. The wider operating workflow may inspect current public agency/official sources outside the CLI and record evidence by reference."
+  },
+  "readiness_gate": {
+    "require_reviewed_setup": true,
+    "require_reviewed_action": true,
+    "require_reviewed_resolution": true,
+    "require_unique_timeline": true,
+    "require_timeline_covers_declared_edit": true,
+    "require_playback_evidence": true,
+    "require_sync_for_multi_camera": true,
+    "min_declared_edit_seconds": 60
+  },
+  "media_roots": {
+    "bodycam": "D:/Boyd Clips/bodycam"
+  },
+  "agencies": [
+    {"canonical": "Houston Police Department", "code": "hpd", "state": "TX", "aliases": ["hpd", "houston-pd", "houston police department", "houston pd", "houston"]},
+    {"canonical": "San Antonio Police Department", "code": "sapd", "state": "TX", "aliases": ["sapd", "san-antonio-pd", "san antonio police department", "san antonio pd"]},
+    {"canonical": "Austin Police Department", "code": "austin", "state": "TX", "aliases": ["austin", "austin-pd", "austin police department", "atxn"]},
+    {"canonical": "Harris County Sheriff's Office", "code": "harris-so", "state": "TX", "aliases": ["harris-county-so", "harris county sheriff's office", "harris county so", "hcso"]},
+    {"canonical": "Fort Worth Police Department", "code": "fortworth", "state": "TX", "aliases": ["fort-worth-pd", "fort worth police department", "fort worth pd", "fwpd"]},
+    {"canonical": "Arlington Police Department", "code": "arlington", "state": "TX", "aliases": ["arlington-pd", "arlington police department", "arlington pd"]},
+    {"canonical": "Dallas Police Department", "code": "dallas", "state": "TX", "aliases": ["dallas-pd", "dallas police department", "dallas pd"]},
+    {"canonical": "Laredo Police Department", "code": "laredo", "state": "TX", "aliases": ["laredo-pd", "laredo police department", "laredo pd"]},
+    {"canonical": "Richardson Police Department", "code": "richardson", "state": "TX", "aliases": ["richardson-pd", "richardson police department", "richardson pd"]},
+    {"canonical": "Salt Lake City Police Department", "code": "slcpd", "state": "UT", "aliases": ["slcpd", "salt lake city police department", "salt lake city pd"]},
+    {"canonical": "Denver Police Department", "code": "denver", "state": "CO", "aliases": ["denver", "denver police department", "denver pd"]},
+    {"canonical": "Phoenix Police Department", "code": "phoenix", "state": "AZ", "aliases": ["phoenix", "phoenix police department"]},
+    {"canonical": "Tempe Police Department", "code": "tempe", "state": "AZ", "aliases": ["tempe", "tempe police department"]},
+    {"canonical": "Reno Police Department", "code": "reno", "state": "NV", "aliases": ["reno", "reno police department"]},
+    {"canonical": "Las Vegas Metropolitan Police Department", "code": "lvmpd", "state": "NV", "aliases": ["lvmpd", "las vegas metropolitan police department"]},
+    {"canonical": "Sparks Police Department", "code": "sparks", "state": "NV", "aliases": ["sparks", "sparks police department"]},
+    {"canonical": "Anchorage Police Department", "code": "anchorage", "state": "AK", "aliases": ["anchorage", "anchorage police department"]},
+    {"canonical": "Aurora Police Department", "code": "aurora", "state": "CO", "aliases": ["aurora", "aurora police department"]},
+    {"canonical": "Colorado Springs Police Department", "code": "cspd", "state": "CO", "aliases": ["cspd", "colorado springs police department"]},
+    {"canonical": "Metropolitan Police Department (DC)", "code": "dcmpd", "state": "DC", "aliases": ["dcmpd", "metropolitan police department", "dc mpd"]},
+    {"canonical": "Riverside County Sheriff's Office", "code": "riverside", "state": "CA", "aliases": ["riverside", "riverside county sheriff's office"]},
+    {"canonical": "Los Angeles County Sheriff's Department", "code": "lasd", "state": "CA", "aliases": ["lasd", "los angeles county sheriff's department"]},
+    {"canonical": "Detroit Police Department", "code": "detroit", "state": "MI", "aliases": ["detroit", "detroit police department"]},
+    {"canonical": "Fullerton Police Department", "code": "fullerton", "state": "CA", "aliases": ["fullerton", "fullerton police department"]},
+    {"canonical": "Oakland Police Department", "code": "oakland", "state": "CA", "aliases": ["oakland", "oakland police department"]},
+    {"canonical": "St. Louis County Police Department", "code": "stlcounty", "state": "MO", "aliases": ["stlcounty", "st. louis county police department", "st louis county police department"]}
+  ],
+  "state_hints": {
+    "texas": "TX",
+    "tx": "TX",
+    "colorado": "CO",
+    "utah": "UT",
+    "arizona": "AZ",
+    "nevada": "NV",
+    "alaska": "AK",
+    "california": "CA",
+    "michigan": "MI",
+    "missouri": "MO"
+  },
+  "source_adapters": [
+    {
+      "id": "agency_channels",
+      "kind": "cached_inventory",
+      "path": "data/bwc",
+      "produces": "per-agency channel video listings keyed by config/agencies.json",
+      "tool": "tools/incidents.py",
+      "refresh_command": "python tools/incidents.py --harvest --report --json data/bwc/incidents.json",
+      "network": "refresh only; this tool reads the cache",
+      "notes": "Agency-uploaded per-officer files. Grouping is reuse of incidents.group(), not a new crawler."
+    },
+    {
+      "id": "footage_finder_cases",
+      "kind": "cached_inventory",
+      "path": "data/finder/cases.json",
+      "produces": "typed recordings per incident (bodycam/dashcam/interrogation/911/surveillance/jail)",
+      "tool": "tools/footage_finder.py",
+      "refresh_command": "python tools/footage_finder.py --run",
+      "network": "refresh only",
+      "notes": "Search-found uploads are unverified leads. Types are title-derived, not inspection."
+    },
+    {
+      "id": "incident_demand",
+      "kind": "cached_claim",
+      "path": "data/finder/demand.json",
+      "produces": "most-viewed third-party title per agency incident (what happened + proven interest)",
+      "tool": "tools/incident_demand.py",
+      "refresh_command": "python tools/incident_demand.py --run --min-angles 3",
+      "network": "refresh only",
+      "notes": "Third-party titles are claims about content, not evidence of footage."
+    },
+    {
+      "id": "incidents_summary",
+      "kind": "cached_summary",
+      "path": "data/bwc/incidents.json",
+      "produces": "dated multi-angle summary snapshot",
+      "tool": "tools/incidents.py",
+      "refresh_command": "python tools/incidents.py --report --json data/bwc/incidents.json",
+      "network": "refresh only",
+      "notes": "Dated snapshot; the ledger recomputes from agency caches and records any drift as a contradiction."
+    },
+    {
+      "id": "monitor_snapshots",
+      "kind": "monitor_inbox",
+      "path": "state/texas_case_scout/monitor/snapshots",
+      "produces": "TX BODYCAM conversation leads (untrusted)",
+      "tool": "src/texas_case_scout/monitor.py",
+      "refresh_command": "python -m texas_case_scout monitor import --input state/texas_case_scout/monitor/snapshots/<snapshot>.json",
+      "network": "refresh only (read_thread capture is external)",
+      "notes": "Assistant/agent messages only. Ordinary conversation is classified NO_LEADS; malformed payloads are UNPARSED; latest thread.updatedAt/message revision wins by incident key. Chat claims and report URLs are untrusted metadata candidates, never factual source verification."
+    },
+    {
+      "id": "monitor_reviews",
+      "kind": "reviewed_manifest",
+      "path": "state/texas_case_scout/monitor/reviews",
+      "produces": "reviewed acquisition manifests with recordings, inventory, access and sync evidence",
+      "tool": "src/texas_case_scout/monitor.py",
+      "refresh_command": "python -m texas_case_scout monitor review --input <reviewed-manifests.json>",
+      "network": "refresh only",
+      "notes": "The only source that can carry inspected matching-media evidence into the ledger. Cached pages and monitor claims remain UNVERIFIED."
+    },
+    {
+      "id": "monitor_board",
+      "kind": "cached_board",
+      "path": "docs/texas_case_scout/monitor-bridge/latest/FOOTAGE.json",
+      "produces": "monitor queue production states and unreviewed leads",
+      "tool": "src/texas_case_scout/monitor.py",
+      "refresh_command": "python -m texas_case_scout monitor report --out docs/texas_case_scout/monitor-bridge/latest",
+      "network": "refresh only",
+      "notes": "Cross-checks the acquisition status this ledger records separately."
+    },
+    {
+      "id": "local_media",
+      "kind": "local_inventory",
+      "path": "D:/Boyd Clips/bodycam",
+      "produces": "local file metadata and existing probe/sync/cut receipts",
+      "tool": "this tool",
+      "refresh_command": "python tools/bodycam_system.py build",
+      "network": "none",
+      "notes": "Metadata only. File existence is not playback evidence; readiness receipts must exist, be nonempty and name relevant recording IDs."
+    },
+    {
+      "id": "grok_x_search",
+      "kind": "manual_future_source",
+      "path": "C:/Users/natha/Projects/grok-bot",
+      "produces": "live X search leads (not used by this build)",
+      "tool": "grok-bot/ask-grok.ps1",
+      "refresh_command": "powershell -File C:/Users/natha/Projects/grok-bot/ask-grok.ps1 -PromptFile <prompt.md> -OutFile <out.md>",
+      "network": "manual, outside this tool",
+      "notes": "Grok's live X search is a possible future discovery adapter. It is not bodycam-configured today and is never run by this build."
+    }
+  ],
+  "orchestration_references": [
+    {
+      "id": "historical_grok_bot_cache",
+      "path": "C:/Users/natha/Documents/Codex/2026-10-07/i-want-you-to-reconcile-all/grok-bodycam-cache.json",
+      "trust": "UNTRUSTED_HISTORICAL",
+      "notes": "Bodycam entries t0u,t0s0,t1u,t1s0,t2u,t2s0 show the old records-request-first scout, superseded by public-first current direction. Do not import unrelated Boyd messages."
+    },
+    {
+      "id": "active_chatgpt_monitor",
+      "task_id": "6aa227b2f40c8191b4edebd12d6de65d",
+      "trust": "EXTERNAL_BY_REFERENCE",
+      "notes": "Updated in place this turn; TX_BODYCAM_MONITOR_V1 contract preserved; enabled daily 8AM CT. Live cloud state is not verified by this CLI."
+    },
+    {
+      "id": "hpd_live_sampling",
+      "path": "state/texas_case_scout/monitor/reviews/2026-10-07-hpd-live-sampling.json",
+      "trust": "ORCHESTRATOR_EVIDENCE_BY_REFERENCE",
+      "notes": "Original HPD sources sampled by the orchestrator; this CLI does not certify complete playback."
+    }
+  ],
+  "known_rejections": [
+    {
+      "agencies": ["Salt Lake City Police Department"],
+      "date": "2022-08-14",
+      "kind": "EDITORIAL_HISTORICAL",
+      "reason": "Existing rejected multi-angle cut. Nine-camera v1 was dull (picked for angles, not action) and the incident involved a death. It must not be re-promoted by camera count.",
+      "ref": "BODYCAM-STATE.md (history, 2026-09-28 cut)"
+    },
+    {
+      "agencies": ["Denver Police Department"],
+      "date": "2025-08-23",
+      "kind": "ROUTINE",
+      "reason": "Traffic-stop incident in the local inventory. Routine stops are excluded from the default shortlist; it is a historical Denver artifact, not a default pick.",
+      "ref": "docs/bodycam-system/RECONCILIATION.md"
+    }
+  ],
+  "paths": {
+    "ledger": "state/bodycam-system/ledger.json",
+    "alerts": "state/bodycam-system/alerts.json",
+    "gap_queue": "state/bodycam-system/gap_queue.json",
+    "baseline": "state/bodycam-system/baseline.json",
+    "status": "state/bodycam-system/status.json",
+    "local_inventory": "state/bodycam-system/local_inventory.json",
+    "reconciliation": "state/bodycam-system/reconciliation.json",
+    "backups": "state/bodycam-system/backups",
+    "story_reviews": "state/bodycam-system/story_reviews",
+    "dashboard": "docs/bodycam-system/index.html",
+    "operator": "docs/bodycam-system/OPERATOR.md",
+    "reconciliation_doc": "docs/bodycam-system/RECONCILIATION.md"
+  }
+}

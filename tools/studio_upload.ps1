@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Hand one video file to YouTube Studio's native "Open" dialog, safely.
 
@@ -124,6 +124,7 @@ public static class StudioUp1 {
   [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
   [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint tid, ref GUITHREADINFO gi);
   [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] static extern void mouse_event(uint f, int dx, int dy, uint d, IntPtr e);
   [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, IntPtr extra);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageW(IntPtr h, uint m, IntPtr w, string l);
@@ -233,6 +234,12 @@ public static class StudioUp1 {
       if (root != target) return "point is covered by '" + Title(root) + "' (" + Cls(root) + ", " + ProcName(root) + ")";
       if (pass == 0) { SetCursorPos(x, y); Thread.Sleep(150); }
     }
+    // mouse_event clicks wherever the cursor is now. If someone moved the
+    // mouse after SetCursorPos, the click would land elsewhere (seen
+    // 2026-10-13: the page got the click ~500 px away while the PC was in use).
+    POINT c;
+    if (!GetCursorPos(out c) || c.X != x || c.Y != y)
+      return "cursor moved to (" + c.X + "," + c.Y + ") after positioning at (" + x + "," + y + ") - someone is using the mouse";
     mouse_event(0x0002, 0, 0, 0, IntPtr.Zero); Thread.Sleep(70); mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);
     return "";
   }
@@ -374,11 +381,21 @@ function HandPath([IntPtr]$dlg, [string]$path, [string]$proc, [IntPtr]$owner) {
   $why = [StudioUp1]::Guard($dlg, $proc, $owner)
   if ($why) { return "REFUSED before paste: $why. Typed nothing." }
   $edit = [StudioUp1]::FileNameEdit($dlg)
-  [StudioUp1]::SetText($edit, $path)
-  $back = [StudioUp1]::GetText($edit)
-  if ($back -cne $path) { return "REFUSED: file-name box reads back '$back', not the path. Enter not pressed." }
-  Say "  file-name box set and read back OK"
-  Start-Sleep -Milliseconds 250
+  # 2026-10-05: the picker cleared the box ~0.3 s after a paste made the moment it appeared (it was still
+  # loading its folder view). Let it settle, and paste again (up to 3 tries) if it still clears it.
+  Start-Sleep -Milliseconds 1200
+  $settled = $false
+  for ($try = 1; $try -le 3 -and -not $settled; $try++) {
+    $why = [StudioUp1]::Guard($dlg, $proc, $owner)
+    if ($why) { return "REFUSED before paste: $why. Typed nothing." }
+    [StudioUp1]::SetText($edit, $path)
+    $back = [StudioUp1]::GetText($edit)
+    if ($back -cne $path) { return "REFUSED: file-name box reads back '$back', not the path. Enter not pressed." }
+    Say "  file-name box set and read back OK (paste $try)"
+    Start-Sleep -Milliseconds 600
+    $settled = ([StudioUp1]::GetText($edit) -ceq $path)
+    if (-not $settled) { Say "  the dialog changed the box after paste $try; pasting again" }
+  }
   $why = [StudioUp1]::Guard($dlg, $proc, $owner)
   if ($why) { return "REFUSED before Enter: $why. Path was set in the dialog's own box only; Enter not pressed." }
   if ([StudioUp1]::GetText($edit) -cne $path) { return "REFUSED before Enter: file-name box changed. Enter not pressed." }

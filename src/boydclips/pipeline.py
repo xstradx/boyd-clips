@@ -22,7 +22,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Sequence
 
-from . import analyze, capfit, competitor, cta, diarize, discover, judges, longform, metadata, momentrun, readiness, render, render_watch
+from . import analyze, capfit, competitor, cta, diarize, discover, judges, llm, longform, metadata, momentrun, readiness, render, render_watch
 from .analyze import Analyzer, RefusalError
 from .censor import censor
 from . import case_lock
@@ -45,6 +45,14 @@ BOYD_TODAY_INBOX = desktop() / "BOYD TODAY"
 
 
 SHORT_MAX_SPEED = 1.25   # Nathan 2026-09-29: "speed it up to 1.25 max"
+
+
+def _opening_check_line(check: Any) -> str:
+    """REVIEW.txt: the Short's opening line and its stranger-test verdict (payoff_editor.COLD_CHECK_PROMPT)."""
+    if not isinstance(check, dict) or not check.get("line"):
+        return "Opening line stranger test: not run (no brain edit)"
+    verdict = "PASS" if check.get("pass") else "FAIL"
+    return f"Opening line stranger test: {verdict} - {check['line']!r} ({check.get('reason') or check.get('missing') or ''})"
 
 
 class TooShortError(longform.LongformHold):
@@ -100,6 +108,7 @@ class JudgeSourceNotVerified(judges.RegistryError):
 _FAILURE_STAGES = {
     "transcribe.get_transcript": "transcript",
     "render.download_section": "download",
+    "render.disk_preflight": "disk",
     "readiness.probe_video": "source_check",
     "locked_packaging.produce": "package",
     "pipeline._write_packaging_txt": "package",
@@ -550,6 +559,15 @@ class Pipeline:
             cache.write_text(json.dumps(found, ensure_ascii=False, indent=2), encoding="utf-8")
         min_score = int(self.cfg.get("analysis.banger_finder.min_score", 6))
         bangers = [b for b in found["bangers"] if b["score"] >= min_score]
+        # Rival-proven moments (2026-10-07): a moment a tracked Facebook page already got views on is a candidate
+        # even where the model read past it; a finder banger on the same exchange keeps its own reading.
+        rival_min = int(self.cfg.get("analysis.banger_finder.rival_min_views", 5000))
+        if rival_min > 0:
+            for rb in banger_finder.rival_bangers(
+                    self.work.parent, transcript, docket.video_id, rival_min,
+                    float(self.cfg.get("analysis.banger_finder.rival_page_ratio", 1.5))):
+                if not any(min(b["end_s"], rb["end_s"]) - max(b["start_s"], rb["start_s"]) > 0 for b in bangers):
+                    bangers.append(rb)
         min_audio = self.cfg.get("analysis.gates.min_audio_quality", 0)
         for case in scored:
             inside = [b for b in bangers
@@ -728,7 +746,7 @@ class Pipeline:
         frames = [f for f in traceback.extract_tb(exc.__traceback__)
                   if "boydclips" in f.filename.replace("\\", "/")]
         names = [f"{Path(f.filename).stem}.{f.name}" for f in frames]
-        inside = [i for i, n in enumerate(names) if n.endswith("._produce_attempt")]
+        inside = [i for i, n in enumerate(names) if n.endswith("._produce_attempt_scoped")] or                  [i for i, n in enumerate(names) if n.endswith("._produce_attempt")]
         stage = "produce"
         called_from = None
         if inside:
@@ -773,10 +791,21 @@ class Pipeline:
                          attempt: dict[str, Any], *,
                          source_media: tuple[Path, float] | None = None,
                          workflow: str = "full_pair") -> dict[str, Any]:
+        from . import llm as _llm
+        with _llm.case_scope(""):   # restores the unscoped bucket when this case's work ends
+            return self._produce_attempt_scoped(docket, case, attempt, source_media=source_media,
+                                                workflow=workflow)
+
+    def _produce_attempt_scoped(self, docket: discover.Docket, case: dict[str, Any],
+                                attempt: dict[str, Any], *,
+                                source_media: tuple[Path, float] | None = None,
+                                workflow: str = "full_pair") -> dict[str, Any]:
         if workflow not in {"full_pair", "short_only"}:
             raise ValueError(f"unknown production workflow: {workflow}")
         work = self.work / docket.video_id
         case_key = self.store.case_key(docket.video_id, case["start_s"])
+        from . import llm as _llm
+        _llm.set_case(case_key)   # API spend + $ cap are tracked per case (state/api_spend.json)
 
         # STORY-LEVEL MEMORY, before anything expensive (no download, no model
         # call, no render). A candidate is not new just because its row is: the
@@ -917,6 +946,17 @@ class Pipeline:
         self._manifest_transcript = _transcript_provenance(transcript)
         meta = _docket_meta(docket)
 
+        # DISK PRE-CHECK before the download (speed audit 2026-10-12): the same check and
+        # threshold _short_banger runs before the render (output.short.min_free_gb on the review
+        # and temp drives), moved ahead of the 5-15 min download, the hearing ASR and the model
+        # calls. Three attempts on 2026-10-12 died on a full C: only after all of that work.
+        # _short_banger still checks again before the render, in case the disk filled meanwhile.
+        # Off switch: output.short.disk_preflight_early: false.
+        if sh_cfg.get("disk_preflight_early", True):
+            import tempfile as _tempfile
+            render.disk_preflight([review_dir, _tempfile.gettempdir()],
+                                  float(sh_cfg.get("min_free_gb", 3.0)))
+
         log.info(
             "  download: section %s–%s (%.1f min span, %.1f min used, "
             "not the full %.1f hr stream)",
@@ -925,11 +965,19 @@ class Pipeline:
         )
         if source_media is None:
             dl = dict(lf_cfg.get("download") or {})
+            # A long span is faster as one fragment-parallel fetch of the whole docket, cut
+            # locally, than as yt-dlp's throttled ranged section fetch (render.download_section).
+            # Off switch: output.longform.download.full_docket: false.
+            full_min_s = (float(dl.get("full_docket_min_span_s", render.FULL_DOCKET_MIN_SPAN_S))
+                          if dl.get("full_docket", True) else None)
             source, offset = render.download_section(
                 docket.video_id, lf_start, lf_end, work / f"{case_key.replace(':', '_')}.mp4",
                 min_height=int(dl.get("min_height", render.SECTION_MIN_HEIGHT)),
                 clients=dl.get("player_clients"),
                 margin_s=float(dl.get("margin_s", render.SECTION_MARGIN_S)),
+                full_docket_min_s=full_min_s,
+                full_docket_min_free_gb=float(dl.get("full_docket_min_free_gb",
+                                                     render.FULL_DOCKET_MIN_FREE_GB)),
             )
         else:
             source, offset = Path(source_media[0]).resolve(), float(source_media[1])
@@ -1260,7 +1308,7 @@ class Pipeline:
                     "packaging_held": result.get("packaging_held"),
                     "case_package": result.get("case_package"),
                     "presentation": {"wrapper": False, "narration": False,
-                                     "added_sfx": "end card whoosh", "end_card": "FULL VIDEO OUT NOW",
+                                     "added_sfx": "end card whoosh", "end_card": (result.get("short_editor") or {}).get("end_card", {}).get("text"),
                                      "karaoke": "red", "punch_ins": True},
                     "outputs": {"short": short, "vertical_source": vertical,
                                 "short_cover": cover},
@@ -1286,6 +1334,7 @@ class Pipeline:
                  (f"Vertical source: {vertical['file_path']} (full downloaded case section)"
                   if vertical.get("file_path") else "Vertical source: not requested for this repair"),
                  "Edit plan: short_plan.json and short_plan.txt",
+                 _opening_check_line((result.get("short_editor") or {}).get("opening_check")),
                  f"Visual QC: {(result.get('short_editor') or {}).get('visual_qc', {}).get('contact_sheet')}",
                  *render_watch.review_lines((result.get("short_editor") or {}).get("render_watch"))]
         (review_dir / "REVIEW.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -1428,11 +1477,17 @@ class Pipeline:
             spec.loader.exec_module(mod)
             review_dir = Path(review_dir)
             review_dir.mkdir(parents=True, exist_ok=True)
+            stored_hearing = self.store.get_case(case_key)
+            hearing = stored_hearing if isinstance(stored_hearing, dict) else case
             (review_dir / "package_input.json").write_text(json.dumps({
                 "case_key": case_key, "video": video_id, "section": str(source), "offset": float(offset),
+                "hearing_context": {k: hearing.get(k) for k in
+                    ("start_s", "end_s", "defendant_name", "cause_number", "guilt_posture", "summary", "safety")},
                 "short_plan": str(review_dir / "short_plan.txt"),
-                "transcript": str(Path(__file__).resolve().parents[2] / "work" / video_id
-                                  / f"{video_id}.transcript.json")}, indent=1), encoding="utf-8")
+                "transcript": str(review_dir / "source_transcript.json")
+                    if (review_dir / "source_transcript.json").is_file() else
+                    str(Path(__file__).resolve().parents[2] / "work" / video_id
+                        / f"{video_id}.transcript.json")}, indent=1), encoding="utf-8")
             cf = mod._package_dir(review_dir) / "CASE_FILE.md"
             if not cf.is_file():
                 mod.casefile(review_dir, concepts=concepts)
@@ -1734,7 +1789,15 @@ class Pipeline:
         rec = result.setdefault("short_editor", {})
         rec.update({"ruleset": editor.RULESET, "editor": "banger", "ok": False, "refusal": None,
                     "case_key": case_key})
-        sh_cfg = dict(sh_cfg)
+        # "FULL VIDEO OUT NOW" only when a long-form exists or this run is making one; a Short-only
+        # case (and a repair of one) ends on the brand card (2026-10-07, mother repair regression)
+        has_longform = cta.result_has_longform(result)
+        sh_cfg = cta.with_end_card_text(sh_cfg, has_longform)
+        rec["end_card_rule"] = {"has_longform": has_longform, "text": sh_cfg["end_card"]["text"]}
+        # fail before any work when the review or temp drive cannot hold the render (output.short.min_free_gb)
+        import tempfile as _tempfile
+        rec["disk_free_gb"] = render.disk_preflight([review_dir, _tempfile.gettempdir()],
+                                                    float(sh_cfg.get("min_free_gb", 3.0)))
         w_px, _h_px = sh_cfg.get("resolution", [1080, 1920])
         pcfg = _banger_plan_cfg(sh_cfg)
         cap_cfg = dict(sh_cfg.get("captions", {}))
@@ -1754,6 +1817,7 @@ class Pipeline:
                 record_plan(plan)
             rec["ok"] = False
             rec["refusal"] = reason
+            (review_dir / "short_render_result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
             log.error("  short: HOLD - %s", reason)
 
         words = transcript.words
@@ -1813,7 +1877,12 @@ class Pipeline:
                 return near
             return diarize.speaking_scores(source, offset, region, boyd_face, faces)
 
-        tiles = short_tiles.identify(source, offset, probe, speech_activity=speaking)
+        # The hearing's defendant name lets a unique matching Zoom label decide the top tile
+        # (short_tiles._name_matches). It was never passed, so TI8CT3gNQhk:6771 (2026-10-12) put
+        # "Brenna-CourtReporter" on top by speaking score instead of "187th Hudgins".
+        name = str(case.get("defendant_name") or "")
+        tiles = short_tiles.identify(source, offset, probe, speech_activity=speaking,
+                                     defendant_name=name if name.lower() not in ("", "unknown", "?") else None)
         rec["tiles"] = tiles.as_dict()
         if not tiles.ok:
             return hold(f"tiles: {tiles.refusal}", pre)
@@ -1838,6 +1907,9 @@ class Pipeline:
         # the cover picks the same person (thumbnail.near_in_tile)
         result["defendant_face_px"] = list(tiles.defendant_face) if tiles.defendant_face else None
         att = diarize.attribute_words(source, offset, aligned, idx, region, tiles.boyd_face, tiles.defendant_face)
+        if case.get("speaker_overrides"):
+            # reviewed corrections only (case_overrides.json), recorded word by word
+            rec["speaker_overrides"] = diarize.apply_speaker_overrides(att.labels, aligned, case["speaker_overrides"])
         rec["speakers"] = att.as_dict()
         (review_dir / "speakers_words.json").write_text(json.dumps(att.evidence, indent=0), encoding="utf-8")
         if not (att.record.get("diarization") or {}).get("ok"):
@@ -1848,11 +1920,39 @@ class Pipeline:
         # The brain's retention edit (output.short.brain_edit; the rule cut is
         # the guardrailed fallback and is what the pre-plan above used).
         choose = None
+        edit_tries: list[dict[str, Any]] = []
         if sh_cfg.get("brain_edit", True) and callable(getattr(self.analyzer, "short_edit", None)):
-            choose = lambda rows, err: self.analyzer.short_edit(case, rows, err)  # noqa: E731
+            def choose(rows, err):
+                # every reply and the guardrail feedback it was given, saved for review (burrito repair
+                # 2026-10-07: a previous edit that today's guards reject left no trace of the brain's tries)
+                entry: dict[str, Any] = {"try": len(edit_tries) + 1, "feedback_given": err or None,
+                                         "rows_offered": len(rows),
+                                         "rows": [{"n": r.get("n"), "start_s": r.get("start_s"),
+                                                   "speaker": r.get("speaker"), "text": str(r.get("text"))[:90]}
+                                                  for r in rows]}
+                edit_tries.append(entry)
+                try:
+                    entry["reply"] = self.analyzer.short_edit(case, rows, err)
+                except Exception as exc:  # noqa: BLE001 - recorded, then raised to the editor as before
+                    entry["error"] = f"{type(exc).__name__}: {exc}"
+                    raise
+                finally:
+                    (review_dir / "brain_edit_tries.json").write_text(
+                        json.dumps(edit_tries, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+                return entry["reply"]
         watch = (self.analyzer.short_watch
                  if choose is not None and callable(getattr(self.analyzer, "short_watch", None)) else None)
-        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels, choose=choose, watch=watch)
+        if choose is None and case.get("edit_request"):
+            # a repair edits the selected story with the brain; the rule cut around the stored banger
+            # would be a different Short (the transcript-only pre-plan above is only the window)
+            return hold("repair refused: no edit brain to apply the requested correction; "
+                        "a repair never substitutes the rule cut", pre)
+        # the stranger test of the opening line (payoff_editor.COLD_CHECK_PROMPT); only with the brain edit
+        cold_check = (self.analyzer.short_cold_check
+                      if choose is not None and callable(getattr(self.analyzer, "short_cold_check", None)) else None)
+        plan = editor.plan_short(case, case_key, aligned, pcfg, speakers=att.labels, choose=choose, watch=watch,
+                                 cold_check=cold_check)
+        rec["opening_check"] = (plan.story or {}).get("opening_check")
         plan.speakers_method = att.method
         if not plan.ok:
             return hold(plan.refusal, plan)
@@ -1869,6 +1969,26 @@ class Pipeline:
         log.info("  plan: %.1fs around the banger, %d line(s), %d cut(s), ending on the %s",
                  plan.duration_s, len(plan.beats), len(plan.interior_cuts), plan.anchor.get("kind"))
 
+        # Optional opening, chosen for the story rather than attached to every
+        # case. Prepare before body rendering so missing voice approval does
+        # not waste an expensive render. Dialogue mode performs no asset work.
+        from . import narrated_open
+        opening_choice = plan.story.get("opening") or {"mode": "dialogue", "reason": "source exchange"}
+        opening_path = None
+        rec["opening"] = dict(opening_choice)
+        if opening_choice.get("mode") == "narrated":
+            try:
+                manifest = narrated_open.prepare(opening_choice, review_dir / "narrated_open",
+                    source, offset, plan.segments[0].start_s,
+                    {"defendant": [tiles.defendant.x, tiles.defendant.y, tiles.defendant.w, tiles.defendant.h],
+                     "boyd": [tiles.boyd.x, tiles.boyd.y, tiles.boyd.w, tiles.boyd.h]},
+                    {"defendant": tiles.defendant_face, "boyd": tiles.boyd_face},
+                    sh_cfg["watermark"], approve_voice=bool(getattr(self, "_approve_opening_voice", False)))
+                opening_path = review_dir / "narrated_open" / "opening_vertical.mp4"
+                rec["opening"]["render"] = narrated_open.render(manifest, opening_path, "vertical")
+            except Exception as exc:
+                return hold(f"chosen narrated opening unavailable ({exc})", plan)
+
         # 6. the composition: defendant top, Boyd bottom; punch-ins; the end card
         tile_map = tiles.tile_map
         anchors = self._subject_anchors(source, offset, plan, tiles.crops, review_dir, tile_map,
@@ -1883,7 +2003,8 @@ class Pipeline:
             return hold(str(exc), plan)
         overlay = layout.overlay_layout(cap_cfg, sh_cfg, self._watermark_size(sh_cfg, w_px), sides=True,
                                         end_card=end_card)
-        checks = layout.composition_checks(comp, overlay, require_end_card=True)
+        checks = layout.composition_checks(comp, overlay, require_end_card=True,
+                                           end_card_text=cta.end_card_cfg(sh_cfg)['text'])
         flags = [bool(s["punch"]) for s in comp["segments"]]
         punch_runs = sum(1 for k, p in enumerate(flags) if p and (k == 0 or not flags[k - 1]))
         rec["composition"] = {k: v for k, v in comp.items() if not k.startswith("_")}
@@ -1925,7 +2046,33 @@ class Pipeline:
         windows = [(seg.top.spec, seg.bottom.spec) for seg in comp["_segments"]]
         color_cfg = dict(sh_cfg.get("color") or {})
         clarity_cfg = dict(sh_cfg.get("clarity") or {})
-        tile_filters = (render.camera_grade_filter(color_cfg, "defendant"), render.camera_grade_filter(color_cfg, "boyd"))
+        # Per-video, per-camera picture fixes MEASURED on frames of this Short's
+        # own span (Nathan 2026-10-05, "A: tame the hot spots"): the highlight
+        # roll-off per tile (highlights.py, "" for a camera with no hot spots)
+        # and the Zoom name label hidden on the source frame before every
+        # window crop (zoom_label.py; not found -> nothing hidden, recorded).
+        from . import highlights as _hl, zoom_label as _zl
+        hl_cfg = _hl.cfg_of(color_cfg.get("highlights"))
+        # the common floor grade runs after the tiles: its contrast would lift
+        # the rolled-off whites back into clipping, so the ceiling allows for it
+        hl_cfg["post_contrast"] = _hl.contrast_of(render.short_grade_filter(sh_cfg))
+        hide_labels = bool(sh_cfg.get("hide_zoom_labels", False))
+        measured: tuple[str | None, str | None] = (None, None)
+        if hl_cfg["enabled"] or hide_labels:
+            pic_times = _hl.sample_times([(float(s.start_s) - offset, float(s.end_s) - offset) for s in plan.segments],
+                                         int(hl_cfg["samples"]))
+            pic_frames = _hl.sample_frames(source, pic_times)
+            pic_rec: dict[str, Any] = {"sample_times_s": pic_times, "frames": len(pic_frames)}
+            if hl_cfg["enabled"]:
+                hl_tiles = _hl.plan_tiles(source, pic_times, tiles.crops[:2], hl_cfg, frames=pic_frames)
+                measured = (hl_tiles[0]["filter"], hl_tiles[1]["filter"])
+                pic_rec["highlights"] = {"defendant": _hl.public(hl_tiles[0]), "boyd": _hl.public(hl_tiles[1])}
+            labels = _zl.detect(pic_frames, tiles.crops[:2], enabled=hide_labels)
+            pic_rec["zoom_labels"] = {"defendant": labels[0], "boyd": labels[1]}
+            windows = _zl.wrap_windows(windows, _zl.boxes_of(labels))
+            rec["picture"] = pic_rec
+        tile_filters = (render.camera_grade_filter(color_cfg, "defendant", measured[0]),
+                        render.camera_grade_filter(color_cfg, "boyd", measured[1]))
         tile_post = (render.camera_clarity_filter(clarity_cfg, "defendant"), render.camera_clarity_filter(clarity_cfg, "boyd"))
         sh_cfg["vertical_mode"] = "duo_fill"          # the fixed 50/50 stack, never a letterbox
         sh_path = review_dir / "short.mp4"
@@ -1950,10 +2097,37 @@ class Pipeline:
             hold reason or None; run again after a render-watch caption fix."""
             nonlocal sh_duration, cards, card
             stream = unmuted_words(plan.word_stream, mutes)
+            # Caption proof (caption_proof.py; Nathan 2026-10-05, "the subtitles correct"): names masked, the AI
+            # proofread checked by a second listen of the audio, profanity censored. A name left in the text or
+            # an unverified required fix holds the Short. Cached per stream in review_dir: a render-watch
+            # re-render does not ask the AI again. Before the hard breaks: a fix can change the word count.
+            proof_cfg = dict(sh_cfg.get("caption_proof") or {})
+            if proof_cfg.get("enabled", False):
+                from . import caption_proof
+                stream, proof_rep = caption_proof.proof(
+                    stream, analyzer=self.analyzer, case=case, review_dir=review_dir, source=source,
+                    offset=offset, cfg=proof_cfg, segments=[(s.start_s, s.end_s) for s in plan.segments])
+                rec["caption_proof"] = proof_rep
+                (review_dir / "CAPTION_PROOF.txt").write_text(
+                    "\n".join(caption_proof.review_lines(proof_rep)) + "\n", encoding="utf-8")
+                if not proof_rep["ok"]:
+                    return "caption proof: " + str(proof_rep["hold"])
+            if case.get("word_fixes"):
+                # reviewed corrections (case_overrides.json), after the proof so it cannot veto them
+                stream, rec["word_fixes"] = captions.apply_word_fixes(stream, case["word_fixes"])
+                missed = [f for f in rec["word_fixes"] if not f["applied"]]
+                if missed:
+                    return ("a reviewed caption fix found no word: "
+                            + "; ".join(f"{f['heard']!r} @ {f['source_s']:.2f}s" for f in missed))
             hard = sorted(editor.caption_hard_breaks(plan, stream, pcfg, words=aligned))
             for attempt in (1, 2):
                 cres = captions.plan_captions(stream, cap_cfg, hard, None)
+                # Captions 2.0 (rail style: smart; a no-op for classic): punch words, loudness pops, speaker tags
+                cres = captions.smart_pass(cres, stream, cap_cfg, hard, self.analyzer, review_dir, (source, offset), captions.face_rows(top_faces, layout.top_face_boxes([seg.bottom for seg in comp["_segments"]], tiles.crops[1], (anchors.get("tracks") or {}).get("bottom") or [], [(s.start_s, s.end_s) for s in plan.segments]), layout.DIVIDER_Y))
+                rec["caption_smart"] = cres.get("smart")
                 cards = cres["cards"]
+                # no body caption over the end card (captions.clear_before)
+                rec["captions_cleared_for_end_card"] = captions.clear_before(cards, end_card.get("start_s"), cap_cfg)
                 cap_qc = captions.kinetic_qc(cards, cres["display"], cap_cfg, cres["hard_breaks"], cres["audit"])
                 sizes = [c["end"] - c["start"] for c in cards]
                 rec["captions"] = {"cards": len(cards), "mode": cap_cfg["mode"], "active_color": cap_cfg["active_color"],
@@ -1968,6 +2142,7 @@ class Pipeline:
                     (anchors.get("tracks") or {}).get("bottom") or [],
                     [(s.start_s, s.end_s) for s in plan.segments], layout.caption_side_boxes(cap_cfg)[1])
                 plan.captions = cards
+                (review_dir / "caption_cards.json").write_text(json.dumps(cards, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
                 bad_caps = [g["gate"] for g in cap_qc if not g["ok"]]
                 if bad_caps:
                     return "caption QC failed: " + ", ".join(bad_caps)
@@ -1985,7 +2160,7 @@ class Pipeline:
                     duo_punch_filters=tile_filters, duo_punch_post=tile_post, end_card=end_card,
                     mute_spans=mutes, engage_starts=engage_starts,
                 )
-                loud = self._master_short_audio(sh_path, sh_cfg)
+                loud = self._master_short_audio(sh_path, sh_cfg, speaker_words=plan.word_stream)
                 if loud and loud.get("duration_s"):
                     sh_duration = float(loud["duration_s"])
                 try:
@@ -2025,7 +2200,8 @@ class Pipeline:
                            "bottom_crop": tiles.boyd.crop, "defendant_method": tiles.defendant_method,
                            "mode": sh_cfg.get("vertical_mode")},
                 "boyd_identity": rec["tiles"]["boyd_identity"],
-                "end_card": {"text": card["text"], "text_present": card["text_present"],
+                "end_card": {"text": card["text"], "expected_text": cta.end_card_cfg(sh_cfg)['text'],
+                             "text_present": card["text_present"],
                              "whoosh_audible": card["whoosh_audible"], "whoosh": card["whoosh"],
                              "start_s": card["start_s"]},
             }
@@ -2049,7 +2225,17 @@ class Pipeline:
         #     story (render_watch). A caption on the wrong half that the editor
         #     names word for word is relabelled and rendered once more; any
         #     other critical issue, or a second failure, holds.
-        if sh_cfg.get("render_watch", True):
+        # A text-only brain cannot look at the rendered frames. That is a real
+        # capability gap, not a reason to crash or to pass silently: the Short
+        # below is still finished and delivered as a local review artifact, but
+        # it is marked editorial-review-required and readiness refuses it until
+        # a vision watch or a human watch exists (Nathan 2026-10-07).
+        vision_reason = self._vision_watch_blocker() if sh_cfg.get("render_watch", True) else None
+        if vision_reason:
+            rec["render_watch"] = {"ok": None, "skipped": "vision_unavailable", "reason": vision_reason,
+                                   **llm.routing(self.cfg, getattr(self.analyzer, "backend", None))}
+            log.warning("  short: visual render watch skipped - %s", vision_reason)
+        elif sh_cfg.get("render_watch", True):
             def watch_once() -> dict[str, Any]:
                 try:
                     if not callable(getattr(self.analyzer, "render_watch", None)):
@@ -2073,17 +2259,75 @@ class Pipeline:
         # 1x: a uniform time-stretch (pitch kept) cannot move a caption off
         # its word. The 1x master stays beside it as short_1x.mp4. Nathan
         # 2026-09-29: "speed it up to 1.25 max" (rivals ran x1.08-1.35).
+        # With output.short.delivery the same step is the Short's one upload
+        # encode (render.deliver_short: speed-up + lanczos 1440x2560 + slow
+        # high-bitrate x264) from the near-lossless 1x master, so the picture
+        # goes through one lossy generation that counts instead of two.
         speed = min(float(sh_cfg.get("speed", 1.0)), SHORT_MAX_SPEED)
-        if speed > 1.0:
+        delivery = render.short_delivery(sh_cfg)
+        if speed > 1.0 or delivery:
             one = sh_path.with_name("short_1x.mp4")
             sh_path.replace(one)
-            render.speed_up(one, sh_path, speed)
+            if delivery:
+                rec["delivery"] = render.deliver_short(one, sh_path, speed, sh_cfg)
+            else:
+                render.speed_up(one, sh_path, speed)
             loud = self._master_short_audio(sh_path, sh_cfg)
             sh_duration = float((loud or {}).get("duration_s") or render.probe_duration(sh_path))
             rec["speed"] = {"factor": speed, "duration_1x_s": round(float(render.probe_duration(one)), 3),
                             "duration_s": round(sh_duration, 3), "loudness": loud}
-            log.info("  short: sped up x%.2f -> %.2fs (1x kept as short_1x.mp4)", speed, sh_duration)
+            log.info("  short: x%.2f -> %.2fs%s (1x kept as short_1x.mp4)", speed, sh_duration,
+                     ", delivered {width}x{height} {encoder} {preset} q{crf}".format(**rec["delivery"])
+                     if delivery else "")
+        if opening_path:
+            body = sh_path.with_name("short_body.mp4")
+            sh_path.replace(body)
+            try:
+                rec["opening"]["assembly"] = narrated_open.prepend(opening_path, body, sh_path)
+                sh_duration = float(rec["opening"]["assembly"]["duration_s"])
+                final_problems = short_validator.problems(rec["validator"]["evidence"], sh_duration)
+                if final_problems:
+                    return hold("joined Short validation: " + "; ".join(final_problems), plan)
+                if vision_reason:
+                    rec["opening"]["joined_review"] = {
+                        "ok": None, "skipped": "vision_unavailable", "reason": vision_reason}
+                elif sh_cfg.get("render_watch", True):
+                    shift = float(rec["opening"]["assembly"]["opening_duration_s"])
+                    final_plan = narrated_open.joined_watch_plan(plan.as_dict(), manifest, speed, shift)
+                    final_review = review_dir / "narrated_open" / "joined_review"
+                    final_review.mkdir(exist_ok=True)
+                    watched = render_watch.watch(self.analyzer, sh_path, final_plan, sh_duration, final_review,
+                        end_card_s=shift + float(card.get("start_s", 0.)) / speed)
+                    rec["opening"]["joined_review"] = watched
+                    if not watched["ok"]:
+                        return hold("joined Short review: " + render_watch.hold_reason(watched), plan)
+            except Exception as exc:
+                # Preserve the checked body, but do not mislabel it as the
+                # completed narrated version after an assembly failure.
+                return hold(f"opening assembly failed ({exc}); body preserved at {body}", plan)
         rec["ok"] = True
+        if vision_reason:
+            # The export exists and passed every local check, but the vision
+            # review that normally clears a Short did not run. Record it as an
+            # unresolved editorial blocker so readiness/approval/publish refuse
+            # and the daily record says review-required instead of Ready.
+            rec["editorial_review"] = {
+                "required": True,
+                "reason": vision_reason,
+                "blockers": [vision_reason],
+                "review_artifacts": [
+                    str(sh_path),
+                    str(review_dir / "visual_qc_contact.jpg"),
+                    str(review_dir / "short_plan.txt"),
+                ],
+            }
+            (review_dir / "EDITORIAL_REVIEW_REQUIRED.txt").write_text(
+                "EDITORIAL REVIEW REQUIRED\n\n"
+                f"{vision_reason}\n\n"
+                "This export passed the local/mechanical Short checks (render QC, visual QC,\n"
+                "caption proof, validator). It has NOT had the visual render watch or a human\n"
+                "listen. Review it on the phone with audio before approving or publishing.\n",
+                encoding="utf-8")
         rec["floor"] = render.stamp_floor(sh_path)
         log.info("  short: %.2fs PASS - Boyd bottom (cos %.2f), %d cards %s, sides %s, %d punch-in(s), "
                  "0 early words, end card + whoosh (NCC %.2f)", sh_duration, tiles.boyd_score, len(cards),
@@ -2095,6 +2339,7 @@ class Pipeline:
             "description": "", "duration_s": sh_duration, "source_case_key": case_key,
             "edit_plan": plan.as_dict(), "vertical_thumbnail_required": True, "vertical_thumbnail": None,
         }
+        (review_dir / "short_render_result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
     # ------------------------------------------------------- short: helpers
 
@@ -2177,6 +2422,22 @@ class Pipeline:
         out["tracks"] = tracks
         return out
 
+    def _vision_watch_blocker(self) -> str | None:
+        """Why the visual render watch cannot run on the active brain, else None.
+
+        The watch attaches rendered frames to the model. A text-only backend
+        (the `deepseek` profile pins the Codex CLI to api.deepseek.com) has no
+        vision, so the honest outcome is a finished, review-required export -
+        never a crash and never a silent pass (Nathan 2026-10-07).
+        """
+        backend = getattr(self.analyzer, "backend", None)
+        if backend is None or getattr(backend, "supports_images", True):
+            return None
+        route = llm.routing(self.cfg, backend)
+        return (f"the active brain cannot view images ({route['profile']}: "
+                f"{route['backend']}/{route['model']}); the visual render watch "
+                "needs a vision model")
+
     def _watermark_size(self, sh_cfg: dict[str, Any], w_px: int) -> tuple[float, float] | None:
         """The rendered watermark's size (width = watermark_width_frac of the
         canvas, height from the image), for the overlay layout. None when
@@ -2193,22 +2454,45 @@ class Pipeline:
         except Exception:
             return (float(width), float(width) * 0.6)
 
-    def _master_short_audio(self, sh_path: Path, sh_cfg: dict[str, Any]) -> dict[str, Any] | None:
+    def _master_short_audio(self, sh_path: Path, sh_cfg: dict[str, Any],
+                            speaker_words: list[dict[str, Any]] | None = None) -> dict[str, Any] | None:
         """Loudness-normalise the rendered short in place with the manual
         chain's masterer (tools/master_audio.py, -14 LUFS / -1.5 dBTP,
         video stream copied). The un-mastered render is kept beside it as
         short_raw.mp4. A failure is recorded here and the file is then
-        refused by the loudness gate in _short_render_qc."""
+        refused by the loudness gate in _short_render_qc.
+
+        With speaker_words (the plan's word_stream: output-time t/e and a
+        speaker per word) and output.short.audio_clean.enabled, the bad mic
+        is cleaned first (src/boydclips/audio_clean.py: per-speaker repair
+        and level match, kept only when measured better; Nathan 2026-10-05
+        "the audio good when it sucks"). Its record rides in the returned
+        dict under "audio_clean". Without speaker_words (the speed-up pass,
+        whose 1x input was already cleaned) nothing changes."""
         if not sh_cfg.get("master_audio", True):
             return None
+        clean_rec: dict[str, Any] | None = None
+        clean_path = sh_path.with_name("short_clean.mov")
         try:
             import sys as _sys
             tools = Path(__file__).resolve().parents[2] / "tools"
             if str(tools) not in _sys.path:
                 _sys.path.insert(0, str(tools))
             import master_audio  # noqa: WPS433
+            src = sh_path
+            ac_cfg = dict(sh_cfg.get("audio_clean") or {})
+            if speaker_words and ac_cfg.get("enabled", False):
+                from . import audio_clean
+                spans = audio_clean.spans_from_words(speaker_words)
+                rec = audio_clean.process_file(sh_path, clean_path, spans,
+                                               {k: v for k, v in ac_cfg.items() if k != "enabled"})
+                clean_rec = audio_clean.summary(rec)
+                if rec.get("kept") and clean_path.exists():
+                    src = clean_path
+                log.info("  audio: clean %s - %s", "KEPT" if src == clean_path else "not used",
+                         clean_rec.get("reason"))
             dst = sh_path.with_name("short_mastered.mp4")
-            before, after, _meas = master_audio.master(str(sh_path), str(dst),
+            before, after, _meas = master_audio.master(str(src), str(dst),
                                                        level_speech=bool(sh_cfg.get("level_speech", True)))
             raw = sh_path.with_name("short_raw.mp4")
             if raw.exists():
@@ -2217,11 +2501,20 @@ class Pipeline:
             dst.replace(sh_path)
             log.info("  audio: mastered %.1f -> %.1f LUFS, true peak %.1f dBTP",
                      before[0], after[0], after[2])
-            return {"before_lufs": before[0], "after_lufs": after[0], "true_peak_dbtp": after[2],
-                    "duration_s": render.probe_duration(sh_path)}
+            out = {"before_lufs": before[0], "after_lufs": after[0], "true_peak_dbtp": after[2],
+                   "duration_s": render.probe_duration(sh_path)}
+            if clean_rec is not None:
+                out["audio_clean"] = clean_rec
+            return out
         except Exception as exc:
             log.warning("  audio: loudness mastering failed (%s) - the loudness gate will refuse the file", exc)
-            return {"error": str(exc)}
+            return {"error": str(exc), **({"audio_clean": clean_rec} if clean_rec is not None else {})}
+        finally:
+            if clean_path.exists():
+                try:
+                    clean_path.unlink()
+                except OSError:
+                    pass
 
     def _short_render_qc(self, sh_path: Path, sh_duration: float, plan: Any,
                          sh_cfg: dict[str, Any], hold_s: float = 0.0,
@@ -2877,6 +3170,7 @@ class Pipeline:
         attempted = 0
         failures: list[str] = []
         holds: list[str] = []
+        review_holds: list[str] = []
         budget_blocked: str | None = None
         for docket, case, source, _order in candidates:
             if len(produced) >= per_day:
@@ -2947,6 +3241,17 @@ class Pipeline:
                     log.info("  readiness note: %s", note)
             except readiness.ReadinessError as exc:
                 result["readiness"] = {"ready": False, "error": str(exc)}
+                # A finished export whose only blocker is a review that could
+                # not run (the text-only brain has no vision) is held for
+                # Nathan, not failed: the files stay, the record says so.
+                blocker = (result.get("short_editor") or {}).get("editorial_review") or {}
+                if blocker.get("required"):
+                    result["readiness"] = {"ready": False, "review_required": blocker.get("reason")}
+                    log.warning("  candidate needs editorial review: %s", blocker.get("reason"))
+                    self.store.reset_unpublished_clips(key)
+                    review_holds.append(
+                        f"{key}: editorial review required: {blocker.get('reason')}")
+                    continue
                 log.error("  candidate bundle is not ready: %s", exc)
                 self.store.reset_unpublished_clips(key)
                 failures.append(f"{key}: readiness: {exc}")
@@ -2974,16 +3279,18 @@ class Pipeline:
             log.info("  [dry-run] all dockets left pending for a real run")
             self._write_daily_record(candidates, [], [], "dry_run")
         elif not produced:
-            if attempted or budget_blocked:
-                if budget_blocked:
-                    failures.append(budget_blocked)
+            if budget_blocked:
+                failures.append(budget_blocked)
+            if failures:
                 self._write_daily_record(candidates, [], failures, "failed")
                 raise DailyRunError(
                     f"{attempted} viable candidate(s) failed; no complete review bundle. "
                     + " | ".join(failures[:3])
                 )
-            log.info("no candidate produced; %d candidate(s) were intentionally held", len(holds))
-            self._write_daily_record(candidates, [], holds, "skipped_editorial_hold")
+            held = holds + review_holds
+            status = "editorial_review_required" if review_holds else "skipped_editorial_hold"
+            log.info("no candidate produced; %d candidate(s) were intentionally held", len(held))
+            self._write_daily_record(candidates, [], held, status)
         else:
             self._write_daily_record(candidates, produced, failures, "review_ready")
         return produced
@@ -3052,9 +3359,15 @@ class Pipeline:
             # approval and publish use for the long-form.
             "case_package": result.get("case_package"),
             "models": {
-                "analysis_model": self.cfg.require("analysis.model"),
+                "analysis_model": (llm.backend_str(getattr(self.analyzer, "backend", None), "model")
+                                   or self.cfg.require("analysis.model")),
+                "configured_analysis_model": self.cfg.require("analysis.model"),
                 "effort": self.cfg.get("analysis.effort"),
                 "prompt_versions": dict(self.analyzer.prompt_versions),
+                # The effective route each stage used (profile, backend, model,
+                # watch judge and whether the brain has vision): the fingerprint
+                # that tells a DeepSeek run from an Opus run.
+                "route": llm.routing(self.cfg, getattr(self.analyzer, "backend", None)),
             },
             "usage": {
                 "model_calls": list(getattr(self.analyzer, "usage_events", [])),
@@ -3065,6 +3378,10 @@ class Pipeline:
             # SHORTS_EDITOR_V2 verdict: scores, refusal reason, tile map,
             # render QC — present whether or not a short was made.
             "short_editor": result.get("short_editor"),
+            # Unresolved review blocker (2026-10-07): a Short whose visual watch
+            # did not run on a text-only brain. readiness._require_qc refuses a
+            # bundle that carries this, so it can never be labelled Ready.
+            "editorial_review": (result.get("short_editor") or {}).get("editorial_review"),
             # Present when the long-form was held or failed after the Short was
             # made: the case is Short-only and the Short's end card promises a
             # full video that does not exist.

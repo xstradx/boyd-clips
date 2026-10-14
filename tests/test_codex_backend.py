@@ -17,6 +17,23 @@ SCHEMA = {
 }
 
 
+def test_codex_wire_schema_requires_declared_fields_without_mutating_shared_schema(monkeypatch):
+    schema = {'type':'object','additionalProperties':False,
+        'properties':{'answer':{'type':'string'},'repairs':{'type':'array','items':{
+            'type':'object','additionalProperties':False,'properties':{'text':{'type':'string'},'reason':{'type':'string'}},
+            'required':['text']}}}, 'required':['answer']}
+    original = json.loads(json.dumps(schema))
+    def run(command, **kwargs):
+        sent=json.loads(Path(command[command.index('--output-schema')+1]).read_text())
+        assert set(sent['required'])=={'answer','repairs'}
+        assert set(sent['properties']['repairs']['items']['required'])=={'text','reason'}
+        Path(command[command.index('--output-last-message')+1]).write_text(json.dumps({'answer':'ok','repairs':[]}))
+        return subprocess.CompletedProcess(command,0,stdout='',stderr='')
+    monkeypatch.setattr(llm.subprocess,'run',run)
+    assert _backend(monkeypatch).complete('system','user',schema,'schema-repair')=={'answer':'ok','repairs':[]}
+    assert schema==original
+
+
 def _backend(monkeypatch, **kwargs):
     monkeypatch.setattr(llm.shutil, "which", lambda name: f"C:/bin/{name}.exe")
     return llm.CodexCliBackend("gpt-5.6-sol", timeout_s=12, **kwargs)
@@ -178,7 +195,7 @@ def test_production_config_explicitly_pins_the_brain_route():
     refused paid call or silently falls back.
     """
     cfg = load_config()
-    assert cfg.require("analysis.backend") in {"codex_cli", "claude_cli"}  # 2026-09-28 handback to Claude
+    assert cfg.require("analysis.backend") in {"codex_cli", "claude_cli", "sdk"}  # 2026-09-28 handback to Claude
     assert cfg.require("analysis.effort") in {"low", "high", "max"}
     assert cfg.require("analysis.cli_attempts") == 1
     model = cfg.require("analysis.model")
@@ -338,6 +355,8 @@ def test_codex_backend_keeps_the_rejected_response_and_its_token_usage(monkeypat
 def test_images_only_go_to_the_chatgpt_login_models(monkeypatch):
     import shutil as _sh
     from boydclips import llm as _llm
+    # Transport capability control only; the live owner policy remains disabled.
+    monkeypatch.setattr(_llm, "model_vision_enabled", lambda: True)
     monkeypatch.setattr(_sh, "which", lambda name: "codex")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "x")
     assert _llm.CodexCliBackend(model="gpt-6.1-sol").supports_images is True

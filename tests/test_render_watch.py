@@ -116,7 +116,45 @@ PLAN = {"segments": [[100.0, 102.0], [200.0, 202.0]],
         "captions": [{"side": "below", "start_s": 0.0}, {"side": "above", "start_s": 2.5}]}
 
 
-def test_watch_sends_sheets_and_plan_and_holds_on_critical(tmp_path):
+def test_disabled_watch_preserves_history_and_never_samples_or_repairs(tmp_path, monkeypatch):
+    video = tmp_path / "short.mp4"
+    video.write_bytes(b"existing render")
+    old = '{"ok":true,"summary":"old vision pass"}'
+    (tmp_path / "render_watch.json").write_text(old, encoding="utf-8")
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("disabled watch sampled, read source images, called a model or rerendered")
+
+    monkeypatch.setattr(render_watch, "sample_times", unexpected)
+    monkeypatch.setattr(render_watch, "extract_frames", unexpected)
+    monkeypatch.setattr(render_watch, "story_context", unexpected)
+    analyzer = FakeAnalyzer({})
+    analyzer.render_watch = unexpected
+    stream = [{"w": "Why?", "speaker": "boyd", "t": 0, "e": 1}]
+    result, repair, failure = render_watch.watch_and_repair(
+        lambda: render_watch.watch(analyzer, video, PLAN, 4, tmp_path), unexpected, stream)
+    assert result["ok"] is None
+    assert result["skipped"] == "model_vision_disabled"
+    assert result["editorial_review_required"] is True
+    assert result["frames"] == 0 and result["sheets"] == []
+    assert repair is None and failure is None
+    assert stream[0]["speaker"] == "boyd"
+    historical = list(tmp_path.glob("render_watch.model-vision-history.*.json"))
+    assert len(historical) == 1 and historical[0].read_text(encoding="utf-8") == old
+    assert "unresolved" in render_watch.hold_reason(result)
+    assert "NOT RUN" in render_watch.review_lines(result)[0]
+
+
+def test_disabled_watch_missing_target_is_failure(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    with pytest.raises(RuntimeError, match="no rendered video"):
+        render_watch.watch(FakeAnalyzer({}), tmp_path / "missing.mp4", PLAN, 4, tmp_path)
+    assert not (tmp_path / "render_watch.json").exists()
+
+
+def test_watch_sends_sheets_and_plan_and_holds_on_critical(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
     video = _clip(tmp_path)
     fake = FakeAnalyzer({"issues": [{"t": 2.6, "what": "caption on the wrong half", "severity": "critical"}],
                          "first_second": {"stops_scroll": False, "why": "static"}, "summary": "bad"})
@@ -131,14 +169,16 @@ def test_watch_sends_sheets_and_plan_and_holds_on_critical(tmp_path):
     assert not (tmp_path / "_watch_frames").exists()          # loose frames cleaned up
 
 
-def test_watch_clean_render_passes(tmp_path):
+def test_watch_clean_render_passes(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
     video = _clip(tmp_path)
     fake = FakeAnalyzer({"issues": [], "first_second": {"stops_scroll": True, "why": "fine"}, "summary": "clean"})
     res = render_watch.watch(fake, video, PLAN, 4.0, tmp_path)
     assert res["ok"] is True and res["critical"] == [] and res["minor"] == []
 
 
-def test_watch_fails_loudly_when_no_frame_can_be_read(tmp_path):
+def test_watch_fails_loudly_when_no_frame_can_be_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
     bogus = tmp_path / "short.mp4"
     bogus.write_bytes(b"not a video")
     with pytest.raises(RuntimeError, match="could not extract a frame"):
@@ -154,6 +194,8 @@ def _backend(monkeypatch):
 
 
 def test_claude_cli_sends_images_as_base64_with_no_tools(monkeypatch, tmp_path):
+    # Exercise the mocked transport independently of the disabled live policy.
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
     img = tmp_path / "sheet.jpg"
     img.write_bytes(b"\xff\xd8fakejpeg")
     seen = {}
@@ -264,7 +306,7 @@ def test_a_named_wrong_side_caption_is_relabelled_and_rendered_once_more():
     assert repair["rerendered"] is True and repair["unmatched"] == []
     # negative control: the defendant's own "from my mother-in-law" (0.7 s later) keeps its label
     assert [w["speaker"] for w in stream[7:]] == ["defendant"] * 3
-    cards = captions.plan_captions(stream, live_caption_style())["cards"]
+    cards = captions.plan_captions(stream, dict(live_caption_style(), side_by_speaker={"defendant": "above", "boyd": "below"}))["cards"]
     assert {c["side"] for c in cards if c["speaker"] == "boyd"} == {"below"}
 
 
@@ -322,6 +364,8 @@ def test_x4fi_wait_a_minute_matches_across_multi_word_tokens():
     assert stream[0]["speaker"] == "defendant"                  # "year olds." stays his
 
 
-def test_the_schema_offers_caption_fixes_as_optional():
+def test_the_schema_requires_a_repair_list_but_allows_no_repairs():
     item = render_watch.SCHEMA["properties"]["issues"]["items"]
-    assert "caption_fixes" in item["properties"] and "caption_fixes" not in item["required"]
+    assert set(item['required']) == set(item['properties'])
+    from jsonschema import validate
+    validate({'t': 1., 'what': 'A soft source frame', 'severity': 'minor', 'caption_fixes': []}, item)

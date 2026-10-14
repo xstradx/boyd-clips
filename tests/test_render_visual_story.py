@@ -26,6 +26,9 @@ def plan(moment=None):
 
 @pytest.fixture
 def watch_stub(tmp_path, monkeypatch):
+    from boydclips import llm
+    # Fake transport control; production model vision remains disabled.
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
     sheet = image(tmp_path / "watch_sheet_01.jpg")
     monkeypatch.setattr(render_watch, "extract_frames", lambda *args: [])
     monkeypatch.setattr(render_watch, "contact_sheets", lambda *args: [sheet])

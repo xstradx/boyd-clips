@@ -18,6 +18,7 @@ nothing changes.
 """
 from __future__ import annotations
 
+import re
 import subprocess
 
 import numpy as np
@@ -95,6 +96,60 @@ def widen(segs: list[tuple], db: np.ndarray, s0: float, edge_db: float) -> list[
         else:
             merged.append([a, b])
     return [tuple(s) for s in merged]
+
+
+HONORIFICS = {"mr", "mr.", "ms", "ms.", "mrs", "mrs.", "miss", "dr", "dr.", "detective", "officer", "deputy",
+              "sergeant", "sgt", "sgt."}
+
+
+def drop_masked(words: list[dict], names) -> list[dict]:
+    """Caption words with every masked name LEFT OUT (Nathan 2026-10-12: "Just leave it out" - "[her name]" looked
+    unfinished). A title right before the name goes with it ("Mr. Garza?" -> "?" moves onto the word before), the
+    name's own end punctuation (. ? !) moves onto the previous kept word, commas drop. Audio is never touched.
+    house_longform.py (the captions) and house_plan.py (their mirror) both call this, so they always agree."""
+    out: list[dict] = []
+    for x in words:
+        core = x["w"].strip(".,?!")
+        if core not in names:
+            out.append(x)
+            continue
+        if out and out[-1]["w"].lower().rstrip(",") in HONORIFICS:
+            out.pop()
+        end = "".join(ch for ch in x["w"][len(x["w"].rstrip(".,?!")):] if ch in ".?!")
+        if end and out and not out[-1]["w"].endswith((".", "?", "!")):
+            out[-1] = dict(out[-1], w=out[-1]["w"].rstrip(",") + end)
+    return out
+
+
+_TITLES = "|".join(sorted({h.rstrip(".") for h in HONORIFICS}, key=len, reverse=True))
+NAME_PLACEHOLDER = re.compile(rf",?\s*(?:\b(?:{_TITLES})\.?\s+)?\[[^\[\]]*\bnames?\b[^\[\]]*\],?", re.IGNORECASE)
+
+
+def strip_name_placeholders(text: str) -> str:
+    """A caption fix's text with every name placeholder ("[name]", "[her name]", a title before it) LEFT OUT, the
+    same as drop_masked does for heard words (backpack 2026-10-13: a fix carrying "Good luck to you, Ms. [name]."
+    rendered the placeholder). "[inaudible]" and other non-name placeholders are kept."""
+    out = NAME_PLACEHOLDER.sub("", str(text))
+    out = re.sub(r"\s+([.,?!])", r"\1", out)
+    return " ".join(out.split()).lstrip(",. ")
+
+
+def drop_bracket_words(words: list[dict]) -> list[dict]:
+    """Heard words without the transcript's bracket placeholders ("[name]", "[inaudible]"). A title right before a
+    name placeholder goes with it ("Ms. [name] stated" read "Ms. stated", shotgun 2026-10-13) and the name's end
+    punctuation moves onto the previous kept word, as drop_masked does for real names."""
+    out: list[dict] = []
+    for x in words:
+        if "[" not in x["w"]:
+            out.append(x)
+            continue
+        if re.search(r"\bnames?\b", x["w"], re.IGNORECASE) and out \
+                and out[-1]["w"].lower().rstrip(",") in HONORIFICS:
+            out.pop()
+        end = "".join(ch for ch in x["w"][len(x["w"].rstrip(".,?!")):] if ch in ".?!")
+        if end and out and not out[-1]["w"].endswith((".", "?", "!")):
+            out[-1] = dict(out[-1], w=out[-1]["w"].rstrip(",") + end)
+    return out
 
 
 def cut_words(words: list[dict], cuts) -> list[dict]:

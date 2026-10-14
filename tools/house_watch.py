@@ -10,7 +10,8 @@ editor pass only reads the plan; nothing looked at the render. This does, delibe
 - the pacing, measured: how long each shot holds, the longest stretches with no shot change and no graphic, how
   long each part runs.
 
-A vision call (the configured brain; claude_cli carries images) reviews it as a stranger on YouTube - does the
+A vision call selected by analysis.watch_backend (Codex, or the main backend; the main backend is also the
+fallback, and must support images) reviews it as a stranger on YouTube - does the
 opening hook, where would they leave, what is confusing, does every graphic help, does it end where the story ends -
 and answers ship or revise, with notes pinned to video time and source seconds. `house_plan.py --revise WATCH.json`
 turns the notes into one revision of the plan; `boyd house DIR --stage render` runs the loop (render -> watch ->
@@ -45,7 +46,9 @@ SETTLE_S = 1.3               # a shot-change frame is taken this long after the 
 TILE_W, TILE_H, LABEL_H = 400, 225, 30
 COLS, ROWS = 5, 4            # 20 frames a sheet
 QUIET_S = 25.0               # a stretch this long with no shot change and no graphic is listed for the editor
-RC_SHIP, RC_REVISE, RC_FAIL, RC_NOT_WATCHED = 0, 5, 2, 6
+from boydclips.house import WATCH_NOT_REVIEWED_RC, owner_hold, render_provenance
+
+RC_SHIP, RC_REVISE, RC_FAIL, RC_NOT_WATCHED = 0, 5, 2, WATCH_NOT_REVIEWED_RC
 
 from boydclips.creative_direction import current as creative_direction
 
@@ -74,6 +77,10 @@ the video more entertaining then always go ahead and do that"):
 - Defects you can see: a black or frozen frame, a caption over a face, a broken shot. Two-shots SLIDE in and out
   over about half a second, so a frame within ~1 s of a shot change can show a split part-way across: that is the
   transition, not a defect. Call a split broken only when frames well inside the shot show it.
+
+The current body-layout constraint in spec/HOUSE_EDIT.md is to keep both people visible, with at most one
+full-screen single shot per segment. A sustained two-shot follows that choice; do not recommend repeated
+speaker switching. Judge pacing from the substance and propose cuts at complete thoughts within that layout.
 
 The hearing is real court: it plays in order and is never re-ordered; a fix can leave out a stretch, change where the
 story starts or ends, choose which face is held, add or drop a push-in, a graphic or a report page, or change the
@@ -330,6 +337,12 @@ def build_sheets(video: Path, times: list[float], tl: Timeline, out_dir: Path) -
 def watch_input(plan: dict, tl: Timeline, captions: list[tuple[float, float, str]],
                 graphics: list[tuple[float, str]], sheets: list[Path], times: list[float]) -> str:
     """Everything the editor reads besides the pictures, as plain text."""
+    def source_label(t):
+        source = tl.src_of(t)
+        # Dissolves overlap adjacent parts. The first body shot can begin
+        # while the sting is still visible, where no hearing second applies.
+        return f"{source:.0f}" if source is not None else "transition"
+
     b0 = tl.b0
     parts = ", ".join(f"{k.replace('_', ' ')} {fmt(a)}-{fmt(b)} ({b - a:.0f} s)" for k, (a, b) in tl.parts.items())
     lines = [f"VIDEO: {fmt(tl.rec['total_s'])} total. Parts: {parts}.", "",
@@ -338,14 +351,27 @@ def watch_input(plan: dict, tl: Timeline, captions: list[tuple[float, float, str
         v = tl.final_of(st[0])
         lines.append(f"  {st[2]:10s} src {st[0]:.0f}-{st[1]:.0f}  video {fmt(v) if v is not None else '-'}  {st[3]}")
     cold = plan.get("cold_open_parts") or [plan["cold_open"]]
-    lines += ["", "COLD OPEN: source " + " + ".join(f"{a:.1f}-{b:.1f}" for a, b in cold),
-              f"INTRO NARRATION: {plan.get('intro', {}).get('vo_script', '')}",
-              "INTRO SCENES: " + " -> ".join(
-                  x["kind"] + (f"@{x['at']}" if x.get("at") else "") for x in intro_scenes(plan.get("intro") or {})),
-              "INTRO FACT SOURCES (each checked against the FULL hearing transcript, which starts before the edit):"]
-    src = (plan.get("intro") or {}).get("sources") or {}
-    lines += [f"  {fact}  <- transcript {where}" for fact, where in (src.items() if isinstance(src, dict) else [])
-              if fact != "date"] or ["  none listed"]
+    opening = plan.get("opening") or {}
+    if opening.get("mode") == "narrated":
+        # This mode replaces the courtroom cold open and omits the case-file
+        # intro. Supplying the unused intro script misdescribed the render.
+        lines += ["", "COLD OPEN: narrated setup", f"OPENING NARRATION: {opening.get('script', '')}",
+                  "CASE-FILE INTRO: omitted by the selected opening mode.", "OPENING FACT SOURCES:"]
+        lines += [f"  {s.get('fact', '')} <- transcript {s.get('a')}-{s.get('b')}"
+                  for s in opening.get("source_evidence", [])] or ["  none listed"]
+    else:
+        lines += ["", "COLD OPEN: source " + " + ".join(f"{a:.1f}-{b:.1f}" for a, b in cold)]
+        if not opening:
+            lines += [f"INTRO NARRATION: {plan.get('intro', {}).get('vo_script', '')}",
+                      "INTRO SCENES: " + " -> ".join(
+                          x["kind"] + (f"@{x['at']}" if x.get("at") else "")
+                          for x in intro_scenes(plan.get("intro") or {})),
+                      "INTRO FACT SOURCES (checked against the full hearing transcript):"]
+            src = (plan.get("intro") or {}).get("sources") or {}
+            lines += [f"  {fact} <- transcript {where}" for fact, where in
+                      (src.items() if isinstance(src, dict) else []) if fact != "date"] or ["  none listed"]
+        else:
+            lines += ["CASE-FILE INTRO: omitted by the selected opening mode."]
     lines += ["",
               "GRAPHICS IN THE BODY (video time):"]
     lines += [f"  {fmt(t)}  {g}" for t, g in graphics] or ["  none"]
@@ -354,10 +380,10 @@ def watch_input(plan: dict, tl: Timeline, captions: list[tuple[float, float, str
               f"longest {max(shot_lens):.1f} s." if shot_lens else "SHOTS: none measured"]
     longest = sorted(tl.shots, key=lambda r: r[0] - r[1])[:6]
     for a, b, kind in longest:
-        lines.append(f"  {fmt(a)}-{fmt(b)} ({b - a:.0f} s) on {kind}, src {tl.src_of(a + 0.1):.0f}")
+        lines.append(f"  {fmt(a)}-{fmt(b)} ({b - a:.0f} s) on {kind}, src {source_label(a + 0.1)}")
     quiet = quiet_stretches(tl, graphics)
     lines += ["", f"QUIET STRETCHES (>= {QUIET_S:.0f} s with no shot change and no graphic): {len(quiet)}"]
-    lines += [f"  {fmt(a)}-{fmt(b)} ({b - a:.0f} s), src {tl.src_of(a + 0.1):.0f}-{tl.src_of(b - 0.1):.0f}"
+    lines += [f"  {fmt(a)}-{fmt(b)} ({b - a:.0f} s), src {source_label(a + 0.1)}-{source_label(b - 0.1)}"
               for a, b in quiet[:8]]
     lines += ["", "CAPTIONS (what is said; video time):"]
     for a, b, text in captions:
@@ -374,7 +400,9 @@ def judge_call(user: str, sheets: list[Path]) -> tuple[dict | None, str]:
     Codex gpt-6.1-sol on Nathan's ChatGPT login). If it fails, the main backend reviews instead and the verdict says
     which judge it came from. (None, why) when nothing could watch."""
     from boydclips.config import load_config
-    from boydclips.llm import BackendError, CodexCliBackend, build_backend
+    from boydclips.llm import BackendError, CodexCliBackend, build_backend, model_vision_enabled
+    if not model_vision_enabled():
+        return None, "model_vision_disabled"
     cfg = load_config()
     tries = []
     wb = cfg.get("analysis.watch_backend", "codex_cli")
@@ -402,6 +430,30 @@ def judge_call(user: str, sheets: list[Path]) -> tuple[dict | None, str]:
 
 
 # ------------------------------------------------------------------ main
+def record_not_reviewed(house: Path, video: Path, video_sha256: str) -> None:
+    """Preserve old verdicts as history and write the current unresolved state."""
+    out_dir = house / "_watch"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("WATCH.json", "WATCH.txt"):
+        old = out_dir / name
+        if old.is_file():
+            data = old.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()[:16]
+            historical = old.with_name(f"{old.stem}.model-vision-history.{digest}{old.suffix}")
+            if not historical.exists():
+                historical.write_bytes(data)
+    reason = "Nathan disabled Claude/Codex vision; visual/editorial review remains unresolved."
+    result = {"version": VERSION, "verdict": "not_reviewed", "ok": None,
+              "judge": "none", "video": str(video), "video_sha256": video_sha256,
+              "skipped": "model_vision_disabled",
+              "reason": reason, "editorial_review_required": True}
+    (out_dir / "WATCH.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+    (out_dir / "WATCH.txt").write_text(
+        f"WATCH-BACK NOT REVIEWED ({video})\n{reason}\n"
+        "Run local media checks; review the exact video with audio before approval.\n",
+        encoding="utf-8")
+
+
 def review_text(res: dict) -> str:
     out = [f"WATCH-BACK {res['verdict'].upper()}  ({res['video']})", f"judge: {res.get('judge', '?')}", "",
            res["viewer_summary"], "",
@@ -424,10 +476,25 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     house = a.house_dir.resolve()
+    if owner_hold(house) or (a.video is not None and owner_hold(a.video)):
+        LOG.error("Nathan HOLD: this case is excluded until he asks to resume")
+        return RC_FAIL
     video, wdir = resolve(house, a.video)
+    try:
+        provenance = render_provenance(video, house)
+        tl = Timeline(provenance["timeline"])
+        if abs(media_duration(video) - tl.rec["total_s"]) > 0.5:
+            raise ValueError(f"the timeline does not match {video}")
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        LOG.error("render provenance failed: %s", exc)
+        return RC_FAIL
+    from boydclips.llm import model_vision_enabled
+    if not a.no_brain and not model_vision_enabled():
+        record_not_reviewed(house, video, provenance["final_sha256"])
+        LOG.info("Claude/Codex vision disabled: %s is NOT reviewed", video)
+        return RC_NOT_WATCHED
     plan_path = wdir / "EDIT_PLAN.json"
     plan = json.loads(plan_path.read_text(encoding="utf-8"))
-    tl = ensure_timeline(video, wdir)
     stamp = render_stamp(plan_path, wdir / "words_large.json")
     if tl.rec.get("plan_sha256") != stamp:
         LOG.error("the timeline was written for another version of %s; the video may be stale", plan_path)
@@ -500,5 +567,14 @@ def main(argv=None) -> int:
     return RC_SHIP if res["verdict"] == "ship" else RC_REVISE
 
 
+def scoped_main(argv=None) -> int:
+    """main() with this case's model calls billed to its own spend ledger entry / cap."""
+    from boydclips import case_lock, llm
+    args = [x for x in (argv if argv is not None else sys.argv[1:]) if not x.startswith("-")]
+    folder = Path(args[0]) if args else Path(".")
+    with llm.case_scope(case_lock.folder_key(folder)):
+        return main(argv)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(scoped_main())

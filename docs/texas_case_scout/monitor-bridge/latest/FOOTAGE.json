@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-27T15:07:53.521152+00:00",
+  "generated_at": "2026-10-13T15:01:09.507512+00:00",
   "objective": "Prioritize source-backed incidents with enough distinct police-camera footage for one multi-angle video.",
   "source_thread_id": "6aa22579-71e8-83e9-bc3f-8d54ff19490d",
   "counts": {
@@ -7,7 +7,7 @@
     "LOCATED_MULTI_ANGLE": 4,
     "ACCESS_BLOCKED_MULTI_ANGLE": 1,
     "LOCATED_SINGLE_ANGLE": 1,
-    "METADATA_ONLY": 1,
+    "METADATA_ONLY": 2,
     "SEARCHED_NOT_LOCATED": 0,
     "WRONG_EVENT": 0,
     "STALE_REVIEW": 0
@@ -1876,6 +1876,150 @@
       },
       "review_current": true,
       "production_status": "METADATA_ONLY"
+    },
+    {
+      "review": {
+        "schema_version": 1,
+        "review_id": "3c17a44e-e765-5521-8dcd-b3ca88c63165",
+        "checked_at": "2026-10-07T21:10:25.829178+00:00",
+        "lead_ref": {
+          "lead_id": "f96332d97853192947ea02b11b1b5f819ae408fa514edcb741e962e499928b28",
+          "lead_sha256": "b7aded5445e1b5026ef6aee0b69c34857c5c7a304ee00a16e91e28ae420891db"
+        },
+        "case_link": null,
+        "title": "North Wayside rifle attack / HPD-DPS response — Houston",
+        "identity": {
+          "incident_key": "houston-pd:102878926",
+          "incident_number": "102878926",
+          "date": "2026-08-14",
+          "approximate_time": "11:00",
+          "location": "7819 Saint Louis Street / North Wayside Drive, Houston, Texas",
+          "description": "HPD attributes this incident to a rifle-armed suspect shooting at passing vehicles. Official release identifies three HPD officers and a DPS trooper who fired. Current review confirms accessible original HPD media and sampled distinct recording labels; it does not adjudicate conduct or certify full-story coverage.",
+          "agencies": [
+            "Houston Police Department"
+          ],
+          "source_urls": [
+            "https://houstontx.gov/police/ois/inc_no/102878926.htm",
+            "https://www.houstontx.gov/police/nr/2026/aug/nr260817-2.htm"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://houstontx.gov/police/ois/inc_no/102878926.htm",
+            "title": "HPD OIS incident #102878926"
+          },
+          {
+            "url": "https://www.houstontx.gov/police/nr/2026/aug/nr260817-2.htm",
+            "title": "HPD August 17, 2026 source-attributed preliminary release"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=1FXcLP3U248",
+            "title": "HPD Critical Incident - 2026-08-14 at 6300 N Wayside Drive"
+          },
+          {
+            "url": "https://www.youtube.com/watch?v=N6K-ohWHFoI",
+            "title": "HPD Critical Incident - 2026-08-14 at 6300 N Wayside Drive - Avery"
+          }
+        ],
+        "searches": [
+          {
+            "query": "Direct official page retrieval and existing signed-in Chrome playback for HPD #102878926",
+            "outcome": "Both official pages returned HTTP 200. Original HPD overview and Avery file played without a new login or age verification. Frame sampling showed Metro Dashcam, Officer Avila BWC BWL7-007749 and Avery BWC BWL7-009629. No downloads; playback was sampled, muted, and not a whole-video editorial review.",
+            "source_urls": [
+              "https://houstontx.gov/police/ois/inc_no/102878926.htm",
+              "https://www.houstontx.gov/police/nr/2026/aug/nr260817-2.htm",
+              "https://www.youtube.com/watch?v=1FXcLP3U248",
+              "https://www.youtube.com/watch?v=N6K-ohWHFoI"
+            ]
+          }
+        ],
+        "recordings": [
+          {
+            "recording_id": "hpd-overview-1FXcLP3U248",
+            "url": "https://www.youtube.com/watch?v=1FXcLP3U248",
+            "agency": "Houston Police Department",
+            "officer_id": null,
+            "camera_id": null,
+            "recording_type": "OTHER",
+            "duration_seconds": 710,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "sampled_frames",
+              "checked_at": "2026-10-07T21:10:25.829178+00:00",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live YouTube player displayed 11:50; official channel HPD Critical Incidents. Sample at about 2:22 labels METRO Dashcam; about 6:00 and 9:02 label Officer Avila BWC, serial BWL7-007749. Edited compilation, not one continuous officer recording. No complete playback or verified chronological duration."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=1FXcLP3U248",
+              "https://houstontx.gov/police/ois/inc_no/102878926.htm",
+              "https://www.houstontx.gov/police/nr/2026/aug/nr260817-2.htm"
+            ]
+          },
+          {
+            "recording_id": "hpd-avery-N6K-ohWHFoI",
+            "url": "https://www.youtube.com/watch?v=N6K-ohWHFoI",
+            "agency": "Houston Police Department",
+            "officer_id": "J. Avery",
+            "camera_id": "BWL7-009629",
+            "recording_type": "BODYCAM",
+            "duration_seconds": 42,
+            "access": "PUBLIC_PAGE",
+            "inspection": {
+              "method": "sampled_frames",
+              "checked_at": "2026-10-07T21:10:25.829178+00:00",
+              "event_match": "MATCHED",
+              "coverage": "EXCERPT",
+              "observations": "Live player displayed 0:42. Sample near midpoint shows Motorola overlay dated 08/14/2026 11:08:02 and device BWL7-009629, visibly distinct from Avila BWL7-007749. Source title identifies Avery. Only sampled visual playback; audio muted and complete file coverage not reviewed."
+            },
+            "source_urls": [
+              "https://www.youtube.com/watch?v=N6K-ohWHFoI",
+              "https://www.youtube.com/watch?v=1FXcLP3U248",
+              "https://www.houstontx.gov/police/nr/2026/aug/nr260817-2.htm"
+            ]
+          }
+        ],
+        "inventory": {
+          "basis": "OFFICIAL_PARTIAL",
+          "source_urls": [
+            "https://www.houstontx.gov/police/nr/2026/aug/nr260817-2.htm",
+            "https://www.youtube.com/watch?v=1FXcLP3U248",
+            "https://www.youtube.com/watch?v=N6K-ohWHFoI"
+          ],
+          "expected_cameras": [
+            {
+              "camera_key": "hpd:avery:BWL7-009629:bwc",
+              "agency": "Houston Police Department",
+              "officer_id": "J. Avery",
+              "camera_id": "BWL7-009629",
+              "recording_type": "BODYCAM",
+              "publicly_obtainable": "YES",
+              "recording_ids": [
+                "hpd-avery-N6K-ohWHFoI"
+              ]
+            }
+          ],
+          "known_missing": [],
+          "notes": "At least Avila BWC, Avery BWC and Metro dashcam are visually represented across inspected public material. Only Avery is mapped to a separately sampled officer file here. Does not prove every officer camera or full continuous recordings."
+        },
+        "local_assets": [],
+        "sync": {
+          "status": "NOT_CHECKED",
+          "method": null,
+          "checked_at": null,
+          "recording_ids": [],
+          "evidence_path": null,
+          "notes": "No download or synchronization performed."
+        },
+        "missing_information": [
+          "No local usable media.",
+          "Full original footage playback and a unique setup/action/resolution timeline remain unverified.",
+          "Remaining standalone source URLs from monitor claims require direct verification.",
+          "Age-restricted content plays in current Chrome session; download access and other sessions remain unverified."
+        ]
+      },
+      "review_current": true,
+      "production_status": "METADATA_ONLY"
     }
   ],
   "unreviewed_leads": [
@@ -2216,27 +2360,6 @@
       ]
     },
     {
-      "lead_id": "f96332d97853192947ea02b11b1b5f819ae408fa514edcb741e962e499928b28",
-      "message_id": "e3763ca2-6384-4726-bee9-c60ee297e877",
-      "message_sha": "7f8dfda1569f5643da49e2aff515f550112987913c85e65fd74d96d18ae9685c",
-      "incident_key": "houston-pd:102878926",
-      "title": "Demetri O’Neal Thomas — North Wayside active-shooter response",
-      "text": "HPD publicly released an official summary and an 'all videos' package for the August 14, 2026 North Wayside/St. Louis incident. A duplicate/repackage audit identifies seven distinct public camera perspectives: two dashcams and five officer BWCs, covering response, confrontation, gunfire and immediate aid. Original per-file runtimes and the final HPD-host inventory remain unresolved; HPD names three HPD shooters plus a DPS trooper, while the visible repackaged camera inventory does not establish footage from every shooter. Publicly located angles; completeness unverified.",
-      "score": null,
-      "sha": "b7aded5445e1b5026ef6aee0b69c34857c5c7a304ee00a16e91e28ae420891db",
-      "first_seen": "2026-09-20T01:11:29.847539+00:00",
-      "last_seen": "2026-09-20T01:11:29.847539+00:00",
-      "active": 1,
-      "review_current": false,
-      "production_status": "UNREVIEWED",
-      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
-      "queries": [
-        "\"Demetri O’Neal Thomas — North Wayside active-shooter response\" (bodycam OR dashcam OR \"police video\")",
-        "\"Demetri O’Neal Thomas — North Wayside active-shooter response\" (\"raw footage\" OR \"critical incident\" OR evidence)",
-        "site:youtube.com \"Demetri O’Neal Thomas — North Wayside active-shooter response\" (bodycam OR police)"
-      ]
-    },
-    {
       "lead_id": "ac1412cc87aaa3824f2b8dcbe60b7e39a206efadc00490dbc15e552b0d5f8837",
       "message_id": "de565963-693a-4314-bb16-b8f5cf4ba105",
       "message_sha": "6e6d7af251576dda4eca4cbb518f19ce8e829f65c0df94798a46c4748c9dde81",
@@ -2319,10 +2442,241 @@
         "\"Lakewood Church active-shooter response — Houston\" (\"raw footage\" OR \"critical incident\" OR evidence)",
         "site:youtube.com \"Lakewood Church active-shooter response — Houston\" (bodycam OR police)"
       ]
+    },
+    {
+      "lead_id": "1d232e1dbd9a2a13ba1a11fd5665c73e2cbe9481beb6185a75c13f8220b679a4",
+      "message_id": "6fdcc039-636a-4899-825e-7bdff05f9cfc",
+      "message_sha": "e4ac23da03ea076eee5fd907ec61cd71adc04f13c30c4fe70fb2c4df70ffdf44",
+      "incident_key": "austin-pd:2024-05-21:8101-salt-springs-drive",
+      "title": "Alfonso Gonzales Texaco hostage/SWAT standoff — Austin",
+      "text": "Newly discovered by this scout on October 5, 2026, not newly released. Austin Police's June 5, 2024 official bundle contains seven separately accessible files totaling 22:49: Police Radio #1 8:36, Police Radio #2 2:40, James Fabian BWC 3:43, Drone #1 1:31, store surveillance 2:21, Ryan Nichols BWC 0:32, and Drone #2 3:26. The package covers the stolen-vehicle encounter and initial store entry, the hours-long armed hostage/SWAT standoff, negotiations and gunfire context, aerial/interior views of the late standoff, the final armed/incendiary-device confrontation, officer shooting, hostage rescue and immediate response. At least four confirmed visual source streams are represented; APD does not establish whether the two drone files are different physical cameras. Additional responding-officer BWCs, a complete camera inventory, continuous four-hour coverage, TCSO recordings, 911 calls and full negotiation audio were not located. Publicly located angles; completeness unverified. Strong full-story-ready official bundle, though only 4:15 of the published material is named-officer BWC.",
+      "score": null,
+      "sha": "d1982f4637996236c8712a30f04df7a3de85ca570310f9f77e5f2815bfcc3c6f",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Alfonso Gonzales Texaco hostage/SWAT standoff — Austin\" (bodycam OR dashcam OR \"police video\")",
+        "\"Alfonso Gonzales Texaco hostage/SWAT standoff — Austin\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Alfonso Gonzales Texaco hostage/SWAT standoff — Austin\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "215e4ee4a90b4ea3501196f34a42d7fa6fe432e0a8d71541f9be861001d62f14",
+      "message_id": "8c858aae-033b-4866-b22c-faddf922fbf4",
+      "message_sha": "3967bb1b9566a9aa1772bbe2c01e40518ccd22da6a648988449ba8dd2df83054",
+      "incident_key": "harris-county-so:2024-04-14:fm-1960-ella-boulevard",
+      "title": "Patrick Hurst traffic-stop pursuit and deputy shootout — Harris County",
+      "text": "HCSO's official 14:14 critical-incident video for the April 14, 2024 Patrick Hurst shooting is publicly accessible and newly discovered by this scout, not newly released. One official edited HCSO file is verified. A cross-check of the same source material identifies at least seven distinct police recording sources represented in the release: BWCs from Deputies #1–#4 and dashcams from Deputies #1, #3 and #4. The footage covers the traffic-stop confrontation, pursuit/PIT, exchange of gunfire and immediate aftermath. Separate full raw recordings, per-camera runtimes, officer names, dispatch/911 and a complete official camera inventory were not located. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "022cc4d05aa282367e504c15566ebd51b29fbcc9da34e8ef81231b3f1cf96a3a",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Patrick Hurst traffic-stop pursuit and deputy shootout — Harris County\" (bodycam OR dashcam OR \"police video\")",
+        "\"Patrick Hurst traffic-stop pursuit and deputy shootout — Harris County\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Patrick Hurst traffic-stop pursuit and deputy shootout — Harris County\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "22c44b6874d83e2843f53d414c641139f7d245176a6aa38643e43cb1ae320902",
+      "message_id": "0ddaa897-cad8-42d6-898e-c7cddca23d32",
+      "message_sha": "7526e90fdc64d0695f894891a3a7f6bb037fe4c5e8eb0f08a699f32b3dc9a6d8",
+      "incident_key": "harris-county-so:2026-01-15:15919-ridlon-street-channelview",
+      "title": "Ridlon Street deputy shootout — Channelview",
+      "text": "HCSO newly released an official 5:54 critical-incident video on September 18, 2026 for the January 15 Ridlon Street shooting involving Jose Anselmo Bonilla Urbina. The edited briefing incorporates the 911 setup and body-camera footage; contemporaneous coverage reports recordings from two involved deputies, giving at least two distinct BWC perspectives. One official compiled file is publicly verified. Separate full BWCs, per-camera runtimes, deputy/camera IDs, dashcam, dispatch, surveillance and a complete recording inventory were not located. Strong new-footage lead but too short to certify as a full-story-ready long-form package. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "48496f9caec3d4ba1a462bdd19ec37792e466860801f61afb9bda381289a6aea",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Ridlon Street deputy shootout — Channelview\" (bodycam OR dashcam OR \"police video\")",
+        "\"Ridlon Street deputy shootout — Channelview\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Ridlon Street deputy shootout — Channelview\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "3e07db983c35a0933f946711cd64dd86f0115aa55249baeaf8649fc2117daef3",
+      "message_id": "0da4314a-5ff7-4b88-9f1e-b104462b4b2b",
+      "message_sha": "42c1625a7a69fe3e400a045dcf643d4ddf0a29fb6aeb4afb14ebab468ba67f23",
+      "incident_key": "austin-pd:2026-03-01:700-west-6th-street",
+      "title": "West 6th Street mass shooting — Austin",
+      "text": "Newly discovered by this scout on October 1, 2026, not newly released. APD's March 5 official public bundle contains seven standalone evidence recordings totaling 8:11: parked-vehicle video 0:28, HALO surveillance 1:45, BWC Officer #1 0:54, BWC Officer #2 0:40, police radio 2:32, 911 call #1 0:49, and 911 call #2 1:03. Four distinct visual sources are verified. Three officers fired, but only two BWC files were publicly inventoried; officer names, a third firing-officer camera, additional responding cameras, and a complete master recording inventory remain unverified. APD also has later Part 1/Part 2 incident presentations totaling 18:01, treated as overlapping edited material rather than extra angles. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "041b79bef3eb6776e6b402f3d1b85588caf6db6d1053cc9d9266fa97a4d4bc54",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"West 6th Street mass shooting — Austin\" (bodycam OR dashcam OR \"police video\")",
+        "\"West 6th Street mass shooting — Austin\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"West 6th Street mass shooting — Austin\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "63e987dd92e6453d9dad0259c22a56c84f0d79f8c6ec15f7ca4c38945e057c55",
+      "message_id": "4d1b9266-f380-4256-8974-06c147393fcf",
+      "message_sha": "0aa54199d94c6d7d5fdc909f69d9bbd0b18f0218022faf15bbbe737f2264e644",
+      "incident_key": "austin-pd:2024-04-27:7905-san-felipe-boulevard",
+      "title": "Thomas Dray Price armed confrontation — Austin",
+      "text": "Newly discovered by this scout on October 2, 2026, not newly released. Austin Police's May 10, 2024 official bundle contains six separately accessible original files totaling 38:35: Adam Reinhart BWC 8:18, Kai Finch BWC 8:18, Peter Miller BWC 8:19, 911 Call #1 2:26, 911 Call #2 4:28, and police radio 6:46. Three distinct named officer-camera perspectives are therefore verified, with 24:55 aggregate BWC runtime. Reinhart and Finch discharged firearms; Miller's separate BWC was released for additional perspective. The bundle covers initial 911 reports, the officers' search, the armed confrontation and shooting, and immediate lifesaving response. No official dashcam, apartment surveillance, complete responding-camera inventory, SWAT/Bomb Squad recordings, or full unredacted master-file inventory was located. Publicly located angles; completeness unverified. Strong full-story-ready police-response package.",
+      "score": null,
+      "sha": "4a9bdb2122f3110150a9cd7dc57590a46eaf52938c1712c94a22e03f45360bb6",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Thomas Dray Price armed confrontation — Austin\" (bodycam OR dashcam OR \"police video\")",
+        "\"Thomas Dray Price armed confrontation — Austin\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Thomas Dray Price armed confrontation — Austin\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "78d407f6331d99e2271e67c554302aac2e730ffda0d328e0452dfef16642ecd5",
+      "message_id": "cfd82001-f6b9-45dd-b2ad-406da0c0ee18",
+      "message_sha": "50db552561c93d7c6e76f83a4efe1c860a49eff2a3440bc2ef30f83122987d67",
+      "incident_key": "houston-pd:102878926",
+      "title": "North Wayside rifle attack / HPD-DPS shootout — Houston",
+      "text": "Newly discovered by this scout on September 30, 2026, not newly released. HPD's official September 11/15 public package for incident #102878926 contains a 9-video playlist: one 11:51 edited overview plus eight standalone police-camera clips totaling 9:33. The standalone files represent at least seven separately labeled recording sources—Zimmerman 0:57, Aguilera dashcam 0:46, Luna 1:31, Knouff 0:50, Denaro 0:30, Avila split into 2:25 and 1:51 files, and Avery 0:43. Footage covers police convergence, commands, the armed confrontation/exchange of gunfire, scene approach and medical aid. Original footage of the earlier vehicle shootings, standalone 911/dispatch, a clearly identified complete DPS camera, interviews, and a master recording inventory were not located. Publicly located angles; completeness unverified.",
+      "score": null,
+      "sha": "052589b309ff682f4a74d2656452d0a01e11e7e3f791a7ea21279cd148585085",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"North Wayside rifle attack / HPD-DPS shootout — Houston\" (bodycam OR dashcam OR \"police video\")",
+        "\"North Wayside rifle attack / HPD-DPS shootout — Houston\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"North Wayside rifle attack / HPD-DPS shootout — Houston\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "79771a196342a2a5392658b697364de30b7d181de31f9b2eb8eb0013261803e8",
+      "message_id": "e346bcb3-b687-4849-b9d3-c121c43c9806",
+      "message_sha": "ac1985ade7ca1b707fd3be885fdabeb7cf82e72bb63ca79b8e657bfaf6ebb593",
+      "incident_key": "austin-pd:2025-05-17:1700-west-william-cannon-drive",
+      "title": "Danny Palomino / West William Cannon armed confrontation — Austin",
+      "text": "Newly discovered by this monitor on October 7, 2026, not newly released. Austin Police's May 20, 2025 official bundle contains seven unique primary evidence recordings totaling about 11:48: three 911 calls (0:44, 3:10, 0:41), police radio (1:58), Officer Joshua Jackson BWC (3:37 displayed), Corporal Mark Foth dashcam (1:31), and one witness cellphone angle (0:07). The official playlist also contains a press conference, an APD incident presentation, and a slow-motion duplicate of the witness clip; those are excluded from unique evidence counts. Three distinct visual perspectives are verified. The package covers pre-contact caller reports, officer arrival and commands, the armed confrontation/shooting from multiple viewpoints, and immediate aid. Additional responding-officer cameras, full unredacted recordings, and a master camera inventory were not located. Publicly located angles; completeness unverified. Strong 8–10 minute multi-source full-story candidate, though not a mostly-raw multi-officer BWC package.",
+      "score": null,
+      "sha": "b372ae51d254f1f63bab1a8e5a7fb29900b8e98fe7c61764113fc10f55880fa7",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Danny Palomino / West William Cannon armed confrontation — Austin\" (bodycam OR dashcam OR \"police video\")",
+        "\"Danny Palomino / West William Cannon armed confrontation — Austin\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Danny Palomino / West William Cannon armed confrontation — Austin\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "844d2cd381d0c1564e61ce56d0764c8e8b6b39d93889f43895f738252eb68354",
+      "message_id": "8e8f8499-bd70-4334-9cee-8db4069fb097",
+      "message_sha": "2223af14e2a76bbbd01f98c99adc0ba3769d6e101c385a0b1c92b1b7f3c00d54",
+      "incident_key": "fort-worth-pd:250007607",
+      "title": "Nicholas Sides pursuit / Skyline Drive SWAT shootout — Fort Worth",
+      "text": "Newly discovered by this scout on October 3, 2026, not newly released. Fort Worth PD and Lake Worth PD’s February 6, 2025 official critical-incident video for report #250007607 is publicly accessible and compiles 911 audio plus at least five distinct visual perspectives identifiable in the released material: one Lake Worth dashcam, one Lake Worth BWC, one backyard/cellphone angle, and two Fort Worth BWCs. The package covers the traffic stop, first pursuit and backyard gunfire, second pursuit, hours-long standoff context, Sides’ 911 call, and final SWAT exchange/medical response. One official edited public file is verified; separate raw source files, exact per-camera runtimes, full negotiations, dispatch/radio, Fort Worth officer/camera IDs, and a complete recording inventory were not located. Publicly located angles; completeness unverified. Strong full-story-ready edited package but not a raw multi-file bundle.",
+      "score": null,
+      "sha": "b14f7fcffb3aa5fd6a0285bff030b80eb24f194a3176122ad6efd5d67cbc19df",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Nicholas Sides pursuit / Skyline Drive SWAT shootout — Fort Worth\" (bodycam OR dashcam OR \"police video\")",
+        "\"Nicholas Sides pursuit / Skyline Drive SWAT shootout — Fort Worth\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Nicholas Sides pursuit / Skyline Drive SWAT shootout — Fort Worth\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "bb7329cc4742fe96b8261aba7e267b32f0f7001438d3dc51d82cda9863698f8d",
+      "message_id": "6f2b178e-e42c-4d80-808c-d3190bf8c35a",
+      "message_sha": "3e5ef288ad82ddbe9b18bf7253bde69cdab352624a8e9588a2e830c38fa058ea",
+      "incident_key": "arlington-pd:2026-09-17:west-lovers-lane",
+      "title": "David Eversole armed confrontation — Arlington",
+      "text": "Arlington Police released a new official 5:21 body-worn-camera video on October 1, 2026 for the September 17 W. Lovers Lane officer-involved shooting, first discovered by this monitor October 6. One original agency-hosted public file and at least one distinct BWC perspective are positively verified. The footage covers officers arriving and receiving the crisis context, removing a family member, the knife confrontation and shooting, and immediate EMS/first-aid response. Four officers responded, but APD has not publicly identified them, mapped camera IDs, supplied separate recordings from the other officers, or published a complete camera inventory; no standalone 911, dashcam, or surveillance source was located. PoliceActivity has already repackaged the same footage, which is not an additional angle. Publicly located angles; completeness unverified. Actionable new-footage lead, but not full-story-ready because only 5:21 and one positively verified camera perspective are currently accessible.",
+      "score": null,
+      "sha": "8c8b707e262f0d2b6cf0c8c25a7d32e06aab9a2bb4de05f59dbe65769ab32994",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"David Eversole armed confrontation — Arlington\" (bodycam OR dashcam OR \"police video\")",
+        "\"David Eversole armed confrontation — Arlington\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"David Eversole armed confrontation — Arlington\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "c67d0acab52e1b3c7fe720aa586a3db884ee02609289b13ac36ee1b4a8c99722",
+      "message_id": "bf3c5666-12c8-438f-92f2-5b9aeaf23620",
+      "message_sha": "d08058aede0d775a9ddc5303a02cee02cda91b9129749dc42aa4e39e19f8e1f0",
+      "incident_key": "san-antonio-pd:2026-06-16:12300-jones-maltsberger-road",
+      "title": "Roman Peña SWAT warrant gunfight — San Antonio",
+      "text": "Newly discovered by this monitor on October 4, 2026, not newly released. SAPD's official July 18 critical-incident release for the June 16 Jones Maltsberger SWAT shooting is publicly accessible in narrated and RAW/non-narrated versions. The two uploads overlap and represent one underlying evidence package, but at least two distinct BWC perspectives are positively verified inside it. Four SWAT officers—Adel Mokrane, Nathan Bundy, Jose Sahagun and Brandon Pratt—were involved and SAPD says all four fired; Mokrane and Roman Peña were wounded. Footage covers the pre-contact minivan approach, overlapping perspectives during the gunfight and immediate medical response. Separate complete camera files, exact runtimes, officer-to-camera mapping, dashcam, 911/dispatch and a master recording inventory were not located. Publicly located angles; completeness unverified. A September 22 prosecutorial dismissal of Peña's assault-on-officer charges materially changes the case context, but the public footage bundle remains runtime-incomplete for certifying an 8–15 minute mostly-raw edit.",
+      "score": null,
+      "sha": "68183bafbc5b2c0dcef8fcbc6a84547a91b43e79269d0bd27bc9689cc8dd6d75",
+      "first_seen": "2026-10-07T20:59:32.607148+00:00",
+      "last_seen": "2026-10-07T20:59:32.607148+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Roman Peña SWAT warrant gunfight — San Antonio\" (bodycam OR dashcam OR \"police video\")",
+        "\"Roman Peña SWAT warrant gunfight — San Antonio\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Roman Peña SWAT warrant gunfight — San Antonio\" (bodycam OR police)"
+      ]
+    },
+    {
+      "lead_id": "558c8173f125f68d98ebb6263ad652aadf692a8da54ef0d494d688817f306a5a",
+      "message_id": "498a6e67-540b-4222-ab95-723efc3b9f81",
+      "message_sha": "e3db8a0a771b44712c64aed59517f2b6afe1219179b46166dc74fc5c5c5d670e",
+      "incident_key": "san-antonio-pd:2026-07-16:800-hammond-avenue",
+      "title": "Andrew Davila armed confrontation — San Antonio",
+      "text": "Newly discovered by this monitor on October 7, 2026, not newly released. SAPD's official August 14 release is publicly accessible in narrated and RAW/non-narrated variants representing the same underlying package. At least two distinct physical recording perspectives are supportable from the released material: patrol-unit/in-car footage and the driver-officer's BWC. The footage covers the attempted bicycle stop, pursuit, armed confrontation, officer gunfire and immediate lifesaving response. Four officers fired, but separate complete officer BWCs, exact runtimes, full officer-camera mapping, 911/dispatch and a master recording inventory were not located. Publicly located angles; completeness unverified. ACTIONABLE_INCOMPLETE rather than full-story-ready.",
+      "score": null,
+      "sha": "0b961896b7bb860978ace500d35f263cffa15d95dc59775057242c5312590ed3",
+      "first_seen": "2026-10-07T21:17:43.746986+00:00",
+      "last_seen": "2026-10-07T21:17:43.746986+00:00",
+      "active": 1,
+      "review_current": false,
+      "production_status": "UNREVIEWED",
+      "source_chat_url": "https://chatgpt.com/c/6aa22579-71e8-83e9-bc3f-8d54ff19490d",
+      "queries": [
+        "\"Andrew Davila armed confrontation — San Antonio\" (bodycam OR dashcam OR \"police video\")",
+        "\"Andrew Davila armed confrontation — San Antonio\" (\"raw footage\" OR \"critical incident\" OR evidence)",
+        "site:youtube.com \"Andrew Davila armed confrontation — San Antonio\" (bodycam OR police)"
+      ]
     }
   ],
   "unparsed_messages": [],
-  "message_revision_count": 35,
+  "message_revision_count": 46,
   "nonlead_message_count": 13,
   "acknowledged_nonlead_count": 13
 }

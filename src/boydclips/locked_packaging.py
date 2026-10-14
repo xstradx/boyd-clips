@@ -196,10 +196,15 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
                  transcript_text: str = "") -> dict:
     """Nathan's title rules that a machine can decide. Returns the cleaned copy or raises.
 
-    {"titles": [A, B, C], "B_thumb": str|None, "C_banner": str|None}. The two
+    {"titles": [A, B, C], "B_thumb": str|None, "C_banner": str|None, "advisory": [str]}. The two
     thumbnail texts are optional so older saved packages still validate.
     Not automated (prompt only, report it): no puns, no guilt beyond the ruling,
     and "good title not bs" itself.
+
+    2026-10-12 (Nathan's creative-restrictions audit): taste habits are advice and never raise - a title that opens
+    with Judge Boyd is listed in "advisory"; a question may be A_thumb or the cover; B and B_thumb are not required
+    to state the sentence. Still raised: names, profanity (censored), length limits, comma-joined headlines, legal
+    jargon, words not in the hearing, and any time (title or thumbnail) the court did not order or nobody said.
     """
     if not isinstance(titles, dict) or not {"A", "B", "C"} <= set(titles) \
             or not set(titles) <= {"A", "B", "C", "A_thumb", "B_thumb", "C_banner", "cover_text",
@@ -212,6 +217,7 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
     # override with a reason; facts (grounding, no names), censoring, the
     # hashtag/emoji ban and YouTube's 100-character title limit never do.
     said = " ".join(str(o) for o in titles.get("overrides") or []).lower()
+    advisory: list[str] = []
 
     def ov(rule: str) -> bool:
         return rule in said
@@ -233,14 +239,10 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             raise ValueError(f"title {label} has {len(caps)} ALL-CAPS words; max 3")
         names(f"title {label}", title)
         if title_opens_with_judge(title):
-            raise ValueError(f"title {label} opens with Judge Boyd; lead with the person and what happened "
-                             "(her name is in the tags and description)")
+            advisory.append(f"title {label} opens with Judge Boyd; leading with the person and what happened reaches "
+                            "strangers (her name is in the tags and description)")
     if len({_normal(t) for t in out}) != 3:
         raise ValueError("titles: A, B and C must differ")
-
-    def has_duration(text):
-        norm = f" {_normal(text).replace('-', ' ')} "
-        return any(f" {form} " in norm for d in durations for form in _duration_forms(d))
 
     ordered = _ordered_durations(transcript_text) | _durations_in(" ".join(durations))
 
@@ -260,8 +262,6 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         elif transcript_text and (bad := _durations_in(title) - ordered - spoken):
             raise ValueError(f"title {label} '{title}' states a time nobody said "
                              f"({', '.join(f'{n} {u}' for n, u in sorted(bad))})")
-    if durations and not has_duration(out[1]):
-        raise ValueError(f"title B must state the sentence ({durations[-1]})")
     a_thumb = b_thumb = c_banner = None
     if titles.get("A_thumb"):
         # Nathan 2026-09-28 on crowbar A "WHY ARE YOU NOT REPORTING?": would not
@@ -271,8 +271,6 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         a_thumb = censor(" ".join(str(titles["A_thumb"]).split())).strip(' "“”').upper()
         if (not 2 <= len(a_thumb.split()) <= 6 or len(a_thumb) > 30) and not ov("a_thumb_length"):
             raise ValueError(f"A_thumb '{a_thumb}' must be 2-6 words, max 30 chars")
-        if a_thumb.endswith("?"):
-            raise ValueError(f"A_thumb '{a_thumb}' is a question; use Boyd's blunt statement")
         names("A_thumb", a_thumb)
         if transcript_text and f" {_normal(a_thumb)} " not in f" {_normal(transcript_text)} ":
             raise ValueError(f"A_thumb '{a_thumb}' is not Boyd's exact words from the transcript")
@@ -282,8 +280,6 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             raise ValueError(f"B_thumb '{b_thumb}' must be 1-4 words, max 24 chars")
         if re.search(r"adjudicat|motion|pursuant|hereby", b_thumb, re.I):
             raise ValueError(f"B_thumb '{b_thumb}' uses legal jargon")
-        if durations and not has_duration(b_thumb):
-            raise ValueError(f"B_thumb must state the sentence ({durations[-1]})")
         grounded("B_thumb", b_thumb)
         names("B_thumb", b_thumb)
     if titles.get("C_banner"):
@@ -312,8 +308,6 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
         if "," in cover:
             raise ValueError(f"cover_text '{cover}' is a comma-joined headline; say it like a person")
         names("cover_text", cover)
-        if cover.endswith("?"):
-            raise ValueError(f"cover_text '{cover}' is a question")
         grounded("cover_text", cover)
         if transcript_text:
             source = _normal(transcript_text)
@@ -328,7 +322,7 @@ def check_titles(titles: dict, durations: list[str], forbidden: tuple[str, ...] 
             raise ValueError(f"defendant_look '{look}' must be one of {', '.join(DEFENDANT_LOOKS)}")
     return {"overrides": [str(o) for o in titles.get("overrides") or []],
             "titles": out, "A_thumb": a_thumb, "B_thumb": b_thumb, "C_banner": c_banner, "cover_text": cover,
-            "defendant_look": look}
+            "defendant_look": look, "advisory": advisory}
 
 
 # _name_terms lives in case_names.py; imported above (tools/package_case.py reads it from here).
@@ -592,7 +586,9 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         # "90 DAYS IN CUSTODY" would get clicks. The old branch below picked A
         # whenever the hook line was a question and shipped the weakest pair.
         recommended = "B"
-        recommendation_reason = "B states what the court ordered, the copy that gets clicks."
+        # B is no longer required to state the sentence (2026-10-12): only claim it when its words do
+        recommendation_reason = ("B states what the court ordered, the copy that gets clicks." if _durations_in(visible[1])
+                                 else "B is the Short's title, with its own grounded thumbnail words.")
     elif question and spoken_consequence:
         recommended = "C"
         recommendation_reason = "The sourced question and Boyd's spoken consequence form the clearest exchange."
@@ -626,6 +622,7 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
         saved_titles.update({k: brain_copy[k] for k in ("A_thumb", "B_thumb", "C_banner", "cover_text",
                                                         "defendant_look", "overrides") if brain_copy.get(k)})
         extra = {"defendant_look": brain_copy.get("defendant_look"),
+                 "title_advisory": list(brain_copy.get("advisory") or []),
                  "title_source": TITLE_VERSION,
                  "brain_titles": saved_titles,
                  "title_guard": {"forbidden_terms": list(forbidden)}}

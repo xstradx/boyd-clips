@@ -130,3 +130,94 @@ def test_a_replay_shorter_than_its_narration_slot_is_blocked():
     p["intro"]["scenes"][2]["at"] = "fine"
     p["intro"]["scenes"][3]["at"] = "could"
     assert any("lengthen it" in b for b in blockers(p))
+
+
+# ------------------------------------------------------------------ broll (Nathan 2026-10-12): licensed, labelled stock
+
+def broll_lib(tmp_path):
+    """A synthetic B-roll catalog with real files (the test never touches D: or config/broll_library.json)."""
+    (tmp_path / "seat.jpg").write_bytes(b"jpg")
+    (tmp_path / "night.mp4").write_bytes(b"mp4")
+    lic = {"source_url": "https://example.test/a", "creator": "Someone", "license": "Pexels License",
+           "license_url": "https://www.pexels.com/license/"}
+    return {"seat": dict(lic, id="seat", kind="photo", file=str(tmp_path / "seat.jpg"), description="an empty seat"),
+            "night": dict(lic, id="night", kind="video", file=str(tmp_path / "night.mp4"), usable=[0.0, 10.0],
+                          default_in=2.0, description="a lone car at night")}
+
+
+def broll_scenes(**night):
+    return [{"kind": "live", "at": ""}, {"kind": "freeze", "at": "man"},
+            {"kind": "broll", "at": "charged", "asset": "seat"},
+            dict({"kind": "broll", "at": "state", "asset": "night", "src": [0.0, 7.5]}, **night),
+            {"kind": "card", "at": "prison"}]
+
+
+def test_broll_scenes_play_with_a_licensed_asset(tmp_path):
+    lib = broll_lib(tmp_path)
+    assert isc.problems(broll_scenes(), library=lib) == []
+    assert "broll" in isc.SCENE_KINDS and isc.BROLL_LABEL == "ILLUSTRATIVE IMAGERY"
+
+
+def test_broll_rules(tmp_path):
+    lib = broll_lib(tmp_path)
+
+    def fails(scenes, needle, library=lib):
+        got = isc.problems(scenes, library=library)
+        assert any(needle in b for b in got), (needle, got)
+
+    sc = broll_scenes()
+    fails([dict(sc[2], at="")] + sc[:2] + sc[3:], "cannot be the first scene")
+    fails(sc[:2] + [dict(sc[2], at=w) for w in ("a", "b", "c", "d")] + sc[4:], "more than 3 broll")
+    fails(sc[:2] + [dict(sc[2], asset="beach")] + sc[3:], "not in config/broll_library.json")
+    no_lic = {k: dict(v) for k, v in lib.items()}
+    no_lic["seat"]["license_url"] = ""
+    fails(sc, "has no license_url", no_lic)
+    gone = {k: dict(v) for k, v in lib.items()}
+    gone["seat"]["file"] = str(tmp_path / "missing.jpg")
+    fails(sc, "is missing", gone)
+    fails(broll_scenes(src=[8.0, 12.0]), "outside the asset's usable range")
+    fails(broll_scenes(src=[5.0, 5.0]), "must start before it ends")
+    fails(sc[:2] + [dict(sc[2], src=[0.0, 2.0])] + sc[3:], "is a photo")
+    fails(broll_scenes(label=False), "label is always drawn")     # the label cannot be turned off
+    fails(sc, "cannot be read", "the B-roll library x cannot be read (OSError: gone)")
+    # the existing rules still hold around broll scenes
+    fails([sc[0], sc[2], sc[1]] + sc[3:], "freeze must come right after live")
+    fails(sc[:2] + [{"kind": "desk", "at": "x"}, sc[2], {"kind": "paper", "at": "y"}, sc[4]], "paper must come right after desk")
+    fails(sc[:2] + [sc[4], sc[2]], "card must be the last scene")
+
+
+def test_a_video_broll_clip_comes_from_src_or_the_default_in_point(tmp_path):
+    lib = broll_lib(tmp_path)
+    assert isc.broll_clip({"src": [1.0, 4.0]}, lib["night"], 9.0) == (1.0, 4.0)
+    assert isc.broll_clip({}, lib["night"], 5.0) == (2.0, 7.0)            # default_in 2.0 for its slot
+    assert isc.broll_clip({}, lib["night"], 30.0) == (2.0, 10.0)          # never past the usable range
+
+
+def test_the_planner_checks_broll_scenes_and_their_slot(tmp_path, monkeypatch):
+    lib = broll_lib(tmp_path)
+    monkeypatch.setattr(isc, "broll_library", lambda path=None: lib)
+    monkeypatch.setattr(hp, "broll_library", lambda path=None: lib)
+    assert blockers(composed(scenes=broll_scenes())) == []
+    # "state" -> "prison" is ~21 words (~7 s) of narration: 4 s of video is far too short
+    assert any("give it a longer src" in b for b in blockers(composed(scenes=broll_scenes(src=[0.0, 4.0]))))
+    assert any("not in config/broll_library.json" in b
+               for b in blockers(composed(scenes=broll_scenes(asset="beach"))))
+    p = composed(scenes=broll_scenes())
+    p["intro"]["scenes"][2]["at"] = "elephant"                              # a broll word must be in the narration
+    assert any("occurs 0 times" in b for b in blockers(p))
+
+
+def test_the_planner_is_told_about_broll_and_the_library():
+    props = hp.PLAN_SCHEMA["properties"]["intro"]["properties"]["scenes"]["items"]["properties"]
+    assert "asset" in props and props["src"]["type"] == "array"
+    text = hp.PLAN_SYSTEM.format(rules=hp.spec_rules())
+    assert "B-ROLL LIBRARY" in text and "ILLUSTRATIVE IMAGERY" in text and "never a fixed second" in text
+    for aid in isc.broll_library():                                         # the catalog itself reaches the prompt
+        assert aid in text
+
+
+def test_the_renderer_draws_every_scene_by_index_for_its_dissolves():
+    src = (TOOLS / "house_intro.py").read_text(encoding="utf-8")
+    assert "draw_piece(SCENES[i_ - 1][\"kind\"]" not in src             # the desk dissolve drew broll as the card
+    assert "prev_ = draw_scene(i_ - 1, t, live_)" in src
+    assert 'if x_["kind"] in ("replay", "broll"):' in src                  # the soft whoosh into each broll

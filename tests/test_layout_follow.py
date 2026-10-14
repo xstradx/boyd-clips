@@ -114,3 +114,17 @@ def test_without_tracks_the_old_single_anchor_behaviour_holds():
     comp = layout.compose(["duo"] * 3, [False] * 3, TILES, TILE_MAP, {"top": TOP, "bottom": BOYD}, CFG)
     assert len({s["bottom"]["crop"] for s in comp["segments"]}) == 1
     assert comp["follow"] is None
+
+
+def test_end_card_checks_the_requested_copy_and_requires_its_presence():
+    comp = compose([(0.0, 3.0)], track([(0.0, 3.0)], lambda t: (0.62, 0.54)))
+    overlay = {"caption_center": [540, 960], "collisions": [], "overlay_collision": "PASS",
+               "end_card": {"text": "TEXAS TRIAL TRACKER"}}
+    def check():
+        return next(x for x in layout.composition_checks(comp, overlay, require_end_card=True,
+                    end_card_text="TEXAS TRIAL TRACKER") if x['check'] == 'end_card')
+    assert check()['ok']
+    overlay['end_card']['text'] = 'FULL VIDEO OUT NOW'
+    assert not check()['ok']
+    overlay['end_card'] = None
+    assert not check()['ok']

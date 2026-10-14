@@ -1,3 +1,4 @@
+import json
 """Banger finder: quotes are proven against the captions, and the pick rule is
 safety + audio + a banger inside the hearing (spec/SPEC.md §3)."""
 from types import SimpleNamespace
@@ -67,8 +68,9 @@ def _case(start, end, safe=True, audio=5, total=90.0):
             "safety": {"safety_pass": safe, "safety_rule_violations": [] if safe else ["R1"]}}
 
 
-def test_pick_rule_is_safety_audio_and_a_banger(tmp_path, monkeypatch):
-    banger = {"video_id": "vid", "start_s": 120.0, "end_s": 150.0, "score": 8, "flavour": "caught_lie",
+@pytest.mark.parametrize("flavour", ["caught_lie", "what_they_did", "reversal"])
+def test_pick_rule_is_safety_audio_and_a_banger(tmp_path, monkeypatch, flavour):
+    banger = {"video_id": "vid", "start_s": 120.0, "end_s": 150.0, "score": 8, "flavour": flavour,
               "why": "x", "exchange": [], "start_quote": "why did you not report", "end_quote": "q"}
     weak = {**banger, "start_s": 320.0, "end_s": 330.0, "score": 4}
     monkeypatch.setattr(bf, "find", lambda *a, **k: {"version": bf.VERSION, "bangers": [banger, weak],
@@ -132,3 +134,59 @@ def test_find_only_reads_the_given_spans():
     bf.find(analyzer, long, only=[(100.0, 200.0), (1500.0, 1600.0)], workers=1)
     texts = [c.args[0] for c in analyzer.find_bangers.call_args_list]
     assert len(texts) == 2 and all("[01:40]" in texts[0] or "[25:00]" in t for t in texts)
+
+
+def test_the_finder_reads_what_they_did_and_the_turn_but_not_a_charge_read_out():
+    # Nathan 2026-10-05 on Judge Fleischer's "Mom Left 7-Week-Old Baby In Car To Shoplift" / "She thought she was going
+    # home": "its a whole other angle of entertainment". The v3 prompt only knew behaviour, and its test rules 1-2 and the
+    # NEVER list rejected the drunk-with-infant hearing outright (1n5On7C6-UU, a live run 2026-10-05).
+    p = bf.PROMPT
+    for flavour in ("what_they_did", "reversal"):
+        assert f"- {flavour}:" in p
+    flat_p = " ".join(p.split())
+    assert "what_they_did, reversal and boyd_lecture pass 1-2" in flat_p
+    assert "argues_back, caught_lie, what_they_did, reversal and a sharp boyd_lecture are the top" in flat_p
+    flat = " ".join(p.split())
+    assert "unless it overturns what they expected on camera" in flat
+    assert "a serious charge or sad fact that is only read out with no reaction from Boyd" in flat
+    assert bf.VERSION.startswith("banger-finder-")
+
+
+def test_the_finder_catches_boyd_lectures_but_not_generic_advice():
+    # Nathan 2026-10-05: nine rival reels he saved were Boyd going off on someone, and v4 rule 2 dropped them as
+    # monologues ("You only get one mom", lp5dYPkvM3U ~10093). Generic advice and reading conditions still drop.
+    flat = " ".join(bf.PROMPT.split())
+    assert "- boyd_lecture:" in bf.PROMPT
+    assert "unless it is a boyd_lecture" in flat
+    assert "Generic advice" in flat and "is NOT a lecture" in flat
+    assert "scolding a quiet defendant included" not in flat
+
+
+def test_v6_catches_an_overruled_ask_and_conditions_punchlines_but_not_system_talk():
+    # Nathan 2026-10-07: saved rival reels; the "six years wasn't the answer" DWI hearing (4 reels, 64K views) was
+    # read past because only the defendant's own expectation counted as a reversal.
+    flat = " ".join(bf.PROMPT.split())
+    assert "when the prosecutor or the defense asks for something specific" in flat
+    assert "A sentence that simply follows the plea deal is not a reversal" in flat
+    assert "quotable personal punchline IS one" in flat
+    assert "Boyd's comments on the system" in flat and "kindly granting the deal" in flat
+    assert bf.VERSION == "banger-finder-2026-10-07-v6"
+
+
+def test_rival_bangers_need_saved_or_beating_the_page(tmp_path):
+    (tmp_path / "state").mkdir()
+    align = {
+        "big": {"video_id": "V", "start_s": 100, "end_s": 140, "views": 31000, "page_median_views": 8900,
+                "page": "Justice Record", "title": "Six Years"},
+        "usual": {"video_id": "V", "start_s": 300, "end_s": 340, "views": 8900, "page_median_views": 8900},
+        "saved": {"video_id": "V", "start_s": 500, "end_s": 540, "views": 3700, "page_median_views": 8900,
+                  "saved_by_nathan": True},
+        "other": {"video_id": "W", "start_s": 0, "end_s": 40, "views": 90000},
+    }
+    (tmp_path / "state" / "fb_rival_alignment.json").write_text(json.dumps(align), encoding="utf-8")
+    tr = _tr(" ".join(["word"] * 600), start=0.0)
+    got = {b["rival_reel"]: b for b in bf.rival_bangers(tmp_path, tr, "V", 5000, 1.5)}
+    assert set(got) == {"big", "saved"}
+    assert got["big"]["flavour"] == "rival_proven" and got["big"]["score"] == 7
+    assert got["saved"]["score"] == 6 and got["big"]["start_quote"]
+    assert bf.rival_bangers(tmp_path / "nowhere", tr, "V") == []

@@ -93,16 +93,18 @@ def test_render_runs_intro_layers_chunks_and_reports_the_file(tmp_path, monkeypa
     calls = _steps(monkeypatch)
     assert cli.main(["house", str(hdir), "--stage", "render", "--out", "cli_test.mp4"]) == 0
     plan = str(hdir.resolve() / "EDIT_PLAN.json")
-    assert [c[0] for c in calls] == ["check", "preflight", "intro", "layers", "chunks", "watch"]
+    assert [c[0] for c in calls] == ["check", "tilecache", "preflight", "intro", "layers", "chunks", "watch"]
     assert calls[0][1][1:] == [str(ROOT / "tools" / "house_plan.py"), str(hdir.resolve()), "--check"]
-    assert calls[1][1][1:] == [str(ROOT / "research" / "longform_style" / "run_chunks.py"),
+    assert calls[1][1][1:] == [str(ROOT / "tools" / "house_prep.py"), str(hdir.resolve()), "--tilecache-only",
+                               "--plan", plan]                                          # after the plan (2026-10-08)
+    assert calls[2][1][1:] == [str(ROOT / "research" / "longform_style" / "run_chunks.py"),
                                str(ROOT / "tools" / "house_longform.py"), "--plan", plan, "--out", "cli_test.mp4",
                                "--preflight"]
-    assert calls[2][1][1:] == [str(ROOT / "tools" / "house_intro.py"), "--plan", plan]     # no spend without approval
-    assert calls[3][1][1:] == [str(ROOT / "tools" / "house_longform.py"), "layers", "--plan", plan]
-    assert calls[4][1][1:] == [str(ROOT / "research" / "longform_style" / "run_chunks.py"),
+    assert calls[3][1][1:] == [str(ROOT / "tools" / "house_intro.py"), "--plan", plan]     # no spend without approval
+    assert calls[4][1][1:] == [str(ROOT / "tools" / "house_longform.py"), "layers", "--plan", plan]
+    assert calls[5][1][1:] == [str(ROOT / "research" / "longform_style" / "run_chunks.py"),
                                str(ROOT / "tools" / "house_longform.py"), "--plan", plan, "--out", "cli_test.mp4"]
-    assert calls[5][1][1:] == [str(ROOT / "tools" / "house_watch.py"), str(hdir.resolve()),
+    assert calls[6][1][1:] == [str(ROOT / "tools" / "house_watch.py"), str(hdir.resolve()),
                                "--video", str(hdir.resolve() / "cli_test.mp4")]               # the finished file
     out = capsys.readouterr().out
     assert str(hdir.resolve() / "cli_test.mp4") in out and "1234.5 s" in out and "-14.1 LUFS" in out
@@ -127,7 +129,7 @@ def test_a_failing_step_is_named_and_stops_the_chain(tmp_path, monkeypatch, caps
     _, hdir = _case_dirs(tmp_path)
     calls = _steps(monkeypatch, fail="layers", rc=3)
     assert cli.main(["house", str(hdir), "--stage", "render"]) == 1
-    assert [c[0] for c in calls] == ["check", "preflight", "intro", "layers"]
+    assert [c[0] for c in calls] == ["check", "tilecache", "preflight", "intro", "layers"]
     assert "step 'layers' failed (exit 3)" in capsys.readouterr().out
 
 
@@ -441,7 +443,7 @@ def test_render_needs_approval_before_the_narration_is_generated(tmp_path, monke
     assert "--approve-voice" in capsys.readouterr().out
     calls = _steps(monkeypatch)
     assert cli.main(["house", str(hdir), "--stage", "render", "--approve-voice"]) == 0
-    assert calls[2][0] == "intro" and calls[2][1][-1] == "--approve-voice"
+    assert calls[3][0] == "intro" and calls[3][1][-1] == "--approve-voice"
 
 
 def test_a_reviewed_plan_is_never_replanned_without_replan(tmp_path, monkeypatch, capsys):
@@ -560,7 +562,7 @@ def test_run_chunks_fails_a_chunk_whose_log_reports_a_corrupt_jpeg(tmp_path, mon
     rc = _run_chunks()
     hdir = tmp_path / f"{VID}_house"
     hdir.mkdir()
-    _fake_children(rc, monkeypatch, hdir)
+    runs, popens = _fake_children(rc, monkeypatch, hdir)
     good_popen = rc.subprocess.Popen
 
     class BadPopen(good_popen):
@@ -570,6 +572,32 @@ def test_run_chunks_fails_a_chunk_whose_log_reports_a_corrupt_jpeg(tmp_path, mon
     monkeypatch.setattr(rc.subprocess, "Popen", BadPopen)
     with pytest.raises(SystemExit, match="chunks still failing"):
         rc.main(["tools/house_longform.py", "--plan", str(hdir / "EDIT_PLAN.json"), "--out", "x.mp4", "--chunks", "1"])
+    assert len(popens) == 1  # A corrupt input cannot improve by rendering it twice more.
+    assert not any("finish" in cmd for cmd in runs)
+
+
+def test_run_chunks_still_retries_transient_failures_but_not_corrupt_inputs(tmp_path, monkeypatch):
+    rc = _run_chunks()
+    hdir = tmp_path / "house"
+    hdir.mkdir()
+    runs, _ = _fake_children(rc, monkeypatch, hdir)
+    attempted = []
+
+    def parts(script, jobs, parallel, logdir, extra, part_dir):
+        attempted.append([job[0] for job in jobs])
+        failed = []
+        for job in jobs:
+            text = "Premature end of JPEG file" if job[0] == 0 else "MemoryError"
+            (logdir / f"{job[3]}.log").write_text(text)
+            if len(attempted) == 1 or job[0] == 0:
+                failed.append(job)
+        return failed
+
+    monkeypatch.setattr(rc, "run_parts", parts)
+    with pytest.raises(SystemExit, match="chunks still failing"):
+        rc.main(["tools/house_longform.py", "--plan", str(hdir / "EDIT_PLAN.json"), "--out", "x.mp4", "--chunks", "2"])
+    assert attempted == [[0, 1], [1]]
+    assert not any("finish" in cmd for cmd in runs)
 
 
 def test_run_chunks_preflight_checks_the_disk_and_renders_nothing(tmp_path, monkeypatch, capsys):
@@ -619,7 +647,7 @@ def _watch_steps(monkeypatch, watch_rcs, fail=None):
     return calls
 
 
-RENDER = ["check", "preflight", "intro", "layers", "chunks"]
+RENDER = ["check", "tilecache", "preflight", "intro", "layers", "chunks"]
 
 
 def test_a_revise_verdict_revises_the_plan_once_renders_again_and_keeps_the_first_cut(tmp_path, monkeypatch, capsys):
@@ -660,6 +688,23 @@ def test_a_watch_back_that_cannot_run_fails_the_render_loudly(tmp_path, monkeypa
     _watch_steps(monkeypatch, [2])
     assert cli.main(["house", str(hdir), "--stage", "render"]) == 1
     assert "did NOT run" in capsys.readouterr().out
+
+
+def test_intentional_unreviewed_render_returns_pending_without_revision(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_NOT_REVIEWED_RC])
+    assert cli.main(["house", str(hdir), "--stage", "render"]) == house.WATCH_NOT_REVIEWED_RC
+    assert [c[0] for c in calls] == RENDER + ["watch"]
+    assert "Candidate rendered; editorial review remains pending" in capsys.readouterr().out
+    assert not (hdir / "house_longform_v1.mp4").exists()
+
+
+def test_intentional_unreviewed_watch_stage_is_not_a_crash(tmp_path, monkeypatch, capsys):
+    _, hdir = _case_dirs(tmp_path)
+    calls = _watch_steps(monkeypatch, [house.WATCH_NOT_REVIEWED_RC])
+    assert cli.main(["house", str(hdir), "--stage", "watch"]) == house.WATCH_NOT_REVIEWED_RC
+    assert [c[0] for c in calls] == ["watch"]
+    assert "Candidate exists; editorial review remains pending" in capsys.readouterr().out
 
 
 def test_a_revision_with_blockers_stops_and_leaves_the_first_cut_as_the_final(tmp_path, monkeypatch, capsys):

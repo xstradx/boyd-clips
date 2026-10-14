@@ -142,3 +142,132 @@ def test_wrong_source_sidecar_and_too_short_source_are_rejected(held, monkeypatc
     with pytest.raises(ValueError, match="does not cover"):
         short_repair.repair(pipe, review, "fix caption")
     assert not seen
+
+
+def _section_starts_at(review, source, offset, segments):
+    """Re-point the held folder at a bounded section download that starts at `offset`."""
+    write(Path(str(source) + ".section.json"), {"video_id": "QfKjHJ1A4KM", "t0_source_s": offset})
+    given = json.loads((review / "package_input.json").read_text())
+    write(review / "package_input.json", {**given, "offset": offset})
+    plan = json.loads((review / "short_plan.json").read_text())
+    write(review / "short_plan.json", {**plan, "segments": segments})
+
+
+def test_bounded_section_that_starts_inside_the_hearing_is_repaired_on_its_coverage(held, monkeypatch):
+    """2026-10-07 target/robbery: the saved source is a section (10810-11050) of a hearing
+    (10271-11126). It holds the plan, so the repair runs, clamped to what the source holds."""
+    pipe, review, source, seen = held
+    monkeypatch.setattr(readiness, "probe_video", lambda source: {"duration_s": 12})   # source 105-117
+    _section_starts_at(review, source, 105, [[106, 115]])
+    short_repair.repair(pipe, review, "fix caption")
+    assert seen["offset"] == 105 and seen["key"] == "QfKjHJ1A4KM:100"
+    assert seen["case"]["start_s"] == 105 and seen["case"]["end_s"] == 117
+    assert seen["case"]["hearing_window_s"] == [100, 120]
+
+
+def test_bounded_section_that_misses_the_plan_is_still_refused(held, monkeypatch):
+    pipe, review, source, seen = held
+    monkeypatch.setattr(readiness, "probe_video", lambda source: {"duration_s": 12})   # source 105-117
+    _section_starts_at(review, source, 105, [[100, 115]])                             # plan starts before it
+    with pytest.raises(ValueError, match="does not cover"):
+        short_repair.repair(pipe, review, "fix caption")
+    _section_starts_at(review, source, 105, [[110, 119]])                             # plan ends after it
+    with pytest.raises(ValueError, match="does not cover"):
+        short_repair.repair(pipe, review, "fix caption")
+    _section_starts_at(review, source, 121, [[106, 115]])                             # section after the hearing
+    with pytest.raises(ValueError):
+        short_repair.repair(pipe, review, "fix caption")
+    assert not seen
+
+
+def test_a_repair_keeps_the_end_card_its_case_is_entitled_to(held, monkeypatch):
+    """2026-10-07 mother repair: a Short-only case was re-rendered with "FULL VIDEO OUT NOW". The repair
+    tells the Short editor whether the original run made a long-form (cta.result_has_longform)."""
+    from boydclips import cta
+    pipe, review, _source, _seen = held
+    cut, results = pipe._short_banger, []
+
+    def spy(*args):
+        results.append(dict(args[-1]))
+        return cut(*args)
+
+    pipe._short_banger = spy
+    short_repair.repair(pipe, review, "fix caption")                    # held Short-only attempt: no long-form
+    assert results[-1]["related_longform"] is False and not cta.result_has_longform(results[-1])
+    original = short_repair._held_inputs(review, pipe.cfg.root)
+    original["outputs"]["longform"] = {"file_path": "longform.mp4"}       # a case whose run made one
+    monkeypatch.setattr(short_repair, "_held_inputs", lambda *a: original)
+    short_repair.repair(pipe, review, "fix caption")
+    assert results[-1]["related_longform"] is True and cta.result_has_longform(results[-1])
+
+
+def test_a_render_only_folder_is_repaired_from_its_render_result_and_the_store(held):
+    """render_finish.py (2026-10-06) left mother/burrito with no manifest and no FAILED.json; the folder's
+    own short_render_result.json and the store's hearing window are enough. Without either: refused."""
+    pipe, review, source, seen = held
+    (review / "FAILED.json").unlink()
+    write(review / "short_render_result.json", {"workflow": "short_only", "case_key": "QfKjHJ1A4KM:100",
+                                                "longform": None})
+    with pytest.raises((ValueError, KeyError)):                       # store has no hearing window
+        short_repair.repair(pipe, review, "fix caption")
+    assert not seen
+    pipe.store = SimpleNamespace(get_case=lambda key: {"start_s": 100, "end_s": 120, "banger": {"why": "x"}})
+    result = short_repair.repair(pipe, review, "fix caption")
+    assert seen["offset"] == 99 and seen["case"]["start_s"] == 100 and seen["case"]["end_s"] == 120
+    receipt = json.loads((result["review_dir"] / "REPAIR.json").read_text())
+    assert receipt["source_failed_record"].endswith("short_render_result.json")
+    write(review / "short_render_result.json", {"workflow": "short_only", "case_key": "OTHER:100"})
+    with pytest.raises(ValueError):                                   # a render result of another hearing
+        short_repair.repair(pipe, review, "fix caption")
+
+
+def test_a_killed_repair_is_marked_interrupted_and_a_stale_lock_says_so(held, tmp_path):
+    """games repair 2026-10-07: a crash left REPAIR.json "running" and the lock in place."""
+    pipe, review, _source, _seen = held
+    dead = review.parent.parent / (review.name + "_repair_dead000000")
+    live = review.parent.parent / (review.name + "_repair_live000000")
+    for folder, pid in ((dead, 99999999), (live, __import__("os").getpid())):
+        folder.mkdir()
+        write(folder / "REPAIR.json", {"status": "running", "pid": pid})
+    short_repair.repair(pipe, review, "fix caption")
+    assert json.loads((dead / "REPAIR.json").read_text())["status"] == "interrupted"
+    assert json.loads((live / "REPAIR.json").read_text())["status"] == "running"      # control: still alive
+    # a lock whose owner died is reported as stale (never deleted automatically)
+    lock = case_lock.LOCK_DIR / "QfKjHJ1A4KM_100.lock"
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    write(lock, {"pid": 99999999, "case_key": "QfKjHJ1A4KM:100", "token": "x"})
+    with pytest.raises(case_lock.CaseBusyError, match="ENDED"):
+        short_repair.repair(pipe, review, "fix caption")
+    assert lock.exists()
+
+
+def test_a_repair_applies_the_cases_reviewed_overrides(held):
+    """burrito 2026-10-07: cut_omit and defendant_x lived only in a one-off render script."""
+    pipe, review, _source, seen = held
+    pipe._defendant_x = None
+    result = short_repair.repair(pipe, review, "fix caption")                     # control: no file
+    assert "cut_omit" not in seen["case"] and pipe._defendant_x is None
+    write(review / "case_overrides.json", {"cut_omit": [[101.0, 103.5]], "defendant_x": 900, "note": "reviewed"})
+    result = short_repair.repair(pipe, review, "fix caption")
+    assert seen["case"]["cut_omit"] == [[101.0, 103.5]] and pipe._defendant_x == 900.0
+    assert json.loads((result["review_dir"] / "case_overrides.json").read_text())["defendant_x"] == 900.0
+    assert json.loads((result["review_dir"] / "REPAIR.json").read_text())["case_overrides"]["cut_omit"]
+    write(review / "case_overrides.json", {"cut_omit": [[103.5, 101.0]]})        # a reversed span stops it
+    with pytest.raises(ValueError, match="cut_omit"):
+        short_repair.repair(pipe, review, "fix caption")
+
+
+def test_a_killed_render_folder_is_repaired_from_its_plan(held):
+    """games 2026-10-07: the original folder had short.mp4 and short_plan.json but no FAILED.json and no
+    short_render_result.json (the run was killed after the render)."""
+    pipe, review, _source, seen = held
+    review = review.rename(review.parent / "2026-10-04_QfKjHJ1A4KM_100_short_only")
+    (review / "FAILED.json").unlink()
+    pipe.store = SimpleNamespace(get_case=lambda key: {"start_s": 100, "end_s": 120, "banger": {"why": "x"}})
+    result = short_repair.repair(pipe, review, "fix caption")
+    assert seen["case"]["start_s"] == 100
+    assert json.loads((result["review_dir"] / "REPAIR.json").read_text())["source_failed_record"].endswith(
+        "short_plan.json")
+    (review / "short.mp4").unlink()                                   # control: no rendered file, no recovery
+    with pytest.raises(ValueError):
+        short_repair.repair(pipe, review, "fix caption")

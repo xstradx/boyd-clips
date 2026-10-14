@@ -5,6 +5,9 @@ Status: draft written 2026-10-04 from Nathan's Codex thumbnail session (Codex De
 Nothing in the pipeline has changed because of this file yet. Nathan: "dont change anything
 yet lets talk about this". The open questions at the bottom get settled first.
 
+Update 2026-10-11: Style 1 below (their words) is replaced in the pipeline by slot A = Boyd's own grilling question
+in quotes (spec/SPEC.md section 5); the defendant's line now belongs to C or B when it is the fact or the clash.
+
 Evidence images: `docs/reference/thumbnail_styles_evidence_2026-10-04.jpg` (every thumbnail he
 reacted to, labelled) and `docs/reference/thumbnail_ref_interrogation_im_not_gay.png`.
 

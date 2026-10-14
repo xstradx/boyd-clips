@@ -105,6 +105,8 @@ def test_identity_gate_on_a_real_generated_thumbnail():
 def test_usage_limit_is_reported_as_such(tmp_path, monkeypatch):
     """A refused session must surface the platform's reason and retry time,
     not a generic 'no output' error."""
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # mocked legacy transport control only
     log_text = ("prompt echoed..." + chr(10) + "ERROR: You've hit your usage limit. Upgrade to Pro, "
                 "visit usage or try again at 7:48 PM." + chr(10))
 
@@ -120,6 +122,8 @@ def test_usage_limit_is_reported_as_such(tmp_path, monkeypatch):
 
 
 def test_run_codex_passes_the_schema_and_attachments(tmp_path, monkeypatch):
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # mocked legacy transport control only
     seen = {}
 
     def fake_run(cmd, **kw):
@@ -135,3 +139,16 @@ def test_run_codex_passes_the_schema_and_attachments(tmp_path, monkeypatch):
     assert data["file"] == "x.png"
     assert cmd[cmd.index("--output-schema") + 1] == str(tmp_path / "s.json")
     assert cmd[cmd.index("-m") + 1] == "m1" and str(tmp_path / "w" / "frame.png") in cmd
+
+
+@pytest.mark.parametrize("attachments", [[], [("missing", Path("missing-reference.png"))]])
+def test_disabled_codex_generation_stops_before_staging_or_transport(tmp_path, monkeypatch, attachments):
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    def forbidden(*args, **kwargs):
+        pytest.fail("disabled outer image model reached staging or transport")
+    monkeypatch.setattr(IG, "_stage_image", forbidden)
+    monkeypatch.setattr(IG.subprocess, "run", forbidden)
+    with pytest.raises(llm.ModelVisionDisabledError, match="outer Codex image interpretation is disabled"):
+        IG.run_codex("generation requested", attachments, tmp_path / "work", {}, tmp_path / "schema.json")
+    assert not (tmp_path / "work").exists()

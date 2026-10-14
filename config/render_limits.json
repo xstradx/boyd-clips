@@ -1,0 +1,4 @@
+{
+ "ram_per_chunk_gb": 1.7,
+ "why": "Measured 2026-10-13 on the shotgun speaker-view render (2021-08-17_Nx6emAYfHGE_10312): one chunk's python worker peaked 0.83 GB working set, its decoder 0.17 GB and NVENC encoder 0.32 GB (private ~1.4 GB together). The 2.5 GB default in research/longform_style/run_chunks.py kept a 6 GB-available machine at one chunk (3.2 fps). 1.7 GB keeps a margin; delete this file to go back to the default."
+}

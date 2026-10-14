@@ -145,7 +145,7 @@ def test_the_editor_never_takes_counsels_line_as_the_excuse():
 def test_other_cards_sit_on_the_seam_never_on_a_persons_half():
     # crowbar 7.1-13.6 s: counsel's "WELL, THE CRIMINAL MISSION ... A CROWBAR"
     # on the defendant's half read as the defendant's own line
-    style = live_caption_style()
+    style = dict(live_caption_style(), side_by_speaker={"defendant": "above", "boyd": "below"})   # the sided rail (glide centres everything since 2026-10-05)
     assert captions.caption_side("other", style) == "center"
     assert captions.caption_side("other", dict(style, side_by_speaker={"other": "above"})) == "center"
     assert captions.caption_side("defendant", style) == "above"                   # positive controls

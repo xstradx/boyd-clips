@@ -4,7 +4,7 @@ Nathan 2026-09-29: "just dont anchor". Every case is planned fresh from its own 
 brain gets this case's case file, its transcript (numbered sentences, source seconds, rough speaker labels), PREP's
 layout breaks and the rules from spec/HOUSE_EDIT.md - never another case's plan.
 
-  python tools/house_plan.py <house_dir> [--out EDIT_PLAN.json] [--no-brain-captions] [--reuse-brain] [--replan]
+  python tools/house_plan.py <house_dir> [--out EDIT_PLAN.json] [--no-brain-captions] [--reuse-brain | --fresh-brain] [--replan]
   python tools/house_plan.py <house_dir> --check      # re-check the plan as it is now (after a person's edits)
 
 A plan a person reviewed or edited (plan_check.planner_sha256 no longer matches, a "review" block, or no stamp at all)
@@ -53,8 +53,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 import house_trim  # noqa: E402  (the renderer's silence trims, shared)
-from boydclips.house import plan_fingerprint, plan_reviewed  # noqa: E402
+from boydclips.house import (in_mute, mute_spans_for_edit, plan_fingerprint, plan_reviewed,  # noqa: E402
+                             scored_mute_spans)
 from intro_scenes import SCENE_KINDS, problems as scene_problems, scenes_of  # noqa: E402
+from intro_scenes import MAX_BROLL, broll_catalog, broll_clip, broll_library  # noqa: E402  (licensed intro B-roll)
+from boydclips.narrated_open import OPENING_SCHEMA
+from boydclips.narration_brief import NARRATION_BRIEF, lint as narration_lint  # noqa: E402  (the one narration brief)
+from boydclips.payoff_editor import COLD_CHECK_PROMPT, COLD_CHECK_SCHEMA, COLD_CHECK_VERSION, cold_check_text
 
 LOG = logging.getLogger("house_plan")
 RENDERER = ROOT / "tools" / "house_longform.py"
@@ -256,6 +261,10 @@ def case_name_terms(prep: dict) -> set[str]:
     from boydclips.case_names import _name_terms
     case = {}
     man = repo_path(prep["speakers_words"]).parent / "manifest.json"
+    if not man.is_file() and prep.get("review_dir"):
+        # speakers_words.json made by house_prep over the whole span lives in the house folder; the case record
+        # stays in the review folder
+        man = repo_path(prep["review_dir"]) / "manifest.json"
     if man.is_file():
         try:
             case = load_json(man).get("case") or {}
@@ -305,14 +314,16 @@ class Speakers:
         return self.rows[j]["label"] if abs(self.ts[j] - t) < within else default
 
 
-def split_sentences(words: list[dict], label=lambda x: x.get("label")) -> list[list[dict]]:
-    """The renderer's caption sentence rule: break at . ? !, a pause over 1.5 s, or a speaker change after 0.3 s;
-    a title ("Mr.", "Ms.") never ends a sentence - it stays with the name after it (tools/house_longform.py TITLES)."""
+def split_sentences(words: list[dict], label=lambda x: x.get("label"), mutes=()) -> list[list[dict]]:
+    """The renderer's caption sentence rule: break at . ? !, a pause over 1.5 s, a muted span (SAFETY_RULES R3) or a
+    speaker change after 0.3 s; a title ("Mr.", "Ms.") never ends a sentence - it stays with the name after it
+    (tools/house_longform.py TITLES)."""
     sents, cur = [], []
     for x in words:
         gap = x["t"] - cur[-1]["e"] if cur else 0
         title = bool(cur) and cur[-1]["w"].lower() in ("mr.", "mrs.", "ms.", "dr.")
-        if cur and (gap > 1.5 or (cur[-1]["w"][-1:] in ".?!" and not title)
+        at_mute = bool(cur) and any(cur[-1]["e"] <= ma and mb <= x["t"] for ma, mb in mutes)
+        if cur and (gap > 1.5 or at_mute or (cur[-1]["w"][-1:] in ".?!" and not title)
                     or (label(x) != label(cur[-1]) and gap > 0.3 and not title)):
             sents.append(cur)
             cur = []
@@ -371,12 +382,25 @@ def plan_loudness(plan: dict):
     return house_trim.loudness(repo_path(plan["source"]), float(plan["offset"]), *plan["span"])
 
 
-def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], db=None) -> dict:
+def plan_mutes(plan: dict, raw_words: list[dict]) -> list[tuple[float, float]]:
+    """The source spans tools/house_longform.py silences for this plan (its MUTES, SAFETY_RULES R3): the scorer's
+    mute_spans widened to whole words, the ones that play. [] when the stream has no scored.json: the renderer
+    refuses such a plan (a blocker in --check), and the mirror only mirrors."""
+    try:
+        return mute_spans_for_edit(scored_mute_spans(plan.get("case")), raw_words, plan["edit"], plan.get("cuts", []),
+                                   plan.get("cold_open_omit"))
+    except FileNotFoundError:
+        return []
+
+
+def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], db=None, mutes=None) -> dict:
     """What tools/house_longform.py will caption for this plan: its word pipeline (join, caption_fixes, names,
     word_fixes, labels, cuts), silence segments and caption lines, each line with source and body times. Checked against
     the body.ass the renderer writes (see captions_check). `db`: plan_loudness(plan), read from the source when the
-    plan widens cut edges and it is not given."""
-    tw = join_tokens([x for x in raw_words if "[" not in x["w"]], keep_min_p=True)
+    plan widens cut edges and it is not given. `mutes`: plan_mutes(plan, raw_words) when not given; no word from
+    inside one is shown (the returned "words" are the shown ones), and no line runs across or into one."""
+    mutes = plan_mutes(plan, raw_words) if mutes is None else list(mutes)
+    tw = join_tokens(house_trim.drop_bracket_words(raw_words), keep_min_p=True)
     for a, b, text in plan.get("caption_fixes", []):
         tw = [x for x in tw if not a <= x["t"] < b]
         ws = text.split()
@@ -385,11 +409,7 @@ def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], d
             tw.append({"t": round(t0, 3), "e": round(t0 + (b - a) / len(ws) * 0.9, 3), "w": w_, "p": 1.0, "fix": True})
     tw.sort(key=lambda x: x["t"])
     names = dict(plan.get("names_masked", {}))
-    for x in tw:
-        core = core_of(x["w"])
-        if core in names:
-            x["w"] = (names[core] + x["w"][len(core):]) if names[core] else ""
-    tw = [x for x in tw if x["w"]]
+    tw = house_trim.drop_masked(tw, names)                    # mirrors house_longform: masked names left out
     wf = {**house_trim.WORD_FIXES, **plan.get("word_fixes", {})}
     for x in tw:
         x["w"] = wf.get(x["w"], x["w"])
@@ -398,7 +418,8 @@ def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], d
         x["label"] = lab.near(x["t"], 1.5, "boyd")
     tw = house_trim.cut_words(tw, plan.get("cuts", []))
     e0, e1 = plan["edit"]
-    ew = [x for x in tw if e0 <= x["t"] < e1]
+    shown = [x for x in tw if not in_mute(x, mutes)] if mutes else tw     # the silence trims still see every word
+    ew = [x for x in shown if e0 <= x["t"] < e1]
     segs = house_trim.segments(tw, e0, e1, GAP, KEEP)
     if plan.get("trim_edge_db") is not None:
         segs = house_trim.widen(segs, plan_loudness(plan) if db is None else db, plan["span"][0],
@@ -417,10 +438,11 @@ def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], d
         return dur
 
     subs = []
-    for sent in split_sentences([dict(x) for x in ew]):
+    for sent in split_sentences([dict(x) for x in ew], mutes=mutes):
         sent[0] = dict(sent[0], w=sent[0]["w"][:1].upper() + sent[0]["w"][1:])
         for ln in _lines(sent):
-            subs.append([ln[0]["t"], min(ln[-1]["e"] + 0.15, ln[0]["t"] + 1.2 + 0.45 * len(ln)),
+            subs.append([ln[0]["t"], min([ln[-1]["e"] + 0.15, ln[0]["t"] + 1.2 + 0.45 * len(ln)]
+                                         + [ma for ma, _ in mutes if ma >= ln[-1]["e"]]),
                          " ".join(y["w"] for y in ln), ln])
     for i in range(len(subs) - 1):
         subs[i][1] = min(subs[i][1], subs[i + 1][0])
@@ -432,7 +454,7 @@ def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], d
         if ob - oa < 0.05:
             continue
         lines.append({"a": a_, "b": b_, "oa": oa, "ob": ob, "text": txt, "words": ln, "who": ln[0]["label"]})
-    return {"lines": lines, "segs": segs, "dur": dur, "out_of": out_of, "words": tw}
+    return {"lines": lines, "segs": segs, "dur": dur, "out_of": out_of, "words": shown, "mutes": mutes}
 
 
 def parse_ass(path: Path) -> list[tuple[str, str, str]]:
@@ -466,11 +488,14 @@ def _clip(a, b, lo, hi):
 def snap_edit(plan: dict, words: list[dict], n: Notes):
     """Edit start/end never inside a word."""
     s0, s1 = plan["span"]
-    e0, e1 = _clip(*plan["edit"], s0, s1)
+    a0, a1 = _clip(*plan["edit"], s0, s1)
+    e0, e1 = a0, a1
+    # Compare against the planned times, not the moved ones: a moved end can land inside the
+    # next word and walk on through a run of words (2026-10-08 games: 4310 -> 4325).
     for x in words:
-        if x["t"] < e0 < x["e"]:
+        if x["t"] < a0 < x["e"]:
             e0 = max(s0, x["t"] - 0.1)
-        if x["t"] < e1 < x["e"]:
+        if x["t"] < a1 < x["e"]:
             e1 = min(s1, x["e"] + 0.3)
     if [round(e0, 2), round(e1, 2)] != [round(v, 2) for v in plan["edit"]]:
         n.changes.append(f"edit {plan['edit']} -> [{e0:.2f}, {e1:.2f}] (inside span, not mid-word)")
@@ -630,14 +655,7 @@ def display_words(plan: dict, words: list[dict]) -> list[dict]:
     """Words as the renderer shows them: names masked, word_fixes applied (caption_fixes come later)."""
     nm = plan.get("names_masked", {})
     wf = {**house_trim.WORD_FIXES, **plan.get("word_fixes", {})}
-    out = []
-    for x in words:
-        w_, core = x["w"], core_of(x["w"])
-        if core in nm:
-            w_ = (nm[core] + w_[len(core):]) if nm[core] else ""
-        if w_:
-            out.append(dict(x, w=wf.get(w_, w_)))
-    return out
+    return [dict(x, w=wf.get(x["w"], x["w"])) for x in house_trim.drop_masked(words, nm)]   # mirrors house_longform
 
 
 def page_words(spans, dwords) -> list[str]:
@@ -782,6 +800,117 @@ def check_cold_open_slide(plan: dict, n: Notes):
         n.changes.append(f"cold open {plan['cold_open']} had no two-shot: added two_shot [{a}, {b}] so it opens on both")
 
 
+def check_opening_mode(plan: dict, n: Notes):
+    """A dialogue opening renders NO narrated case-file intro. The mother long-form's first render lost its intro
+    that way with nothing saying so (2026-10-08). Dialogue mode needs its reason in the plan (blocker without one) and is always
+    named in the plan check, so the choice is never silent."""
+    opening = plan.get("opening") or {}
+    if opening and (plan.get("intro") or {}).get("mugshot"):
+        n.blockers.append("intro.mugshot is configured but opening.mode bypasses the entire case-file intro. "
+                          "The name cue, mugshot and desk scenes will not render. Restore the requested "
+                          "case-file route (remove opening) before rendering, or explicitly change the "
+                          "intro request; do not silently discard it.")
+    if opening.get("mode") != "dialogue":
+        return
+    reason = str(opening.get("reason") or "").strip()
+    if len(reason.split()) < 4:
+        n.blockers.append("opening.mode is 'dialogue', which renders NO narrated case-file intro, and opening.reason "
+                          "does not say why - explain why this hearing needs no narration, or restore the requested "
+                          "case-file intro. Audience performance remains a hypothesis without comparable dated evidence.")
+    else:
+        n.warnings.append(f"NO NARRATED INTRO: opening.mode is 'dialogue' - {reason}")
+
+
+COLD_OPEN_RULE = "noreplay-2026-10-10"       # stamped on plans made under Nathan's no-replay decision
+COLD_OPEN_CUT_WHY = "cold open not replayed (Nathan 2026-10-10)"
+COLD_CUT_REACH = 5.0                         # most seconds the cut may grow to reach a sentence boundary
+
+
+def cut_cold_open_from_body(plan: dict, words: list[dict], n: Notes):
+    """Nathan 2026-10-10: the cold-open line is not replayed in the body. Plans stamped with COLD_OPEN_RULE get the
+    cold open's span cut out of the body, widened (up to COLD_CUT_REACH s each way, inside the edit) to the sentence
+    boundaries around it so no half-sentence is left dangling; the lines before and after stay. The cut is recorded
+    in plan["cuts"] with COLD_OPEN_CUT_WHY. Idempotent."""
+    if plan.get("cold_open_rule") != COLD_OPEN_RULE:
+        return
+    c0, c1 = plan["cold_open"]
+    e0, e1 = plan["edit"]
+    if c1 <= c0 or c0 < e0 or c1 > e1:
+        return
+    ws = [x for x in words if e0 <= x["t"] < e1]
+    a, b = c0, c1
+    first = next((i for i, x in enumerate(ws) if (x["t"] + x["e"]) / 2 >= c0), None)
+    last = max((i for i, x in enumerate(ws) if (x["t"] + x["e"]) / 2 <= c1), default=None)
+    if first is not None and last is not None and first <= last:
+        i = first                                            # back to the sentence start
+        while i > 0 and ws[i - 1]["w"][-1:] not in ".?!" and ws[first]["t"] - ws[i - 1]["t"] <= COLD_CUT_REACH:
+            i -= 1
+        if i == 0 or ws[i - 1]["w"][-1:] in ".?!":
+            a = min(a, max(e0, ws[i - 1]["e"] if i > 0 else e0, ws[i]["t"] - 0.1))
+        else:
+            n.warnings.append(f"cold open cut starts mid-sentence at {c0:.1f}: no sentence start within {COLD_CUT_REACH:g} s")
+        j = last                                             # forward to the sentence end
+        while j + 1 < len(ws) and ws[j]["w"][-1:] not in ".?!" and ws[j + 1]["e"] - ws[last]["e"] <= COLD_CUT_REACH:
+            j += 1
+        if ws[j]["w"][-1:] in ".?!" or j + 1 >= len(ws):
+            nxt = ws[j + 1]["t"] if j + 1 < len(ws) else e1
+            b = max(b, min(e1, nxt, ws[j]["e"] + 0.2))
+        else:
+            n.warnings.append(f"cold open cut ends mid-sentence at {c1:.1f}: no sentence end within {COLD_CUT_REACH:g} s")
+    a, b = round(a, 2), round(b, 2)
+    plan["cold_open_omit"] = [a, b]            # the renderer takes the cold open first, then cuts this from the body
+    cuts = [list(c) for c in plan.get("cuts", [])]
+    if any(c[0] <= a and c[1] >= b for c in cuts):
+        return
+    hit = [c for c in cuts if c[0] < b and c[1] > a]         # overlapping cuts merge into one
+    cuts = [c for c in cuts if c not in hit]
+    whys = [str(c[2]) for c in hit if len(c) > 2 and c[2]]
+    a2, b2 = min([a] + [c[0] for c in hit]), max([b] + [c[1] for c in hit])
+    cuts.append([a2, b2, "; ".join(whys + [COLD_OPEN_CUT_WHY])])
+    plan["cuts"] = sorted(cuts, key=lambda c: c[0])
+    n.changes.append(f"cuts: cold open span [{a2}, {b2}] omitted from the body - {COLD_OPEN_CUT_WHY}")
+
+
+def check_cold_open_replay(plan: dict, n: Notes):
+    """The Short's rule (REPEAT_HOOK removed, 2026-10-09): a hook line is not played a second time. The house body
+    plays the whole edit, so a cold open inside it is heard again in full unless a cut takes it out. Plans stamped
+    COLD_OPEN_RULE (Nathan 2026-10-10: no replay) BLOCK on a replay; older, already-reviewed plans only warn, so their
+    folders stay renderable."""
+    c0, c1 = plan["cold_open"]
+    e0, e1 = plan["edit"]
+    if c1 <= c0 or c0 < e0 or c1 > e1:
+        return
+    left = c1 - c0 - sum(max(0.0, min(c1, b) - max(c0, a)) for a, b, *_ in plan.get("cuts", []))
+    if left >= 0.9 * (c1 - c0):
+        msg = (f"COLD OPEN REPLAYED: the cold open {c0:.1f}-{c1:.1f} is played again in full in the body "
+               f"({left:.1f} of {c1 - c0:.1f} s, {c0 - e0:.0f} s into the edit). The Short never repeats its hook line")
+        if plan.get("cold_open_rule") == COLD_OPEN_RULE:
+            n.blockers.append(msg + "; Nathan decided 2026-10-10 the long-form body does not replay it - cut it from the body")
+        else:
+            n.warnings.append(msg + "; cut it from the body, or keep the repeat only if the hearing needs that line in context")
+
+
+def _norm_line(s: str) -> str:
+    return " ".join(str(s).split())
+
+
+def check_cold_record(plan: dict, words: list[dict], n: Notes):
+    """The stranger test on the cold open's line, as recorded in plan["opening_check"]. A missing record, a record for
+    another line, a failed test or a test that could not run all BLOCK: an unrun check never passes an opening."""
+    c0, c1 = plan["cold_open"]
+    line = censor(text_between(words, c0, c1))
+    rec = plan.get("opening_check")
+    if not isinstance(rec, dict) or "pass" not in rec:
+        n.blockers.append("opening has no stranger-test record - run tools/house_plan.py <house> --cold-check "
+                          "(one model call on the cold-open line; the plan is not re-planned)")
+    elif _norm_line(rec.get("line", "")) != _norm_line(line):
+        n.blockers.append(f"the cold open changed after its stranger test (tested {str(rec.get('line'))[:80]!r}, "
+                          f"now {line[:80]!r}) - run tools/house_plan.py <house> --cold-check")
+    elif not rec["pass"]:
+        n.blockers.append(f"opening failed the stranger test: {rec.get('missing') or rec.get('reason') or 'no reason given'}"
+                          f" (line {line[:80]!r})")
+
+
 def check_speaker_coverage(plan: dict, n: Notes):
     """house_longform labels every word outside speakers_words.json's range as Boyd: no auto two-shots there, and
     the defendant's or a lawyer's lines play over her shot (jumpsuit 2026-09-30: covered to 539.4, edit to 634.5).
@@ -838,6 +967,61 @@ def fix_overlay_times(plan: dict, n: Notes):
     plan["overlays"] = kept
 
 
+# Both faces stay on screen (Nathan 2026-10-12, on the Henson pilot: "i dont like how you switch it back and fourth
+# you could do it once if it makes sense but then they should always be in view at the same time"). The renderer's
+# body is the two-shot whoever speaks ("shot_default": "both"); a full-screen single shot - a react span on him or a
+# boyd_shots span on her - is kept at most SINGLE_MAX times per segment, and only where it makes sense: an overlay
+# placed in it (a slam, brackets) or one person holding the floor (MONOLOGUE_SHARE of the words over at least
+# MONOLOGUE_MIN_S). Every other one becomes a two-shot. Measured layout breaks (defendant_off / boyd_off / fullcam)
+# are not planned shots and are left as prep measured them.
+SINGLE_MAX = 1
+MONOLOGUE_MIN_S = 8.0
+MONOLOGUE_SHARE = 0.85
+
+
+def normalise_shots(plan: dict, n: Notes):
+    """At most SINGLE_MAX react / boyd_shots spans survive (the one that makes most sense); the rest become two-shots."""
+    if plan.get("shot_default", "both") != "both":
+        return                                               # a plan that asked for the old speaker-following cut
+    plan["shot_default"] = "both"
+    singles = [("react", r) for r in plan.get("react", [])] + [("boyd_shots", r) for r in plan.get("boyd_shots") or []]
+    if not singles:
+        return
+    try:
+        rows = load_json(repo_path(plan["speakers_words"]))
+    except (KeyError, OSError, ValueError):
+        rows = []
+    timed = [o for o in plan.get("overlays", []) if o.get("at") is not None and o["kind"] in ("banner", "brackets",
+                                                                                               "popup")]
+
+    def why_keep(kind, r):
+        a, b = r[0], r[1]
+        if any(a - 0.3 <= o["at"] < b for o in timed):
+            return 2, "an overlay sits on this full-screen face"
+        who = "defendant" if kind == "react" else "boyd"
+        ws = [x for x in rows if a <= x["t"] < b]
+        if b - a >= MONOLOGUE_MIN_S and ws and sum(x.get("label") == who for x in ws) / len(ws) >= MONOLOGUE_SHARE:
+            return 1, f"{who} holds the floor ({b - a:.0f} s)"
+        return 0, ""
+
+    ranked = sorted(singles, key=lambda kr: (why_keep(*kr)[0], kr[1][1] - kr[1][0]), reverse=True)
+    keep = [kr for kr in ranked if why_keep(*kr)[0] > 0][:SINGLE_MAX]
+    for kind, r in singles:
+        if any(r is k[1] for k in keep):
+            continue
+        plan[kind].remove(r)
+        why = r[2] if len(r) > 2 else ""
+        if in_defendant_off(plan, r[0], r[1]):
+            n.changes.append(f"{kind} {r[:2]} dropped: the defendant's tile is black there (the renderer shows Boyd)")
+            continue
+        plan.setdefault("two_shots", []).append([r[0], r[1], f"both in view (was {kind}: {why})"])
+        n.changes.append(f"{kind} {r[:2]} -> two_shot: one full-screen shot per segment, both faces in view "
+                         f"otherwise (Nathan 2026-10-12)")
+    for kind, r in keep:
+        n.warnings.append(f"the one full-screen shot: {kind} {r[:2]} ({why_keep(kind, r)[1]})")
+    plan.get("two_shots", []).sort()
+
+
 BRACKET_SLIDE_S = 3.5          # a bracket this soon after its line still reads as the same moment
 
 
@@ -863,6 +1047,12 @@ def fix_brackets(plan: dict, n: Notes):
         if unsteady(a, b):
             n.dropped.append(f"{what}: the defendant's face is not steady on screen there (full-court view, tile "
                              "black or gone)")
+            continue
+        if plan.get("shot_default", "both") == "both":       # the body is a two-shot: brackets sit in his half
+            if in_page(plan, a - 0.5, b + 0.5, pad=0.5):
+                n.dropped.append(f"{what}: a report page is there")
+                continue
+            kept.append(o)
             continue
         want = (round(a - 0.5, 2), round(b + 0.5, 2))
         if taken(want) and not any(r[0] <= a - 0.3 and b + 0.3 <= r[1] for r in plan["react"]):
@@ -1050,6 +1240,29 @@ def check_scenes(intro: dict, plan: dict, n: Notes):
         if slot > clip * 1.5 + 0.5:
             n.blockers.append(f"intro replay {x.get('a')}-{x.get('b')} is {clip:.1f} s but runs under ~{slot:.1f} s "
                               "of narration - lengthen it or start the next scene sooner")
+    # 3. a broll (licensed stock, labelled ILLUSTRATIVE IMAGERY): a video plays at 1x and house_intro holds its last
+    # frame only briefly, so its clip must cover about its slot; a broll gone in a blink is not worth its cut
+    lib = None
+    for i, x in enumerate(sc):
+        if x.get("kind") != "broll" or idx[i] is None:
+            continue
+        nxt = next((j for j in idx[i + 1:] if j is not None), len(toks))
+        slot = (nxt - idx[i]) / VO_WPS
+        if slot < 1.5:
+            n.warnings.append(f"intro broll {x.get('asset')!r} runs under only ~{slot:.1f} s of narration - start it "
+                              "on an earlier word or leave the picture as it is")
+        if lib is None:
+            try:
+                lib = broll_library()
+            except (OSError, ValueError):
+                lib = {}                                   # scene_problems already blocked the unreadable library
+        a = lib.get(str(x.get("asset")))
+        if a and a.get("kind") == "video" and a.get("usable"):
+            c0, c1 = broll_clip(x, a, slot + 0.3)
+            if c1 - c0 < slot - 0.5:
+                n.blockers.append(f"intro broll {x.get('asset')!r} plays {c1 - c0:.1f} s of video ({c0:g}-{c1:g}) but "
+                                  f"runs under ~{slot:.1f} s of narration - give it a longer src (usable "
+                                  f"{a['usable'][0]:g}-{a['usable'][1]:g}) or start the next scene sooner")
     words_n = len(toks) + sum(1 for t in toks if re.search(r"\d", t))      # digits are spoken as ~2 words
     est = words_n / VO_WPS
     intro["_vo_est_s"] = round(est, 1)
@@ -1466,7 +1679,10 @@ def run_checks(plan: dict, words: list[dict], extra_names: set[str]) -> Notes:
     fix_cold_open(plan, words, n)
     fix_ranges(plan, n)
     check_layout_breaks(plan, n)
+    cut_cold_open_from_body(plan, words, n)
     check_cold_open_slide(plan, n)
+    check_opening_mode(plan, n)
+    check_cold_open_replay(plan, n)
     check_speaker_coverage(plan, n)
     normalise_names(plan, words, n)
     fix_pages(plan, words, n)
@@ -1478,6 +1694,7 @@ def run_checks(plan: dict, words: list[dict], extra_names: set[str]) -> Notes:
     check_overlay_facts(plan, words, n)
     cap_banners(plan, n)
     fix_brackets(plan, n)
+    normalise_shots(plan, n)
     check_names(plan, terms, n)
     it = plan["intro"]
     check_scenes(it, plan, n)
@@ -1485,7 +1702,24 @@ def run_checks(plan: dict, words: list[dict], extra_names: set[str]) -> Notes:
     check_intro_sources(it, words, plan, n)
     check_intro_times(it, plan, n)
     check_intro_name(it, n)
+    check_narration(it, plan, words, n)
     return n
+
+
+def check_narration(intro: dict, plan: dict, words: list[dict], n: Notes):
+    """The narration brief's deterministic checks (src/boydclips/narration_brief.py, Nathan 2026-10-12: "the script
+    writer ... its not intelligent at all ... fix that so its consisatnt"): calls to action, stock lines, court words,
+    the picture instead of the meaning, a second mystery, a bare date ending, the deed and the stakes from
+    intro.record_sheet, and no word-for-word repeat of the cold open. Blockers here; check_existing lists them as
+    REVIEW-REQUIRED instead, because the hard stop is the voice take (house_intro / narrated_open refuse to voice a
+    script that fails them)."""
+    co = plan.get("cold_open") or {}
+    a, b = (co.get("a"), co.get("b")) if isinstance(co, dict) else (list(co) + [None, None])[:2]
+    cold = text_between(words, float(a), float(b)) if a is not None and b is not None else ""
+    blockers, warnings = narration_lint(intro.get("vo_script", ""), card=intro_card(intro) or intro.get("card") or [],
+                                        cold_open=cold, sheet=intro.get("record_sheet"))
+    n.blockers.extend(blockers)
+    n.warnings.extend(warnings)
 
 
 # ============================================================ brain call 1: the plan
@@ -1520,16 +1754,22 @@ PLAN_SCHEMA = _obj({
     "intro": _obj({
         "vo_script": STR,
         "scenes": _arr(_obj({"kind": {"type": "string", "enum": list(SCENE_KINDS)}, "at": STR, "a": NUM, "b": NUM,
-                             "tile": {"type": "string", "enum": ["defendant", "boyd"]}, "why": STR})),
+                             "tile": {"type": "string", "enum": ["defendant", "boyd"]},
+                             "asset": STR, "src": _arr(NUM), "why": STR})),
         "file_lines": _arr(_obj({"key": STR, "text": STR})),
         "circle": STR, "paper_title": STR,
         "paper_lines": _arr(_obj({"key": STR, "text": STR})),
         "note": STR, "card": _arr(STR),              # three lines; check_intro_layout blocks any other count
         "bg_span": _obj({"a": NUM, "b": NUM}), "still_def": NUM, "still_boyd": NUM,
         "sources": _arr(_obj({"fact": STR, "a": NUM, "b": NUM})),
+        "record_sheet": _obj({k: STR for k in ("deed", "history", "turn", "today", "stakes", "human",
+                                                "cold_open_says", "first_line")}),
     }),
 }, req=["story", "edit", "cold_open", "react", "two_shots", "pushes", "punches", "replays", "defendant_leaves", "pages", "defendant_tag_line",
         "brackets", "popups", "banners", "names_masked", "word_fixes", "intro"])      # "cuts" is optional
+PLAN_SCHEMA["properties"]["opening"] = OPENING_SCHEMA
+# Existing alternate-opening plans remain readable. New case-file plans omit
+# this override; requiring it forced the renderer to bypass their intro scenes.
 
 
 def spec_rules() -> str:
@@ -1542,7 +1782,24 @@ def spec_rules() -> str:
 
 from boydclips.creative_direction import current as creative_direction
 
-PLAN_SYSTEM = creative_direction() + "\n\n" + """You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
+
+def _broll_catalog_text() -> str:
+    """The licensed B-roll catalog for the planner (id, kind, what it shows); braces doubled for PLAN_SYSTEM.format."""
+    try:
+        text = broll_catalog(broll_library()) or "  (empty: use no broll)"
+    except (OSError, ValueError) as exc:
+        text = f"  (unreadable: {type(exc).__name__}; use no broll)"
+    return "\n".join("    " + line.strip() for line in text.splitlines()).replace("{", "{{").replace("}", "}}")
+
+PLAN_SYSTEM = creative_direction() + "\n\n" + """LONG-FORM INTRO ROUTE: use the case-file intro described below. Omit the optional opening field.
+The intro block is rendered: its narration, name cue and chosen scenes must reach the finished video. The shared
+direction's dialogue-versus-narrated Short opening does not replace this long-form's cold open, sting and case-file
+intro. Write intro.vo_script using the NARRATION brief below. Only retain an alternate opening object when the
+current request explicitly selects it or a bounded revision must preserve an already approved alternate opening;
+it bypasses the entire case-file intro, including its name, mugshot and desk scenes. For such an existing narrated
+opening, opening.script must equal intro.vo_script so the source checks still apply.
+
+You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
 Zoom-streamed hearings (187th District Court, Bexar County, Texas) into documentary-style long-form videos. You plan ONE
 case from its own case file and its own transcript. There is no template and no example to copy: every choice comes
 from this case's story.
@@ -1570,10 +1827,14 @@ THE PARTS (the order is fixed by the renderer; what happens inside each is yours
 1. Cold open: 3-10 s cut from the hearing - the moment that makes a stranger need to know what happens. Often the
    climax line, but not always: sometimes the best hook is a question or a reaction, and the climax is saved.
 2. Channel sting.
-3. Case-file intro: 14-20 s of narration by a calm documentary narrator (described under "intro" below).
-4. The hearing from edit.a to edit.b, in order. Silences over 1 s are trimmed automatically. Shots follow whoever
-   speaks automatically (Boyd full screen, the defendant full screen, a quick answer as a two-shot with the defendant
-   LEFT and Boyd RIGHT). You add react ranges, two-shot ranges, push-ins, report pages, cuts and overlays.
+3. Case-file intro: a calm documentary narrator (described under "intro" below). The current narration validator
+   requires 42-58 words (roughly 14-20 s); that is the active production contract, not proof of the best retention.
+   Give each sentence a context or stakes job and do not pad it to imitate an old intro.
+4. The hearing from edit.a to edit.b, in order. Silences over 1 s are trimmed automatically. Both faces stay on
+   screen the whole way: the body is a two-shot (the defendant and Boyd side by side, each on the side that faces the
+   other, measured per courtroom) whoever speaks - Nathan 2026-10-12: "i dont like how you switch it back and fourth
+   you could do it once if it makes sense but then they should always be in view at the same time". You add at most
+   ONE full-screen react, push-ins on it, report pages, cuts and overlays.
    END where the story ends: the beat that lands (the ruling and the reaction to it), not leftover procedure.
 5. Outro: "Do you agree with Judge Boyd?" (Nathan asked for it; it is the comment prompt).
 
@@ -1602,9 +1863,11 @@ beat the choice serves, in a few plain words.
   leave a question OPEN: tension that the hearing has not resolved yet (a confrontation, a threat, a line that makes
   you ask "what did he do?" or "what is she going to do?"). An exchange that answers itself inside the clip (an
   apology and a polite reply, a question and its full answer) closes the question before the video starts.
-- react: moments to hold the defendant full screen (their admission, their reaction, their plea), 2-30 s each.
-- two_shots: moments to show both faces (a tense exchange, the hook line), 4-25 s each, not during a report page.
-- pushes: slow push-ins (an 8 % zoom over the range) on a single full-screen face, 5-30 s each, where tension
+- react: at most ONE per video, and only when it truly makes sense to drop Boyd's face: the one moment his face
+  alone carries the story (the ruling landing on him, with the banner beside it) or a long stretch where he holds the
+  floor. 3-30 s. Usually [] - the two-shot already shows his reaction. Any extra is turned into a two-shot.
+- two_shots: the body is already a two-shot; list a range only to mark a moment (the hook line), 4-25 s, optional.
+- pushes: slow push-ins (an 8 % zoom over the range) on the one full-screen react (a two-shot does not zoom), 5-30 s each, where tension
   builds and you want the viewer leaning in - usually the climax, sometimes also the admission. Not overlapping,
   0-3 ([] for none); too many and none of them land.
 - punches: fast punch-ins (a 12 % zoom that snaps in in 0.2 s) on a full-screen face for the beat that hits - the
@@ -1622,8 +1885,9 @@ beat the choice serves, in a few plain words.
 - defendant_tag_line: the fact line under "THE DEFENDANT" on their name tag: capitals, <= 32 characters, said in the
   hearing (usually the charge in plain words).
 - brackets: red corner brackets around the defendant's face with a short capital label (<= 20 characters) at the
-  moment that proves a beat (an admission, a number they say). The defendant must be full screen and still: put it
-  inside a react range, never across a two-shot or a page. 0-2. said_at = when the label's words are said.
+  moment that proves a beat (an admission, a number they say). His face must be still (not walking or leaning into
+  the camera); it sits in his half of the two-shot, never across a page. 0-2. said_at = when the label's words are
+  said.
 - popups: a LEGAL TERM card for a term said in the hearing that an ordinary viewer would not know: term in capitals,
   a plain-words explanation in two lines of <= 38 characters each, true to how the term is used in this case, and
   never revealing anything the hearing has not shown yet at that moment (no spoilers of the outcome). at = just
@@ -1652,21 +1916,30 @@ beat the choice serves, in a few plain words.
   - paper: the camera moves across the desk to a second paper titled paper_title (paper_lines): lines z1+z2
     highlight, then c1+c2 (must come right after desk).
   - card: a slam card ending the intro - card[0] small lead-in / card[1] huge red / card[2] (must be last).
+  - broll: licensed stock imagery from the B-ROLL LIBRARY below (asset = its id), filling the screen under the
+    narration, always labelled ILLUSTRATIVE IMAGERY. Use it where the existing picture would hold one still too long
+    (roughly over 6 s on the frozen face or one paper) while the narration describes something the hearing's footage
+    cannot show - the car, the child, the night, the place. Pick the asset whose content matches the words being
+    said and start it on that word; the timing is chosen for this story, never a fixed second. It is illustrative,
+    never presented as footage of the case. Do not use it where the footage or a paper itself carries the moment, or
+    when no asset fits the words. 0-""" + str(MAX_BROLL) + """, never the first scene. src: [start, end] seconds of a
+    video asset (inside its usable range and about as long as the narration it plays under - it plays at 1x), or []
+    for a photo or to start a video at its default point.
+""" + "    B-ROLL LIBRARY (config/broll_library.json; id (kind): what it shows):\n" + _broll_catalog_text() + """
   The classic order (live, freeze, desk, paper, card) is one choice, not the default. A strong reaction can replace a
   paper; a story told by what was said may skip the desk; a quiet case may need no card.
-  - vo_script: calm documentary narration, present tense, plain facts, one per sentence, no quips, no rhetorical
-    questions, no jokes; it SAYS THE DEFENDANT'S NAME - the records-verified name given above the case file
-    ("DEFENDANT:"), first and last name, in the first sentence (Nathan 2026-10-04: "the voice should always say
-    the persons actual name") - and no other person's name; only when no verified name is given does it say "a
-    man" / "a woman"; 42-58 words (14-20 s); it ends on a true tension line (what is at stake as the
-    hearing begins). Every fact in it is said in the hearing. The papers are circled and highlighted as the voice
-    says what is on them. (Nathan 2026-10-01, after trying a punchier style and other voices: "lets just go back to
-    the basics ... the regular v4 voice and script were better".) The shape is this case's own: who stands before
-    the judge, the one fact that makes them interesting, what is on the table - in whatever order tells THIS story
-    best. Never reuse another case's sentences.
+  - record_sheet: deed, history, turn, today, stakes, human, cold_open_says, first_line - filled FIRST, as the
+    NARRATION brief at the end of these instructions says, each one plain line ending in its source window.
+  - vo_script: written from record_sheet by the NARRATION brief at the end of these instructions (the only narration
+    brief; the checks hold it to it). It SAYS THE DEFENDANT'S NAME - the records-verified name given above the case
+    file ("DEFENDANT:"), first and last name, in the first sentence (Nathan 2026-10-04: "the voice should always say
+    the persons actual name") - and no other person's name except Judge Boyd; only when no verified name is given
+    does it say "a man" / "a woman"; 42-58 words. The papers are circled and highlighted as the voice says what is
+    on them. Never reuse another case's sentences.
   - scenes: in play order. The first has at "" (it starts the intro); every other scene's at is one plain word from
     vo_script, used once, in spoken order, where that scene should start. a, b and tile matter only for a replay (use
-    0, 0, "defendant" otherwise); why = what this scene does for THIS story.
+    0, 0, "defendant" otherwise); asset and src only for a broll (use "" and [] otherwise); why = what this scene does
+    for THIS story.
   - file_lines: capitals, <= 44 characters each, only what the hearing says; key "" on every line except the one to
     circle. (Only shown with a desk scene; give [] and circle "" without one. Same for paper_* without a paper scene
     and card without a card scene.)
@@ -1677,7 +1950,7 @@ beat the choice serves, in a few plain words.
   - paper_lines: lines of <= 36 characters holding a short VERBATIM quote from the transcript split over two lines
     (keys z1, z2) and, if you want, a second one (c1, c2); any other line key "".
   - note: optional ("" for none): the plain stakes in a few words, lines of <= 12 characters separated by a newline.
-  - card: [lead-in, big line, line under it], capitals: the line the narration builds to, in three short lines -
+  - card: [lead-in, big line, line under it], capitals, written by THE CARD in the NARRATION brief -
     lead-in <= 30 characters, big line <= 16, line under it <= 28. There is no fixed wording; write this case's.
   - bg_span: at least 25 s where the defendant stands in their tile, before they leave (the intro's live background
     and its freeze frame come from its first seconds).
@@ -1685,7 +1958,7 @@ beat the choice serves, in a few plain words.
   - sources: EVERY fact in vo_script, file_lines, paper_lines, note and card -> the tight transcript window [a, b]
     (<= 30 s) where it is said; fact = the fact in a few words using the transcript's own words. Every number shown
     or spoken in the intro must be said inside one of these windows. The date comes from the stream, not a source.
-"""
+""" + "\n" + NARRATION_BRIEF
 
 PLAN_USER = """CASE {case}  -  hearing streamed {date}
 Transcribed span: {s0:.1f}-{s1:.1f} source seconds.
@@ -1721,7 +1994,13 @@ the narration is calm documentary narration (Nathan: "the regular v4 voice and s
 Things a good editor notices (judge the whole video, not a checklist):
 - Does the opening make you want to keep watching? The cold open and the narration should set up a question the
   hearing pays off - the cold open must not give away what the narration then teases.
-- Is the narration a calm, plain documentary setup of who this is and what is at stake? Plain words, not court language.
+  Compare the strongest source-backed alternative within the current request and renderer. In editor_notes,
+  explain why a stranger cares, why the next beat earns their attention, and where this hearing pays it off.
+  Comparable dated audience results can inform that judgment; without them, performance is a hypothesis.
+- Does the narration follow the NARRATION brief? Read record_sheet, then the cold open, the narration and the first
+  courtroom line in that order, as a stranger: do you know who this is, what they did, what the court already did,
+  what is decided today and what it could cost? Is every "he/she/they/it" clear, every court word translated, and
+  does the last line hand off to the first courtroom line? Rewrite it (and its scene words) if not.
 - Does every overlay, page and pop-up tell you something the footage and captions don't? Cut what just repeats the
   caption on screen, explains in jargon, or decorates.
 - Does the climax land clean, on a face, or is it buried under graphics?
@@ -1753,6 +2032,69 @@ EDIT_SCHEMA["required"].append("editor_notes")
 
 
 
+BRAIN_CACHE_VERSION = 2      # records before this lack the schema / backend / model identity and never match
+
+
+def _sha256(text: str) -> str:
+    import hashlib
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def brain_cache_identity(sys_: str, user_: str, schema: dict, backend_name: str, model: str) -> dict:
+    """What a saved brain answer must have answered to be reused: the exact system + user text, the schema and the
+    selected backend and model. prompt_sha256 is the hash --reuse-brain has always matched on."""
+    return {"cache_version": BRAIN_CACHE_VERSION,
+            "prompt_sha256": _sha256(sys_ + "\n" + user_),
+            "system_sha256": _sha256(sys_), "user_sha256": _sha256(user_),
+            "schema_sha256": _sha256(json.dumps(schema, sort_keys=True, ensure_ascii=False)),
+            "selected_backend": str(backend_name), "selected_model": str(model)}
+
+
+def brain_answer_fits(answer, schema) -> bool:
+    """Apply the same structured-answer validation as the live backend before reusing an answer."""
+    from boydclips.llm import validate
+    return isinstance(answer, dict) and not validate(answer, schema)
+
+
+def load_brain_answer(cp: Path, identity: dict, schema: dict):
+    """The saved answer to exactly this request (a fresh copy, so a caller's edits never reach the file), or None:
+    unreadable, unfinished, older-format or other-request records are misses, never a pass."""
+    import copy
+    try:
+        saved = json.loads(Path(cp).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(saved, dict) or saved.get("status") != "answered":
+        return None
+    if any(saved.get(k) != v for k, v in identity.items()):
+        return None
+    answer = saved.get("answer")
+    return copy.deepcopy(answer) if brain_answer_fits(answer, schema) else None
+
+
+def cached_brain_call(cp: Path, label: str, sys_: str, user_: str, schema: dict, backend, backend_name: str,
+                      model: str, fresh: bool = False):
+    """Normal planning (2026-10-12): a retry reuses the answer saved for this exact request (system, user, schema,
+    selected backend + model) instead of paying for the whole chain again; anything else calls the model.
+    fresh=True (--fresh-brain) always calls. A failed call raises and writes nothing; an answer that does not fit the
+    schema is returned to the caller's own checks but never saved. Returns (answer, "cache" | "model")."""
+    identity = brain_cache_identity(sys_, user_, schema, backend_name, model)
+    if not fresh:
+        hit = load_brain_answer(cp, identity, schema)
+        if hit is not None:
+            return hit, "cache"
+    res = backend.complete(sys_, user_, schema, label)
+    if brain_answer_fits(res, schema):
+        rec = {**identity, "status": "answered", "label": label, "answer": res,
+               "backend": getattr(backend, "name", None), "model": getattr(backend, "model", None),
+               "route": getattr(backend, "last_route", None), "fresh": bool(fresh),
+               "written": dt.datetime.now().isoformat(timespec="seconds")}
+        tmp = Path(cp).with_name(Path(cp).name + ".tmp")
+        tmp.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+        tmp.replace(cp)
+    return res, "model"
+
+
 def brain_backend():
     from boydclips.config import load_config
     from boydclips.llm import build_backend
@@ -1763,10 +2105,11 @@ def brain_backend():
 def assemble(prep: dict, b: dict, date: str) -> dict:
     """The brain's structured answer -> EDIT_PLAN.json (spec/HOUSE_EDIT.md schema; "why" kept beside each choice)."""
     plan = {"case": prep["case"], "source": prep["source"], "offset": float(prep["offset"]),
-            "speakers_words": prep["speakers_words"], "tiles": prep["tiles"]}
-    for k in ("face_priors", "face_x_limits", "boyd_off", "fullcam"):
+            "speakers_words": prep["speakers_words"], "tiles": prep["tiles"],
+            "cold_open_rule": COLD_OPEN_RULE}
+    for k in ("face_priors", "face_x_limits", "boyd_off", "fullcam", "sides"):
         if prep.get(k) not in (None, [], {}):
-            plan[k] = prep[k]
+            plan[k] = prep[k]                               # sides: tools/house_facing.py (Boyd looks toward him)
     if len(prep.get("fullcam_all") or []) > 1:              # the renderer shows one; the checks know them all
         plan["fullcam_all"] = prep["fullcam_all"]
     if prep.get("defendant_off"):
@@ -1808,6 +2151,13 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
     plan["word_fixes_why"] = {x["heard"]: x["why"] for x in b["word_fixes"]}
     plan["context_prompt"] = prep.get("context_prompt", "")
     it = b["intro"]
+    if b.get("opening"):
+        opening = dict(b["opening"])
+        if opening.get("mode") == "narrated":
+            if " ".join(opening["script"].split()) != " ".join(it["vo_script"].split()):
+                raise ValueError("long-form opening narration must use the source-checked intro script")
+            opening["source_evidence"] = list(it["sources"])
+        plan["opening"] = opening
     rec = prep.get("name_record") or {}
     verified = bool(rec.get("name") and rec.get("source"))       # only a record-checked spelling goes on the tag
     plan["intro"] = {
@@ -1815,7 +2165,10 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
         "age": rec.get("age") if verified else None,
         "vo_script": " ".join(it["vo_script"].split()),
         "scenes": [dict({"kind": x["kind"], "at": x["at"].strip(), "why": x["why"]},
-                        **({"a": x["a"], "b": x["b"], "tile": x["tile"]} if x["kind"] == "replay" else {}))
+                        **({"a": x["a"], "b": x["b"], "tile": x["tile"]} if x["kind"] == "replay" else {}),
+                        **({"asset": str(x.get("asset", "")).strip()} if x["kind"] == "broll" else {}),
+                        **({"src": [float(v) for v in x["src"]]}
+                           if x["kind"] == "broll" and len(x.get("src") or []) == 2 else {}))
                    for x in it["scenes"]],
         # the classic keys the review and older tools read: each scene kind -> the word it lands on
         "beats": {x["kind"]: x["at"].strip() for x in it["scenes"] if x["kind"] in BEATS},
@@ -1827,6 +2180,8 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
         "card": [t.upper() for t in it["card"]],             # three lines; check_intro_layout blocks any other count
         "bg_span": [it["bg_span"]["a"], it["bg_span"]["b"]], "still_def": it["still_def"], "still_boyd": it["still_boyd"],
         "sources": [{"fact": s["fact"], "a": s["a"], "b": s["b"]} for s in it["sources"]],
+        # the narration's record sheet (narration_brief.py): kept so --check and the voice gate re-check against it
+        **({"record_sheet": dict(it["record_sheet"])} if it.get("record_sheet") else {}),
     }
     if verified:
         plan["intro"]["name_record"] = rec
@@ -1866,6 +2221,12 @@ def parse_plan_output(stdout: str) -> dict:
             fails.append({"kind": m.group(1), "key": m.group(2).strip()})
             continue
         m = DUR_RE.match(line)
+        if m and dur is None:
+            dur = float(m.group(1))
+        # with cold_open_omit the "<dur> s, N segments" line is the RENDERED body (cold span still in, what
+        # run_chunks splits); the caption mirror is the FINAL body, which the renderer prints on its cold-open line
+        # (dead bodies -2mn6E0yv4I 2026-10-12: "renderer 1064.3 s, mirror 1056.0 s" = the 8.34 s omit span)
+        m = re.search(r"\| rendered body [\d.]+ s, final body ([\d.]+) s", line)
         if m:
             dur = float(m.group(1))
     return {"placed": placed, "fails": fails, "dur": dur}
@@ -1923,7 +2284,8 @@ def placement_candidates(o: dict, plan: dict) -> list[tuple[float, float]]:
     for at, d in cands:
         if at + d > e1 or in_page(plan, at, at + d):
             continue
-        if o["kind"] == "brackets" and not any(r[0] <= at - 0.3 and at + d + 0.3 <= r[1] for r in plan["react"]):
+        if o["kind"] == "brackets" and plan.get("shot_default", "both") != "both" and \
+                not any(r[0] <= at - 0.3 and at + d + 0.3 <= r[1] for r in plan["react"]):
             continue
         ok.append((round(at, 2), round(d, 2)))
     return ok
@@ -2104,6 +2466,7 @@ def validate_caption_fixes(fixes: list[dict], lines: list[dict], plan: dict, ter
         # the brain sometimes marks its line breaks with "/" or "|": never speech, and they would render literally
         raw = " ".join(w for w in str(f["text"]).split() if not re.fullmatch(r"[/|\\]+[.,?!]*", w))
         raw = re.sub(r"\s+([.,?!])", r"\1", raw)
+        raw = house_trim.strip_name_placeholders(raw)        # "[name]" left out, as the renderer does
         groups = re.findall(r"\[[^\[\]]*\]", raw)
         if any(not PLACEHOLDER.fullmatch(g) for g in groups) or raw.count("[") != len(groups) \
                 or raw.count("]") != len(groups):
@@ -2119,11 +2482,18 @@ def validate_caption_fixes(fixes: list[dict], lines: list[dict], plan: dict, ter
             base = core[:-2] if core.lower().endswith("'s") else core
             if base.lower() in nm_low or base.lower() in terms:
                 rep = nm_low.get(base.lower(), "")
-                n.changes.append(f"caption fix {f['line']}: name {core!r} masked as {rep!r}")
-                if rep:
-                    toks.append(rep + w[len(base):] if w.startswith(base) else rep)
+                n.changes.append(f"caption fix {f['line']}: name {core!r} masked as {rep!r} (left out)")
+                # left out, as house_trim.drop_masked does for the captions (Nathan 2026-10-12): a title before it
+                # goes too, its end punctuation moves onto the previous word
+                if toks and toks[-1].lower().rstrip(",") in house_trim.HONORIFICS:
+                    toks.pop()
+                end = "".join(ch for ch in w[len(w.rstrip(".,?!")):] if ch in ".?!")
+                if end and toks and not toks[-1].endswith((".", "?", "!")):
+                    toks[-1] = toks[-1].rstrip(",") + end
                 continue
             toks.append(w)
+        if toks and old[:1].isupper() and toks[0][:1].islower():
+            toks[0] = toks[0][:1].upper() + toks[0][1:]           # the line still starts a sentence
         text = censor(" ".join(toks))
         # a replaced line that ended a sentence still ends one, or the renderer runs it into the next speaker's line
         if text and re.search(r"[.?!]$", old) and not re.search(r"[.?!][\"')\]]*$", text):
@@ -2201,6 +2571,12 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     c0, c1 = plan["cold_open"]
     add(f"  COLD OPEN {c0:.2f}-{c1:.2f} ({c1 - c0:.1f} s): \"{text_between(words, c0, c1)}\"")
     add(f"     why: {plan.get('cold_open_why', '')}")
+    oc = plan.get("opening_check")
+    if isinstance(oc, dict) and "pass" in oc:
+        add(f"     STRANGER TEST: {'PASS' if oc['pass'] else 'FAIL'} on {str(oc.get('line'))[:100]!r} - "
+            f"{oc.get('missing') or oc.get('reason') or ''} ({len(oc.get('tries') or [])} try)")
+    else:
+        add("     STRANGER TEST: not recorded")
     add("")
     add("SHOTS")
     for a, b, why in plan.get("cuts", []):
@@ -2245,7 +2621,10 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     add(f"  narration (~{info.get('vo_est', 0):.1f} s estimated at {VO_WPS} words/s):")
     add(f"    \"{it['vo_script']}\"")
     add("  scenes: " + " -> ".join(f"{x['kind']}" + (f"@{x['at']}" if x.get("at") else "") +
-                                     (f" [{x['a']}-{x['b']} {x['tile']}]" if x["kind"] == "replay" else "")
+                                     (f" [{x['a']}-{x['b']} {x['tile']}]" if x["kind"] == "replay" else "") +
+                                     (f" [{x.get('asset')}" + (f" {x['src'][0]:g}-{x['src'][1]:g}" if x.get("src")
+                                                               else "") + ", ILLUSTRATIVE IMAGERY]"
+                                      if x["kind"] == "broll" else "")
                                      for x in scenes_of(it)))
     add("  case file paper:")
     L.extend(f"    {'(circled) ' if k == it['circle'] else '          '}{t}" for k, t in it["file_lines"])
@@ -2263,6 +2642,12 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     add("NAMES masked in captions: " + (", ".join(f"{k}->{v!r}" for k, v in plan["names_masked"].items()) or "none"))
     if info.get("unmasked"):
         add("  possible names NOT masked (check each): " + ", ".join(info["unmasked"]))
+    if cap.get("mutes"):                              # only plans with spans get this line
+        om = plan.get("cold_open_omit")
+        add("MUTED (SAFETY_RULES R3; the scorer's mute_spans widened to whole words): silent in the audio, no caption "
+            "or page word from inside: " + ", ".join(
+                f"{a:.2f}-{b:.2f} " + ("in the cold-open span" if om and a < om[1] and b > om[0]
+                                       else f"body {fmt_t(out_of(a))}") for a, b in cap["mutes"]))
     add("WORD FIXES: " + (", ".join(f"{k}->{v}" for k, v in plan["word_fixes"].items()) or "none"))
     add("")
     add(f"CHANGES MADE BY THE CHECKS ({len(n.changes)})")
@@ -2299,6 +2684,37 @@ def write_review(path: Path, plan: dict, n: Notes, info: dict, cap: dict, status
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
 
 
+# ============================================================ --normalise-shots: Nathan's 2026-10-12 layout, no brain
+
+def normalise_existing(house: Path, out: Path, review: Path, check_dir: Path) -> int:
+    """Both faces in view and Boyd on the side she looks from, applied to a plan already written (no brain call): the
+    sides come from PREP.json's measured facing (measured now when PREP has none), then normalise_shots. The plan is
+    backed up before it is written; then the --check pass runs on the result."""
+    import house_facing
+    plan = load_json(out)
+    n = Notes()
+    prep_path = house / "PREP.json"
+    prep = load_json(prep_path) if prep_path.is_file() else {}
+    fac = prep.get("facing")
+    if not fac:
+        fac = house_facing.measure(plan, house)
+        if prep_path.is_file():
+            house_facing.write_prep(house, fac)
+    if plan.get("sides") != fac["sides"]:
+        n.changes.append(f"sides {plan.get('sides')} -> {fac['sides']} ({fac['why']})")
+        plan["sides"], plan["sides_why"] = fac["sides"], fac["why"]
+    normalise_shots(plan, n)
+    for c in n.changes:
+        print("  CHANGE:", c)
+    for w in n.warnings:
+        print("  NOTE:", w)
+    if n.changes or plan.get("shot_default") != load_json(out).get("shot_default"):
+        shutil.copy2(out, out.with_name(f"{out.name}.bak-{dt.datetime.now():%Y%m%d-%H%M%S}"))
+        out.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"normalised {out}")
+    return check_existing(house, out, review, check_dir)
+
+
 # ============================================================ --check: the plan as a person left it
 
 def check_existing(house: Path, out: Path, review: Path, check_dir: Path) -> int:
@@ -2327,6 +2743,12 @@ def check_existing(house: Path, out: Path, review: Path, check_dir: Path) -> int
         if prep.get(k) and not chk.get(k):
             chk[k] = prep[k]
     n = run_checks(chk, words, extra_names)
+    # a plan already rendered with its voice keeps rendering (lighting / layout repairs); its narration's failures are
+    # listed, and house_intro refuses the NEXT voice take until the script passes (check_narration)
+    nb = [b for b in n.blockers if b.startswith("narration brief:")]
+    n.blockers = [b for b in n.blockers if b not in nb]
+    n.warnings[:0] = [f"REVIEW-REQUIRED (blocks the next voice take): {b}" for b in nb]
+    check_cold_record(chk, words, n)
     would_change, would_drop = n.changes, n.dropped
     n.changes, n.dropped = [], []
     n.blockers += [f"the checks would drop: {d} - fix or remove it in the plan" for d in would_drop]
@@ -2386,18 +2808,36 @@ def main(argv=None) -> int:
     ap.add_argument("--no-brain-captions", action="store_true", help="skip brain call 2 (caption fixes)")
     ap.add_argument("--no-editor", action="store_true", help="skip brain call 1b (the editor pass over the draft)")
     ap.add_argument("--reuse-brain", action="store_true",
-                    help="reuse the brain answers saved in _plan_check/ from an earlier run (no model calls)")
+                    help="reuse the brain answers saved in _plan_check/ from an earlier run (no model calls; a step "
+                         "with no saved answer is skipped)")
+    ap.add_argument("--fresh-brain", action="store_true",
+                    help="ask the model again even when _plan_check/ holds an answer to this exact request (a normal "
+                         "run reuses it, so a retry does not repay the whole chain)")
     ap.add_argument("--replan", action="store_true",
                     help="replace an EDIT_PLAN.json a person reviewed or edited (it is backed up first)")
     ap.add_argument("--revise", type=Path, default=None,
                     help="WATCH.json from tools/house_watch.py: revise the rendered plan once from the watch-back's "
                          "notes (instead of planning from scratch)")
+    ap.add_argument("--recaption", action="store_true",
+                    help="keep the existing (reviewed) plan's edit and redo only its captions: drop the caption fixes, "
+                         "re-listen, run the caption brain call on the current words_large.json, re-place the overlays "
+                         "and write (the plan is backed up). For a transcript that changed under a reviewed plan")
     ap.add_argument("--check", action="store_true",
                     help="re-check the existing plan as it is (no brain, no edits); rewrite PLAN_REVIEW.txt; exit 3 "
                          "while blockers remain")
+    ap.add_argument("--normalise-shots", action="store_true",
+                    help="no brain: both faces in view (at most one full-screen shot, the rest two-shots) and the "
+                         "two-shot sides from the measured facing (tools/house_facing.py, kept in PREP.json); the plan "
+                         "is backed up and written, then checked as --check does")
+    ap.add_argument("--cold-check", action="store_true",
+                    help="run the stranger test (one model call) on the existing plan's cold-open line and record it in "
+                         "the plan; no re-plan. For a plan made before the test existed; exit 3 when it fails")
     a = ap.parse_args(argv)
+    if a.fresh_brain and a.reuse_brain:
+        ap.error("--fresh-brain and --reuse-brain contradict each other")
     from boydclips import case_lock
-    with case_lock.folder(Path(a.house_dir)):
+    from boydclips import llm
+    with case_lock.folder(Path(a.house_dir)), llm.case_scope(case_lock.folder_key(Path(a.house_dir))):
         return _main_locked(a)
 
 
@@ -2408,7 +2848,9 @@ def _main_locked(a):
     out = out if out.is_absolute() else house / out
     review = (out.with_name(out.name.replace("EDIT_PLAN", "PLAN_REVIEW", 1)) if "EDIT_PLAN" in out.name
               else out.with_name(out.stem + "_REVIEW.json")).with_suffix(".txt")
-    if not a.check and not a.replan and out.exists():      # before anything is called or spent
+    if a.recaption and (a.check or a.replan or a.revise is not None or not out.is_file()):
+        raise SystemExit("--recaption needs an existing plan and cannot be combined with --check, --replan or --revise")
+    if not a.check and not a.cold_check and not a.normalise_shots and not a.replan and not a.recaption and out.exists():  # before anything is called or spent
         try:
             kept = plan_reviewed(load_json(out))
         except (OSError, ValueError) as exc:
@@ -2443,12 +2885,25 @@ def _main_locked(a):
         if not (house / f).is_file():
             raise SystemExit(f"{house / f} is missing (tools/house_prep.py writes it)")
         shutil.copy2(house / f, check_dir / f)
+    if a.normalise_shots:
+        return normalise_existing(house, out, review, check_dir)
+    if a.cold_check:
+        return cold_check_existing(house, out)
     if a.check:
         return check_existing(house, out, review, check_dir)
     times: dict[str, float] = {}
     t_all = time.time()
 
     prep = load_prep(house)
+    if not prep.get("sides"):                              # Boyd's facing decides the two-shot sides (2026-10-12)
+        try:
+            import house_facing
+            fac = house_facing.measure(prep, house)
+            house_facing.write_prep(house, fac)
+            prep["sides"] = fac["sides"]
+            LOG.info("two-shot sides %s (%s)", fac["sides"], fac["why"])
+        except Exception as exc:                           # a failed measurement keeps the house default, said so
+            LOG.warning("two-shot sides not measured (%s): defendant LEFT, Boyd RIGHT", exc)
     case_file = repo_path(prep["case_file"]).read_text(encoding="utf-8")
     raw_words = load_json(house / "words_large.json")
     words = join_tokens(raw_words)
@@ -2470,17 +2925,19 @@ def _main_locked(a):
                             boyd_off=prep.get("boyd_off") or "none", fullcam=prep.get("fullcam_all") or "none",
                             fullcam_main=prep.get("fullcam") or "none", defendant_off=prep.get("defendant_off") or "none",
                             case_file=case_file, transcript=transcript, defendant=defendant_line(prep))
+    user = audience_user(user)
     system = PLAN_SYSTEM.format(rules=spec_rules())
     (check_dir / "brain_plan_prompt.txt").write_text(system + "\n\n=====USER=====\n" + user, encoding="utf-8")
 
     def call(label, sys_, user_, schema, cache):
-        """One brain call; the answer is saved with the hash of the exact prompt it answered. --reuse-brain only
-        reuses an answer to the identical prompt (a caption answer for other lines would fix the wrong lines);
-        otherwise it returns None and the step is skipped."""
-        import hashlib
+        """One brain call; the answer is saved with the identity of the exact request it answered.
+        --reuse-brain (offline, no model at all) only reuses an answer to the identical prompt (a caption answer for
+        other lines would fix the wrong lines); otherwise it returns None and the step is skipped. A normal run
+        reuses a saved answer only when prompt, schema, backend and model all match, and calls the model otherwise
+        (cached_brain_call); --fresh-brain always calls."""
         cp = check_dir / cache
-        sha = hashlib.sha256((sys_ + "\n" + user_).encode("utf-8")).hexdigest()
         if a.reuse_brain:
+            sha = _sha256(sys_ + "\n" + user_)
             saved = load_json(cp) if cp.is_file() else None
             if not saved or saved.get("prompt_sha256") != sha:
                 LOG.info("--reuse-brain: no saved %s answer for this exact prompt; step skipped", label)
@@ -2488,12 +2945,27 @@ def _main_locked(a):
             return saved["answer"]
         t0 = time.time()
         LOG.info("brain call %s (%s %s) ...", label, backend_name, model)
-        res = backend.complete(sys_, user_, schema, label)
+        res, source = cached_brain_call(cp, label, sys_, user_, schema, backend, backend_name, model,
+                                        fresh=a.fresh_brain)
         times[label] = time.time() - t0
-        LOG.info("brain call %s done in %.0f s", label, times[label])
-        cp.write_text(json.dumps({"prompt_sha256": sha, "label": label, "answer": res}, indent=1), encoding="utf-8")
+        if source == "cache":
+            LOG.info("brain call %s: reused the saved answer to this exact request (%s; --fresh-brain to re-ask)",
+                     label, cp.name)
+        else:
+            LOG.info("brain call %s done in %.0f s", label, times[label])
         return res
 
+    if a.recaption:                                        # the reviewed edit as it is; only the captions are redone
+        # (mother 2026-10-09: the words were re-heard with punctuation, and the old fixes, written for the old
+        # words, doubled words such as "So So" and "cause cause")
+        plan = load_json(out)
+        plan["caption_fixes"] = []
+        plan.pop("caption_fixes_why", None)
+        n = run_checks(plan, words, extra_names)
+        check_cold_record(plan, words, n)
+        return finish_plan(a, house, out, review, check_dir, prep, case_file, raw_words, words, speaker_rows,
+                           extra_names, plan, n, None, plan["intro"].get("_vo_est_s", 0.0), times, t_all,
+                           backend_name, model, call)
     if base_answer is not None:                            # 1c. revise the rendered plan from the watch-back
         plan, n, b_final = revise_from_watch(call, prep, date, words, extra_names, system, user, base_answer, watch,
                                              cur)
@@ -2501,6 +2973,7 @@ def _main_locked(a):
                                   "notes_in": len(watch.get("notes") or [])}
     else:
         plan, n, b_final = plan_and_edit(call, prep, date, words, extra_names, system, user, a.no_editor, times)
+    plan, n, b_final = stranger_gate(call, prep, date, words, extra_names, system, user, plan, n, b_final)
     vo_est = plan["intro"].get("_vo_est_s", 0.0)
     finalize_sources(plan)
     return finish_plan(a, house, out, review, check_dir, prep, case_file, raw_words, words, speaker_rows,
@@ -2569,6 +3042,91 @@ def plan_and_edit(call, prep, date, words, extra_names, system, user, no_editor,
     return plan, n, b_cur
 
 
+def run_cold_check(call, plan: dict, words: list[dict], tag: str) -> dict:
+    """The stranger test: a separate model call that sees ONLY the cold-open line (the Short's COLD_CHECK prompt).
+    A call that cannot run or answers nothing is a fail."""
+    line = censor(text_between(words, *plan["cold_open"]))
+    verdict, err = None, ""
+    try:
+        verdict = call("house_cold_check", COLD_CHECK_PROMPT, cold_check_text(line), COLD_CHECK_SCHEMA,
+                       f"brain_cold_check_{tag}.json")
+    except Exception as exc:  # noqa: BLE001 - an unrun check never passes an opening
+        err = type(exc).__name__
+    if not isinstance(verdict, dict):
+        return {"line": line, "pass": False, "missing": "",
+                "reason": f"the cold check could not run{f' ({err})' if err else ''}", "error": True,
+                "version": COLD_CHECK_VERSION}
+    return {"line": line, "pass": bool(verdict.get("pass")), "missing": str(verdict.get("missing") or ""),
+            "reason": str(verdict.get("reason") or ""), "version": COLD_CHECK_VERSION}
+
+
+def stranger_gate(call, prep, date, words, extra_names, system, user, plan, n, b_cur):
+    """After the plan picks its cold open: the stranger test. A fail goes back to the brain once, with the reason,
+    to re-plan the cold open; the answer is checked again. Whatever is left is recorded in plan["opening_check"]
+    and, if it still fails, blocks the render (check_cold_record). Returns (plan, notes, answer)."""
+    tries = [run_cold_check(call, plan, words, "1")]
+    if not tries[0]["pass"] and not tries[0].get("error"):
+        why = tries[0]["missing"] or tries[0]["reason"]
+        fix_user = (user + "\n\n=== YOUR PREVIOUS PLAN ===\n" + json.dumps(b_cur, indent=1) +
+                    "\n\n=== THE STRANGER TEST FAILED ON YOUR COLD OPEN ===\n"
+                    f"A stranger who hears only this line cannot tell who is involved and what is happening: "
+                    f"{tries[0]['line']!r}\nWhat they cannot tell: {why}\n"
+                    "Choose a different cold open (still 3-10 s, a complete line or two, inside the edit) that says who is "
+                    "involved and what is happening without knowing the story. Change the cold open and what must follow "
+                    "from it; keep everything else exactly as it is.")
+        b2 = call("house_cold_replan", system, fix_user, PLAN_SCHEMA, "brain_cold_replan.json")
+        if isinstance(b2, dict):
+            plan2 = assemble(prep, b2, date)
+            n2 = run_checks(plan2, words, extra_names)
+            if len(n2.blockers) <= len(n.blockers):
+                for k in ("editor_notes", "watch_revision"):
+                    if k in plan:
+                        plan2[k] = plan[k]
+                n2.changes.insert(0, f"cold open re-planned after it failed the stranger test: {tries[0]['line'][:80]!r}"
+                                     f" - {why}")
+                plan, n, b_cur = plan2, n2, b2
+                tries.append(run_cold_check(call, plan, words, "2"))
+            else:
+                n.warnings.append("the cold-open re-plan made things worse; kept the first plan")
+    plan["opening_check"] = {**tries[-1], "tries": tries}
+    check_cold_record(plan, words, n)
+    return plan, n, b_cur
+
+
+def cold_check_existing(house: Path, out: Path) -> int:
+    """--cold-check: one stranger-test call on the cold open of the plan as it is. The plan is not re-planned; only
+    its opening_check record is written (backed up first). Exit 3 when the opening fails."""
+    plan = load_json(out)
+    words = join_tokens(load_json(house / "words_large.json"))
+    check_dir = house / "_plan_check"
+    check_dir.mkdir(exist_ok=True)
+    backend, backend_name, model = brain_backend()
+
+    def call(label, sys_, user_, schema, cache):
+        res = backend.complete(sys_, user_, schema, label)
+        (check_dir / cache).write_text(json.dumps({"label": label, "answer": res}, indent=1), encoding="utf-8")
+        return res
+
+    rec = run_cold_check(call, plan, words, "existing")
+    plan["opening_check"] = {**rec, "tries": [rec]}
+    shutil.copy2(out, out.with_name(f"{out.name}.bak-{dt.datetime.now():%Y%m%d-%H%M%S}"))
+    out.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
+    print(f"stranger test {'PASS' if rec['pass'] else 'FAIL'}: {rec['line'][:100]!r} - "
+          f"{rec['missing'] or rec['reason']}")
+    return 0 if rec["pass"] else 3
+
+
+def audience_user(user: str) -> str:
+    """The channel's own audience evidence (research/AUDIENCE_LESSONS.md editor brief, incl. its long-form section),
+    appended to the planner's message the way the Short editor gets `audience_evidence`. Nothing when there is none."""
+    from boydclips.audience import editor_brief
+    brief = editor_brief()
+    if not brief:
+        return user
+    return (user + "\n\n=== AUDIENCE EVIDENCE (what real viewers of THIS channel did - evidence, never a template; "
+            "the long-form section applies to this video) ===\n" + brief)
+
+
 def rendered_summary(plan: dict) -> dict:
     """The editing decisions of the plan that was rendered, as the renderer read them."""
     keys = ("edit", "cuts", "cold_open", "react", "two_shots", "boyd_shots", "pushes", "push", "punches", "replays",
@@ -2579,16 +3137,35 @@ def rendered_summary(plan: dict) -> dict:
 def revise_from_watch(call, prep, date, words, extra_names, system, user, base, watch, rendered):
     """Brain call 1c: the rendered plan's answer + the watch-back's notes -> a revised answer, with one blocker
     repair. A revision that still has blockers is written with them, and the render refuses it (exit 3)."""
+    # The saved model answer can predate a manually selected intro route. The
+    # rendered plan is authoritative for that choice and its attached photo.
+    base = dict(base)
+    if rendered.get("opening"):
+        base["opening"] = rendered["opening"]
+    else:
+        base.pop("opening", None)
+    mugshot = (rendered.get("intro") or {}).get("mugshot")
+
+    def assemble_revision(answer):
+        plan = assemble(prep, answer, date)
+        if mugshot:
+            plan["intro"]["mugshot"] = mugshot
+        return plan
+
     rev_user = (user + "\n\n=== YOUR PLAN ANSWER (revise this; same shape) ===\n" + json.dumps(base, indent=1) +
                 "\n\n=== THE PLAN AS IT WAS RENDERED (after the checks clipped, moved or dropped things - the "
                 "watch-back describes THIS) ===\n" + json.dumps(rendered_summary(rendered), indent=1) +
                 "\n\n=== THE WATCH-BACK OF THE FINISHED RENDER ===\n" + watch_notes_text(watch))
+    if mugshot:
+        rev_user += ("\n\nThe case-file intro retains its attached mugshot: " + str(mugshot) +
+                     ". Keep the name cue and photo visible; do not replace this intro with an alternate opening. "
+                     "The attachment is preserved by the revision code, not generated by the model.")
     brief = system + "\n\n" + EDIT_BRIEF + "\n\n" + WATCH_BRIEF
     b = call("house_watch_revise", brief, rev_user, EDIT_SCHEMA, "brain_watch_revise.json")
     if b is None:
         raise SystemExit("--revise: the revision call returned nothing")
     notes = b.pop("editor_notes", "")
-    plan = assemble(prep, b, date)
+    plan = assemble_revision(b)
     n = run_checks(plan, words, extra_names)
     if n.blockers:
         rep_user = (rev_user + "\n\n=== YOUR REVISED PLAN ===\n" + json.dumps(b, indent=1) +
@@ -2597,7 +3174,7 @@ def revise_from_watch(call, prep, date, words, extra_names, system, user, base, 
         b2 = call("house_watch_repair", brief, rep_user, EDIT_SCHEMA, "brain_watch_repair.json")
         if b2 is not None:
             notes2 = b2.pop("editor_notes", "")
-            plan2 = assemble(prep, b2, date)
+            plan2 = assemble_revision(b2)
             n2 = run_checks(plan2, words, extra_names)
             if len(n2.blockers) <= len(n.blockers):
                 plan, n, b, notes = plan2, n2, b2, notes2 or notes

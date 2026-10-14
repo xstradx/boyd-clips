@@ -246,6 +246,23 @@ def diarize(source: Path, sr: int = 16000) -> list[tuple[float, str]]:
 # ====================================================================== identity-tied speakers
 
 OTHER = "other"           # a third voice: counsel, the clerk, probation, family
+
+
+def apply_speaker_overrides(labels: dict[int, str], words, overrides) -> list[dict]:
+    """Reviewed speaker corrections for a case (case_overrides.json "speaker_overrides": [[start_s, end_s,
+    label], ...]): every word starting inside a span takes the label. For voices the attribution cannot
+    separate: counsel standing in the defendant's tile, lips moving on the same picture (burrito,
+    2026-10-07: "Yes, I spoke with the brother..." captioned as the defendant). Returns what changed."""
+    allowed = {BOYD, DEFENDANT, OTHER, UNKNOWN}
+    changed = []
+    for a, b, label in overrides or []:
+        if label not in allowed or not float(a) < float(b):
+            raise ValueError(f"speaker override {[a, b, label]} needs start < end and a label in {sorted(allowed)}")
+        for i, w in enumerate(words):
+            if float(a) <= float(w.t) < float(b) and labels.get(i) != label:
+                changed.append({"i": i, "t": float(w.t), "w": w.w, "from": labels.get(i), "to": label})
+                labels[i] = label
+    return changed
 UNKNOWN = "unknown"
 HZ = 10.0                 # visual and loudness sampling rate
 

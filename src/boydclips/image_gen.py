@@ -28,6 +28,22 @@ class UsageLimit(RuntimeError):
     for the time in the message (or buy credits - his call), then rerun."""
 
 
+def generation_route_blocker(runner) -> str | None:
+    """Refuse an image-reading outer model before generation can spend.
+
+    A safe runner must explicitly declare that it does not send images to an
+    interpreting model. The local FakeRunner is such a test control; it is not
+    a production substitute. A native image-tool handoff remains separate.
+    """
+    from .llm import model_vision_enabled
+    if not model_vision_enabled() and getattr(runner, "uses_model_vision", True):
+        return ("Generation route pending: this runner reads reference images through an outer Codex/Claude "
+                "model, which Nathan disabled. Preserve the prepared prompt and references for a separately "
+                "authorized native image-tool handoff; no safe CLI integration is configured. "
+                "Likeness and taste still require manual review of the exact output.")
+    return None
+
+
 def _stage_image(src: Path, dst: Path, max_side: int = 1600) -> None:
     """Copy an attachment into the session dir as PNG, downscaled so the
     reference payload stays small."""
@@ -47,6 +63,13 @@ def run_codex(prompt: str, attachments: list[tuple[str, Path]], workdir: Path, c
     `cfg["stage_max_side"]` (default 1600) caps the staged attachment size -
     cover_gen raises it so a 1920x1080 hearing frame reaches the model at its
     native pixels."""
+    from .llm import ModelVisionDisabledError, model_vision_enabled
+    if not model_vision_enabled():
+        # This agentic session attaches references and can inspect tool output.
+        # Block before reading/staging files or starting a paid session.
+        raise ModelVisionDisabledError(
+            "image generation: outer Codex image interpretation is disabled; use the prepared native "
+            "image-tool handoff only when generation for this video is authorized")
     workdir.mkdir(parents=True, exist_ok=True)
     staged: list[Path] = []
     max_side = int(cfg.get("stage_max_side") or 1600)

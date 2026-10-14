@@ -3,6 +3,7 @@ every future thumbnail to come out like this ... kill the older version")."""
 import importlib.util
 import json
 from pathlib import Path
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,9 +57,10 @@ def test_old_copy_examples_are_not_in_the_active_writer():
     for stale in ("THEN THIS IS YOUR ATTORNEY", "SPRAY-PAINTED HER RIMS", "THAT'S NOT A MISTAKE"):
         assert stale not in m.WORDS_RULES
     src = (ROOT / "tools/package_case.py").read_text(encoding="utf-8")
-    # three fixed bets (Nathan 2026-10-04), not one idea in three outfits; no nudge back to a plain charge label
-    for bet in ("A THEIR WORDS", "B THE CLASH", "C THE FACT"):
-        assert bet in src
+    # New proposals have no fixed roles. Existing explicit question plans keep accuracy checks.
+    for bet in ("A BOYD'S QUESTION", "B THE CLASH", "C THE FACT"):
+        assert bet not in src
+    assert "No slot has a mandatory question, clash, fact, speaker or composition" in src
     assert "A plain incident can be the strongest" not in src
 
 
@@ -143,8 +145,9 @@ def test_generate_holds_a_slot_that_still_fails(tmp_path, monkeypatch):
     review, _out = _pkg(tmp_path)
     monkeypatch.setattr(m, "vet", lambda r, want="ABC", critics=None: {"failed": ["B"], "scores": {}})
     import pytest
+    from boydclips.cover_gen import FakeRunner
     with pytest.raises(SystemExit, match="HELD B"):
-        m.generate(review, ["B"])
+        m.generate(review, ["B"], runner=FakeRunner())
 
 
 def test_writer_and_critic_use_current_direction_without_old_phrase_lists():
@@ -174,8 +177,9 @@ def test_low_ratings_never_start_a_rewrite_loop(tmp_path, monkeypatch):
 
 
 # Nathan 2026-10-01: "fix the titles from now just better ctr ... judge Boyd shouldn't necessarily be front of title
-# but you could put her in tags and description"
-def test_requested_constraint_is_held_without_silent_rewrite(tmp_path, monkeypatch):
+# but you could put her in tags and description". Made advice on 2026-10-12 (creative-restrictions repair): noted in the
+# result's "advisory", never a hold and never a rewrite.
+def test_a_title_opening_with_judge_boyd_is_advice_without_a_hold_or_rewrite(tmp_path, monkeypatch):
     m = _mod()
     c = json.loads(json.dumps(CONCEPTS))
     c["A"]["title"] = "Judge Boyd Had a 20-Year-Old Handcuffed in the Middle of His Hearing"
@@ -190,7 +194,14 @@ def test_requested_constraint_is_held_without_silent_rewrite(tmp_path, monkeypat
 
     monkeypatch.setattr(m, "_rewrite", rewrite)
     res = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
-    assert asked == [] and res["failed"] == ["A"] and res["judge_first"] == ["A"]
+    assert asked == [] and res["failed"] == [] and res["judge_first"] == ["A"] and res["advisory"]["judge_first"] == ["A"]
+    assert "opens with Judge Boyd" in m.advisory_notes(res)["A"][0]
+    assert set(m.advisory_notes(res)) == {"A"}                                      # B and C open with the person: no note
+    cc = json.loads((out / "concepts.json").read_text())                          # control: the same title without it
+    cc["A"]["title"] = "20-Year-Old Handcuffed in the Middle of His Hearing"
+    (out / "concepts.json").write_text(json.dumps(cc), encoding="utf-8")
+    control = m.vet(review, critics=[("claude", _critic({"A": 9, "B": 9, "C": 9}, []))])
+    assert control["judge_first"] == [] and m.advisory_notes(control) == {} and control["failed"] == []
 
 
 def test_title_direction_explains_the_audience_without_old_winners():
@@ -234,7 +245,8 @@ def test_a_repack_folder_still_keeps_the_defendants_name_off_every_title(tmp_pat
 # Nathan 2026-10-01: "look at judge boyds face it looks all uncanny" - "make sure that never happens to any
 # thumbnail pls". Every generated image passes boydclips.face_gate or is made again; after FACE_TRIES it is held.
 def _generate_with(m, monkeypatch, tmp_path, verdicts):
-    from boydclips import cover_gen
+    from boydclips import cover_gen, llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # injected legacy face verdicts only
     review, out = _pkg(tmp_path)
     frames = {k: str(tmp_path / f"{k}.png") for k in ("A_defendant", "A_boyd", "B_before", "B_after", "C")}
     monkeypatch.setattr(m, "vet", lambda r, want="ABC", critics=None: {"failed": [], "scores": {}})
@@ -242,6 +254,7 @@ def _generate_with(m, monkeypatch, tmp_path, verdicts):
     monkeypatch.setattr(m, "_facecheck", lambda out, plan: None)
 
     class Runner:
+        uses_model_vision = False
         def generate(self, job, work):
             work.mkdir(parents=True, exist_ok=True)
             (work / "x.png").write_bytes(b"png")
@@ -283,6 +296,8 @@ def test_a_blurry_face_fails_the_gate_by_measurement(tmp_path, monkeypatch):
     from boydclips import face_gate
     import importlib
     fg = importlib.reload(face_gate)                         # the real check, not the suite-wide stub
+    from boydclips import llm
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # supplied local stub backend
 
     class OK:
         def complete(self, *a, **k):
@@ -293,3 +308,70 @@ def test_a_blurry_face_fails_the_gate_by_measurement(tmp_path, monkeypatch):
     assert not v["ok"] and "blurry" in v["why"]
     monkeypatch.setattr(fg, "face_sharpness", lambda p: [535])
     assert fg.check(tmp_path / "x.jpg", [], backend=OK())["ok"]
+
+
+def test_generation_preflight_precedes_advice_frames_and_paid_runner(tmp_path, monkeypatch):
+    from boydclips import llm
+    m = _mod()
+    review, out = _pkg(tmp_path)
+    accepted = out / "A.jpg"
+    accepted.write_bytes(b"accepted original art")
+    before = (out / "concepts.json").read_bytes()
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    def forbidden(*args, **kwargs):
+        pytest.fail("unavailable route reached critics, frame prep or runner")
+    monkeypatch.setattr(m, "vet", forbidden)
+    monkeypatch.setattr(m, "prepare", forbidden)
+    result = m.generate(review, ["A"])
+    assert result["generation_status"] == "generation_pending" and result["images_generated_total"] == 0
+    assert accepted.read_bytes() == b"accepted original art" and (out / "concepts.json").read_bytes() == before
+    assert "native image-tool handoff" in json.loads((out / "PENDING.json").read_text())["reason"]
+    assert not (out / "FACE_GATE.json").exists()
+
+
+def test_optional_advice_does_not_call_models_or_relax_rejections(tmp_path, monkeypatch):
+    from boydclips import llm
+    m = _mod()
+    review, out = _pkg(tmp_path)
+    monkeypatch.setattr(llm, "build_backend", lambda *a, **k: pytest.fail("optional advice called a model"))
+    result = m.vet(review)
+    assert result["scores"] == {} and result["advisory_status"] == "not_requested"
+    assert result["failed"] == [] and "structural_only" in result["source_validation"]
+    c = json.loads((out / "concepts.json").read_text())
+    c["owner_rejected"] = {"A": {"words": c["A"]["words"], "why": "Nathan rejected this exact copy"}}
+    c["C"]["title"] = "x" * 71
+    (out / "concepts.json").write_text(json.dumps(c), encoding="utf-8")
+    result = m.vet(review)
+    assert result["failed"] == ["A", "C"] and result["scores"] == {}
+
+
+def test_unknown_face_review_preserves_longform_candidate_and_existing_art(tmp_path, monkeypatch):
+    from boydclips import cover_gen
+    m = _mod()
+    review, out = _pkg(tmp_path)
+    accepted = out / "A.jpg"
+    accepted.write_bytes(b"accepted original art")
+    old_titles = out / "TITLES.json"
+    old_titles.write_text('{"A":"accepted existing title"}')
+    frames = {k: str(tmp_path / f"{k}.png") for k in ("A_defendant", "A_boyd", "B_before", "B_after", "C")}
+    monkeypatch.setattr(m, "vet", lambda *a, **k: {"failed": [], "scores": {}})
+    monkeypatch.setattr(m, "prepare", lambda *a: {"concepts": CONCEPTS, "frames": frames, "slots": m.slots(CONCEPTS)})
+    monkeypatch.setattr(cover_gen, "normalize", lambda src, dst, size: Path(dst).write_bytes(b"candidate image fixture"))
+    monkeypatch.setattr(m.face_gate, "check", lambda *a: pytest.fail("disabled generation called vision face review"))
+    class Safe:
+        uses_model_vision = False
+        calls = 0
+        def generate(self, job, work):
+            self.calls += 1
+            work.mkdir(parents=True, exist_ok=True)
+            file = work / "output.png"
+            file.write_bytes(b"local fake candidate")
+            return {"file": str(file), "images_generated_total": 1}
+    runner = Safe()
+    result = m.generate(review, ["A"], runner=runner)
+    assert runner.calls == 1 and result["generation_status"] == "generated_review_pending"
+    assert Path(result["candidates"]["A"]["file_path"]).is_file()
+    assert result["candidates"]["A"]["face_review"]["ok"] is None
+    assert accepted.read_bytes() == b"accepted original art"
+    assert old_titles.read_text() == '{"A":"accepted existing title"}'
+    assert json.loads((out / "FACE_GATE.json").read_text())["A"][0]["ok"] is None

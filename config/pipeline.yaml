@@ -41,8 +41,9 @@ autonomy:
     max_safety_rejects: 0
 
 output:
-  # One long-form (the full case) + one Short that points back at it. The
-  # long-form publishes first so its URL goes in the Short's description.
+  # Production capacity: one long-form + one Short per case. Posting cadence is
+  # separate: one daily 10 AM America/Chicago slot, long-form then its matching
+  # Short the next day (Nathan 2026-10-14; durable release queue).
   clips_per_day: 1
   # Global per-run image budget (config.py requires >= 3 for A/B/C).
   max_thumbnail_images_per_run: 9
@@ -68,6 +69,27 @@ output:
       min_piece_s: 2.0         # never keep a sliver shorter than this
     pad_before_s: 4.0        # start slightly before the first word
     pad_after_s: 3.0
+    # House long-form per-camera picture fixes (tools/house_longform.py
+    # picture_fix; Nathan 2026-10-05, "A: tame the hot spots"): the same
+    # measured highlight roll-off and Zoom-label hide as the Short. The tile
+    # ceiling is pre-inverted through the renderer's own grade.
+    picture:
+      # Nathan 2026-10-12: "make the lighting better in the long forms like
+      # you do with the short videos". short = after each camera's roll-off,
+      # the Short's common grade (render.short_grade_filter, today eq
+      # contrast 1.08 / saturation 1.50, src/boydclips/house_grade.py);
+      # natural = the 2026-09-30 NAT look (3% black point, light curve, +5%).
+      grade: short
+      highlights:
+        enabled: true
+        knee: 0.68
+        ceiling: 0.94
+        warm: 0.008
+        min_clipped_frac: 0.003
+        max_face_change: 0.015
+        knee_max: 0.86
+        samples: 12
+      hide_zoom_labels: true
 
     # House-style long-form (spec/HOUSE_EDIT.md). Nathan 2026-09-29, after the
     # nurse and handcuffs builds: "okay so every video from now on will be made
@@ -117,6 +139,37 @@ output:
     # Body mastered to -14 LUFS / -1.5 dBTP (tools/master_audio.py); 384k is
     # YouTube's AAC-LC stereo upload spec.
     audio_bitrate: "384k"
+    # Per-speaker cleanup of the house body's speech before its mix is levelled
+    # (tools/house_longform.py finish; src/boydclips/audio_clean.py). Same keys
+    # as output.short.audio_clean; record written to house/audio_clean.json.
+    audio_clean:
+      enabled: true
+      level_tolerance_lu: 2.0
+      asr_check: true
+    # The house long-form's upload encode (tools/house_longform.py finish, the
+    # one high-quality pass after CRF 10 veryfast intermediates). Nathan
+    # 2026-10-05: "i would like highest bit rate ofc". CRF 11 slow measured
+    # ~9-10 Mbps on a 20 s house part (CRF 10: 10.3, CRF 12: 7.9; old CRF 18
+    # slow: 2.8). width/height 2560x1440 adds a lanczos upscale; left at
+    # 1920x1080 until the thumbnail/cold-open/watch tools are checked on a
+    # 1440 file.
+    delivery:
+      width: 1920
+      height: 1080
+      scale_flags: lanczos+accurate_rnd+full_chroma_int
+      preset: slow
+      profile: high
+      crf: 11
+      maxrate: "24M"
+      bufsize: "48M"
+      gop_s: 2.0
+      bframes: 2
+      audio_bitrate: "384k"
+      # Encoder: nvenc (RTX GPU, ~5-6x faster, VMAF within 0.1 of x264 slow CRF 11
+      # on the same frames, see out/team-2026-10-07/gpu-render.md) or x264. nvenc
+      # falls back to x264 automatically when unavailable; BOYD_ENCODER=x264 forces it.
+      encoder: nvenc
+      nvenc: {preset: p4, tune: hq, cq: 18, lookahead: 20, aq_strength: 8}
 
     # Post-render gate (longform.post_render_gate), run on the finished file
     # inside the live path; any failure raises.
@@ -146,7 +199,7 @@ output:
     # face recognition; red karaoke 2-4 word cards on each speaker's side;
     # punch-ins on; wrapper off; "FULL VIDEO OUT NOW" + whoosh end card.
     max_duration_s: 180      # YouTube's Shorts maximum (3 min) - the only length limit
-    speed: 1.15              # final time-stretch, pitch kept; capped at 1.25 (Nathan 2026-09-29)
+    speed: 1.10              # final time-stretch, pitch kept; capped at 1.25 (Nathan 2026-09-29; 1.10 2026-10-05: "do the short in 1.1x")
 
     # ONE editor: the banger route (payoff_editor.plan_short, BANGER_SHORT_V1),
     # for the full pair and --short-only alike.
@@ -172,6 +225,20 @@ output:
     # edited for retention and with the smartest brain".
     brain_edit: true
     align_model: large-v3           # faster-whisper word timestamps (tools/align_words.py)
+    # Caption proof (src/boydclips/caption_proof.py; Nathan 2026-10-05 "the subtitles
+    # correct"): names masked in the caption text, one AI proofread, every fix checked
+    # by a second large-v3 listen of its span; a surviving name or an unverified
+    # must_fix holds the Short. Cached in review_dir/caption_proof.json.
+    caption_proof:
+      enabled: true
+      # An AI fix nobody's ear confirms keeps the original words and is listed in REVIEW; it does not hold
+      # the Short (2026-10-05: the AI marked a correct line 'It always happened' as a required fix).
+      hold_on_unverified_must_fix: false
+      pad_s: 0.3                    # the second listen hears the span +- this
+      context_s: 2.5                # ... and with this much context (a 1-2 s slice decodes badly)
+      wide_s: 4.0
+      model: large-v3
+      second_models: [medium.en]    # an independent ear on the context windows
     # THE END CARD (always on; cta.END_CARD_DEFAULTS).
     end_card:
       text: "FULL VIDEO OUT NOW"
@@ -198,22 +265,59 @@ output:
     target_y_frac: 0.42       # face centre sits above the slot's middle: natural headroom
     master_audio: true        # tools/master_audio.py after the render: -14 LUFS,
                               #   -1.5 dBTP, video copied; short_raw.mp4 kept beside
+    # Per-speaker cleanup before mastering (src/boydclips/audio_clean.py; Nathan
+    # 2026-10-05 "the audio good when it sucks"): measures each speaker's spans
+    # (presence, SNR, hum, rumble, level), repairs only the mic that needs it,
+    # evens the speakers to within ~2 LU, and keeps the result only when it
+    # measures better with no guard worse. Any key of audio_clean.DEFAULTS can
+    # be set here; the record lands in the manifest under loudness.audio_clean.
+    audio_clean:
+      enabled: true
+      level_tolerance_lu: 2.0
+      asr_check: true         # faster-whisper small, local; a coarse guard
 
     resolution: [1080, 1920]
     fps: 30
-    # Capped CRF (render.encode_args uses the encode block; crf/preset above it
-    # are the same values, kept for the render log and tests).
-    crf: 22
+    # The render's own encode is now a near-lossless INTERMEDIATE (short_1x.mp4,
+    # every check runs on it): CRF 10 veryfast, ~9 Mbps on the poll-worker
+    # excerpt, SSIM 0.997 to its input, 0.12 s per second of video. render.encode_args
+    # uses the encode block; crf/preset above it are the same values, kept for
+    # the render log and tests. Was CRF 22 veryfast capped at 8M (2.1 Mbps),
+    # which the speed-up then re-encoded: two lossy generations at upload level.
+    crf: 10
     preset: veryfast
     encode:
       mode: crf
       preset: veryfast
-      crf: 22
-      maxrate: "8M"
-      bufsize: "16M"
-    audio_bitrate: "160k"
-    watermark: "D:/Boyd Clips/boyd-brand/watermarks_v2/wm_brand_halo_40.png"
-    watermark_opacity: 0.45
+      crf: 10
+    audio_bitrate: "384k"
+    # The uploaded short.mp4: ONE high-quality encode from the 1x master
+    # (render.deliver_short, the last step in pipeline: speed-up + lanczos
+    # upscale + this encode). Nathan 2026-10-05: "i would like highest bit rate
+    # ofc"; approved slow ~12 Mbps and 1440x2560 Shorts so YouTube uses its
+    # better ladder. enabled: false falls back to render.speed_up (CRF 18 medium).
+    delivery:
+      enabled: true
+      width: 1440
+      height: 2560
+      scale_flags: lanczos+accurate_rnd+full_chroma_int
+      preset: slow
+      profile: high
+      crf: 11
+      maxrate: "28M"          # YouTube's 1440p30 SDR guide is 16 Mbps; cap, not target
+      bufsize: "56M"
+      gop_s: 2.0              # closed GOP, 60 frames at 30 fps
+      bframes: 2
+      audio_bitrate: "384k"
+      # Encoder: nvenc (RTX GPU, ~5-6x faster, VMAF within 0.1 of x264 slow CRF 11
+      # on the same frames, see out/team-2026-10-07/gpu-render.md) or x264. nvenc
+      # falls back to x264 automatically when unavailable; BOYD_ENCODER=x264 forces it.
+      encoder: nvenc
+      nvenc: {preset: p4, tune: hq, cq: 18, lookahead: 20, aq_strength: 8}
+    watermark: "D:/Boyd Clips/boyd-brand/watermarks_v2/ttt_bug_solid.png"   # Nathan 2026-10-05: faint, bigger, dead centre
+    watermark_opacity: 0.24
+    watermark_width_frac: 0.41
+    watermark_position: center    # under the captions; "just so you can like barely see it"
 
     # Clarity: lanczos scale, then a restrained per-camera CAS sharpen after
     # the scale and before captions. null/"" disables a role.
@@ -292,9 +396,9 @@ output:
         # Defendant's cards just ABOVE the split, Boyd's just BELOW it; anyone
         # else (counsel, clerk, probation - diarize "other") and unattributed
         # words straddle the seam in grey (captions.caption_side).
-        side_by_speaker: {defendant: above, boyd: below}
+        side_by_speaker: {}            # glide (2026-10-05): every card dead centre on the seam ("right in the center instead of their side"); was {defendant: above, boyd: below}
         side_gap_px: 16
-        seam_color: "&H00BEBEBE"       # ASS BGR: neutral grey #BEBEBE
+        seam_color: "&H00D0D0D0"       # ASS BGR: light grey #D0D0D0 - readable on the beige wall, still not white (2026-10-08)
         # Words appear only once spoken (measured starts, short_align).
         reveal_lag_s: 0.04
         max_chunks: 1
@@ -304,6 +408,38 @@ output:
         # Display-only disfluency cleanup (audio untouched, audited per word).
         clean_disfluencies: true
         planner: deterministic         # a registered provider name swaps the phrase planner
+        # CAPTIONS 2.0 (Nathan 2026-10-05 picked mockup C, "ours, upgraded"):
+        # smart = the karaoke rail above + punch words, loudness pops and speaker
+        # tags (captions.smart_pass, render.smart_card_events); classic = the
+        # 2026-09-28 rail, byte for byte. Omitted knobs use captions.SMART_DEFAULTS.
+        style: smart
+        motion: glide                  # whole line glides in, the red slides word to word (Nathan picked "3", 2026-10-05)
+        punch:                         # one model call per Short, cached in the review dir
+          enabled: true
+          scale: 1.6                   # punch line size; only that line shrinks if it would not fit 980 px
+          seconds_per_punch: 12.0      # budget: about one punch phrase per 10-15 s
+          min_gap_s: 4.0
+          max_words: 3
+          color: "&H002A2AFF"          # a spoken punch word stays red (#FF2A2A); the current word stays active_color
+          glow_color: "&H000000FF"
+          glow_alpha: "&H60&"
+          glow_bord: 10
+          glow_blur: 9
+          line_gap_px: 6               # clear gap between the outlines of the two lines
+        loudness:                      # word RMS in the source audio vs the speaker's median
+          enabled: false               # glide: no per-word pops
+          loud_db: 6.0                 # shouted (content words only): loud_pop_peak over loud_pop_ms
+          quiet_db: -6.0               # quiet: no pop; every other word pops by pop_peak over pop_ms
+          loud_pop_peak: 118
+          loud_pop_ms: 180
+        speaker_tag:                   # yellow pill over the first card of a turn; never a name
+          enabled: false               # glide: the centred line reads cleaner without the pill
+          font: "Oswald"
+          font_size: 30
+          hold_s: 1.2
+          fade_ms: 250
+          repeat_after_s: 8.0          # no re-tag of a speaker tagged this recently (back-and-forth)
+          labels: {boyd: JUDGE, defendant: DEFENDANT, attorney: LAWYER, lawyer: LAWYER, counsel: LAWYER}
 
     # Colour grade on the PICTURE only, before captions burn in.
     #   short_floor                config/short_floor.json grade.eq
@@ -319,10 +455,31 @@ output:
       contrast: 1.05
       # Per-camera correction before the 50/50 assembly (render.camera_grade_filter):
       # the defendant camera's fluorescent ceiling rolls off with no hard clip.
+      # The fixed defendant curve below is used only with highlights off: with
+      # highlights on, each camera's MEASURED roll-off replaces it (no double
+      # darkening).
       defendant:
         curve: "0/0 0.25/0.25 0.5/0.49 0.65/0.62 0.75/0.69 0.85/0.75 1/0.82"
       boyd:
         curve: null
+      # Nathan 2026-10-05, "A: tame the hot spots" (src/boydclips/highlights.py):
+      # per video and per camera, sampled frames of each tile decide a soft-knee
+      # roll-off (curves) to a ceiling under clipping, warm-biased a touch; a
+      # camera with < min_clipped_frac of its pixels at luma >= 245 gets none.
+      # The knee rises until faces change < max_face_change.
+      highlights:
+        enabled: true
+        knee: 0.68
+        ceiling: 0.94
+        warm: 0.008
+        min_clipped_frac: 0.003
+        max_face_change: 0.015
+        knee_max: 0.86
+        samples: 12
+    # Hide Zoom's per-tile name label ("187TH DC", "Judge Boyd") with a mirrored
+    # blur of the picture above it, on the source before the window crop
+    # (src/boydclips/zoom_label.py). Not detected -> nothing hidden, recorded.
+    hide_zoom_labels: true
 
 transcription:
   # YouTube auto-captions first; Whisper (with its VAD filter) only for a
@@ -333,11 +490,75 @@ transcription:
   whisper_model: "medium"      # only used if the fallback fires
 
 analysis:
+  # Nathan 2026-10-14: no Claude/Codex vision. Local FFmpeg/OpenCV/OCR stays on;
+  # unresolved visual/editorial review is never converted into a passing QC.
+  # Global policy: profile switches and direct backend construction obey it.
+  model_vision:
+    enabled: false
+  # ACTIVE PRODUCTION PROFILE. One switch for every model stage. Nathan ran
+  # DeepSeek-only on 2026-10-07 while Claude usage was out, then switched back to
+  # `opus` the same day ("switch ... analysis.profile back to opus"). Each
+  # profile states every key it owns and config.apply_profile clears the rest,
+  # so no provider/watch field leaks across a switch. The flat keys below stay
+  # the fallback when no profiles block is present. `deepseek` stays available
+  # as the one-key switch: it runs the whole pipeline on the text-only DeepSeek
+  # brain, and the vision render watch reports review-needed instead of passing.
+  profile: api                 # 2026-10-10: API credit (Nathan "do all"); rollback = opus
+  profiles:
+    opus:
+      backend: claude_cli
+      model: "claude-opus-5-5"
+      fallback: {enabled: true, model: "gpt-6.1-sol", effort: high, cooldown_s: 1800}
+      watch_backend: codex_cli
+      watch_model: "gpt-6.1-sol"
+      watch_effort: "high"
+      grok_critic: true
+    api:
+      # 2026-10-10 (Nathan: "do all" - spend API credit on the unattended jobs so
+      # they stop eating Max). Same brain as `opus`, billed to ANTHROPIC_API_KEY in
+      # config/.env via the SDK. Every call's tokens go to logs/api_usage.jsonl.
+      # package_case's case-file/rewrite writer (planning_agent) also runs on the SDK here: text-only, the source
+      # transcript supplied, no frames, billed to the case ledger (2026-10-11). Profile `opus` keeps `claude -p`.
+      backend: sdk
+      model: "claude-opus-5-5"
+      fallback: {enabled: false}
+      watch_backend: codex_cli
+      watch_model: "gpt-6.1-sol"
+      watch_effort: "high"
+      grok_critic: true
+    api_bulk:
+      # Backlog reading only (BOYD_PROFILE=api_bulk): Sonnet on API for every stage.
+      # Opus there cost ~$0.45/stream (2026-10-10 measurement); the edit brain stays on `api`.
+      backend: sdk
+      model: "claude-sonnet-5-5"
+      fallback: {enabled: false}
+      watch_backend: codex_cli
+      watch_model: "gpt-6.1-sol"
+      watch_effort: "high"
+      grok_critic: false
+    deepseek:
+      # codex_cli is only the engine; --ignore-user-config plus the provider
+      # block below pins it to api.deepseek.com with the gitignored key. The
+      # ChatGPT-login Codex route is never selected by this profile.
+      backend: codex_cli
+      model: "deepseek-v4-pro"
+      provider: {name: deepseek, base_url: "https://api.deepseek.com/", wire_api: responses, env_key: DEEPSEEK_API_KEY}
+      fallback: {enabled: false}
+      watch_backend: main          # no separate OpenAI judge; the watch needs vision and reports review-needed
+      watch_effort: "high"
+      grok_critic: false           # no Grok re-score: DeepSeek-only run, every stage text-only
   # Prompts are in prompts/. backend: claude_cli (`claude -p`, schema enforced
   # client-side with retries) | sdk (Anthropic SDK) | codex_cli (retired
   # 2026-09-28; rollback: backups/codex-handback-20260928/pipeline.yaml).
   backend: claude_cli
   model: "claude-opus-5-5"     # swap to claude-sonnet-5 to stretch usage
+  # Same prompts, edit schema and renderer; switch only on explicit usage
+  # exhaustion. Uses the installed Codex CLI and ChatGPT login, no API key.
+  fallback:
+    enabled: true
+    model: "gpt-6.1-sol"
+    effort: high
+    cooldown_s: 1800
   # Grok (installed CLI, Nathan's login, no credits) re-scores every title +
   # thumbnail click check cold; each piece keeps the lower score. false = Claude only.
   grok_critic: true
@@ -369,6 +590,28 @@ analysis:
   effort: "high"            # sdk / codex_cli only; recorded in the manifest
   max_tokens: 32000         # sdk only
 
+  # ---- Anthropic API (sdk backend; profile `api`) 2026-10-10. Nathan: "Yes, with a cap", "$15 per video".
+  # Spend is recorded per case in state/api_spend.json and per call in the manifest (model_calls[].token_usage.usd).
+  # A case at/over its cap STOPS the run with "API cap reached ... ask Nathan"; it never falls back to the Max CLI.
+  api_cap_usd_per_case: 15
+  api_cap_usd_per_day_unscoped: 25   # docket-level reads (segment/score/finder) before a case exists
+  cache_user_min_chars: 40000        # user payloads this long also get a prompt-cache breakpoint (system prompt always does)
+  # Cheaper model per stage (sdk backend only). Unlisted stages (short_edit, packaging_titles, ...) use analysis.model.
+  stage_effort: medium
+  stage_models:
+    segment_cases: claude-sonnet-5-5
+    score_cases: claude-sonnet-5-5
+    short_cold_check: claude-sonnet-5-5
+    short_watch: claude-sonnet-5-5
+    packaging_click_check: claude-sonnet-5-5
+    caption_proof: claude-sonnet-5-5
+    caption_punch: claude-sonnet-5-5
+  # $ per million tokens (editable; source: Anthropic pricing, claude-api skill table 2026-10-06).
+  api_prices:
+    claude-opus-5-5:   {input: 4.00, output: 20.00, cache_write: 5.00,  cache_read: 0.20}
+    claude-sonnet-5-5: {input: 2.00, output: 10.00, cache_write: 2.50,  cache_read: 0.20}
+    claude-haiku-5-5:  {input: 0.10, output: 0.50,  cache_write: 0.125, cache_read: 0.01}
+
   # Cases scored per call. Smaller batches shrink the response and with it the
   # chance of malformed JSON (llm.repair_json fixes the common breaks).
   score_batch_size: 4
@@ -383,10 +626,18 @@ analysis:
     # (3S7qk31dXdU) scored 5 and the law-school one (dKkp-5UvZQs) was missed
     # at 6; both were bangers he approved. Backup: backups/pipeline.yaml.pre-audit-20260929.
     min_score: 5
+    # 2026-10-07 (Nathan: "fix where it catches all those winning cases"): a moment a tracked
+    # Facebook rival page clipped with at least this many views is a candidate even if the model
+    # finder read past it (state/fb_rival_alignment.json; tools/trace_rival_hits.py). 0 = off.
+    rival_min_views: 5000
+    # ...and beat its page's median views by this factor; reels Nathan saved always count.
+    rival_page_ratio: 1.5
     workers: 4
     # "" = the main brain (Nathan 2026-09-28: "with the smartest brain").
-    # Set a model here to save cost.
-    model: ""
+    # 2026-10-08: Sonnet. Nathan: "make this whole process way more efficient its
+    # killing my max usage"; the backlog finder had run Opus nonstop for 23 h.
+    # Opus stays on the edit brain where judgment matters.
+    model: "claude-sonnet-5-5"
 
   gates:
     # analyze._check_gates: safety, then audio (scale in prompts/score_cases.md).
@@ -439,6 +690,8 @@ packaging:
   # title_min_chars) were removed 2026-09-29; backup:
   # backups/pipeline.yaml.pre-oldpack-20260929.
   thumbnail:
+    # Text critics are optional advice; source checks and explicit rejections stay mandatory.
+    advisory_critics: false
     # cover_gen.py: the Short cover from the real hearing frame (the Moore
     # recipe), and the image runner package_case uses. Runs only PREPARE;
     # nothing generates until `boyd thumbs --approve` / `boyd package --approve`.
@@ -512,13 +765,23 @@ packaging:
 publish:
   # Per-platform switches. Credentials come from config/.env — never here.
   # Uploads always declare Not Made for Kids (hardcoded in publish.py).
+  release_holds:
+    # Current explicit case hold. Remove only when Nathan resumes this story.
+    - remote_id: "5uEuEMxDCrY"
+      case_key: "-2mn6E0yv4I:8142"
+      reason: "Nathan HOLD October 13: lawyer-recording story deferred; preserve existing assets."
+      source: "STATE.md: 2026-10-13 - Nathan HOLD"
+    - remote_id: "CT2miDI-D_s"
+      case_key: "KWyT3gIkj_o:6050"
+      reason: "Paired Short belongs to the held lawyer-recording story; do not release the held case."
+      source: "STATE.md hold and thumbfirst/longform_upgrade/batch/SCHEDULE.json pairing"
   youtube:
     enabled: true
-    # Has this Google Cloud project passed the YouTube API compliance audit?
-    # Videos uploaded from an unaudited project are LOCKED private with no
-    # appeal (developers.google.com/youtube/v3/docs/videos/insert). publish_pair()
-    # hard-refuses while this is false. Uploads go through YouTube Studio
-    # (youtube-channel skill) instead.
+    # Existing API-route eligibility gate. Keep false until this particular
+    # project is verified for the intended release route. Current official
+    # documentation differs on unverified-project restrictions; the flag is
+    # a local refusal policy, not proof of a blanket platform restriction.
+    # Do not enable it or create OAuth grants merely to make a queued job run.
     api_audited: false
 
     privacy_manual: "private"
@@ -532,11 +795,19 @@ publish:
   instagram:
     enabled: false             # needs Business account + linked FB Page
 
+house:
+  # How the finish joins the house long-form's parts (tools/house_joins.py). "flow" (Nathan approved it
+  # 2026-10-12: "okay and yeah it looks better"): the sting starts under the cold open, the narration under
+  # the sting's tail with its sentence pauses tightened, the card dissolves into the body as Boyd starts
+  # speaking. "concat" restores the old plain concat (and the old intro) exactly.
+  joins: flow
+
 paths:
   work: "work"                 # per-run scratch, safe to delete
   out: "out"
   state_db: "state/pipeline.db"
   logs: "logs"
+  tilecache: "D:/Boyd Clips/tilecache"   # long-form tile cache (research/longform_style/tilecache.py); env BOYD_TILECACHE_ROOT wins
 
 retention:
   # `boyd cleanup` (and the end of every run) deletes MEDIA under work/ only,

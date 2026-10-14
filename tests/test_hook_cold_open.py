@@ -105,17 +105,21 @@ def test_a_late_hook_plays_first_as_a_cold_open_then_the_story_in_order(measured
     assert "cold open" in editor.describe(plan)
 
 
-def test_a_hook_the_next_line_answers_stays_at_its_spot_too():
+def test_a_cold_open_hook_is_never_replayed_where_it_was_said():
+    # Studio retention 2026-10-07: every Short that replayed its cold open lost
+    # the most viewers of the video in the 5 s after the replay.
     case, words, speakers = script_case()
-    keep = STORY[:5] + [HOOK] + STORY[5:]
+    keep = STORY[:5] + [HOOK] + STORY[5:]                                     # the brain kept the hook in the story too
     plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers, choose=chooser(keep, HOOK))
     assert plan.ok, plan.refusal
-    assert plan.cold_open["repeated"]
-    assert [b["text"] for b in plan.beats].count(HOOK) == 2                  # cold open + where it was said
+    assert plan.cold_open and not plan.cold_open["repeated"]
+    assert [b["text"] for b in plan.beats].count(HOOK) == 1                  # cold open only
     editor.verify_banger(plan, words, case)
-    bad = copy.deepcopy(plan)
-    bad.cold_open["repeated"] = False                                         # negative: undeclared replay
-    with pytest.raises(editor.ShortPlanError, match="play again"):
+    bad = copy.deepcopy(plan)                                                 # negative: a replay smuggled in
+    n = bad.cold_open["n_segments"]
+    bad.segments.append(copy.deepcopy(bad.segments[0]))
+    bad.segments[n:] = sorted(bad.segments[n:], key=lambda s: s.start_s)
+    with pytest.raises(editor.ShortPlanError):
         editor.verify_banger(bad, words, case)
 
 
@@ -184,7 +188,7 @@ def test_a_filler_opening_is_not_a_hook(text):
     assert editor.hook_problem([lns[0]], speakers)
 
 
-def test_boyds_line_is_a_hook_and_a_lawyers_is_not():
+def test_any_known_source_speaker_can_carry_a_hook_but_unknown_labels_cannot():
     """The brain picks the hook; code does not second-guess it with a word
     list (its "act" vocabulary had to be patched per case)."""
     case, words, speakers = script_case()
@@ -192,13 +196,16 @@ def test_boyds_line_is_a_hook_and_a_lawyers_is_not():
     by_text = {ln.text: ln for ln in lns}
     assert editor.hook_problem([by_text[HOOK]], speakers) is None
     assert editor.hook_problem([by_text[SCRIPT[1][1]]], speakers) is None
-    assert "not Boyd" in editor.hook_problem([by_text[SCRIPT[2][1]]], speakers)
+    assert editor.hook_problem([by_text[SCRIPT[2][1]]], speakers) is None
+    assert editor.hook_problem([by_text[SCRIPT[3][1]]], speakers) is None
+    unknown = {i: "unknown" for i in speakers}
+    assert "unknown source speaker" in editor.hook_problem([by_text[HOOK]], unknown)
 
 
 def test_the_brain_repicks_when_its_hook_is_filler():
     case, words, speakers = script_case()
     log: list[str] = []
-    hooks = iter([SCRIPT[0][1], SCRIPT[2][1], HOOK])
+    hooks = iter([SCRIPT[0][1], SCRIPT[0][1], HOOK])
 
     def choose(rows, err):
         return chooser(STORY, next(hooks), log)(rows, err)
@@ -206,8 +213,35 @@ def test_the_brain_repicks_when_its_hook_is_filler():
     plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers, choose=choose)
     assert plan.ok, plan.refusal
     assert log[0] == "" and "filler or paperwork" in log[1]
-    assert "not Boyd" in log[2]                                                 # the lawyer's line
+    assert "filler or paperwork" in log[2]
     assert plan.beats[0]["text"] == HOOK
+
+
+@pytest.mark.parametrize("hook_speaker", ["boyd", "defendant", "other"])
+def test_any_speaker_hook_keeps_source_identity_whole_line_and_story_order(hook_speaker):
+    script = [(hook_speaker if text == HOOK else speaker, text) for speaker, text in SCRIPT]
+    case, words, speakers = script_case(script)
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers, choose=chooser(STORY, HOOK))
+    assert plan.ok, plan.refusal
+    assert plan.beats[0]["text"] == HOOK and plan.beats[0]["speaker"] == hook_speaker
+    assert plan.cold_open
+    n = plan.cold_open["n_segments"]
+    after_hook = plan.segments[n:]
+    assert [s.start_s for s in after_hook] == sorted(s.start_s for s in after_hook)
+    assert editor.verify_banger(plan, words, case, {}) is not None
+    invalid = copy.deepcopy(plan)
+    invalid.cold_open = {}  # Other-speaker permission does not authorize undeclared chronology changes.
+    with pytest.raises(editor.ShortPlanError, match="reorder"):
+        editor.verify_banger(invalid, words, case, {})
+
+
+def test_rule_fallback_preserves_a_known_other_speaker_opener():
+    case, words, speakers = script_case(first=2)
+    case["banger"]["flavour"] = "visible_foolery"  # This flavour starts on the selected source exchange.
+    plan = editor.plan_short(case, "fx:100", words, {}, speakers=speakers)
+    assert plan.ok, plan.refusal
+    assert plan.beats[0]["speaker"] == "other" and plan.beats[0]["text"] == SCRIPT[2][1]
+    assert editor.verify_banger(plan, words, case, {}) is not None
 
 
 def test_a_brain_that_keeps_picking_filler_falls_back_with_the_reason():

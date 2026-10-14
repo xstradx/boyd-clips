@@ -14,15 +14,18 @@ Writes out/review/<date>_<vid>_<start>_house/:
                     face priors, face_x_limits, layout breaks (boyd_off / fullcam), context prompt, per-step records,
                     and "plan_fields" - the block to copy into EDIT_PLAN.json. ok=false + refusal when the case cannot
                     be measured (not a Zoom 2-up, Boyd not verified, no defendant face): nothing is guessed.
-  words_large.json  faster-whisper large-v3 (cpu, int8, beam 5, word times) over the span, initial_prompt = the case's
+  words_large.json  faster-whisper large-v3 (CUDA float16 when available, otherwise CPU int8; beam 5, word times),
+                    over the span, initial_prompt = the case's
                     context prompt; [{"t","e","w","p"}] in SOURCE seconds.
   track.npz         per-frame face boxes "boyd" / "defendant" in each crop's own 1920x1080 frame (house_longform's
-                    run_track logic: every 2nd frame, interpolated, 1 s median; re-acquire from the prior after 1.5 s).
-  tile cache        research/longform_style/tilecache.py for the span and both crops (D:\\Boyd Clips\\tilecache).
+                    run_track logic: a face search every 6th frame (5/s) in a window around the last face, interpolated, 1 s median;
+                    re-acquire from the prior after 1.5 s).
+  tile cache        deferred until after planning: --tilecache-only caches the selected ranges and both crops
+                    through research/longform_style/tilecache.py (D:\\Boyd Clips\\tilecache).
 
 Steps (each skipped when its output exists and was made from the same inputs; a file this tool did not make is
 never overwritten without --force, and a remade file's previous version is kept as <name>.<stamp><ext>):
-  span -> tiles (short_tiles.identify) -> layout (4 fps scan) -> crops -> track -> tilecache -> words
+  span -> tiles (short_tiles.identify) -> layout (4 fps scan) -> crops -> track -> words
 """
 from __future__ import annotations
 
@@ -65,7 +68,7 @@ TRACK_SIZE = (0.55, 1.6)              # run_track: a face this size relative to 
 SEEK_IN = 0.25
 WORKER_RAM_GB, WORKER_COMMIT_GB = 0.5, 0.9     # one face-detection worker + its ffmpeg decoder
 PREP_NAME = "PREP.json"
-STEPS = ("tiles", "layout", "crops", "track", "tilecache", "words")
+STEPS = ("tiles", "layout", "crops", "track", "tilecache", "words", "speakers")
 
 
 class Refusal(Exception):
@@ -169,7 +172,38 @@ def resolve_case(arg: str) -> dict:
             "section_window": [float(v) for v in sec.get("section_window_s", [offset, offset + 1e9])],
             "speakers_words": review / "speakers_words.json",
             "short_region": (man.get("short_editor") or {}).get("region"),
-            "short_segments": (man.get("short_editor") or {}).get("source_segments") or []}
+            "short_segments": (man.get("short_editor") or {}).get("source_segments") or [],
+            "short_tiles": short_tile_rects(man),
+            # where Boyd is on screen, when the case window opens on a stretch without her (dead-bodies July 28,
+            # KWyT3gIkj_o 2026-10-12: the recording plays with only the courtroom and the witness on Zoom)
+            "identity_window": case.get("identity_window"),
+            # Nathan 2026-10-12 ("Allow speaker view"): a hearing streamed in Zoom speaker view (one camera, whoever
+            # talks) is cut the way Zoom shows it. Per-case manifest flag; never inferred.
+            "speaker_view": bool(case.get("speaker_view")),
+            "speaker_faces": case.get("speaker_faces") or {}}
+
+
+def short_tile_rects(man: dict) -> dict:
+    """{"boyd": [x, y, w, h], "defendant": [x, y, w, h]} the Short verified (manifest short_editor.tiles:
+    top = defendant, bottom = Boyd), or {}."""
+    tiles = (man.get("short_editor") or {}).get("tiles") or {}
+    if not tiles.get("ok"):
+        return {}
+    out = {}
+    for k in ("top", "bottom"):
+        t = tiles.get(k) or {}
+        if t.get("role") in ("boyd", "defendant") and all(t.get(v) is not None for v in ("x", "y", "w", "h")):
+            out[t["role"]] = [int(t["x"]), int(t["y"]), int(t["w"]), int(t["h"])]
+    return out if len(out) == 2 else {}
+
+
+def short_defendant_scores(faces: dict, rect) -> dict:
+    """identify()'s speech callback for a grid with the Short's verified defendant tile: the face inside that
+    tile is the defendant. On a three-person grid the long-form's own speaking measure over the whole hearing
+    chose the jail-camera participant (robbery 2026-10-08) where the Short had verified the courtroom tile."""
+    x, y, w, h = rect
+    return {k: (1.0 if x <= float(f[0]) + float(f[2]) / 2 <= x + w and y <= float(f[1]) + float(f[3]) / 2 <= y + h
+                else 0.0) for k, f in faces.items()}
 
 
 def probe_video(src: Path) -> dict:
@@ -250,6 +284,87 @@ def context_prompt(text: str) -> str:
     return prompt
 
 
+# large-v3 sometimes writes a whole 30 s window as lowercase run-on text with no sentence ends, and the captions then
+# cannot split at sentences or speaker turns (2026-10-08: mother 638 words, games 934 words in one run). Heard again as
+# its own clip, the same stretch comes back punctuated (games 3565-3665: 0 -> 22 sentence ends).
+RUN_ON_WORDS = 40
+
+
+def _ends(ws: list[dict]) -> int:
+    return sum(x["w"][-1:] in ".?!" for x in ws)
+
+
+def run_ons(tw: list[dict], min_words: int = RUN_ON_WORDS) -> list[tuple[int, int]]:
+    """Index ranges [i, j) of at least min_words words with no . ? ! inside (the last word may end one)."""
+    out, st = [], 0
+    for i, x in enumerate(tw):
+        if x["w"][-1:] in ".?!":
+            if i + 1 - st >= min_words:
+                out.append((st, i + 1))
+            st = i + 1
+    if len(tw) - st >= min_words:
+        out.append((st, len(tw)))
+    return out
+
+
+REPUNCTUATE_PASSES = 3
+
+
+def _widen(tw: list[dict], i: int, j: int, n: int) -> tuple[int, int]:
+    """[i, j) grown by n whole sentences on each side, so a later pass starts the clip somewhere else."""
+    for _ in range(n):
+        while i > 0:
+            i -= 1
+            if i == 0 or tw[i - 1]["w"][-1:] in ".?!":
+                break
+        while j < len(tw):
+            j += 1
+            if tw[j - 1]["w"][-1:] in ".?!":
+                break
+    return i, j
+
+
+def repunctuate(model, wav: Path, tw: list[dict], t0: float, prompt: str) -> tuple[list[dict], list[tuple]]:
+    """Re-hear each run-on stretch as its own clip; keep the new words only when they carry more sentence ends and
+    about the same number of words (a re-hearing that drops or invents speech is not kept). A stretch still run-on
+    after a pass is heard again with one more sentence of context on each side (games 2026-10-08: one pass left
+    3565-3610 lowercase)."""
+    from faster_whisper import decode_audio
+    audio, redone = None, []
+    for k in range(REPUNCTUATE_PASSES):
+        found = run_ons(tw)
+        if not found:
+            break
+        audio = decode_audio(str(wav), sampling_rate=16000) if audio is None else audio
+        tw, done = _repunctuate_pass(model, audio, tw, t0, prompt, found, k)
+        redone += done
+    return tw, sorted(redone)
+
+
+def _repunctuate_pass(model, audio, tw, t0, prompt, found, widen):
+    redone = []
+    for i, j in reversed(found):
+        i, j = _widen(tw, i, j, widen)
+        a, b = max(t0, tw[i]["t"] - 0.3), tw[j - 1]["e"] + 0.3
+        clip = audio[int((a - t0) * 16000): int((b - t0) * 16000)]
+        segs, _ = model.transcribe(clip, word_timestamps=True, beam_size=5, initial_prompt=prompt,
+                                   condition_on_previous_text=False)
+        try:
+            new = [{"t": round(float(w_.start) + a, 3), "e": round(float(w_.end) + a, 3), "w": w_.word.strip(),
+                    "p": round(float(w_.probability), 3)} for sg in segs for w_ in sg.words]
+        except IndexError:
+            # faster-whisper's word aligner can fail on a segment with no text tokens (bunny w2TCZ6P6Y0s
+            # 2026-10-12, find_alignment IndexError); this pass only improves punctuation, so keep the old words
+            continue
+        new = [x for x in new if x["t"] < b]
+        old = tw[i:j]
+        if new and _ends(new) > _ends(old) and 0.8 <= len(new) / len(old) <= 1.25:
+            tw = tw[:i] + new + tw[j:]
+            redone.append((a, b, _ends(old), _ends(new)))
+    tw.sort(key=lambda x: x["t"])
+    return tw, list(reversed(redone))
+
+
 # ------------------------------------------------------------------ layout scan
 def decode_gray(src: Path, t0_file: float, dur: float, fps: float | None, size=(TW, TH)) -> np.ndarray:
     vf = (f"fps={fps}," if fps else "") + f"scale={size[0]}:{size[1]}:flags=area,format=gray"
@@ -257,6 +372,89 @@ def decode_gray(src: Path, t0_file: float, dur: float, fps: float | None, size=(
                           "-vf", vf, "-f", "rawvideo", "-"], capture_output=True).stdout
     n = len(out) // (size[0] * size[1])
     return np.frombuffer(out[: n * size[0] * size[1]], np.uint8).reshape(n, size[1], size[0])
+
+
+def probe_times(ts: np.ndarray, fr: np.ndarray, cw, grid: bool = False) -> tuple[list[float], np.ndarray]:
+    """identify() probe times across the case window and the frames ruled out. The Zoom 2-up rules out the
+    full court camera (the band above the tiles lights up) and a 2-up with one camera black. A grid (three
+    or more tiles, no letterbox band - robbery ZoWTH78M-RE:7327, 2026-10-08) only rules out black frames:
+    identify() then measures the grid itself and verifies Boyd's face, exactly as the Short does."""
+    black = fr.reshape(len(fr), -1).mean(1) < 8
+    if grid:
+        bad = black
+    else:
+        mid = fr[:, int(0.28 * TH):int(0.72 * TH)]
+        half_off = [((h_ < BLACK_LEVEL).reshape(len(fr), -1).mean(1) >= BLACK_FRAC) for h_ in
+                    (mid[:, :, :TW // 2], mid[:, :, TW // 2:])]
+        bad = fullcam_flags(fr, band_rows(None)) | black | half_off[0] | half_off[1]
+    probes = []
+    for k in range(N_PROBES):
+        want = cw[0] + (cw[1] - cw[0]) * (k + 0.5) / N_PROBES
+        ok_i = np.where(~bad & (np.abs(ts - want) <= 15))[0]
+        if len(ok_i):
+            probes.append(round(float(ts[ok_i[np.argmin(np.abs(ts[ok_i] - want))]]), 2))
+    return sorted(set(probes)), bad
+
+
+def tile_kind(res) -> tuple[str | None, str | None]:
+    """("2up" | "grid", None) for an identify() result the long-form can use, else (None, the refusal). A grid is
+    accepted when identify() verified Boyd's tile by face and chose the defendant's tile, as the Short pipeline
+    does; the other tiles are ignored. Anything else - an unverified Boyd, one camera - is refused."""
+    if not res.ok:
+        return None, res.refusal
+    n = len(res.tiles)
+    if n == 2:
+        return "2up", None
+    if n >= 3 and str(res.layout).startswith("grid") and res.boyd is not None and res.defendant is not None:
+        return "grid", None
+    return None, f"not a Zoom 2-up or a verified grid: {n} camera tiles ({res.layout})"
+
+
+def cache_ranges(house: Path, span, margin: float = 2.0) -> list[list[float]]:
+    """Source spans worth caching: the whole span until an edit plan exists; then the span minus the plan's
+    cuts (+- margin), merged. The renderer computes any uncached frame live, so this only trades disk for
+    speed (2026-10-08: whole-span caches were 13-25 GB per long-form and filled D:)."""
+    plan_path = Path(house) / "EDIT_PLAN.json"
+    if not plan_path.is_file():
+        return [list(span)]
+    try:
+        cuts = sorted((float(c[0]), float(c[1])) for c in json.load(open(plan_path, encoding="utf-8")).get("cuts") or [])
+    except (OSError, ValueError, TypeError, IndexError):
+        return [list(span)]
+    out, at = [], float(span[0])
+    for a, b in cuts:
+        if b <= at or a >= span[1]:
+            continue
+        if a - margin > at:
+            out.append([at, min(float(span[1]), a + margin)])
+        at = max(at, b - margin)
+    if at < span[1]:
+        out.append([at, float(span[1])])
+    return [r for r in out if r[1] - r[0] > 0.05] or [list(span)]
+
+
+SPEAKER_GAP_S = 5.0
+
+
+def covers(rng, span) -> bool:
+    """The Short's speakers_words.json range covers the span within SPEAKER_GAP_S at each end."""
+    return bool(rng) and rng[0] <= span[0] + SPEAKER_GAP_S and rng[1] >= span[1] - SPEAKER_GAP_S
+
+
+def attribute_span(src: Path, off: float, words: list[dict], span, faces: dict) -> tuple[list[dict], dict]:
+    """diarize.attribute_words over the whole span on large-v3's words (the pipeline's own attribution: voices
+    tied to the identified faces, lips where no speech window covers a word). Returns (evidence rows in
+    speakers_words.json's format, the attribution record)."""
+    from types import SimpleNamespace
+
+    from boydclips import diarize
+    ws = [SimpleNamespace(t=float(x["t"]), e=float(x["e"]), w=str(x["w"]), aligned=True, measured=True,
+                          sent_end=str(x["w"]).rstrip().endswith((".", "?", "!")), turn_hint=False)
+          for x in sorted(words, key=lambda x: x["t"])]
+    idx = [i for i, x in enumerate(ws) if span[0] <= x.t <= span[1]]
+    att = diarize.attribute_words(src, off, ws, idx, (float(span[0]), float(span[1])),
+                                  tuple(faces["boyd"]), tuple(faces["defendant"]))
+    return att.evidence, att.as_dict()
 
 
 def band_rows(tile_top: float | None) -> tuple[int, int]:
@@ -427,41 +625,133 @@ def neighbour_limits(frames, crop, prior, breaks) -> tuple[list[float], dict]:
 
 
 # ------------------------------------------------------------------ track (house_longform.run_track, parallel)
-_DET = None
+_DET = {}
+# Measured 2026-10-10 (out/team-2026-10-07/fast-track.md): the YuNet pass on a 1920x1080 upscale of each crop is ~99 % of
+# the track step. The old settings were every 2nd frame (15 samples/s) at full 1920x1080; the defaults below sample
+# every 6th frame (5/s; run_track interpolates between samples, then the 1 s median) at 0.5 scale.
+TRACK_STEP = 6                        # frames between face samples (30 fps source): 2 = the old 15/s
+TRACK_DET_SCALE = 1.0                 # detector input = crop upscaled to (W, H) x this; 1.0 = the old full size
 
 
-def _detector():
-    global _DET
-    if _DET is None:
+TRACK_ROI = True                      # search a window around the last face (whole frame on a miss and every few seconds)
+ROI_PAD, ROI_QUANT, ROI_FULL_EVERY = 1.0, 64, 15   # window = face +-1 face size; shapes in 64 px steps; whole frame every 15th sample
+
+
+_CV_THREADS = 1                       # OpenCV threads per detection worker; run_track sets it through the pool initializer
+
+
+def cv_threads_for(workers: int) -> int:
+    """OpenCV threads for each of `workers` detection processes: the cores auto_workers leaves free, shared out, at
+    most 8. When memory caps the pool at 1-2 workers, one thread each left most of the CPU idle (2026-10-12 Henson
+    pilot: 1 worker, 1156 s for a 741 s span, CPU ~50 %). Measured on real 8QtrkTf2HIY crops (1920x1080 YuNet):
+    1 thread 182 ms, 4 threads 93 ms, 8 threads 58 ms per detect, and the faces are bit-identical at 1, 4 and 8."""
+    return max(1, min(8, ((os.cpu_count() or 8) - 4) // max(1, int(workers))))
+
+
+def _init_worker(threads: int = 1):
+    global _CV_THREADS
+    _CV_THREADS = max(1, int(threads))
+
+
+def _detector(scale: float = 1.0):
+    """One YuNet per worker and input scale (identical to identity.faces_in(img, 0.6) at scale 1.0)."""
+    key = round(float(scale), 4)
+    if key not in _DET:
         import cv2
         import identity
-        cv2.setNumThreads(1)
-        # identical to identity.faces_in(img, 0.6) on a 1920x1080 image, built once per worker
-        _DET = cv2.FaceDetectorYN.create(identity.YUNET, "", (W, H), 0.6, 0.3, 5000)
-    return _DET
+        cv2.setNumThreads(_CV_THREADS)
+        _DET[key] = cv2.FaceDetectorYN.create(identity.YUNET, "", (int(round(W * key)), int(round(H * key))), 0.6, 0.3, 5000)
+    return _DET[key]
+
+
+def sample_frames(tnf: int, step: int) -> list[int]:
+    """Frame numbers that get a face search: 0, step, 2*step ... below tnf."""
+    return list(range(0, int(tnf), max(1, int(step))))
+
+
+def interp_track(samples: np.ndarray, tnf: int, window: int = 15) -> np.ndarray:
+    """(tnf, 4) boxes from sparse samples (NaN rows = no sample): linear interpolation to every frame, then the 1 s
+    running median the renderer's face-follow expects (+-window frames)."""
+    a = np.array(samples, np.float32)
+    idx = np.where(~np.isnan(a[:, 0]))[0]
+    for j in range(4):
+        a[:, j] = np.interp(np.arange(tnf), idx, a[idx, j])
+    return np.array([np.median(a[max(0, n - window):n + window + 1], 0) for n in range(tnf)], np.float32)
+
+
+def roi_window(box, pad: float = ROI_PAD, quant: int = ROI_QUANT):
+    """Window (x0, y0, x1, y1) in the 1920x1080 crop frame around a face box: pad x the face's width/height each side,
+    sizes rounded up to `quant` pixels (few distinct detector shapes), clamped to the frame."""
+    x, y, w, h = box[:4]
+    cx, cy = x + w / 2, y + h / 2
+    ww = min(W, max(quant, int(-(-(2 * pad + 1) * w // quant) * quant)))
+    wh = min(H, max(quant, int(-(-(2 * pad + 1) * h // quant) * quant)))
+    x0 = int(min(max(0, round(cx - ww / 2)), W - ww))
+    y0 = int(min(max(0, round(cy - wh / 2)), H - wh))
+    return x0, y0, x0 + ww, y0 + wh
+
+
+def faces_in_crop(det, fr, crop, last, scale: float, full: bool):
+    """Faces (x, y, w, h in the crop's 1920x1080 frame) in one source crop. With `last` (the previous search's best
+    face) and not `full`, only a window around it is searched at the same pixel scale as a whole-frame search; no face
+    there -> the whole frame is searched. Returns (faces, searched_whole_frame)."""
+    import cv2
+    x, y, w, h = crop
+    sub = fr[y:y + h, x:x + w]
+    fx, fy = W / w, H / h
+    if last is not None and not full:
+        x0, y0, x1, y1 = roi_window(last)
+        sx0, sy0 = int(x0 / fx), int(y0 / fy)
+        sx1, sy1 = min(w, int(-(-x1 // fx))), min(h, int(-(-y1 // fy)))
+        piece = sub[sy0:sy1, sx0:sx1]
+        pw, ph = int(round((sx1 - sx0) * fx * scale)), int(round((sy1 - sy0) * fy * scale))
+        if pw >= 64 and ph >= 64:
+            det.setInputSize((pw, ph))
+            _, r = det.detect(cv2.resize(piece, (pw, ph)))
+            if r is not None and len(r):
+                ox, oy = sx0 * fx, sy0 * fy
+                return [[float(f[0]) / scale + ox, float(f[1]) / scale + oy, float(f[2]) / scale, float(f[3]) / scale]
+                        for f in r], False
+    det.setInputSize((int(round(W * scale)), int(round(H * scale))))
+    _, r = det.detect(cv2.resize(sub, (int(round(W * scale)), int(round(H * scale)))))
+    return ([] if r is None else [[float(v) / scale for v in f[:4]] for f in r]), True
 
 
 def _detect_job(job):
-    """Faces in each crop on the even frames n0..n1 of the span (house_longform.run_track's per-frame part)."""
-    import cv2
-    src, t_file, n0, n1, crops, skip = job
-    det = _detector()
-    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-ss", f"{t_file:.4f}", "-i", str(src), "-frames:v", str(n1 - n0),
+    """Faces in each crop on every `step`-th frame n0..n1 of the span (house_longform.run_track's per-frame part)."""
+    src, t_file, n0, n1, crops, skip = job[:6]
+    step = job[6] if len(job) > 6 else 2
+    scale = job[7] if len(job) > 7 else 1.0
+    use_roi = job[8] if len(job) > 8 else False
+    det = _detector(scale)
+    # -threads 2: the same frames (md5-identical, 300 frames of 8QtrkTf2HIY) with 146 MB peak instead of 200 MB per
+    # decoder; the detector, not the decoder, is the bottleneck (0.45 s per 300 frames either way).
+    dec = subprocess.Popen(["ffmpeg", "-v", "error", "-threads", "2", "-ss", f"{t_file:.4f}", "-i", str(src),
+                            "-frames:v", str(n1 - n0),
                             "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     out = {}
+    last = {k: None for k in crops}
+    since_full = {k: 0 for k in crops}
     for n in range(n0, n1):
         raw = dec.stdout.read(SW * SH * 3)
         if len(raw) < SW * SH * 3:
             break
-        if n % 2:
+        if n % step:
             continue
         fr = np.frombuffer(raw, np.uint8).reshape(SH, SW, 3)
         row = {}
-        for k, (x, y, w, h) in crops.items():
+        for k, crop in crops.items():
             if n in skip.get(k, ()):
+                last[k] = None
                 continue
-            _, r = det.detect(cv2.resize(fr[y:y + h, x:x + w], (W, H)))
-            row[k] = [] if r is None else [[float(v) for v in f[:4]] for f in r]
+            if use_roi:
+                full = since_full[k] >= ROI_FULL_EVERY
+                faces, whole = faces_in_crop(det, fr, crop, last[k], scale, full)
+                since_full[k] = 0 if whole else since_full[k] + 1
+                last[k] = max(faces, key=lambda f: f[2]) if faces else None
+            else:
+                faces, _ = faces_in_crop(det, fr, crop, None, scale, True)
+            row[k] = faces
         out[n] = row
     dec.stdout.close()
     try:
@@ -471,10 +761,12 @@ def _detect_job(job):
     return out
 
 
-def run_track(src: Path, offset: float, span, crops, priors, limits, breaks, workers: int) -> tuple[dict, dict]:
+def run_track(src: Path, offset: float, span, crops, priors, limits, breaks, workers: int,
+              step: int = TRACK_STEP, det_scale: float = TRACK_DET_SCALE, roi: bool = TRACK_ROI) -> tuple[dict, dict]:
     tnf = int((span[1] - span[0]) * FPS)
+    samples = sample_frames(tnf, step)
     skip = {k: set() for k in crops}
-    for n in range(0, tnf, 2):          # no face search where the tile is not the person (measured layout breaks)
+    for n in samples:          # no face search where the tile is not the person (measured layout breaks)
         t = span[0] + n / FPS
         if in_spans(t, breaks["fullcam"]):
             skip["boyd"].add(n)
@@ -483,18 +775,19 @@ def run_track(src: Path, offset: float, span, crops, priors, limits, breaks, wor
             skip["boyd"].add(n)
         elif in_spans(t, breaks.get("defendant_off", [])):
             skip["defendant"].add(n)
-    block = 300
+    block = step * -(-300 // step)       # whole number of steps per block, so every block samples the same frames
     jobs = [(src, span[0] - offset + (n0 + SEEK_IN) / FPS, n0, min(tnf, n0 + block), crops,
-             {k: {n for n in v if n0 <= n < n0 + block} for k, v in skip.items()}) for n0 in range(0, tnf, block)]
+             {k: {n for n in v if n0 <= n < n0 + block} for k, v in skip.items()}, step, det_scale, roi)
+            for n0 in range(0, tnf, block)]
     cands = {}
-    with ProcessPoolExecutor(workers) as ex:
+    with ProcessPoolExecutor(workers, initializer=_init_worker, initargs=(cv_threads_for(workers),)) as ex:
         for part in ex.map(_detect_job, jobs):
             cands.update(part)
     # the sequential choice, exactly as run_track: nearest to where they were, a face their size, inside the limits
     out = {k: np.full((tnf, 4), np.nan, np.float32) for k in crops}
     prev = {k: tuple(v) for k, v in priors.items()}
     lost = {k: 0 for k in crops}
-    for n in range(0, tnf, 2):
+    for n in samples:
         row = cands.get(n)
         if row is None:
             break
@@ -510,22 +803,21 @@ def run_track(src: Path, offset: float, span, crops, priors, limits, breaks, wor
                 prev[k] = (best[0] + best[2] / 2, best[1] + best[3] / 2, best[2])
                 lost[k] = 0
             else:
-                lost[k] += 2
+                lost[k] += step
     stats = {}
     for k in crops:
         a = out[k]
         idx = np.where(~np.isnan(a[:, 0]))[0]
         if len(idx):
-            for j in range(4):
-                a[:, j] = np.interp(np.arange(tnf), idx, a[idx, j])
+            out[k] = interp_track(a, tnf)
         else:                            # never seen: the prior box (recorded as a failure below)
             cx, cy, w = priors[k]
             a[:] = (cx - w / 2, cy - 0.6 * w, w, 1.2 * w)
-        out[k] = np.array([np.median(a[max(0, n - 15):n + 16], 0) for n in range(tnf)], np.float32)
-        gaps = np.diff(np.concatenate([[-2], idx, [tnf]])) if len(idx) else np.array([tnf])
+            out[k] = interp_track(a, tnf)
+        gaps = np.diff(np.concatenate([[-step], idx, [tnf]])) if len(idx) else np.array([tnf])
         lost_runs, run0 = [], None                       # searched and not found, 3 s or longer
         found = set(int(v) for v in idx)
-        for n in list(range(0, tnf, 2)) + [tnf]:
+        for n in samples + [tnf]:
             miss = n < tnf and n not in found and n not in skip[k]
             if miss and run0 is None:
                 run0 = n
@@ -533,8 +825,8 @@ def run_track(src: Path, offset: float, span, crops, priors, limits, breaks, wor
                 if (n - run0) / FPS >= 3.0:
                     lost_runs.append([round(span[0] + run0 / FPS, 2), round(span[0] + n / FPS, 2)])
                 run0 = None
-        stats[k] = {"detected": int(len(idx)), "of": int(len(range(0, tnf, 2))),
-                    "searched": int(len(range(0, tnf, 2)) - len(skip[k])),
+        stats[k] = {"detected": int(len(idx)), "of": int(len(samples)),
+                    "searched": int(len(samples) - len(skip[k])),
                     "longest_gap_s": round(float(gaps.max()) / FPS, 2), "lost_over_3s": lost_runs}
     return out, stats
 
@@ -561,10 +853,78 @@ def main():
     ap.add_argument("--force", nargs="*", default=None, metavar="STEP",
                     help=f"remake steps (none listed = all): {', '.join(STEPS)}")
     ap.add_argument("--workers", type=int, default=0, help="face-detection processes (0 = size from free memory)")
+    ap.add_argument("--tilecache-only", action="store_true",
+                    help="build the tile cache for the spans the edit plan keeps (run after the plan; writes TILECACHE.json)")
+    ap.add_argument("--plan", default=None, help="the EDIT_PLAN.json to cache for (default: the house folder's)")
     args = ap.parse_args()
     from boydclips import case_lock
     with case_lock.folder(Path(args.case_dir)):
+        if args.tilecache_only:
+            return tilecache_only(args)
         return _main_locked(args)
+
+
+def tilecache_only(args) -> int:
+    """The tile cache for an existing prep, limited to the spans the edit plan plays (+-2 s). Writes TILECACHE.json
+    (never PREP.json: the plan's input fingerprint covers PREP.json). Frames already cached - at any quality - are
+    kept. Without a plan the whole span is cached, as before."""
+    c = resolve_case(args.case_dir)
+    house = c["house"]
+    prep = json.load(open(house / PREP_NAME, encoding="utf-8"))
+    if prep.get("ok") is not True:
+        print(f"tilecache REFUSED - prep is not complete ({prep.get('refusal')})")
+        return 2
+    import tilecache
+    src, off, span, crops = c["source"], c["offset"], prep["span"], prep["tiles"]
+    plan = Path(args.plan) if args.plan else house / "EDIT_PLAN.json"
+    ranges = cache_ranges(plan.parent, span) if plan.is_file() and plan.name == "EDIT_PLAN.json" \
+        else cache_ranges(house, span)
+    frames = frames_of(ranges, off, span, prep["video"]["duration"])
+    missing = {who: sum(not tilecache.complete(tilecache.cache_dir(src, who, crops[who]) / f"{k:06d}.jpg")
+                        for k in frames) for who in crops}
+    rec = {"ranges": ranges, "cached_frames": len(frames), "plan": rel(plan) if plan.is_file() else None,
+           "dirs": {w: str(tilecache.cache_dir(src, w, crops[w])) for w in crops}}
+    rc = 0
+    if any(missing.values()):
+        t0 = time.time()
+        cmd = [sys.executable, str(ROOT / "research/longform_style/tilecache.py"), "--src", str(src),
+               "--offset", f"{off}", "--workers", str(args.workers or auto_workers("tile-cache"))]
+        for a_, b_ in ranges:
+            cmd += ["--span", f"{a_}", f"{b_}"]
+        for who in ("boyd", "defendant"):
+            cmd += ["--tile", who, *[str(v) for v in crops[who]]]
+        log = house / "tilecache.log"
+        # GPU first (Nathan 2026-10-12: "switch whatever can go to the gpu"): research/longform_style/tilecache_gpu.py
+        # writes the same files ~13x faster (knife case: 47 frames/s vs 3.7 with the RAM-capped CPU pool; SSIM vs the
+        # CPU tile 0.989-0.994). It needs a Python with CUDA torch (BOYD_GPU_PYTHON, default miniconda's). Whatever
+        # it leaves missing, the CPU builder below still makes.
+        gpu_py = os.environ.get("BOYD_GPU_PYTHON", r"C:\Users\natha\miniconda3\python.exe")
+        if gpu_py and os.environ.get("BOYD_TILECACHE_GPU", "1") != "0" and Path(gpu_py).is_file():
+            gcmd = [gpu_py, str(ROOT / "research/longform_style/tilecache_gpu.py")] + cmd[2:]
+            gcmd[gcmd.index("--workers") + 1] = "10"
+            with open(house / "tilecache_gpu.log", "w") as fh:
+                grc = subprocess.run(gcmd, stdout=fh, stderr=subprocess.STDOUT, cwd=str(ROOT)).returncode
+            rec.update(gpu_returncode=grc, gpu_seconds=round(time.time() - t0, 1))
+        with open(log, "w") as fh:
+            rc = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=str(ROOT),
+                                env=dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")).returncode
+        missing = {who: sum(not tilecache.complete(tilecache.cache_dir(src, who, crops[who]) / f"{k:06d}.jpg")
+                            for k in frames) for who in crops}
+        rec.update(returncode=rc, log=rel(log), seconds=round(time.time() - t0, 1))
+    rec.update(ok=rc == 0 and not any(missing.values()), missing=missing,
+               updated=time.strftime("%Y-%m-%d %H:%M:%S"))
+    (house / "TILECACHE.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    print(f"tilecache {len(ranges)} span(s), {len(frames)} frames x2, missing {missing}")
+    # an incomplete cache is not fatal: house_longform renders any uncached frame live
+    return 0
+
+
+def frames_of(ranges, off, span, duration) -> list[int]:
+    """Source frame numbers of `ranges`, inside the prep span and the file."""
+    k0 = int(round((span[0] - off) * FPS))
+    k1 = min(int(round((span[1] - off) * FPS)), int(duration * FPS))
+    return sorted({k for a_, b_ in ranges for k in range(max(k0, int(round((a_ - off) * FPS))),
+                                                         min(k1, int(round((b_ - off) * FPS))))})
 
 
 def _main_locked(args):
@@ -669,29 +1029,24 @@ def _main_locked(args):
 
     try:
         # ---- tiles: whose face is in which Zoom tile (the Short pipeline's identify, probes across the case)
+        iw = [float(v) for v in c["identity_window"]] if c.get("identity_window") else cw
         fp_tiles = {"source": rel(src), "offset": off, "case_window": cw, "span": span}
+        if iw != cw:
+            fp_tiles["identity_window"] = iw
         if fresh("tiles", fp_tiles):
             t0 = time.time()
             ts, fr = scan()
             # no probe on the full court camera, a black frame, or a 2-up whose left or right camera is off
-            mid = fr[:, int(0.28 * TH):int(0.72 * TH)]
-            half_off = [((h_ < BLACK_LEVEL).reshape(len(fr), -1).mean(1) >= BLACK_FRAC) for h_ in
-                        (mid[:, :, :TW // 2], mid[:, :, TW // 2:])]
-            band_bright = fullcam_flags(fr, band_rows(None))
-            bad = band_bright | (fr.reshape(len(fr), -1).mean(1) < 8) | half_off[0] | half_off[1]
-            probes = []
-            for k in range(N_PROBES):
-                want = cw[0] + (cw[1] - cw[0]) * (k + 0.5) / N_PROBES
-                ok_i = np.where(~bad & (np.abs(ts - want) <= 15))[0]
-                if len(ok_i):
-                    probes.append(round(float(ts[ok_i[np.argmin(np.abs(ts[ok_i] - want))]]), 2))
-            probes = sorted(set(probes))
+            probes, bad = probe_times(ts, fr, iw)
+            grid_try = False
             if len(probes) < 5:
-                # identify() needs frames of the 2-up; a bright band above the tiles on most of the case means Zoom
-                # is not showing the 2-up (a 3-tile grid, a single camera) - measured on zHchVGBX9iA:3129, 2026-09-30
+                # not the 2-up for most of the case: try it as a Zoom grid (identify() measures the tiles and
+                # verifies Boyd's face; anything it cannot verify is still refused below)
+                probes, bad = probe_times(ts, fr, iw, grid=True)
+                grid_try = True
+            if len(probes) < 5:
                 refuse("tiles", f"only {len(probes)} usable probe frames in the case: {100 * float(bad.mean()):.0f}% of "
-                                f"the span shows no 2-up (band above the tiles bright {100 * float(band_bright.mean()):.0f}%, "
-                                f"a camera black {100 * float((half_off[0] | half_off[1]).mean()):.0f}%) - not the Zoom 2-up layout")
+                                f"the span is black or not a Zoom layout - not the Zoom 2-up or grid layout")
             from boydclips import short_tiles
 
             # Who speaks to Boyd: whose lips move while the other voice speaks (diarize, ECAPA) - first over the
@@ -709,6 +1064,11 @@ def _main_locked(args):
 
             def speaking(boyd_face, faces):
                 from boydclips import diarize
+                if grid_try and c.get("short_tiles"):
+                    sc = short_defendant_scores(faces, c["short_tiles"]["defendant"])
+                    spoke.append({"from": "the Short's verified defendant tile", "tile": c["short_tiles"]["defendant"],
+                                  "scores": {str(k): v for k, v in sc.items()}})
+                    return sc
                 sc = {}
                 for reg in regions:
                     sc = diarize.speaking_scores(src, off, reg, boyd_face, faces) or {}
@@ -720,17 +1080,45 @@ def _main_locked(args):
                         break
                 return sc
 
-            res = short_tiles.identify(src, off, probes, speech_activity=speaking)
+            rec_f = house / "RECORDS.json"           # the records-verified name, when the case has one
+            try:
+                dname = json.loads(rec_f.read_text(encoding="utf-8")).get("name") if rec_f.is_file() else None
+            except (OSError, ValueError):
+                dname = None
+            res = short_tiles.identify(src, off, probes, speech_activity=speaking, defendant_name=dname)
             rec = {"ok": False, "inputs": fp_tiles, "probes": probes, "identify": res.as_dict(), "speaking": spoke,
                    "seconds": round(time.time() - t0, 1)}
             steps["tiles"] = rec
-            if not res.ok:
-                refuse("tiles", res.refusal)
-            if len(res.tiles) != 2:
-                refuse("tiles", f"not a Zoom 2-up: {len(res.tiles)} camera tiles ({res.layout})")
-            if res.defendant_face is None:
+            kind, why = tile_kind(res)
+            if kind is None and c.get("speaker_view"):
+                one = res.tiles[0] if len(res.tiles) == 1 else None
+                if one is None or int(one.get("boyd_wins", 0)) < 3:
+                    refuse("tiles", f"speaker view: Boyd not recognised on 3+ frames of the single camera ({why})")
+                sf = c.get("speaker_faces") or {}
+                tile = [one["x"], one["y"], one["w"], one["h"]]
+                cx, cy = one["x"] + one["w"] / 2, one["y"] + one["h"] / 2
+                centre = [cx - one["h"] * .15, cy - one["h"] * .25, one["h"] * .3, one["h"] * .38]
+                rec.update({"ok": True, "layout_kind": "speaker",
+                            "zoom_tiles": {"boyd": tile, "defendant": tile},
+                            "faces": {"boyd": sf.get("boyd") or (list(res.boyd_face) if res.boyd_face else centre),
+                                      "defendant": sf.get("defendant") or centre},
+                            "speaker_view": f"Boyd recognised on {one.get('boyd_wins')}/{res.frames} frames"})
+                save()
+                print(f"tiles     speaker view: one camera {tile}, Boyd on {one.get('boyd_wins')}/{res.frames} frames")
+                kind = "speaker"
+            if kind is None:
+                refuse("tiles", why)
+            if kind == "speaker":
+                pass
+            elif grid_try and kind == "2up":
+                refuse("tiles", "probes were taken off the 2-up filter but identify() found a 2-up - rerun with --force")
+            if kind == "speaker":
+                pass
+            elif res.defendant_face is None:
                 refuse("tiles", "the defendant's face could not be measured in their tile")
-            rec.update({"ok": True, "zoom_tiles": {"boyd": [res.boyd.x, res.boyd.y, res.boyd.w, res.boyd.h],
+            if kind != "speaker":
+              rec.update({"ok": True, "layout_kind": kind,
+                        "zoom_tiles": {"boyd": [res.boyd.x, res.boyd.y, res.boyd.w, res.boyd.h],
                                                    "defendant": [res.defendant.x, res.defendant.y, res.defendant.w,
                                                                  res.defendant.h]},
                         "faces": {"boyd": [round(v, 1) for v in res.boyd_face],
@@ -749,17 +1137,27 @@ def _main_locked(args):
             t0 = time.time()
             ts, fr = scan()
             rows = band_rows(min(zt["boyd"][1], zt["defendant"][1]))
-            if float(np.median(fr[:, rows[0]:rows[1], :])) > FULLCAM_BAND / 2:
+            grid = steps["tiles"].get("layout_kind") == "grid"
+            if steps["tiles"].get("layout_kind") == "speaker":
+                fc = np.ones(len(fr), dtype=bool)
+            elif grid:
+                # a grid has no letterbox band to watch for the full court camera; a camera going black is
+                # still found per tile below
+                fc = np.zeros(len(fr), dtype=bool)
+            elif float(np.median(fr[:, rows[0]:rows[1], :])) > FULLCAM_BAND / 2:
                 refuse("layout", "no dark letterbox band above the tiles for most of the span - not the Zoom 2-up layout")
-            fc = fullcam_flags(fr, rows)
+            else:
+                fc = fullcam_flags(fr, rows)
             bo = off_flags(fr, zt["boyd"]) & ~fc
             do = off_flags(fr, zt["defendant"]) & ~fc
             step = 1.0 / SCAN_FPS
-            brk = {"fullcam": refine_spans(src, off, to_spans(ts, fc, step), lambda f: fullcam_flags(f, rows), span),
+            def fcf(f):
+                return np.zeros(len(f), dtype=bool) if grid else fullcam_flags(f, rows)
+            brk = {"fullcam": refine_spans(src, off, to_spans(ts, fc, step), fcf, span),
                    "boyd_off": refine_spans(src, off, to_spans(ts, bo, step),
-                                            lambda f: off_flags(f, zt["boyd"]) & ~fullcam_flags(f, rows), span),
+                                            lambda f: off_flags(f, zt["boyd"]) & ~fcf(f), span),
                    "defendant_off": refine_spans(src, off, to_spans(ts, do, step),
-                                                 lambda f: off_flags(f, zt["defendant"]) & ~fullcam_flags(f, rows), span)}
+                                                 lambda f: off_flags(f, zt["defendant"]) & ~fcf(f), span)}
             steps["layout"] = {"ok": True, "inputs": fp_layout, **brk, "samples": int(len(fr)), "band_rows": list(rows),
                                "seconds": round(time.time() - t0, 1)}
             save()
@@ -769,12 +1167,14 @@ def _main_locked(args):
             took = "(kept)"
         print(f"layout    fullcam {brk['fullcam']} | boyd_off {brk['boyd_off']} | defendant_off {brk['defendant_off']} {took}")
         breaks_all = brk["fullcam"] + brk["boyd_off"]
+        # speaker view: the one camera IS the picture for the whole case, so crops/labels measure every frame
+        crop_skip = [] if steps["tiles"].get("layout_kind") == "speaker" else breaks_all
 
         # ---- crops: a 16:9 window on each person, clear of Zoom's border and name label
         fp_crops = {"zoom_tiles": zt, "faces": faces, "span": span, "breaks": brk}
         if fresh("crops", fp_crops):
             t0 = time.time()
-            sparse = [x for x in decode_sparse(src, off, span, SPARSE_EVERY_S) if not in_spans(x[0], breaks_all)]
+            sparse = [x for x in decode_sparse(src, off, span, SPARSE_EVERY_S) if not in_spans(x[0], crop_skip)]
             if len(sparse) < 3:
                 refuse("crops", f"only {len(sparse)} usable full-resolution frames in the span")
             crops, priors, labels, cnotes = {}, {}, {}, {}
@@ -784,7 +1184,7 @@ def _main_locked(args):
                 crops[who], labels[who] = crop, {"rect": lab, "how": how}
                 priors[who] = to_crop_frame(faces[who], crop)
                 cnotes[who] = why
-            limits, lrec = neighbour_limits(sparse, crops["defendant"], priors["defendant"], breaks_all)
+            limits, lrec = neighbour_limits(sparse, crops["defendant"], priors["defendant"], crop_skip)
             steps["crops"] = {"ok": True, "inputs": fp_crops, "crops": crops, "face_priors": priors,
                               "face_x_limits": {"defendant": limits}, "labels": labels, "notes": cnotes,
                               "neighbours": lrec, "sparse_frames": len(sparse), "seconds": round(time.time() - t0, 1)}
@@ -817,7 +1217,9 @@ def _main_locked(args):
                     "breaks": brk}
         if fresh("track", fp_track, track_file):
             t0 = time.time()
-            out, stats = run_track(src, off, span, crops, priors, limits, brk, args.workers or auto_workers())
+            # speaker view: the one camera is the picture everywhere, so faces are searched on every sample
+            tbrk = dict(brk, fullcam=[]) if steps["tiles"].get("layout_kind") == "speaker" else brk
+            out, stats = run_track(src, off, span, crops, priors, limits, tbrk, args.workers or auto_workers())
             tmp = house / "track.tmp.npz"
             np.savez(tmp, **out)
             steps["track"] = {"ok": all(s["detected"] > 0 for s in stats.values()), "inputs": fp_track,
@@ -835,39 +1237,10 @@ def _main_locked(args):
         if not st["ok"]:
             refuse("track", "a person was never found in their crop: " + json.dumps(st["stats"]))
 
-        # ---- tile cache (cleaned + upscaled crops, once)
-        import tilecache
-        k0, k1 = int(round((span[0] - off) * FPS)), min(int(round((span[1] - off) * FPS)), int(vid["duration"] * FPS))
-        missing = {who: sum(not tilecache.complete(tilecache.cache_dir(src, who, crops[who]) / f"{k:06d}.jpg")
-                            for k in range(k0, k1)) for who in crops}
-        if "tilecache" in force or any(missing.values()):
-            t0 = time.time()
-            cmd = [sys.executable, str(ROOT / "research/longform_style/tilecache.py"), "--src", str(src),
-                   "--offset", f"{off}", "--span", f"{span[0]}", f"{span[1]}",
-                   "--workers", str(args.workers or auto_workers("tile-cache"))]
-            for who in ("boyd", "defendant"):
-                cmd += ["--tile", who, *[str(v) for v in crops[who]]]
-            log = house / "tilecache.log"
-            with open(log, "w") as fh:
-                rc = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, cwd=str(ROOT),
-                                    env=dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")).returncode
-            missing = {who: sum(not tilecache.complete(tilecache.cache_dir(src, who, crops[who]) / f"{k:06d}.jpg")
-                                for k in range(k0, k1)) for who in crops}
-            steps["tilecache"] = {"ok": rc == 0 and not any(missing.values()), "returncode": rc, "frames": [k0, k1],
-                                  "missing": missing, "log": rel(log),
-                                  "dirs": {w: str(tilecache.cache_dir(src, w, crops[w])) for w in crops},
-                                  "seconds": round(time.time() - t0, 1)}
-            save()
-            took = f"[{steps['tilecache']['seconds']} s]"
-        else:
-            steps["tilecache"] = {**steps.get("tilecache", {}), "ok": True, "frames": [k0, k1], "missing": missing,
-                                  "dirs": {w: str(tilecache.cache_dir(src, w, crops[w])) for w in crops}}
-            save()
-            took = "(kept: every frame already cached)"
-        tc = steps["tilecache"]
-        print(f"tilecache frames {k0}-{k1} x2, missing {tc['missing']} {took}")
-        if not tc["ok"]:
-            refuse("tilecache", f"tilecache.py rc {tc.get('returncode')}, missing {tc['missing']} (see {tc.get('log')})")
+        # ---- tile cache: AFTER the edit plan (house.render_cmds runs `house_prep.py DIR --tilecache-only`), so a
+        # first long-form caches only what the plan plays (2026-10-08: whole-hearing caches were 13-25 GB and
+        # filled D:). Frames still uncached are rendered live by house_longform.
+        print("tilecache deferred: runs after the edit plan (house render stage, --tilecache-only)")
 
         # ---- words: large-v3 with the case's context
         if not c["case_file"]:
@@ -878,19 +1251,37 @@ def _main_locked(args):
         pf["context_prompt"] = prompt
         save()
         words_file = house / "words_large.json"
+        # large-v3 on the GPU when there is one (float16): on this PC's RTX 5080 a 30-minute span took tens of
+        # minutes on the CPU in int8 while the GPU sat at 4% (2026-10-12, Henson pilot prep). CPU int8 stays the
+        # fallback when no CUDA device is visible.
+        try:
+            import ctranslate2
+            whisper_gpu = ctranslate2.get_cuda_device_count() > 0
+        except Exception:  # noqa: BLE001 - no CUDA runtime: CPU
+            whisper_gpu = False
+        whisper_compute = "float16" if whisper_gpu else "int8"
         fp_words = {"source": rel(src), "span": span, "context_prompt": prompt, "model": "large-v3",
-                    "compute_type": "int8", "beam_size": 5}
+                    "compute_type": whisper_compute, "beam_size": 5, "condition_on_previous_text": False,
+                    "repunctuate": [RUN_ON_WORDS, REPUNCTUATE_PASSES]}
         if fresh("words", fp_words, words_file):
             t0 = time.time()
             from faster_whisper import WhisperModel
             wav = house / "_span.wav"
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{span[0] - off:.3f}", "-t",
                             f"{span[1] - span[0]:.3f}", "-i", str(src), "-ac", "1", "-ar", "16000", str(wav)], check=True)
-            model = WhisperModel("large-v3", device="cpu", compute_type="int8",
-                                 cpu_threads=max(4, min(8, (os.cpu_count() or 8) // 3)))
-            segs, info = model.transcribe(str(wav), word_timestamps=True, beam_size=5, initial_prompt=prompt)
+            if whisper_gpu:
+                model = WhisperModel("large-v3", device="cuda", compute_type="float16")
+            else:
+                model = WhisperModel("large-v3", device="cpu", compute_type="int8",
+                                     cpu_threads=max(4, min(8, (os.cpu_count() or 8) // 3)))
+            segs, info = model.transcribe(str(wav), word_timestamps=True, beam_size=5, initial_prompt=prompt,
+                                          condition_on_previous_text=False)
             tw = [{"t": round(float(w_.start) + span[0], 3), "e": round(float(w_.end) + span[0], 3),
                    "w": w_.word.strip(), "p": round(float(w_.probability), 3)} for sg in segs for w_ in sg.words]
+            tw, redone = repunctuate(model, wav, tw, span[0], prompt)
+            if redone:
+                print(f"words     re-heard {len(redone)} unpunctuated stretch(es): "
+                      + ", ".join(f"{a:.0f}-{b:.0f} ({n0}->{n1} sentence ends)" for a, b, n0, n1 in redone))
             tmp = house / "words_large.tmp.json"
             json.dump(tw, open(tmp, "w"))
             wav.unlink()
@@ -908,6 +1299,31 @@ def _main_locked(args):
               f"{took}; prompt {len(prompt)} chars")
         if not wr["ok"]:
             refuse("words", "large-v3 returned no words")
+
+        # ---- speakers: the Short's speakers_words.json covers only the Short's region; past it house_longform
+        # labelled every word Boyd (mother 2026-10-08, rebuilt by hand). When the span runs more than SPEAKER_GAP_S
+        # past it, the pipeline's own diarize.attribute_words labels the whole span's large-v3 words.
+        if not covers(sw_rng, span):
+            sp_file = house / "speakers_words.json"
+            fp_sp = {"words": steps["words"]["inputs"], "span": span, "faces": faces, "short_range": sw_rng}
+            if fresh("speakers", fp_sp, sp_file):
+                t0 = time.time()
+                ev, record = attribute_span(src, off, json.load(open(words_file, encoding="utf-8")), span, faces)
+                tmp = house / "speakers_words.tmp.json"
+                tmp.write_text(json.dumps(ev, indent=0), encoding="utf-8")
+                steps["speakers"] = {"ok": bool(ev), "inputs": fp_sp, "count": len(ev), "record": record,
+                                     "seconds": round(time.time() - t0, 1)}
+                save()
+                tmp.replace(sp_file)
+            rng = [min(x["t"] for x in json.load(open(sp_file, encoding="utf-8"))),
+                   max(x["e"] for x in json.load(open(sp_file, encoding="utf-8")))]
+            prep.update(speakers_words=rel(sp_file), speakers_words_range=rng,
+                        speakers_words_short=rel(c["speakers_words"]))
+            prep["plan_fields"]["speakers_words"] = rel(sp_file)
+            prep["notes"] = [x for x in prep.get("notes", []) if not x.startswith("speakers_words.json covers")]
+            save()
+            print(f"speakers  the whole span {rng[0]:.1f}-{rng[1]:.1f} labelled by diarize.attribute_words "
+                  f"(the Short's labels covered {sw_rng[0]:.1f}-{sw_rng[1]:.1f})")
     except Refusal as exc:
         step = next((s for s in STEPS if f"--force {s}" in str(exc)), "prep")
         refuse(step, str(exc))

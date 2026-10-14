@@ -18,6 +18,22 @@ take is fingerprinted by its bytes. The TTS narration is the only paid asset: it
 vo_intro.<stamp>.mp3 and the word times are always remade with a new take. A TTS narration made before fingerprints is
 adopted only when its own transcription (vo_words.json) matches the script. The footage assets (background clip,
 stills) are cheap and are simply remade from the source.
+
+The flow intro (config house.joins "flow", the default; Nathan approved it 2026-10-12: "okay and yeah it looks
+better", prototype thumbfirst/intro_fast/): the pauses at the narration's sentence ends are tightened to TIGHT_GAP at
+normal speed, every word kept (vo_tight.wav + vo_words_tight.json, cached by the take's sha); the narration starts PRE
+s before the picture (up to house_joins.PICTURE_LEAD; the finish plays it under the sting's tail) - later when the
+second scene's word comes so early that the live scene would be shorter than LIVE_MIN (at most 1.6 s after the
+picture, where the old intro started it) - and the intro ends TAIL s after its last word with
+no fade to black (the finish dissolves it into the body); the court tag eases out before the freeze, and the freeze
+dissolves into the desk over 0.25 s. casefile_intro.json records the audio pre-roll and the narration's times for the
+finish (tools/house_joins.py). house.joins "concat" renders the intro exactly as before.
+
+A "broll" scene (Nathan 2026-10-12, from the approved stolen-car revision: "use relevant, licensed B-roll timed to what
+the narrator is describing when the existing picture would linger too long ... Label illustrative footage
+appropriately") fills the picture with one asset of config/broll_library.json: a photo with a slow eased push, or a
+video from its src at 1x (holding its last frame at most intro_scenes.BROLL_HOLD_S), the library's grade applied and
+the ILLUSTRATIVE IMAGERY label always drawn. It dissolves in over 0.25 s; the next scene's own transition takes it out.
 """
 import argparse
 import hashlib
@@ -42,6 +58,9 @@ import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 PLAN = json.load(open(_PLAN_PATH, encoding="utf-8"))
+if PLAN.get("opening"):
+    print("case-file intro omitted: this plan chose its opening for the story")
+    sys.exit(0)
 IN = PLAN["intro"]
 REPO = _P(__file__).resolve().parents[1]
 os.chdir(_PLAN_PATH.parent)                               # every asset below is read / written in the case's house/
@@ -49,24 +68,47 @@ sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "src"))
 from boydclips.house import brand_assets  # noqa: E402
 from house_trim import soft  # noqa: E402
+import house_joins  # noqa: E402
+from house_intro_layout import (checked_box, box_center, prior_box, near_reference, reviewed_box,
+                                freeze_frame_time, zoom_limit, transformed_brackets, age_label,
+                                mugshot_caption, side_layout, fit_sides)
+
+try:                                                      # how the finish joins the parts (config house.joins)
+    JOINS = house_joins.mode()
+except ValueError as _exc:
+    sys.exit(f"house_intro: {_exc}")
+FLOW = JOINS == "flow"
+PRE = 0.0                       # narration before the picture (1x s); flow: set by _prep (_flow_pre), concat: 0
+APRE = 0.0                      # the audio's pre-roll: max(0, PRE)
+LIVE_MIN = 2.4                  # flow: the live scene's least length (its date ends 1.55 s in, the court tag reads ~1.5 s)
+TAIL = 0.95                     # flow: the picture ends this long after the last narrated word
+_LEAD = {"freeze": -0.2, "paper": -0.3, "replay": -0.15, "broll": -0.15}   # how far before its word a scene lands
+TIGHT_GAP = 0.28                # flow: a sentence-end pause in the narration, at most (1x s)
+VO_FILE, WORDS_FILE = ("vo_tight.wav", "vo_words_tight.json") if FLOW else ("vo_intro.mp3", "vo_words.json")
 
 try:                                                      # every sound effect and the music bed must be there
     SFX = brand_assets()["sfx"]
 except Exception as _exc:  # noqa: BLE001 - named and fatal: the intro never renders without its sound
     sys.exit(f"house_intro: {type(_exc).__name__}: {_exc}")
-VOICE_ID = IN.get("voice_id", "cjVigY5qzO86Huf0OWal")   # ElevenLabs "Eric" (Nathan 2026-10-01: "the regular v4 voice ... better")
+# ElevenLabs "True - Crime & Horror Narrator" at 1.2x (Nathan 2026-10-12, after four samples: "i like the 1st true
+# crime one but at 1.2x speed"; it replaced "Eric", cjVigY5qzO86Huf0OWal, his 2026-10-01 pick). The finish already
+# plays the intro at INTRO_SPEED 1.12 (tools/house_longform.py), so the take is made at 1.07: 1.07 x 1.12 = 1.2.
+VOICE_ID = IN.get("voice_id", "tZssYepgGaQmegsMEXjK")
 VO_MODEL = "eleven_v4"                                    # one take, as the nurse intro was made (2026-09-29)
-VO_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2}
+VO_SETTINGS = {"stability": 0.5, "similarity_boost": 0.8, "style": 0.2, "speed": 1.07}
 ASSETS = _P("intro_assets.json")
 
 # ---- the scenes (Nathan 2026-10-03: "is that still a template?? id want it to make it"): the editor composes the
 # intro from pieces, each landing on a word of the narration (rules shared with the planner: tools/intro_scenes.py)
 from intro_scenes import problems as scene_problems, scenes_of  # noqa: E402
+from intro_scenes import BROLL_HOLD_S, BROLL_LABEL, broll_clip, broll_library  # noqa: E402
 
 _bad = scene_problems(scenes_of(IN), PLAN.get("span"),
                       {"defendant": PLAN.get("defendant_off") or [], "boyd": PLAN.get("boyd_off") or []})
 if _bad:
     sys.exit("house_intro: the intro scenes cannot be played: " + "; ".join(_bad))
+# the licensed B-roll catalog, read only when a broll scene needs it (scene_problems checked every asset it names)
+BROLL_LIB = broll_library() if any(x.get("kind") == "broll" for x in scenes_of(IN)) else {}
 CARD = list(IN["card"])                                   # [lead-in line, big line, line under it]
 
 
@@ -110,6 +152,13 @@ def _tts(rec, save, vo):
                   f"for {len(IN['vo_script'])} characters of vo_script - that spends credits. Rerun with "
                   "--approve-voice once the spend is approved.")
             sys.exit(4)
+        # the narration brief's checks before any spend (src/boydclips/narration_brief.py; Nathan 2026-10-12 on the
+        # pilot narration: "its not intelligent at all"): a script that fails them is never voiced
+        from boydclips.narration_brief import lint as _narration_lint
+        _bad, _ = _narration_lint(IN["vo_script"], card=IN.get("card") or [], sheet=IN.get("record_sheet"))
+        if _bad:
+            print("narration: NOT voiced - the script fails the narration brief:\n  " + "\n  ".join(_bad))
+            sys.exit(4)
         import urllib.request
         print(f"narration: {why} -> ElevenLabs, {len(IN['vo_script'])} characters (approved with --approve-voice)")
         key = open(os.path.expanduser("~/.claude/secrets/elevenlabs_api_key")).read().strip()
@@ -124,6 +173,45 @@ def _tts(rec, save, vo):
         vo.write_bytes(audio)
         rec["vo_intro.mp3"] = {"fp": fp_vo, "made": time.strftime("%Y-%m-%d %H:%M"), "chars": len(IN["vo_script"])}
         save()
+
+
+def _flow_pre(words) -> float:
+    """The narration's lead over the picture: house_joins.PICTURE_LEAD (as approved 2026-10-12), less when the second
+    scene's word is spoken so early that the live scene (date, court tag) would be shorter than LIVE_MIN - down to
+    -1.6 s, the narration starting 1.6 s after the picture as the old intro did."""
+    sc = scenes_of(IN)
+    if len(sc) < 2 or not sc[1].get("at"):
+        return house_joins.PICTURE_LEAD
+    k = str(sc[1]["at"]).lower().strip(".,")
+    nums = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "            "seventeen eighteen nineteen twenty".split()
+    for x in words:
+        h = str(x[0]).lower().strip(".,")
+        if h == k or (h.isdigit() and int(h) < len(nums) and nums[int(h)] == k):
+            return round(min(house_joins.PICTURE_LEAD, max(-1.6, float(x[1]) + _LEAD.get(sc[1]["kind"], 0.0) - LIVE_MIN)), 3)
+    return house_joins.PICTURE_LEAD                      # the scene's word is missing: the scene check below says so
+
+
+def _defendant_face(faces, src_t):
+    """A plausible detection close to the measured defendant reference; otherwise hold."""
+    import numpy as _n
+    if not faces:
+        return None
+    prior = PLAN.get("face_priors", {}).get("defendant")
+    ref = prior_box(prior) if prior else None
+    try:
+        tr = _n.load(_P("track.npz"))["defendant"]
+        k = int(round((src_t - PLAN["span"][0]) * 30))
+        tracked = checked_box([float(v) for v in tr[min(max(k, 0), len(tr) - 1)]])
+        if ref is None or near_reference(tracked, ref):
+            ref = tracked
+    except (OSError, KeyError, IndexError, ValueError):
+        pass
+    if ref is None:
+        return None
+    candidates = [f for f in faces if near_reference([float(v) for v in f[:4]], ref)]
+    rx, ry = box_center(ref)
+    return min(candidates, key=lambda f: (f[0] + f[2] / 2 - rx) ** 2 + (f[1] + f[3] / 2 - ry) ** 2,
+               default=None)
 
 
 def _prep():
@@ -166,16 +254,42 @@ def _prep():
         json.dump(words, open("vo_words.json", "w"))
         rec["vo_words.json"] = {"fp": _file_sha(vo)}
         save()
-    vo_len = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                   "vo_intro.mp3"], capture_output=True, text=True, check=True).stdout)
-    dur = round(1.6 + vo_len + 1.4, 2)
+    if FLOW:
+        # ---- the flow take: sentence-end pauses tightened to TIGHT_GAP, every word kept (house_joins.tighten_pauses),
+        # remade whenever the take, its word times or the gap change
+        fp_t = _fp({"take": _file_sha(vo), "words": _file_sha("vo_words.json"), "gap": TIGHT_GAP, "sr": 44100})
+        # the made files are fingerprinted too: a synced intro_assets.json must never vouch for another take's copy
+        made_ = (lambda: _fp([_file_sha(VO_FILE), _file_sha(WORDS_FILE)])
+                 if _P(VO_FILE).exists() and _P(WORDS_FILE).exists() else None)
+        if made_() is None or rec.get(VO_FILE, {}).get("fp") != fp_t or rec.get(VO_FILE, {}).get("made") != made_():
+            x_ = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", "vo_intro.mp3", "-ac", "1", "-ar",
+                                               "44100", "-f", "f32le", "-"], capture_output=True, check=True).stdout,
+                               np.float32)
+            y_, nw_, rep_ = house_joins.tighten_pauses(x_, 44100, json.load(open("vo_words.json")), TIGHT_GAP)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", "44100", "-ac", "1", "-i", "-",
+                            "-c:a", "pcm_s16le", VO_FILE], input=np.clip(y_, -1, 1).astype(np.float32).tobytes(),
+                           check=True)
+            json.dump(nw_, open(WORDS_FILE, "w"))
+            rec[VO_FILE] = {"fp": fp_t, "made": made_(), "len_s": [round(len(x_) / 44100, 3), round(len(y_) / 44100, 3)],
+                            **rep_}
+            save()
+            print(f"narration: pauses tightened to {TIGHT_GAP} s, {len(x_) / 44100:.2f} s -> {len(y_) / 44100:.2f} s")
+        global PRE, APRE
+        wt_ = json.load(open(WORDS_FILE))
+        PRE = _flow_pre(wt_)
+        APRE = max(0.0, PRE)
+        dur = round(-PRE + max(w_[2] for w_ in wt_) + TAIL, 2)
+    else:
+        vo_len = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                       "vo_intro.mp3"], capture_output=True, text=True, check=True).stdout)
+        dur = round(1.6 + vo_len + 1.4, 2)
     # ---- the footage (cheap): remade whenever what it is cut from changes
     a, b = IN["bg_span"]
     t_bg = max(b - a, dur + 1)
-    fp_bg = _fp({"src": PLAN["source"], "offset": off, "tile": [x, y, w_, h_], "a": a, "t": t_bg})
+    fp_bg = _fp({"src": PLAN["source"], "offset": off, "tile": [x, y, w_, h_], "a": a, "t": t_bg, "fps": 30})
     if not _P("bgclip.mp4").exists() or rec.get("bgclip.mp4", {}).get("fp") != fp_bg:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{a - off}", "-t", f"{t_bg}", "-i", src,
-                        "-vf", f"crop={w_}:{h_}:{x}:{y},scale=1920:1080:flags=lanczos,unsharp=5:5:0.6", "-an",
+                        "-vf", f"crop={w_}:{h_}:{x}:{y},scale=1920:1080:flags=lanczos,unsharp=5:5:0.6,fps=30", "-an",
                         "-c:v", "libx264", "-crf", "16", "bgclip.mp4"], check=True)
         rec["bgclip.mp4"] = {"fp": fp_bg}
         save()
@@ -207,9 +321,8 @@ def _prep():
     faces = faces_in(np_.frombuffer(raw, np_.uint8).reshape(1080, 1920, 3), 0.5)
     lim = PLAN.get("face_x_limits", {}).get("defendant", [0, 1920])
     faces = [f_ for f_ in faces if lim[0] <= f_[0] + f_[2] / 2 <= lim[1]]
-    if faces:
-        fx = max(faces, key=lambda f_: f_[2] * f_[3])
-    else:
+    fx = _defendant_face(faces, a + 1.6) if faces else None
+    if fx is None:
         # no face at the freeze frame: the measured track (house_prep, same 1920x1080 crop frame), never a constant
         # box that can land on an empty podium or the lawyer
         try:
@@ -232,12 +345,51 @@ def _prep():
     cy_ = min(max(0, face[1] - int(fw_ * 0.45)), 1080 - ch_)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1.6", "-i", "bgclip.mp4", "-frames:v", "1", "-vf",
                     f"crop={fw_}:{ch_}:{cx_}:{cy_},scale=520:-1", "still_face.jpg"], check=True)
-    return dur, face
+    if MUG_SRC is not None:                              # the real booking photo, framed on his face like the still
+        _face_crop(Image.open(MUG_SRC).convert("RGB"), 520, int(520 * 1.15)).save(MUG_FILE, quality=95)
+    return dur, tuple(float(v) for v in fx[:4])
 
 
-DUR, FACE = _prep()
+# ---- the mugshot (Nathan 2026-10-12 on the Henson pilot: "yeah mug shot in the intro also ... i was expecting the
+# motion graphic paper you made with his mug shot"): intro "mugshot" = a booking photo (path absolute or relative to
+# the plan's folder). It fills the desk's photo slot and pops beside the frozen face as the voice says the name. A plan
+# without it keeps the hearing close-up in the slot and no pop, exactly as before.
+MUG_FILE = "mugshot_face.jpg"
+MUG_SRC = None
+if IN.get("mugshot"):
+    MUG_SRC = _P(IN["mugshot"]) if _P(IN["mugshot"]).is_absolute() else _PLAN_PATH.parent / IN["mugshot"]
+    if not MUG_SRC.is_file():
+        sys.exit(f"house_intro: intro.mugshot {MUG_SRC} is missing")
+
+
+def _face_crop(m, w, h, face_frac=0.42, eye_line=0.42):
+    """A w x h crop of a booking photo with the face centred left-right, its centre at eye_line of the height and the
+    face about face_frac of the height (as tools/house_cards.face_crop frames the outcome card's photo); a plain
+    centre crop when no face is found."""
+    from identity import faces_in
+    a = np.asarray(m)[:, :, ::-1].copy()
+    faces = faces_in(a, 0.6)
+    if not faces:
+        print(f"mugshot: no face found in {MUG_SRC.name}; centre crop")
+        s = max(w / m.width, h / m.height)
+        r = m.resize((int(m.width * s) + 1, int(m.height * s) + 1), Image.LANCZOS)
+        return r.crop(((r.width - w) // 2, (r.height - h) // 2, (r.width - w) // 2 + w, (r.height - h) // 2 + h))
+    fx, fy, fw, fh = (float(v) for v in max(faces, key=lambda f: f[2] * f[3])[:4])
+    ch = min(m.height, fh / face_frac)
+    cw = ch * w / h
+    if cw > m.width:
+        cw = m.width
+        ch = cw * h / w
+    cx, cy = fx + fw / 2, fy + fh / 2
+    x0 = min(max(0.0, cx - cw / 2), m.width - cw)
+    y0 = min(max(0.0, cy - eye_line * ch), m.height - ch)
+    return m.crop((round(x0), round(y0), round(x0 + cw), round(y0 + ch))).resize((w, h), Image.LANCZOS)
+
+
+DUR, FACE_BOX = _prep()
+FACE = box_center(FACE_BOX)
 W, H, FPS, SR = 1920, 1080, 30, 48000
-VO = 1.6
+VO = -PRE if FLOW else 1.6                                # picture time the narration's take starts at
 ROOT = str(REPO).replace("\\", "/") + "/"
 ANTON = ROOT + "assets/fonts/Anton-Regular.ttf"
 MONO, MONOB = "C:/Windows/Fonts/consola.ttf", "C:/Windows/Fonts/consolab.ttf"
@@ -251,7 +403,7 @@ def F(p, s):
     return _F.setdefault((p, s), ImageFont.truetype(p, s))
 
 
-WD = json.load(open("vo_words.json"))
+WD = json.load(open(WORDS_FILE))
 w = {}
 _NUMW = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "         "seventeen eighteen nineteen twenty".split()
 for x in WD:
@@ -262,7 +414,6 @@ for x in WD:
     if _k.isdigit() and int(_k) < len(_NUMW):
         w.setdefault(_NUMW[int(_k)], VO + x[1])
 SCENES = scenes_of(IN)
-_LEAD = {"freeze": -0.2, "paper": -0.3, "replay": -0.15}   # how far before its word a scene lands
 
 
 def _start(sc_):
@@ -290,31 +441,39 @@ for _i in range(1, len(STARTS)):
 EFF = [st - 0.3 if x["kind"] == "desk" else st for x, st in zip(SCENES, STARTS)]
 
 T = {x["kind"]: st for x, st in zip(SCENES, STARTS) if x["kind"] in ("freeze", "desk", "paper", "card")}
-# the freeze lands on a narration word, seconds after the 1.6 s frame _prep measured; a man who moved in between got
-# the zoom and the red box on his chest, his face cut off (pizza sequel 2026-10-04, Nathan: "the part where its
-# supposed to box his face is messed up"): his face is always found in the frame that actually freezes
-if "freeze" in T and abs(T["freeze"] - 1.6) > 0.3:
+# Resolve the exact output frame that first enters the freeze scene. A reviewed
+# override is tied to that source frame and does not silently carry to another shot.
+if "freeze" in T:
     import numpy as _np
     from identity import faces_in as _faces_in
-    _raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{T['freeze']:.3f}", "-i", "bgclip.mp4", "-frames:v",
-                           "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True).stdout
-    if len(_raw) == 1920 * 1080 * 3:
-        _lim = PLAN.get("face_x_limits", {}).get("defendant", [0, 1920])
-        _fs = [f_ for f_ in _faces_in(_np.frombuffer(_raw, _np.uint8).reshape(1080, 1920, 3), 0.5)
-               if _lim[0] <= f_[0] + f_[2] / 2 <= _lim[1]]
-        if _fs:
-            _fx = max(_fs, key=lambda f_: f_[2] * f_[3])
-            FACE = (int(_fx[0] + _fx[2] / 2), int(_fx[1] + _fx[3] / 2))
-        else:                                             # no face there: the measured track, as _prep does
-            try:
+    _freeze_t = freeze_frame_time(T["freeze"], FPS)
+    _source_t = float(IN["bg_span"][0]) + _freeze_t
+    try:
+        _result = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{_freeze_t:.9f}", "-i", "bgclip.mp4",
+                                  "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], capture_output=True)
+        if _result.returncode or len(_result.stdout) != 1920 * 1080 * 3:
+            raise ValueError("could not decode the actual freeze frame")
+        import hashlib as _hashlib
+        _frame_sha = _hashlib.sha256(_result.stdout).hexdigest()
+        _fx = reviewed_box(IN.get("freeze_face"), _source_t, FPS, frame_sha256=_frame_sha)
+        if _fx is None:
+            _lim = PLAN.get("face_x_limits", {}).get("defendant", [0, 1920])
+            _fs = [f for f in _faces_in(_np.frombuffer(_result.stdout, _np.uint8).reshape(1080, 1920, 3), 0.5)
+                   if _lim[0] <= f[0] + f[2] / 2 <= _lim[1]]
+            _fx = _defendant_face(_fs, _source_t)
+            if _fx is None:
                 _tr = _np.load(_P("track.npz"))["defendant"]
-                _k = int(round((IN["bg_span"][0] + T["freeze"] - PLAN["span"][0]) * 30))
-                _fx = tuple(float(v) for v in _tr[min(max(_k, 0), len(_tr) - 1)])
-            except (OSError, KeyError, IndexError, ValueError) as _exc:
-                sys.exit(f"house_intro: no defendant face at the freeze ({T['freeze']:.2f} s) and no track box ({_exc})")
-            if not all(_np.isfinite(_fx)) or _fx[2] < 20:
-                sys.exit(f"house_intro: no defendant face at the freeze ({T['freeze']:.2f} s) - move the freeze word")
-            FACE = (int(_fx[0] + _fx[2] / 2), int(_fx[1] + _fx[3] / 2))
+                _k = int(round((_source_t - PLAN["span"][0]) * FPS))
+                _fx = checked_box([float(v) for v in _tr[min(max(_k, 0), len(_tr) - 1)]])
+                _prior = PLAN.get("face_priors", {}).get("defendant")
+                if not _prior or not near_reference(_fx, prior_box(_prior)):
+                    raise ValueError("no credible detected face and the measured track disagrees with the defendant prior")
+        FACE_BOX = checked_box([float(v) for v in _fx[:4]])
+        FACE = box_center(FACE_BOX)
+    except (OSError, KeyError, IndexError, ValueError) as _exc:
+        sys.exit(f"house_intro: {_exc}. Review source frame {_source_t:.9f} in the 1920x1080 defendant tile; "
+                 "set intro.freeze_face {source_s, frame_sha256, box:[x,y,width,height], source:visual-review note}, "
+                 "or choose a clear freeze moment.")
 _after_desk = [st for x, st in zip(SCENES, EFF) if x["kind"] not in ("desk", "paper") and "desk" in T and st > T["desk"]]
 DESK_END = min(_after_desk) if _after_desk else DUR       # the papers can be marked until the desk scene ends
 # The papers are marked as the voice says what is on them (Nathan 2026-09-30: "I really liked how you had it on
@@ -449,7 +608,9 @@ ImageDraw.Draw(folder).rectangle((60, -1, 360, 60), fill=(215, 180, 120, 255))
 shadowed(DESK, folder, (1000, 200), -3)                                              # manila folder
 shadowed(DESK, print_photo("still_def.jpg", 620, "at the podium"), (2250, 80), 6)     # hearing stills
 shadowed(DESK, print_photo("still_boyd.jpg", 560, "Judge Boyd"), (2380, 1150), -5)
-shadowed(DESK, print_photo("still_face.jpg", 520, "the defendant"), (330, 380), 4)   # mugshot slot (hearing still for now)
+MUG_CAPTION = mugshot_caption(IN)
+shadowed(DESK, print_photo(MUG_FILE, 520, MUG_CAPTION) if MUG_SRC else print_photo("still_face.jpg", 520, "the defendant"),
+         (330, 380), 4)                                  # the mugshot slot: the plan's booking photo, else a hearing still
 if IN.get("note"):                                       # the sticky note is optional
     note = Image.new("RGBA", (330, 300), (255, 236, 110, 255))
     ImageDraw.Draw(note).text((24, 40), IN["note"], font=F(HAND, 40), fill=(40, 40, 120))
@@ -458,6 +619,10 @@ d0 = ImageDraw.Draw(DESK, "RGBA")
 d0.rounded_rectangle((1500, 1640, 2150, 1672), 14, fill=(20, 20, 30))                # pen
 d0.rounded_rectangle((2110, 1638, 2190, 1674), 8, fill=(185, 185, 195))
 BASE = DESK
+# the freeze's mugshot pop lands as the voice says the name (the freeze itself lands _LEAD["freeze"] before its word)
+MUG_CARD = print_photo(MUG_FILE, 360, MUG_CAPTION) if MUG_SRC and "freeze" in T else None
+if MUG_CARD is not None:
+    T["mug"] = T["freeze"] - _LEAD["freeze"]
 
 FILE_LINES = [tuple(x) for x in IN["file_lines"]]         # (key or None, text); the key IN["circle"] gets the red circle
 REPORT_LINES = [tuple(x) for x in IN.get("paper_lines", [])]   # keys z1,z2 highlight at T["hl1"]; c1,c2 at T["hl2"]
@@ -519,8 +684,7 @@ KEYCLICKS = []
 
 
 # the freeze tag beside the boxed face: the record-checked name and the age, else THE DEFENDANT
-TAG = ((IN["name"].upper(), f"AGE {IN['age']}" if IN.get("age") else "") if IN.get("name_verified")
-       else ("THE DEFENDANT", ""))
+TAG = ((IN["name"].upper(), age_label(IN)) if IN.get("name_verified") else ("THE DEFENDANT", ""))
 
 
 def typed_tag(frame, s, t0, t, xy, bg=(12, 12, 12), fg=(255, 255, 255), size=62, rate=22, record=True):
@@ -597,12 +761,102 @@ def draw_replay(t, i):
     return f
 
 
-def draw(t, live):
-    i = scene_index(t)
+# ---- B-roll: each broll scene's asset, its slot under the narration and, for a video, the asset seconds it plays.
+# A video plays at 1x and may hold its last frame BROLL_HOLD_S at most; a clip shorter than that stops the render here,
+# before any frame is drawn (house_plan.check_scenes estimates the same from the script).
+BROLL = {}
+for _i, _x in enumerate(SCENES):
+    if _x["kind"] != "broll":
+        continue
+    _a = BROLL_LIB[_x["asset"]]
+    _slot = (EFF[_i + 1] if _i + 1 < len(SCENES) else DUR) - STARTS[_i]
+    _clip = broll_clip(_x, _a, _slot + 0.3) if _a["kind"] == "video" else None
+    if _clip is not None and _clip[1] - _clip[0] < _slot - BROLL_HOLD_S:
+        sys.exit(f"house_intro: broll {_x['asset']!r} has {_clip[1] - _clip[0]:.1f} s of footage ({_clip[0]:g}-"
+                 f"{_clip[1]:g}) for a {_slot:.1f} s slot under the narration (it may hold its last frame "
+                 f"{BROLL_HOLD_S:g} s at most) - give it a longer src or start the next scene sooner")
+    BROLL[_i] = {"asset": _a, "slot": _slot, "clip": _clip}
+BR = {}                                                   # broll scene index -> its decoder / prepared photo
+_BROLL_TAG = []                                           # the ILLUSTRATIVE IMAGERY label, built once
+
+
+def _broll_tag():
+    """The label every broll frame carries (the approved stolen-car revision: Arial 32, white on black at 55 %,
+    12 px padding, top-left at 40, 36)."""
+    if not _BROLL_TAG:
+        fnt = F(ARIAL, 32)
+        asc, desc = fnt.getmetrics()
+        tag = Image.new("RGBA", (int(math.ceil(fnt.getlength(BROLL_LABEL))) + 24, asc + desc + 24), (0, 0, 0, 140))
+        ImageDraw.Draw(tag).text((12, 12), BROLL_LABEL, font=fnt, fill=(255, 255, 255, 255))
+        _BROLL_TAG.append(tag)
+    return _BROLL_TAG[0]
+
+
+def _graded(img, grade):
+    """img with the library's ffmpeg grade (an eq=... filter) applied."""
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
+                        f"{img.width}x{img.height}", "-i", "-", "-vf", grade, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                       input=img.tobytes(), capture_output=True)
+    if r.returncode or len(r.stdout) != img.width * img.height * 3:
+        sys.exit(f"house_intro: the broll grade {grade!r} failed (rc {r.returncode}): {r.stderr[-300:]!r}")
+    return Image.frombytes("RGB", img.size, r.stdout)
+
+
+def draw_broll(t, i):
+    """Licensed stock filling the frame (cover crop on the asset's focus), labelled ILLUSTRATIVE IMAGERY: a photo
+    pushes in 1.00 -> 1.06, eased over its slot; a video plays its clip at 1x, then holds its last frame."""
+    b = BROLL[i]
+    a, slot, lt = b["asset"], b["slot"], t - STARTS[i]
+    fx, fy = (float(v) for v in (a.get("focus") or (0.5, 0.5)))
+    st = BR.get(i)
+    if a["kind"] == "photo":
+        if st is None:
+            from PIL import ImageOps
+            im = ImageOps.exif_transpose(Image.open(a["file"])).convert("RGB")
+            s = max(2 * W / im.width, 2 * H / im.height)     # 2x the frame, so the push never upscales
+            im = im.resize((max(2 * W, round(im.width * s)), max(2 * H, round(im.height * s))), Image.LANCZOS)
+            st = BR[i] = {"img": _graded(im, a["grade"]) if a.get("grade") else im}
+        im = st["img"]
+        bw, bh = 2 * W, 2 * H
+        bx, by = fx * (im.width - bw), fy * (im.height - bh)
+        z = 1 + 0.06 * eio(lt / max(slot, 0.1))
+        vw, vh = bw / z, bh / z
+        x0, y0 = bx + fx * (bw - vw), by + fy * (bh - vh)  # the focus point stays put as it pushes in
+        f = im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + vw, y0 + vh)).convert("RGBA")
+    else:
+        if st is None:
+            c0, c1 = b["clip"]
+            vf = (f"fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,"
+                  f"crop={W}:{H}:(iw-{W})*{fx}:(ih-{H})*{fy},setsar=1" + (f",{a['grade']}" if a.get("grade") else ""))
+            st = BR[i] = {"dec": subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{c0}", "-t", f"{c1 - c0}",
+                                                   "-i", a["file"], "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt",
+                                                   "rgb24", "-"], stdout=subprocess.PIPE), "last": None, "n": 0}
+        while st["n"] <= int(lt * FPS):                    # one asset frame per output frame; then it holds
+            raw = st["dec"].stdout.read(W * H * 3)
+            st["n"] += 1
+            if len(raw) < W * H * 3:
+                st["n"] = 10 ** 9
+                break
+            st["last"] = Image.frombytes("RGB", (W, H), raw)
+        if st["last"] is None:
+            sys.exit(f"house_intro: broll {a['id']!r} ({a['file']}) gave no frames for {b['clip']}")
+        f = st["last"].convert("RGBA")
+    f.alpha_composite(_broll_tag(), (28, 24))              # the label's text sits at 40, 36
+    return f
+
+
+def draw_scene(i, t, live):
+    """Scene i's picture at intro time t (any scene: the dissolves draw the previous one by its index)."""
     kind = SCENES[i]["kind"]
     if kind == "replay":
         return draw_replay(t, i)
+    if kind == "broll":
+        return draw_broll(t, i)
     return draw_piece(kind, t, live, t - STARTS[i])
+
+
+def draw(t, live):
+    return draw_scene(scene_index(t), t, live)
 
 
 def draw_piece(kind, t, live, lt):
@@ -618,7 +872,10 @@ def draw_piece(kind, t, live, lt):
                 d.ellipse((110, 100, 138, 128), fill=(230, 30, 30, int(255 * vf)))
             text(f, "REC", F(MONOB, 40), (150, 96), (255, 255, 255), vf)
             text(f, f"00:00:0{int(t)}:{int((t % 1) * 30):02d}", F(MONOB, 40), (W - 440, 96), (255, 255, 255), vf)
-        lt = eo((t - 0.3) / 0.35) * (1 - c((t - 3.4) / 0.3))
+        if FLOW:                                         # eased out before the freeze takes the picture
+            lt = eo((t - 0.3) / 0.35) * (1 - eio((t - min(3.4, T.get("freeze", 99.0) - 0.55)) / 0.3))
+        else:
+            lt = eo((t - 0.3) / 0.35) * (1 - c((t - 3.4) / 0.3))
         if lt > 0:
             x = 110 - 60 * (1 - lt)
             d.rounded_rectangle((x, 880, x + 820, 995), 10, fill=(20, 20, 24, int(220 * lt)))
@@ -633,24 +890,47 @@ def draw_piece(kind, t, live, lt):
         if freeze is None:
             freeze = live
         k = eo((t - T["freeze"]) / 0.4)
-        z = 1 + 0.55 * k
+        z = 1 + (zoom_limit(FACE_BOX) - 1) * k
         img, x0, y0 = zoom(freeze, z, FACE)
         f = ImageEnhance.Color(img).enhance(1 - 0.75 * k).convert("RGBA")
         d = ImageDraw.Draw(f, "RGBA")
-        fx, fy = (FACE[0] - x0) * z, (FACE[1] - y0) * z
-        bw = 125 * z * (1.3 - 0.3 * eob(c((t - T["freeze"] - 0.08) / 0.25)))
-        brackets(d, (fx - bw, fy - bw * 1.25, fx + bw, fy + bw * 1.1), RED, c((t - T["freeze"] - 0.08) / 0.1), 70, 9)
-        ta = T["freeze"] + 0.25
+        expansion = 1 + .08 * (1 - eob(c((t - T["freeze"] - .08) / .25)))
+        bb = transformed_brackets(FACE_BOX, z, (x0, y0), expansion)
+        brackets(d, bb, RED, c((t - T["freeze"] - .08) / .1), 70, 9)
+        ta = T["freeze"] + .25
+        s_, age = TAG
+        full_width = max(F(MONOB, 62).getlength(s_), F(MONOB, 48).getlength(age) if age else 0) + 44
+        mug = MUG_CARD
+        photo_size = mug.rotate(-4, expand=True).size if mug is not None else None
+        try:
+            side, name_scale, photo_scale = fit_sides(bb, full_width, photo_size)
+            name_font, age_font = int(62 * name_scale), int(48 * name_scale)
+            name_width = max(F(MONOB, name_font).getlength(s_), F(MONOB, age_font).getlength(age) if age else 0) + 44
+            # Padding does not scale with the letters; reduce a point if rounding needs it.
+            name_space = bb[0] - 80 if side.startswith("left") else W - bb[2] - 80
+            while name_width > name_space and name_font > 44:
+                name_font -= 1
+                age_font = int(name_font * 48 / 62)
+                name_width = max(F(MONOB, name_font).getlength(s_), F(MONOB, age_font).getlength(age) if age else 0) + 44
+            age_y = name_font + 42
+            name_height = age_y + age_font + 28 if age else name_font + 28
+            if mug is not None and photo_scale < 1:
+                mug = mug.resize((int(mug.width * photo_scale), int(mug.height * photo_scale)), Image.LANCZOS)
+                photo_size = mug.rotate(-4, expand=True).size
+            nr, pr = side_layout(bb, name_width, name_height, photo_size, name_side=side)
+        except ValueError as exc:
+            sys.exit(f"house_intro: {exc}")
         if t >= ta:
-            s_, age = TAG
-            full = F(MONOB, 62).getlength(s_)
-            x = fx - bw - 80 - full
-            if x < 60:                                   # a long name: beside the face on the right instead
-                x = min(fx + bw + 80, W - 60 - full)
-            x = max(60, x)
-            typed_tag(f, s_, ta, t, (x, fy - 40))
-            if age:                                      # Nathan 2026-10-01: "always put their name and age"
-                typed_tag(f, age, ta + len(s_) / 22 + 0.15, t, (x, fy + 64), size=48)
+            typed_tag(f, s_, ta, t, (nr[0] + 22, nr[1] + 14), size=name_font)
+            if age:
+                typed_tag(f, age, ta + len(s_) / 22 + .15, t, (nr[0] + 22, nr[1] + 14 + age_y), size=age_font)
+        if mug is not None and t >= T["mug"]:
+            k2 = min(1.0, eob(c((t - T["mug"]) / .3)))
+            card = mug.resize((max(1, int(mug.width * k2)), max(1, int(mug.height * k2))), Image.BILINEAR)
+            cw, ch = card.rotate(-4, expand=True).size
+            mx = pr[0] + (pr[2] - pr[0] - cw) / 2
+            my = pr[1] + (pr[3] - pr[1] - ch) / 2
+            shadowed(f, card, (int(mx), int(my)), -4, depth=18)
         return f
     if kind in ("desk", "paper"):
         f = desk_view(t).convert("RGBA")
@@ -690,7 +970,16 @@ for n in range(int(DUR * FPS)):
     raw = dec.stdout.read(W * H * 3)
     if len(raw) < W * H * 3:
         break
-    fr = draw(t, Image.frombytes("RGB", (W, H), raw)).convert("RGB")
+    live_ = Image.frombytes("RGB", (W, H), raw)
+    fr = draw(t, live_).convert("RGB")
+    if FLOW:                                             # an eased 0.25 s dissolve into the desk scene (was a hard cut)
+        for i_, (x_, e_) in enumerate(zip(SCENES, EFF)):
+            if x_["kind"] == "desk" and i_ > 0 and e_ <= t < e_ + 0.25 and SCENES[i_ - 1]["kind"] not in ("replay", "paper"):
+                prev_ = draw_scene(i_ - 1, t, live_).convert("RGB")
+                fr = Image.blend(prev_, fr, eio((t - e_) / 0.25))
+    for i_, e_ in enumerate(EFF):                         # an eased 0.25 s dissolve into each broll scene
+        if SCENES[i_]["kind"] == "broll" and e_ <= t < e_ + 0.25 and scene_index(t) == i_:
+            fr = Image.blend(draw_scene(i_ - 1, t, live_).convert("RGB"), fr, eio((t - e_) / 0.25))
     ft = t - T.get("freeze", -9.0)
     if 0 <= ft < 0.25:
         fr = Image.blend(fr, Image.new("RGB", (W, H), (255, 255, 255)), (1 - ft / 0.25) * 0.85)
@@ -698,7 +987,7 @@ for n in range(int(DUR * FPS)):
         rt = t - st_
         if x_["kind"] == "replay" and 0 <= rt < 0.2:
             fr = Image.blend(fr, Image.new("RGB", (W, H), (255, 255, 255)), (1 - rt / 0.2) * 0.5)
-    if t > DUR - 0.6:
+    if not FLOW and t > DUR - 0.6:                       # flow: no fade to black, the finish dissolves it into the body
         fr = Image.blend(fr, Image.new("RGB", (W, H), (0, 0, 0)), (t - (DUR - 0.6)) / 0.6)
     enc.stdin.write(fr.tobytes())
     written += 1
@@ -707,6 +996,9 @@ rc = enc.wait()
 dec.kill()
 for st_ in RP.values():
     st_["dec"].kill()
+for st_ in BR.values():
+    if "dec" in st_:
+        st_["dec"].kill()
 if rc:
     sys.exit(f"house_intro: the video encoder exited {rc}")
 if written < int(DUR * FPS):                              # the intro would stop early, cutting the narration off
@@ -728,11 +1020,11 @@ def load(path, trim=True):
     return x
 
 
-mix = np.zeros(int(SR * (DUR + 2)), np.float32)
+mix = np.zeros(int(SR * (DUR + APRE + 2)), np.float32)   # flow: the audio starts APRE s before the picture
 
 
 def put(x, t, g):
-    i = int(max(0, t) * SR)
+    i = int(max(0, t + APRE) * SR)
     k = min(len(x), len(mix) - i)
     if k > 0:
         mix[i:i + k] += x[:k] * g
@@ -746,19 +1038,20 @@ def sfx(name, n=None):
     return soft(x if n is None else x[:n], SR)
 
 
-vo = load("vo_intro.mp3")
-music = load(str(SFX / "music_bed.mp3"), trim=False)[: int(SR * DUR)]
+vo = load(VO_FILE)
+VO_TRIM = (len(load(VO_FILE, trim=False)) - len(vo)) / SR    # the take's leading silence load() dropped
+music = load(str(SFX / "music_bed.mp3"), trim=False)[: int(SR * (DUR + APRE))]
 env = np.ones(len(music), np.float32)
 fi, fo = int(SR * 0.8), int(SR * 1.2)
 env[:fi] = np.linspace(0, 1, fi)
 env[-fo:] = np.linspace(1, 0, fo)
 duck = np.ones(len(music), np.float32)                   # the bed sits lower while the narration speaks
-v_env = np.abs(np.pad(vo, (int(VO * SR), 0)))[: len(music)]
+v_env = np.abs(np.pad(vo, (int((VO + APRE) * SR), 0)))[: len(music)]
 if len(v_env):
     k = int(SR * 0.25)
     v_env = np.convolve(v_env, np.ones(k, np.float32) / k, "same")
     duck[: len(v_env)] = 1 - 0.55 * np.clip(v_env / (v_env.max() * 0.25 + 1e-6), 0, 1)
-put(music * env * duck, 0.0, 0.16)
+put(music * env * duck, -APRE, 0.16)
 put(vo, VO, 1.0)
 wh = sfx("sfx_whoosh")
 if "freeze" in T:
@@ -766,13 +1059,15 @@ if "freeze" in T:
 for k_, lead in (("desk", 0.4), ("paper", 0.3)):
     if k_ in T:
         put(wh, T[k_] - lead, 0.18)
-for x_, st_ in zip(SCENES, STARTS):                      # into each replay: a softer whoosh
-    if x_["kind"] == "replay":
+for x_, st_ in zip(SCENES, STARTS):                      # into each replay and each broll: a softer whoosh
+    if x_["kind"] in ("replay", "broll"):
         put(wh, st_ - 0.25, 0.14)
 if "card" in T:
     put(sfx("sfx_boom"), T["card"], 0.45)
 if "desk" in T:
     put(sfx("sfx_paper"), T["desk"] - 0.2, 0.25)
+if "mug" in T:                                           # the photo landing beside the frozen face
+    put(sfx("sfx_paper"), T["mug"], 0.15)
 mk = sfx("sfx_marker")
 if "circle" in T:
     put(mk, T["circle"], 0.18)
@@ -786,9 +1081,17 @@ for t0, s_ in (((T["freeze"] + 0.25, TAG[0]), (T["freeze"] + 0.25 + len(TAG[0]) 
     for i, ch in enumerate(s_):
         if ch != " ":
             put(key, t0 + i / 22, 0.08 * rng2.uniform(0.7, 1.1))
-out = np.clip(mix[: int(SR * DUR)], -1, 1).astype(np.float32)
+out = np.clip(mix[: int(SR * (DUR + APRE))], -1, 1).astype(np.float32)
 out.tofile("intro.f32")
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "intro_video.mp4", "-f", "f32le", "-ar", str(SR), "-ac", "1",
                 "-i", "intro.f32", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                 "casefile_intro.mp4"], check=True)
-print("done", {k: round(v, 2) for k, v in T.items()})
+# what the finish needs to join the intro (tools/house_joins.py): where its picture starts in its audio, and where the
+# narration is heard (1x seconds of the audio track); the sha ties the record to this casefile_intro.mp4
+_nar = [round(max(0.0, VO + APRE + min(x_[1] for x_ in WD) - VO_TRIM), 3),
+        round(VO + APRE + max(x_[2] for x_ in WD) - VO_TRIM, 3)]
+json.dump({"joins": JOINS, "picture_s": DUR, "audio_preroll_s": APRE, "audio_s": round(DUR + APRE, 3), "narration_s": _nar,
+           "vo_trim_s": round(VO_TRIM, 3), "intro_sha256": _file_sha("casefile_intro.mp4")},
+          open("casefile_intro.json", "w"), indent=1)
+print("done", {k: round(v, 2) for k, v in T.items()}, f"[{JOINS}: picture {DUR:.2f} s, narration lead {PRE:.2f} s, "
+      f"narration {_nar[0]:.2f}-{_nar[1]:.2f} s of the audio]")

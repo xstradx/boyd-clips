@@ -71,6 +71,7 @@ import json
 import logging
 import re
 import statistics
+import subprocess
 import tempfile
 import time
 from dataclasses import replace
@@ -410,10 +411,20 @@ def _repair_slices(caption_words: Sequence[Any], inside: Sequence[int], heard: S
 
 
 def _listen(decoder: Any, kind: str, section_path: Path, offset_s: float, a: float, b: float,
-            keep: tuple[float, float]) -> list[dict[str, Any]]:
+            keep: tuple[float, float], gain_db: float = 0.0) -> list[dict[str, Any]]:
     """Words heard in source seconds [a, b], kept only inside `keep`."""
     with tempfile.TemporaryDirectory(prefix="boyd-asr-") as td:
         wav = short_align.extract_audio(Path(section_path), a - float(offset_s), b - a, Path(td) / "slice.wav")
+        if gain_db:
+            enhanced = Path(td) / 'quiet.wav'
+            try:
+                subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-af',
+                                f'volume={gain_db}dB,highpass=f=100,lowpass=f=5000,alimiter=limit=0.95',
+                                str(enhanced)], check=True, capture_output=True, timeout=60)
+            except (OSError, subprocess.SubprocessError) as exc:
+                log.warning('hearing_asr: amplified repair unavailable: %s', type(exc).__name__)
+                return []
+            wav = enhanced
         segments, _info = _decode(decoder, kind, wav)
         rows, _dropped = words_from_segments(segments, a, b)
     return [r for r in rows if keep[0] <= r["t"] <= keep[1]]
@@ -473,7 +484,7 @@ def repair_window(section_path: Path, offset_s: float, caption_words: Sequence[A
         old = [h for h in words if a <= h.t <= b]
         before = [h for h in words if h.t < a]
         best_name, best, best_hits, best_core = None, [], -1, 0
-        for name in ("alone", "context"):
+        for name in ("alone", "context", "quiet"):
             new = to_awords(listens.get(name) or [])
             # the tail of the word before the span, heard again ("more meth." -> "meth.")
             if new and before and short_align._ntok(new[0].w) == short_align._ntok(before[-1].w) \
@@ -485,6 +496,20 @@ def repair_window(section_path: Path, offset_s: float, caption_words: Sequence[A
                 best_name, best, best_hits, best_core = name, new, hits, core_hits
         old_hits = _token_hits(ref, [n for h in old for n in short_align._ntok(h.w)])
         took = bool(core) and best_hits > old_hits and best_core >= REPAIR_MIN_AGREE * len(core)
+        # Very quiet court microphones can fall below VAD while the captions
+        # still contain their speech. A bounded local amplified listen must
+        # clear the same transcript agreement gates; gain alone proves nothing.
+        if not took and core and not cached_only:
+            if 'quiet' not in listens:
+                if decoder is None:
+                    decoder, _dev, kind = _decoder(model) if whisper is None else (
+                        whisper, None, getattr(whisper, 'kind', 'batched'))
+                listens['quiet'] = _listen(decoder, kind, section_path, offset_s, a, b, (a, b), gain_db=25.0)
+            quiet = to_awords(listens['quiet'])
+            toks = [n for h in quiet for n in short_align._ntok(h.w)]
+            hits, core_hits = _token_hits(ref, toks), _token_hits(core, toks)
+            if hits > old_hits and core_hits >= REPAIR_MIN_AGREE * len(core):
+                best_name, best, best_hits, best_core, took = 'quiet', quiet, hits, core_hits, True
         if took:
             rec["sentence_ends_from_captions"] = (rec.get("sentence_ends_from_captions", 0)
                                                   + _inherit_sentence_ends(best, caption_words, a, b, drift))

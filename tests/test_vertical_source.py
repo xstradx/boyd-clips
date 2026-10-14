@@ -240,8 +240,7 @@ def test_vertical_source_inherits_smaller_encode_without_changing_framing(tmp_pa
     monkeypatch.setattr(render, "render_short", encode)
     mvs.make_vertical_source(tmp_path / "source.mp4", tmp_path / "vertical_source.mp4")
     args, kwargs = encode.call_args
-    assert args[3]["encode"] == {"mode": "crf", "preset": "veryfast", "crf": 22,
-                                 "maxrate": "8M", "bufsize": "16M"}
+    assert args[3]["encode"] == {"mode": "crf", "preset": "veryfast", "crf": 10}
     assert args[2][0].duration == 600
     assert kwargs["tile_crops"] == tuple(render.plan_fill_window(t, 1080 / 960) for t in tiles)
 

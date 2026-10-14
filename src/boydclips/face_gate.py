@@ -87,9 +87,36 @@ def face_sharpness(image: Path) -> list[int]:
     return out
 
 
+def local_review(generated: Path, sources: list[Path]) -> dict:
+    """Local measurements with explicit manual likeness review, never a model call."""
+    try:
+        from PIL import Image
+        with Image.open(generated) as image:
+            image.load()
+        sharp = face_sharpness(Path(generated))
+        measured = bool(sharp)
+        measurement = {"status": "measured" if measured else "not_measured",
+                       "reason": "" if measured else "no eligible frontal colour face measured",
+                       "ok": all(s >= MIN_FACE_SHARPNESS for s in sharp) if measured else None}
+    except Exception as exc:  # a missing detector is unavailable evidence, never a face pass
+        sharp = []
+        measurement = {"status": "unavailable", "ok": None,
+                       "reason": f"{type(exc).__name__}: {exc}"}
+    return {"ok": None, "status": "manual_review_required", "faces": [], "sharpness": sharp,
+            "sharpness_measurement": measurement, "version": VERSION,
+            "source_validation": {"status": "unverified",
+                                  "missing_files": [str(p) for p in sources if not Path(p).is_file()]},
+            "same_person": None, "natural": None,
+            "why": "Claude/Codex vision disabled; likeness, eyes and naturalness need manual review. "
+                   "Local sharpness measures blur only."}
+
+
 def check(generated: Path, sources: list[Path], backend=None) -> dict:
     """{"ok": bool, "faces": [...], "sharpness": [...], "why": str}: ok only when no main face is blurry (measured)
     and the critic finds none of the concrete defects."""
+    from .llm import model_vision_enabled
+    if not model_vision_enabled():
+        return local_review(generated, sources)
     sharp = face_sharpness(Path(generated))
     blurry = [s for s in sharp if s < MIN_FACE_SHARPNESS]
     if backend is None:

@@ -163,8 +163,10 @@ def test_brain_titles_replace_templates_and_validate():
 
 
 @pytest.mark.parametrize("patch, msg", [
-    ({"B": "He Never Reported, So Judge Boyd Revoked His Probation"}, "must state the sentence"),
     ({"A": "Rodriguez Gets Grilled by Judge Boyd About Never Reporting"}, "uses a name"),
+    # a time nobody said, or one presented as the sentence that the court did not order, is still refused
+    ({"B": "He Never Reported, So Judge Boyd Gave Him 3 Years in Prison"}, "did not order"),
+    ({"B": "He Never Reported for 9 Years, and Judge Boyd Revoked Him"}, "nobody said"),
     ({"C": "x" * 71}, "chars"),
     ({"C": BRAIN["A"]}, "must differ"),
     ({"A": "MAN WHO NEVER REPORTED GETS GRILLED"}, "ALL-CAPS"),
@@ -172,6 +174,15 @@ def test_brain_titles_replace_templates_and_validate():
 def test_brain_titles_rejected_when_they_break_rules(patch, msg):
     with pytest.raises(ValueError, match=msg):
         locked.build(FIELDS, TEXT, titles={**BRAIN, **patch}, forbidden=("Rodriguez",))
+
+
+def test_title_b_need_not_state_the_sentence():
+    """2026-10-12 creative-restrictions repair: B was refused unless it carried the court's duration. It may now say
+    anything true; only a time that was not ordered or said is refused (the cases above)."""
+    plain = {**BRAIN, "B": "He Never Reported, So Judge Boyd Revoked His Probation"}
+    pkg = locked.build(FIELDS, TEXT, titles=plain)
+    assert pkg["brain_titles"]["B"] == plain["B"]
+    _rebuilt_pairs(pkg)
 
 
 def test_description_line_is_the_checked_copy_not_the_raw_court_quote():
@@ -213,11 +224,19 @@ def test_produce_asks_brain_retries_once_and_caches(tmp_path):
 
 def test_produce_fails_loudly_when_brain_titles_keep_breaking_rules(tmp_path):
     case = {"start_s": 0, "end_s": 100}
-    bad = {**BRAIN, "B": "He Never Reported, So Judge Boyd Revoked His Probation"}
+    bad = {**BRAIN, "B": "He Never Reported for 9 Years, and Judge Boyd Revoked Him"}     # a time nobody said
     analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS),
                                packaging_titles=Mock(return_value=bad))
     with pytest.raises(ValueError, match="failed the title rules three times"):
         locked.produce(analyzer, _transcript(), case, "k", tmp_path)
+
+
+def test_a_title_without_the_sentence_no_longer_triggers_a_writer_retry(tmp_path):
+    """The removed 'title B must state the sentence' rule used to send the writer back; now one call is enough."""
+    plain = {**BRAIN, "B": "He Never Reported, So Judge Boyd Revoked His Probation"}
+    analyzer = SimpleNamespace(packaging_fields=Mock(return_value=FIELDS), packaging_titles=Mock(return_value=plain))
+    pkg = locked.produce(analyzer, _transcript(), {"start_s": 0, "end_s": 100}, "k", tmp_path)
+    assert analyzer.packaging_titles.call_count == 1 and pkg["brain_titles"]["B"] == plain["B"]
 
 
 # --- quote-grounded fields (2026-09-28: regex gates rejected true facts) -----
@@ -270,13 +289,20 @@ def test_brain_thumb_text_replaces_dead_charge_labels():
 
 @pytest.mark.parametrize("patch, msg", [
     ({"B_thumb": "Motion to revoke granted"}, "jargon"),
-    ({"B_thumb": "Probation revoked"}, "must state the sentence"),
+    ({"B_thumb": "3 years in prison"}, "did not order"),       # a sentence the court did not order stays refused
     ({"C_banner": "ASSAULT FAMILY HOUSEHOLD MEMBER"}, "2-5 words"),
     ({"C_banner": "stole a truck"}, "no word from the hearing"),
 ])
 def test_brain_thumb_text_rules(patch, msg):
     with pytest.raises(ValueError, match=msg):
         locked.build(FIELDS, TEXT, titles={**BRAIN, **patch})
+
+
+def test_b_thumb_need_not_state_the_sentence():
+    pkg = locked.build(FIELDS, TEXT, titles={**BRAIN, "B_thumb": "Probation revoked"})
+    assert pkg["packaging_pairs"][1]["thumbnail_text"] == "PROBATION REVOKED"
+    assert "court ordered" not in pkg["recommendation_reason"]          # the reason does not claim a stated sentence
+    _rebuilt_pairs(pkg)
 
 
 @pytest.mark.parametrize("cover, expect", [
@@ -405,9 +431,12 @@ def test_a_cover_the_short_never_shows_is_sent_back_then_held(tmp_path):
 
 
 
-def test_a_title_that_opens_with_judge_boyd_is_rejected():
+def test_a_title_that_opens_with_judge_boyd_is_advice_not_a_refusal():
     """Nathan 2026-10-01: "judge Boyd shouldn't necessarily be front of title but you could put her in tags and
-    description" - lead with the person and what happened."""
-    import pytest
-    with pytest.raises(ValueError, match="opens with Judge Boyd"):
-        locked.check_titles({**BRAIN, "A": "Judge Boyd Had a 20-Year-Old Handcuffed in His Hearing"}, ["8 months"])
+    description". Made advice on 2026-10-12 (creative-restrictions repair): the title is kept and the note is recorded."""
+    judge_first = {**BRAIN, "A": "Judge Boyd Had a 20-Year-Old Handcuffed in His Hearing"}
+    copy = locked.check_titles(judge_first, ["8 months"])
+    assert copy["titles"][0] == judge_first["A"]
+    assert len(copy["advisory"]) == 1 and "title A opens with Judge Boyd" in copy["advisory"][0]
+    assert locked.check_titles(BRAIN, ["8 months"])["advisory"] == []                       # control
+    assert locked.build(FIELDS, TEXT, titles=judge_first)["title_advisory"] == copy["advisory"]

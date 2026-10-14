@@ -25,6 +25,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+import threading
+import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -87,8 +90,121 @@ class BackendError(RuntimeError):
     pass
 
 
+class ModelVisionDisabledError(BackendError):
+    """Image interpretation is disabled by the owner's production policy."""
+
+
+def model_vision_enabled() -> bool:
+    """Read the current policy for every call, including cached/direct backends.
+
+    This switch belongs to production, not to a model profile or constructor.
+    Missing or unreadable policy fails closed. Local image measurements remain
+    available; only sending images to a model is controlled here.
+    """
+    from .config import load_config
+    from yaml import YAMLError
+    try:
+        return load_config().get("analysis.model_vision.enabled", False) is True
+    except (OSError, ValueError, TypeError, KeyError, YAMLError):
+        return False
+
+
+def _require_model_vision(images, label: str) -> None:
+    if images and not model_vision_enabled():
+        raise ModelVisionDisabledError(
+            f"{label}: Claude/Codex vision is disabled by analysis.model_vision.enabled; "
+            "use local media checks and record visual/editorial review as unresolved"
+        )
+
+
 class RefusalError(BackendError):
     """The model declined the request outright."""
+
+
+class UsageLimitError(BackendError):
+    """Explicit subscription exhaustion; never a policy or content refusal."""
+
+
+def usage_exhausted(message: str) -> bool:
+    return bool(re.search(
+        r"you(?:'|’)?ve hit your limit|you(?:'|’)?ve reached your (?:usage )?limit|"
+        r"usage limit(?: has been| is)? (?:reached|exceeded)|"
+        r"(?:weekly|session|subscription) limit (?:reached|exceeded)|"
+        r"out of (?:extra )?usage|rate_limit_error|usage_limit_reached",
+        message, re.I))
+
+
+class UsageFallbackBackend:
+    """Pass the identical creative contract to a second authenticated CLI.
+
+    A short-lived marker prevents each separate tool from hitting exhausted
+    Opus again. Only explicit usage exhaustion activates it. Safety refusals,
+    bad JSON, timeouts and unknown failures remain failures.
+    """
+    def __init__(self, primary, fallback, state: Path, cooldown_s=1800):
+        self.primary, self.fallback = primary, fallback
+        self.state, self.cooldown_s = Path(state), float(cooldown_s)
+        self.active = primary
+        self.last_route = {}
+        self.on_fallback = None
+
+    @property
+    def name(self):
+        return self.active.name
+
+    @property
+    def model(self):
+        return self.active.model
+
+    @property
+    def supports_images(self):
+        return self.primary.supports_images and self.fallback.supports_images
+
+    @property
+    def cli_runs(self):
+        return self.primary.cli_runs + self.fallback.cli_runs
+
+    @property
+    def last_usage(self):
+        return getattr(self.active, "last_usage", {})
+
+    def _limited(self):
+        try:
+            data = json.loads(self.state.read_text(encoding="utf-8"))
+            return (data.get("primary") == self.primary.model
+                    and float(data["until"]) > time.time())
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+
+    def mark_limited(self):
+        self.state.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8",
+                dir=self.state.parent, delete=False) as f:
+            json.dump({"primary": self.primary.model,
+                       "until": time.time() + self.cooldown_s}, f)
+            tmp = Path(f.name)
+        os.replace(tmp, self.state)
+
+    def complete(self, system, user, schema, label, images=None):
+        limited = self._limited()
+        self.active = self.fallback if limited else self.primary
+        self.last_route = {"primary_model": self.primary.model,
+                           "fallback_model": self.fallback.model,
+                           "reason": "subscription_usage_exhausted" if limited else "primary"}
+        kwargs = {"images": images} if images else {}
+        try:
+            result = self.active.complete(system, user, schema, label, **kwargs)
+        except UsageLimitError:
+            if self.active is self.fallback:
+                raise
+            self.mark_limited()
+            if self.on_fallback:
+                self.on_fallback()  # reserve its real additional model call
+            self.active = self.fallback
+            self.last_route["reason"] = "subscription_usage_exhausted"
+            result = self.active.complete(system, user, schema, label, **kwargs)
+        self.last_route.update(backend=self.name, model=self.model)
+        return result
 
 
 class Backend(Protocol):
@@ -271,7 +387,9 @@ class CodexCliBackend:
     (attached to the prompt by the CLI itself; the model's own view_image tool stays disabled)."""
 
     name = "codex_cli"
-    supports_images = True
+    @property
+    def supports_images(self):
+        return not self.provider and model_vision_enabled()
 
     def __init__(self, model: str, effort: str = "medium", timeout_s: int = 1800,
                  attempts: int = 1, log=None, provider: dict[str, Any] | None = None):
@@ -297,9 +415,9 @@ class CodexCliBackend:
         # stops at the model's output ceiling looks exactly like a truncated
         # one, and the usage numbers are the difference).
         self.last_usage: dict[str, Any] = {}
+        self.cli_runs = 0
         self.provider = dict(provider or {})
         # images only on the ChatGPT login's own models; a configured API provider (DeepSeek) is text-only
-        self.supports_images = not self.provider
         env_key = self.provider.get("env_key")
         if env_key and not os.environ.get(str(env_key)):
             # Fail at construction rather than three stages into a nightly run.
@@ -333,7 +451,8 @@ class CodexCliBackend:
         return flags
 
     def complete(self, system: str, user: str, schema: dict[str, Any], label: str,
-                 images: list[Path] | None = None) -> dict[str, Any]:
+                  images: list[Path] | None = None) -> dict[str, Any]:
+        _require_model_vision(images, label)
         self._images = [Path(p).resolve() for p in (images or [])]
         for p in self._images:
             if not p.is_file():
@@ -352,6 +471,7 @@ class CodexCliBackend:
             raw = ""
             self.last_usage = {}
             try:
+                self.cli_runs += 1
                 raw = self._invoke(prompt, schema, label, attempt)
                 data = prune_unknown(extract_json(raw), schema)
                 errors = validate(data, schema)
@@ -405,11 +525,27 @@ class CodexCliBackend:
         )
 
     def _invoke(self, prompt: str, schema: dict[str, Any], label: str, attempt: int) -> str:
+        _require_model_vision(getattr(self, "_images", None), label)
         with tempfile.TemporaryDirectory(prefix="boyd-codex-") as tmp:
             work = Path(tmp)
             schema_path = work / "output-schema.json"
             output_path = work / "last-message.json"
-            schema_path.write_text(json.dumps(schema), encoding="utf-8")
+            # Codex structured output requires every declared property in
+            # required, including repair lists that may legitimately be empty.
+            # Keep the shared application schema intact for the other backend
+            # and retain the existing response validation after this call.
+            wire_schema = json.loads(json.dumps(schema))
+            def require_declared(node):
+                if isinstance(node, dict):
+                    if node.get('type') == 'object' and 'properties' in node:
+                        node['required'] = list(node['properties'])
+                    for child in node.values():
+                        require_declared(child)
+                elif isinstance(node, list):
+                    for child in node:
+                        require_declared(child)
+            require_declared(wire_schema)
+            schema_path.write_text(json.dumps(wire_schema), encoding="utf-8")
             command = [
                 self.codex, "exec",
                 "--ignore-user-config",
@@ -521,7 +657,9 @@ class ClaudeCliBackend:
     name = "claude_cli"
     # Images go in as base64 content blocks on a stream-json user message, so a
     # vision call keeps `--tools ""`: nothing is read from disk by the model.
-    supports_images = True
+    @property
+    def supports_images(self):
+        return model_vision_enabled()
 
     def __init__(self, model: str, timeout_s: int = 1800, log=None, attempts: int = MAX_ATTEMPTS):
         if shutil.which("claude") is None:
@@ -540,7 +678,8 @@ class ClaudeCliBackend:
         self.cli_runs = 0
 
     def complete(self, system: str, user: str, schema: dict[str, Any], label: str,
-                 images: list[Path] | None = None) -> dict[str, Any]:
+                  images: list[Path] | None = None) -> dict[str, Any]:
+        _require_model_vision(images, label)
         full_system = system + JSON_CONTRACT.format(
             schema=json.dumps(schema, indent=2)
         )
@@ -625,6 +764,7 @@ class ClaudeCliBackend:
 
     def _invoke(self, system: str, prompt: str, label: str, attempt: int,
                 images: list[Path] | None = None) -> str:
+        _require_model_vision(images, label)
         # The system prompt goes via file and the user prompt via stdin.
         # Neither can be an argv entry: Windows caps a command line at ~32KB
         # and a three-hour docket transcript is well over 100KB.
@@ -674,9 +814,18 @@ class ClaudeCliBackend:
             system_path.unlink(missing_ok=True)
 
         if proc.returncode != 0:
+            diagnostic = (proc.stderr or "") + "\n" + (proc.stdout or "")
+            try:
+                failed = json.loads(proc.stdout)
+            except (ValueError, TypeError):
+                failed = None
+            if isinstance(failed, dict) and failed.get("stop_reason") == "refusal":
+                raise RefusalError(f"{label}: model declined the request")
+            if usage_exhausted(diagnostic):
+                raise UsageLimitError(f"{label}: Claude subscription usage exhausted")
             raise BackendError(
                 f"{label}: claude CLI exited {proc.returncode}: "
-                f"{(proc.stderr or '').strip()[:400]}"
+                f"{(proc.stderr or proc.stdout or '').strip()[:400]}"
             )
 
         try:
@@ -691,10 +840,15 @@ class ClaudeCliBackend:
                 f"{label}: CLI did not return a JSON envelope: {proc.stdout[:300]!r}"
             ) from exc
 
-        if envelope.get("is_error"):
-            raise BackendError(f"{label}: CLI reported an error: {envelope.get('result')}")
         if envelope.get("stop_reason") == "refusal":
             raise RefusalError(f"{label}: model declined the request")
+        if envelope.get("is_error"):
+            message = str(envelope.get("result") or envelope.get("error") or "")
+            if usage_exhausted(message):
+                raise UsageLimitError(f"{label}: Claude subscription usage exhausted")
+            raise BackendError(f"{label}: CLI reported an error: {message}")
+
+        self.last_usage = dict(envelope.get("usage") or {})
 
         if self.log:
             usage = envelope.get("usage") or {}
@@ -711,19 +865,125 @@ class ClaudeCliBackend:
 # ------------------------------------------------------------------- SDK
 
 
+class ApiCapError(BackendError):
+    """The per-case Anthropic API spend cap is reached. Never falls back to the
+    Max-plan CLI: the run stops and Nathan decides."""
+
+
+SPEND_LEDGER = Path(__file__).resolve().parents[2] / "state" / "api_spend.json"
+_LEDGER_LOCK = threading.Lock()
+_CASE: list[str] = [""]
+
+# $ per million tokens; the config copy (analysis.api_prices) overrides these.
+DEFAULT_PRICES = {
+    "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_write": 5.00, "cache_read": 0.20},
+    "claude-sonnet-5-5": {"input": 2.00, "output": 10.00, "cache_write": 2.50, "cache_read": 0.20},
+    "claude-haiku-5-5": {"input": 0.10, "output": 0.50, "cache_write": 0.125, "cache_read": 0.01},
+}
+# Models the server-side refusal fallback beta accepts.
+_FALLBACK_MODELS = {"claude-opus-5-5", "claude-opus-5", "claude-sonnet-5-5", "claude-fable-5-1"}
+
+
+def set_case(key: str) -> None:
+    """Scope following SDK calls (and their cap) to one case key."""
+    _CASE[0] = str(key or "")
+
+
+@contextmanager
+def case_scope(key: str):
+    """Scope SDK calls to one case for the block, then restore the previous scope (docket-level
+    calls afterwards fall back to the shared unscoped bucket, never the last case)."""
+    prev = _CASE[0]
+    set_case(key)
+    try:
+        yield
+    finally:
+        _CASE[0] = prev
+
+
+def spend_key() -> str:
+    return _CASE[0] or "unscoped:" + time.strftime("%Y-%m-%d")
+
+
+def usage_usd(usage: dict[str, Any], model: str, prices: dict[str, Any] | None = None) -> float:
+    table = prices or DEFAULT_PRICES
+    # An unknown model is priced as the dearest known one, so the cap errs safe.
+    p = table.get(model) or table.get("claude-opus-5-5") or DEFAULT_PRICES["claude-opus-5-5"]
+    return (usage.get("input", 0) * p["input"] + usage.get("output", 0) * p["output"]
+            + usage.get("cache_write", 0) * p["cache_write"]
+            + usage.get("cache_read", 0) * p["cache_read"]) / 1e6
+
+
+def _read_ledger(path: Path) -> dict[str, Any]:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def ledger_total(key: str, path: Path | None = None) -> float:
+    return float((_read_ledger(path or SPEND_LEDGER).get(key) or {}).get("usd", 0.0))
+
+
+def ledger_add(key: str, usd: float, path: Path | None = None) -> float:
+    path = path or SPEND_LEDGER
+    with _LEDGER_LOCK:
+        data = _read_ledger(path)
+        row = data.get(key) or {"usd": 0.0, "calls": 0}
+        row["usd"] = round(float(row["usd"]) + usd, 6)
+        row["calls"] = int(row["calls"]) + 1
+        data[key] = row
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(tmp, path)
+        return row["usd"]
+
+
 class SdkBackend:
     name = "sdk"
+    supports_images = False
 
-    def __init__(self, model: str, effort: str, max_tokens: int, log=None):
-        import anthropic  # imported lazily so the CLI path needs no SDK creds
-
-        self.client = anthropic.Anthropic()
+    def __init__(self, model: str, effort: str, max_tokens: int, log=None, *,
+                 prices: dict[str, Any] | None = None, cap_usd: float = 0.0,
+                 cap_unscoped_usd: float = 0.0, ledger: Path | None = None,
+                 cache_user_min_chars: int = 40000, client: Any = None):
+        if client is None:
+            import anthropic  # imported lazily so the CLI path needs no SDK creds
+            client = anthropic.Anthropic()
+        self.client = client
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
         self.log = log
+        self.prices = prices or DEFAULT_PRICES
+        self.cap_usd = float(cap_usd or 0)
+        self.cap_unscoped_usd = float(cap_unscoped_usd or 0)
+        self.ledger = Path(ledger) if ledger else SPEND_LEDGER
+        self.cache_user_min_chars = int(cache_user_min_chars)
+        self.last_usage: dict[str, Any] = {}
+        self.cli_runs = 0
+        self.force_unscoped = False   # bulk readers (banger finder) never bill a case
+
+    def capnum(self, key: str) -> float:
+        return self.cap_unscoped_usd if key.startswith("unscoped:") else self.cap_usd
+
+    def _check_cap(self, label: str) -> str:
+        key = spend_key() if not self.force_unscoped else "unscoped:" + time.strftime("%Y-%m-%d")
+        cap = self.capnum(key)
+        spent = ledger_total(key, self.ledger)
+        if cap and spent >= cap:
+            raise ApiCapError(
+                f"API cap reached for {key}: ${spent:.2f} of ${cap:.0f} - ask Nathan "
+                f"(blocked {label}; raise analysis.api_cap_usd_per_case only on his OK)")
+        return key
 
     def complete(self, system: str, user: str, schema: dict[str, Any], label: str) -> dict[str, Any]:
+        key = self._check_cap(label)
+        user_block: dict[str, Any] = {"type": "text", "text": user}
+        if len(user) >= self.cache_user_min_chars:
+            user_block["cache_control"] = {"type": "ephemeral"}
         kwargs: dict[str, Any] = dict(
             model=self.model,
             max_tokens=self.max_tokens,
@@ -732,22 +992,59 @@ class SdkBackend:
                 "text": system,
                 "cache_control": {"type": "ephemeral"},
             }],
-            messages=[{"role": "user", "content": user}],
+            messages=[{"role": "user", "content": [user_block]}],
             output_config={
                 "effort": self.effort,
                 "format": {"type": "json_schema", "schema": schema},
             },
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
         )
+        use_fb = self.model in _FALLBACK_MODELS
+        if use_fb:
+            kwargs.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
 
+        self.cli_runs += 1
+        free_json = False
         try:
-            message = self._stream(self.client.beta.messages, kwargs)
-        except TypeError:
-            kwargs.pop("betas", None)
-            kwargs.pop("fallbacks", None)
-            message = self._stream(self.client.messages, kwargs)
+            try:
+                message = self._stream(self.client.beta.messages if use_fb else self.client.messages, kwargs)
+            except TypeError:
+                kwargs.pop("betas", None)
+                kwargs.pop("fallbacks", None)
+                message = self._stream(self.client.messages, kwargs)
+        except Exception as exc:  # noqa: BLE001 - only the grammar-size 400 is retried, everything else re-raises
+            if "grammar is too large" not in str(exc):
+                raise
+            # A large schema (the house plan) exceeds the constrained-decoding grammar limit. Retry once with the
+            # schema stated in the prompt instead; the caller's own checks still validate the result.
+            free_json = True
+            kwargs["output_config"] = {"effort": self.effort}
+            kwargs["messages"] = [{"role": "user", "content": [user_block, {"type": "text", "text": (
+                "Reply with ONE JSON object only (no prose, no code fence) that conforms to this JSON schema:\n"
+                + json.dumps(schema, separators=(",", ":")))}]}]
+            if self.log:
+                self.log.info("  %s: schema too large for constrained output - retrying with the schema in the prompt",
+                              label)
+            try:
+                message = self._stream(self.client.beta.messages if use_fb else self.client.messages, kwargs)
+            except TypeError:
+                kwargs.pop("betas", None)
+                kwargs.pop("fallbacks", None)
+                message = self._stream(self.client.messages, kwargs)
 
+        _log_api_usage(self.model, label, message)
+        u = message.usage
+        usage = {"input": getattr(u, "input_tokens", 0) or 0,
+                 "output": getattr(u, "output_tokens", 0) or 0,
+                 "cache_write": getattr(u, "cache_creation_input_tokens", 0) or 0,
+                 "cache_read": getattr(u, "cache_read_input_tokens", 0) or 0}
+        served = getattr(message, "model", None)
+        usd = usage_usd(usage, served if isinstance(served, str) and served else self.model, self.prices)
+        total = ledger_add(key, usd, self.ledger)
+        self.last_usage = {**usage, "input_tokens": usage["input"], "output_tokens": usage["output"],
+                           "usd": round(usd, 6), "case": key, "case_total_usd": total,
+                           "model": self.model}
+        if self.log:
+            self.log.debug("  %s: $%.4f (case %s total $%.2f)", label, usd, key, total)
         if message.stop_reason == "refusal":
             category = getattr(getattr(message, "stop_details", None), "category", None)
             raise RefusalError(f"{label}: model declined the request (category={category})")
@@ -760,12 +1057,50 @@ class SdkBackend:
         text = next((b.text for b in message.content if b.type == "text"), None)
         if not text:
             raise BackendError(f"{label}: no text block in response")
+        if free_json:
+            text = "".join(b.text for b in message.content if b.type == "text").strip()
+            if text.startswith("```"):
+                text = text.split("\n", 1)[1].rsplit("```", 1)[0]
+            return json.loads(text[text.find("{"): text.rfind("}") + 1])
         return json.loads(text)
 
     @staticmethod
     def _stream(namespace: Any, kwargs: dict[str, Any]) -> Any:
         with namespace.stream(**kwargs) as stream:
             return stream.get_final_message()
+
+
+def sdk_from_config(cfg, model: str, effort: str | None = None, log=None) -> "SdkBackend":
+    return SdkBackend(
+        model=model,
+        effort=effort or cfg.get("analysis.effort", "high"),
+        max_tokens=cfg.get("analysis.max_tokens", 32000),
+        log=log,
+        prices=cfg.get("analysis.api_prices") or None,
+        cap_usd=cfg.get("analysis.api_cap_usd_per_case", 15),
+        cap_unscoped_usd=cfg.get("analysis.api_cap_usd_per_day_unscoped", 25),
+        cache_user_min_chars=cfg.get("analysis.cache_user_min_chars", 40000),
+    )
+
+
+API_USAGE_LOG = Path(__file__).resolve().parents[2] / "logs" / "api_usage.jsonl"
+
+
+def _log_api_usage(model: str, label: str, message: Any) -> None:
+    """One line per API call so the real cost of a run can be measured from
+    evidence (tools/api_cost.py), not guessed. Never fails the call."""
+    try:
+        u = message.usage
+        row = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "model": model, "label": label,
+               "input": getattr(u, "input_tokens", 0) or 0,
+               "output": getattr(u, "output_tokens", 0) or 0,
+               "cache_write": getattr(u, "cache_creation_input_tokens", 0) or 0,
+               "cache_read": getattr(u, "cache_read_input_tokens", 0) or 0}
+        API_USAGE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(API_USAGE_LOG, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row) + "\n")
+    except Exception:
+        pass
 
 
 def build_backend(cfg, log=None) -> Backend:
@@ -782,17 +1117,67 @@ def build_backend(cfg, log=None) -> Backend:
             provider=cfg.get("analysis.provider"),
         )
     if kind == "claude_cli":
-        return ClaudeCliBackend(
+        primary = ClaudeCliBackend(
             model=model, timeout_s=cfg.get("analysis.cli_timeout_s", 1800), log=log,
             attempts=int(cfg.get("analysis.claude_cli_attempts", MAX_ATTEMPTS)),
         )
+        if cfg.get("analysis.fallback.enabled", False):
+            # Deliberately exclude analysis.provider: this uses ChatGPT login,
+            # never the old separately billed DeepSeek API configuration.
+            fallback = CodexCliBackend(
+                model=cfg.require("analysis.fallback.model"),
+                effort=cfg.get("analysis.fallback.effort", "high"),
+                timeout_s=cfg.get("analysis.cli_timeout_s", 1800),
+                attempts=1, log=log, provider=None)
+            return UsageFallbackBackend(primary, fallback,
+                Path(__file__).resolve().parents[2] / "work" / "opus_usage_limit.json",
+                cfg.get("analysis.fallback.cooldown_s", 1800))
+        return primary
     if kind == "sdk":
-        return SdkBackend(
-            model=model,
-            effort=cfg.get("analysis.effort", "high"),
-            max_tokens=cfg.get("analysis.max_tokens", 32000),
-            log=log,
-        )
+        return sdk_from_config(cfg, model, log=log)
     raise BackendError(
         f"unknown analysis.backend: {kind!r} (expected codex_cli, claude_cli or sdk)"
     )
+
+
+def backend_str(backend, name: str) -> str | None:
+    """`backend.<name>` when it is a real non-empty string, else None.
+
+    Manifests are JSON: an attribute that is not a string (a test double, a
+    model object) must fall back to the configured value instead of breaking
+    json.dumps (2026-10-07, "Mock in manifest")."""
+    v = getattr(backend, name, None)
+    return v if isinstance(v, str) and v else None
+
+
+def routing(cfg, backend=None) -> dict[str, Any]:
+    """The effective production route, for manifests and receipts.
+
+    Which profile is live, which backend/model the plan/edit/caption stages
+    actually call, whether that brain can view images, and which judge the
+    watch-back uses. Recorded next to every artifact so a later reader can tell
+    DeepSeek mode from Opus mode without reading the config that was live then
+    (2026-10-07: "makes routing visible").
+    """
+    provider = cfg.get("analysis.provider") or {}
+    fallback = cfg.get("analysis.fallback") or {}
+    fallback_model = str(fallback.get("model") or "") if fallback.get("enabled") else ""
+    supports = getattr(backend, "supports_images", None)
+    supports = supports if isinstance(supports, bool) else None
+    main_model = str(backend_str(backend, "model") or cfg.get("analysis.model") or "")
+    watch_backend = str(cfg.get("analysis.watch_backend", "codex_cli"))
+    backend_name = str(backend_str(backend, "name") or cfg.get("analysis.backend", "codex_cli"))
+    return {
+        "profile": str(cfg.get("analysis.active_profile") or "flat"),
+        "backend": backend_name,
+        "model": main_model,
+        # analysis.provider is inert unless the CLI backend uses it.
+        "provider": (str(provider.get("name") or "")
+                     if backend_name == "codex_cli" and isinstance(provider, dict) else ""),
+        "supports_images": supports,
+        "watch_backend": watch_backend,
+        # `main` is not a model name: the watch reuses the brain above.
+        "watch_model": main_model if watch_backend == "main"
+        else str(cfg.get("analysis.watch_model") or cfg.get("analysis.model") or ""),
+        "fallback_model": fallback_model,
+    }

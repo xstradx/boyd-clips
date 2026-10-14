@@ -56,6 +56,9 @@ def measure_file_lufs(path: Path) -> float | None:
 
 END_CARD_DEFAULTS: dict[str, Any] = {
     "text": "FULL VIDEO OUT NOW",
+    # A Short with no related long-form must not promise one: it ends on the
+    # channel's brand card instead (2026-10-07; short_validator.END_CARD_CHOICES).
+    "no_longform_text": "TEXAS TRIAL TRACKER",
     "duration_s": 5.0,            # the approved Moore wrapper: cta_s 5.0
     # 2026-09-28 crowbar audit: pinned to the last 5 s it covered the punchline
     # and the whoosh fired over "Not when it's closed." The card now never
@@ -84,6 +87,25 @@ def end_card_cfg(sh_cfg: dict[str, Any] | None) -> dict[str, Any]:
         elif v is not None:
             c[k] = v
     return c
+
+
+def result_has_longform(result: dict[str, Any]) -> bool:
+    """Does this Short's case have a long-form (made, being made, or made by the run a repair
+    starts from)? A full run renders the Short first and its long-form next; a Short-only run
+    has none unless a repair's original manifest recorded one (related_longform)."""
+    return bool(result.get("workflow") != "short_only" or result.get("longform") or result.get("related_longform"))
+
+
+def with_end_card_text(sh_cfg: dict[str, Any] | None, has_longform: bool) -> dict[str, Any]:
+    """A copy of output.short whose end card says "FULL VIDEO OUT NOW" (end_card.text)
+    only when a long-form exists or is being made for this case, and the brand card
+    (end_card.no_longform_text) otherwise. The caller's config is never mutated."""
+    out = dict(sh_cfg or {})
+    card = dict(out.get("end_card") or {})
+    c = end_card_cfg(sh_cfg)
+    card["text"] = str(c["text"] if has_longform else (c.get("no_longform_text") or c["text"]))
+    out["end_card"] = card
+    return out
 
 
 def end_card_box(c: dict[str, Any]) -> layout.Box:
@@ -220,7 +242,8 @@ def verify_end_card(short_path: Path, plan: dict[str, Any], ass_path: Path) -> d
     import numpy as np
     w, h, fps = 1080, 1920, 25
     t = min(float(plan["start_s"]) + 1.0, float(plan["end_s"]) - 0.1)
-    rel_fonts = os.path.relpath(ROOT / "assets" / "fonts", ass_path.parent).replace("\\", "/")
+    from .render import ffmpeg_fonts_dir
+    rel_fonts = ffmpeg_fonts_dir(ROOT / "assets" / "fonts", ass_path.parent)
     n = int(round(t * fps))
     layer = subprocess.run(
         ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", f"color=c=black:s={w}x{h}:r={fps}:d={t + 0.3:.2f}",

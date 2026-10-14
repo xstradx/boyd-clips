@@ -43,9 +43,13 @@ PLAN_KEPT_RC = 4          # tools/house_plan.py: a reviewed / hand-edited plan e
 VOICE_RC = 4              # tools/house_intro.py: the narration must be generated and --approve-voice was not given
 STEP_TIMEOUT_RC = -9      # run_step: the tool ran past its timeout and was killed
 WATCH_REVISE_RC = 5       # tools/house_watch.py: the watch-back says the finished video needs another edit
+WATCH_NOT_REVIEWED_RC = 6 # an intentional unresolved review, not a render or decoder failure
 WATCH_NAME = "_watch"     # tools/house_watch.py writes its sheets, WATCH.json and WATCH.txt here
+# Nathan's 2026-10-13 hold applies to this complete story, including both source hearings.
+# Check identifiers before reading or writing the held case's assets.
+OWNER_HOLD_IDS = ("5uEuEMxDCrY", "-2mn6E0yv4I", "KWyT3gIkj_o")
 # keys a person adds or the planner stamps: not part of what the planner decided
-_FINGERPRINT_SKIP = ("plan_check", "review", "reviewed")
+_FINGERPRINT_SKIP = ("plan_check", "review", "reviewed", "opening_check")
 # the files a render reads from the house folder (synced into a work folder), and the intro's paid / slow cache
 WORK_INPUTS = (PLAN_NAME, "PREP.json", "words_large.json", "track.npz")
 INTRO_CACHE = ("vo_intro.mp3", "vo_words.json", "intro_assets.json", "bgclip.mp4", "still_def.jpg", "still_boyd.jpg",
@@ -141,8 +145,20 @@ def render_cmds(hdir: str | Path, out: str = DEFAULT_OUT, wdir: str | Path | Non
     folder, default the house folder itself)."""
     plan = str(Path(wdir or hdir).resolve() / PLAN_NAME)
     renderer = str(TOOLS / "house_longform.py")
+    opening_steps = []
+    if Path(plan).is_file():
+        try:
+            chosen = json.loads(Path(plan).read_text(encoding="utf-8")).get("opening") or {}
+        except (ValueError, OSError):
+            chosen = {}  # the check step reports the malformed plan first
+        if chosen.get("mode") == "narrated":
+            opening_steps = [("opening", [sys.executable, str(TOOLS / "build_opening.py"), "--house-plan", plan]
+                              + (["--approve-voice"] if approve_voice else []))]
     return [("check", check_cmd(hdir)),
-            ("preflight", [sys.executable, str(RUN_CHUNKS), renderer, "--plan", plan, "--out", out, "--preflight"]),
+            # the tile cache for the spans the checked plan plays (tools/house_prep.py --tilecache-only, 2026-10-08):
+            # after the plan, so only what is shown is cached; an uncached frame is rendered live
+            ("tilecache", prep_cmd(hdir) + ["--tilecache-only", "--plan", plan]),
+            ("preflight", [sys.executable, str(RUN_CHUNKS), renderer, "--plan", plan, "--out", out, "--preflight"])] + opening_steps + [
             ("intro", [sys.executable, str(TOOLS / "house_intro.py"), "--plan", plan]
              + (["--approve-voice"] if approve_voice else [])),
             ("layers", [sys.executable, renderer, "layers", "--plan", plan]),
@@ -242,6 +258,65 @@ def plan_fingerprint(plan: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(body, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def owner_hold(value: str | Path) -> bool:
+    text = str(value)
+    parts = text.replace("\\", "/").lower().split("/")
+    return any(identifier in text for identifier in OWNER_HOLD_IDS) \
+        or any(name in parts for name in ("deadbodies_arc", "deadbodies_final.mp4"))
+
+
+def file_sha256(path: str | Path) -> str:
+    """Bind a receipt to actual bytes, without decoding or sending media to a model."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def render_provenance(video: str | Path, house_dir: str | Path | None = None) -> dict[str, Any]:
+    """Validate the renderer's existing plan/words/timeline stamp independently of visual review.
+
+    A legacy filename or watch verdict never establishes which bytes were rendered.
+    Missing provenance is a failure; this function never reconstructs a stamp for old media.
+    """
+    if owner_hold(video) or (house_dir is not None and owner_hold(house_dir)):
+        raise ValueError("Nathan HOLD: this case is excluded until he asks to resume")
+    video = Path(video)
+    if not video.is_file() or not video.stat().st_size:
+        raise ValueError(f"no nonempty rendered video at {video}")
+    work = video.parent
+    plan_path, words_path = work / PLAN_NAME, work / "words_large.json"
+    timeline_path = video.with_name(video.name + ".timeline.json")
+    try:
+        plan_bytes, words_bytes = plan_path.read_bytes(), words_path.read_bytes()
+        plan = json.loads(plan_bytes)
+        timeline = json.loads(timeline_path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"missing or unreadable render provenance for {video}: {exc}") from exc
+    if not isinstance(plan, dict) or not isinstance(timeline, dict):
+        raise ValueError(f"invalid render provenance objects for {video}")
+    if timeline.get("final") and os.path.normcase(os.path.abspath(timeline["final"])) \
+            != os.path.normcase(os.path.abspath(video)):
+        raise ValueError(f"render timeline belongs to a different video: {timeline['final']}")
+    stamp = hashlib.sha256(plan_bytes + words_bytes).hexdigest()
+    if timeline.get("plan_sha256") != stamp:
+        raise ValueError(f"stale render timeline for {video}: plan/words stamp differs")
+    if float(timeline.get("total_s", 0)) <= 0:
+        raise ValueError(f"invalid render timeline duration for {video}")
+    identity = {"plan": plan_fingerprint(plan), "words_sha256": hashlib.sha256(words_bytes).hexdigest()}
+    if house_dir is not None:
+        current = Path(house_dir)
+        try:
+            current_plan = json.loads((current / PLAN_NAME).read_text(encoding="utf-8-sig"))
+            current_words = file_sha256(current / "words_large.json")
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"missing or unreadable current house inputs: {exc}") from exc
+        if identity["plan"] != plan_fingerprint(current_plan) or identity["words_sha256"] != current_words:
+            raise ValueError(f"stale rendered inputs for {video}: current house plan/words differ")
+    return {**identity, "final_sha256": file_sha256(video), "timeline": timeline}
+
+
 def plan_reviewed(plan: Any) -> str | None:
     """Why this plan must not be replaced by a fresh planner run, or None when it is the planner's own untouched
     output (plan_check.planner_sha256 matches) or empty. Nathan's review stop is the point of the plan: a re-run of
@@ -334,6 +409,83 @@ def brand_assets() -> dict[str, Path]:
     if missing:
         raise FileNotFoundError("brand assets missing from the sting's folder (output.longform.intro_path): "
                                 + ", ".join(missing))
+    return out
+
+
+# SAFETY_RULES R3 in the house route (2026-10-12). Until then only longform.py and pipeline.py applied the scorer's
+# mute_spans, so the games long-form (ycXsNBnijBg:2330, rendered 2026-10-10) said a juvenile co-defendant's name
+# aloud. tools/house_longform.py silences these spans in the body audio and leaves their words out of the captions
+# and report pages; tools/house_plan.py mirrors the captions and lists the spans in PLAN_REVIEW.txt.
+MUTE_WIDEN_MAX_S = 1.0    # how far a span may grow to take in the whole of a word it cuts into
+
+
+def scored_mute_spans(case: str, work: str | Path | None = None) -> list[tuple[float, float]]:
+    """Every `safety.mute_spans` pair (stream seconds) of every scored case of this plan's stream, read from
+    <paths.work>/<vid>/scored.json. Every case is used, not only the plan's own: a span is a minor's name or a
+    contact detail said at that second, whichever case the scorer filed it under (the games plan ycXsNBnijBg:2330
+    sits in the case scored from 2314). A zero-length pair [t, t] is kept; mute_spans_for_edit mutes the word said
+    at t. A missing scored.json raises FileNotFoundError and a malformed pair raises ValueError: without the
+    scorer's record nobody can say what must be muted, so the render stops instead of guessing."""
+    vid = str(case or "").split(":")[0]
+    if not vid:
+        raise ValueError("the plan has no case (<vid>:<start>), so its scored mute spans cannot be found")
+    if work is None:
+        from .config import load_config
+        work = load_config().path("paths.work")
+    path = Path(work) / vid / "scored.json"
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} is missing, so the scorer's mute spans (SAFETY_RULES R3) for {case} are "
+                                "unknown")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    out = set()
+    for c in (data.get("cases") if isinstance(data, dict) else data) or []:
+        for s in ((c.get("safety") or {}).get("mute_spans") or []) if isinstance(c, dict) else []:
+            try:
+                a, b = (float(v) for v in s)
+            except (TypeError, ValueError):
+                raise ValueError(f"{path}: mute span {s!r} is not a [start, end] pair") from None
+            if b < a:
+                raise ValueError(f"{path}: mute span {s!r} ends before it starts")
+            out.add((a, b))
+    return sorted(out)
+
+
+def in_mute(word: dict, spans) -> bool:
+    """True when the word's [t, e] overlaps one of the spans."""
+    return any(word["t"] < b and word["e"] > a for a, b in spans)
+
+
+def mute_spans_for_edit(spans, words: list[dict], edit, cuts=(), omit=None) -> list[tuple[float, float]]:
+    """The source seconds a house render silences: each scored span widened to the whole of every transcript word it
+    cuts into (at most MUTE_WIDEN_MAX_S past either end), merged, keeping only the spans that play. A span plays when
+    it overlaps the edit and is not wholly inside one of the plan's cuts, except the cold_open_omit span, which plays
+    in the cold open. The widening matters because the scorer timed its spans on another transcript: the
+    3yrs1a4NKhs:8583 span ends at 10370.5 s, while large-v3 has the 16-year-old cousin's name running to 10370.78 s.
+    `words`: the source's word list [{"t", "e", "w"}] (words_large.json); bracketed tags such as [music] are ignored."""
+    ws = [x for x in words if "[" not in str(x.get("w", ""))]
+    grown = []
+    for a, b in spans:
+        hit = [x for x in ws if x["t"] < b and x["e"] > a] if b > a else [x for x in ws if x["t"] <= a < x["e"]]
+        a2 = max(min([a] + [x["t"] for x in hit]), a - MUTE_WIDEN_MAX_S)
+        b2 = min(max([b] + [x["e"] for x in hit]), b + MUTE_WIDEN_MAX_S)
+        if b2 > a2:
+            grown.append((a2, b2))
+    merged = []
+    for a, b in sorted(grown):
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+        else:
+            merged.append((a, b))
+    e0, e1 = float(edit[0]), float(edit[1])
+    om = (float(omit[0]), float(omit[1])) if omit else None
+    out = []
+    for a, b in merged:
+        if b <= e0 or a >= e1:
+            continue
+        in_cold = om is not None and a < om[1] and b > om[0]
+        if not in_cold and any(float(c[0]) <= a and b <= float(c[1]) for c in cuts):
+            continue
+        out.append((round(a, 3), round(b, 3)))
     return out
 
 

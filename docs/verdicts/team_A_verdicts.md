@@ -1,5 +1,58 @@
 # Team A — Nathan's verdict ledger (thumbnails)
 
+## 2026-10-14 08:45 CT - Grill round 1 (Claude session e7de9cd3)
+
+Asked as choice cards after a dry-run judgment of "make me a video right now". His selections, verbatim where he typed:
+
+- Who decides a finished video is good enough to post, with model vision off: **"Phone yes/no (Recommended)"**. Local technical checks run; the night before release Nathan gets the video on his phone and answers yes or skip. Nothing posts unseen.
+- What made the held lawyer-recording video slop: he selected **Boring case, Narration/script, Pacing/drag, Look/graphics**, and typed **"not having the camera on the speakers"**. This diagnoses the pipeline for future videos; the held video itself stays on HOLD and was not reopened.
+- Thumbnail source now that the Codex generator is blocked by the vision setting: **"1 and 2"**, meaning both the real cut-out route (real people cut from real frames plus text, built locally, as in the games video cut-c/cut-d) and Codex image generation fed real frames. Interpretation: a narrow exception for thumbnail *generation* only; model vision for judging or reviewing renders stays off. Not yet applied to config.
+- The six finished, non-held long-form drafts: **"Yes, with veto (Recommended)"**. One per day at 10 AM Central starting October 15 with knife (fZGAY6YlfDg); each is sent to his phone the night before and a "skip" holds it. The lawyer-recording HOLD is unchanged.
+
+Round 2 (same session, choice cards; all four were the recommended option):
+
+- Speaker camera in long-forms: **"Boyd + whoever talks (Recommended)"**. Split screen with Boyd always on one side; the other side shows whoever she is engaging (defendant, defense lawyer or prosecutor), switching only when the speaker changes. This narrows his 2026-10-12 "they should always be in view at the same time" (Boyd + defendant) so the second half follows the speaker.
+- Eight-minute floor: **"Story decides (Recommended)"**. Cut acknowledged drag even if the long-form lands under 8:00 and loses mid-roll ads.
+- Narration: **"Short setup only (Recommended)"**. About 15-20 seconds up front (who, what they did, what is at stake), then the courtroom carries it, with a single bridging line only where a cut needs context.
+- Order of work: **"Fix first (Recommended)"**. No new long-form until the speaker camera, narration, pacing and case-selection fixes are proven on one case that passes his phone yes/no; the six drafts and five Shorts fill the slots meanwhile.
+
+Round 3 (same session, choice cards):
+
+- Test case for the fixed pipeline: **"TV off steakhouse wall (Recommended)"**, RyvEQ6E7LZY 11460 (absurd_detail, stranger 8/10; fact check in docs/reference/fact_angle_finds_2026-10-05.md lists small fixes only).
+- What looked cheap in the slop long-form: he selected **all four**: Case-file intro, Zooms/highlights, Text cards/banners, Lighting/color.
+- Spending: **"Yes, test case only (Recommended)"**. ElevenLabs narration (about 20 s) and Codex thumbnail generation for the steakhouse test case only; later videos ask again.
+- Code: **"Commit locally (Recommended)"**. A local save point of the uncommitted work, not pushed to the public GitHub repo.
+
+Round 4 (same session, choice cards). Shown first: Studio data captured 2026-10-08 ranks "She Showed Up to Court High on Meth" (d2f5pMXvBSs, 306 s, 55.2% average viewed, 9.8% CTR, 204,084 impressions, published 2026-09-30 before the house style) as the best Boyd-docket long-form, and the Savanah Soto trial coverage as the channel's largest results (Short 865,411 views; long-forms 72,364 / 62,710 / 37,978).
+
+- Long-form look: **"Strip back (Recommended)"**. Move toward the Meth video: clean real court-cam footage, good captions, a short narrated setup, at most one or two simple graphics where they help the story; no desk/paper intro, banners or zoom tricks. Two or three preview versions of the steakhouse opening go to him before the direction is committed.
+- Big Texas trials: **"Both (Recommended)"**. Boyd's docket remains the daily engine; a big Texas trial that is live with public footage jumps the queue.
+- Shorts: **"Mixed"** (no detail typed yet).
+- Case selection after the test case: **"You tap 1 of 3 (Recommended)"**. Three picks with a one-line pitch each go to his phone; he taps one.
+
+Round 5 (same session, choice cards):
+
+- What goes wrong in the weaker Shorts: he selected **all four**: Weak/confusing hook, Wrong person on screen, Captions, Drags/too long.
+- Night-before phone check: **"Push + YouTube link (Recommended)"**. A Claude app push notification with the private YouTube link; "skip" (here or via Grok) holds that release.
+
+Observed at 08:35 CT the same morning (oEmbed): Target long-form YlUpaM0uBbA is publicly viewable, so the pending 8-to-10 AM move is moot; knife fZGAY6YlfDg and the held 5uEuEMxDCrY are not public.
+
+## 2026-10-14 - Posting workflow ownership
+
+Nathan: "i want you to handle it all for me i really dont want to think about any part of uit you know how to do it the correct way".
+
+Scope note (summary of the current instructions, not an additional quotation):
+one post daily at 10 AM America/Chicago, long-form first and its matching Short
+the following day. Nathan approved applying that timing to the current queue,
+including today's Target long-form. The corresponding full video must be public
+and its exact ID assigned/read back as the Short's Related video. Existing public
+releases remain unchanged. Workflow implementation and routine technical choices
+are authorized; rejected/unreviewed media, credit spending, new credentials or
+OAuth grants, security changes and the lawyer-recording hold remain excluded.
+The unrelated hearing-boundary repair is outside this publishing batch.
+
+## Original compilation
+
 **Compiled 2026-08-29 by the evidence miner.** Everything below is his own words.
 Nothing is paraphrased into a stronger claim. Where a quote is ambiguous it is
 marked **[AMBIGUOUS]** and left unresolved.
@@ -787,3 +840,69 @@ Nathan selected option 3's regular white lettering on a black strip, then reques
 ## 2026-10-04 — Natural footage character reiterated
 
 Nathan reiterated that the result must feel natural, mildly grainy and photographed from ordinary court/Zoom angles. Current candidate 13 revision is direct-comparison/selected3-natural-rebuilt.png, with source-frame and prior-concept references, softer photographic detail, mild grain, less enlarged foreground hand and controlled ceiling highlights. Option 3 regular white-on-black quote and its higher, left-of-centre position are retained exactly. The full-size and 320-pixel images were inspected. This remains a labeled illustration awaiting feedback, not genuine footage or a finally approved thumbnail.
+
+
+## 2026-10-11 — Games long-form thumbnail: "real but cut", must beat the feed
+
+Nathan, in order: "I like the 3rd one with the controller" (round2/glow.jpg); "use a line from in there with judge Boyd grilling him and put quotations and a question mark"; "you could make it more dramatic to like to look like she's actually saying whatever you say she's saying"; "if u look closely there's little mistakes"; "No no they need to look real but cut you don't remember?"; "if you were a fan of these types of videos which thumbnails would you pick if you saw this on your YouTube? ... it would have to mog the competition".
+
+Blind feed test 1 (cut/feedtest.jpg, 24 tiles, 7 ours mixed among 17 real court-channel winners, 3 independent Opus "fan" judges): average rank glow 6.0, cut-c 10.3, cut-a 11.7, d3 14.3, cut-d 17.3, cut-b 18, looms 19.3. All three judges ranked the same three competitors at the top (an interrogation, the dad-attacks-lawyer fight, and the attorney arrest). The judges said the same things: glow's controller "tells the whole story in one second" but looks pasted on; in the real cut-outs "the kid is tiny" and has no reaction; "back to playing games" gave no context ("back from what?"). This is limited evidence (AI judges, and seven tiles from one story in the same sheet), not CTR. Defects I found at full size: cut-c has dark shapes clipped along its top edge, and his upscaled face is soft (the source face is about 40 px tall). Next: cut-e/cut-f, a real cut-out with him large, a matched controller icon, Boyd's verbatim question, then feed test 2 with only three of ours.
+
+Feed test 2 (cut/feedtest2.jpg: 3 ours among the 17 competitors plus 4 big bodycam/interrogation hits, same three judge prompts): average rank glow 11.0, cut-f 13.7, cut-e 17.0. The top five in all three judges' lists were bodycam or interrogation clips, plus the dad-fight court thumbnail. Each of those shows something happening or a reaction. This hearing has no visible action: he stands deadpan for the whole 15 minutes. The noise is large (glow ranked 5th with one judge and 18th with another). Comparison sheet for Nathan: cut/pick-sheet.jpg. Open defect: cut-e/cut-f have a light fringe around the controller. Fix it before upload.
+
+Nathan's pick, 2026-10-11: "If anything is a/b test these 2 out of all of them you showed me I don't like the vibe of anything else u showed": cut-c (SHOT UP A HOUSE... THEN PLAYED GAMES!?) and cut-d (BACK TO PLAYING GAMES!?). Both are real cut-outs with no controller and no AI-drawn person. He rejected glow and the controller versions, even though the AI fan judges ranked glow highest. Title: "Yeah 1st ones fine" -> "Man Shot Up a House With Kids Inside, Then Asked for Probation". "But I think you should post now ... Since that short came out today" -> published public on 2026-10-11 with a thumbnail-only A/B test (cut-c main). The only change to cut-c was the top-edge shadow strip (build.py np.roll -> shift); cut-d is byte-identical.
+
+## 2026-10-11 - thumbnail-first experiment (thumbfirst/)
+
+- On the local real-frame composites of 40 queue cases (D:/Boyd Clips/thumbfirst/board_top1.jpg, board_top2.jpg): *"I personally think those thumbnails suck"*; approved image generation to close the face-quality gap ("Okay I approve to fill the gap").
+- Three generated looks on 5aRbkhpFhvQ_9046 (D:/Boyd Clips/thumbfirst/5aRb_compare_p1.jpg): 1 rival-style collage, 2 one face + big number, 3 the real moment with no words (defendant wide-eyed, her lawyer's hand over his mouth, Boyd as a small chambers inset). He picked **3 - Real moment**.
+- Then: *"But I like 1 too"*. Plan: each top case gets both 1 (collage) and 3 (real moment) for a YouTube thumbnail A/B. Collage fix carried in: Boyd gets her own chambers half (she was on Zoom, never in the courtroom) and the arrow points at the defendant's face (V1's arrow hit a flag).
+- On the 8-case #1 vs #3 boards (D:/Boyd Clips/thumbfirst/pairs_p1.jpg, pairs_p2.jpg): *"I like them do 10 more of these different videos tho"*. Both looks are being made for 10 more queue cases, plus a redo of hPpc #3, where the title says he grinned but the picture showed no grin.
+- Names, proposed and used: #1 = "Face-Off" (Boyd vs defendant, divider, arrow, 2-line caption), #3 = "Freeze Frame" (one real moment, Boyd inset, no words).
+
+## 2026-10-12 - long-form upgrade plan decisions (thumbfirst/longform_upgrade/PLAN.md)
+
+Nathan: *"it used the joseibarra72y and it worked today that accounts already logging in on chrome and ok and idc just say its all good for ads, and out of line, and yes keep but i also did want to say i want the tts and motions and intro to just always flow better"*.
+- Mugshot requests go from joseibarra72y (logged in on Chrome); his test there worked 2026-10-11.
+- Intro narration (ElevenLabs) approved for the pilot.
+- Ads: keep the full off-record speech; mark it fine for ads ("just say its all good for ads").
+- Outro question: "OUT OF LINE, OR WHAT HE NEEDED TO HEAR?".
+- Intro REC corners: keep.
+- New standing ask: the narration (TTS), motion and intro should "always flow better". To be diagnosed on real renders before changing anything.
+- Intro flow fast prototype (intro_flow/fast/before_after_phone.mp4, mother case): *"okay and yeah it looks better"*. Make it the default for every intro. The sting level was not changed and he did not ask for it.
+
+## 2026-10-12 - Henson arc pilot v0 (thumbfirst/longform_upgrade/pilot/henson_v0.mp4)
+
+Nathan: *"i dont like how you switch it back and fourth you could do it once if it makes sense but then they should always be in view at the same time also when judge boyds camera is facing the other way then put her on the other side it just depends what court room she was in and also in the beggining the red box went to his attorney not even the defendant but i just noticed something important, the script writer is literally retarded and i dont like the logic and reasoning or anything behind it its not intelligent at all i need a team to actually fix that so its consisatnt and also i need you to make the lighting better in the long forms like you do with the short videos"*.
+- Layout: both people on screen the whole time; one switch to a single person at most, and only when it makes sense.
+- Boyd's side follows which way her camera faces in that courtroom, so she looks toward the defendant.
+- Bug: the intro's red box framed the attorney, not the defendant.
+- Narration writer: rebuild its logic and reasoning so every intro is consistent and intelligent (team requested).
+- Lighting: long-forms should get the Shorts' lighting treatment.
+- Narration voice: after hearing four samples of the new Henson script (v1/voices/), *"nvm i like the one we have"*, then *"my bad actually i like the 1st true crime one but at 1.2x speed"*. The default is now ElevenLabs "True - Crime & Horror Narrator" (tZssYepgGaQmegsMEXjK) at speed 1.07; the finish's INTRO_SPEED 1.12 brings it to 1.2x (tools/house_intro.py). This replaces Eric (2026-10-01). New-script narration approved: *"yeah"*.
+- Outcome card: *"center his face why are you leaving everything retarded"* (tools/house_cards.face_crop now frames the booking photo on the face). Then *"but it just sounds retarded what do you even mean not booked again??"*. He picked "NO NEW ARRESTS / SINCE HE GOT OUT", with DEC. 2024 SHE GAVE HIM ONE MORE CHANCE and JUNE 2025 OUT AFTER 11 MONTHS IN JAIL. Records-speak ("booked") is not viewer language. v3: v1/henson_v3.mp4.
+- On v3: *"yeah mug shot in the intro also i dont like how theres always like 3 sec of silence right after our intro and if you notice on the very very beggining of this specific video it starts on him finishing something and then cuts boyd off when she says shes dead serious. but i was expecting the motion graphic paper you made with his mug shot explaing the stuff idk why you didnt add it and the stuff at the end is randow how you just start highlighting it and zooming in with no context and her just continuing with whatever she was saying"*. v4 (v4/henson_v4.mp4): intro.mugshot field (house_intro: pops on his name, fills the desk photo slot); the desk + "WHAT HE DID ON PROBATION" paper are back; the cold open starts on Boyd's "Do" (large-v3 times corrected from the audio) and ends after "dead serious"; sting tail and intro head/tail dead air trimmed in the arc; the ending is a narrated warning card (house_cards twist_v4) with her real voice synced to each highlighted quote.
+- Henson thumbnails: Nathan asked for a third built on the twist (*"yeah lets do the 3rd as well"*): D:/Boyd Clips/thumbfirst/hPpc-iYYqV0_9069/gen/collage_twist.jpg, Face-Off with "THE JUDGE GOT WARNED / FOR WHAT SHE TOLD HIM". One generation; it passed the face gate. Proposed title: "Judge Boyd Went Off the Record With This 20-Year-Old. Then the State Warned Her". The set is the Face-Off collage.jpg, the Freeze Frame realmoment_v2.jpg and the twist.
+- Twist thumbnail: *"i think judge should be on the other side"*. Regenerated as collage_twist_v2.jpg: defendant left, Boyd right facing him, the arrow in his half (one more generation, passed the face gate). The same facing rule as the long-form layout applies to Face-Off thumbnails.
+
+## 2026-10-12 evening - speaker view and the creative-restrictions audit
+
+- Shotgun (Nx6emAYfHGE) and bunny tattoo (w2TCZ6P6Y0s) are Zoom speaker view for the whole hearing (Boyd and the defendant never on screen together). Asked: allow speaker view / fake a two-shot / skip both. Nathan chose **"Allow speaker view (Recommended)"**: for these two only, cut it the way Zoom shows it. Implemented as a per-case manifest flag (`case.speaker_view`), never inferred; Boyd's identity must still be recognised on 3+ frames of the single camera.
+- Nathan's creative-restrictions audit (pasted 2026-10-12): asked whether to apply its 5-step repair; he chose **"Apply after renders (Recommended)"**. Applied: subjective gates (forced A = Boyd's question, B must be a clash, picture categories/expression enumerations, calm-face and repeated-category holds, judge-first titles, Short A_thumb/cover questions, B must state the sentence) are now advisory; accuracy, real frames, names, profanity, length limits and his explicit rejections stay hard. Approved looks (Face-Off, Freeze Frame) remain available treatments, not mandatory styles. Boyd's grilling question stays the first thing to try (his 2026-10-11 words), not a required slot.
+- Caption name masks (asked after the Target watch-back called "[her name]" unfinished; options: leave it out / keep [his name] / black bar): Nathan chose **"Just leave it out (Recommended)"**. Captions now drop a masked name (and a title right before it); its end punctuation moves to the previous word; audio untouched. One shared function, tools/house_trim.drop_masked, used by the renderer and the plan's caption mirror and caption-fix validation. Built segments (house_recording) turn a title + name into plain words ("the detective").
+
+## 2026-10-12 23:40 - schedule the top-8 batch when done, paired with Shorts
+
+Nathan: "when theyre all done i need you to aschedule them of course and if its possible if you have corisponding shorts and l9ong forms match them up and you could always rearange the schedule if you find that"
+Interpretation: this supersedes the earlier "Do not publish or upload anything" for these finished, checked long-forms. Each goes into the daily cadence (long-form 8 AM, Short 12 PM Central) on the same day as a same-case Short where one exists; already-scheduled items may be moved to make better pairs.
+
+## 2026-10-13 - Nathan HOLD: His Own Lawyer Secretly Recorded Him
+
+Nathan rejected the quality of "His Own Lawyer Secretly Recorded Him. The State Played It in Court" as "slop" and explicitly deferred repair: "i dont want to work on all this rn im just gonna unchedule it rn and we could fix it later".
+
+- Identified video: https://www.youtube.com/watch?v=5uEuEMxDCrY (title and ID visible in the open YouTube tab).
+- HOLD for later review. Do not investigate, rebuild, rerender, upload, or reschedule this video until Nathan asks to resume. Preserve the existing assets.
+- Nathan is handling unscheduling himself. No schedule change was made or verified by Codex; do not record it as already unscheduled.
+- This is Nathan's editorial rejection, not a technical diagnosis. Specific defects remain unreviewed by Codex in this turn.
+- Message for Claude, recorded in the project's startup state and verdict log. Direct delivery to the active Claude chat was unavailable; acknowledgement is unverified.
+

@@ -223,11 +223,12 @@ def test_the_payload_puts_the_case_file_first_and_the_examples_last():
             "case_file": "## Boyd's strongest reactions\n1. 7804 \"What the fuck is this.\""}
     rows = [{"n": 1, "speaker": "boyd", "seconds": 1.0, "text": "hi"}]
     payload = editor.edit_payload(case, rows, ["EXAMPLE 1"], "too short")
-    assert list(payload) == ["case_file", "moment", "lines", "examples", "previous_cut_rejected_because"]
+    assert list(payload) == ["case_file", "moment", "audience_evidence", "lines", "examples",
+                             "previous_cut_rejected_because"]
     assert "fuck" not in payload["case_file"] and "What the" in payload["case_file"]   # censored like the rows
     assert payload["lines"] is rows and payload["moment"]["flavour"] == "consequence_on_camera"
     no_file = editor.edit_payload({"banger": case["banger"]}, rows, ["EXAMPLE 1"])
-    assert list(no_file) == ["moment", "lines", "examples"]
+    assert list(no_file) == ["moment", "audience_evidence", "lines", "examples"]
 
 
 def test_the_prompt_cuts_from_the_case_file_and_keeps_examples_as_evidence_only():

@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import math
+import os
 import uuid
 from dataclasses import asdict
 from pathlib import Path
@@ -53,7 +54,38 @@ def saved_transcript(provenance: dict, root: Path, source: Path, offset: float, 
     return transcript
 
 
-def _held_inputs(review: Path, root: Path) -> dict:
+def _rendered_record(review: Path, store_case: dict | None) -> dict | None:
+    """A FAILED.json-shaped record for a folder a render-only script finished without writing
+    a manifest or a failure record (out/five-shorts-2026-10-06/render_finish.py, 2026-10-07:
+    the mother and burrito Shorts). It needs the folder's own short_render_result.json, and the
+    hearing window comes from the local store; nothing is invented."""
+    path = review / "short_render_result.json"
+    if not store_case:
+        return None
+    if path.is_file():
+        rendered = json.loads(path.read_text(encoding="utf-8"))
+    elif (review / "short.mp4").is_file() and (review / "short_plan.json").is_file() \
+            and review.name.split("_short_only")[0] != review.name:
+        # a Short-only folder whose run was killed after the render wrote its plan and file but before any
+        # record (games, 2026-10-07): the plan's own case key identifies it
+        path = review / "short_plan.json"
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        rendered = {"workflow": "short_only", "case_key": plan.get("case_key")} if isinstance(plan, dict) else None
+    else:
+        return None
+    if not isinstance(rendered, dict) or rendered.get("workflow") != "short_only":
+        return None
+    try:
+        window = {"start_s": float(store_case["start_s"]), "end_s": float(store_case["end_s"])}
+    except (KeyError, TypeError, ValueError):
+        return None
+    key = str(rendered.get("case_key") or "")
+    return {"workflow": "short_only", "status": "rendered", "case_key": key,
+            "video_id": key.rsplit(":", 1)[0], "case": window, "docket_title": "",
+            "record": path.name}
+
+
+def _held_inputs(review: Path, root: Path, store_case: dict | None = None) -> dict:
     """Recover a pre-manifest held attempt from its own saved inputs only.
 
     Older held attempts did not record input hashes. The hashes below pin the
@@ -69,10 +101,12 @@ def _held_inputs(review: Path, root: Path) -> dict:
             raise ValueError(f"held Short {name} is not a saved input record")
         return value
 
-    failed, given, plan = read("FAILED.json"), read("package_input.json"), read("short_plan.json")
+    rendered = None if (review / "FAILED.json").is_file() else _rendered_record(review, store_case)
+    failed = rendered or read("FAILED.json")
+    given, plan = read("package_input.json"), read("short_plan.json")
     key = case_lock.folder_key(review)
     video, start_key = key.rsplit(":", 1)
-    if (failed.get("workflow") != "short_only" or failed.get("status") not in {"held", "failed"}
+    if (failed.get("workflow") != "short_only" or failed.get("status") not in {"held", "failed", "rendered"}
             or any(value != key for value in
                    (failed.get("case_key"), given.get("case_key"), plan.get("case_key"), plan.get("source_case_key")))
             or any(value != video for value in
@@ -80,7 +114,12 @@ def _held_inputs(review: Path, root: Path) -> dict:
         raise ValueError("held Short input records identify different hearings")
     case = failed.get("case") or {}
     lo, hi, offset = float(case["start_s"]), float(case["end_s"]), float(given["offset"])
-    if not all(math.isfinite(x) for x in (lo, hi, offset)) or lo != float(start_key) or not 0 <= offset <= lo < hi:
+    # A held folder may have been rendered from a bounded section download that
+    # starts after the hearing does (2026-10-07: target 10810-11050 inside
+    # hearing 10271-11126). The section must overlap the hearing; whether it
+    # covers what the repair edits is checked against the plan below.
+    if not all(math.isfinite(x) for x in (lo, hi, offset)) or lo != float(start_key) or not (0 <= offset < hi
+                                                                                          and lo < hi):
         raise ValueError("held Short has conflicting case window or source offset")
     source = Path(given.get("section") or "")
     source = source if source.is_absolute() else root / source
@@ -93,11 +132,18 @@ def _held_inputs(review: Path, root: Path) -> dict:
     if side.get("video_id") != video or float(side.get("t0_source_s", -1)) != offset:
         raise ValueError("held Short source section identifies a different video or offset")
     duration = float(readiness.probe_video(source)["duration_s"])
-    if not math.isfinite(duration) or offset + duration < hi:
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("the saved source does not cover the held hearing")
+    # The editable window is the hearing clamped to what the saved source holds;
+    # the saved plan must lie inside it (a source that misses the plan is refused).
+    hearing = (lo, hi)
+    lo, hi = max(lo, offset), min(hi, offset + duration)
+    if not lo < hi:
         raise ValueError("the saved source does not cover the held hearing")
     segments = plan.get("segments") or []
     if not segments or any(not lo <= float(row[0]) < float(row[1]) <= hi for row in segments):
-        raise ValueError("held Short plan has no valid selection inside its hearing")
+        raise ValueError("held Short plan has no valid selection inside its hearing, "
+                         "or the saved source does not cover it")
     raw = read("source_transcript.json")
     transcript = Transcript.from_json(json.dumps(raw))
     if transcript.video_id != video or not transcript.words or not transcript.slice(lo, hi):
@@ -105,10 +151,11 @@ def _held_inputs(review: Path, root: Path) -> dict:
     transcript.cache_path = str((review / "source_transcript.json").resolve())
     source_hash = readiness.sha256_file(source)
     recovered = {
-        "mode": "legacy_held_inputs", "historical_hashes_verified": False,
+        "mode": "legacy_held_inputs", "historical_hashes_verified": False, "record": failed.get("record", "FAILED.json"),
         "note": "Original held attempt recorded no input hashes; these hashes describe files at recovery time.",
         "input_sha256": {name: readiness.sha256_file(review / name) for name in
-                         ("FAILED.json", "package_input.json", "short_plan.json", "source_transcript.json")},
+                         (failed.get("record", "FAILED.json"), "package_input.json", "short_plan.json",
+                          "source_transcript.json")},
         "source_sha256_at_recovery": source_hash,
         "section_record_sha256_at_recovery": readiness.sha256_file(side_path),
     }
@@ -118,7 +165,8 @@ def _held_inputs(review: Path, root: Path) -> dict:
     return {
         "source": {"video_id": video, "file_path": str(source.resolve()), "sha256": source_hash,
                    "offset_s": offset, "title": failed.get("docket_title", "")},
-        "case": {"case_key": key, "start_s": lo, "end_s": hi, "banger": plan.get("banger")},
+        "case": {"case_key": key, "start_s": lo, "end_s": hi, "banger": plan.get("banger"),
+                 "hearing_window_s": list(hearing), "source_window_s": [offset, round(offset + duration, 3)]},
         "transcript": transcript.provenance(), "packaging": packaging,
         "outputs": {"short": {"edit_plan": plan},
                     "short_cover": {"held": "Held attempt has no final cover record; packaging remains pending."}},
@@ -126,14 +174,73 @@ def _held_inputs(review: Path, root: Path) -> dict:
     }
 
 
-def repair(pipe, review: Path, reason: str) -> dict:
+OVERRIDES_NAME = "case_overrides.json"
+
+
+def case_overrides(review: Path) -> dict:
+    """The case's reviewed, case-specific settings saved in its review folder (case_overrides.json):
+    `cut_omit` (source spans the Short must not play) and `defendant_x` (the defendant's verified x in
+    the native frame). Until 2026-10-07 these lived only in a one-off render script, so a repair of
+    burrito silently lost them. Unknown keys are ignored; a malformed file stops the repair."""
+    path = Path(review) / OVERRIDES_NAME
+    if not path.is_file():
+        return {}
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"{path} is not a settings record")
+    out: dict = {}
+    if raw.get("cut_omit") is not None:
+        spans = [[float(a), float(b)] for a, b in raw["cut_omit"]]
+        if any(not a < b for a, b in spans):
+            raise ValueError(f"{path}: cut_omit spans must be [start, end] with start < end")
+        out["cut_omit"] = spans
+    if raw.get("defendant_x") is not None:
+        out["defendant_x"] = float(raw["defendant_x"])
+    if raw.get("speaker_overrides") is not None:
+        rows = [[float(a), float(b), str(label)] for a, b, label in raw["speaker_overrides"]]
+        if any(not a < b for a, b, _label in rows):
+            raise ValueError(f"{path}: speaker_overrides spans must be [start, end, label] with start < end")
+        out["speaker_overrides"] = rows
+    if raw.get("line_starts") is not None:
+        starts = [[float(row[0]), str(row[1]) if len(row) > 1 else ""] for row in raw["line_starts"]]
+        if any(not reason.strip() for _t, reason in starts):
+            raise ValueError(f"{path}: every line_starts entry needs its review reason")
+        out["line_starts"] = starts
+    if raw.get("word_fixes") is not None:
+        fixes = [[float(r[0]), str(r[1]), str(r[2]), str(r[3]) if len(r) > 3 else ""] for r in raw["word_fixes"]]
+        if any(not f[3].strip() or not f[1].strip() or not f[2].strip() for f in fixes):
+            raise ValueError(f"{path}: every word_fixes entry needs [source_s, heard, corrected, reason]")
+        out["word_fixes"] = fixes
+    return out
+
+
+def _mark_interrupted(parent: Path, name: str) -> list[str]:
+    """A repair killed mid-render (out of memory, closed window) never reaches its `finally` and its
+    REPAIR.json says "running" forever (games repair, 2026-10-07). Before a new attempt, mark such a
+    receipt "interrupted" when its recorded process has ended. Receipts without a pid are left alone."""
+    from .case_lock import pid_alive
+    marked = []
+    for receipt in sorted(Path(parent).glob(f"{name}_repair_*/REPAIR.json")):
+        try:
+            rec = json.loads(receipt.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if rec.get("status") == "running" and rec.get("pid") and pid_alive(rec["pid"]) is False:
+            rec.update(status="interrupted", error="the repair process ended without finishing (killed or crashed)")
+            receipt.write_text(json.dumps(rec, indent=2), encoding="utf-8")
+            marked.append(str(receipt))
+    return marked
+
+
+def repair(pipe, review: Path, reason: str, break_at: list[float] | None = None,
+           offer: list[float] | None = None) -> dict:
     review = Path(review).resolve()
     if not reason.strip():
         raise ValueError("a Short repair needs the requested correction in --reason")
     with case_lock.folder(review):
         manifest_path = review / "manifest.json"
         original = (json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file()
-                    else _held_inputs(review, pipe.cfg.root))
+                    else _held_inputs(review, pipe.cfg.root, pipe.store.get_case(case_lock.folder_key(review))))
         recovered = original.get("legacy_recovery")
         src = original["source"]
         key = original["case"]["case_key"]
@@ -149,7 +256,19 @@ def repair(pipe, review: Path, reason: str) -> dict:
         case = pipe.store.get_case(key)
         if not case:
             raise ValueError(f"selected hearing {key} is not in the local store")
+        overrides = case_overrides(review)
+        if overrides.get("cut_omit"):
+            case = {**case, "cut_omit": overrides["cut_omit"]}
+        if overrides.get("speaker_overrides"):
+            case = {**case, "speaker_overrides": overrides["speaker_overrides"]}
+        if overrides.get("line_starts"):
+            case = {**case, "line_starts": overrides["line_starts"]}
+        if overrides.get("word_fixes"):
+            case = {**case, "word_fixes": overrides["word_fixes"]}
+        if overrides.get("defendant_x") is not None and getattr(pipe, "_defendant_x", None) is None:
+            pipe._defendant_x = overrides["defendant_x"]
         case = {**case, **original["case"], "edit_request": reason.strip(),
+                "cut_breaks": [float(t) for t in break_at or []], "cut_offer": [float(t) for t in offer or []],
                 "previous_edit": (original.get("outputs", {}).get("short") or {}).get("edit_plan")}
         from .house import house_dir
         package = house_dir(review).with_name(house_dir(review).name.removesuffix("_house") + "_package")
@@ -168,16 +287,26 @@ def repair(pipe, review: Path, reason: str) -> dict:
         target_parent = review.parent.parent if recovered and review.parent.name == "_superseded" else review.parent
         target = target_parent / (review.name + "_repair_" + uuid.uuid4().hex[:10])
         target.mkdir()
-        request = {"case_key": key, "reason": reason.strip(),
+        _mark_interrupted(target_parent, review.name)
+        request = {"case_key": key, "reason": reason.strip(), "pid": os.getpid(),
                    "source_manifest": str(manifest_path) if not recovered else None,
                    "source_manifest_sha256": readiness.sha256_file(manifest_path) if not recovered else None,
                    "status": "running"}
         if recovered:
-            request.update(source_failed_record=str(review / "FAILED.json"), legacy_recovery=recovered)
+            record = recovered.get("record") or "FAILED.json"
+            request.update(source_failed_record=str(review / record), legacy_recovery=recovered)
+        if overrides:
+            request["case_overrides"] = overrides
+            # the next repair of this attempt inherits the same reviewed settings
+            (target / OVERRIDES_NAME).write_text(json.dumps(overrides, indent=2), encoding="utf-8")
         receipt = target / "REPAIR.json"
         receipt.write_text(json.dumps(request, indent=2), encoding="utf-8")
+        # the repaired Short keeps the end card its case is entitled to: "FULL VIDEO OUT NOW" only
+        # when the original run made a long-form (pipeline._short_banger, cta.with_end_card_text)
+        outputs = original.get("outputs") or {}
         result = {"workflow": "short_only", "case_key": key, "review_dir": target,
-                  "package": pkg, "longform": None, "short": None}
+                  "package": pkg, "longform": None, "short": None,
+                  "related_longform": bool(outputs.get("longform") or original.get("longform"))}
         try:
             cfg = dict(pipe.cfg.require("output.short"))
             crop = render.detect_content_crop(source) if cfg.get("autocrop", True) else None

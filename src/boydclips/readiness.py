@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sqlite3
 import subprocess
 import tempfile
 from datetime import datetime, timezone
@@ -78,6 +79,190 @@ def check_manual_release(packet_path: Path) -> dict[str, Any]:
         "scope": "manual Studio release of selected long-form and thumbnail only",
         "note": "File integrity and media probe only. Existing editorial review and user release authorization are still required. No model calls, rendering, approval, upload or scheduling performed.",
     }
+
+
+def release_packet_hash(data: dict[str, Any]) -> str:
+    """Identify the selected release and any pre-existing upload binding.
+
+    File contents, rather than their machine-specific locations, identify assets.
+    The queue keeps a newly assigned platform ID separately, so upload does not
+    change the approved packet. Existing-upload identity/evidence is included;
+    its circular release_hash and the human review receipts are excluded.
+    This helper neither checks nor grants approval.
+    """
+    payload = {key: data.get(key) for key in (
+        "case_key", "story_id", "kind", "channel_id", "title", "description", "tags", "audience", "schedule",
+        "never_published")}
+    for kind in ("video", "thumbnail"):
+        payload[kind] = {"sha256": (data.get(kind) or {}).get("sha256")}
+    if data.get("existing_upload") is not None:
+        if not isinstance(data["existing_upload"], dict):
+            raise ReadinessError("existing upload binding must be an object")
+        # The binding's own release_hash refers to this result; include the
+        # identity/evidence fields but exclude that circular reference.
+        payload["existing_upload"] = {
+            key: value for key, value in data["existing_upload"].items() if key != "release_hash"
+        }
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _release_time(value: Any, label: str) -> datetime:
+    try:
+        result = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if result.tzinfo is None:
+            raise ValueError("timezone missing")
+        return result.astimezone(timezone.utc)
+    except (ValueError, TypeError) as exc:
+        raise ReadinessError(f"{label} needs an unambiguous timestamp with a timezone") from exc
+
+
+def _release_review(data: dict[str, Any], key: str, hashes: dict[str, str]) -> datetime:
+    review = data.get(key)
+    if not isinstance(review, dict) or review.get("status") not in ("accepted", "approved"):
+        raise ReadinessError(f"{key} is not accepted; not_reviewed cannot authorize a release")
+    who = str(review.get("reviewed_by") or "").strip()
+    if not who or who.casefold() in {"ai", "model", "claude", "codex", "agent", "automated"} \
+            or review.get("source") != "explicit_operator" or not str(review.get("evidence") or "").strip():
+        raise ReadinessError(f"{key} needs an explicitly recorded human review and its evidence")
+    for field, expected in hashes.items():
+        if review.get(field) != expected:
+            raise ReadinessError(f"{key} does not review the exact selected {field}")
+    return _release_time(review.get("reviewed_at"), key + ".reviewed_at")
+
+
+def _release_rows(conn: Any, sql: str, args: tuple = ()) -> list[dict[str, Any]]:
+    try:
+        cursor = conn.execute(sql, args)
+        names = [item[0] for item in cursor.description or []]
+        return [dict(zip(names, row)) for row in cursor.fetchall()]
+    except (sqlite3.Error, AttributeError, TypeError) as exc:
+        raise ReadinessError("release preflight could not read the approval/rejection ledger") from exc
+
+
+def _release_rejections(conn: Any, data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Read existing tables only; never instantiate Store or StoryLedger here."""
+    tables = {r["name"] for r in _release_rows(conn, "SELECT name FROM sqlite_master WHERE type='table'")}
+    if "ledger" not in tables:
+        raise ReadinessError("release preflight needs the existing approval/rejection ledger")
+    case_key = data["case_key"]
+    events = []
+    for row in _release_rows(conn, "SELECT * FROM ledger WHERE case_key = ? ORDER BY id", (case_key,)):
+        if str(row.get("decision") or "").casefold() in {"rejected", "takedown", "hold"}:
+            events.append({"scope": "case", "reason": row.get("reason"), "at": row.get("decided_at")})
+    story_ids = {str(data["story_id"])} if data.get("story_id") else set()
+    if "story_artifacts" in tables:
+        for row in _release_rows(conn, "SELECT story_id FROM story_artifacts WHERE sha256 = ?",
+                                 (data["video"]["sha256"],)):
+            story_ids.add(row["story_id"])
+    video_id, separator, start = case_key.rpartition(":")
+    if "story_sources" in tables and separator:
+        try:
+            start_s = float(start)
+        except ValueError:
+            start_s = None
+        if start_s is not None:
+            for row in _release_rows(conn, "SELECT story_id FROM story_sources WHERE video_id = ? "
+                                          "AND start_s <= ? AND COALESCE(end_s, start_s) >= ?",
+                                     (video_id, start_s, start_s)):
+                story_ids.add(row["story_id"])
+    for story_id in sorted(story_ids):
+        if "story_decisions" in tables:
+            for row in _release_rows(conn, "SELECT * FROM story_decisions WHERE story_id = ?", (story_id,)):
+                decision = str(row.get("decision") or "").upper()
+                if any(term in decision for term in ("REJECT", "TAKEDOWN", "HOLD", "NEEDS_USER_REEDIT")):
+                    events.append({"scope": "story", "reason": row.get("reason"), "at": row.get("recorded_at")})
+        if "stories" in tables:
+            for row in _release_rows(conn, "SELECT * FROM stories WHERE story_id = ?", (story_id,)):
+                if str(row.get("review_state") or "").upper() in {"REJECTED", "NEEDS_USER_REEDIT", "HOLD"}:
+                    events.append({"scope": "story", "reason": row.get("ineligible_reason"),
+                                   "at": row.get("last_updated")})
+        if "story_artifacts" in tables:
+            for row in _release_rows(conn, "SELECT * FROM story_artifacts WHERE story_id = ? AND sha256 = ?",
+                                     (story_id, data["video"]["sha256"])):
+                if str(row.get("editorial_status") or "").upper() in {"REJECTED", "NEEDS_USER_REEDIT"}:
+                    # created_at dates the media, not the later editorial verdict.
+                    # Without a verdict timestamp a purported newer permission
+                    # cannot establish that it resolved this rejection.
+                    events.append({"scope": "artifact", "reason": row.get("note"), "at": None})
+    return events
+
+
+def check_release_preflight(packet_path: Path, *, store: Any = None, conn: Any = None,
+                            probe: bool = True) -> dict[str, Any]:
+    """Read-only authorization gate shared by manual Studio and API releases.
+
+    Required receipts: cut_review and thumbnail_review each carry status
+    accepted/approved, source explicit_operator, reviewed_by, reviewed_at (with
+    timezone), evidence and video_sha256; thumbnail_review also carries
+    thumbnail_sha256. release_approval carries approved_by Nathan, source
+    explicit_operator, approved_at, evidence and release_hash from
+    release_packet_hash(). These are operator records, never generated here.
+    A newer rejection requires a subsequent human cut review and Nathan's new
+    exact-packet approval. Equal or ambiguous timestamps fail closed.
+    """
+    packet_path = Path(packet_path).resolve()
+    data = _read(packet_path)
+    if conn is None and store is not None:
+        conn = getattr(store, "conn", None)
+    if conn is None:
+        raise ReadinessError("release preflight requires a read-only state connection")
+    for key in ("case_key", "title", "description"):
+        if not isinstance(data.get(key), str) or not data[key].strip():
+            raise ReadinessError(f"release packet needs {key}")
+    if data.get("kind") not in ("longform", "short"):
+        raise ReadinessError("release packet kind must be longform or short")
+    if len(data["title"]) > 100 or len(data["description"]) > 5000:
+        raise ReadinessError("release metadata exceeds YouTube text limits")
+    if data.get("audience") != "not_made_for_kids":
+        raise ReadinessError("release audience must be not_made_for_kids")
+    if not isinstance(data.get("tags", []), list) or any(not isinstance(t, str) for t in data.get("tags", [])):
+        raise ReadinessError("release tags must be a list of strings")
+    assets = {}
+    for kind in ("video", "thumbnail"):
+        asset = data.get(kind)
+        if not isinstance(asset, dict) or not isinstance(asset.get("path"), str) or not asset["path"] \
+                or not isinstance(asset.get("sha256"), str) or not asset["sha256"]:
+            raise ReadinessError(f"release packet needs exact {kind} path and hash")
+        path = Path(asset["path"])
+        path = (path if path.is_absolute() else packet_path.parent / path).resolve()
+        if sha256_file(path) != asset["sha256"]:
+            raise ReadinessError(f"selected {kind} hash changed")
+        assets[kind] = {"path": str(path), "sha256": asset["sha256"]}
+    if data["thumbnail"].get("status") != "accepted":
+        raise ReadinessError("selected thumbnail is not accepted")
+    try:
+        require_thumbnail(Path(assets["thumbnail"]["path"]))
+    except RuntimeError as exc:
+        raise ReadinessError(str(exc)) from exc
+    cut_at = _release_review(data, "cut_review", {"video_sha256": assets["video"]["sha256"]})
+    thumb_at = _release_review(data, "thumbnail_review", {"video_sha256": assets["video"]["sha256"],
+                                                         "thumbnail_sha256": assets["thumbnail"]["sha256"]})
+    approval = data.get("release_approval") or {}
+    release_hash = release_packet_hash(data)
+    if not isinstance(approval, dict) or str(approval.get("approved_by") or "").strip().casefold() != "nathan" \
+            or approval.get("source") != "explicit_operator" or not str(approval.get("evidence") or "").strip() \
+            or approval.get("release_hash") != release_hash:
+        raise ReadinessError("release needs Nathan's explicit approval bound to this exact packet")
+    approved_at = _release_time(approval.get("approved_at"), "release_approval.approved_at")
+    if approved_at < max(cut_at, thumb_at):
+        raise ReadinessError("release approval predates the selected artifact reviews")
+    rejections = _release_rejections(conn, data)
+    for rejection in rejections:
+        rejected_at = _release_time(rejection.get("at"), rejection["scope"] + " rejection")
+        if approved_at <= rejected_at or cut_at <= rejected_at:
+            raise ReadinessError(f"latest {rejection['scope']} rejection overrides this approval: "
+                                 f"{rejection.get('reason') or 'review required'}")
+    if probe:
+        assets["video"]["probe"] = probe_video(Path(assets["video"]["path"]))
+    for kind, asset in assets.items():
+        if sha256_file(Path(asset["path"])) != asset["sha256"]:
+            raise ReadinessError(f"selected {kind} changed during release preflight")
+    return {"status": "release_preflight_passed", "case_key": data["case_key"], "kind": data["kind"],
+            "release_hash": release_hash, "packet_path": str(packet_path), **assets,
+            "title": data["title"], "description": data["description"], "tags": data.get("tags") or [],
+            "audience": data["audience"], "schedule": data.get("schedule"),
+            "approval": dict(approval), "scope": "exact selected release only; no publishing performed"}
 
 
 def _configured_model(key: str) -> str:
@@ -275,7 +460,17 @@ def _require_qc(data: dict[str, Any]) -> None:
         raise ReadinessError("editorial review has unresolved blockers: " + "; ".join(map(str, blockers)))
     want_model = _configured_model("analysis.model")
     got_model = str((data.get("models") or {}).get("analysis_model") or "")
-    if got_model != want_model:
+    from .config import load_config
+    cfg = load_config()
+    fallback_model = str(cfg.get("analysis.fallback.model", ""))
+    calls = (data.get("usage") or {}).get("model_calls") or []
+    recorded_fallback = (bool(cfg.get("analysis.fallback.enabled", False))
+        and bool(fallback_model) and got_model == fallback_model
+        and any(x.get("status") == "complete" and x.get("model") == fallback_model
+                and (x.get("route") or {}).get("primary_model") == want_model
+                and (x.get("route") or {}).get("reason") == "subscription_usage_exhausted"
+                for x in calls))
+    if got_model != want_model and not recorded_fallback:
         raise ReadinessError(
             f"production reasoning model is {got_model or 'unrecorded'}, "
             f"but this project is configured for {want_model}"
@@ -287,6 +482,9 @@ def _require_qc(data: dict[str, Any]) -> None:
     short_editor = data.get("short_editor") or {}
     if not bool(short_editor.get("ok")):
         raise ReadinessError("Short editor did not pass")
+    opening = short_editor.get("opening") or {}
+    if opening.get("mode") == "narrated" and not bool((opening.get("joined_review") or {}).get("ok")):
+        raise ReadinessError("complete joined Short has no passing review; body review alone is insufficient")
     if short_editor.get("producer_brain_source"):
         raise ReadinessError(LEGACY_ROUTE.format(what="Producer Brain Short plan"))
     render_qc = short_editor.get("render_qc") or []

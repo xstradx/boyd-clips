@@ -149,7 +149,9 @@ def test_verified_event_does_not_override_speaker_source_or_duration_guards(tmp_
     assert editor._hook_end_ok(lines, [2, 3], speakers, cands, events) is None
     assert editor._hook_end_ok(lines, [2, 3, 4, 5], speakers, cands, events) == "it changes speaker"
     assert editor._hook_end_ok(lines, [2, 3], speakers, [2], events) == "a line in it was not offered"
-    assert "not Boyd" in editor.hook_problem([lines[3]], speakers)
+    assert editor.hook_problem([lines[3]], speakers) is None
+    unknown = {index: "unknown" for index in speakers}
+    assert "unknown source speaker" in editor.hook_problem([lines[3]], unknown)
     assert "too short" in editor.hook_problem([lines[2]], speakers)
     long_event = editor._verified_visual_events(visual_file(evidence, span="109.9-127.2"), lines, "fx:99")
     assert "runs past" in editor._hook_end_ok(lines, [2, 3, 4, 5], speakers, cands, long_event)

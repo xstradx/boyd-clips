@@ -103,6 +103,8 @@ class _Line:
     words: list[_Token]
     window: int
     complete: bool = True
+    forced_end: bool = False      # ends at a requested cut point (case["cut_breaks"]), so it ends a thought
+    reviewed_start: bool = False  # starts at a reviewed word (case["line_starts"]): exempt from the mid-sentence guard
 
     @property
     def text(self) -> str:
@@ -173,12 +175,35 @@ class ShortPlan:
         return data
 
 
+def _cut_breaks(case: dict, words: Sequence[Word]) -> set[int]:
+    """Surgical cut points from a repair (`boyd repair-short --break-at T`, Nathan 2026-10-05: "cuts should be
+    surgical"): for each requested source second, the word being said there (the last word that starts at least
+    0.15 s before it, within 2 s) ends its line, so the edit can stop exactly there."""
+    out: set[int] = set()
+    for t in case.get("cut_breaks") or []:
+        before = [i for i, w in enumerate(words) if float(t) - 2.0 <= w.t <= float(t) - 0.15]
+        if before:
+            k = max(before)
+            # A break one or two words short of the sentence's end would leave a fragment line ("charge.")
+            # that the ending checks then trim, taking the sentence with it (burrito repair run 3,
+            # 2026-10-07: --break-at 12385.96 landed on "the" in "...proceed with the charge."). Within
+            # 1 s the break moves to the sentence end instead.
+            if not (_END.search(words[k].w) or getattr(words[k], "sent_end", False)):
+                for j in range(k + 1, min(k + 3, len(words))):
+                    if words[j].t - float(t) > 1.0:
+                        break
+                    if _END.search(words[j].w) or getattr(words[j], "sent_end", False):
+                        k = j
+                        break
+            out.add(k)
+    return out
+
+
 def _lines(case: dict, words: Sequence[Word]) -> list[_Line]:
     lo, hi = float(case["start_s"]), float(case["end_s"])
     windows = case.get("story_windows") or [[lo, hi]]
     lines: list[_Line] = []
-    if any(not math.isfinite(w.t) for w in words) or any(a.t > b.t for a, b in zip(words, words[1:])):
-        raise ShortPlanError("transcript timestamps must be finite and chronological")
+    break_after = _cut_breaks(case, words)
     for window, (start, end) in enumerate(windows):
         start, end = max(lo, float(start)), min(hi, float(end))
         selected = [(i, w) for i, w in enumerate(words)
@@ -197,6 +222,10 @@ def _lines(case: dict, words: Sequence[Word]) -> list[_Line]:
                 # crashed here): give the first a sliver instead of refusing the case
                 token_end = min(end, word.t + 0.02)
             current.append(_Token(i, word.t, token_end, strip_caption_artifact(word.w)))
+            if i in break_after and not _END.search(current[-1].w):
+                lines.append(_Line(current, window, True, True))
+                current = []
+                continue
             if _END.search(current[-1].w):
                 lines.append(_Line(current, window, token_end >= full_end - 1e-6))
                 current = []
@@ -537,25 +566,38 @@ def caption_hard_breaks(plan: ShortPlan, stream: Sequence[dict], cfg: dict | Non
     cuts, and - with the audio measured (cfg verified_audio_silences) - after
     every pause of pause_break_s or longer as it plays. A zero-gap split -
     made so a punch-in covers exactly one line - is not a cut."""
-    breaks, elapsed = [], 0.0
+    def index_of(at: float) -> int | None:
+        index = next((i for i, word in enumerate(stream) if word["t"] >= at - 1e-3), None)
+        return index if index is not None and index > 0 else None
+
+    hard, elapsed = set(), 0.0
     for prev, segment in zip(plan.segments, plan.segments[1:]):
         elapsed += prev.duration
-        if abs(segment.start_s - prev.end_s) > 1e-3:
-            breaks.append(elapsed)
-    c = {**BANGER_DEFAULTS, **(cfg or {})}
-    sil = _silences(c)
-    if sil is not None:
-        breaks += [b for a, b in _output_pauses(plan.segments, sil) if b - a >= float(c["pause_break_s"]) - 1e-9]
-    hard = set()
-    for at in breaks:
-        index = next((i for i, word in enumerate(stream) if word["t"] >= at - 1e-3), None)
-        if index is not None and index > 0:
-            hard.add(index)
+        if abs(segment.start_s - prev.end_s) > 1e-3 and (k := index_of(elapsed)) is not None:
+            hard.add(k)
     # a caption turn marker is a new speaker even when the attribution missed
     # it (bHAuH5U4NYI:8338: "HERE TODAY ALL" put the defendant's first word on
     # Boyd's card)
     if words is not None:
         hard |= {k for k, w in enumerate(stream) if k > 0 and ">>" in str(words[w["i"]].w)}
+    c = {**BANGER_DEFAULTS, **(cfg or {})}
+    sil = _silences(c)
+    if sil is not None:
+        pauses = sorted({k for a, b in _output_pauses(plan.segments, sil)
+                         if b - a >= float(c["pause_break_s"]) - 1e-9 and (k := index_of(b)) is not None} - hard)
+        # A pause ends a card, but never so that one word is left alone between it and the
+        # next real boundary (a cut, a speaker change, another pause): with one-word cards
+        # forbidden that word still shipped as "TIMING." / "COURT" / "THREE" (burrito and
+        # games Shorts, 2026-10-07). Such a pause is read through by the card instead.
+        turns = {k for k in range(1, len(stream)) if stream[k].get("speaker") != stream[k - 1].get("speaker")}
+        kept: set[int] = set()
+        for k in pauses:
+            fixed = hard | turns | kept | {0, len(stream)} | {p for p in pauses if p > k}
+            left = max(x for x in fixed if x < k)
+            right = min(x for x in fixed if x > k)
+            if k - left > 1 and right - k > 1:
+                kept.add(k)
+        hard |= kept
     return hard
 
 
@@ -589,6 +631,9 @@ def describe(plan: ShortPlan) -> str:
     return "\n".join(lines + plan.notes) + "\n"
 
 
+_FILLERS = frozenset({"um", "uh", "uhm", "umm", "er", "erm", "ah", "hmm", "mm", "mhm"})
+
+
 def packaging_evidence(case: dict, words: Sequence[Word]) -> dict:
     """Small transcript-only review context; never call a production model."""
     lines = _lines(case, words)
@@ -599,7 +644,11 @@ def packaging_evidence(case: dict, words: Sequence[Word]) -> dict:
     quote_status = "source_selected"
     if requested:
         def normalized(text: str) -> str:
-            return " ".join(re.findall(r"[a-z0-9]+", censor(text).lower().replace("\u2019", "'")))
+            # Fillers are dropped on both sides: the finder's quote can keep an "um" that the
+            # re-listened transcript leaves out (TI8CT3gNQhk:6771 "um so you just went to the",
+            # 2026-10-12), which failed the exact match and scored under 0.65 fuzzy.
+            toks = re.findall(r"[a-z0-9]+", censor(text).lower().replace("\u2019", "'"))
+            return " ".join(t for t in toks if t not in _FILLERS)
         wanted = normalized(requested).split()
         # The quote is matched on the token stream, not against whole lines:
         # the finder's start quote is 4-8 words that may sit inside a line or
@@ -651,11 +700,12 @@ _SENTENCING = re.compile(
     r"\b(?:sentenc\w*|send(?:ing)? you|give you|revok\w*|commit(?:ting)? you|assess\w*|"
     r"going to (?:give|send|put)|put you (?:in|on)|you(?:'re| are) going to)\b", re.I)
 _LEAD_FILLER = re.compile(r"^(?:all|right|okay|ok|alright|um+|uh+|well|now)[,.!?]*$", re.I)
-_CUT_LEAD = re.compile(r"^(?:all|right|okay|ok|alright|um+|uh+|well|now|and|so|but|or|because|then|like)[,.!?]*$", re.I)
-# The hook (Nathan 2026-09-29: "it should start with her saying why are you
-# going to a church thinking its okay to break in with a crowbar"): the brain
-# picks the line; code only rejects an opening that is plainly not one
-# (hook_problem).
+# "because" is not a filler: trimming it left "And so because of you and your mother" as "of you and
+# your mother", a mid-sentence entry (target repair, 2026-10-07); the trim now stops at it.
+_CUT_LEAD = re.compile(r"^(?:all|right|okay|ok|alright|um+|uh+|well|now|and|so|but|or|then|like)[,.!?]*$", re.I)
+# Nathan 2026-10-14: "Allow any speaker's strongest clear opening".
+# The brain picks the source-backed line; hook_problem still refuses missing
+# speaker evidence, filler and paperwork instead of imposing Boyd first.
 _PAPERWORK = re.compile(
     r"\b(?:state your name|for the record|raise your right hand|solemnly swear|cause number|"
     r"(?:we(?:'re| are)|here) on (?:a|the) motion|good (?:morning|afternoon))\b", re.I)
@@ -719,6 +769,20 @@ def _word_end(words: Sequence[Word], i: int) -> float:
     return float(min(nxt, w.t + 0.6)) if nxt > w.t else float(w.t + 0.05)
 
 
+def _line_starts(case: dict, words: Sequence[Word]) -> dict[int, dict]:
+    """Reviewed line starts (case_overrides.json "line_starts": [[source_s, reason], ...]): the first word at
+    or after each time (within 1 s) starts a line, and the words of that line before it are dropped. Nathan
+    2026-10-08, burrito: open exactly on "You pick up", not "he says that you pick up" (a --break-at could
+    only stop the PREVIOUS line, at "and")."""
+    out: dict[int, dict] = {}
+    for row in case.get("line_starts") or []:
+        t, reason = float(row[0]), str(row[1] if len(row) > 1 else "")
+        k = next((i for i, w in enumerate(words) if float(w.t) >= t - 0.05), None)
+        if k is not None and float(words[k].t) - t <= 1.0:
+            out[k] = {"t": t, "reason": reason}
+    return out
+
+
 def _banger_lines(case: dict, words: Sequence[Word], speakers: dict | None = None) -> list[_Line]:
     """Lines of the case window: broken at '>>', at pauses >= 0.8 s, at a
     sentence end, and - when speakers are known - wherever the speaker
@@ -728,13 +792,21 @@ def _banger_lines(case: dict, words: Sequence[Word], speakers: dict | None = Non
     if any(not math.isfinite(w.t) for w in words) or any(a.t > b.t + 1e-9 for a, b in zip(words, words[1:])):
         raise ShortPlanError("transcript timestamps must be finite and chronological")
     lines: list[_Line] = []
+    applied: list[dict] = []
     for window, (start, end) in enumerate(windows):
         start, end = max(lo, float(start)), min(hi, float(end))
         selected = [(i, w) for i, w in enumerate(words) if start <= w.t < end and strip_caption_artifact(w.w)]
         current: list[_Token] = []
         prev_spk = None
+        breaks = _cut_breaks(case, words)
+        starts = _line_starts(case, words)
         for i, word in selected:
             spk = (speakers or {}).get(i)
+            if i in starts:
+                # a reviewed start: the words of this line before it are dropped and the line starts here
+                applied.append({"source_s": starts[i]["t"], "word": strip_caption_artifact(word.w),
+                                "dropped": " ".join(t.w for t in current), "reason": starts[i]["reason"]})
+                current = []
             if current:
                 gap = word.t - current[-1].e
                 changed = bool(spk and prev_spk and spk != prev_spk and "unknown" not in (spk, prev_spk))
@@ -756,8 +828,16 @@ def _banger_lines(case: dict, words: Sequence[Word], speakers: dict | None = Non
             if _END.search(current[-1].w) or getattr(word, "sent_end", False):
                 lines.append(_Line(current, window, True))
                 current = []
+            elif i in breaks:                      # a requested cut point ends the thought here
+                lines.append(_Line(current, window, True, True))
+                current = []
         if current:
             lines.append(_Line(current, window, current[-1].e < end))
+        for line in lines:
+            if line.words and line.words[0].i in starts:
+                line.reviewed_start = True
+    if case.get("line_starts"):
+        case["_line_starts_applied"] = applied
     return lines
 
 
@@ -863,6 +943,10 @@ def _start_span(sil: list[tuple[float, float]], t: float, reach: float) -> tuple
     return ahead[k] if ahead else None
 
 
+FINAL_PAUSE_S = 0.35   # a pause this long ends the Short's last word
+FINAL_REACH_S = 1.5    # how far past the transcript's word end the real end may be
+
+
 def _fit_to_audio(segs: list[Segment], sil: list[tuple[float, float]], cfg: dict) -> list[Segment]:
     """Every real cut edge moved into a measured silence, and every measured
     pause longer than dead_air_s cut out, leaving a join like any other.
@@ -889,6 +973,12 @@ def _fit_to_audio(segs: list[Segment], sil: list[tuple[float, float]], cfg: dict
         last = n + 1 == len(segs)
         if last or abs(segs[n + 1].start_s - e) > 1e-3:
             span = _silence_at(sil, e) or next(iter(_silences_after(sil, e, reach)), None)
+            if last and span and span[1] - span[0] < FINAL_PAUSE_S:
+                # The Short's last word ends in a real pause, not a breath inside a drawn-out word:
+                # QfKjHJ1A4KM:8182 (2026-10-05) ended in a 0.25 s dip and cut "Texas" off, because the
+                # transcript put the word's end a second early.
+                span = next((x for x in [span] + _silences_after(sil, span[1], FINAL_REACH_S)
+                             if x[1] - x[0] >= FINAL_PAUSE_S), span)
             if span:
                 e = (min(span[0] + float(cfg["final_tail_s"]), span[1]) if last
                      else min(span[0] + j_out, (span[0] + span[1]) / 2.0))
@@ -996,7 +1086,7 @@ def _duration(kept: list[_Line], words: Sequence[Word], cfg: dict) -> float:
 # from (Of3WRJrWw0U:6925 opened on "This is why you're going in custody."
 # without "You are extremely high today." until Nathan forced it with --hook);
 # rival examples are evidence only, listed last.
-EDIT_VERSION = "brain-edit-2026-10-04-v25-visual-context"
+EDIT_VERSION = "brain-edit-2026-10-14-v28-any-speaker"
 EDIT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
@@ -1010,8 +1100,12 @@ EDIT_SCHEMA = {
                                    "lines": {"type": "array", "items": {"type": "integer"}}},
                     "required": ["job", "lines"]}},
                 "why_they_stay": {"type": "string"},
+                "hook_alternatives": {"type": "array", "items": {
+                    "type": "object", "additionalProperties": False,
+                    "properties": {"line": {"type": "integer"}, "why_not": {"type": "string"}},
+                    "required": ["line", "why_not"]}},
             },
-            "required": ["viewer_question", "beats", "why_they_stay"],
+            "required": ["viewer_question", "beats", "why_they_stay", "hook_alternatives"],
         },
         "hook_line": {"type": "integer"},
         "hook_end": {"type": "integer"},
@@ -1020,6 +1114,35 @@ EDIT_SCHEMA = {
     },
     "required": ["strategy", "hook_line", "hook_end", "keep", "reason"],
 }
+from .narrated_open import OPENING_SCHEMA, OPENING_BRIEF
+
+# THE COLD OPENING CHECK (Nathan 2026-10-08, standing order: "make sure from now on a mistake like that never
+# happens", on a burrito Short that opened "What was in that burrito?"; prompts/editorial_direction.md). A
+# separate call that sees ONLY the opening line - no case file, no transcript - judges whether a stranger can
+# tell who is involved and what situation they are in. The brain is sent back to its own hook_alternatives on a
+# fail; a Short whose every opening fails is held, never shipped silently.
+COLD_CHECK_VERSION = "cold-opening-2026-10-08-v1"
+COLD_CHECK_PROMPT = """You are a stranger scrolling short videos. You know nothing about this court case.
+You hear ONLY the opening line below, spoken in a courtroom. Judge it alone; do not imagine context.
+
+pass is true only when, from this line alone, you can tell who is involved (a person, by role or by "you",
+is enough) AND what situation or act they are in. It fails when it refers to an object, person or event the
+viewer has not met ("that burrito", "he", "it", "the thing") so the line only makes sense once you know the
+story, or when it is too vague to picture anything.
+
+Return pass, missing (what a stranger cannot tell, empty when pass) and reason (one sentence)."""
+COLD_CHECK_SCHEMA = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"pass": {"type": "boolean"}, "missing": {"type": "string"}, "reason": {"type": "string"}},
+    "required": ["pass", "missing", "reason"],
+}
+
+
+def cold_check_text(text: str) -> str:
+    """The user message of the cold check: the opening line and nothing else."""
+    return "OPENING LINE: " + censor(str(text)).strip()
+EDIT_SCHEMA["properties"]["strategy"]["properties"]["opening"] = OPENING_SCHEMA
+EDIT_SCHEMA["properties"]["strategy"]["required"].append("opening")
 # The brain's edit. It cuts from what is known about the WHOLE hearing: the
 # numbered lines and, when the case has one, the case file (CASE_FILE.md,
 # tools/package_case.py) - the story, the shocking facts with proof, Boyd's
@@ -1030,7 +1153,7 @@ EDIT_SCHEMA = {
 # The viewer pass (WATCH_PROMPT) is advisory.
 from .creative_direction import current as creative_direction
 
-EDIT_PROMPT = creative_direction() + "\n\n" + """You cut a YouTube Short from Judge Boyd's courtroom livestream.
+EDIT_PROMPT = creative_direction() + "\n\n" + OPENING_BRIEF + "\n\n" + """You cut a YouTube Short from Judge Boyd's courtroom livestream.
 
 `case_file`, when present, is the case file for this hearing, written by
 someone who read the whole transcript and looked at the frames: the story,
@@ -1041,6 +1164,12 @@ knowledge. Its times are source seconds; the lines it cites carry a
 The transcript establishes spoken words and speakers; source images/video establish visible actions.
 Do not invent dialogue from a visual description or infer arrest from mere contact.
 Where the case file and a transcript line disagree, the line is what was said.
+
+`audience_evidence`, when present, is what this channel's real viewers did on
+earlier Shorts (YouTube Studio swipe rates and retention curves, matched to the
+words at each drop). Use the supplied dates and source matches to judge comparability.
+These are observations about those videos, not a permanent timing rule. Without
+comparable audience evidence, label your prediction a hypothesis; this hearing decides the cut.
 
 `moment` is the exchange that picked this hearing. `lines` are the numbered
 lines of the whole hearing, with speaker and seconds. Speaker "other" is
@@ -1066,8 +1195,9 @@ Read the WHOLE hearing before you cut, not just the moment. The Short:
 
 hook_line: the Short OPENS on this line wherever it was said. hook_end: the
 last line of the hook - the same number when the hook is one line, the next
-line when Boyd runs straight on with the same point. Start on Boyd, but her
-line need not name the offense. For a tagged verified visual moment, hook_end
+line when the same speaker runs straight on with the same point. Nathan permits
+any speaker's strongest clear opening; preserve the source speaker and do not
+assign their words to Boyd. The line need not name the offense. For a tagged verified visual moment, hook_end
 may include the immediate reply and visible action within that same continuous
 moment. Keep the action and the dialogue that explains it together, within the
 existing cold-open length limit. Show the important action in the crop; a face
@@ -1089,15 +1219,24 @@ Beat them, especially where they are sloppy (an opening that needs context
 they cut, a flat last line, a dead stretch left in). The hearing and the case
 file decide the cut.
 
-1. strategy: viewer_question - what the hook makes a stranger need to know;
+1. strategy: viewer_question - the concrete situation a stranger understands,
+   why it matters to them, and what the hook makes them need to know next;
    beats in order, each {job, lines} (hook, excuse, catch, escalate, payoff -
-   only the jobs this story needs); why_they_stay - one sentence.
+   only the jobs this story needs); why_they_stay - one sentence;
+   hook_alternatives - the two strongest OTHER source-backed opening lines you considered,
+   each {line, why_not}: why your hook_line beats it for a stranger who hears
+   only the first three seconds. These are recorded and later checked against
+   the real swipe rate. In why_they_stay, connect the next response or change to
+   the payoff in your beats. Plan the transition after the hook as carefully as
+   the hook: do not repeat the setup while the viewer waits. A drop at a particular
+   second is evidence only when supplied for a comparable dated video; otherwise
+   it is a hypothesis, not a claim about where this channel's viewers leave.
 2. keep: exactly the lines of your beats, in order.
 3. reason: what you cut and why a stranger stays to the end.
 
-Code rejects a cut whose hook does not start on Boyd, a stretch that
+Code rejects an opening with unknown speaker evidence when labels are supplied, a stretch that
 starts mid-sentence, an ending mid-choice ("... or"), or more than 2 cuts in
-any 10 s. Code completes a hook Boyd runs straight on from (the same point,
+any 10 s. Code completes a hook its speaker runs straight on from (the same point,
 within half a second).
 """
 WATCH_SCHEMA = {
@@ -1333,6 +1472,7 @@ def case_file_banger(case: dict, words: Sequence[Word], speakers: dict | None = 
     if not text.strip():
         return None
     lines = _banger_lines(case, words, speakers)
+    case.pop("_line_starts_applied", None)
     if not lines:
         return None
     lo, hi = float(case["start_s"]), float(case["end_s"])
@@ -1372,6 +1512,10 @@ def edit_payload(case: dict, rows: list[dict], examples: list[str], previous_err
                                    "and unaffected dialogue. Do not replace the story with another moment. "
                                    "If the correction cannot be made from these source lines, report why.")
     payload["moment"] = {k: banger.get(k) for k in ("flavour", "why", "exchange")}
+    from .audience import editor_brief
+    brief = editor_brief()
+    if brief:
+        payload["audience_evidence"] = brief
     payload["lines"] = rows
     if examples:
         payload["examples"] = examples
@@ -1383,7 +1527,7 @@ def edit_payload(case: dict, rows: list[dict], examples: list[str], previous_err
 def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None = None,
                cap_style: dict | None = None, diar: Any = None, tile_map: dict | None = None,
                speakers: dict | None = None, choose: Any = None, watch: Any = None,
-               brain_trims: bool = False) -> ShortPlan:
+               brain_trims: bool = False, cold_check: Any = None) -> ShortPlan:
     """THE Short plan, built around case["banger"] (see the module docstring).
 
     `words` may carry aligned timings (`.e` ends); `speakers` maps source
@@ -1395,7 +1539,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
     banger that returns the line numbers to keep - the brain's edit, cut from
     the whole hearing and the case file (rival Shorts are evidence only). It
     replaces the rule cut (step 5) only when its cut passes every guardrail in
-    _brain_cut (Boyd first, whole sentences, no dangling choice, pacing, fits a
+    _brain_cut (source-backed hook first, whole sentences, no dangling choice, pacing, fits a
     Short); otherwise the rule cut stands and the reason is recorded in
     plan.notes.
 
@@ -1435,6 +1579,10 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         lines = _banger_lines(case, words, speakers)
         if not lines:
             raise ShortPlanError("the case window has no transcript lines")
+        for row in case.pop("_line_starts_applied", None) or []:
+            # recorded with the plan: which reviewed start was applied and what it dropped
+            plan.notes.append(f"Reviewed line start at {row['source_s']:.2f}s on {row['word']!r}: dropped "
+                              f"{row['dropped']!r} ({row['reason']})")
 
         def idx(line: _Line) -> int:
             return next(n for n, x in enumerate(lines) if x is line)
@@ -1462,8 +1610,8 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             look = first_obj.start - float(c["opener_lookback_s"])
             press = [x for x in reversed(lines[:idx(first_obj)])
                      if x.window == window and x.start >= look and _snap(x)
-                     and _line_speaker(x, speakers) in ("unknown", _BOYD)]
-            # the grilling starts on her QUESTION ("So why didn't you report?"):
+                     and (not speakers or _line_speaker(x, speakers) != "unknown")]
+            # The rule fallback prefers a source question ("So why didn't you report?"):
             # the earliest one in reach; otherwise the nearest press line
             questions = [x for x in press if x.text.rstrip().endswith("?")]
             if questions:
@@ -1557,12 +1705,13 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                    and lines[ending_last + 1].start - lines[ending_last].end <= 1.5):
                 ending_last += 1
 
-        # 4. the OPENER must be Boyd's line
-        if speakers and _line_speaker(lines[opener], speakers) != _BOYD:
-            boyd_lines = [k for k in range(opener, ending_last + 1) if _line_speaker(lines[k], speakers) == _BOYD]
-            if not boyd_lines:
-                raise ShortPlanError("Boyd never speaks between the opener and the ending")
-            opener = boyd_lines[0]
+        # 4. Preserve the selected source speaker; any speaker can carry the opening.
+        if speakers and _line_speaker(lines[opener], speakers) == "unknown":
+            known_lines = [k for k in range(opener, ending_last + 1)
+                           if _line_speaker(lines[k], speakers) != "unknown"]
+            if not known_lines:
+                raise ShortPlanError("No source speaker is known between the opener and the ending")
+            opener = known_lines[0]
         first = max(first, opener)
         # the rest of Boyd's opening turn ("So why didn't you report? That's
         # the easiest thing to do.") travels with the opener
@@ -1586,8 +1735,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         def stretch(a: int, b: int) -> set[int]:
             return {k for k in range(a, b + 1) if k in anchors or not _PROCEDURE.search(lines[k].text)}
 
-        starts = [opener] + ([first] if first > opener and (not speakers or
-                                                            _line_speaker(lines[first], speakers) == _BOYD) else [])
+        starts = [opener] + ([first] if first > opener else [])
         options = [stretch(a, ending_last) for a in starts]
         if end_li + 1 < ending:
             options += [stretch(a, end_li) | stretch(ending, ending_last) for a in starts]
@@ -1604,7 +1752,9 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
             kept, brain_note, strategy, cold = _brain_cut(
                 choose, lines, kept, opener, ending_last, window, speakers, dur, MIN_S, hi_s,
                 words=words, watch=watch, hook_request=case.get("hook_request"),
-                case_file=str(case.get("case_file") or "")[:CASE_FILE_MAX_CHARS], case_key=case_key)
+                case_file=str(case.get("case_file") or "")[:CASE_FILE_MAX_CHARS], case_key=case_key,
+                cut_offer=case.get("cut_offer"), cut_omit=case.get("cut_omit"),
+                repair_request=case.get("edit_request"), cold_check=cold_check)
             plan.notes.append(brain_note)
             if ending not in kept or max(kept) > ending_last:
                 # the brain chose its own ending (an override): its last line is the ending
@@ -1719,20 +1869,46 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         for group, lo_k, hi_k in ((cold_lines, 0, len(cold_segs)),
                                   (kept_lines, len(cold_segs), len(plan.segments))):
             first_ids = {line.words[0].i for line in group}
-            for tok in sorted((t for line in group for t in line.words), key=lambda t: t.i):
+            ordered = sorted((t for line in group for t in line.words), key=lambda t: t.i)
+            # Each word where it is heard: a time inside a measured silence moves to the sound after it...
+            heard_t: dict[int, float] = {}
+            spk_of = speakers or {}
+            for q, tok in enumerate(ordered):
                 src = tok.t
                 span = None if sil is None else (_start_span(sil, src, float(c["snap_s"])) if tok.i in first_ids
                                                  else _silence_at(sil, src))
-                if span:
-                    src = span[1]
+                heard_t[tok.i] = span[1] if span else src
+                # A snap never carries a word past the next speaker's first word: the measured "silence" then
+                # holds that speaker's speech too, so it is a quiet word, not a pause. Target run 3
+                # (2026-10-07): the defendant's "ma'am" (11004.76) went to 11005.99, onto Boyd's "all right".
+                nxt = next((o for o in ordered[q + 1:] if spk_of.get(o.i) != spk_of.get(tok.i)), None)
+                if span and nxt is not None and spk_of.get(tok.i) and heard_t[tok.i] > nxt.t:
+                    heard_t[tok.i] = src
+            # ...but never past the words that follow it. Games (2026-10-07): "I" (3818.40, inside a measured
+            # silence) moved to the silence's end 3818.925, after "just" 3818.50 and "went" 3818.62; the three
+            # were clamped onto one instant and the caption cleaner dropped "I JUST WENT" as stacked junk. A
+            # word moved past the next word goes back to its own time, or just before that word.
+            for j in range(len(ordered) - 2, -1, -1):
+                a, b = ordered[j], ordered[j + 1]
+                if heard_t[a.i] > heard_t[b.i]:
+                    heard_t[a.i] = min(max(a.t, heard_t[b.i] - 0.12), heard_t[b.i] - 0.02)
+            # Words the transcript times apart never share one instant: target (2026-10-07) snapped "ma'am"
+            # (in a measured silence) and the next line's "all right" onto 11005.99, and the cleaner dropped
+            # all three as stacked junk. Each keeps a 40 ms step after the word before it.
+            for a, b in zip(ordered, ordered[1:]):
+                if b.t > a.t + 0.05 and heard_t[b.i] < heard_t[a.i] + 0.04:
+                    heard_t[b.i] = heard_t[a.i] + 0.04
+            for tok in ordered:
+                src = heard_t[tok.i]
                 k = next((k for k in range(lo_k, hi_k) if src < plan.segments[k].end_s - 1e-6), None)
                 if k is None or (sil is None and src < plan.segments[k].start_s - 1e-6):
                     continue                  # outside the cut (transcript-only: the old rule)
                 seg = plan.segments[k]
                 src = max(src, seg.start_s)
                 t = max(last_t, starts[k] + src - seg.start_s)
-                e = starts[k] + min(max(tok.e, src + 0.04), seg.end_s) - seg.start_s
-                plan.word_stream.append({"i": tok.i, "src_t": round(src, 3), "t": round(t, 3),
+                tok_e = tok.e if heard_t[tok.i] >= tok.t else heard_t[tok.i] + 0.02   # a word moved back ends there
+                e = starts[k] + min(max(tok_e, src + 0.04), seg.end_s) - seg.start_s
+                plan.word_stream.append({"i": tok.i, "src_t": round(src, 3), "tx_t": round(tok.t, 3), "t": round(t, 3),
                                          "e": round(max(e, t + 0.04), 3), "w": censor(tok.w),
                                          "speaker": (speakers or {}).get(tok.i, "unknown")})
                 last_t = t
@@ -1749,6 +1925,29 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                                                     for k in hook_ids)) if hook_ids
                                     else job_text("hook", [order[0]])),
                       "payoff_line": job_text("payoff", list(range(ending, ending_last + 1)))}
+        # The openings the brain passed over, kept with the Short so a later
+        # Studio read can check the choice against the real swipe rate
+        # (research/AUDIENCE_LESSONS.md).
+        alternatives = []
+        for alt in strategy.get("hook_alternatives") or []:
+            k = alt.get("line") if isinstance(alt, dict) else None
+            if type(k) is int and 0 <= k < len(lines):
+                alternatives.append({"line": k, "start_s": round(lines[k].start, 3), "text": censor(lines[k].text),
+                                     "speaker": _line_speaker(lines[k], speakers),
+                                     "why_not": censor(str(alt.get("why_not") or ""))[:300]})
+        if alternatives:
+            plan.story["hook_alternatives"] = alternatives
+        if strategy.get("opening_check"):
+            plan.story["opening_check"] = strategy["opening_check"]
+        if strategy.get("opening"):
+            opening = dict(strategy["opening"])
+            if opening.get("mode") == "narrated":
+                support = opening.get("support_lines") or []
+                if not support or any(type(k) is not int or not 0 <= k < len(lines) for k in support):
+                    raise ValueError("narrated opening needs valid source lines from this hearing")
+                opening["source_evidence"] = [{"line": k, "start_s": lines[k].start,
+                    "end_s": lines[k].end, "text": censor(lines[k].text)} for k in support]
+            plan.story["opening"] = opening
         visual_moments = [
             {"start_s": event["start_s"], "end_s": event["end_s"],
              "detail": censor(_CF_LINK.sub("[source evidence]", event["text"])), "evidence": event["evidence"]}
@@ -1764,11 +1963,15 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                           for k in range(len(lines))
                           if k not in kept and k not in cold and lo_t <= lines[k].start <= hi_t]
         verify_same_case(plan, case_key, case)
-        plan.interior_cuts = verify_banger(plan, words, case, c, length_checked=not brain_trims)
+        # The transcript preview only locates the region for measured alignment
+        # and the creative edit. Overlapping ASR/fill words are not final cuts.
+        # The selected edit still checks every boundary after alignment.
+        plan.interior_cuts = verify_banger(plan, words, case, c, length_checked=not brain_trims,
+                                          edges_checked=not brain_trims)
         plan.qc = [{"gate": g, "ok": True} for g in
                    ("banger_inside", "opens_on_boyd" if speakers else "opens_on_banger_start",
                     "ends_on_" + ending_kind, "cold_open_then_chronological" if cold else "chronological",
-                    "fits_a_short", "whole_lines")]
+                    "fits_a_short", "whole_lines") if not brain_trims or g not in ("fits_a_short", "whole_lines")]
         plan.notes = plan.notes + [f"Built around {anchor_name} {b0:.1f}-{b1:.1f} ({flavour}, score {banger.get('score')}): "
                       + (f"cold open on the hook ({plan.cold_open['text'][:60]!r}), then " if cold else "")
                       + f"{len(order)} line(s) kept, {len(plan.omissions)} omitted, ending on the {ending_kind}"
@@ -1820,8 +2023,12 @@ def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None
 
 
 def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
-               dur, lo_s, hi_s, words=None, watch=None, hook_request=None, case_file=None, case_key=None):
+               dur, lo_s, hi_s, words=None, watch=None, hook_request=None, case_file=None, case_key=None,
+               cut_offer=None, cut_omit=None, repair_request=None, cold_check=None):
     """Ask the brain for the cut; keep it only if every guardrail holds.
+    In a repair (`repair_request`) a rejected or unavailable brain cut is refused with the
+    guardrail's reason: the rule cut around the stored banger ignores the request and the
+    offered lines and would be a different Short (games repair, 2026-10-07).
     Each run of adjacent lines counts as one stretch. Returns (keep, note,
     strategy, cold open lines); strategy is {} when the rule cut stands.
     `case_file`: the CASE_FILE.md text; each row it quotes carries a
@@ -1844,7 +2051,8 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
     # word's "not heard" means nothing
     heard_known = any(getattr(w, "aligned", False) for w in words or [])
     cands = [k for k in range(len(lines)) if lines[k].window == window and lo_t <= lines[k].start <= hi_t
-             and not _mumbled(lines[k], words, heard_known)]
+             and not _mumbled(lines[k], words, heard_known)
+             and not any(float(a) <= lines[k].start < float(b) for a,b in cut_omit or [])]
     in_window = [k for k in range(len(lines)) if lines[k].window == window]
     cited = {}
     visual_events = []
@@ -1860,10 +2068,21 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         # lookback. Only this hearing's actual, audible transcript rows are added.
         cands = sorted(set(cands) | {k for event in visual_events for k in event["lines"]
                                      if not _mumbled(lines[k], words, heard_known)})
+    # lines a repair names (`--offer T`) always reach the editor, however far from the moment
+    offered = {k for k in in_window for t in (cut_offer or [])
+               if lines[k].start - 0.3 <= float(t) <= lines[k].end + 0.3}
+    cands = sorted(set(cands) | offered)
+    # A reviewed omission (cut_omit) is never offered, however the line got in: the burrito case file's
+    # verified visual moment 12330.72-12353.92 re-added the omitted "cigar time..." and "reac" rows
+    # (2026-10-07), and the brain, counting rows, kept them in place of counsel's ending.
+    cands = [k for k in cands if not any(float(a) <= lines[k].start < float(b) for a, b in cut_omit or [])]
     if len(cands) > MAX_BRIEF_LINES:
         # nearest to the moment, but every line the case file quotes (and its
         # neighbours) always reaches the brain, however far away it is
-        must = {j for k in cited for j in range(k - 2, k + 3) if j in set(cands)}
+        # an offered line brings its neighbours like a cited one: --offer names where a stretch starts, and
+        # games (2026-10-07) lost counsel's "...either deferred or regular ... appropriate" (the line after
+        # the offered "I'd ask the court to") and "And that's my issue" (between two offered lines) to the cap
+        must = {j for k in set(cited) | offered for j in range(k - 2, k + 3) if j in set(cands)} | offered
         near = sorted((k for k in cands if k not in must),
                       key=lambda k: abs(lines[k].start - lines[opener].start))
         cands = sorted(must | set(near[:max(0, MAX_BRIEF_LINES - len(must))]))
@@ -1894,13 +2113,33 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         return [dur(set(r)) for r in runs]
 
     error = ""
+    cold_checks: list[dict] = []
     for _ in range(3):
         try:
             picked = choose(rows, error)
         except Exception as exc:  # noqa: BLE001 - the brain is optional; the rule cut stands
+            if repair_request:
+                raise ShortPlanError(f"repair refused: the edit brain is unavailable ({type(exc).__name__}: "
+                                     f"{exc}); a repair never substitutes the rule cut") from exc
             return rule_kept, f"Edit: rule cut (brain edit unavailable: {type(exc).__name__}: {exc})", {}, []
         picked = picked or {}
-        keep = {int(k) for k in picked.get("keep") or [] if int(k) in cands}
+        named = []
+        for k in picked.get("keep") or []:
+            try:
+                named.append(int(k))
+            except (TypeError, ValueError):
+                continue
+        unoffered = sorted(set(named) - set(cands))
+        if unoffered:
+            # The rows skip numbers (omitted or unheard lines are not offered). Silently dropping the
+            # unknown numbers shifted a counted range onto the wrong lines (burrito repair, 2026-10-07).
+            near = ", ".join(f"{k}@{lines[k].start:.2f}" for k in cands
+                             if any(abs(k - u) <= 2 for u in unoffered))
+            error = (f"keep names line(s) {unoffered} that were not offered - the numbered rows skip numbers, "
+                     f"so take each line's own n (and start_s) instead of counting a range; "
+                     f"offered rows near them: {near}")
+            continue
+        keep = set(named)
         requested = False
         if hook_request and keep:
             # Nathan named the hook (boyd run --hook): it opens the Short
@@ -1933,7 +2172,11 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                 break
             story.add(nxt)
             order.append(nxt)
-        _repair_stretch_edges(story, set(cands), lines, words, opener, dur)
+        # In a repair the edges grow only by short lines: a 14 s rant the brain had left out came back
+        # because "walk" had no sentence end (mother repair run 1, 2026-10-07). A longer line is not added;
+        # the mid-sentence check below sends the brain the reason instead.
+        _repair_stretch_edges(story, set(cands), lines, words, opener, dur,
+                              max_line_s=REPAIR_EDGE_MAX_S if repair_request else None)
         order = sorted(story)
         # Repair, don't reject: a trailing question or fragment is trimmed off
         # the brain's otherwise good cut (h0UH9b8ymco:2000: the brain ended on
@@ -1946,7 +2189,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         # Boyd's own question at the end is still unanswered (h0UH9b8ymco:2000).
         def loop_question(k: int) -> bool:
             text = lines[k].text.strip()
-            return (bool(cold) and _line_speaker(lines[k], speakers) != _BOYD
+            return (bool(cold) and _line_speaker(lines[k], speakers) != _line_speaker(lines[cold[0]], speakers)
                     and (text.endswith("?") or bool(_QUESTION_START.match(text)))
                     and not (_DANGLING.search(text) or _SETUP_END.search(text)) and len(text.split()) >= 3)
 
@@ -1963,7 +2206,40 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
                     and not text.endswith("?") and not _QUESTION_START.match(text)
                     and not (_DANGLING.search(text) or _FRAGMENT_END.search(text) or _SETUP_END.search(text)))
 
-        while (len(order) > 1 and _bad_ending(lines[order[-1]].text) and not loop_question(order[-1])
+        def last_sentence(order: list[int]) -> str:
+            """The kept tail read as one sentence: the transcript split counsel's "...proceed with the" /
+            "charge." into two lines, the 1-word tail failed the 3-word rule, then the dangling "the" did,
+            and the Short ended two lines early (burrito repair, 2026-10-07)."""
+            i = len(order) - 1
+
+            def text_ends(line: _Line) -> bool:
+                # A requested cut point (--break-at, forced_end) ends the thought - unless the line stops on a
+                # word that cannot end one: burrito run 3's "...proceed with the" still joins "charge.", while
+                # target's "...do you understand" / "yes ma'am" / "all right I'm going to find you guilty..."
+                # stay three thoughts (2026-10-07: joined, the span started "when really what..." and read as
+                # a question, and the sentence was trimmed off the Short).
+                last = line.words[-1]
+                if _END.search(last.w) or (words is not None and getattr(words[last.i], "sent_end", False)):
+                    return True
+                text = line.text.strip()
+                return bool(getattr(line, "forced_end", False)) and not (_DANGLING.search(text)
+                                                                         or _FRAGMENT_END.search(text))
+            while (i > 0 and order[i - 1] == order[i] - 1 and lines[order[i]].window == lines[order[i - 1]].window
+                   and lines[order[i]].start - lines[order[i - 1]].end <= 1.0
+                   and not text_ends(lines[order[i - 1]])):
+                i -= 1
+            return " ".join(lines[k].text.strip() for k in order[i:])
+
+        def ending_bad(order: list[int]) -> bool:
+            """_bad_ending on the last sentence; a question is read off that sentence's own end ("?"),
+            not off a "what" somewhere in the first words of a long joined span."""
+            text = last_sentence(order)
+            if text == lines[order[-1]].text.strip() or text.endswith("?"):
+                return _bad_ending(text)
+            return bool(_DANGLING.search(text) or _FRAGMENT_END.search(text) or _SETUP_END.search(text)
+                        or len(text.split()) < 3)
+
+        while (len(order) > 1 and ending_bad(order) and not loop_question(order[-1])
                and not short_answer(order[-1])):
             story.discard(order.pop())
         d = dur(story) + (dur(set(cold)) if cold else 0.0)
@@ -1982,6 +2258,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
             if k == opening and _lead_len(lines[k]):
                 continue              # "all right ..." starts a new thought; the filler is trimmed off
             if (k != opener and p >= 0 and (p not in story or (cold and k == cold[0]))
+                    and not lines[k].reviewed_start
                     and lines[p].window == lines[k].window
                     and lines[k].start - lines[p].end <= 1.0 and not _ends_sentence(lines[p], words)):
                 if cold and k == cold[0]:
@@ -2015,17 +2292,18 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         if hook_bad:
             # the retry must not read this as "earlier lines cannot be kept"
             # (Of3WRJrWw0U:6925: the brain dropped the catch for that reason)
-            problems.append(hook_bad + " - set hook_line to Boyd's line; it plays first as a cold open "
+            problems.append(hook_bad + " - set hook_line to a clear source-backed line; it plays first as a cold open "
                             "and earlier lines you keep still play after it")
-        last_text = lines[order[-1]].text.strip()
+        last_text = last_sentence(order)
         if _DANGLING.search(last_text):
             problems.append(f"the cut ends mid-choice on '{last_text[-40:]}' - finish the thought")
         elif (_FRAGMENT_END.search(last_text) or len(last_text.split()) < 3) and not short_answer(order[-1]):
             # captions without punctuation hide sentence ends (bHAuH5U4NYI:8338
             # ended on "and you can't")
             problems.append(f"the cut ends on a fragment '{last_text[-40:]}' - end on a complete statement")
-        if ((last_text.endswith("?") or _QUESTION_START.match(last_text) or _SETUP_END.search(last_text))
-                and not loop_question(order[-1])):
+        joined = last_text != lines[order[-1]].text.strip()
+        if ((last_text.endswith("?") or (_QUESTION_START.match(last_text) and not joined)
+             or _SETUP_END.search(last_text)) and not loop_question(order[-1])):
             # h0UH9b8ymco:2000 ended on "is there anything that you have not
             # been given by probation..." - a question is not a payoff
             problems.append(f"the cut ends on a question '{last_text[:40]}' - end on the consequence or Boyd's burn")
@@ -2038,7 +2316,27 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         if problems:
             error = "; ".join(problems)
             continue
+        if cold_check is not None:
+            opening = " ".join(lines[k].text.strip() for k in first)
+            try:
+                verdict = cold_check(opening) or {}
+            except Exception as exc:  # noqa: BLE001 - an unrun check never passes an opening
+                verdict = {"pass": False, "missing": "", "reason": f"the cold check could not run ({type(exc).__name__})",
+                           "error": True}
+            check = {"line": censor(opening), "pass": bool(verdict.get("pass")),
+                     "missing": str(verdict.get("missing") or ""), "reason": str(verdict.get("reason") or ""),
+                     "version": COLD_CHECK_VERSION}
+            cold_checks.append(check)
+            if not check["pass"]:
+                alts = [a.get("line") for a in (picked.get("strategy") or {}).get("hook_alternatives") or []
+                        if isinstance(a, dict) and type(a.get("line")) is int]
+                error = (f"the opening line fails the stranger test: {check['line'][:80]!r} - "
+                         f"{check['missing'] or check['reason']}. Open instead on a line that says who is involved "
+                         f"and what is happening, for example one of your hook_alternatives {alts}")
+                continue
         strategy = dict(picked.get("strategy") or {}, hook_lines=first)
+        if cold_checks:
+            strategy["opening_check"] = {**cold_checks[-1], "tries": cold_checks}
         note = (f"Edit: brain ({EDIT_VERSION}) kept {len(story) + len(set(cold) - story)} line(s), {d:.1f} s; "
                 f"hook: {how}; question: {strategy.get('viewer_question', '')}; beats: "
                 + " > ".join(str(b.get("job")) for b in strategy.get("beats") or [])
@@ -2057,6 +2355,12 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
         # to satisfy it made our cuts longer. It is recorded, never obeyed,
         # until it can tell winners from flops.
         return story, note + f"; viewer {score}/10 ({seen.get('why', '')})", strategy, cold
+    if cold_checks and not cold_checks[-1]["pass"]:
+        raise ShortPlanError(f"HOLD: no opening passed the stranger test after 3 tries - last "
+                             f"{cold_checks[-1]['line'][:80]!r}: {cold_checks[-1]['missing'] or cold_checks[-1]['reason']}")
+    if repair_request:
+        raise ShortPlanError(f"repair refused: the edit brain's cut failed its guardrails after 3 tries "
+                             f"({error}); a repair never substitutes the rule cut")
     # The rule cut carries no hook or ending judgement; it never ships a Short
     # that opens on filler or ends on a question/fragment - hold instead.
     order = sorted(rule_kept)
@@ -2070,7 +2374,7 @@ def _brain_cut(choose, lines, rule_kept, opener, ending_last, window, speakers,
 
 
 def _repair_stretch_edges(story: set[int], cands: set[int], lines, words, opener: int, dur,
-                          max_gap_s: float = 2.5) -> None:
+                          max_gap_s: float = 2.5, max_line_s: float | None = None) -> None:
     """Grow the brain's kept lines in place instead of rejecting them for joins it can be told to fix.
 
     A stretch that starts mid-sentence takes the line before it, one that stops mid-sentence at a cut takes
@@ -2084,15 +2388,23 @@ def _repair_stretch_edges(story: set[int], cands: set[int], lines, words, opener
         for i, k in enumerate(order):
             p, n = k - 1, k + 1
             if (k != opener and p >= 0 and p not in story and p in cands and lines[p].window == lines[k].window
+                    and not lines[k].reviewed_start
+                    and (max_line_s is None or dur({p}) <= max_line_s)
                     and lines[k].start - lines[p].end <= 1.0 and not _ends_sentence(lines[p], words)
                     and not (i == 0 and _lead_len(lines[k]))):
                 grown.add(p)
             if (i < len(order) - 1 and n not in story and n in cands and lines[n].window == lines[k].window
+                    and (max_line_s is None or dur({n}) <= max_line_s)
                     and lines[n].start - lines[k].end <= 1.0 and not _ends_sentence(lines[k], words)):
                 grown.add(n)
             if i < len(order) - 1:
                 gap = set(range(k + 1, order[i + 1]))
-                if gap and gap <= cands and dur(gap) <= max_gap_s and all(
+                # A skipped run of whole sentences (3+ words, a sentence end on both sides) is a deliberate
+                # omission, not a stray acknowledgement: QfKjHJ1A4KM:8182 (2026-10-05) re-added "He was quite
+                # wasted." here after Nathan and the brain had both cut it.
+                whole = (gap and _ends_sentence(lines[k], words) and _ends_sentence(lines[max(gap)], words)
+                         and sum(len(lines[j].words) for j in gap) >= 3)
+                if gap and not whole and gap <= cands and dur(gap) <= max_gap_s and all(
                         lines[j].window == lines[k].window for j in gap):
                     grown |= gap
         if not grown:
@@ -2179,6 +2491,13 @@ def _drop_dangling_stubs(kept: set[int], lines: list[_Line], words: Sequence[Wor
 
 def _ends_sentence(line: _Line, words: Sequence[Word] | None = None) -> bool:
     last = line.words[-1]
+    if getattr(line, "forced_end", False):
+        return True
+    # A discarded standalone "all right" is a discourse acknowledgement,
+    # even when quiet auto-captions carry no punctuation. It does not make
+    # the following complete ruling a continuation of an unheard sentence.
+    if re.fullmatch(r"all right|alright", line.text.strip().lower()):
+        return True
     return bool(_END.search(last.w)) or bool(words is not None and getattr(words[last.i], "sent_end", False))
 
 
@@ -2216,15 +2535,15 @@ def _requested_lines(text: str, lines: list[_Line], cands: list[int]) -> list[in
 
 def hook_problem(first: Sequence[_Line], speakers: dict | None) -> str | None:
     """Why the Short's opening is not a hook, or None. The brain picked the
-    line; this rejects only what is plainly not one: someone other than Boyd,
+    line; this rejects only what is plainly not one: unknown supplied speaker evidence,
     under a second of speech, a greeting, paperwork or an acknowledgment."""
     if not first:
         return "the Short has no opening line"
     first = [_trim_lead(first[0])] + list(first[1:])
     text = " ".join(line.text for line in first)
     who = _line_speaker(first[0], speakers)
-    if speakers and who != _BOYD:
-        return f"the Short opens on {who}'s line ('{censor(text)[:50]}'), not Boyd"
+    if speakers and who == "unknown":
+        return f"the opening line ('{censor(text)[:50]}') has unknown source speaker evidence"
     if first[-1].end - first[0].start < 1.0:
         return f"the opening line ('{censor(text)[:50]}') is too short to hook"
     if _ACK.fullmatch(text.strip()) or _PROCEDURE.search(text) or _PAPERWORK.search(text):
@@ -2329,23 +2648,19 @@ def _arrange_hook(hook_line: Any, keep: set[int], cands: list[int], lines: list[
         return [], keep | set(span), f"line {k}{note}, the story starts on it"
     if dur(before) <= HOOK_S:
         return [], {j for j in keep if j >= span[0]} | set(span), f"line {k}{note}, setup before it dropped"
-    rest = keep - set(span)
-    nxt = min((j for j in rest if j > span[-1]), default=None)
-    # A long hook is not replayed: the poll-worker Short (2026-10-04) showed its 8 s cold open again word for word
-    # at 47.9-55.7 s, and the watch-back called it a repeat the viewer had already seen. A short line still repeats
-    # where it was said when the next kept line answers or finishes it.
-    # It still repeats when someone else answers it next (a question and its answer belong together).
-    short_hook = lines[span[-1]].end - lines[span[0]].start <= REPEAT_HOOK_MAX_S
-    answered = (nxt is not None and speakers is not None
-                and _line_speaker(lines[nxt], speakers) != _line_speaker(lines[span[-1]], speakers))
-    repeat = ((short_hook or answered) and bool(keep & set(span)) and nxt is not None
-              and lines[nxt].start - lines[span[-1]].end <= 2.0)
-    story = keep | set(span) if repeat else rest
-    return span, story, f"line {k}{note}, cold open" + (" (repeated where it was said)" if repeat else "")
+    # The cold open is never played again where it was said: the story skips
+    # it and runs on to the next kept line. YouTube Studio retention, read
+    # 2026-10-07 (research/AUDIENCE_LESSONS.md): every posted Short that
+    # replayed its cold open lost the most viewers of the whole video in the
+    # 5 s after the replay began - meth (mgGRdGq9j2M) 26% against a 6% norm,
+    # stolen car (uXE5ws9JrTU) 16% against 3%, Google (7bzmB2KX0uk) 13%
+    # against 7%. Nathan 2026-09-29: "since you put [it] in the beginning you
+    # dont need to add it to the end".
+    return span, keep - set(span), f"line {k}{note}, cold open"
 
 
 COLD_OPEN_MAX_S = 15.0
-REPEAT_HOOK_MAX_S = 4.0     # a cold open longer than this is not played again where it was said
+REPAIR_EDGE_MAX_S = 4.0
 
 
 def verify_cold_open(plan: ShortPlan, words: Sequence[Word]) -> None:
@@ -2385,7 +2700,7 @@ def verify_cold_open(plan: ShortPlan, words: Sequence[Word]) -> None:
 
 
 def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict | None = None,
-                  length_checked: bool = True) -> list[dict]:
+                  length_checked: bool = True, edges_checked: bool = True) -> list[dict]:
     """Recompute the banger cut from the source words: chronological, inside
     the case, within the Shorts limit, no word chopped at any boundary, the head on the first
     word (no dead air), nothing reordered - except one declared cold open (the
@@ -2404,7 +2719,7 @@ def verify_banger(plan: ShortPlan, words: Sequence[Word], case: dict, cfg: dict 
         raise ShortPlanError(f"Short is {total:.2f} s; a Short is {MIN_S:.0f}-{MAX_S:.0f} s")
     joins = {round(a.end_s, 6) for a, b in zip(segs, segs[1:]) if abs(b.start_s - a.end_s) <= 1e-3}
     sil = _silences({**c, "verified_audio_silences": (cfg or {}).get("verified_audio_silences")})
-    for s in segs:
+    for s in (segs if edges_checked else []):
         for edge in (s.start_s, s.end_s):
             if round(edge, 6) in joins:
                 continue                                  # a zero-gap split: the audio is continuous

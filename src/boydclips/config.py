@@ -20,6 +20,61 @@ from .editorial import DIMENSIONS as _EDITORIAL_DIMENSIONS  # noqa: E402
 
 RUBRIC_DIMENSIONS = frozenset(_EDITORIAL_DIMENSIONS)
 
+# The keys a production profile may set. A profile answers "which model runs
+# every stage" in one place, so a DeepSeek-only run cannot silently leave a
+# Claude or Codex stage live (and the Opus return is one key). `grok_critic` is
+# the packaging re-score: it is a Grok login, not the analysis backend, so it
+# belongs to the profile too.
+PROFILE_KEYS = ("backend", "model", "provider", "fallback",
+                "watch_backend", "watch_model", "watch_effort", "grok_critic")
+
+# The live default (Nathan 2026-10-07: DeepSeek-only operation). It only applies
+# when an `analysis.profiles` block is present but `analysis.profile` is missing;
+# a config with no profiles block is left untouched.
+PROFILE_DEFAULT = "deepseek"
+
+
+def apply_profile(data: dict[str, Any]) -> str:
+    """Resolve analysis.profile into the flat analysis.* keys every reader uses.
+
+    Returns the active profile name. A config with no `analysis.profiles` block
+    is untouched (the flat keys already are the configuration). Values are
+    replaced, not merged: every PROFILE_KEY is cleared and only the chosen
+    profile's keys are set, so a provider/watch field can never leak from the
+    flat block (or a previously selected profile) into the active route.
+    """
+    analysis = data.get("analysis")
+    if not isinstance(analysis, dict):
+        return ""
+    profiles = analysis.get("profiles")
+    if not isinstance(profiles, dict) or not profiles:
+        return str(analysis.get("profile") or "")
+    # BOYD_PROFILE overrides for one process (e.g. a cost test on the `api`
+    # profile) without switching production.
+    name = str(os.environ.get("BOYD_PROFILE") or analysis.get("profile") or PROFILE_DEFAULT)
+    chosen = profiles.get(name)
+    if not isinstance(chosen, dict):
+        raise ValueError(
+            f"analysis.profile is {name!r} but analysis.profiles has "
+            f"{sorted(profiles)}; a production profile must name a real one"
+        )
+    # Clear every owned key first: a profile is authoritative, so an unstated
+    # key is unset rather than inherited (which is how gpt-6.1-sol's watch_model
+    # used to survive into the DeepSeek profile).
+    for key in PROFILE_KEYS:
+        analysis.pop(key, None)
+    for key in PROFILE_KEYS:
+        if key in chosen:
+            analysis[key] = chosen[key]
+    if not analysis.get("backend"):
+        raise ValueError(f"analysis profile {name!r} leaves analysis.backend unset")
+    analysis["active_profile"] = name
+    return name
+
+
+def production_config_path() -> Path:
+    return CONFIG_PATH
+
 
 class Config:
     """Dot-and-bracket access over the YAML tree, with path resolution."""
@@ -104,6 +159,7 @@ def load_config(path: Path | None = None) -> Config:
     if not cfg_path.exists():
         raise FileNotFoundError(f"config not found: {cfg_path}")
     data = yaml.load(cfg_path.read_text(encoding="utf-8"), Loader=_UniqueKeyLoader)
+    apply_profile(data)
     cfg = Config(data)
     _validate(cfg)
     return cfg

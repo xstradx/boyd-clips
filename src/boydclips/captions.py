@@ -95,7 +95,11 @@ FUNCTION_WORDS = (AUXILIARIES | ARTICLES | PREPOSITIONS | GLUE_END | SUBJECT_PRO
                      "not", "then", "really", "even", "like", "oh", "all", "any", "it's", "that's"})
 FILLER_TOKEN = re.compile(r"^(um+|uh+|uh-huh|mm+|hmm+|er+|ah+|huh)[,.!?]*$", re.I)
 RESTART_PRONOUNS = {"i", "you", "we", "they", "he", "she", "it", "my", "the", "i'm", "we're", "you're", "and"}
-REPORTING_VERBS = {"say", "says", "said", "tell", "tells", "told"}
+MIN_VISIBLE_S = 0.25       # a card shorter than this cannot be read (mother run 3: "I MEAN" for 0.12 s)
+REPORTING_VERBS = {"say", "says", "said", "tell", "tells", "told",
+                   # verbs that take a whole clause: "I mean I said no contest", "I think I did" - the second
+                   # pronoun is that clause's subject, not a restart (mother repair, 2026-10-07)
+                   "mean", "think", "guess", "know", "believe", "feel", "suppose", "hope", "swear", "thought"}
 EMPHASIS_KEEP = {"no", "yes", "never", "not", "right", "wrong", "yeah"}      # repeated as an ANSWER = emphasis
 # NEGATION SAFETY (Nathan, 2026-09-06): semantic negation is protected. No
 # rule removes an isolated negation as a stutter or duplicate; a negation
@@ -174,6 +178,20 @@ DEFAULTS: dict[str, Any] = {
     # Seconds added to every karaoke word start (a highlight a hair late is
     # invisible; one a hair early shows a word before it is said).
     "reveal_lag_s": 0.0,
+    # CAPTIONS 2.0 (2026-10-05, Nathan picked mockup C "ours, upgraded"):
+    # "smart" adds punch words, loudness pops and speaker tags on top of the
+    # karaoke rail (see smart_pass); "classic" is the 2026-09-28 rail exactly.
+    # Nested knobs are merged over SMART_DEFAULTS by smart_cfg().
+    "style": "classic",
+    # "glide" (Nathan 2026-10-05): the line glides in as one piece, the red slides word to word, no pops
+    # (render.smart_card_events); "" keeps the earlier motion.
+    "motion": "",
+    "punch": {},
+    "loudness": {},
+    "speaker_tag": {},
+    # Display-index spans [a, b) of chosen punch phrases; set by smart_pass
+    # only, so the phrase planner never splits a punch phrase across cards.
+    "punch_spans": [],
 }
 FONT_DIR = Path(__file__).resolve().parents[2] / "assets" / "fonts"
 
@@ -234,6 +252,10 @@ def _ends_punct(w: str) -> bool:
 # ---------------------------------------------------------------- the word stream
 
 
+# A token that is only the tail of a contraction the aligner split off its word.
+_CONTRACTION_TAIL = re.compile(r"^['’](?:all|am|s|t|re|ve|ll|d|m)[.,!?;:\"]*$", re.IGNORECASE)
+
+
 def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
     """Accept [(t, w)] tuples or stream dicts; return stream dicts with
     `i` (source index), `t` (output seconds), `w` (raw token), `speaker`."""
@@ -241,18 +263,100 @@ def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
     for k, x in enumerate(words):
         if isinstance(x, dict):
             out.append({"i": x.get("i", k), "t": float(x["t"]), "w": str(x["w"]),
-                        "speaker": x.get("speaker"), "src_t": x.get("src_t"), "src": list(x.get("src", [x.get("i", k)]))})
+                        "speaker": x.get("speaker"), "src_t": x.get("src_t"), "src": list(x.get("src", [x.get("i", k)])),
+                        "pos": [k]})
+            if x.get("e") is not None:
+                out[-1]["e"] = float(x["e"])          # the word's measured end (clean_disfluencies 1b)
+            if x.get("tx_t") is not None:
+                out[-1]["tx_t"] = float(x["tx_t"])    # the transcript's own time, before any snap
         else:
             t, w = x[0], x[1]
-            out.append({"i": k, "t": float(t), "w": str(w), "speaker": None, "src_t": None, "src": [k]})
+            out.append({"i": k, "t": float(t), "w": str(w), "speaker": None, "src_t": None, "src": [k], "pos": [k]})
         # The aligner can return a hyphenated word as two tokens ("self" "-defense."): a caption then split it
         # across two cards and left "-DEFENSE." alone under the end card (poll-worker Short, 2026-10-04).
-        if (len(out) > 1 and out[-1]["w"].startswith("-") and len(out[-1]["w"]) > 1
+        # The same split for a contraction ("y" "'all", "ma" "'am."): joined with a space it read
+        # "Y 'ALL" / "MA 'AM" (target and games Shorts, 2026-10-07).
+        if (len(out) > 1 and (out[-1]["w"].startswith("-") and len(out[-1]["w"]) > 1
+                              or _CONTRACTION_TAIL.match(out[-1]["w"]))
                 and out[-1]["speaker"] == out[-2]["speaker"] and not _ends_punct(out[-2]["w"])):
             tail = out.pop()
             out[-1]["w"] += tail["w"]
             out[-1]["src"] = out[-1]["src"] + tail["src"]
+            out[-1]["pos"] = out[-1]["pos"] + tail["pos"]
+            if tail.get("e") is not None:
+                out[-1]["e"] = tail["e"]
+    # A lone word labelled with the previous speaker but separated from that speaker's last word by a
+    # pause, and starting with the next speaker's turn, belongs to the next speaker: the defendant's "I"
+    # of "I mean" (2 s after Boyd's "...your mother", same instant as "mean") read "YOUR MOTHER I"
+    # on Boyd's card (mother repair, 2026-10-07).
+    for k in range(1, len(out) - 1):
+        x, prev, nxt = out[k], out[k - 1], out[k + 1]
+        spk, other = x.get("speaker"), nxt.get("speaker")
+        if (spk and other and spk != other and prev.get("speaker") == spk and "unknown" not in (spk, other)
+                and float(x["t"]) - float(prev.get("e", prev["t"])) >= 0.8
+                and float(nxt["t"]) - float(x["t"]) <= 0.15):
+            x["speaker"] = other
+    # A run of "unknown" words (no evidence either way) inside someone's sentence takes that speaker: the
+    # stutter "it / was it was it was / uh / rejected" flickered unknown/other and left lone "IT" and
+    # "REJECTED" cards (burrito repair run 4, 2026-10-07). Backward first - it continues the turn - unless
+    # that word ended a sentence; else forward. Only across a gap of 0.6 s or less.
+    def _end(w: dict[str, Any]) -> float:
+        return float(w.get("e", w["t"]))
+    k = 0
+    while k < len(out):
+        if out[k].get("speaker") != "unknown":
+            k += 1
+            continue
+        j = k
+        while j + 1 < len(out) and out[j + 1].get("speaker") == "unknown":
+            j += 1
+        prev = out[k - 1] if k > 0 else None
+        nxt = out[j + 1] if j + 1 < len(out) else None
+        take = None
+        if (prev is not None and prev.get("speaker") and not _ends_punct(prev["w"])
+                and float(out[k]["t"]) - _end(prev) <= 0.6):
+            take = prev["speaker"]
+        elif nxt is not None and nxt.get("speaker") and float(nxt["t"]) - _end(out[j]) <= 0.6:
+            take = nxt["speaker"]
+        if take and take != "unknown":
+            for m in range(k, j + 1):
+                out[m]["speaker"] = take
+        k = j + 1
     return out
+
+
+def stream_positions(hard_breaks: Sequence[int] | None, stream: Sequence[dict[str, Any]]) -> list[int]:
+    """Cut positions in the caller's word list -> positions in normalize_stream's output. A merged word
+    ("y" + "'all", "self" + "-defense.") shortens the stream, and every cut after it used to land one word
+    late: "TEXT. REGARDS" ran across the cut at 47 s (burrito repair run 3, 2026-10-07)."""
+    where = {p: idx for idx, x in enumerate(stream) for p in x.get("pos", [])}
+    if not where:
+        return [int(h) for h in hard_breaks or []]
+    return sorted({where[int(h)] for h in hard_breaks or [] if int(h) in where})
+
+
+def apply_word_fixes(stream: Sequence[dict[str, Any]], fixes: Any) -> tuple[list[dict[str, Any]], list[dict]]:
+    """Reviewed caption corrections (case_overrides.json "word_fixes": [[source_s, heard, corrected, reason]]):
+    the caption word heard at source_s (within 0.15 s, same word) is shown as `corrected`; the audio is
+    untouched. Applied after the caption proof, so the proofreader cannot veto a reviewed entry (robbery,
+    2026-10-08: "I have no excuse" - four large-v3 decodes and the spectrogram say singular). Every entry
+    is reported, matched or not; a fix that finds no word is `applied: False`."""
+    out = [dict(x) for x in stream]
+    report: list[dict] = []
+    for row in fixes or []:
+        t, heard, corrected, reason = float(row[0]), str(row[1]), str(row[2]), str(row[3] if len(row) > 3 else "")
+        hit = None
+        for x in out:
+            at = x.get("tx_t", x.get("src_t"))
+            if at is not None and abs(float(at) - t) <= 0.15 and _norm(x["w"]) == _norm(heard):
+                hit = x
+                break
+        if hit is not None:
+            tail = re.search(r"[.,?!;:]*$", hit["w"]).group(0)
+            hit["w"] = corrected if re.search(r"[.,?!;:]$", corrected) else corrected + tail
+        report.append({"source_s": t, "heard": heard, "corrected": corrected, "reason": reason,
+                       "applied": hit is not None})
+    return out, report
 
 
 def display_tokens(stream: Sequence[dict[str, Any]], upper: bool = True) -> list[str]:
@@ -357,7 +461,28 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
             j = k
             while j + 1 < hi and abs(src[j + 1]["t"] - src[k]["t"]) <= 0.02:
                 j += 1
-            if j - k + 1 >= 3:
+            ends = [src[m].get("e") for m in range(k, j + 1)]
+            nxt = src[j + 1]["t"] if j + 1 < hi else None
+            # ... unless the group is timed speech the aligner gave one start: every word has its own
+            # measured end, rising, and the last runs into the next word ("i have no" + "excuses", robbery
+            # repair 2026-10-07: "EXCUSES" alone lost the reply). Those words stay, each starting where the
+            # previous one ends.
+            spoken = (j - k + 1 >= 3 and all(e is not None for e in ends)
+                      and all(float(b) > float(a) + 0.02 for a, b in zip(ends, ends[1:]))
+                      and float(ends[0]) > src[k]["t"] + 0.02
+                      and nxt is not None and float(ends[-1]) >= float(nxt) - 0.1)
+            # ...or the aligner heard them at different SOURCE times and only the output clock squashed
+            # them onto one instant (games 2026-10-07: "I JUST WENT", source 3818.50-3818.93)
+            srcs = [src[m].get("tx_t", src[m].get("src_t")) for m in range(k, j + 1)]
+            if (not spoken and j - k + 1 >= 3 and all(x is not None for x in srcs)
+                    and max(map(float, srcs)) - min(map(float, srcs)) >= 0.1 and nxt is not None):
+                spoken = True
+                ends = [src[k]["t"] + (float(nxt) - src[k]["t"]) * (m - k + 1) / (j - k + 2)
+                        for m in range(k, j + 1)]
+            if spoken:
+                for m in range(k + 1, j + 1):
+                    src[m]["t"] = round(min(float(ends[m - k - 1]), float(nxt) - 0.001 * (j + 1 - m)), 3)
+            elif j - k + 1 >= 3:
                 original = " ".join(src[m]["w"] for m in range(k, j + 1))
                 negs = [src[m]["w"] for m in range(k, j + 1) if _norm(src[m]["w"]) in NEGATIONS]
                 for m in range(k, j + 1):
@@ -454,7 +579,10 @@ def clean_disfluencies(stream: Sequence[dict[str, Any]], style: dict[str, Any] |
     display: list[dict[str, Any]] = []
     audit: list[dict[str, Any]] = []
     for k, x in enumerate(src):
-        audit.append({"i": x["i"], "w": x["w"], "t": x["t"], "speaker": x.get("speaker"), "kept": keep[k],
+        audit.append({"i": x["i"], "w": x["w"], "t": x["t"], "e": x.get("e"),
+                      "src_t": x.get("tx_t", x.get("src_t")),
+                      "speaker": x.get("speaker"),
+                      "kept": keep[k],
                       "reason": reason[k], "note": note[k], "display_index": len(display) if keep[k] else None})
         if keep[k]:
             display.append(dict(x, src=[x["i"]]))
@@ -633,7 +761,10 @@ def phrase_cost(stream: Sequence[dict[str, Any]], tokens: Sequence[str], start: 
     else:
         dur = (stream[end - 1]["t"] - stream[start]["t"]) + float(cfg["hold_s"])
     if dur < 0.35:
-        c += 15.0                                     # a flicker: "WHY" for 0.2 s is not a caption
+        # a flicker: "WHY" for 0.2 s is not a caption. Graded, so that when fast speech leaves only
+        # flickers the longest-lived one wins (mother run 3, 2026-10-07: "I MEAN" lived 0.12 s where
+        # "I MEAN I COULD" lives 0.32 s - the flat penalty could not tell them apart)
+        c += 15.0 + (0.35 - dur) * 60.0
     elif dur < float(cfg["min_phrase_s"]):
         c += (float(cfg["min_phrase_s"]) - dur) * 12.0
     if dur > float(cfg["max_phrase_s"]):
@@ -653,6 +784,15 @@ def phrase_cost(stream: Sequence[dict[str, Any]], tokens: Sequence[str], start: 
             return None                               # a sentence never ends inside a phrase: no "THAT. WHY"
     if not any(_is_content(stream[i]["w"]) for i in range(start, end)) and n > 1:
         c += 6.0                                      # readability: a phrase of pure function words
+    for a, b in cfg.get("punch_spans") or ():
+        # smart captions: a punch phrase is never split across cards, and it
+        # reads best at a card's edge (its own line under or over the rest)
+        a, b = int(a), int(b)
+        inside = start <= a and b <= end
+        if start < b and a < end and not inside:
+            return None
+        if inside and a > start and b < end:
+            c += 3.0                                  # mid-card punch -> three lines
     return c
 
 
@@ -772,6 +912,10 @@ def _plan_run(stream: Sequence[dict[str, Any]], tokens: Sequence[str], lo: int, 
     best[0] = 0.0
     hard_max = int(cfg["hard_max_words"])
     no_single = bool(cfg.get("forbid_single_word_cards"))
+    # smart captions: a card may end right before or after a punch phrase even
+    # where a glue rule forbids it ("YOU DO HAVE | ANGER ISSUES." - the punch
+    # is drawn as its own line anyway); empty for the classic rail
+    punch_edges = {int(e) for span in (cfg.get("punch_spans") or ()) for e in span}
     for j in range(1, n + 1):
         for i in range(max(0, j - hard_max), j):
             if best[i] == INF:
@@ -781,7 +925,8 @@ def _plan_run(stream: Sequence[dict[str, Any]], tokens: Sequence[str], lo: int, 
             if no_single and j - i == 1 and not _single_ok(stream, lo + i, lo, hi, hard, cfg):
                 continue
             end_abs = lo + j
-            if end_abs < hi and end_abs not in hard and boundary_forbidden(stream, end_abs - 1, float(cfg["pause_break_s"])):
+            if (end_abs < hi and end_abs not in hard and end_abs not in punch_edges
+                    and boundary_forbidden(stream, end_abs - 1, float(cfg["pause_break_s"]))):
                 continue
             pc = phrase_cost(stream, tokens, lo + i, end_abs, cfg)
             if pc is None:
@@ -946,8 +1091,13 @@ def plan_captions(words: Sequence[Any], style: dict[str, Any] | None = None,
     cfg = _cfg(style)
     source = normalize_stream(words)
     display, audit = clean_disfluencies(source, cfg)
+    # The Short's last caption ends its sentence: "...ANY TIME SERVED" with no period read as cut off
+    # (target run 2, 2026-10-07). Only the final word, only when it carries no end mark; set on the display
+    # word itself so every gate reads the same text.
+    if display and not re.search(r"[.?!][\"')\]]*$", str(display[-1]["w"])):
+        display[-1] = dict(display[-1], w=str(display[-1]["w"]).rstrip(",;:-") + ".")
     tokens = display_tokens(display, bool(cfg.get("uppercase", True)))
-    hb = map_hard_breaks(hard_breaks, audit)
+    hb = map_hard_breaks(stream_positions(hard_breaks, source), audit)
     used = "deterministic"
     cards: list[Card] | None = None
     if provider is not None and display:
@@ -960,6 +1110,7 @@ def plan_captions(words: Sequence[Any], style: dict[str, Any] | None = None,
             cards, used = None, f"deterministic (provider failed: {exc})"
     if cards is None:
         cards = plan_phrases_deterministic(display, tokens, hb, cfg)
+    cards = _unflicker(cards, display, tokens, hb, cfg)
     out = [c.as_dict(display, tokens, cfg) for c in cards]
     for k, d in enumerate(out):
         d["clear_s"] = _clear_time(d, out[k + 1]["start_s"] if k + 1 < len(out) else None, cfg)
@@ -968,6 +1119,81 @@ def plan_captions(words: Sequence[Any], style: dict[str, Any] | None = None,
         d.update(caption_origin(d, cfg))                 # the fixed origin of every reveal state
     return {"cards": out, "planner_used": used, "display": display, "audit": audit,
             "hard_breaks": sorted(hb), "density": density(out), "omitted": [a for a in audit if not a["kept"]]}
+
+
+def clear_before(cards: list[dict[str, Any]], stop_s: float | None, style: dict[str, Any] | None = None) -> int:
+    """Clear every caption by `stop_s` (the end card's start): the last card lingered 0.26 s over the
+    card's pop-in (robbery repair, 2026-10-07). A card whose last word is still being revealed at
+    stop_s keeps its own clear time. Returns how many cards were shortened."""
+    if stop_s is None:
+        return 0
+    lag = float((style or {}).get("reveal_lag_s", 0.0) or 0.0)
+    stop = float(stop_s) - lag
+    n = 0
+    for c in cards:
+        last = float(c["words"][-1][0]) if c.get("words") else float(c.get("start_s", 0.0))
+        if float(c["clear_s"]) > stop > last + 0.05:
+            c["clear_s"] = round(stop, 3)
+            n += 1
+    return n
+
+
+def _unflicker(cards: list[Card], stream: Sequence[dict[str, Any]], tokens: Sequence[str], hard: set[int],
+               cfg: dict[str, Any]) -> list[Card]:
+    """Fast speech can leave a card that is replaced before it can be read: mother run 3 (2026-10-07) showed
+    "I MEAN" for 0.12 s because "I MEAN I" and "I MEAN I COULD" end on glue boundaries the planner refuses.
+    Such a card and the next two cards of the same speaker (no cut between them) are re-split into 2-4 word
+    cards that keep every card up longest; readability wins over the glue rules here. Unchanged when no
+    split is readable."""
+    lo_w, hi_w = max(2, int(cfg["min_words"])), int(cfg["max_words"])
+
+    def life(a: int, b: int, after: int | None) -> float:
+        end = float(stream[after]["t"]) if after is not None else float(stream[b - 1]["t"]) + float(cfg["hold_s"])
+        return end - float(stream[a]["t"])
+
+    k = 0
+    cards = list(cards)
+    while k < len(cards):
+        c = cards[k]
+        nxt = cards[k + 1].start if k + 1 < len(cards) else None
+        if life(c.start, c.end, nxt) >= MIN_VISIBLE_S:
+            k += 1
+            continue
+        group = [k]
+        while (len(group) < 3 and group[-1] + 1 < len(cards)
+               and stream[cards[group[-1] + 1].start].get("speaker") == stream[c.start].get("speaker")
+               and cards[group[-1] + 1].start not in hard):
+            group.append(group[-1] + 1)
+        a, b = cards[group[0]].start, cards[group[-1]].end
+        after = cards[group[-1] + 1].start if group[-1] + 1 < len(cards) else None
+        best, best_min = None, -1.0
+
+        def splits(pos: int) -> list[list[int]]:
+            if pos == b:
+                return [[]]
+            out = []
+            for size in range(lo_w, hi_w + 1):
+                q = pos + size
+                if q > b or (b - q and b - q < lo_w):
+                    continue
+                if text_width(" ".join(tokens[pos:q]), cfg) > float(cfg["safe_width"]):
+                    continue
+                out += [[q] + rest for rest in splits(q)]
+            return out
+        for cut in splits(a):
+            bounds = [a] + cut
+            lives = [life(bounds[i], bounds[i + 1], bounds[i + 1] if i + 2 < len(bounds) else after)
+                     for i in range(len(bounds) - 1)]
+            if min(lives) > best_min:
+                best, best_min = bounds, min(lives)
+        before_min = min(life(cards[i].start, cards[i].end, cards[i + 1].start if i + 1 < len(cards) else None)
+                         for i in group)
+        if best is None or best_min <= before_min:
+            k += 1
+            continue
+        cards[group[0]:group[-1] + 1] = [Card(best[i], best[i + 1]) for i in range(len(best) - 1)]
+        k += 1
+    return cards
 
 
 def plan_phrases(words: Sequence[Any], style: dict[str, Any] | None = None,
@@ -1042,6 +1268,35 @@ def kinetic_qc(cards: Sequence[dict[str, Any]], display: Sequence[Any], style: d
                 resets_ok, detail = False, f"{a['text']!r} still up when {b['speaker']} starts {b['text']!r}"
                 break
     gate("SPEAKER_RESET", resets_ok, detail)
+    # every card readable: on screen from its first word until it clears or the next card replaces it
+    short_lived = []
+    for k, c in enumerate(cards):
+        end = float(c["clear_s"])
+        if k + 1 < len(cards):
+            end = min(end, float(cards[k + 1]["start_s"]))
+        if end - float(c["start_s"]) < MIN_VISIBLE_S:
+            short_lived.append(f"{c['text']!r} {end - float(c['start_s']):.2f}s")
+    gate("CARD_VISIBLE", not short_lived, f"every card is up for at least {MIN_VISIBLE_S:.2f} s" if not short_lived
+         else f"{len(short_lived)} card(s) flash by, e.g. {short_lived[0]}")
+    # Words the aligner timed one by one (rising measured ends) were spoken: they may leave the
+    # captions as a filler, repeat or stutter, never as "stacked" auto-caption junk (robbery repair,
+    # 2026-10-07: "i have no" vanished and "EXCUSES" stood alone).
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for a in audit or []:
+        if not a.get("kept") and a.get("reason") == "stacked":
+            groups.setdefault(str(a.get("note")), []).append(a)
+    lost = [a for g in groups.values()
+            if (all(a.get("e") is not None for a in g)
+                and all(float(y["e"]) > float(x["e"]) + 0.02 for x, y in zip(g, g[1:])))
+            or (all(a.get("src_t") is not None for a in g)
+                and max(float(a["src_t"]) for a in g) - min(float(a["src_t"]) for a in g) >= 0.1)
+            for a in g]
+    # ...and a restart/stutter drop of a word the aligner heard for 0.3 s or more: a stutter is quick;
+    # a held word is spoken content (mother repair 2026-10-07: "I" of "I said no contest", 0.76 s)
+    lost += [a for a in audit or [] if not a.get("kept") and a.get("reason") in ("restart", "stutter")
+             and a.get("e") is not None and float(a["e"]) - float(a["t"]) >= 0.3]
+    gate("SPOKEN_WORDS_CAPTIONED", not lost, "no timed spoken word was dropped as stacked" if not lost
+         else f"{len(lost)} timed word(s) dropped as stacked, e.g. {' '.join(str(a['w']) for a in lost[:4])!r}")
     order = [i for c in cards for i in range(c["start"], c["end"])]
     rendered = [tok for c in cards for tok in c["tokens"]]
     gate("WORD_ORDER", order == list(range(len(stream))) and rendered == tokens,
@@ -1088,3 +1343,713 @@ def kinetic_qc(cards: Sequence[dict[str, Any]], display: Sequence[Any], style: d
              f"sizes {min(sizes, default=0)}-{max(sizes, default=0)}" if not bad
              else f"{len(bad)} card(s) outside {lo_w}-{hi_w} words, e.g. {bad[0]['text']!r}")
     return gates
+
+
+# ---------------------------------------------------------------- CAPTIONS 2.0 ("smart")
+#
+# Nathan, 2026-10-05, picked mockup C: "a new font caption system, similar to
+# ours just the new and improved version". The karaoke rail stays exactly as
+# it is (Anton, uppercase, white words, the spoken word red, 2-4 word cards on
+# the speaker's side); style "smart" adds three things on top of it:
+#
+#   PUNCH WORDS   one model call per Short picks the few words that carry the
+#                 moment ("ANGER ISSUES", "$500", "TWO YEARS"); each must be
+#                 copied exactly from the word stream (validated, else dropped),
+#                 about one per 10-15 s. The planner never splits a punch phrase
+#                 across cards; the renderer gives it its own line, ~1.4x, and
+#                 it lights up red with a soft red glow as it is spoken.
+#   LOUDNESS      each word's RMS in the source audio against its speaker's
+#                 median: a shouted word pops harder when it turns red, a quiet
+#                 word does not pop, the rest get the rail's normal pop.
+#   SPEAKER TAG   a small yellow "JUDGE" / "DEFENDANT" pill over the first card
+#                 of a speaker's turn, gone after ~1.2 s. Never a name.
+#
+# Everything here only annotates the planned cards (card["smart"]); the card
+# partition, timings, sides and every kinetic_qc gate are the same objects the
+# classic rail is checked on.
+
+import hashlib
+import json
+import math
+import struct
+import subprocess
+
+SMART_VERSION = "caption-punch-2026-10-05"
+SMART_DEFAULTS: dict[str, dict[str, Any]] = {
+    "punch": {
+        "enabled": True,
+        "scale": 1.4,                  # punch line em = font_size x scale (shrunk only if it would not fit)
+        "seconds_per_punch": 12.0,     # budget: about one punch phrase per 10-15 s
+        "min_gap_s": 4.0,              # two punches never start closer than this
+        "max_words": 3,
+        "color": "&H002A2AFF",         # spoken punch words stay this red (#FF2A2A); the current word is active_color
+        "glow_color": "&H000000FF",
+        "glow_alpha": "&H60&",
+        "glow_bord": 10,
+        "glow_blur": 9,
+        "line_gap_px": 6,              # clear gap between the outlines of the plain line and the punch line
+    },
+    "loudness": {
+        "enabled": True,
+        "loud_db": 6.0,                # >= this over the speaker's median word level: a shouted word
+        "quiet_db": -6.0,              # <= this under it: a quiet word, no pop
+        "loud_pop_peak": 118,
+        "loud_pop_ms": 180,
+    },
+    "speaker_tag": {
+        "enabled": True,
+        "font": "Oswald",
+        "font_size": 30,
+        "color": "&H0000D7FF",         # yellow #FFD700
+        "box_color": "&H101010&",
+        "box_alpha": "&H38&",
+        "hold_s": 1.2,
+        "fade_ms": 250,
+        "repeat_after_s": 8.0,         # a back-and-forth does not re-tag a speaker tagged this recently
+        "pad_x": 14,
+        "pad_y": 8,
+        "gap_px": 10,
+        "labels": {"boyd": "JUDGE", "defendant": "DEFENDANT", "attorney": "LAWYER",
+                   "lawyer": "LAWYER", "counsel": "LAWYER"},
+    },
+}
+
+
+def smart_cfg(style: dict[str, Any] | None) -> dict[str, Any]:
+    """The resolved style with punch / loudness / speaker_tag merged over SMART_DEFAULTS."""
+    cfg = _cfg(style)
+    for key, base in SMART_DEFAULTS.items():
+        merged = copy.deepcopy(base)
+        merged.update(copy.deepcopy(dict(cfg.get(key) or {})))
+        cfg[key] = merged
+    for key in ("rail_y_offset",):                 # set by the calibration, not a DEFAULTS key
+        if style and key in style:
+            cfg[key] = style[key]
+    return cfg
+
+
+def smart_on(style: dict[str, Any] | None) -> bool:
+    """Captions 2.0 applies to the karaoke rail with style: smart."""
+    s = style or {}
+    return str(s.get("style", "classic")).lower() == "smart" and str(s.get("mode", "")).lower() == "karaoke"
+
+
+@lru_cache(maxsize=8)
+def font_vmetrics(name: str) -> dict[str, float]:
+    """Vertical metrics in em units from the font file: cell (libass Fontsize /
+    em, see render.ass_font_scale), ascent / descent (OS/2 win metrics, what
+    libass lays a line out with) and cap height. Checked against libass
+    2026-10-05: Anton em 82 at \\an5 puts the cap ink centre 8 px under the
+    anchor (this formula: 0.108 em = 8.8 px)."""
+    for cand in (FONT_DIR / f"{name}-Regular.ttf", FONT_DIR / f"{name}.ttf", FONT_DIR / f"{name}-Var.ttf"):
+        if not cand.exists():
+            continue
+        data = cand.read_bytes()
+        num = struct.unpack(">H", data[4:6])[0]
+        tables = {}
+        for i in range(num):
+            off = 12 + 16 * i
+            tables[data[off:off + 4].decode("latin-1")] = struct.unpack(">I", data[off + 8:off + 12])[0]
+        upem = float(struct.unpack(">H", data[tables["head"] + 18:tables["head"] + 20])[0])
+        os2 = tables["OS/2"]
+        wa, wd = struct.unpack(">HH", data[os2 + 74:os2 + 78])
+        ver = struct.unpack(">H", data[os2:os2 + 2])[0]
+        cap = struct.unpack(">h", data[os2 + 88:os2 + 90])[0] if ver >= 2 else int(0.7 * upem)
+        return {"cell": (wa + wd) / upem, "asc": wa / upem, "desc": wd / upem, "cap": cap / upem}
+    return {"cell": 1.2, "asc": 0.95, "desc": 0.25, "cap": 0.7}
+
+
+def _sized(cfg: dict[str, Any], em: float, font: str | None = None) -> dict[str, Any]:
+    return dict(cfg, font_size=int(round(em)), font=font or cfg["font"])
+
+
+# ---- punch words: one model call per Short, cached by the word stream
+
+PUNCH_PROMPT = """You choose PUNCH WORDS for the burned-in captions of a vertical courtroom Short
+(Judge Stephanie Boyd's court livestream). The captions already show every word; a
+punch word is drawn bigger and red so a viewer scrolling with the sound off still gets
+the moment.
+
+Pick the few words or short phrases (1-3 consecutive words) that CARRY the story:
+the sentence or punishment ("TWO YEARS", "PROBATION"), money ("$500"), what the
+person did or is accused of, the judge's verdict on them ("ANGER ISSUES"), a decision
+or turning point ("JURY TRIAL", "GUILTY"), a striking admission or denial.
+
+Never: filler, pronouns or function words on their own, a person's name, a word that
+only repeats an earlier punch, greetings, "your honor", "yes ma'am". Weak picks hurt:
+fewer is better than filler. At most {budget} picks for this {seconds:.0f}-second Short,
+spread through it, strongest first.
+
+Each pick must be copied EXACTLY from consecutive words of ONE speaker line below, as
+they are written (keep "$500", not "five hundred dollars"), with `index` = the number
+in front of its first word. `why` says in a few words what it carries."""
+
+PUNCH_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "punches": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"index": {"type": "integer"}, "words": {"type": "string"},
+                               "why": {"type": "string"}},
+                "required": ["index", "words", "why"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["punches"],
+    "additionalProperties": False,
+}
+
+_TAG_NAMES = {"boyd": "JUDGE", "defendant": "DEFENDANT"}
+
+
+def punch_budget(display: Sequence[dict[str, Any]], cfg: dict[str, Any]) -> int:
+    if not display:
+        return 0
+    span = float(display[-1]["t"]) - float(display[0]["t"])
+    return max(1, int(round(span / max(1.0, float(cfg["punch"]["seconds_per_punch"])))))
+
+
+def punch_input(display: Sequence[dict[str, Any]], tokens: Sequence[str]) -> str:
+    """The displayed words, one speaker run per line, each word numbered."""
+    rows = []
+    for lo, hi, spk in speaker_runs(display):
+        who = _TAG_NAMES.get(str(spk or ""), "OTHER")
+        words = " ".join(f"{k}:{tokens[k]}" for k in range(lo, hi))
+        rows.append(f"[{float(display[lo]['t']):.1f}s] {who}: {words}")
+    return "\n".join(rows)
+
+
+def stream_hash(display: Sequence[dict[str, Any]], tokens: Sequence[str], cfg: dict[str, Any]) -> str:
+    """Words + speakers + budget, not times: a reveal repair that moves a word
+    start re-plans the cards without a second model call."""
+    blob = json.dumps({"v": SMART_VERSION, "tokens": list(tokens),
+                       "speakers": [str(x.get("speaker")) for x in display],
+                       "budget": punch_budget(display, cfg), "max_words": int(cfg["punch"]["max_words"])},
+                      ensure_ascii=False)
+    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
+
+
+def _pnorm(tok: str) -> str:
+    return re.sub(r"[^a-z0-9$%'*]", "", str(tok).lower()).strip("'")
+
+
+def validate_punches(raw: Any, display: Sequence[dict[str, Any]], tokens: Sequence[str],
+                     hard: set[int] | Sequence[int], cfg: dict[str, Any]
+                     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """(kept, dropped). A pick is kept only when its words are EXACTLY
+    consecutive displayed words of one speaker (at the given index, else the
+    nearest exact occurrence), it holds a content word and no name, it does not
+    cross a render join, and it fits the budget and spacing (model order =
+    strength)."""
+    pc = cfg["punch"]
+    hard = {int(h) for h in hard}
+    norm = [_pnorm(t) for t in tokens]
+    budget = punch_budget(display, cfg)
+    kept: list[dict[str, Any]] = []
+    dropped: list[dict[str, Any]] = []
+    items = (raw or {}).get("punches") if isinstance(raw, dict) else raw
+    for it in items or []:
+        try:
+            words = str(it.get("words", "")).split()
+            idx = int(it.get("index", -1))
+            why = str(it.get("why", ""))[:200]
+        except Exception:  # noqa: BLE001
+            dropped.append({"pick": str(it)[:200], "reason": "malformed"})
+            continue
+        want = [_pnorm(w) for w in words]
+        rec = {"words": " ".join(words), "index": idx, "why": why}
+        if not want or not all(want) or len(want) > int(pc["max_words"]):
+            dropped.append(dict(rec, reason=f"needs 1-{pc['max_words']} words"))
+            continue
+        n = len(want)
+        hits = [k for k in range(0, len(norm) - n + 1) if norm[k:k + n] == want]
+        if not hits:
+            dropped.append(dict(rec, reason="not in the word stream"))
+            continue
+        a = min(hits, key=lambda k: (abs(k - idx), k))
+        b = a + n
+        if len({str(display[k].get("speaker")) for k in range(a, b)}) > 1:
+            dropped.append(dict(rec, reason="spans two speakers"))
+            continue
+        if any(k in hard for k in range(a + 1, b)):
+            dropped.append(dict(rec, reason="crosses a render join"))
+            continue
+        if not any(_is_content(tokens[k]) for k in range(a, b)):
+            dropped.append(dict(rec, reason="no content word"))
+            continue
+        if any(_is_name(display, k) for k in range(a, b)):
+            dropped.append(dict(rec, reason="a name"))
+            continue
+        t0 = float(display[a]["t"])
+        if any(not (b <= p["a"] or p["b"] <= a) for p in kept):
+            dropped.append(dict(rec, reason="overlaps a stronger pick"))
+            continue
+        if any(abs(t0 - p["t"]) < float(pc["min_gap_s"]) for p in kept):
+            dropped.append(dict(rec, reason=f"within {pc['min_gap_s']} s of a stronger pick"))
+            continue
+        if len(kept) >= budget:
+            dropped.append(dict(rec, reason=f"over the budget of {budget}"))
+            continue
+        kept.append({"a": a, "b": b, "t": round(t0, 3), "text": " ".join(tokens[a:b]),
+                     "speaker": display[a].get("speaker"), "why": why})
+    kept.sort(key=lambda p: p["a"])
+    return kept, dropped
+
+
+def pick_punches(display: Sequence[dict[str, Any]], tokens: Sequence[str], hard: set[int] | Sequence[int],
+                 cfg: dict[str, Any], analyzer: Any = None, cache_dir: Path | None = None) -> dict[str, Any]:
+    """The punch picks for this word stream: from the cache file
+    (cache_dir/caption_punch.json, keyed by stream_hash) or ONE model call
+    through the analyzer backend. A failed or missing call means no punch
+    words - never a held Short."""
+    key = stream_hash(display, tokens, cfg)
+    cache = Path(cache_dir) / "caption_punch.json" if cache_dir else None
+    raw, source = None, "off"
+    if cache is not None and cache.exists():
+        try:
+            got = json.loads(cache.read_text(encoding="utf-8"))
+            if got.get("hash") == key:
+                raw, source = got.get("raw"), "cache"
+        except Exception:  # noqa: BLE001
+            raw = None
+    if raw is None and analyzer is not None and callable(getattr(analyzer, "_complete", None)):
+        seconds = float(display[-1]["t"]) - float(display[0]["t"]) if display else 0.0
+        system = PUNCH_PROMPT.format(budget=punch_budget(display, cfg), seconds=seconds)
+        try:
+            raw = analyzer._complete("caption_punch", SMART_VERSION, system, punch_input(display, tokens),
+                                     PUNCH_SCHEMA)
+            source = "model"
+        except Exception as exc:  # noqa: BLE001
+            first = str(exc).splitlines()[0] if str(exc) else ""
+            raw, source = None, f"model failed: {type(exc).__name__}: {first}"
+    kept, dropped = validate_punches(raw, display, tokens, hard, cfg) if raw is not None else ([], [])
+    out = {"hash": key, "version": SMART_VERSION, "source": source, "budget": punch_budget(display, cfg),
+           "raw": raw, "kept": kept, "dropped": dropped}
+    if cache is not None and source == "model":
+        try:
+            cache.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+# ---- loudness: shouted words pop harder, quiet words do not pop
+
+_PCM_CACHE: dict[tuple[str, float, float], Any] = {}
+
+
+def _pcm_span(path: Path, t0: float, t1: float, sr: int = 16000):
+    import numpy as np
+    k = (str(path), round(t0, 2), round(t1, 2))
+    if k not in _PCM_CACHE:
+        proc = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-t", f"{t1 - t0:.3f}", "-i", str(path),
+                               "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"], capture_output=True)
+        if proc.returncode != 0:
+            raise RuntimeError("audio decode failed: " + proc.stderr.decode("utf-8", "replace")[-200:])
+        _PCM_CACHE.clear()
+        _PCM_CACHE[k] = np.frombuffer(proc.stdout, dtype=np.int16).astype(np.float32) / 32768.0
+    return _PCM_CACHE[k]
+
+
+def word_levels(display: Sequence[dict[str, Any]], words: Sequence[Any], source: Path,
+                offset_s: float, sr: int = 16000) -> list[float | None]:
+    """dBFS RMS of each displayed word in the SOURCE audio: from its first
+    source word's start to its last source word's end (`e`, else the next
+    word's start, at most 0.8 s), read at src_t - offset_s in `source`."""
+    import numpy as np
+    by_i = {}
+    for k, x in enumerate(words):
+        if isinstance(x, dict):
+            by_i[x.get("i", k)] = x
+    spans: list[tuple[float, float] | None] = []
+    for k, d in enumerate(display):
+        first, last = by_i.get(d["src"][0]), by_i.get(d["src"][-1])
+        if not first or first.get("src_t") is None:
+            spans.append(None)
+            continue
+        s0 = float(first["src_t"]) - float(offset_s)
+        if last is not None and last.get("e") is not None and last.get("t") is not None:
+            dur = float(last["e"]) - float(first["t"])
+        elif k + 1 < len(display):
+            dur = float(display[k + 1]["t"]) - float(d["t"])
+        else:
+            dur = 0.4
+        dur = min(max(dur, 0.06), 0.8)
+        spans.append((s0, s0 + dur))
+    real = [s for s in spans if s]
+    if not real:
+        return [None] * len(display)
+    lo, hi = max(0.0, min(s[0] for s in real) - 0.1), max(s[1] for s in real) + 0.1
+    pcm = _pcm_span(Path(source), lo, hi, sr)
+    out: list[float | None] = []
+    for s in spans:
+        if not s:
+            out.append(None)
+            continue
+        a, b = int((s[0] - lo) * sr), int((s[1] - lo) * sr)
+        seg = pcm[max(0, a):max(0, b)]
+        if seg.size < sr * 0.03:
+            out.append(None)
+            continue
+        out.append(round(20 * math.log10(float(np.sqrt(np.mean(seg ** 2))) + 1e-9), 1))
+    return out
+
+
+def loud_classes(display: Sequence[dict[str, Any]], levels: Sequence[float | None],
+                 cfg: dict[str, Any]) -> tuple[list[int], list[float | None]]:
+    """(+1 loud / 0 normal / -1 quiet per word, dB relative to the speaker's median).
+    Only a content word can be "loud": single-word RMS is noisy and a shout
+    spills onto its neighbours (poll-worker Short: "SCREAMED IN MY EAR" put
+    +9.3 dB on "IN"), and a hard pop on "IN" or "A" reads as a glitch."""
+    lc = cfg["loudness"]
+    by_spk: dict[str, list[float]] = {}
+    for d, lv in zip(display, levels):
+        if lv is not None:
+            by_spk.setdefault(str(d.get("speaker")), []).append(float(lv))
+    med = {s: sorted(v)[len(v) // 2] for s, v in by_spk.items() if v}
+    cls: list[int] = []
+    rel: list[float | None] = []
+    for d, lv in zip(display, levels):
+        m = med.get(str(d.get("speaker")))
+        if lv is None or m is None:
+            cls.append(0)
+            rel.append(None)
+            continue
+        r = round(float(lv) - m, 1)
+        rel.append(r)
+        loud = r >= float(lc["loud_db"]) and _is_content(str(d.get("w", "")))
+        cls.append(1 if loud else -1 if r <= float(lc["quiet_db"]) else 0)
+    return cls, rel
+
+
+# ---- layout: the plain line(s) and the punch line, stacked on the card's side
+
+POP_MARGIN_PX = 3.0      # ink-to-ink clearance kept between a word at its pop peak and its neighbours
+
+
+def pop_plan(card: dict[str, Any], cfg: dict[str, Any]) -> list[tuple[float, float]]:
+    """(peak %, ms) of each card token's pop when it is spoken: the rail's
+    pop_peak / pop_ms, loudness.loud_pop_* for a shouted word, (100, 0) - no
+    pop - for a quiet word that is not a punch word and for a token that holds
+    two words ("ALL RIGHT."), whose parts share one centre."""
+    sm = card.get("smart") or {}
+    levels = list(sm.get("level") or [])
+    pr = sm.get("punch")
+    lc = cfg["loudness"]
+    out = []
+    for j, tok in enumerate(card["tokens"]):
+        lvl = int(levels[j]) if j < len(levels) else 0
+        punch = bool(pr) and int(pr[0]) <= j < int(pr[1])
+        if len(str(tok).split()) > 1 or (lvl < 0 and not punch):
+            out.append((100.0, 0.0))
+        elif lvl > 0:
+            out.append((float(lc["loud_pop_peak"]), float(lc["loud_pop_ms"])))
+        else:
+            out.append((float(cfg.get("pop_peak", 106)), float(cfg.get("pop_ms", 110))))
+    return out
+
+
+def line_layout(tokens: Sequence[str], ems: Sequence[float], cfg: dict[str, Any],
+                peaks: Sequence[float] | None = None) -> dict[str, Any]:
+    """Advance width, ink extent, word centres (relative to the pen), word
+    widths and the space after each token of one line whose tokens may differ
+    in size (a punch phrase and the plain words after it). The space after a
+    token has that token's size - the renderer switches \\fs right before the
+    next token.
+
+    RESERVED POP ROOM (integrator 2026-10-05: the shouted WALKED at 118 %
+    collided with its neighbours and read IWALKEDAWAY). A word that pops to
+    peaks[j] % grows by (peak - 100) / 200 of its width on each side of its
+    own centre, so every space is widened by the larger growth of its two
+    neighbours (only one word pops at a time) plus POP_MARGIN_PX.
+    `space_scale` is each space's \\fscx for the renderer; the layout is fixed
+    for the card's whole life, so nothing shifts when a word pops."""
+    if not tokens:
+        return {"adv": 0.0, "ink_l": 0.0, "ink_r": 0.0, "centres": [], "widths": [], "space_scale": []}
+    peaks = list(peaks) if peaks is not None else [100.0] * len(tokens)
+    widths = [text_width(tok, _sized(cfg, ems[j])) for j, tok in enumerate(tokens)]
+    grow = [max(0.0, (float(peaks[j]) - 100.0) / 200.0 * widths[j]) for j in range(len(tokens))]
+    pos, centres, scales = 0.0, [], []
+    ink_l = last_r = 0.0
+    for j, tok in enumerate(tokens):
+        if j:
+            sp = text_width(" ", _sized(cfg, ems[j - 1]))
+            extra = max(grow[j - 1], grow[j])
+            extra = extra + POP_MARGIN_PX if extra > 0 else 0.0
+            scales.append(round(100.0 * (sp + extra) / sp, 1) if sp > 0 else 100.0)
+            pos += sp * scales[-1] / 100.0
+        centres.append(pos + widths[j] / 2.0)
+        if j == 0:
+            ink_l = text_ink_box(tok, _sized(cfg, ems[j]))[0]
+        last_r = pos + text_ink_box(tok, _sized(cfg, ems[j]))[2]
+        pos += widths[j]
+    return {"adv": pos, "ink_l": ink_l, "ink_r": last_r, "centres": centres, "widths": widths,
+            "space_scale": scales}
+
+
+def _fit_peaks(toks: Sequence[str], ems: Sequence[float], peaks: list[float], cfg: dict[str, Any]) -> list[float]:
+    """The pop peaks a line can afford inside safe_width with their room
+    reserved: all of them, else no normal pops (shouted words keep theirs),
+    else shouted words at the normal peak, else none."""
+    normal = float(cfg.get("pop_peak", 106))
+    options = [list(peaks),
+               [p if p > normal else 100.0 for p in peaks],
+               [min(p, normal) if p > normal else 100.0 for p in peaks],
+               [100.0] * len(peaks)]
+    for opt in options:
+        if line_layout(toks, ems, cfg, opt)["adv"] <= float(cfg["safe_width"]):
+            return opt
+    return options[-1]
+
+
+def smart_lines(card: dict[str, Any], cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """The card's lines. No (kept) punch: one plain line. With a punch: the
+    words before it on their own plain line above, then the punch phrase at
+    ~1.4x with the words after it continuing on the same line at plain size
+    (one baseline) - "$500 FINE, two", never an orphan word on a third line.
+    A single word before the punch shares the punch line AND its size
+    ("I WALKED AWAY" - a small "I" glued to a big word looked broken). The
+    punch size shrinks (that line only) until the line fits safe_width with
+    its pop room reserved (line_layout); a line that still cannot afford a
+    pop gives it up (_fit_peaks). Each line: {k0, k1 (card token range), ems
+    (per token), em (largest), punch, peaks, pop_ms, space_scale, width}."""
+    toks = list(card["tokens"])
+    n = len(toks)
+    pr = (card.get("smart") or {}).get("punch")
+    E = float(cfg["font_size"])
+    plan = pop_plan(card, cfg)
+    if not pr:
+        specs = [(0, n, [E] * n, E, False)]
+    else:
+        pa, pb = int(pr[0]), int(pr[1])
+        P = float(round(E * float(cfg["punch"]["scale"])))
+        k0 = pa if pa >= 2 else 0
+
+        def ems_for(p: float) -> list[float]:
+            return [p if k0 + k < pb else E for k in range(n - k0)]
+
+        def width(p: float) -> float:
+            return line_layout(toks[k0:], ems_for(p), cfg, [plan[j][0] for j in range(k0, n)])["adv"]
+
+        while P > E and width(P) > float(cfg["safe_width"]):
+            P -= 1.0                                    # shrink-to-fit the punch line only
+        specs = ([(0, k0, [E] * k0, E, False)] if k0 > 0 else []) + [(k0, n, ems_for(P), P, True)]
+    lines = []
+    for a, b, ems, em, punch in specs:
+        peaks = _fit_peaks(toks[a:b], ems, [plan[j][0] for j in range(a, b)], cfg)
+        lay = line_layout(toks[a:b], ems, cfg, peaks)
+        lines.append({"k0": a, "k1": b, "ems": ems, "em": em, "punch": punch, "peaks": peaks,
+                      "pop_ms": [plan[j][1] if peaks[j - a] > 100 else 0.0 for j in range(a, b)],
+                      "space_scale": lay["space_scale"], "width": round(lay["adv"], 1)})
+    return lines
+
+
+def smart_geometry(card: dict[str, Any], style: dict[str, Any], tag: bool = True) -> dict[str, Any]:
+    """Where everything of a smart card goes on the 1080x1920 canvas.
+    Lines are \\an5-anchored: `x` = the anchor x that centres the line's
+    visual box (ink + outline + shadow) on rail_x (+ the card's calibration
+    shift), `y` = the anchor y that puts the cap ink of its largest size at
+    `ink_cy`; `word_cx` / `word_y` = the anchor of each word drawn alone (the
+    pop overlay), on the line's baseline. The block keeps the classic rail's
+    edges: a defendant card's ink bottom and a Boyd card's ink top sit where
+    the one-line card's did; a seam card's block is centred where it was.
+    With `tag`, the pill over the block (when the card carries one)."""
+    cfg = smart_cfg(style)
+    vm = font_vmetrics(str(cfg["font"]))
+    off = vm["asc"] - vm["cell"] / 2.0 - vm["cap"] / 2.0         # cap ink centre below the \an5 anchor, in em
+    base_off = vm["asc"] - vm["cell"] / 2.0                      # baseline below the \an5 anchor, in em
+    E = float(cfg["font_size"])
+    outline, shadow = float(cfg.get("outline", 6)), float(cfg.get("shadow", 2))
+    rail_x = float(cfg.get("rail_x", 540))
+    base_y = float(int(cfg.get("rail_y", 960)))
+    gap = float(cfg.get("side_gap_px", 16))
+    line_gap = float(cfg["punch"]["line_gap_px"])
+    sm = card.get("smart") or {}
+    lines = [dict(ln) for ln in (sm.get("lines") or smart_lines(card, cfg))]
+    heights = [vm["cap"] * float(ln["em"]) for ln in lines]
+    # vertical pop room: a word at its peak also grows up and down around its centre
+    vgrow = [max([0.0] + [(float(p) - 100.0) / 200.0 * vm["cap"] * float(e)
+                          for p, e in zip(ln.get("peaks") or [], ln["ems"])]) for ln in lines]
+    # line_gap_px is the clear gap between the two lines' OUTLINES (ink gap = it + 2 outlines)
+    gaps = [line_gap + 2 * outline + max(vgrow[k], vgrow[k + 1]) for k in range(len(lines) - 1)]
+    block_h = sum(heights) + sum(gaps)
+    side = str(card.get("side") or "center")
+    if side == "above":
+        top = base_y - gap - vm["desc"] * E - block_h
+    elif side == "below":
+        top = float(card.get("y_top", base_y + gap)) + (vm["asc"] - vm["cap"]) * E
+    else:
+        rail_eff = base_y + float(cfg.get("rail_y_offset", 0.0) or 0.0)
+        top = rail_eff + off * E - block_h / 2.0
+    x0 = sm.get("x_left0", card.get("x_left"))
+    shift = float(card.get("x_left") or 0) - float(x0 or 0) if x0 is not None else 0.0
+    toks = list(card["tokens"])
+    y = top
+    for li, (ln, h) in enumerate(zip(lines, heights)):
+        lay = line_layout(toks[ln["k0"]:ln["k1"]], ln["ems"], cfg, ln.get("peaks"))
+        M = float(ln["em"])
+        ln["x"] = round(rail_x + shift + lay["adv"] / 2.0 - (lay["ink_l"] + lay["ink_r"] + shadow) / 2.0, 1)
+        ln["ink_cy"] = round(y + h / 2.0, 1)
+        ln["y"] = round(ln["ink_cy"] - off * M, 1)
+        ln["ink_top"], ln["ink_bottom"] = round(y, 1), round(y + h, 1)
+        pen = ln["x"] - lay["adv"] / 2.0
+        ln["word_cx"] = [round(pen + c, 1) for c in lay["centres"]]
+        ln["word_y"] = [round(ln["y"] + base_off * (M - float(e)), 1) for e in ln["ems"]]
+        ln["word_w"] = [round(w, 1) for w in lay["widths"]]
+        y += h + (gaps[li] if li < len(gaps) else 0.0)
+    width = max(float(ln["width"]) for ln in lines) + 2 * outline + shadow
+    out: dict[str, Any] = {
+        "lines": lines, "off_em": off,
+        "block": [round(rail_x + shift - width / 2.0, 1), round(top - outline, 1),
+                  round(rail_x + shift + width / 2.0, 1), round(top + block_h + outline + shadow, 1)]}
+    tg = sm.get("tag")
+    if tag and tg:
+        tc = cfg["speaker_tag"]
+        tvm = font_vmetrics(str(tc["font"]))
+        fs = float(tc["font_size"])
+        tw = text_width(str(tg["text"]), _sized(cfg, fs, str(tc["font"]))) * 1.06   # libass emboldens it (\b1)
+        ph = tvm["cap"] * fs + 2 * float(tc["pad_y"])
+        pw = tw + 2 * float(tc["pad_x"])
+        pb = top - outline - float(tc["gap_px"])
+        pt = pb - ph
+        if side == "below" and pt < base_y + 2:      # never across the seam onto the other person's half
+            pt = base_y + 2
+            pb = pt + ph
+        toff = tvm["asc"] - tvm["cell"] / 2.0 - tvm["cap"] / 2.0
+        cx = rail_x + shift
+        out["tag"] = {"text": tg["text"], "box": [round(cx - pw / 2.0, 1), round(pt, 1),
+                                                  round(cx + pw / 2.0, 1), round(pb, 1)],
+                      "x": round(cx, 1), "y": round((pt + pb) / 2.0 - toff * fs, 1)}
+        out["block"][1] = min(out["block"][1], round(pt, 1))
+    return out
+
+
+def face_rows(top: Sequence[Any] | None, bottom: Sequence[Any] | None = None,
+              bottom_offset_y: float = 0.0) -> list[dict[str, Any]]:
+    """Face boxes on the canvas as {t, slot, x, y, w, h} from layout's
+    (output second, Box) samples; `bottom` boxes come in slot coordinates
+    and are moved down by bottom_offset_y (the divider)."""
+    rows = []
+    for slot, items, dy in (("top", top or [], 0.0), ("bottom", bottom or [], float(bottom_offset_y))):
+        for t, b in items:
+            rows.append({"t": float(t), "slot": slot, "x": float(b.x), "y": float(b.y) + dy,
+                         "w": float(b.w), "h": float(b.h)})
+    return rows
+
+
+def _covers_face(card: dict[str, Any], geo: dict[str, Any], faces: Sequence[dict[str, Any]],
+                 eye_clear_frac: float = 0.15) -> bool:
+    """Would this smart block cover a face during the card's life? A block
+    must not touch the top subject's face box; on Boyd's half it must stay
+    above her eye line minus 15 % of a face height (the rule
+    layout.boyd_captions_off_face uses; the eye line is taken at 42 % of the
+    face box)."""
+    if not faces:
+        return False
+    t0, t1 = float(card["start_s"]) - 0.4, float(card.get("clear_s", card["end_s"])) + 0.4
+    x0, y0, x1, y1 = geo["block"]
+    for f in faces:
+        if not t0 <= f["t"] <= t1:
+            continue
+        if f["x"] + f["w"] <= x0 or x1 <= f["x"]:
+            continue
+        if f["slot"] == "bottom":
+            if y1 > f["y"] + 0.42 * f["h"] - eye_clear_frac * f["h"] and y0 < f["y"] + f["h"]:
+                return True
+        elif y0 < f["y"] + f["h"] and f["y"] < y1:
+            return True
+    return False
+
+
+def smart_pass(cres: dict[str, Any], words: Sequence[Any], style: dict[str, Any] | None,
+               hard_breaks: Sequence[int] | None = None, analyzer: Any = None, cache_dir: Path | None = None,
+               audio: tuple[Path, float] | None = None, faces: Sequence[dict[str, Any]] | None = None
+               ) -> dict[str, Any]:
+    """Captions 2.0 on a plan_captions() result. Returns the (re-planned when
+    there are punches) result with every card annotated in card["smart"]:
+    {punch: [a, b) card token range or None, lines, level / level_db: per-token
+    loudness, tag: {text} or None, x_left0}. cres["smart"] summarises the pass
+    and is also written to cache_dir/caption_smart.json. Style classic (or a
+    non-karaoke mode) returns cres untouched; any failure returns the classic
+    plan (recorded), never a held Short."""
+    if not smart_on(style):
+        return cres
+    cfg = smart_cfg(style)
+    summary: dict[str, Any] = {"version": SMART_VERSION}
+    try:
+        display = cres["display"]
+        tokens = display_tokens(display, bool(cfg.get("uppercase", True)))
+        hb = set(cres.get("hard_breaks") or [])
+        picks: dict[str, Any] = {"kept": [], "dropped": [], "source": "off"}
+        if cfg["punch"].get("enabled", True) and display:
+            picks = pick_punches(display, tokens, hb, cfg, analyzer, cache_dir)
+        summary["punch"] = {k: picks.get(k) for k in ("source", "budget", "kept", "dropped", "hash")}
+        out = cres
+        if picks["kept"]:
+            again = plan_captions(words, dict(style or {}, punch_spans=[[p["a"], p["b"]] for p in picks["kept"]]),
+                                  hard_breaks, None)
+            if display_tokens(again["display"], bool(cfg.get("uppercase", True))) == tokens:
+                out = again
+            else:                                    # a deterministic cleanup cannot differ; never guess
+                summary["punch"]["replan"] = "display changed; punches dropped"
+                picks["kept"] = []
+        cls: list[int] = [0] * len(display)
+        rel: list[float | None] = [None] * len(display)
+        if cfg["loudness"].get("enabled", True) and audio is not None and display:
+            try:
+                levels = word_levels(display, words, Path(audio[0]), float(audio[1]))
+                cls, rel = loud_classes(display, levels, cfg)
+                summary["loudness"] = {"loud": sum(1 for c in cls if c > 0), "quiet": sum(1 for c in cls if c < 0),
+                                       "words": len(cls),
+                                       "loud_words": [tokens[k] for k, c in enumerate(cls) if c > 0][:60]}
+            except Exception as exc:  # noqa: BLE001
+                summary["loudness"] = {"error": f"{type(exc).__name__}: {exc}"}
+        tc = cfg["speaker_tag"]
+        labels = dict(tc.get("labels") or {})
+        last_tag: dict[str, float] = {}
+        demoted: list[str] = []
+        tags = 0
+        for k, c in enumerate(out["cards"]):
+            punch = None
+            for p in picks["kept"]:
+                if c["start"] <= p["a"] and p["b"] <= c["end"]:
+                    punch = [p["a"] - c["start"], p["b"] - c["start"]]
+            tag = None
+            spk = str(c.get("speaker") or "")
+            new_turn = k == 0 or str(out["cards"][k - 1].get("speaker") or "") != spk
+            if tc.get("enabled", True) and new_turn and labels.get(spk):
+                t0 = float(c["start_s"])
+                if t0 - last_tag.get(spk, -1e9) >= float(tc["repeat_after_s"]):
+                    tag = {"text": str(labels[spk]).upper()}
+                    last_tag[spk] = t0
+            c["smart"] = {"punch": punch, "tag": tag, "x_left0": c.get("x_left"),
+                          "level": [cls[i] for i in range(c["start"], c["end"])],
+                          "level_db": [rel[i] for i in range(c["start"], c["end"])]}
+            c["smart"]["lines"] = smart_lines(c, cfg)
+            if faces:
+                if tag and _covers_face(c, smart_geometry(c, cfg), faces):
+                    c["smart"]["tag"] = tag = None
+                if punch and _covers_face(c, smart_geometry(c, cfg, tag=False), faces):
+                    c["smart"]["punch"] = None            # drawn as the classic one-line card instead
+                    c["smart"]["lines"] = smart_lines(c, cfg)
+                    demoted.append(c["text"])
+            tags += 1 if tag else 0
+        summary["cards_with_punch"] = [c["text"] for c in out["cards"] if c["smart"]["punch"]]
+        summary["punch_demoted_for_face"] = demoted
+        summary["tags"] = tags
+        out = dict(out, smart=summary)
+    except Exception as exc:  # noqa: BLE001
+        summary["error"] = f"{type(exc).__name__}: {exc}"
+        for c in cres.get("cards") or []:
+            c.pop("smart", None)
+        out = dict(cres, smart=summary)
+    if cache_dir:
+        try:
+            (Path(cache_dir) / "caption_smart.json").write_text(
+                json.dumps(summary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+        except Exception:  # noqa: BLE001
+            pass
+    return out

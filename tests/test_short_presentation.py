@@ -19,7 +19,7 @@ def test_red_karaoke_shows_the_whole_line_red_on_the_current_word(tmp_path):
     """Nathan 2026-09-28: "the line should already have everything then red on
     just the word theyre currently saying". The whole card is drawn from its
     first spoken word (never before); only the current word is red."""
-    cfg = dict(style(), reveal_lag_s=0.0)
+    cfg = dict(style(), reveal_lag_s=0.0, motion="")   # the karaoke contract itself; glide adds motion tags
     assert cfg["mode"] == "karaoke"
     assert cfg["active_color"] == "&H000000FF"
     assert cfg["primary_color"] == "&H00FFFFFF"
@@ -45,7 +45,7 @@ def test_red_karaoke_shows_the_whole_line_red_on_the_current_word(tmp_path):
 def test_multiword_source_token_highlights_one_word_at_a_time(tmp_path):
     card = {"tokens": ["ALL RIGHT."], "words": [[0, "All right."]],
             "start_s": 0, "clear_s": .24, "x_left": 382}
-    ass = render.build_rail_ass([card], dict(style(), reveal_lag_s=0.0), .24, tmp_path / "captions.ass").read_text()
+    ass = render.build_rail_ass([card], dict(style(), reveal_lag_s=0.0, motion=""), .24, tmp_path / "captions.ass").read_text()
     assert "{\\c&H000000FF}ALL{\\c&H00FFFFFF} RIGHT." in ass
     assert "ALL {\\c&H000000FF}RIGHT.{\\c&H00FFFFFF}" in ass
     assert "0:00:00.12" in ass

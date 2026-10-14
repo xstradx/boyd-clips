@@ -143,7 +143,10 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
                                                      "text": "What did you do?"},
                                                    {"start_s": 140, "end_s": 146,
                                                     "text": "Eight months in jail."}]}}
-        result["short_editor"] = {"ok": True, "visual_qc": {"contact_sheet": "sheet.jpg"}}
+        # the card the render actually burned and verified (pipeline rec["end_card"]); a Short with no
+        # related long-form may carry the configured brand card instead of "FULL VIDEO OUT NOW"
+        result["short_editor"] = {"ok": True, "visual_qc": {"contact_sheet": "sheet.jpg"},
+                                  "end_card": {"text": "TEXAS TRIAL TRACKER", "present": True}}
 
     monkeypatch.setattr(pipe, "_short_banger", fake_short)
 
@@ -187,7 +190,8 @@ def test_short_only_bundle_has_one_cover_and_review_receipt(tmp_path, monkeypatc
     assert manifest["packaging_held"] is None and cover_path.exists()
     # spec §4 (2026-09-28): the only added sound is the end card's whoosh
     assert manifest["presentation"]["added_sfx"] == "end card whoosh"
-    assert manifest["presentation"]["end_card"] == "FULL VIDEO OUT NOW"
+    # the manifest records the end card the render verified, never a hard-coded string (2026-10-07)
+    assert manifest["presentation"]["end_card"] == "TEXAS TRIAL TRACKER"
     assert manifest["presentation"]["wrapper"] is False and manifest["presentation"]["narration"] is False
     review_text = (review / "REVIEW.txt").read_text(encoding="utf-8")
     assert "interaction_review" not in manifest

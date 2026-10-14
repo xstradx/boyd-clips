@@ -35,9 +35,9 @@ SPEAKERS = [{"t": x["t"], "label": x["label"]} for x in WORDS]
 def good_intro():
     return {
         "date": "JUNE 3, 2025", "name": "", "name_verified": False,
-        "vo_script": ("A man stands before Judge Boyd, charged with driving while intoxicated again. The state "
-                      "offers five years of probation and a two thousand dollar fine. But he could face up to ten "
-                      "years in prison."),
+        "vo_script": ("A man is charged with driving while intoxicated again. The state offers five years of "
+                      "probation and a two thousand dollar fine. But he admits drinking two beers before court "
+                      "this morning. Judge Boyd could reject the offer, leaving him facing up to ten years in prison."),
         "beats": {"freeze": "man", "desk": "charged", "paper": "offers", "card": "prison"},
         "file_lines": [[None, "187TH DISTRICT COURT"], [None, "BEXAR COUNTY, TEXAS"], [None, "HEARING: JUNE 3, 2025"],
                        [None, "CHARGE:  DRIVING WHILE INTOXICATED,"], [None, "         THIRD OFFENSE"],
@@ -51,7 +51,8 @@ def good_intro():
         "sources": [{"fact": "driving while intoxicated, third offense", "a": 20.0, "b": 23.0},
                     {"fact": "third degree felony", "a": 25.0, "b": 27.0},
                     {"fact": "two to ten years in prison", "a": 28.0, "b": 31.5},
-                    {"fact": "five years probation and a two thousand dollar fine", "a": 40.0, "b": 44.0}],
+                    {"fact": "five years probation and a two thousand dollar fine", "a": 40.0, "b": 44.0},
+                    {"fact": "two beers this morning", "a": 63.0, "b": 65.0}],
     }
 
 
@@ -77,6 +78,16 @@ def test_edit_clamped_to_span_and_never_mid_word():
     hp.snap_edit(plan, WORDS, n)
     assert plan["edit"][0] == 10.0 and plan["edit"][1] == pytest.approx(20.55)
     assert any("under 30 s" in b for b in n.blockers)
+
+
+def test_edit_end_snaps_once_and_does_not_walk_through_a_word_run():
+    # 2026-10-08 games: the end moved into "with", then into each following word, 4310 -> 4325.
+    run = [{"t": 99.7, "e": 102.0, "w": "with"}, {"t": 101.9, "e": 104.0, "w": "regards"},
+           {"t": 103.9, "e": 106.0, "w": "to"}]
+    plan = base_plan(edit=[60.0, 100.0])
+    plan["span"] = [0.0, 200.0]
+    hp.snap_edit(plan, run, hp.Notes())
+    assert plan["edit"][1] == pytest.approx(102.3)
 
 
 def test_cold_open_too_long_is_cut_at_a_sentence_end():
@@ -140,18 +151,26 @@ def test_popup_never_within_0_6_s_of_a_page():
     assert far["overlays"] == [] and any("report page" in d for d in n2.dropped)
 
 
-def test_brackets_get_a_full_screen_defendant_or_are_dropped():
+def test_brackets_stay_in_the_two_shot_but_need_the_defendant_visible():
     br = {"kind": "brackets", "at": 63.0, "dur": 3.0, "said_at": 63.0, "payload": ["defendant", "TWO BEERS"]}
     plan = base_plan(overlays=[copy.deepcopy(br)])
     n = hp.Notes()
     hp.fix_brackets(plan, n)
-    assert plan["react"] and plan["react"][0][0] <= 62.7 and plan["react"][0][1] >= 66.3
+    assert plan["react"] == [] and plan["overlays"] == [br]
     shot = base_plan(overlays=[copy.deepcopy(br)], two_shots=[[60.0, 70.0, "exchange"]])
     hp.fix_brackets(shot, hp.Notes())
-    assert shot["overlays"] == []
+    assert shot["overlays"] == [br] and shot["react"] == []
     cam = base_plan(overlays=[copy.deepcopy(br)], fullcam=[62.0, 70.0])
     hp.fix_brackets(cam, hp.Notes())
     assert cam["overlays"] == []
+    page = base_plan(overlays=[copy.deepcopy(br)],
+                     pages=[{"on": 62.0, "off": 67.0, "spans": [[62.0, 67.0]], "title": "X"}])
+    hp.fix_brackets(page, hp.Notes())
+    assert page["overlays"] == []
+    # Historical explicitly selected speaker-shot plans retain their full-screen safety branch.
+    legacy = base_plan(overlays=[copy.deepcopy(br)], shot_default="speaker")
+    hp.fix_brackets(legacy, hp.Notes())
+    assert legacy["react"] and legacy["react"][0][0] <= 62.7 and legacy["react"][0][1] >= 66.3
 
 
 def test_placement_candidates_step_later_then_shorter_and_skip_pages():
@@ -162,8 +181,11 @@ def test_placement_candidates_step_later_then_shorter_and_skip_pages():
     plan["pages"] = [{"on": 52.0, "off": 55.0, "spans": [[52.0, 55.0]], "title": "X"}]
     assert hp.placement_candidates(o, plan) == []
     br = {"kind": "brackets", "at": 63.0, "dur": 3.0, "payload": ["defendant", "X"]}
-    # brackets stay on their react range (0.3 s inside each end)
-    assert hp.placement_candidates(br, base_plan(react=[[62.0, 67.0, ""]])) == \
+    # Current two-shot brackets can stay on the person's half without a separate react range.
+    both = hp.placement_candidates(br, base_plan(react=[[62.0, 67.0, ""]]))
+    assert len(both) == 17 and both[0] == (63.5, 3.0) and (67.0, 3.0) in both
+    # Historical speaker-shot brackets still stay 0.3 s inside their explicit react range.
+    assert hp.placement_candidates(br, base_plan(react=[[62.0, 67.0, ""]], shot_default="speaker")) == \
         [(63.5, 3.0), (63.0, 2.5), (63.5, 2.5), (64.0, 2.5)]
 
 
@@ -415,7 +437,7 @@ def test_caption_model_lines_and_fixes():
     assert len(long_lines) == 3 and all(len(ln["words"]) <= 8 for ln in long_lines)
     assert " ".join(ln["text"] for ln in long_lines).split() == [w.capitalize() if i == 0 else w for i, w in
                                                                   enumerate(x["w"] for x in long)]
-    assert any(ln["text"] == "[passenger] was the passenger." for ln in cap["lines"])
+    assert any(ln["text"] == "Was the passenger." for ln in cap["lines"])   # masked names are left out (Nathan 2026-10-12)
     plan["caption_fixes"] = [[63.0, 64.5, "Yes, two beers this morning, Your Honor."]]
     cap2 = hp.caption_model(plan, words, SPEAKERS)
     assert any("Your Honor." in ln["text"] for ln in cap2["lines"])
@@ -446,7 +468,7 @@ def test_caption_fixes_validated():
     hp.caption_prompt("case file", cap["lines"], [])      # assigns the L### ids
     ids = {ln["text"]: ln["id"] for ln in cap["lines"]}
     lid_beer = ids["Yes, two beers this morning."]
-    lid_pass = ids["[passenger] was the passenger."]
+    lid_pass = ids["Was the passenger."]
     fixes = [
         {"line": lid_beer, "text": "Yes, two beers this morning.", "kind": "other", "why": "no-op"},
         {"line": lid_beer, "text": "Yes, two f***ing beers this morning.", "kind": "misheard", "why": "t"},
@@ -485,7 +507,8 @@ def test_caption_fix_placeholders_ranges_and_sentence_ends():
     assert got[ids["Yes, two beers this morning."]][2] == "[inaudible]."          # still ends the sentence
     rng = got[f"{l1}-{l2}"]
     assert rng[0] < 110.0 < 113.0 < rng[1]                                      # covers both lines' words
-    assert got[ids["Did you drink before court today?"]][2] == "Did you see [his name] today?"
+    # a name placeholder is left out like a heard name (Nathan 2026-10-12 "Just leave it out"; backpack 2026-10-13)
+    assert got[ids["Did you drink before court today?"]][2] == "Did you see today?"
     plan["caption_fixes"] = [g[:3] for g in got.values()]
     cap2 = hp.caption_model(plan, words, SPEAKERS)
     texts = [ln["text"] for ln in cap2["lines"]]
@@ -756,25 +779,30 @@ def test_a_react_around_the_cold_open_gives_way_to_both_faces():
     assert all(r[2] == "hold" for r in plan["react"])
 
 
-def test_a_bracket_under_the_cold_open_two_shot_slides_just_past_it():
-    """h0UH9b8ymco:11381 (2026-10-01): 'DIRTY' at his admission sat under the hook's two-shot (both faces) and the
-    plan blocked. Just after the two-shot, on him full screen, it still reads as the same moment."""
+@pytest.mark.parametrize("shot_default,want_at", [("both", 152.5), ("speaker", 154.9)])
+def test_bracket_timing_respects_current_two_shot_and_explicit_legacy_mode(shot_default, want_at):
+    """The current two-shot keeps the word timing; an explicitly selected legacy speaker shot may slide."""
     br = {"kind": "brackets", "at": 152.5, "dur": 2.5, "said_at": 152.5, "payload": ["defendant", "DIRTY"]}
-    plan = base_plan(cold_open=[150.0, 154.0], react=[[145.0, 165.0, "hold"]], overlays=[br])
+    plan = base_plan(cold_open=[150.0, 154.0], react=[[145.0, 165.0, "hold"]], overlays=[br], shot_default=shot_default)
     n = hp.Notes()
     hp.check_cold_open_slide(plan, n)
     hp.fix_brackets(plan, n)
-    assert plan["overlays"] and plan["overlays"][0]["at"] == 154.9 and not n.dropped
-    assert any(r[0] <= 154.6 and 157.7 <= r[1] for r in plan["react"])     # on him, full screen
+    assert plan["overlays"] and plan["overlays"][0]["at"] == want_at and not n.dropped
+    covers = any(r[0] <= want_at - 0.3 and want_at + 2.8 <= r[1] for r in plan["react"])
+    assert covers is (shot_default == "speaker")
 
 
-def test_a_bracket_too_far_before_the_two_shot_ends_is_dropped():
+@pytest.mark.parametrize("shot_default", ["both", "speaker"])
+def test_two_shot_keeps_brackets_and_legacy_mode_refuses_an_excessive_slide(shot_default):
     br = {"kind": "brackets", "at": 150.0, "dur": 2.0, "said_at": 150.0, "payload": ["defendant", "X"]}
-    plan = base_plan(cold_open=[148.0, 156.0], react=[[140.0, 170.0, "hold"]], overlays=[br])
+    plan = base_plan(cold_open=[148.0, 156.0], react=[[140.0, 170.0, "hold"]], overlays=[br], shot_default=shot_default)
     n = hp.Notes()
     hp.check_cold_open_slide(plan, n)
     hp.fix_brackets(plan, n)
-    assert not plan["overlays"] and any("two-shot" in d for d in n.dropped)
+    if shot_default == "both":
+        assert plan["overlays"] == [br] and br["at"] == 150.0 and not n.dropped
+    else:
+        assert not plan["overlays"] and any("two-shot" in d for d in n.dropped)
 
 
 # Nathan 2026-10-01: "in the beggening where it boxes their face and says 'the defendant' on the side you should
@@ -867,3 +895,175 @@ def test_a_report_page_around_the_cold_open_gives_way_to_both_faces():
     assert [(p["on"], p["off"]) for p in plan["pages"]] == [(140.0, 148.2), (155.6, 168.0)]
     assert plan["pages"][0]["spans"] == [[140.0, 144.0], [146.0, 148.0]]
     assert plan["pages"][1]["spans"] == [[158.0, 160.0], [163.0, 166.0]] and "continued" in plan["pages"][1]["subtitle"]
+
+
+def test_a_dialogue_opening_is_never_silent():
+    """mother render 1 (2026-10-08) lost its narrated intro to opening.mode 'dialogue' with nothing saying so."""
+    n = hp.Notes()
+    hp.check_opening_mode({"opening": {"mode": "dialogue", "reason": ""}}, n)
+    assert n.blockers and "NO narrated case-file intro" in n.blockers[0]
+    n = hp.Notes()
+    hp.check_opening_mode({"opening": {"mode": "dialogue",
+                                       "reason": "the cold open already states the charge and the plea"}}, n)
+    assert not n.blockers and n.warnings[0].startswith("NO NARRATED INTRO")
+    n = hp.Notes()
+    hp.check_opening_mode({"opening": {"mode": "narrated", "reason": ""}}, n)   # control: narrated is untouched
+    assert not n.blockers and not n.warnings
+
+
+# ------------------------------------------------------------------ the stranger test on the cold open (2026-10-10)
+
+LINE = "This is why you're going in custody. You are extremely high today."
+
+
+def _gate(call, plan=None, n=None, b_cur=None):
+    return hp.stranger_gate(call, {}, "2025-06-03", WORDS, set(), "SYS", "USER", plan or base_plan(), n or hp.Notes(),
+                            b_cur or {"x": 1})
+
+
+def _verdict(ok, missing="", reason=""):
+    return {"pass": ok, "missing": missing, "reason": reason}
+
+
+def test_failing_opening_blocks_after_one_replan_attempt():
+    labels = []
+
+    def call(label, sys_, user_, schema, cache):
+        labels.append(label)
+        if label == "house_cold_check":
+            assert user_.startswith("OPENING LINE: ") and "SYS" not in user_ and "USER" not in user_
+            return _verdict(False, "who is going in custody", "no subject")
+        return None                                         # the re-plan call returns nothing
+    plan, n, _ = _gate(call)
+    assert labels == ["house_cold_check", "house_cold_replan"]
+    assert any(b.startswith("opening failed the stranger test: who is going in custody") for b in n.blockers)
+    oc = plan["opening_check"]
+    assert oc["pass"] is False and oc["line"] == LINE and len(oc["tries"]) == 1
+
+
+def test_failing_opening_is_replanned_once_and_the_new_one_can_pass(monkeypatch):
+    seen = []
+
+    def call(label, sys_, user_, schema, cache):
+        seen.append(label)
+        if label == "house_cold_check":
+            return _verdict(len([s for s in seen if s == "house_cold_check"]) == 2)
+        assert "STRANGER TEST FAILED" in user_ and "who is involved" in user_
+        return {"new": 1}
+    monkeypatch.setattr(hp, "assemble", lambda prep, b, date: base_plan(cold_open=[60.0, 63.0]))
+    monkeypatch.setattr(hp, "run_checks", lambda plan, words, extra: hp.Notes())
+    plan, n, b = _gate(call)
+    assert seen == ["house_cold_check", "house_cold_replan", "house_cold_check"]
+    assert n.blockers == [] and plan["opening_check"]["pass"] is True and len(plan["opening_check"]["tries"]) == 2
+    assert plan["opening_check"]["line"] == "Did you drink before court today?" and b == {"new": 1}
+
+
+def test_passing_opening_passes_with_one_call_and_is_recorded():
+    calls = []
+
+    def call(label, *a):
+        calls.append(label)
+        return _verdict(True)
+    plan, n, _ = _gate(call)
+    assert calls == ["house_cold_check"] and n.blockers == []
+    assert plan["opening_check"]["pass"] is True and plan["opening_check"]["version"]
+
+
+def test_a_check_that_cannot_run_blocks_and_never_replans():
+    for broken in (lambda *a: (_ for _ in ()).throw(RuntimeError("down")), lambda *a: None):
+        calls = []
+
+        def call(label, *a, _b=broken):
+            calls.append(label)
+            return _b()
+        plan, n, _ = _gate(call)
+        assert calls == ["house_cold_check"]
+        assert any("failed the stranger test" in b and "could not run" in b for b in n.blockers)
+
+
+def test_a_recorded_test_for_another_line_or_no_record_blocks():
+    n = hp.Notes()
+    hp.check_cold_record(base_plan(), WORDS, n)
+    assert any("no stranger-test record" in b for b in n.blockers)
+    n = hp.Notes()
+    hp.check_cold_record(base_plan(opening_check={"line": "something else", "pass": True}), WORDS, n)
+    assert any("changed after its stranger test" in b for b in n.blockers)
+    n = hp.Notes()
+    hp.check_cold_record(base_plan(opening_check={"line": LINE, "pass": True}), WORDS, n)
+    assert n.blockers == []
+
+
+def test_cold_open_played_again_in_the_body_is_flagged_unless_cut():
+    n = hp.Notes()
+    hp.check_cold_open_replay(base_plan(), n)
+    assert any("COLD OPEN REPLAYED" in w for w in n.warnings)
+    n = hp.Notes()
+    hp.check_cold_open_replay(base_plan(cuts=[[149.0, 155.0, "the hook plays once, up front"]]), n)
+    assert n.warnings == []
+    n = hp.Notes()                                           # a cold open outside the edit cannot replay
+    hp.check_cold_open_replay(base_plan(edit=[15.0, 100.0]), n)
+    assert n.warnings == []
+
+
+def _noreplay(**kw):
+    return base_plan(cold_open_rule=hp.COLD_OPEN_RULE, **kw)
+
+
+def test_new_plan_omits_the_cold_open_span_and_passes():
+    plan = _noreplay(cold_open=[150.0, 152.4])
+    n = hp.Notes()
+    hp.cut_cold_open_from_body(plan, WORDS, n)
+    cut = [c for c in plan["cuts"] if c[2].endswith(hp.COLD_OPEN_CUT_WHY)]
+    assert len(cut) == 1 and cut[0][0] <= 150.0 and cut[0][1] >= 152.4
+    assert plan["cold_open_omit"] == [cut[0][0], cut[0][1]]     # the renderer takes the cold open, then cuts this
+    assert any("omitted from the body" in c for c in n.changes)
+    n2 = hp.Notes()
+    hp.check_cold_open_replay(plan, n2)
+    assert n2.blockers == [] and n2.warnings == []
+    before = [list(c) for c in plan["cuts"]]
+    hp.cut_cold_open_from_body(plan, WORDS, hp.Notes())      # idempotent (run_checks runs more than once)
+    assert plan["cuts"] == before
+
+
+def test_new_plan_that_replays_the_cold_open_is_blocked():
+    n = hp.Notes()
+    hp.check_cold_open_replay(_noreplay(), n)
+    assert any("COLD OPEN REPLAYED" in b for b in n.blockers) and n.warnings == []
+
+
+def test_old_reviewed_plan_only_warns_and_is_not_cut():
+    plan = base_plan(reviewed=True)
+    n = hp.Notes()
+    hp.cut_cold_open_from_body(plan, WORDS, n)
+    assert "cuts" not in plan and n.changes == []
+    hp.check_cold_open_replay(plan, n)
+    assert n.blockers == [] and any("COLD OPEN REPLAYED" in w for w in n.warnings)
+
+
+def test_cold_open_cut_grows_to_sentence_boundaries_and_keeps_neighbours():
+    plan = _noreplay(cold_open=[150.8, 151.6])               # mid-sentence inside "This is why you're going in custody."
+    hp.cut_cold_open_from_body(plan, WORDS, hp.Notes())
+    a, b, why = plan["cuts"][0]
+    sent = [x for x in WORDS if 150.0 <= x["t"] < 152.5]
+    assert a <= sent[0]["t"] and a > WORDS[WORDS.index(sent[0]) - 1]["e"] - 1e-6   # starts at the sentence start
+    assert b >= sent[-1]["e"] and b <= 152.5 + 1e-6                               # ends before the next sentence
+    assert why == hp.COLD_OPEN_CUT_WHY
+
+
+def test_cold_open_cut_merges_with_an_overlapping_cut():
+    plan = _noreplay(cold_open=[150.0, 152.4], cuts=[[151.0, 160.0, "paperwork"]])
+    hp.cut_cold_open_from_body(plan, WORDS, hp.Notes())
+    assert len(plan["cuts"]) == 1 and plan["cuts"][0][1] == 160.0 and "paperwork" in plan["cuts"][0][2]
+
+
+def test_assemble_stamps_the_rule():
+    assert hp.assemble.__code__.co_consts and "cold_open_rule" in hp.assemble.__code__.co_names + hp.assemble.__code__.co_consts
+
+
+def test_audience_evidence_reaches_the_planner_message(monkeypatch):
+    import boydclips.audience as aud
+    monkeypatch.setattr(aud, "editor_brief", lambda path=None: "LONG-FORM: viewers left at the dead air")
+    out = hp.audience_user("CASE X")
+    assert out.startswith("CASE X") and "AUDIENCE EVIDENCE" in out and "viewers left at the dead air" in out
+    monkeypatch.setattr(aud, "editor_brief", lambda path=None: "")
+    assert hp.audience_user("CASE X") == "CASE X"

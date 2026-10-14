@@ -75,6 +75,11 @@ SUITE = [
     # exact shipped table.
     ("check_floor_ref no floor NUMBER is stated as current in prose; the shipped table is the control", ["tools/check_floor_ref.py", "--selftest"]),
     ("check_floor_ref the live skill files state no floor number", ["tools/check_floor_ref.py"]),
+    # 2026-10-12: the one long-form narration brief's lint; the rejected Henson v0 narration is the failing control
+    ("narration_brief Henson v0 fails every measured flaw, the rewrite passes", ["src/boydclips/narration_brief.py"]),
+    # 2026-10-12: body-cam requests only for closed cases the agency cannot lawfully withhold; death, child,
+    # in-home, unfinished and fresh jury cases must be refused, and a two-person name match must not draft
+    ("bwc_requests  closed-case body-cam picks; denial-risk controls refused", ["src/boydclips/bwc_requests.py"]),
 ]
 
 PASS_TOKENS = ("SELFTEST_PASS", "VS_ACCEPTED_SELFTEST_OK", "THUMB_GRADE_SELFTEST_OK", "BANGER_DIGEST_SELFTEST_OK", "ENGINE_SELFTEST_PASS", "ALL_OK", "REPRO_OK", "FLOOR_GATES_OK",

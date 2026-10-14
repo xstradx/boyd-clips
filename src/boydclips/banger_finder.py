@@ -14,7 +14,15 @@ from typing import Any
 
 from .transcribe import Transcript
 
-VERSION = "banger-finder-2026-09-28-v3"
+# v4 2026-10-05: what the person did and the turn count (Nathan: "a whole other angle of entertainment",
+# Judge Fleischer's "Mom Left 7-Week-Old Baby In Car To Shoplift" / "She thought she was going home")
+# v5 2026-10-05: Boyd lectures. Nathan saved 9 rival Facebook reels of Boyd going off on someone ("You only get one
+# mom", grown men living in the house, the aunt reality check) that v4's rule 2 dropped as a monologue; he asked for
+# the finder to catch them (docs/FB_SAVED_FINDS_2026-10-05.md).
+# v6 2026-10-07: Nathan's saved rival reels again (data/fb_rivals/miss_analysis_2026-10-07.md): Boyd overruling a
+# specific ask with a personal reason (the "six years wasn't the answer" DWI hearing, 4 rival reels, 64K views) and
+# quotable punchlines inside conditions ("not even a goldfish", "do you like your hair") were read past or under-scored.
+VERSION = "banger-finder-2026-10-07-v6"
 WINDOW_S = 300.0
 STEP_S = 210.0          # 90 s overlap so an exchange on a boundary is seen whole
 
@@ -31,32 +39,76 @@ knowing any law - the kind of moment people argue about in the comments:
   claiming to be at work, smoking on camera, no pants) and Boyd reacting to it.
 - consequence_on_camera: Boyd warns or scolds and the consequence lands right
   there - handcuffs, "take him into custody", bond revoked.
+- what_they_did: what the person did is the shock - one sentence a stranger can
+  picture and says "oh damn" to (stole a running car with a baby in the back
+  and left the baby; drove drunk with an infant asleep in a car seat) - and
+  Boyd confronts it on camera: she questions it, disbelieves it or lectures
+  them about it. The facts may come from Boyd, a lawyer or the report she
+  reads; the payoff is her confronting the person about them.
+- reversal: an expectation set on camera is overturned on camera - they or
+  their lawyer expect to go home, be reinstated or get probation, and Boyd
+  orders custody, revokes or sends them away (or the reverse). It also counts
+  when the prosecutor or the defense asks for something specific (N years in
+  prison, probation, release) and Boyd openly goes another way and says why in
+  plain words aimed at this person ("6 years prison, you'll be out in two or
+  three years and back to drinking - I don't like pushing the can down the
+  road"). The ask and her answer must both be on camera. Her reason must be
+  about this person, not about the system, funding, politics or the docket. A
+  sentence that simply follows the plea deal is not a reversal.
+- boyd_lecture: Boyd goes off on someone - she calls them out or scolds them
+  hard, aimed at the person (or the family member) in front of her, in lines
+  a stranger would quote and take a side on: "Why are you hitting your mom?
+  You only get one mom"; why women let grown men with no job live in their
+  house; telling an aunt she cannot see her nephew clearly because she loves
+  him; "why are you pointing guns in people's faces, why didn't you get a
+  job?". Pointed, personal, harsh or "oh damn". Generic advice ("stay out of
+  trouble", "comply with probation"), reading conditions, or a polite
+  routine warning is NOT a lecture. But a condition or warning turned into a
+  quotable personal punchline IS one ("not a single pet, not even a
+  goldfish"; "do you like your hair? in prison they cut it off").
 Crying, begging, or family in the room who speak make any of these stronger.
 
 THE TEST - all must hold:
 1. Two people answer each other at least twice (she asks or catches, they
    answer, she hits the answer). "Yes ma'am" is not an answer.
-2. If Boyd's lines alone tell the whole story it is NOT a banger - scolding a
-   quiet defendant included.
+2. If Boyd's lines alone tell the whole story it is NOT a banger - unless it
+   is a boyd_lecture (below).
 3. A stranger can take a side from the words alone.
-4. The payoff is the catch or their answer; a sentence number alone is never a
-   banger.
-visible_foolery and consequence_on_camera pass 1-2 even when the person barely
-speaks: the sight gag or the consequence is the other half of the exchange.
+4. The payoff is the catch, their answer, or Boyd confronting what they did; a
+   sentence number alone is never a banger unless it overturns what they
+   expected on camera.
+visible_foolery, consequence_on_camera, what_they_did, reversal and
+boyd_lecture pass 1-2 even when the person barely speaks or cannot be heard:
+the sight gag, the consequence, the facts, the turn or the person taking the
+lecture is the other half of the exchange.
 
 NEVER a banger: resets, scheduling, paperwork mix-ups, late lawyers, Boyd
-reading a report or conditions with no consequence, lawyers doing all the
-talking, plea formalities.
+reading a report or conditions with no reaction or consequence, lawyers doing
+all the talking, plea formalities, a serious charge or sad fact that is only
+read out with no reaction from Boyd (the charge alone is not the story),
+Boyd's comments on the system (funding, politics, the jail, backlogs) rather
+than at the person, Boyd kindly granting the deal she was asked for.
 
 Most windows contain NO banger. Return an empty list unless one clearly passes.
 For each banger return:
-- start_quote: the first 4-8 words of the exchange, copied EXACTLY
+- start_quote: the first 4-8 words of the exchange, copied EXACTLY (for
+  what_they_did, where the shocking fact is first said; for reversal, the
+  expectation; for boyd_lecture, where she starts in on them)
 - end_quote: the last 4-8 words of the payoff, copied EXACTLY
 - exchange: 3-6 short verbatim lines of the back-and-forth, in order
-- flavour: argues_back | caught_lie | visible_foolery | consequence_on_camera | other
-- why: one plain sentence on why a regular person would care
-- score: 1-10. argues_back and caught_lie are the top tier. 8+ = post it
-  today; below 5 don't return it.
+- flavour: argues_back | caught_lie | visible_foolery | consequence_on_camera |
+  what_they_did | reversal | boyd_lecture | other
+- why: one plain sentence naming the concrete situation a stranger understands,
+  why they want the next response, and the source-backed turn that pays it off.
+  A serious charge or a high score alone does not explain why someone stays.
+- score: 1-10. argues_back, caught_lie, what_they_did, reversal and a sharp
+  boyd_lecture are the top tier. A sharp, personal, quotable boyd_lecture
+  line is 7+. A reversal where the only reaction is Boyd's own reasoning (the
+  person barely speaks) is 6; 7+ needs the person or family reacting or a line
+  strangers would quote. 8+ = a strong candidate to compare with the alternatives;
+  below 5 don't return it. Scores are fallible ranking advice, not audience evidence,
+  a virality forecast or permission to publish. Comparable audience results, when
+  supplied, describe those dated videos; otherwise performance is a hypothesis.
 """
 
 SCHEMA = {
@@ -162,6 +214,51 @@ def _dedupe(found: list[Banger]) -> list[Banger]:
         if all(min(b.end_s, o.end_s) - max(b.start_s, o.start_s) < 5 for o in out):
             out.append(b)
     return sorted(out, key=lambda x: x.start_s)
+
+
+RIVAL_ALIGNMENT = "state/fb_rival_alignment.json"
+
+
+def rival_score(views: int) -> int:
+    """Banger score for a moment a rival page already proved: 5K views clears the default min score."""
+    return 8 if views >= 50_000 else 7 if views >= 20_000 else 6
+
+
+def rival_bangers(root, transcript: Transcript | None, video_id: str, min_views: int = 5000,
+                  page_ratio: float = 1.5) -> list[dict[str, Any]]:
+    """Moments a tracked Facebook rival page clipped from this stream, as bangers.
+
+    Nathan 2026-10-07: of 32 rival reels aligned to our streams (up to 94K views), the model finder caught 9.
+    Audience proof outranks the model's reading of auto-captions, so a rival-proven moment is a candidate even
+    when the finder read past it. Safety, audio and Short-viability gates still apply downstream.
+    A reel counts when Nathan saved it, or when it has `min_views` and beat its page's median by `page_ratio`
+    (a page that posts every hearing at ~8K proves nothing about one more 8.9K plea; 2026-10-07 miss analysis).
+    """
+    from pathlib import Path
+    p = Path(root) / RIVAL_ALIGNMENT
+    if not p.is_file():
+        return []
+    try:
+        align = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out: list[dict[str, Any]] = []
+    for rid, a in align.items():
+        views = int(a.get("views") or 0)
+        if a.get("video_id") != video_id:
+            continue
+        bar = max(min_views, page_ratio * float(a.get("page_median_views") or 0))
+        if not a.get("saved_by_nathan") and views < bar:
+            continue
+        s, e = float(a["start_s"]), float(a["end_s"])
+        words = transcript.slice(s, e) if transcript is not None else []
+        text = [w.w for w in words]
+        out.append(asdict(Banger(video_id, s, max(e, s + 5.0), rival_score(views), "rival_proven",
+                                 f"{a.get('page', 'rival page')} reel, {views:,} views: {a.get('title', '')[:120]}",
+                                 [" ".join(text[:40])] if text else [],
+                                 " ".join(text[:8]), " ".join(text[-8:]))) | {"rival_reel": rid,
+                                                                             "rival_views": views})
+    return out
 
 
 def _merge(spans: list[tuple[float, float]]) -> list[tuple[float, float]]:

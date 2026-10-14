@@ -8,13 +8,23 @@ BASE = {"A": "Man Who Broke Into a Church Gets Called Out in Court", "B": "Churc
         "C_banner": "BROKE INTO CHURCH", "cover_text": "NOT WHEN IT'S CLOSED", "defendant_look": "nervous"}
 
 
-def test_a_thumb_must_be_boyds_exact_statement():
+def test_a_thumb_must_be_boyds_exact_words_and_may_be_a_question():
     ok = lp.check_titles({**BASE, "A_thumb": "You used a crowbar"}, ["90 days"], (), SRC)
     assert ok["A_thumb"] == "YOU USED A CROWBAR"
-    with pytest.raises(ValueError, match="question"):
-        lp.check_titles({**BASE, "A_thumb": "Why are you not reporting?"}, ["90 days"], (), SRC)
+    # 2026-10-12: a question is allowed (it was refused as "use Boyd's blunt statement"); the words must still be hers
+    asked = lp.check_titles({**BASE, "A_thumb": "Why are you not reporting?"}, ["90 days"], (), SRC)
+    assert asked["A_thumb"] == "WHY ARE YOU NOT REPORTING?"
     with pytest.raises(ValueError, match="exact words"):
         lp.check_titles({**BASE, "A_thumb": "You broke into God's house"}, ["90 days"], (), SRC)
+    with pytest.raises(ValueError, match="exact words"):
+        lp.check_titles({**BASE, "A_thumb": "Why did you not report?"}, ["90 days"], (), SRC)
+
+
+def test_a_cover_may_be_a_question_but_must_use_words_from_the_hearing():
+    ok = lp.check_titles({**BASE, "cover_text": "Why are you not reporting?"}, ["90 days"], (), SRC)
+    assert ok["cover_text"] == "WHY ARE YOU NOT REPORTING?"
+    with pytest.raises(ValueError, match="no word from the hearing"):
+        lp.check_titles({**BASE, "cover_text": "GOLDFISH PARADE BANANAS?"}, ["90 days"], (), SRC)
 
 
 def test_a_weak_cover_is_advice_not_a_hold():

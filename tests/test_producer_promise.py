@@ -22,6 +22,8 @@ def concepts(slot="B"):
                 "defendant_frame": {}, "boyd_frame": {}, "before_frame": {}, "after_frame": None, "frame": {},
                 "picture": {"A": "defendant close", "B": "both faces", "C": "boyd close"}[k],
                 "faces": [{"who": "defendant", "t": 12.0, "expression": "wide-eyed", "burst": __file__, "why": "eyes up"}]}
+    c["A"].update({"bet": pc.BOYD_QUESTION, "speaker": "boyd", "quote": True, "words": "WHY DID THE LIGHTS GO OUT?", "highlight": "GO OUT?",
+                   "support": [{"t": 12.0, "detail": "Boyd asks why the lights went out", "kind": "spoken", "source": "transcript 12 s"}]})
     c["B"]["clash_seen"] = "He shouts over the judge at 12 s"
     c["producer_selection"] = {"slot": slot, "reason": "The unusual event itself is the clearest compelling promise",
         "strongest_alternative": "A tense exchange", "why_not_alternative": "It requires too much context",
@@ -97,7 +99,8 @@ def test_concept_example_contains_promise_and_support_for_every_slot():
 
 
 @pytest.mark.parametrize("with_concepts", [False, True])
-def test_casefile_writer_emits_visual_evidence_contract_before_optional_concepts(tmp_path, monkeypatch, with_concepts):
+def test_casefile_writer_emits_visual_evidence_contract_before_optional_concepts(tmp_path, monkeypatch, with_concepts,
+                                                                                claude_cli_planning):
     review = tmp_path / "case_short_only"; review.mkdir()
     out = pc._package_dir(review)
     monkeypatch.setattr(pc, "_load", lambda r: {"video": "abcdefghijk", "case_key": "abcdefghijk:100",
@@ -105,7 +108,7 @@ def test_casefile_writer_emits_visual_evidence_contract_before_optional_concepts
     monkeypatch.setattr(pc, "_rival", lambda v: "none known")
     seen = []
     def run(cmd, **kwargs):
-        seen.append(cmd[2])
+        seen.append(kwargs.get("input") or cmd[2])          # the prompt travels on stdin (planning_agent)
         (out / "CASE_FILE.md").write_text("Source: `abcdefghijk`\nCase window: 100-300 source seconds.\n"
             "## Verified visual moments\nNo verified visual moments found in the inspected footage.\n")
         if with_concepts:

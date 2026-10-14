@@ -42,6 +42,37 @@ def _face_gate_passes_unless_a_test_says_otherwise(monkeypatch):
                         {"ok": True, "faces": [], "why": "", "version": "test"})
 
 
+@pytest.fixture(autouse=True)
+def _no_real_anthropic_calls(monkeypatch):
+    """SdkBackend._stream is the one place a real Anthropic request leaves the process. Under the live
+    `analysis.profile: api` a test that builds the configured backend would otherwise spend API credit (the key is
+    in config/.env). A fake client (any object not from the anthropic package) still works."""
+    try:
+        from boydclips import llm
+    except Exception:  # noqa: BLE001 - a broken import is the import tests' business
+        return
+    real = llm.SdkBackend._stream
+
+    def guarded(namespace, kwargs):
+        if type(namespace).__module__.split(".")[0] == "anthropic":
+            raise AssertionError("a test reached the real Anthropic API: give the backend a fake client")
+        return real(namespace, kwargs)
+
+    monkeypatch.setattr(llm.SdkBackend, "_stream", staticmethod(guarded))
+
+
+@pytest.fixture
+def claude_cli_planning(monkeypatch):
+    """planning_agent on the opus route (the agentic `claude -p` writer) whatever analysis.profile is live, for
+    tests that drive it through a patched subprocess.run. The sdk route has its own tests (test_planning_agent.py)."""
+    from types import SimpleNamespace
+    from boydclips import planning_agent
+    # Explicit legacy fake-tool control, not a production policy override.
+    monkeypatch.setattr(planning_agent, "model_vision_enabled", lambda: True)
+    monkeypatch.setattr(planning_agent, "build_backend",
+                        lambda cfg: SimpleNamespace(name="claude_cli", model="claude-opus-5-5"))
+
+
 # The owned-process runner also launches house tools. Keep the same production
 # guards when testing that path; no real model or long-form process in a test.
 from boydclips import house as _guard_house, process as _guard_process

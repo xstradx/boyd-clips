@@ -426,6 +426,9 @@ def watermark_box(sh_cfg: dict[str, Any], wm_w: float | None = None, wm_h: float
     margin = int(round(CANVAS_W * frac))
     w = float(wm_w) if wm_w else round(CANVAS_W * 0.11)
     h = float(wm_h) if wm_h else w * 0.6
+    if str(sh_cfg.get("watermark_position") or "") == "center":
+        # a barely-there mark UNDER the captions (Nathan 2026-10-05): not something a caption can collide with
+        return Box((CANVAS_W - w) / 2, (1920 - h) / 2, w, h, "watermark", False)
     return Box(CANVAS_W - margin - w, margin, w, h, "watermark", True)
 
 
@@ -698,7 +701,8 @@ def compose(segment_focus: Sequence[str], segment_punch: Sequence[bool], tiles: 
 
 
 def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_px: int = 40,
-                       require_end_card: bool = False) -> list[dict[str, Any]]:
+                       require_end_card: bool = False,
+                       end_card_text: str = "FULL VIDEO OUT NOW") -> list[dict[str, Any]]:
     """Deterministic checks over the composition table: captions placed per
     speaker around the split (sided layouts) or on the rail (legacy),
     subjects near the horizontal centre of their slots, the divider identical
@@ -787,7 +791,7 @@ def composition_checks(comp: dict[str, Any], overlay: dict[str, Any], tolerance_
     out.append({"check": "overlay_collision", "ok": overlay["overlay_collision"] == "PASS", "value": overlay["collisions"]})
     if require_end_card:
         card = overlay.get("end_card")
-        out.append({"check": "end_card", "ok": isinstance(card, dict) and card.get("text") == "FULL VIDEO OUT NOW",
+        out.append({"check": "end_card", "ok": isinstance(card, dict) and card.get("text") == end_card_text,
                     "value": card})
     else:
         out.append({"check": "end_card", "ok": overlay.get("end_card") == "none", "value": overlay.get("end_card")})

@@ -18,6 +18,7 @@ Short rendered once more (watch_and_repair); only a second failure holds.
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import re
 import subprocess
@@ -71,6 +72,10 @@ The intended picture:
   the divider when the defendant speaks and just below it when Boyd speaks;
 - a GREY caption ON the divider is someone in neither tile - a lawyer, the
   clerk, probation (speaker "other"), not the defendant or Boyd;
+- a "centre" caption field means the house style for this Short draws EVERY
+  caption white and centred on the divider, whoever speaks (Nathan,
+  2026-10-05): its placement says nothing about the speaker; never report a
+  centred caption for its side;
 - each kept line's "caption" field ("above", "below", "seam") says where its
   caption was drawn; a separate gate measured it on the pixels, so take it as
   fact. Your caption job is whether that placement matches who is ACTUALLY
@@ -79,7 +84,8 @@ The intended picture:
 - short punch-ins are intentional; so is a soft blurred band at a tile edge
   (fill after re-centring) and a slow eased pan following a person who moved,
   unless it jitters or overshoots;
-- the Short ends on the payoff line, then a "FULL VIDEO OUT NOW" end card.
+- the Short ends on the payoff line, then its requested end card. A local Short
+  without a related long-form may end with "TEXAS TRIAL TRACKER".
 
 Centring ruler: marks on each half's top and bottom edges - cyan = the tile's
 centre line, magenta = 20 % of the tile width either side. The ruler is a crop
@@ -105,7 +111,8 @@ wrong and on which half:
 A blur and a caption problem are separate issues. For a caption on the wrong
 half, also give caption_fixes: the exact caption words of the misattributed
 stretch (as spoken, in order), a t inside it, and who really says them (boyd /
-defendant / other). Report only what you can see; a clean Short has no issues.
+defendant / other). Use an empty caption_fixes array for an issue with no
+caption attribution repair. Report only what you can see; a clean Short has no issues.
 
 first_second: looking only at the OPEN frames and the first caption, would a
 stranger scrolling past stop? If the opening is visually broken or dead (black,
@@ -138,7 +145,7 @@ SCHEMA: dict[str, Any] = {
                         },
                     },
                 },
-                "required": ["t", "what", "severity"],
+                "required": ["t", "what", "severity", "caption_fixes"],
                 "additionalProperties": False,
             },
         },
@@ -220,6 +227,7 @@ def plan_lines(plan: dict[str, Any]) -> list[dict[str, Any]]:
     cards on the defendant's half and held a correct Short."""
     words = plan.get("word_stream") or []
     cards = plan.get("captions") or []
+    centred = bool(cards) and all(str(c.get("side") or "center") == "center" for c in cards)
     rows = []
     for beat in plan.get("beats") or []:
         a, b = float(beat["start_s"]), float(beat["end_s"])
@@ -230,7 +238,8 @@ def plan_lines(plan: dict[str, Any]) -> list[dict[str, Any]]:
         sides = []
         for c in cards:
             if c.get("start_s") is not None and t0 - 0.05 <= float(c["start_s"]) < t1:
-                side = {"center": "seam"}.get(str(c.get("side") or "center"), str(c.get("side")))
+                side = ("centre" if centred else
+                        {"center": "seam"}.get(str(c.get("side") or "center"), str(c.get("side"))))
                 if side not in sides:
                     sides.append(side)
         rows.append({"t": [t0, t1], "speaker": beat.get("speaker"), "text": beat.get("text"),
@@ -250,6 +259,11 @@ def story_context(plan: dict[str, Any]) -> tuple[dict[str, Any], list[Path]]:
         return {}, []
     compact = {key: story[key][:500] for key in ("viewer_question", "hook_line", "payoff_line")
                if isinstance(story.get(key), str) and story[key]}
+    check = story.get("opening_check")
+    if isinstance(check, dict) and check.get("line"):
+        # the stranger test of the opening line, so the watch judges the same opening (2026-10-08)
+        compact["opening_check"] = {"line": str(check["line"])[:300], "pass": bool(check.get("pass")),
+                                    "reason": str(check.get("reason") or "")[:300]}
     segments = []
     elapsed = 0.0
     for segment in plan.get("segments") or []:
@@ -274,6 +288,9 @@ def story_context(plan: dict[str, Any]) -> tuple[dict[str, Any], list[Path]]:
             continue
         ranges = [[round(t + max(a, start) - a, 3), round(t + min(b, end) - a, 3)]
                   for a, b, t in segments if max(a, start) < min(b, end)]
+        speed = float(plan.get("output_speed", 1.0))
+        shift = float(plan.get("opening_duration_s", 0.0))
+        ranges = [[round(shift + a / speed, 3), round(shift + b / speed, 3)] for a, b in ranges]
         if not ranges:
             continue
         evidence = []
@@ -381,6 +398,8 @@ def verdict(reply: dict[str, Any]) -> dict[str, Any]:
 
 
 def hold_reason(result: dict[str, Any]) -> str:
+    if result.get("skipped"):
+        return "render watch: " + str(result.get("reason") or "visual/editorial review remains unresolved")
     return "render watch: " + "; ".join(f"{float(i['t']):.1f}s {i['what']}" for i in result["critical"])
 
 
@@ -433,6 +452,8 @@ def watch_and_repair(watch_fn: Any, rerender: Any, word_stream: list[dict[str, A
     (rerender() -> a hold reason or None) and watch again.
     Returns (last watch result, repair record or None, re-render hold reason)."""
     watched = watch_fn()
+    if watched.get("skipped"):
+        return watched, None, None
     fixes = None if watched["ok"] else caption_fixes(watched)
     if not fixes:
         return watched, None, None
@@ -452,6 +473,9 @@ def review_lines(result: dict[str, Any] | None) -> list[str]:
     """REVIEW.txt lines: the first-second verdict and every listed issue."""
     if not result:
         return []
+    if result.get("skipped"):
+        return [f"  watch: NOT RUN ({result['skipped']}) - {result.get('reason') or ''}"
+                " - editorial review required before approval"]
     fs = result.get("first_second") or {}
     out = [f"  watch: {'PASS' if result.get('ok') else 'HOLD'} - {result.get('summary') or ''}".rstrip(),
            f"  first second: {'stops' if fs.get('stops_scroll') else 'does NOT stop'} a scroller - {fs.get('why', '')}"]
@@ -463,7 +487,30 @@ def review_lines(result: dict[str, Any] | None) -> list[str]:
 def watch(analyzer: Any, video: Path, plan: dict[str, Any], duration: float,
           out_dir: Path, end_card_s: float | None = None) -> dict[str, Any]:
     """Sample, build the sheets, ask the brain, write render_watch.json."""
-    samples = sample_times(duration, cut_points(plan.get("segments") or []), end_card_s,
+    from .llm import model_vision_enabled
+    if not model_vision_enabled():
+        if not video.is_file():
+            raise RuntimeError(f"render watch: no rendered video at {video}")
+        out_dir.mkdir(parents=True, exist_ok=True)
+        receipt = out_dir / "render_watch.json"
+        if receipt.is_file():
+            data = receipt.read_bytes()
+            digest = hashlib.sha256(data).hexdigest()[:16]
+            historical = receipt.with_name(f"render_watch.model-vision-history.{digest}.json")
+            if not historical.exists():
+                historical.write_bytes(data)
+        result = {"version": VERSION, "ok": None, "skipped": "model_vision_disabled",
+                  "reason": "Nathan disabled Claude/Codex vision; visual/editorial review remains unresolved.",
+                  "video": str(video), "critical": [], "minor": [],
+                  "editorial_review_required": True, "frames": 0, "sheets": []}
+        receipt.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        return result
+    speed = float(plan.get("output_speed", 1.0))
+    shift = float(plan.get("opening_duration_s", 0.0))
+    cuts = [shift + t / speed for t in cut_points(plan.get("segments") or [])]
+    if shift:
+        cuts.insert(0, shift)
+    samples = sample_times(duration, cuts, end_card_s,
                            sides=side_changes(plan.get("captions") or []))
     frame_dir = out_dir / "_watch_frames"
     frames = extract_frames(video, [t for t, _ in samples], frame_dir)
@@ -482,7 +529,7 @@ def watch(analyzer: Any, video: Path, plan: dict[str, Any], duration: float,
                         "kind": "source_evidence_not_rendered_short"} for k, path in enumerate(source_images)]
     payload = {
         "duration_s": round(duration, 2),
-        "cuts_s": cut_points(plan.get("segments") or []),
+        "cuts_s": cuts,
         "end_card_s": end_card_s,
         "layout": {"top": "defendant", "bottom": "boyd"},
         "sheets": [{"file": p.name, "image_index": k + 1,

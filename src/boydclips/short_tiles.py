@@ -69,8 +69,8 @@ TILE_INSET = 6              # px trimmed off every tile edge (Zoom's green speak
 NON_DEFENDANT_LABEL = re.compile(
     r"(?:^|[^a-z])(?:atty|attorney|esq|lawyer|counsel|witness|interpreter|interp|probation|csco|"
     r"officer|state of|d\.a\.|district attorney|prosecutor|asst|assistant|judge|clerk|bailiff|"
-    r"court reporter|deputy|sheriff)", re.I)
-COURTROOM_LABEL = re.compile(r"(?:187|court|^\s*dc\b|th\s*dc)", re.I)
+    r"court\s*-?\s*reporter|deputy|sheriff|ada(?![a-z]))", re.I)  # "ADA Kaytlyn Wilkes 701", "Brenna-CourtReporter" (TI8CT3gNQhk, 2026-10-12)
+COURTROOM_LABEL = re.compile(r"(?:187|court(?!\s*-?\s*reporter)|^\s*dc\b|th\s*dc)", re.I)  # not "Court Reporter" (TI8CT3gNQhk, 2026-10-12)
 
 
 @dataclass
@@ -256,8 +256,18 @@ def _label_text(frame, tile: Tile) -> str:
     return re.sub(r"[^\x20-\x7e]", "", text).strip()     # Zoom labels are Latin; drop OCR noise
 
 
+def _name_matches(label: str, name: str) -> bool:
+    """A Zoom name label names the records-verified defendant: a label word of 4+ letters inside a name word or the
+    other way round (OCR drops edge letters). Only the label's owner part (before a comma) counts: on TI8CT3gNQhk
+    (2026-10-12) the defendant's tile read '187th Hudgins' and her attorney's 'Kristine McDonald, Trisha H...'."""
+    owner = (label or "").split(",")[0]   # "Kristine McDonald, Trisha H..." is the attorney's camera, named for her client
+    lw = [w for w in re.findall(r"[a-z]+", owner.lower()) if len(w) >= 4]
+    nw = [w for w in re.findall(r"[a-z]+", (name or "").lower()) if len(w) >= 4]
+    return any(a in b or b in a for a in lw for b in nw)
+
+
 def identify(source: Path, offset: float, times: Sequence[float], *,
-             speech_activity: Any = None, min_frames: int = 5) -> TileID:
+             speech_activity: Any = None, min_frames: int = 5, defendant_name: str | None = None) -> TileID:
     """Identify Boyd's and the defendant's tiles on frames at SOURCE times
     `times` (inside the Short). `speech_activity(boyd_face, {tile_index:
     face_box}) -> {tile_index: score}` is an optional callback that scores
@@ -338,7 +348,8 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
         if label and NON_DEFENDANT_LABEL.search(label) and not COURTROOM_LABEL.search(label):
             res.tiles[k]["excluded"] = f"name label reads {label!r}"
             continue
-        if per_tile[k].get("face_frames", 0) < max(1, int(0.4 * len(frames))):
+        named_tile = bool(defendant_name and _name_matches(label, defendant_name))
+        if not named_tile and per_tile[k].get("face_frames", 0) < max(1, int(0.4 * len(frames))):  # a mask can hide a named face
             res.tiles[k]["excluded"] = f"a face in only {per_tile[k].get('face_frames', 0)}/{len(frames)} frames"
             continue
         cands.append(k)
@@ -346,8 +357,11 @@ def identify(source: Path, offset: float, times: Sequence[float], *,
         res.refusal = "no tile holds the person Boyd is talking to (attorney / witness / empty tiles only)"
         return res
     method = ""
+    named = [k for k in cands if defendant_name and _name_matches(labels[k], defendant_name)]
     if len(cands) == 1:
         kd, method = cands[0], "the only non-Boyd tile with a person that is not labelled attorney/witness"
+    elif len(named) == 1:
+        kd, method = named[0], f"the only tile whose name label {labels[named[0]]!r} matches the records name"
     else:
         scores = {}
         if speech_activity is not None:

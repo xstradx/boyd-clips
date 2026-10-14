@@ -295,6 +295,21 @@ def _step(step: str, kind: str, label: str, orientation: str, arrow: bool,
             "final": FINAL_NAMES.get(step)}
 
 
+def short_tiles(review_dir: Path) -> dict[str, str]:
+    """{"boyd": crop, "defendant": crop} the Short verified (short_render_result.json short_editor.tiles:
+    top = defendant, bottom = Boyd), or {} when the folder has no verified tiles."""
+    path = Path(review_dir) / "short_render_result.json"
+    try:
+        tiles = (json.loads(path.read_text(encoding="utf-8")).get("short_editor") or {}).get("tiles") or {}
+    except (OSError, ValueError):
+        return {}
+    if not tiles.get("ok"):
+        return {}
+    roles = {str((tiles.get(k) or {}).get("role")): (tiles.get(k) or {}).get("crop") for k in ("top", "bottom")}
+    return ({"boyd": roles["boyd"], "defendant": roles["defendant"]}
+            if roles.get("boyd") and roles.get("defendant") else {})
+
+
 def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, Any],
             review_dir: Path, tcfg: dict[str, Any] | None = None, *,
             manifest_name: str = "manifest.json") -> dict[str, Any]:
@@ -320,6 +335,8 @@ def prepare(source: Path, offset: float, case: dict[str, Any], pkg: dict[str, An
     # Boyd is searched for mid-sentence facing the lens (2026-09-29).
     look_case = {**case, "defendant_look": pkg.get("defendant_look") or case.get("defendant_look"),
                  "look_headline": str(pkg.get("short_title") or "")}
+    if not look_case.get("short_tiles"):
+        look_case["short_tiles"] = short_tiles(review_dir)
     frames = thumbnail.prepare_packaging_frames(source, offset, look_case, inputs_dir, tcfg or {})
     source_frame = Path(frames["source_frame"])
     ident = {role: _identity_crop(Path(frames[role]), frames["faces"][role],
@@ -495,6 +512,7 @@ class CodexRunner:
     (`boyd package ... --approve`, the long-form A/B/C) construct it.
     """
     name = "codex_cli"
+    uses_model_vision = True
 
     def __init__(self, s: dict[str, Any]):
         self.s = s
@@ -517,6 +535,8 @@ BRIEF
 
     def generate(self, job: Job, workdir: Path) -> dict[str, Any]:
         from . import image_gen
+        if reason := image_gen.generation_route_blocker(self):
+            raise CoverGenError(reason)
         workdir.mkdir(parents=True, exist_ok=True)
         schema = workdir / "generation_schema.json"
         schema.write_text(json.dumps(GEN_SCHEMA), encoding="utf-8")
@@ -538,6 +558,7 @@ class FakeRunner:
     Fits the first input to the model's native size (1672x941 / 941x1672,
     what image_gen returned for Moore) and paints the copy in a band."""
     name = "fake"
+    uses_model_vision = False
     model = "fake-image-model"
 
     def __init__(self, native_landscape=(1672, 941), native_portrait=(941, 1672)):
@@ -742,6 +763,14 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
     shows what may have been spent."""
     s = s or configured_settings()
     pending_path = Path(pending_path)
+    from .image_gen import generation_route_blocker
+    if reason := generation_route_blocker(runner):
+        # Do not mutate hash-bound PENDING.json or accepted output. The sidecar
+        # explains the separate native-tool handoff without claiming it ran.
+        _write_json(pending_path.with_name("GENERATION_ROUTE_PENDING.json"),
+                    {"status": PENDING, "reason": reason, "pending_path": str(pending_path.resolve()),
+                     "runner": runner.name, "model": runner.model, "images_generated_total": 0})
+        raise CoverGenError(reason)
     record = check_pending(pending_path)
     thumbs = pending_path.parent
     review_dir = thumbs.parent
@@ -750,7 +779,10 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
     if len(order) > int(max_images):
         raise CoverGenError(f"this approval covers {max_images} image(s); the plan needs {len(order)} ({order})")
     qc = qc or quality_checks
-    if face_check is None:
+    from .llm import model_vision_enabled
+    if not model_vision_enabled():
+        from .face_gate import local_review as face_check
+    elif face_check is None:
         from .face_gate import check as face_check
     ledger_path = thumbs / "generation_log.json"
     ledger = _read_json(ledger_path) if ledger_path.is_file() else {"calls": []}
@@ -784,6 +816,10 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
             if not produced.is_file():
                 raise CoverGenError(f"runner reported {produced} for {step}, but no file exists")
             native = thumbs / row["native"]
+            if native.exists():
+                # A new unreviewed trial must not overwrite an earlier native
+                # image that an approval/receipt may still reference.
+                native = native.with_name(f"{native.stem}.candidate.{sha256(produced)[:16]}.{len(ledger['calls'])}{native.suffix}")
             native.parent.mkdir(parents=True, exist_ok=True)
             with Image.open(produced) as im:
                 im.convert("RGB").save(native, "PNG")
@@ -797,9 +833,12 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
                     native_size = list(im.size)
             size = LANDSCAPE if orientation == "landscape" else COVER
             final_name = row.get("final") or f"thumbs/native/{step}_{size[0]}.jpg"
-            output = normalize(native, review_dir / final_name, size)
+            destination = review_dir / final_name
+            if destination.exists():
+                destination = thumbs / "candidates" / f"{step}.{sha256(native)[:16]}.{len(ledger['calls'])}.jpg"
+            output = normalize(native, destination, size)
             face_verdicts.append(face_check(Path(output["path"]), [p for p in refs.values() if p.is_file()]))
-            if face_verdicts[-1]["ok"] or images_total >= int(max_images):
+            if face_verdicts[-1].get("ok") is None or face_verdicts[-1]["ok"] or images_total >= int(max_images):
                 break
         ctx = {"text": row["text"], "refs": refs, "orientation": orientation,
                "runner_notes": result.get("notes")}
@@ -808,9 +847,17 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
         except Exception as exc:  # noqa: BLE001 - QC is evidence; its absence is recorded, not hidden
             qc_report = {"ok": False, "gates": [{"gate": "qc_ran", "ok": False, "detail": str(exc)}]}
         face = face_verdicts[-1]
-        qc_report.setdefault("gates", []).append({"gate": "faces_natural", "ok": bool(face["ok"]),
+        if measurement := face.get("sharpness_measurement"):
+            qc_report.setdefault("gates", []).append({"gate": "face_sharpness", "ok": measurement.get("ok"),
+                                                       "status": measurement["status"],
+                                                       "detail": measurement.get("reason") or str(face.get("sharpness", []))})
+        qc_report.setdefault("gates", []).append({"gate": "faces_natural", "ok": face["ok"],
+                                                  "status": face.get("status", "reviewed"),
                                                   "detail": face["why"] or f"{len(face_verdicts)} image(s)"})
-        if not face["ok"]:
+        if face["ok"] is None:
+            qc_report["ok"] = False
+            qc_report["review_status"] = "manual_review_required"
+        elif not face["ok"]:
             qc_report["ok"] = False
         inputs_rec = [dict(item) for item in row["inputs"]]
         receipt = {
@@ -828,11 +875,14 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
             "output": output if row.get("final") else None,
             "preview": output if not row.get("final") else None,
             "qc": qc_report,
+            "face_review": face, "review_status": "manual_review_required" if face["ok"] is None else "reviewed",
             "images_generated_total": used, "runner_notes": result.get("notes"),
             "runner_log": str(result.get("log")) if result.get("log") else None,
             "pending_sha256": sha256(pending_path), "generated_at": _now(),
         }
         receipt_path = thumbs / "receipts" / f"{step}.json"
+        if receipt_path.exists():
+            receipt_path = receipt_path.with_name(f"{step}.candidate.{output['sha256'][:16]}.{len(ledger['calls'])}.json")
         _write_json(receipt_path, receipt)
         receipts[step] = str(receipt_path.resolve())
         if images_total > int(max_images):
@@ -841,24 +891,30 @@ def generate(pending_path: str | Path, runner, *, max_images: int, only: list[st
     summary = {"mode": MODE, "pending_path": str(pending_path.resolve()), "steps": order,
                "receipts": receipts, "images_generated_total": images_total, "model_calls_used": calls,
                "runner": runner.name, "model": runner.model, "generated_at": _now()}
-    all_receipts = {p.stem: str(p.resolve()) for p in sorted((thumbs / "receipts").glob("*.json"))}
+    all_receipts = {step: str(p.resolve()) for step in STEP_ORDER
+                    if (p := thumbs / "receipts" / f"{step}.json").is_file()}
+    all_receipts.update(receipts)
     summary["all_receipts"] = all_receipts
     summary["qc_failures"] = {step: [g["gate"] for g in (_read_json(Path(p)).get("qc") or {}).get("gates", [])
                                      if not g.get("ok")]
                               for step, p in all_receipts.items()}
-    sheet = review_sheet(review_dir)
+    sheet = review_sheet(review_dir, receipts=receipts)
     summary["review_sheet"] = str(sheet) if sheet else None
     _write_json(thumbs / "GENERATED.json", summary)
     return summary
 
 
-def review_sheet(review_dir: Path) -> Path | None:
+def review_sheet(review_dir: Path, *, receipts: dict[str, str] | None = None) -> Path | None:
     """The generated cover at review size, with every failing QC gate and
     runner note under it - cropped to what it holds."""
     import textwrap
     from PIL import ImageFont
     review_dir = Path(review_dir)
     finals = {k: review_dir / v for k, v in FINAL_NAMES.items() if (review_dir / v).is_file()}
+    for key, path in (receipts or {}).items():
+        candidate = (_read_json(Path(path)).get("output") or {}).get("path")
+        if candidate and Path(candidate).is_file():
+            finals[key] = Path(candidate)
     if not finals:
         return None
     thumbs = review_dir / THUMBS
@@ -873,7 +929,7 @@ def review_sheet(review_dir: Path) -> Path | None:
         head = f"{key}: {title}" if title else ("Short cover" if key == "cover" else key)
         lines = [(t, "white") for t in textwrap.wrap(head, w // 9)]
         for step in [key]:
-            receipt = thumbs / "receipts" / f"{step}.json"
+            receipt = Path(receipts[step]) if receipts and step in receipts else thumbs / "receipts" / f"{step}.json"
             rec = _read_json(receipt) if receipt.is_file() else {}
             tag = f"{step} " if step != key else ""
             lines += [(t, (255, 90, 90)) for g in (rec.get("qc") or {}).get("gates", []) if not g.get("ok")
@@ -942,10 +998,18 @@ def apply_generation(manifest_path: Path, summary: dict[str, Any]) -> dict[str, 
             "runner": rec["runner"], "model": rec["model"], "visual_review": None,
         }
         if short:
-            short["vertical_thumbnail"] = vertical
+            selected = short.get("vertical_thumbnail") or {}
+            if isinstance(selected, dict) and selected.get("file_path"):
+                short["vertical_thumbnail_candidate"] = vertical
+            else:
+                short["vertical_thumbnail"] = vertical
             short["vertical_thumbnail_required"] = True
         if "short_cover" in outputs:
-            outputs["short_cover"] = vertical
+            selected = outputs.get("short_cover") or {}
+            if isinstance(selected, dict) and selected.get("file_path"):
+                outputs["short_cover_candidate"] = vertical
+            else:
+                outputs["short_cover"] = vertical
     _write_json(manifest_path, data)
     if isinstance(outputs.get("thumbnail"), dict) and outputs.get("short"):
         from . import readiness
@@ -997,6 +1061,14 @@ def verify_cover(vertical: dict[str, Any], short_path: Path | None, s: dict[str,
     digest = sha256(path)
     if digest != (rec.get("output") or {}).get("sha256") or digest != vertical.get("sha256"):
         raise CoverGenError("Short cover is not the file its generation receipt recorded")
+    for item in rec.get("inputs") or []:
+        source = Path(str(item.get("path") or ""))
+        if not source.is_file() or sha256(source) != item.get("sha256"):
+            raise CoverGenError(f"Short cover source input is missing or changed: {item.get('role')}")
+    native = rec["native"]
+    native_path = Path(str(native.get("path") or ""))
+    if not native_path.is_file() or sha256(native_path) != native["sha256"]:
+        raise CoverGenError("Short cover native output is missing or changed")
     if rec.get("arrow") or vertical.get("arrow"):
         raise CoverGenError("the Short cover carries no arrow")
     require_cover_text(rec["copy"]["text"])
@@ -1042,7 +1114,12 @@ def record_review(manifest_path: Path, *, reviewer: str = "Nathan",
     current: dict[str, str] = {}
     receipts: dict[str, str] = {}
     short = outputs.get("short") or {}
-    vertical = short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
+    candidate = short.get("vertical_thumbnail_candidate") or outputs.get("short_cover_candidate")
+    vertical = candidate or short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
+    if candidate:
+        for other in (short.get("vertical_thumbnail_candidate"), outputs.get("short_cover_candidate")):
+            if other and any(other.get(k) != vertical.get(k) for k in ("file_path", "sha256", "receipt_path", "short_sha256")):
+                raise CoverGenError("candidate cover copies do not carry the same exact media binding")
     if isinstance(vertical, dict) and vertical.get("mode") == MODE:
         verify_cover(vertical, Path(short["file_path"]) if short.get("file_path") else None)
         current["cover"] = str(Path(vertical["file_path"]).resolve())
@@ -1064,11 +1141,22 @@ def record_review(manifest_path: Path, *, reviewer: str = "Nathan",
     _write_json(thumbs_dir / "REVIEW.json", review)
     if isinstance(vertical, dict) and vertical.get("mode") == MODE:
         cover_item = items["cover"]
-        for target in (short.get("vertical_thumbnail"), outputs.get("short_cover")):
+        targets = (short.get("vertical_thumbnail_candidate"), outputs.get("short_cover_candidate")) if candidate else (
+            short.get("vertical_thumbnail"), outputs.get("short_cover"))
+        for target in targets:
             if isinstance(target, dict) and target.get("mode") == MODE:
                 target["visual_review"] = {"full_size": "passed", "phone_size": "passed",
                                            "sha256": cover_item["sha256"], "reviewer": reviewer,
                                            "reviewed_at": stamp, "items": {"cover": cover_item}}
+        if candidate:
+            # Only this explicit, hash-bound manual review promotes a new
+            # candidate. Generation alone preserves the prior selected review.
+            if short:
+                short["vertical_thumbnail"] = vertical
+                short.pop("vertical_thumbnail_candidate", None)
+            if "short_cover" in outputs or "short_cover_candidate" in outputs:
+                outputs["short_cover"] = vertical
+                outputs.pop("short_cover_candidate", None)
     _write_json(manifest_path, data)
     return review
 
@@ -1085,6 +1173,10 @@ def status(manifest_path: Path) -> dict[str, Any]:
                               "cover": vertical.get("generation_status") if vertical.get("mode") == MODE else vertical.get("layout"),
                               "long_form_package": case_package.get("dir") or case_package.get("error"),
                               "pending_package": pending}
+    candidate = short.get("vertical_thumbnail_candidate") or outputs.get("short_cover_candidate")
+    if isinstance(candidate, dict):
+        report["candidate"] = {"file_path": candidate.get("file_path"), "sha256": candidate.get("sha256"),
+                               "receipt_path": candidate.get("receipt_path"), "review_status": "manual_review_required"}
     if pending and Path(pending).is_file():
         record = _read_json(Path(pending))
         report.update(estimated_images=record.get("estimated_images"), model=record.get("model"),

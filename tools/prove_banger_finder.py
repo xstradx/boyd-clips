@@ -45,6 +45,21 @@ POSITIVES = [
     ("Valdez bedroom fight", "g8D85ATxkGk", 10914, 300),
     # rival's most-viewed Boyd clip (891k): scolding -> handcuffs on camera
     ("Handcuffs 20-year-old (891k)", "h0UH9b8ymco", 6722, 180),
+    # what they did / the turn (2026-10-05): v3 missed the drunk-with-infant hearing entirely
+    ("Baby left in stolen car", "46Rh2_yk2kg", 11630, 240),
+    ("Drunk with infant asleep", "1n5On7C6-UU", 6515, 150),
+    ("Thought she was leaving -> custody", "Of3WRJrWw0U", 7804, 120),
+    # Boyd lectures (v5, 2026-10-05): rival Facebook reels Nathan saved (docs/FB_SAVED_FINDS_2026-10-05.md)
+    # the reel stitches 10093 (why are you hitting your mom) with 10571 (only one mom); same exchange
+    ("Lecture: only one mom", "lp5dYPkvM3U", 10093, 540),
+    ("Lecture: grown men in the house", "K5qQyyhH_00", 3737, 90),
+    ("Lecture: five-year-old's record", "F8XrPJKyRE0", 10977, 120),
+    ("Lecture: pointing guns, get a job", "ZoWTH78M-RE", 7531, 390),
+    ("Lecture: time out, I got life", "5Kj4wFtBthE", 5259, 90),
+    # v6 2026-10-07: Facebook rival reels Nathan saved (data/fb_rivals/miss_analysis_2026-10-07.md)
+    ("Overrules State: six years wasn't the answer (31k+21k)", "oA94a0pW5yI", 2030, 150),
+    ("Lecture: do you like your hair (83k)", "ucEysyE4EuY", 6253, 60),
+    ("Lecture: not even a goldfish (18k)", "V6Rl8aveN-c", 2960, 120),
 ]
 # name, video, dud span start, end, scan start, scan end
 NEGATIVES = [
@@ -52,6 +67,11 @@ NEGATIVES = [
     ("Escobar paperwork mix-up", "X4fifbLpvYs", 10480, 10600, 10300, 10900),
     # Boyd reading the probation report aloud just before the handcuffs
     ("Probation report read aloud", "h0UH9b8ymco", 6613, 6700, 6500, 6720),
+    # Boyd's aside on mental-health funding (rival reel, 3.7K views): commentary on the system, not a lecture at
+    # the person; kept out so general commentary does not flood the finder
+    ("Mental-health funding aside", "5C7tH8UVWPk", 3732, 3775, 3600, 3900),
+    # rival-clipped (8.9K) plea paperwork whose views came from the title (2026-10-07)
+    ("Plea admonishments, injury to a child", "oA94a0pW5yI", 2737, 2902, 2640, 3180),
 ]
 
 

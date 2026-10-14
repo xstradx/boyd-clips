@@ -30,7 +30,33 @@ import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
-ROOT = Path(r"D:\Boyd Clips\tilecache")
+DEFAULT_ROOT = Path(r"D:\Boyd Clips\tilecache")
+DEFAULT_QUALITY = 90
+
+
+def _settings():
+    """(cache root, JPEG quality): BOYD_TILECACHE_ROOT / BOYD_TILECACHE_QUALITY, then config/pipeline.yaml
+    paths.tilecache / output.longform.tilecache_jpeg_quality, then the defaults. Quality 90 (was 95): measured
+    2026-10-08 on 12 robbery tiles, 160 KB vs 241 KB a frame (-34 %), SSIM against the uncompressed tile
+    0.9973 vs 0.9985 - the cache filled D: (0 bytes free) at q95."""
+    root, quality = None, None
+    try:
+        import sys
+        src = Path(__file__).resolve().parents[2] / "src"
+        if str(src) not in sys.path:
+            sys.path.insert(0, str(src))
+        from boydclips.config import load_config
+        cfg = load_config()
+        root = cfg.get("paths.tilecache")
+        quality = cfg.get("output.longform.tilecache_jpeg_quality")
+    except Exception:  # noqa: BLE001 - a missing config keeps the defaults
+        pass
+    root = os.environ.get("BOYD_TILECACHE_ROOT") or root or DEFAULT_ROOT
+    quality = int(os.environ.get("BOYD_TILECACHE_QUALITY") or quality or DEFAULT_QUALITY)
+    return Path(root), quality
+
+
+ROOT, QUALITY = _settings()
 W, H, FPS = 1920, 1080, 30
 SW, SH = 1280, 720
 
@@ -60,8 +86,8 @@ def complete(p) -> bool:
 
 
 def _write(p, img_rgb):
-    """JPEG q95 through a temp file + rename: the real name only ever holds a whole file."""
-    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(np.asarray(img_rgb), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 95])
+    """JPEG (QUALITY) through a temp file + rename: the real name only ever holds a whole file."""
+    ok, buf = cv2.imencode(".jpg", cv2.cvtColor(np.asarray(img_rgb), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, QUALITY])
     if not ok:
         raise RuntimeError(f"JPEG encode failed for {p}")
     tmp = Path(str(p) + f".{os.getpid()}.tmp")
@@ -77,7 +103,12 @@ def _work(job):
     if not todo:
         return k1 - k0, 0
     a = todo[0]
-    dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-ss", f"{a / FPS:.4f}", "-i", str(src),
+    # -threads 2 on the decoder, as house_prep's track decoder (speed audit 2026-10-12): the same
+    # frames with about 54 MB less peak RAM per worker than ffmpeg's automatic thread count, so
+    # more workers fit under the RAM cap. BOYD_TILECACHE_DECODE_THREADS=0 restores the automatic count.
+    threads = os.environ.get("BOYD_TILECACHE_DECODE_THREADS", "2").strip()
+    thread_args = [] if threads in ("", "0") else ["-threads", threads]
+    dec = subprocess.Popen(["ffmpeg", "-loglevel", "error", *thread_args, "-ss", f"{a / FPS:.4f}", "-i", str(src),
                             "-frames:v", str(k1 - a), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     made = 0
     for k in range(a, k1):
@@ -114,7 +145,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--offset", type=float, required=True)
-    ap.add_argument("--span", nargs=2, type=float, required=True)
+    ap.add_argument("--span", nargs=2, type=float, action="append", required=True,
+                    help="source seconds; repeat for several spans (only what the edit plan plays)")
     ap.add_argument("--tile", nargs=5, action="append", required=True, metavar=("WHO", "X", "Y", "W", "H"))
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--block", type=int, default=150, help="frames per job")
@@ -122,12 +154,13 @@ if __name__ == "__main__":
     tiles = {t[0]: tuple(float(v) for v in t[1:]) for t in a.tile}
     for who, rect in tiles.items():
         cache_dir(a.src, who, rect).mkdir(parents=True, exist_ok=True)
-    k0, k1 = int(round((a.span[0] - a.offset) * FPS)), int(round((a.span[1] - a.offset) * FPS))
-    jobs = [(a.src, k, min(k1, k + a.block), tiles) for k in range(k0, k1, a.block)]
+    ranges = [(int(round((s0 - a.offset) * FPS)), int(round((s1 - a.offset) * FPS))) for s0, s1 in a.span]
+    jobs = [(a.src, k, min(k1, k + a.block), tiles) for k0, k1 in ranges for k in range(k0, k1, a.block)]
+    total = sum(k1 - k0 for k0, k1 in ranges)
     done = made = 0
     with ProcessPoolExecutor(a.workers) as ex:
         for n, m in ex.map(_work, jobs):
             done += n
             made += m
-            print(f"\r{done}/{k1 - k0} frames ({made} tiles written)", end="", flush=True)
+            print(f"\r{done}/{total} frames ({made} tiles written)", end="", flush=True)
     print("\ncache:", ", ".join(str(cache_dir(a.src, w, r)) for w, r in tiles.items()))

@@ -29,8 +29,9 @@
     boyd oncamera <case_key>    is anyone in the other Zoom window?
     boyd moments [--top N]      where Judge Boyd chews somebody out
     boyd outcomes [--no-fetch]  what every posted video did, joined to how it was made
+    boyd bwc [--top N]          closed cases with a wild arrest: top body-cam requests + drafts (sends nothing)
     boyd queue                  Ready-locally folders not yet posted, in posting order
-    boyd auth youtube           one-time OAuth
+    boyd auth youtube           show local connection requirements; consent needs --confirm-youtube-access
     boyd cleanup                remove stale scratch files
     boyd cleanup --review [--apply]       out/review retention (dry run unless --apply)
 """
@@ -40,6 +41,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -230,6 +232,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
     from .pipeline import _stored_docket
     pipe = Pipeline()
     setup_logging(pipe.cfg, args.verbose)
+    pipe._approve_opening_voice = bool(getattr(args, "approve_voice", False))
     prior = pipe._prior_work()
     for video_id in args.video_ids:
         row = pipe.store.get_docket_row(video_id)
@@ -330,7 +333,7 @@ def cmd_repair_short(args: argparse.Namespace) -> int:
     pipe = Pipeline()
     setup_logging(pipe.cfg, args.verbose)
     try:
-        result = repair(pipe, Path(args.dir), args.reason)
+        result = repair(pipe, Path(args.dir), args.reason, args.break_at, args.offer)
         print(f"Short repair candidate: {result['review_dir']}\nPrevious cut and packaging preserved; review before release.")
         return 0
     except (OSError, ValueError, KeyError, case_lock.CaseBusyError) as exc:
@@ -535,6 +538,9 @@ def cmd_house(args: argparse.Namespace) -> int:
     runs as its own process; the first non-zero exit stops the command with that step named."""
     from . import house
     given = Path(args.dir).resolve()
+    if house.owner_hold(given):
+        print("boyd house: Nathan HOLD; case excluded until he asks to resume")
+        return 2
     try:
         hdir = house.house_dir(given)
     except ValueError as exc:
@@ -588,6 +594,9 @@ def cmd_house(args: argparse.Namespace) -> int:
             try:
                 house.run_step("watch", house.watch_cmd(hdir, video))
             except house.HouseStepError as wexc:
+                if wexc.returncode == house.WATCH_NOT_REVIEWED_RC:
+                    print(f"\nCandidate exists; editorial review remains pending - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
+                    return house.WATCH_NOT_REVIEWED_RC
                 if wexc.returncode != house.WATCH_REVISE_RC:
                     raise
                 print(f"\nWatch-back: REVISE - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
@@ -624,6 +633,8 @@ def cmd_house(args: argparse.Namespace) -> int:
                     house.run_step("watch", house.watch_cmd(hdir, fin))
                     return 0
                 except house.HouseStepError as wexc:
+                    if wexc.returncode == house.WATCH_NOT_REVIEWED_RC:
+                        return house.WATCH_NOT_REVIEWED_RC
                     if wexc.returncode == house.WATCH_REVISE_RC:
                         return house.WATCH_REVISE_RC
                     print(f"boyd house render: the watch-back could not run ({wexc}); the video is NOT watched")
@@ -676,6 +687,8 @@ def cmd_house(args: argparse.Namespace) -> int:
                     print(f"\nWatch-back: REVISE - {hdir / house.WATCH_NAME / 'WATCH.txt'} (--no-revise: not re-made)")
                 elif watched == 0:
                     print(f"\nWatch-back: SHIP - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
+                elif watched == house.WATCH_NOT_REVIEWED_RC:
+                    print(f"\nCandidate rendered; editorial review remains pending - {hdir / house.WATCH_NAME / 'WATCH.txt'}")
             st = house.media_stats(final)
 
             def num(v, fmt):
@@ -691,6 +704,8 @@ def cmd_house(args: argparse.Namespace) -> int:
             if watched == 1:                          # a render nobody watched is not a finished video
                 print("Rendered, but the watch-back did NOT run - watch it: boyd house DIR --stage watch")
                 return 1
+            if watched == house.WATCH_NOT_REVIEWED_RC:
+                return house.WATCH_NOT_REVIEWED_RC
     except house.HouseStepError as exc:
         print(f"boyd house {args.stage}: {exc}")
         if house.is_plan_blockers(exc) or (exc.step == "check" and exc.returncode == house.PLAN_BLOCKERS_RC):
@@ -700,7 +715,7 @@ def cmd_house(args: argparse.Namespace) -> int:
         if house.is_plan_kept(exc):
             print(f"{plan} was reviewed or edited by a person; not re-planned (pass --replan to replace it)")
             return house.PLAN_KEPT_RC
-        if exc.step == "intro" and exc.returncode == house.VOICE_RC:
+        if exc.step in ("intro", "opening") and exc.returncode == house.VOICE_RC:
             print("The intro narration has to be generated (ElevenLabs credits; the character count is printed "
                   f"above). Once that spend is approved:\n  boyd house \"{hdir}\" --stage render --approve-voice"
                   + (f" --workdir \"{args.workdir}\"" if getattr(args, "workdir", None) else ""))
@@ -809,11 +824,19 @@ def cmd_reject(args: argparse.Namespace) -> int:
         ledger.upsert_story(story_id, selection_eligible=False,
                             review_state=("NEEDS_USER_REEDIT" if args.short else "REJECTED"),
                             ineligible_reason=(args.reason or "rejected"))
-    for directory in sorted((cfg.path("paths.out") / "review").glob(f"*_{args.case_key.replace(':', '_')}")):
+    # Current revisions end in _short_only / _short_only_repair_<id>. The old
+    # suffix-only glob recorded rejection in the ledger but missed their files.
+    suffix = args.case_key.replace(':', '_')
+    for directory in sorted((cfg.path("paths.out") / "review").glob(f"*_{suffix}*")):
         manifest_path = directory / "manifest.json"
         if not manifest_path.is_file():
             continue
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        saved_case = (manifest.get("case") or {}).get("case_key") or manifest.get("case_key")
+        if saved_case and saved_case != args.case_key:
+            continue
+        if not saved_case and not re.search(rf"_{re.escape(suffix)}(?:_|$)", directory.name):
+            continue
         record = (manifest.get("outputs") or {}).get("short") if args.short else None
         if record is not None:
             record["editorial_status"] = "NEEDS_USER_REEDIT"
@@ -821,6 +844,11 @@ def cmd_reject(args: argparse.Namespace) -> int:
             manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                      encoding="utf-8")
             print(f"  marked the Short in {manifest_path.parent.name} NEEDS_USER_REEDIT")
+        elif not args.short:
+            manifest["status"] = "rejected"
+            manifest["review_required"] = True
+            manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+                                     encoding="utf-8")
     print(f"rejected {args.case_key}" + (" (safety-related)" if args.safety else "")
           + (" (Short cut)" if args.short else "")
           + (f" — story {story_id}" if story_id else ""))
@@ -1081,6 +1109,25 @@ def _root(args: argparse.Namespace) -> Path:
     return Path(args.root).resolve() if args.root else ROOT
 
 
+def cmd_bwc(args: argparse.Namespace) -> int:
+    import datetime as dt
+    from . import bwc_requests
+    root = _root(args)
+    if args.sent:
+        bwc_requests.mark_sent(root, args.sent)
+        print(f"marked sent: {args.sent.upper()} (it will not be suggested again)")
+        return 0
+    out = root / "out" / "bwc_requests" / dt.date.today().isoformat()
+    report = bwc_requests.run(root, top=args.top, lookup_limit=args.lookups, out_dir=out)
+    print(f"{report['closed_cases_scored']} closed cases scored, {report['eligible']} pass every rule")
+    for i, t in enumerate(report["top"], 1):
+        a = t["arrest"] or {}
+        print(f"  {i}. {t['defendant']} ({t['cause']}) score {t['score']:g}: {', '.join(t['why'])}; "
+              f"arrested {a.get('arrest_date')} by {a.get('agency')}")
+    print(f"  drafts   {out / 'TOP.md'}")
+    return 0 if report["top"] else 1
+
+
 def cmd_outcomes(args: argparse.Namespace) -> int:
     from . import outcomes
     runner = None
@@ -1110,8 +1157,24 @@ def cmd_queue(args: argparse.Namespace) -> int:
 def cmd_auth(args: argparse.Namespace) -> int:
     cfg = load_config()
     if args.platform == "youtube":
-        YouTubePublisher(cfg).authorize()
-        print("YouTube authorized — token saved to config/youtube_token.json")
+        from .publish import TTT_CHANNEL_ID, YOUTUBE_SCOPES
+        if not getattr(args, "confirm_youtube_access", False):
+            print(json.dumps({
+                "status": "confirmation_required", "requested_scopes": YOUTUBE_SCOPES,
+                "expected_channel_id": TTT_CHANNEL_ID,
+                "note": "No sign-in started. Before using --confirm-youtube-access, obtain action-time approval for this local app/client and Google's displayed YouTube permissions. Client JSON and tokens stay local.",
+            }, indent=2))
+            return 2
+        try:
+            result = YouTubePublisher(cfg).authorize(allow_new_grant=True)
+        except Exception as exc:
+            # OAuth/library errors can embed request data. Never echo credentials
+            # or authorization responses into terminal/chat logs.
+            print(json.dumps({"status": "authorization_failed", "error_type": type(exc).__name__,
+                "note": "The local connection did not verify the required scope and TTT channel. No credential values are printed."}, indent=2))
+            return 1
+        print(json.dumps({"status": "authorized_channel_verified",
+                          "channel_id": result["channel_id"], "scopes": result["scopes"]}, indent=2))
         return 0
     print(f"no interactive auth flow for {args.platform}")
     return 1
@@ -1158,6 +1221,8 @@ def build_parser() -> argparse.ArgumentParser:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
+    from .release_dispatch import add_release_parser
+    add_release_parser(sub)
 
     sub.add_parser("doctor").set_defaults(func=cmd_doctor)
     sub.add_parser("discover").set_defaults(func=cmd_discover)
@@ -1183,6 +1248,8 @@ def build_parser() -> argparse.ArgumentParser:
                      help="write the exact successful case and review folder for a batch driver")
     run.add_argument("--short-only", action="store_true",
                      help="with --case, render one Short, one cover and a vertical source; skip long-form and A/B/C")
+    run.add_argument("--approve-voice", action="store_true",
+                     help="authorize voice credits only if this case's chosen opening needs a new narration take")
     run.add_argument("--hook", default=None, metavar="TEXT",
                      help="words of the line the Short must open on (a cold open; loops when it is the ending)")
     run.add_argument("--pick-quote", default=None, metavar="TEXT",
@@ -1252,6 +1319,10 @@ def build_parser() -> argparse.ArgumentParser:
     repair = sub.add_parser("repair-short", help="correct one saved Short; preserve the selected case and packaging")
     repair.add_argument("dir", help="existing Short review folder")
     repair.add_argument("--reason", required=True, help="the exact correction requested")
+    repair.add_argument("--break-at", type=float, action="append", default=[], metavar="SOURCE_S",
+                        help="a surgical cut point: the word ending nearest this source second ends its line")
+    repair.add_argument("--offer", type=float, action="append", default=[], metavar="SOURCE_S",
+                        help="the line at this source second always reaches the editor")
     repair.set_defaults(func=cmd_repair_short)
 
     house_p = sub.add_parser(
@@ -1308,6 +1379,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     auth = sub.add_parser("auth")
     auth.add_argument("platform", choices=["youtube", "tiktok", "instagram"])
+    auth.add_argument("--confirm-youtube-access", action="store_true",
+                      help="start the local YouTube consent flow only after action-time approval of its exact client/channel/scope")
     auth.set_defaults(func=cmd_auth)
 
     repeats = sub.add_parser("repeats")
@@ -1339,6 +1412,13 @@ def build_parser() -> argparse.ArgumentParser:
     outc.add_argument("--limit", type=int, default=200, help="videos per channel tab")
     outc.add_argument("--root", default=None, help=argparse.SUPPRESS)
     outc.set_defaults(func=cmd_outcomes)
+
+    bwc = sub.add_parser("bwc", help="closed cases with a wild arrest: top body-cam requests with drafts")
+    bwc.add_argument("--top", type=int, default=3)
+    bwc.add_argument("--lookups", type=int, default=25, help="jail-record lookups to try, best first")
+    bwc.add_argument("--sent", default=None, metavar="CAUSE", help="record that a request went out for CAUSE")
+    bwc.add_argument("--root", default=None, help=argparse.SUPPRESS)
+    bwc.set_defaults(func=cmd_bwc)
 
     que = sub.add_parser("queue", help="Ready-locally review folders not yet posted, in posting order")
     que.add_argument("--root", default=None, help=argparse.SUPPRESS)

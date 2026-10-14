@@ -26,6 +26,16 @@ class CaseBusyError(RuntimeError):
     """Another process owns the requested hearing."""
 
 
+def pid_alive(pid) -> bool | None:
+    """True/False when the process can be checked, None when it cannot (no pid, no psutil).
+    Never os.kill(pid, 0): on Windows that terminates the process."""
+    try:
+        import psutil
+        return bool(psutil.pid_exists(int(pid)))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def folder_key(folder: Path) -> str:
     folder = Path(folder).resolve()
     for pattern in _PATTERNS:
@@ -66,7 +76,12 @@ def hold(key: str, directory: Path | None = None, *, inherit: bool = True):
     try:
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        raise CaseBusyError(f"{key} is being produced by another run ({path}); "
+        owner = existing.get("pid")
+        alive = pid_alive(owner)
+        state = ("its process is running" if alive else
+                 "its process has ENDED (crashed or killed): the lock is stale; check no ffmpeg child is still "
+                 "writing, then delete the lock" if alive is False else "its owner is unknown")
+        raise CaseBusyError(f"{key} is being produced by another run ({path}, pid {owner}: {state}); "
                             "wait for it to finish. Remove a stale lock only after checking its processes.") from None
     old_env = os.environ.get(ENV)
     try:

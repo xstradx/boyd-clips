@@ -10,12 +10,16 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import threading
 from pathlib import Path
 from typing import Any, Sequence
 
 from .config import Config, prompt_text
 from .llm import BackendError, RefusalError, build_backend  # noqa: F401  (re-exported)
 from .transcribe import Transcript, hhmmss
+
+# Guards Analyzer._reserve_call's read-then-write of calls_used across threads.
+_RESERVE_LOCK = threading.RLock()
 
 # ---------------------------------------------------------------------------
 # Schemas. Note the constraints the API does NOT support: no `minimum`,
@@ -142,18 +146,36 @@ class Analyzer:
 
     # ------------------------------------------------------------------ core
 
+    def _stage_backend(self, label: str):
+        """analysis.stage_models (SDK backend only): a cheaper model for checks,
+        scoring, proofreading. Edit and packaging-concept stages are not listed,
+        so they stay on the main brain. Unlisted label = main backend."""
+        model = str((self.cfg.get("analysis.stage_models") or {}).get(label) or "")
+        if (not model or getattr(self.backend, "name", "") != "sdk"
+                or model == getattr(self.backend, "model", "")):
+            return self.backend
+        cache = self.__dict__.setdefault("_stage_be", {})
+        if model not in cache:
+            from .llm import sdk_from_config
+            cache[model] = sdk_from_config(
+                self.cfg, model, self.cfg.get("analysis.stage_effort", "medium"), log=self.log)
+        return cache[model]
+
     def _reserve_call(self, label: str) -> None:
-        limit = int(self.cfg.get("analysis.max_model_calls_per_run", 20))
-        used = int(getattr(self, "calls_used", 0))
-        reserved = max(0, int(getattr(self, "reserved_calls", 0)))
-        stage_limit = max(0, limit - reserved)
-        if used >= stage_limit:
-            raise ModelCallLimitError(
-                f"analysis model-call limit reached ({used}/{limit}; "
-                f"{reserved} reserved for bundle completion); "
-                "remaining dockets stay available for the next run"
-            )
-        self.calls_used = used + 1
+        # Locked: score() batches can reserve from several threads at once, and an
+        # unlocked read-then-write could let two calls through on one slot.
+        with _RESERVE_LOCK:
+            limit = int(self.cfg.get("analysis.max_model_calls_per_run", 20))
+            used = int(getattr(self, "calls_used", 0))
+            reserved = max(0, int(getattr(self, "reserved_calls", 0)))
+            stage_limit = max(0, limit - reserved)
+            if used >= stage_limit:
+                raise ModelCallLimitError(
+                    f"analysis model-call limit reached ({used}/{limit}; "
+                    f"{reserved} reserved for bundle completion); "
+                    "remaining dockets stay available for the next run"
+                )
+            self.calls_used = used + 1
 
     def _call(
         self,
@@ -204,10 +226,12 @@ class Analyzer:
         if events is None:
             self.usage_events = events = []
         events.append(event)
-        backend = backend or self.backend
+        backend = backend or self._stage_backend(label)
         if backend is not self.backend:
             event["model"] = str(getattr(backend, "model", "") or event["model"])
         runs_before = int(getattr(backend, "cli_runs", 0))
+        if hasattr(backend, "on_fallback"):
+            backend.on_fallback = (lambda: self._reserve_call(label + ":fallback")) if reserve else None
         if images:
             event["images"] = [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in images]
         try:
@@ -218,11 +242,20 @@ class Analyzer:
             else:
                 result = backend.complete(system, user_text, schema, label)
         except Exception as exc:
+            if hasattr(backend, "on_fallback"):
+                backend.on_fallback = None
             event["status"] = "failed"
             event["error"] = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
             event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
             raise
         event["status"] = "complete"
+        if hasattr(backend, "on_fallback"):
+            backend.on_fallback = None
+        event["backend"] = str(getattr(backend, "name", event["backend"]))
+        event["model"] = str(getattr(backend, "model", event["model"]))
+        if getattr(backend, "last_route", None):
+            event["route"] = dict(backend.last_route)
+        event["token_usage"] = getattr(backend, "last_usage", None) or None
         # Actual model runs behind this request (JSON-repair retries included).
         event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
         return result
@@ -319,9 +352,8 @@ class Analyzer:
         raw_cases: list[dict[str, Any]] = []
         batches = [cases[i:i + batch_size] for i in range(0, len(cases), batch_size)]
 
-        for n, batch in enumerate(batches, start=1):
-            label = f"batch {n}/{len(batches)}"
-            user = template.format(
+        def prompt_for(batch: list[dict[str, Any]]) -> str:
+            return template.format(
                 video_title=meta["title"],
                 docket_date=meta.get("docket_date", "unknown"),
                 source_url=meta["url"],
@@ -331,7 +363,28 @@ class Analyzer:
                     else _excerpt_for(transcript, batch)
                 ),
             )
-            result = self._call("score_cases", user, SCORE_SCHEMA)
+
+        # The batches are independent (each builds its own excerpt), so with
+        # analysis.score_workers > 1 they run concurrently: about the slowest
+        # batch instead of the sum (4 batches took 45 s in sequence on
+        # 2026-10-12). pool.map keeps batch order, so raw_cases and the log
+        # lines below come out in the same order as before. score_workers: 1
+        # is the sequential loop exactly as it was.
+        workers = max(1, int(self.cfg.get("analysis.score_workers", 4) or 1))
+        results: list[dict[str, Any]] | None = None
+        if workers > 1 and len(batches) > 1:
+            from concurrent.futures import ThreadPoolExecutor
+            prompts = [prompt_for(batch) for batch in batches]
+            with ThreadPoolExecutor(max_workers=min(workers, len(batches))) as pool:
+                results = list(pool.map(
+                    lambda user: self._call("score_cases", user, SCORE_SCHEMA), prompts))
+
+        for n, batch in enumerate(batches, start=1):
+            label = f"batch {n}/{len(batches)}"
+            if results is not None:
+                result = results[n - 1]
+            else:
+                result = self._call("score_cases", prompt_for(batch), SCORE_SCHEMA)
             raw_cases.extend(result["cases"])
             if self.log:
                 self.log.info(
@@ -393,6 +446,13 @@ class Analyzer:
         return self._complete("short_edit", payoff_editor.EDIT_VERSION, payoff_editor.EDIT_PROMPT,
                               json.dumps(payload, ensure_ascii=False), payoff_editor.EDIT_SCHEMA)
 
+    def short_cold_check(self, opening: str) -> dict[str, Any]:
+        """The stranger test of a Short's opening line, alone (payoff_editor.COLD_CHECK_PROMPT)."""
+        from . import payoff_editor
+        self.prompt_versions["short_cold_check"] = payoff_editor.COLD_CHECK_VERSION
+        return self._complete("short_cold_check", payoff_editor.COLD_CHECK_VERSION, payoff_editor.COLD_CHECK_PROMPT,
+                              payoff_editor.cold_check_text(opening), payoff_editor.COLD_CHECK_SCHEMA)
+
     def short_watch(self, rows: list[dict[str, Any]]) -> dict[str, Any]:
         """A stranger's watch-to-the-end score for a planned cut (no context)."""
         from . import payoff_editor
@@ -420,12 +480,20 @@ class Analyzer:
         on a cheaper model. Sonnet 5 passed the 16-clip proof set 16/16
         (2026-09-28, out/banger_proof/20260928-093703.json). Unset = main brain."""
         model = str(self.cfg.get("analysis.banger_finder.model") or "")
-        if not model or model == str(self.cfg.get("analysis.model") or "")                 or self.cfg.get("analysis.backend") != "claude_cli":
+        kind = self.cfg.get("analysis.backend")
+        if not model or model == str(self.cfg.get("analysis.model") or "")                 or kind not in ("claude_cli", "sdk"):
             return None
         if getattr(self, "_finder_be", None) is None:
-            from .llm import ClaudeCliBackend
-            self._finder_be = ClaudeCliBackend(
-                model=model, timeout_s=self.cfg.get("analysis.cli_timeout_s", 1800), log=self.log)
+            if kind == "sdk":
+                # API profile (2026-10-10): the finder's window reads bill to API credit, not Max.
+                from .llm import sdk_from_config
+                self._finder_be = sdk_from_config(
+                    self.cfg, model, self.cfg.get("analysis.banger_finder.effort", "high"), log=self.log)
+                self._finder_be.force_unscoped = True
+            else:
+                from .llm import ClaudeCliBackend
+                self._finder_be = ClaudeCliBackend(
+                    model=model, timeout_s=self.cfg.get("analysis.cli_timeout_s", 1800), log=self.log)
         return self._finder_be
 
     def packaging_click_check(self, options: dict[str, Any]) -> dict[str, Any]:

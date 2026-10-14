@@ -32,8 +32,35 @@ import tempfile
 PROMPT = None
 
 
-def _model(model_size):
+def _cached(model_size):
+    """True when faster-whisper can resolve `model_size` from the local HF cache alone.
+    BOYD_WHISPER_LOCAL_FIRST=0 turns the local-first load off (always the online path)."""
+    if os.environ.get("BOYD_WHISPER_LOCAL_FIRST", "1").strip() == "0":
+        return False
+    try:
+        from faster_whisper.utils import download_model
+        download_model(model_size, local_files_only=True)
+        return True
+    except Exception:                                  # noqa: BLE001 - not cached: online path
+        return False
+
+
+def _whisper(model_size, **kw):
+    """WhisperModel(model_size, **kw), from the HF cache without the Hub revision check when the
+    model is cached (speed audit 2026-10-12: every load did an HTTP round trip to the Hub, 0.4 s
+    for large-v3 measured, more under load). Same snapshot either way (checked 2026-10-12: the
+    online and local resolutions return the same snapshot directory). A failed local load falls
+    back to the online load, which is exactly the old call."""
     from faster_whisper import WhisperModel
+    if _cached(model_size):
+        try:
+            return WhisperModel(model_size, local_files_only=True, **kw)
+        except Exception as exc:                       # noqa: BLE001 - retry the online load
+            print(f"  local model load failed ({str(exc)[:60]}) - loading online")
+    return WhisperModel(model_size, **kw)
+
+
+def _model(model_size):
     try:
         import ctranslate2
         cuda = ctranslate2.get_cuda_device_count() > 0
@@ -46,12 +73,12 @@ def _model(model_size):
         # failure there means CPU.
         try:
             import numpy as np
-            m = WhisperModel(model_size, device="cuda", compute_type="float16")
+            m = _whisper(model_size, device="cuda", compute_type="float16")
             list(m.transcribe(np.zeros(16000, dtype=np.float32), language="en")[0])
             return m, "cuda"
         except Exception as exc:                       # noqa: BLE001
             print(f"  cuda unusable ({str(exc)[:60]}) - falling back to cpu")
-    return WhisperModel(model_size, device="cpu", compute_type="int8"), "cpu"
+    return _whisper(model_size, device="cpu", compute_type="int8"), "cpu"
 
 
 def align(media, out_json=None, model_size="large-v3", verbose=True, _m=None):

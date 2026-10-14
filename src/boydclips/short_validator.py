@@ -22,6 +22,7 @@ from typing import Any
 # maximum; MIN_S only catches a broken cut with no room for a hook and a payoff.
 MIN_S, MAX_S = 10.0, 180.0
 END_CARD_TEXT = "FULL VIDEO OUT NOW"
+END_CARD_CHOICES = {END_CARD_TEXT, "TEXAS TRIAL TRACKER"}
 
 
 def problems(evidence: dict[str, Any] | None, duration_s: float | None = None) -> list[str]:
@@ -54,8 +55,9 @@ def problems(evidence: dict[str, Any] | None, duration_s: float | None = None) -
         out.append(f"Boyd's identity is unverified (median cosine {ident.get('median_cosine')}, "
                    f"threshold {ident.get('threshold')})")
     card = ev.get("end_card") or {}
-    if card.get("text") != END_CARD_TEXT or not card.get("text_present"):
-        out.append(f"the {END_CARD_TEXT!r} end card is missing from the frames")
+    expected = card.get('expected_text', END_CARD_TEXT)
+    if expected not in END_CARD_CHOICES or card.get("text") != expected or not card.get("text_present"):
+        out.append(f"the {expected!r} end card is missing from the frames")
     if not card.get("whoosh_audible"):
         out.append("the end card's whoosh is not audible in the file")
     return out

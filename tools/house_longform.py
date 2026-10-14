@@ -19,10 +19,12 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import cv2
@@ -32,6 +34,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "research/longform_style"))
+import house_joins  # noqa: E402
 import house_trim  # noqa: E402
 import tilecache  # noqa: E402
 
@@ -48,6 +51,11 @@ SRC = ROOT / PLAN["source"]
 OFFSET = float(PLAN["offset"])
 WORDS = json.load(open(ROOT / PLAN["speakers_words"]))
 SCR = Path(ARGS.plan).resolve().parent                   # the case's house/ folder: every intermediate lives here
+# Intermediate encodes on the GPU (Nathan 2026-10-12: "switch whatever can go to the gpu"). h264_nvenc constqp 12 vs
+# libx264 veryfast crf 10 on 20 s of the knife case at 1080p: same size (9 MB), SSIM 0.9942 vs 0.9940. The delivered
+# file is still re-encoded by x264 in tools/house_arc.py. BOYD_NVENC=0 restores x264 here.
+VENC = (["-c:v", "libx264", "-preset", "veryfast", "-crf", "10"] if os.environ.get("BOYD_NVENC", "1") == "0"
+        else ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "constqp", "-qp", "12"])
 W, H, FPS, SR = 1920, 1080, 30, 48000
 SW, SH = 1280, 720
 TILE = {k: tuple(v) for k, v in PLAN["tiles"].items()}   # x, y, w, h in the 1280 frame, crop on each person
@@ -60,8 +68,14 @@ COLD = tuple(PLAN["cold_open"])
 # video: his "I'm explaining my situation" cut off straight into Boyd's "it appears to me you do have anger issues").
 # "cold_open" stays the first piece so older readers keep working.
 COLD_PARTS = [tuple(x) for x in (PLAN.get("cold_open_parts") or [PLAN["cold_open"]])]
+# plan "cold_open_clip": a finished cold-open video (path relative to the plan's folder) that replaces the cut-from-body
+# cold open, e.g. the narrated open built for the poll-worker case (narrated_open/build_open.py, 2026-10-05)
+COLD_CLIP = (Path(ARGS.plan).resolve().parent / PLAN["cold_open_clip"]) if PLAN.get("cold_open_clip") else None
 WORDS_FILE, TRACK_FILE = SCR / "words_large.json", SCR / "track.npz"
 INTRO = SCR / "casefile_intro.mp4"
+INTRO_ENABLED = not bool(PLAN.get("opening"))
+if (PLAN.get("opening") or {}).get("mode") == "narrated":
+    COLD_CLIP = SCR / "narrated_open" / "opening_landscape.mp4"
 
 GROUND, INK, ACCENT, MUTED = (0x15, 0x18, 0x1D), (0xF2, 0xEE, 0xE3), (0xD4, 0x2B, 0x2B), (0xA8, 0xA4, 0x9C)
 MARKER = (255, 222, 60)
@@ -104,6 +118,16 @@ BOTH_MANUAL = [tuple(x[:2]) for x in PLAN.get("two_shots", [])]   # both of them
 # full screen on Boyd whoever speaks (e.g. a lawyer talking off camera while the defendant's crop shows an empty podium)
 BOYD_HOLD = [tuple(x[:2]) for x in PLAN.get("boyd_shots", [])]
 DEF_OFF = [tuple(x[:2]) for x in PLAN.get("defendant_off", [])]  # measured by prep: the defendant's tile is black
+# Both faces stay on screen (Nathan 2026-10-12: "i dont like how you switch it back and fourth you could do it once if
+# it makes sense but then they should always be in view at the same time"): outside a planned react / boyd_shots span
+# or a measured black tile the shot is the two-shot, not whoever is talking. "shot_default": "speaker" restores the
+# old speaker-following cut for a plan that wants it.
+SHOT_DEFAULT = PLAN.get("shot_default", "both")
+# Which side each person sits on in the two-shot (Nathan 2026-10-12: "when judge boyds camera is facing the other way
+# then put her on the other side"): "sides" {"left": who, "right": who}, measured per hearing by tools/house_facing.py
+# so Boyd looks toward the defendant. No "sides": defendant LEFT, Boyd RIGHT (the house default).
+SIDES = PLAN.get("sides") or {"left": "defendant", "right": "boyd"}
+LEFT_WHO, RIGHT_WHO = SIDES["left"], SIDES["right"]
 MIN_SHOT = 3.0
 # push-ins: "pushes" [[a, b, why], ...] since 2026-10-03; a plan from before carries one "push" [a, b]
 PUSHES = [tuple(r[:2]) for r in PLAN.get("pushes", [])] or ([tuple(PLAN["push"][:2])] if PLAN.get("push") else [])
@@ -130,6 +154,46 @@ def plan_stamp():
     return h.hexdigest()
 
 
+def chunk_cache_identity():
+    """Identity of the inputs actually consumed by the video stage, including live tile fallbacks."""
+    import PIL
+    from boydclips.config import load_config
+    from house_chunk_inputs import content_identity
+
+    picture_fix()  # Materialize/reuse the exact picture measurements before taking the identity.
+    required = [Path(ARGS.plan), SRC, ROOT / PLAN["speakers_words"], WORDS_FILE, TRACK_FILE,
+                SCR / "PICTURE.json", Path(HEAD), Path(ARCH), Path(COUR), Path(__file__)]
+    # Include loaded local dependencies (picture/trim/layout helpers and their dependencies),
+    # not an unrelated repository-wide Git revision. Code edits invalidate old pixels.
+    for module in list(sys.modules.values()):
+        name = getattr(module, "__file__", None)
+        if name:
+            path = Path(name).resolve()
+            if path.is_relative_to(ROOT) and path.suffix == ".py":
+                required.append(path)
+    for exe in ("ffmpeg",):
+        resolved = shutil.which(exe)
+        if not resolved:
+            raise FileNotFoundError(exe)
+        required.append(Path(resolved))
+    # the RENDERED body (cold_open_omit span still in, SEGS_R): the chunks render that and the finish cuts the span
+    # (knife dxpgWApXbzs 2026-10-12: frames = NF of the final body made the chunks stop 6.5 s short of the end)
+    src_r = _frames(SEGS_R)[0]
+    frames = sorted({int(round((float(t) - OFFSET) * tilecache.FPS)) for t in src_r})
+    optional = [SCR / "PREP.json"]
+    for who, rect in TILE.items():
+        directory = tilecache.cache_dir(SRC, who, rect)
+        optional.extend(directory / f"{frame:06d}.jpg" for frame in frames)
+    cfg = load_config()
+    settings = {"encoder": VENC, "size": [W, H], "fps": FPS, "source_size": [SW, SH],
+                "picture": cfg.get("output.longform.picture"), "short": cfg.get("output.short"),
+                "tilecache_root": str(tilecache.ROOT.resolve()), "tilecache_quality": tilecache.QUALITY,
+                "mutes": MUTES, "python": sys.version, "numpy": np.__version__,
+                "opencv": cv2.__version__, "pillow": PIL.__version__}
+    stamp = content_identity(required, optional, settings, SCR / ".chunk-input-hashes.json")
+    return {"identity": stamp, "fps": FPS, "frames": len(src_r), "width": W, "height": H, "qc_required": True}
+
+
 # the transcript is the edit: silence trims, shots, captions and report pages are all built from it. A missing
 # words_large.json used to be read as "no words" and rendered a 230 s cut of a 562 s case with 17 caption lines
 # (2026-09-30); `house_prep.py --force words` moves the old file aside before a 7.5-minute run, so an interrupted
@@ -145,6 +209,18 @@ if _prep_words is not None and _prep_words.get("ok") is not True:
 twords = json.load(open(WORDS_FILE))
 if not twords:
     sys.exit(f"{WORDS_FILE} holds no words - rerun tools/house_prep.py --force words")
+# SAFETY_RULES R3 (2026-10-12): the scorer's mute spans (<paths.work>/<vid>/scored.json, every case of the stream),
+# each widened to the whole of a word it cuts into, are silenced in the body audio at the finish, and no caption or
+# report-page word is shown from inside them. Before this the house route applied none, and the games long-form
+# (ycXsNBnijBg:2330, rendered 2026-10-10) said a juvenile co-defendant's name aloud. The cold open and the replays
+# are cut from the finished body, so they carry the mute too. A plan without spans renders exactly as before.
+sys.path.insert(0, str(ROOT / "src"))
+from boydclips.house import in_mute, mute_spans_for_edit, scored_mute_spans  # noqa: E402
+try:
+    MUTES = mute_spans_for_edit(scored_mute_spans(PLAN.get("case")), twords, PLAN["edit"], PLAN.get("cuts", []),
+                                PLAN.get("cold_open_omit"))
+except (OSError, ValueError) as exc:
+    sys.exit(f"mutes: {exc} - nothing renders without the scorer's mute spans")
 lab = [x for x in WORDS if x["label"] in TILE]
 
 
@@ -156,7 +232,7 @@ def label_at(t):
 # caption corrections (house_plan + the caption read-through): each replaces the words heard in [a, b) with what was
 # said. Nathan 2026-09-29: "you literally know the context you can put 2 and 2 together".
 LINE_FIX = [tuple(x) for x in PLAN.get("caption_fixes", [])]
-twords = [x for x in twords if "[" not in x["w"]]
+twords = house_trim.drop_bracket_words(twords)            # placeholders out; a title before "[name]" too
 # join tokens whisper splits: "ma 'am", "15 -year -old", "anti -theft"
 _j = []
 for x in twords:
@@ -168,7 +244,7 @@ twords = _j
 for a, b, text in LINE_FIX:
     heard = [x for x in twords if a <= x["t"] < b]
     twords = [x for x in twords if not a <= x["t"] < b]
-    ws = text.split()
+    ws = house_trim.strip_name_placeholders(text).split()    # a fix's "[name]" is left out like a heard name
     if len(ws) == len(heard):
         # one corrected word per heard word: keep the real timing. Spread evenly, the poll-worker fix put "it doesn't"
         # on screen while he was still saying "situation" (2026-10-05)
@@ -180,11 +256,7 @@ for a, b, text in LINE_FIX:
 twords.sort(key=lambda x: x["t"])
 # names of the defendant and of third parties never appear in caption text (audio is untouched)
 NAMES = dict(PLAN.get("names_masked", {}))                # names never shown in caption text; audio untouched
-for x in twords:
-    core = x["w"].strip(".,?!")
-    if core in NAMES:
-        x["w"] = (NAMES[core] + x["w"][len(core):]) if NAMES[core] else ""
-twords = [x for x in twords if x["w"]]
+twords = house_trim.drop_masked(twords, NAMES)              # masked names are left out (Nathan 2026-10-12)
 WORD_FIX = {**house_trim.WORD_FIXES, **PLAN.get("word_fixes", {})}
 for x in twords:
     x["w"] = WORD_FIX.get(x["w"], x["w"])
@@ -194,23 +266,82 @@ for x in twords:
 # segments: the whole case, cut only inside long silences and the plan's optional "cuts" (tools/house_trim.py;
 # tools/house_plan.py mirrors it). With the plan's "trim_edge_db" each cut edge also moves out of speech the
 # transcript missed or timed early.
-CUTS = PLAN.get("cuts", [])
-twords = house_trim.cut_words(twords, CUTS)
-ew = [x for x in twords if E0 <= x["t"] < E1]
-if not ew:
-    sys.exit(f"no transcript words inside the edit {PLAN['edit']} ({WORDS_FILE}) - check the plan's edit and the "
-             "words file")
-SEGS = house_trim.segments(twords, E0, E1, GAP, KEEP)
-if PLAN.get("trim_edge_db") is not None:
-    SEGS = house_trim.widen(SEGS, house_trim.loudness(SRC, OFFSET, S0, S1), S0, float(PLAN["trim_edge_db"]))
-SEGS = house_trim.clip_cuts(SEGS, CUTS)
-SRC_T = []
-for a_, b_ in SEGS:
-    SRC_T += [a_ + i / FPS for i in range(int(round((b_ - a_) * FPS)))]
-SRC_T = np.array(SRC_T)
-NF = len(SRC_T)
-DUR = NF / FPS
-OUT_A = np.cumsum([0] + [int(round((b_ - a_) * FPS)) for a_, b_ in SEGS])[:-1] / FPS
+CUTS_ALL = PLAN.get("cuts", [])
+# plan "cold_open_omit" [a, b] (Nathan 2026-10-10: the cold-open line is not replayed in the body): the span is in
+# CUTS_ALL, but the cold open itself is cut out of the finished body, so the video/layers/finish stages render with the
+# span still in (CUTS) and the finish cuts it out of the body after the cold open is taken (cut_omit_from_body). The
+# plan/captions/timeline stages work on the final body (the cut included). Plans without it behave as before.
+OMIT = [float(v_) for v_ in PLAN["cold_open_omit"][:2]] if PLAN.get("cold_open_omit") else None
+
+
+def _with_omit(cuts, om):
+    """cuts that cover the span om. The renderer's contract is that the omitted span is one of the plan's cuts; a
+    plan whose cuts were edited by hand after the cold_open_omit was stamped (games revise, 2026-10-10) can lack it,
+    and the finish then found nothing to cut ('removes nothing from the body') after the whole body was rendered.
+    Cuts overlapping the span merge with it, as tools/house_plan.py does."""
+    if any(c_[0] <= om[0] and c_[1] >= om[1] for c_ in cuts):
+        return cuts
+    hit = [c_ for c_ in cuts if c_[0] < om[1] and c_[1] > om[0]]
+    keep = [c_ for c_ in cuts if c_ not in hit]
+    a_, b_ = min([om[0]] + [c_[0] for c_ in hit]), max([om[1]] + [c_[1] for c_ in hit])
+    return sorted(keep + [[a_, b_, "cold open not replayed (cold_open_omit)"]], key=lambda c_: c_[0])
+
+
+if OMIT:
+    CUTS_ALL = _with_omit(CUTS_ALL, OMIT)
+TWORDS_ALL = twords
+
+
+def _carve(cuts, om):
+    """cuts with the span om taken out of them (a cut around it keeps its two ends)."""
+    out = []
+    for c_ in cuts:
+        if c_[1] <= om[0] or c_[0] >= om[1]:
+            out.append(c_)
+            continue
+        if c_[0] < om[0]:
+            out.append([c_[0], om[0]] + list(c_[2:]))
+        if c_[1] > om[1]:
+            out.append([om[1], c_[1]] + list(c_[2:]))
+    return out
+
+
+def _timeline(cuts):
+    """(words, kept segments) with these cuts: silence trims, then the plan's cuts (tools/house_trim.py)."""
+    tw = house_trim.cut_words(TWORDS_ALL, cuts)
+    if not [x for x in tw if E0 <= x["t"] < E1]:
+        sys.exit(f"no transcript words inside the edit {PLAN['edit']} ({WORDS_FILE}) - check the plan's edit and the "
+                 "words file")
+    sg = house_trim.segments(tw, E0, E1, GAP, KEEP)
+    if PLAN.get("trim_edge_db") is not None:
+        sg = house_trim.widen(sg, house_trim.loudness(SRC, OFFSET, S0, S1), S0, float(PLAN["trim_edge_db"]))
+    return tw, house_trim.clip_cuts(sg, cuts)
+
+
+def _frames(segs):
+    st = []
+    for a_, b_ in segs:
+        st += [a_ + i / FPS for i in range(int(round((b_ - a_) * FPS)))]
+    st = np.array(st)
+    return st, len(st), len(st) / FPS, np.cumsum([0] + [int(round((b_ - a_) * FPS)) for a_, b_ in segs])[:-1] / FPS
+
+
+FINAL_TL = bool(OMIT) and ARGS.stage in ("plan", "captions", "timeline")
+CUTS = _carve(CUTS_ALL, OMIT) if OMIT and not FINAL_TL else CUTS_ALL
+twords, SEGS = _timeline(CUTS)
+SRC_T, NF, DUR, OUT_A = _frames(SEGS)
+# the body as rendered (cold span still in), for taking the cold open from it
+SEGS_R, OUT_A_R, DUR_R = (SEGS, OUT_A, DUR) if not FINAL_TL else (lambda sg: (sg, _frames(sg)[3], _frames(sg)[2]))(
+    _timeline(_carve(CUTS_ALL, OMIT))[1] if OMIT else SEGS)
+
+
+def out_of_r(s):
+    for (a_, b_), oa in zip(SEGS_R, OUT_A_R):
+        if s < a_:
+            return oa
+        if s < b_:
+            return oa + s - a_
+    return DUR_R
 
 
 def out_of(s):
@@ -220,6 +351,19 @@ def out_of(s):
         if s < b_:
             return oa + s - a_
     return DUR
+
+
+def body_spans(spans, segs, out_a):
+    """Source-second spans -> seconds of the body made of `segs` (each segment as many frames long as the video
+    stage renders it, out_a its start). A span outside every segment maps to nothing; one across a cut is split."""
+    out = []
+    for (a_, b_), oa in zip(segs, out_a):
+        end = a_ + int(round((b_ - a_) * FPS)) / FPS
+        for ma, mb in spans:
+            lo, hi = max(ma, a_), min(mb, end)
+            if hi > lo:
+                out.append((round(float(oa + lo - a_), 3), round(float(oa + hi - a_), 3)))
+    return sorted(out)
 
 
 def in_report(s, pad=0.0):
@@ -270,6 +414,8 @@ def base_state(s, last):
         return "both"
     if any(a <= s < b for a, b in BOYD_HOLD):
         return "boyd"
+    if SHOT_DEFAULT == "both" and s < LEAVES:               # both in view, whoever talks (Nathan 2026-10-12)
+        return "both"
     near = [x for x in twords if x["t"] - 0.15 <= s <= x["e"] + 0.35 and x["label"] in TILE]
     return near[0]["label"] if near else last
 
@@ -326,9 +472,9 @@ for n in [n for n in range(1, NF) if shot[n] != shot[n - 1]]:     # changes land
             new_shot[k] = shot[n - 1] if m > n else shot[n]
 shot = new_shot
 
-# split position = left edge of Boyd's panel: 0 = all Boyd, W = all him, W/2 = two-shot (him left, Boyd right).
-# Slides only into / out of the two-shot.
-TARGET = {"boyd": 0.0, "defendant": float(W), "both": W / 2}
+# split position = left edge of the right-hand panel: 0 = all RIGHT_WHO, W = all LEFT_WHO, W/2 = two-shot (sides
+# from the plan; by default him left, Boyd right). Slides only into / out of the two-shot.
+TARGET = {RIGHT_WHO: 0.0, LEFT_WHO: float(W), "both": W / 2}
 XS = np.array([TARGET[w_] for w_ in shot])
 for n in [n for n in range(1, NF) if shot[n] != shot[n - 1]]:
     if "both" in (shot[n], shot[n - 1]):
@@ -380,23 +526,35 @@ TITLES = ("mr.", "mrs.", "ms.", "dr.")                     # "Mr." never ends a 
 # them so it" over "So it appears to me you do have anger issues"). The word under the cut starts the new line.
 COLD_CUTS = sorted({v_ for part in COLD_PARTS for v_ in part})    # where each piece starts and where it ends
 sents, cur = [], []
-for x in [x for x in twords if E0 <= x["t"] < E1]:
+# SAFETY_RULES R3: no word from inside a mute span, and no line runs across one or stays up into it (the caption is
+# blank while the audio is silent)
+for x in [x for x in twords if E0 <= x["t"] < E1 and not in_mute(x, MUTES)]:
     gap = x["t"] - cur[-1]["e"] if cur else 0
     title = bool(cur) and cur[-1]["w"].lower() in TITLES
     at_cut = bool(cur) and any(cur[-1]["e"] <= c_ < x["e"] for c_ in COLD_CUTS)
-    if cur and (gap > 1.5 or at_cut or (cur[-1]["w"][-1:] in ".?!" and not title)
+    at_mute = bool(cur) and any(cur[-1]["e"] <= ma and mb <= x["t"] for ma, mb in MUTES)
+    if cur and (gap > 1.5 or at_cut or at_mute or (cur[-1]["w"][-1:] in ".?!" and not title)
                 or (x["label"] != cur[-1]["label"] and gap > 0.3 and not title)):
         sents.append(cur)
         cur = []
     cur.append(x)
 if cur:
     sents.append(cur)
+# ... and a line whose first word is under the END of a cold-open piece starts at that end (2026-10-12): the piece is
+# cut there, so a line shown before the cut put words the cold open never plays on its last frames (the mother long-form
+# scheduled 2026-10-08 showed the next line for the cold open's last 0.2 s). In the body it shows at most one word late.
+# A cold_open_clip is not cut from the body: nothing to clip.
+COLD_ENDS = [] if COLD_CLIP else sorted({b_ for _, b_ in COLD_PARTS})
 subs = []
+SUB_WORD_END = []                                           # each line's last word's end (house_joins.cold_hold)
 for sent in sents:
     sent[0] = dict(sent[0], w=sent[0]["w"][:1].upper() + sent[0]["w"][1:])     # a caption sentence starts capitalised
     for ln in _lines(sent):
         # a line stays up while it is spoken, never much longer (a trimmed pause must not leave it hanging)
-        subs.append((ln[0]["t"], min(ln[-1]["e"] + 0.15, ln[0]["t"] + 1.2 + 0.45 * len(ln)), " ".join(y["w"] for y in ln)))
+        a0_ = max([ln[0]["t"]] + [c_ for c_ in COLD_ENDS if ln[0]["t"] < c_ < ln[-1]["e"]])
+        SUB_WORD_END.append(ln[-1]["e"])
+        subs.append((a0_, min([ln[-1]["e"] + 0.15, ln[0]["t"] + 1.2 + 0.45 * len(ln)]
+                                     + [ma for ma, _ in MUTES if ma >= ln[-1]["e"]]), " ".join(y["w"] for y in ln)))
 subs = [(a_, min(b_, subs[i + 1][0]) if i + 1 < len(subs) else b_, t_) for i, (a_, b_, t_) in enumerate(subs)]
 SUB_Y = 978
 SUB_BAND = (W * 0.08, 925, W * 0.92, 1035)
@@ -432,11 +590,11 @@ def layout(tr, n):
     """[(who, dst_x0, dst_x1, src_x0, zoom)] for frame n."""
     xs = XS[n]
     if xs <= 0.5:
-        return [("boyd", 0, W, 0, zoom_at(n))]
+        return [(RIGHT_WHO, 0, W, 0, zoom_at(n))]
     if xs >= W - 0.5:
-        return [("defendant", 0, W, 0, zoom_at(n))]
+        return [(LEFT_WHO, 0, W, 0, zoom_at(n))]
     out = []
-    for who, d0, d1 in (("defendant", 0, xs), ("boyd", xs, W)):   # Nathan: Boyd on the right
+    for who, d0, d1 in ((LEFT_WHO, 0, xs), (RIGHT_WHO, xs, W)):   # sides measured per hearing (house_facing.py)
         pw = d1 - d0
         fx = panel_x0(tr, who, n)
         sx = min(max(0.0, fx - pw / 2), W - pw)
@@ -509,7 +667,7 @@ def bracket_box(tr, who, n):
 
 
 def visible(who, n):
-    return who is None or (XS[n] > 0.5 if who == "defendant" else XS[n] < W - 0.5)
+    return who is None or (XS[n] > 0.5 if who == LEFT_WHO else XS[n] < W - 0.5)
 
 
 # ---------------- sizes ----------------
@@ -531,7 +689,7 @@ LINE_DY = 60
 def report_words(spans):
     out = []
     for a, b in spans:
-        part = [dict(x) for x in twords if a <= x["t"] < b]
+        part = [dict(x) for x in twords if a <= x["t"] < b and not in_mute(x, MUTES)]   # R3: no muted word on a page
         if out and part:
             out[-1]["w"] = out[-1]["w"].rstrip(".,") + ","
             part[0]["w"] = part[0]["w"][0].lower() + part[0]["w"][1:]
@@ -699,8 +857,8 @@ def resolve_overlays(tr):
                   ok = ok and not inter(r, WM_RECT, 24)
                   # nothing may straddle the two-shot divider (or sit on it while it slides)
                   ok = ok and not any(0.5 < XS[n] < W - 0.5 and r[0] - 24 < XS[n] < r[2] + 24 for n in range(n0, n1))
-                  # a person's tag or label stays on their own side of a two-shot (defendant left, Boyd right)
-                  ok = ok and not (who and any(0.5 < XS[n] < W - 0.5 and ((r[0] + r[2]) / 2 < XS[n]) != (who == "defendant")
+                  # a person's tag or label stays on their own side of a two-shot (the plan's sides)
+                  ok = ok and not (who and any(0.5 < XS[n] < W - 0.5 and ((r[0] + r[2]) / 2 < XS[n]) != (who == LEFT_WHO)
                                                for n in range(n0, n1)))
                   ok = ok and not any(inter(r, hb, 28) for n in frames for _, hb, _ in hs[n])
                   if kind == "brackets":
@@ -746,15 +904,109 @@ NAT_SAT = (1.05 * np.eye(3) - 0.05 / 3).astype(np.float32)     # +5% saturation,
 
 
 def grade(img, n):
+    # Nathan 2026-10-12: "make the lighting better in the long forms like you do with the short videos" - by default
+    # the Short's common grade (src/boydclips/house_grade.py) after the per-camera roll-off; picture.grade: natural
+    # keeps the NAT look above.
+    m = picture_fix()["grade"]
+    if m is not None:
+        return Image.fromarray(picture_fix()["apply"](np.asarray(img.convert("RGB")), m)).convert("RGBA")
     a = cv2.transform(cv2.LUT(np.asarray(img.convert("RGB")), NAT_LUT).astype(np.float32), NAT_SAT)
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+# Per-camera picture fixes (Nathan 2026-10-05, "A: tame the hot spots"; the Short does the same in ffmpeg):
+# each camera's measured highlight roll-off (src/boydclips/highlights.py) and Zoom's name label hidden
+# (src/boydclips/zoom_label.py), applied to every tile image, cached or live, before grade(). Measured once per
+# case on frames of the edit span and kept in <house>/PICTURE.json (the parallel chunk renderers share it).
+# Config: output.longform.picture {highlights: {...}, hide_zoom_labels}. The full-court-camera shot is untouched.
+_PIC = None
+
+
+def _nat_tile_ceiling(final):
+    """The tile ceiling that grade()'s NAT_LUT lifts to `final` (it brightens the top: 0.94 -> 0.965)."""
+    xs = np.linspace(0.5, 1.0, 501)
+    n = np.clip((xs - 0.03) / 0.95, 0, 1)
+    f = n * 0.8 + n * n * (3 - 2 * n) * 0.2
+    ok = xs[f <= final]
+    return float(ok.max()) if ok.size else final
+
+
+def picture_fix():
+    global _PIC
+    if _PIC is not None:
+        return _PIC
+    import os
+    sys.path.insert(0, str(ROOT / "src"))
+    from boydclips import highlights as hl, zoom_label as zl, house_grade as hg
+    from boydclips.config import load_config
+    pcfg = (load_config().get("output.longform") or {}).get("picture") or {}
+    hcfg = hl.cfg_of(pcfg.get("highlights"))
+    hide = bool(pcfg.get("hide_zoom_labels", False))
+    # picture.grade: short (default) = the Short's common eq on the assembled frame, so each tile's roll-off is
+    # pre-inverted through its contrast like the Short's; natural = the 2026-09-30 NAT look (NAT_LUT ceiling)
+    gmode = str(pcfg.get("grade", "short")).lower()
+    geq = hg.short_common_grade(load_config().get("output.short")) if gmode == "short" else ""
+    if gmode == "short":
+        hcfg = {**hcfg, "post_contrast": hg.eq_of(geq)["contrast"]}
+    try:
+        zoom = json.load(open(SCR / "PREP.json", encoding="utf-8"))["steps"]["tiles"]["zoom_tiles"]
+    except (OSError, ValueError, KeyError, TypeError):
+        zoom = None
+    key = {"source": str(PLAN["source"]), "offset": OFFSET, "edit": [E0, E1], "tiles": PLAN["tiles"],
+           "zoom_tiles": zoom, "highlights": hcfg, "hide_zoom_labels": hide, "v": 1}
+    if gmode == "short":                                    # a record measured for the NAT look is re-measured
+        key["grade"] = geq
+    path = SCR / "PICTURE.json"
+    rec = None
+    try:
+        old = json.load(open(path, encoding="utf-8"))
+        rec = old if old.get("key") == json.loads(json.dumps(key)) else None
+    except (OSError, ValueError):
+        pass
+    if rec is None:
+        rec = {"key": key, "highlights": {}, "zoom_labels": []}
+        if hcfg["enabled"] or hide:
+            times = hl.sample_times([(E0 - OFFSET, E1 - OFFSET)], int(hcfg["samples"]))
+            frames = hl.sample_frames(SRC, times, (SW, SH))
+            rec["sample_times_s"] = times
+            if hcfg["enabled"]:
+                if gmode != "short":                        # short: plan_tile pre-inverts through post_contrast
+                    hcfg = {**hcfg, "tile_ceiling": _nat_tile_ceiling(float(hcfg["ceiling"]))}
+                for who, r in TILE.items():
+                    rec["highlights"][who] = hl.public(hl.plan_tile(frames, r, hcfg))
+            if zoom:                                        # labels live at the Zoom tile's corner, not the crop's
+                rec["zoom_labels"] = zl.detect(frames, [zoom[k] for k in sorted(zoom)], enabled=hide)
+            else:
+                rec["zoom_labels"] = [{"found": False, "hide": False, "reason": "no Zoom tiles in PREP.json"}]
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+        os.replace(tmp, path)
+    luts = {}
+    for who, h_ in rec["highlights"].items():
+        if h_.get("filter"):
+            luts[who] = hl.luts(h_["knee"], h_["ceiling"], h_["warm"]).T.reshape(256, 1, 3).copy()
+    _PIC = {"luts": luts, "boxes": zl.boxes_of(rec["zoom_labels"]), "hide_mapped": zl.hide_mapped,
+            "grade": hg.affine(**hg.eq_of(geq)) if gmode == "short" else None, "apply": hg.apply}
+    return _PIC
+
+
+def fix_tile(img, who, crop):
+    """picture_fix() on one tile image showing source rect `crop` = (cx, cy, cw, ch)."""
+    pic = picture_fix()
+    if who not in pic["luts"] and not pic["boxes"]:
+        return img
+    a = np.asarray(img.convert("RGB"))
+    if who in pic["luts"]:
+        a = cv2.LUT(a, pic["luts"][who])
+    a = pic["hide_mapped"](a, pic["boxes"], crop)
+    return Image.fromarray(np.ascontiguousarray(a)).convert("RGBA")
 
 
 def tile(frame, who, z=1.0, s=None):
     if s is not None and z == 1.0:
         hit = tilecache.get(SRC, OFFSET, who, TILE[who], s)   # cleaned + upscaled once, see tilecache.py
         if hit is not None:
-            return hit
+            return fix_tile(hit, who, TILE[who])
     x, y, w, h = TILE[who]
     cw, ch = w / z, h / z
     cx, cy = x + (w - cw) / 2, y + (h - ch) * 0.4
@@ -762,7 +1014,7 @@ def tile(frame, who, z=1.0, s=None):
     small = cv2.fastNlMeansDenoisingColored(small, None, 3, 3, 5, 13)
     img = Image.fromarray(small).resize((W, H), Image.LANCZOS,
                                         box=(cx - int(cx), cy - int(cy), cx - int(cx) + cw, cy - int(cy) + ch))
-    return img.filter(ImageFilter.UnsharpMask(1.6, 80, 3)).convert("RGBA")
+    return fix_tile(img.filter(ImageFilter.UnsharpMask(1.6, 80, 3)).convert("RGBA"), who, (cx, cy, cw, ch))
 
 
 def compose(frame, tr, n):
@@ -961,9 +1213,40 @@ if ARGS.stage == "plan":
             runs.append([w_, n, n])
         else:
             runs[-1][2] = n
-    print(f"{DUR:.1f} s, {len(SEGS)} segments, {len(runs)} shots, two-shots: {sum(r[0] == 'both' for r in runs)}")
+    # the duration on this line is what run_chunks splits into chunks, so it is the RENDERED body (cold span still in,
+    # DUR_R), not the final one: with cold_open_omit the final body is shorter and the chunks would stop short of the
+    # end of the video, and the finish then cut the omit span from a body that already lacked its last seconds
+    print(f"{DUR_R:.1f} s, {len(SEGS)} segments, {len(runs)} shots, two-shots: {sum(r[0] == 'both' for r in runs)}")
     for r in runs:
         print(f"  {r[0]:9s} {r[1] / FPS:6.1f}s  {(r[2] - r[1] + 1) / FPS:5.1f}s  src {SRC_T[r[1]]:.1f}")
+    if MUTES:
+        print(f"mutes (SAFETY_RULES R3): source {[list(m) for m in MUTES]} -> rendered body (s) "
+              f"{[list(m) for m in body_spans(MUTES, SEGS_R, OUT_A_R)]}")
+    print("cold open pieces in the rendered body (s):", [(round(out_of_r(a_), 2), round(out_of_r(b_), 2)) for a_, b_ in COLD_PARTS],
+          f"| rendered body {DUR_R:.2f} s, final body {DUR:.2f} s")
+    _scta = PLAN.get("subscribe_cta") or {}
+    if _scta.get("enabled", False):
+        # the same test the finish applies, here so `house --stage check` refuses a bad beat BEFORE the whole body
+        # renders (knife dxpgWApXbzs 2026-10-12: 5283.0 sat in a trimmed silence; found only after a 25-min render)
+        from house_subscribe import placement as _sub_check
+        _sa = float(_scta["source_at"])
+        if not any(a <= _sa < b for a, b in SEGS):
+            sys.exit(f"subscribe_cta source_at {_sa} is not in the kept body (a cut or a trimmed silence) - "
+                     "pick a time inside kept speech")
+        _g = [(out_of(a), out_of(b)) for a, b in COLD_PARTS + REPLAYS]
+        _g += [(o["n0"] / FPS, o["n1"] / FPS) for o in PLACED]
+        _g += [(out_of(a), out_of(b)) for a, b, *_ in REPORT]
+        _sub_check({**_scta, "at_s": out_of(_sa), "protected_spans": list(_scta.get("protected_spans", [])) + _g},
+                   DUR, (W, H))
+        print(f"subscribe_cta at body {out_of(_sa):.1f} s of {DUR:.1f} s")
+    if os.environ.get("BOYD_CHUNK_IDENTITY") == "1":
+        # Only the chunk orchestrator needs the potentially large cache inventory.
+        # Ordinary planning/checks keep their existing lightweight plan stage.
+        try:
+            print("CHUNK_CACHE_V1 " + json.dumps(chunk_cache_identity(), sort_keys=True))
+        except (OSError, ValueError, TypeError) as exc:
+            # A missing cache prerequisite cannot grant reuse. Legacy rendering remains available.
+            print(f"chunk reuse unavailable: {exc}", file=sys.stderr)
     sys.exit()
 
 if ARGS.stage == "video":
@@ -972,9 +1255,10 @@ if ARGS.stage == "video":
                             "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     dec_t = SRC_T[r0] - 1 / FPS
     enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", "-threads", "4",
+                            "-r", str(FPS), "-i", "-", *VENC, "-pix_fmt", "yuv420p", "-threads", "4",
                             str(SCR / ARGS.out)], stdin=subprocess.PIPE)
     qc, frame = [], None
+    video_started = time.monotonic()
     for n in range(r0, r1):
         s = SRC_T[n]
         while dec_t < s - 0.5 / FPS or frame is None:
@@ -1019,6 +1303,11 @@ if ARGS.stage == "video":
             if nm not in ("page", "subs", "brk", "wm", "divider") and (r[0] < SAFE - 1 or r[1] < SAFE - 1 or r[2] > W - SAFE + 1):
                 qc.append((n, nm, "outside safe area"))
         enc.stdin.write(fr.convert("RGB").tobytes())
+        if (n - r0 + 1) % (FPS * 10) == 0:
+            count = n - r0 + 1
+            elapsed = time.monotonic() - video_started
+            print(f"progress video {ARGS.out}: {count}/{r1-r0} frames, "
+                  f"{count / max(elapsed, .001):.1f} fps, source {s:.2f}", flush=True)
     enc.stdin.close()
     rc = enc.wait()
     dec.kill()
@@ -1083,6 +1372,8 @@ def write_ass(path):
 
 
 if ARGS.stage == "captions":
+    if MUTES:
+        print(f"mutes (SAFETY_RULES R3): no caption inside body (s) {[list(m) for m in body_spans(MUTES, SEGS, OUT_A)]}")
     print("caption lines:", write_ass(SCR / "body.ass"))
     sys.exit()
 
@@ -1152,7 +1443,7 @@ def body_with_replays(src: Path, dst: Path) -> float:
     pieces.append(k)
     graph.append("".join(f"[pv{i}][pa{i}]" for i in pieces) + f"concat=n={len(pieces)}:v=1:a=1[v][a]")
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-filter_complex", ";".join(graph),
-                    "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+                    "-map", "[v]", "-map", "[a]", *VENC,
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "384k", str(dst)], check=True, cwd=str(SCR))
     want = DUR + sum(x[4] for x in ins)
     got = _media_dur(dst)
@@ -1165,11 +1456,27 @@ def write_timeline(final: Path, sting: Path) -> Path:
     """<final>.timeline.json: where each part sits in the finished video and, for the body, which source second
     each body second shows - so the watch-back (tools/house_watch.py) can say what a frame is and send notes back to
     the plan in source seconds. Measured from the files that went into the final concat."""
-    cold = sum(out_of(b_) - out_of(a_) for a_, b_ in COLD_PARTS)
+    if COLD_CLIP:
+        cold = _media_dur(COLD_CLIP)
+    elif len(COLD_PARTS) > 1 and (SCR / "cold_open.mkv").is_file():
+        # the spliced cold open as the finish concatenated it: its pieces are cut on frames, and the games file is
+        # 10.333 s where the plan's pieces add up to 10.25 s, which put every body time 0.08 s early (2026-10-12)
+        cold = _media_dur(SCR / "cold_open.mkv")
+    else:
+        cold = sum(out_of_r(b_) - out_of_r(a_) for a_, b_ in COLD_PARTS)
     sting_s = _media_dur(sting)
-    intro_s = _media_dur(SCR / "casefile_intro.mp4") / INTRO_SPEED   # the finish plays the intro at INTRO_SPEED
+    intro_s = (_media_dur(SCR / "casefile_intro.mp4") / INTRO_SPEED if INTRO_ENABLED else 0.)   # the finish plays the intro at INTRO_SPEED
     total = _media_dur(final)
     b0 = cold + sting_s + intro_s
+    # the flow joins (tools/house_joins.py) overlap the parts: the spans and the body's start (its t = 0, under the
+    # card) come from the marks the finish recorded next to the file; without them the parts were concatenated
+    try:
+        _jr = json.load(open(final.with_name(final.name + ".joins.json")))
+    except (OSError, ValueError):
+        _jr = {}
+    J = _jr.get("marks") if isinstance(_jr, dict) and _jr.get("mode") == "flow" else None
+    if J:
+        b0 = J["body_start"]
     # the parts must add up to the file: a video rendered from another version of the plan (another cold open,
     # body length or intro) does not, and its timeline would point every note at the wrong second (audit 2026-10-03)
     ins = replay_inserts()
@@ -1186,10 +1493,14 @@ def write_timeline(final: Path, sting: Path) -> Path:
             runs.append([w_, n, n])
         else:
             runs[-1][2] = n
-    rec = {"final": str(final), "plan_sha256": plan_stamp(), "total_s": round(total, 3),
-           "parts": {"cold_open": [0.0, round(cold, 3)], "sting": [round(cold, 3), round(cold + sting_s, 3)],
-                     "intro": [round(cold + sting_s, 3), round(b0, 3)], "body": [round(b0, 3), round(b0 + body_s, 3)],
-                     "outro": [round(b0 + body_s, 3), round(total, 3)]},
+    parts_ = {"cold_open": [0.0, round(cold, 3)], "sting": [round(cold, 3), round(cold + sting_s, 3)],
+              "intro": [round(cold + sting_s, 3), round(b0, 3)], "body": [round(b0, 3), round(b0 + body_s, 3)],
+              "outro": [round(b0 + body_s, 3), round(total, 3)]}
+    if J:
+        parts_.update({k: v for k, v in house_joins.parts(J).items() if k in ("cold_open", "sting", "intro")})
+    rec = {"final": str(final), "plan_sha256": plan_stamp(), "total_s": round(total, 3), "parts": parts_,
+           "joins": {"mode": "flow", "marks": {k: round(v, 3) for k, v in J.items() if isinstance(v, float)}}
+           if J else {"mode": "concat"},
            "cold_open_src": list(COLD) if len(COLD_PARTS) == 1 else [list(x) for x in COLD_PARTS],
            # body second -> source second, every half second of the body (replays are listed in "inserts")
            "body_src": [[round(shifted(i / FPS), 2), round(float(SRC_T[i]), 2)] for i in range(0, NF, FPS // 2)],
@@ -1197,11 +1508,38 @@ def write_timeline(final: Path, sting: Path) -> Path:
                      for r in runs],
            # [video start, video end, source a, source b, "replay"]: the rewind + the moment again
            "inserts": []}
+    # SAFETY_RULES R3: where each silenced span sits in the finished video - in the body, in the cold open (cut from
+    # the rendered body) and in each replay's rewind and repeat - so a check can measure it there
+    mb_ = body_spans(MUTES, SEGS, OUT_A)
+    hits = []
+    for oa, ob in mb_:
+        edges = [oa] + sorted(x[0] for x in ins if oa < x[0] < ob) + [ob]
+        hits += [(b0 + shifted(p), b0 + shifted(p) + (q - p)) for p, q in zip(edges, edges[1:])]
+    if not COLD_CLIP:                                # a cold_open_clip is not cut from the body
+        acc_c = 0.0
+        for pa, pb in [(out_of_r(a_), out_of_r(b_)) for a_, b_ in COLD_PARTS]:
+            for ma, mb in body_spans(MUTES, SEGS_R, OUT_A_R):
+                lo, hi = max(ma, pa), min(mb, pb)
+                if hi > lo:
+                    hits.append((acc_c + lo - pa, acc_c + hi - pa))
+            acc_c += pb - pa
     acc = 0.0
     for x, (ra, rb) in zip(ins, REPLAYS):            # each insert starts after the earlier ones it follows
         st = b0 + x[0] + acc
         rec["inserts"].append([round(st, 3), round(st + x[4], 3), ra, rb, "replay"])
+        r0 = x[2] - x[3] * REWIND_SPEED
+        for ma, mb in mb_:
+            lo, hi = max(ma, r0), min(mb, x[2])          # the rewind plays [r0, yb] backwards at REWIND_SPEED
+            if hi > lo:
+                hits.append((st + (x[2] - hi) / REWIND_SPEED, st + (x[2] - lo) / REWIND_SPEED))
+            lo, hi = max(ma, x[1]), min(mb, x[2])        # then the moment [ya, yb] again
+            if hi > lo:
+                hits.append((st + x[3] + lo - x[1], st + x[3] + hi - x[1]))
         acc += x[4]
+    rec["mutes"] = {"rule": "SAFETY_RULES R3: the scorer's mute_spans, widened to whole words, silenced; no caption "
+                            "or page word from inside them",
+                    "source_s": [list(m) for m in MUTES],
+                    "video_s": [[round(a_, 3), round(b_, 3)] for a_, b_ in sorted(hits)]}
     out = final.with_name(final.name + ".timeline.json")
     out.write_text(json.dumps(rec, indent=1), encoding="utf-8")
     return out
@@ -1245,6 +1583,28 @@ def lufs(x):
     return float(m[-1])
 
 
+# the silence starts MUTE_GUARD_S before a span and ends that much after it, then a MUTE_RAMP_S ramp: the AAC passes
+# (the body, the cold-open cut, the delivery encode) delay and smear each edge by a few ms, and without the guard the
+# games render still peaked at -30 dBFS in the first 10 ms of a span (2026-10-12 measurement)
+MUTE_GUARD_S, MUTE_RAMP_S = 0.025, 0.03
+
+
+def silence(x, spans):
+    """x (mono float at SR) with each (a, b) of its own seconds at zero (SAFETY_RULES R3), widened by MUTE_GUARD_S
+    each side, with a MUTE_RAMP_S ramp just outside so the mute does not click. The spans stay exactly zero."""
+    r = int(SR * MUTE_RAMP_S)
+    for a_, b_ in spans:
+        a_, b_ = a_ - MUTE_GUARD_S, b_ + MUTE_GUARD_S
+        i0, i1 = max(0, int(math.floor(a_ * SR))), min(len(x), int(math.ceil(b_ * SR)))
+        if i1 <= i0:
+            continue
+        lo, hi = max(0, i0 - r), min(len(x), i1 + r)
+        x[lo:i0] *= np.linspace(1, 0, i0 - lo, endpoint=False, dtype=np.float32)
+        x[i1:hi] *= np.linspace(0, 1, hi - i1, endpoint=False, dtype=np.float32)
+        x[i0:i1] = 0
+    return x
+
+
 sys.path.insert(0, str(ROOT / "src"))
 from boydclips.house import brand_assets  # noqa: E402
 
@@ -1255,7 +1615,7 @@ except Exception as exc:  # noqa: BLE001 - any reason the brand is missing stops
 STING = BRAND["sting"]
 if not ARGS.parts:
     sys.exit("finish: no --parts given (run_chunks passes the rendered parts)")
-if not (SCR / "casefile_intro.mp4").is_file():
+if INTRO_ENABLED and not (SCR / "casefile_intro.mp4").is_file():
     sys.exit(f"finish: {SCR / 'casefile_intro.mp4'} is missing - run tools/house_intro.py first")
 try:
     LAY_REC = json.load(open(SCR / "layers.json"))
@@ -1284,8 +1644,26 @@ chain, cur = [], "0:v"
 for k, L_ in enumerate(LAY):
     chain.append(f"[{cur}][{k + 1}:v]overlay=eof_action=pass[o{k}]")
     cur = f"o{k}"
+# Optional single subscribe animation, composited in this existing encode.
+# The editor selects source_at and a face-free position in the plan.
+_sub_cfg = PLAN.get("subscribe_cta")
+if _sub_cfg and _sub_cfg.get("enabled", False):
+    from house_subscribe import placement as _sub_placement, add_to_composition as _sub_comp
+    _source_at = float(_sub_cfg["source_at"])
+    if not any(a <= _source_at < b for a, b in SEGS):
+        sys.exit("subscribe_cta source_at is not in the kept body")
+    _guard = [(out_of(a), out_of(b)) for a, b in COLD_PARTS + REPLAYS]
+    if OMIT:
+        _guard.append((out_of(OMIT[0]), out_of(OMIT[1])))
+    _guard += [(o["n0"] / FPS, o["n1"] / FPS) for o in PLACED]
+    _guard += [(out_of(a), out_of(b)) for a, b, *_ in REPORT]
+    _cfg = {**_sub_cfg, "at_s": out_of(_source_at),
+            "protected_spans": list(_sub_cfg.get("protected_spans", [])) + _guard}
+    _selected = _sub_placement(_cfg, DUR, (W, H))
+    cur = _sub_comp(cmd, chain, cur, len(LAY) + 1,
+                    ROOT / "assets" / "subscribe-bell.mov", _selected)
 chain.append(f"[{cur}]subtitles=body.ass:fontsdir=fonts[vout]")
-cmd += ["-filter_complex", ";".join(chain), "-map", "[vout]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+cmd += ["-filter_complex", ";".join(chain), "-map", "[vout]", *VENC,
         "-pix_fmt", "yuv420p", "full_video.mp4"]
 subprocess.run(cmd, check=True, cwd=str(SCR))
 
@@ -1296,7 +1674,33 @@ for a_, b_ in SEGS:
     x[:f] *= np.linspace(0, 1, f)
     x[-f:] *= np.linspace(1, 0, f)
     parts_.append(x)
-np.concatenate(parts_ + [np.zeros(SR * 3, np.float32)]).tofile(SCR / "full_speech.f32")
+speech_ = np.concatenate(parts_)
+# SAFETY_RULES R3: the mute spans are silenced before any cleanup or levelling sees them (the body as rendered, cold
+# span still in, so the cold open cut from it is muted too), and once more in the final mix below so no effect or
+# filter tail sounds inside them
+MUTE_BODY = body_spans(MUTES, SEGS, OUT_A)
+if MUTE_BODY:
+    speech_ = silence(speech_, MUTE_BODY)
+    print(f"mutes (SAFETY_RULES R3): {len(MUTE_BODY)} span(s) silenced, body s {[list(m) for m in MUTE_BODY]} "
+          f"(source {[list(m) for m in MUTES]})")
+# per-speaker cleanup of the body speech before it is levelled (src/boydclips/audio_clean.py; Nathan 2026-10-05
+# "the audio good when it sucks"): the bad mic's spans are repaired and the speakers evened, kept only when measured
+# better. Speaker spans are the caption words' labels mapped to body time. output.longform.audio_clean in the config.
+try:
+    from boydclips import audio_clean as _ac  # noqa: E402
+    from boydclips.config import load_config as _load_cfg  # noqa: E402
+    _ac_cfg = dict(_load_cfg().get("output.longform.audio_clean") or {})
+except Exception as exc:  # noqa: BLE001 - a missing config means no cleanup, said out loud
+    _ac_cfg = {}
+    print(f"audio clean: config unavailable ({exc}) - skipped")
+if _ac_cfg.get("enabled", False):
+    _spans = _ac.spans_from_words([{"t": out_of(x_["t"]), "e": out_of(x_["e"]), "speaker": x_["label"]}
+                                   for x_ in twords if E0 <= x_["t"] < E1])
+    speech_, _ac_rec = _ac.process(speech_, SR, _spans, {k: v for k, v in _ac_cfg.items() if k != "enabled"})
+    speech_ = np.ascontiguousarray(speech_[:, 0] if speech_.ndim == 2 else speech_, np.float32)
+    json.dump(_ac.summary(_ac_rec), open(SCR / "audio_clean.json", "w"), indent=1, default=str)
+    print(f"audio clean: {'KEPT' if _ac_rec.get('kept') else 'not used'} - {_ac_rec.get('reason')}")
+np.concatenate([speech_, np.zeros(SR * 3, np.float32)]).tofile(SCR / "full_speech.f32")
 mix = np.frombuffer(subprocess.run(
     ["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", str(SCR / "full_speech.f32"),
      "-af", "dynaudnorm=f=200:g=5:p=0.9:m=8,loudnorm=I=-14:TP=-2", "-ar", str(SR), "-f", "f32le", "-"],
@@ -1349,6 +1753,8 @@ for o in PLACED:
 body_lufs = lufs(mix[: int(SR * DUR)])
 mix *= np.float32(10 ** ((-14.0 - body_lufs) / 20))
 print(f"body mix {body_lufs:.1f} LUFS -> -14.0 (gain {-14.0 - body_lufs:+.1f} dB)")
+if MUTE_BODY:
+    mix = silence(mix, MUTE_BODY)
 mix[: int(SR * DUR)].astype(np.float32).tofile(SCR / "full.f32")
 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(SCR / "full_video.mp4"), "-f", "f32le", "-ar", str(SR),
                 # level=disabled: alimiter's default auto-level added +1.5 dB of makeup gain after the -14 LUFS mix
@@ -1356,6 +1762,46 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(SCR / "full_vide
                 "-ac", "1", "-i", str(SCR / "full.f32"), "-af", "alimiter=limit=0.84:level=disabled",
                 "-map", "0:v", "-map", "1:a",
                 "-c:v", "copy", "-c:a", "aac", "-b:a", "384k", "-ac", "2", "-shortest", str(SCR / "full_body.mp4")], check=True)
+
+# cold open pieces in the body as rendered (cold span still in); then, for a plan with cold_open_omit, the span is cut out
+# of the body and the timeline becomes the final body's (Nathan 2026-10-10: the cold-open line is not replayed)
+COLD_BODY = SCR / "full_body.mp4"
+COLD_PIECES = [(out_of_r(a_), out_of_r(b_)) for a_, b_ in COLD_PARTS]
+
+
+def cut_omit_from_body():
+    """full_body.mp4 without the OMIT span (frame-exact video, 25 ms audio fades at the join); SEGS, SRC_T, NF, DUR,
+    OUT_A and the per-frame shot list become the final body's. The untouched body stays as full_body_uncut.mp4."""
+    global COLD_BODY, twords, SEGS, SRC_T, NF, DUR, OUT_A, shot
+    unc = SCR / "full_body_uncut.mp4"
+    shutil.copy2(SCR / "full_body.mp4", unc)
+    COLD_BODY = unc
+    tw_f, segs_f = _timeline(CUTS_ALL)
+    st_f, nf_f, dur_f, oa_f = _frames(segs_f)
+    n_cut = NF - nf_f
+    if n_cut <= 0:
+        sys.exit(f"finish: cold_open_omit {OMIT} removes nothing from the body")
+    fa = int(round(out_of(OMIT[0]) * FPS))
+    fb = fa + n_cut
+    t0, t1 = fa / FPS, fb / FPS
+    fd = 0.025
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(unc), "-filter_complex",
+                    f"[0:v]split[v0][v1];[v0]trim=end_frame={fa},setpts=PTS-STARTPTS[va];"
+                    f"[v1]trim=start_frame={fb},setpts=PTS-STARTPTS[vb];[va][vb]concat=n=2:v=1:a=0[v];"
+                    f"[0:a]asplit[a0][a1];[a0]atrim=end={t0:.4f},asetpts=PTS-STARTPTS,afade=t=out:st={max(0, t0 - fd):.4f}:d={fd}[aa];"
+                    f"[a1]atrim=start={t1:.4f},asetpts=PTS-STARTPTS,afade=t=in:d={fd}[ab];[aa][ab]concat=n=2:v=0:a=1[a]",
+                    "-map", "[v]", "-map", "[a]", *VENC,
+                    "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "384k", str(SCR / "full_body.mp4")], check=True)
+    got = _media_dur(SCR / "full_body.mp4")
+    if abs(got - dur_f) > 0.25:
+        sys.exit(f"finish: the body without the omitted cold open is {got:.2f} s, expected {dur_f:.2f} s")
+    shot = shot[:fa] + shot[fb:]
+    twords, SEGS, SRC_T, NF, DUR, OUT_A = tw_f, segs_f, st_f, nf_f, dur_f, oa_f
+    print(f"cold open {OMIT} cut out of the body: -{n_cut / FPS:.1f} s -> {DUR:.1f} s")
+
+
+if OMIT:
+    cut_omit_from_body()
 
 # channel mark (Nathan: "a tasteful translucent logo ... in the corner ... look offical"): the TTT logo, top right
 # (YouTube's controls own the bottom right), 55% with a soft shadow so it reads on the bright courtroom walls
@@ -1379,7 +1825,8 @@ big = Image.open(LOGO).convert("RGBA")
 big = big.resize((760, int(big.height * 760 / big.width)), Image.LANCZOS)
 enc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", "30",
                         "-i", "-", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", str(OUT_S),
-                        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", str(SCR / "outro.mp4")],
+                        *VENC, "-pix_fmt", "yuv420p", "-c:a", "aac",
+                        "-b:a", "384k", str(SCR / "outro.mp4")],
                        stdin=subprocess.PIPE)
 QF, SF = F(HEAD, 104), F(ARCH, 40, "SemiBold")
 q1, q2 = "DO YOU AGREE WITH", "JUDGE BOYD?"
@@ -1421,7 +1868,7 @@ BODY_END = _media_dur(BODY_FILE) - 0.5
 # than the body on both builds, so the level jumped when the hearing started)
 def intro_out_lufs(gain):
     """Loudness of the intro's audio exactly as the final chain plays it (tempo, gain, limiter)."""
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(SCR / "casefile_intro.mp4"), "-vn", "-af",
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(INTRO if INTRO_ENABLED else BODY_FILE), "-vn", "-af",
                         f"atempo={INTRO_SPEED},volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled,ebur128", "-f", "null",
                         "-"], capture_output=True, text=True, errors="replace")
     m = re.findall(r"I:\s*(-?[\d.]+) LUFS", r.stderr or "")
@@ -1430,37 +1877,85 @@ def intro_out_lufs(gain):
     return float(m[-1])
 
 
-intro_gain0 = intro_gain = -14.0 - lufs(load(SCR / "casefile_intro.mp4"))
-for _ in range(2):                         # the limiter eats part of a big gain (music + booms): measure the output
-    intro_gain += -14.0 - intro_out_lufs(intro_gain)
-# ... but never more than 2 dB past the plain gain: past that the limiter only flattens the booms (jumpsuit: +5.7 dB
-# measured -16.1, +7.7 about -14.8, +9.0 reached -14.0 by limiting the effects ~9 dB)
-intro_gain = min(intro_gain, intro_gain0 + 2.0)
-print(f"intro gain {intro_gain:+.1f} dB -> {intro_out_lufs(intro_gain):.1f} LUFS (body -14.0)")
+intro_gain = 0.
+if INTRO_ENABLED:
+    intro_gain0 = intro_gain = -14.0 - lufs(load(SCR / "casefile_intro.mp4"))
+    for _ in range(2):                         # the limiter eats part of a big gain (music + booms): measure the output
+        intro_gain += -14.0 - intro_out_lufs(intro_gain)
+    # ... but never more than 2 dB past the plain gain: past that the limiter only flattens the booms (jumpsuit: +5.7 dB
+    # measured -16.1, +7.7 about -14.8, +9.0 reached -14.0 by limiting the effects ~9 dB)
+    intro_gain = min(intro_gain, intro_gain0 + 2.0)
+    print(f"intro gain {intro_gain:+.1f} dB -> {intro_out_lufs(intro_gain):.1f} LUFS (body -14.0)")
 
 # cold open (from the finished body) -> sting -> case-file intro -> body -> outro
-if len(COLD_PARTS) == 1:
-    c0, c1 = out_of(COLD[0]), out_of(COLD[1])
-    cold_in = ["-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(SCR / "full_body.mp4")]
+if COLD_CLIP:
+    # a finished cold open made for this case (a narrated open, Nathan 2026-10-05), played as it is
+    if not COLD_CLIP.is_file():
+        sys.exit(f"cold open: cold_open_clip {COLD_CLIP} is missing")
+    c0, c1 = 0.0, _media_dur(COLD_CLIP)
+    cold_in = ["-i", str(COLD_CLIP)]
+elif len(COLD_PARTS) == 1:
+    c0, c1 = COLD_PIECES[0]
+    cold_in = ["-ss", f"{c0:.3f}", "-to", f"{c1:.3f}", "-i", str(COLD_BODY)]
 else:
     # each piece cut from the finished body, a 30 ms audio fade at every join so the hard cuts don't click
-    pieces = [(out_of(a_), out_of(b_)) for a_, b_ in COLD_PARTS]
+    pieces = COLD_PIECES
     args, chains, cat = [], [], ""
     for i, (pa, pb) in enumerate(pieces):
-        args += ["-ss", f"{pa:.3f}", "-to", f"{pb:.3f}", "-i", str(SCR / "full_body.mp4")]
+        args += ["-ss", f"{pa:.3f}", "-to", f"{pb:.3f}", "-i", str(COLD_BODY)]
         chains.append(f"[{i}:v]fps=30,format=yuv420p,setsar=1[cv{i}];[{i}:a]aformat=sample_rates=48000:channel_layouts="
                       f"stereo,afade=t=in:d=0.03,afade=t=out:st={pb - pa - 0.03:.3f}:d=0.03[ca{i}]")
         cat += f"[cv{i}][ca{i}]"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args, "-filter_complex",
                     ";".join(chains) + f";{cat}concat=n={len(pieces)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
-                    "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-c:a", "pcm_s16le",
+                    *VENC, "-c:a", "pcm_s16le",
                     str(SCR / "cold_open.mkv")], check=True)
     c0, c1 = 0.0, sum(pb - pa for pa, pb in pieces)
     cold_in = ["-i", str(SCR / "cold_open.mkv")]
-subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *cold_in,
-                "-i", str(STING), "-i", str(BODY_FILE), "-i", str(SCR / "casefile_intro.mp4"),
-                "-i", str(SCR / "outro.mp4"), "-i", str(SCR / "ttt_bug.png"),
-                "-filter_complex",
+# How the parts join (config house.joins, tools/house_joins.py). "flow" (Nathan approved it 2026-10-12: "okay and yeah
+# it looks better"): the sting starts under the cold open's fade, the narration under the sting's tail, Boyd's first
+# word 0.38 s after the narration's last, and the card dissolves into the hearing as she speaks. "concat": the plain
+# concat below, exactly as before (house_intro.py then makes the intro as before too).
+try:
+    JOINS = house_joins.mode()
+except ValueError as exc:
+    sys.exit(f"finish: {exc}")
+try:
+    INTRO_REC = json.load(open(SCR / "casefile_intro.json")) if INTRO_ENABLED else None
+except (OSError, ValueError):
+    INTRO_REC = {}
+if INTRO_ENABLED:
+    _made_for = (INTRO_REC.get("joins") if INTRO_REC.get("intro_sha256") == hashlib.sha256(INTRO.read_bytes()).hexdigest()
+                 else None) or "concat"                # an intro without its record was made before the flow
+    if _made_for != JOINS:
+        sys.exit(f"finish: {INTRO.name} was made for house.joins {_made_for!r}, the config says {JOINS!r} - run "
+                 "tools/house_intro.py again")
+JOIN = None
+if JOINS == "flow":
+    # the cold open as the finish plays it (the spliced one is cut on frames: measured, as write_timeline does)
+    COLD_S = _media_dur(SCR / "cold_open.mkv") if not COLD_CLIP and len(COLD_PARTS) > 1 else c1 - c0
+    # its picture stops before a caption line whose words it never plays (the captions start such a line at the cut,
+    # so this is a guard); in the body as rendered, as COLD_PIECES are (an omit has moved out_of to the final body)
+    _hold = None if COLD_CLIP else house_joins.cold_hold(
+        [(out_of_r(max(a_, E0)), out_of_r(min(we_, E1))) for (a_, b_, _), we_ in zip(subs, SUB_WORD_END)
+         if b_ > E0 and a_ < E1], COLD_PIECES)
+    try:
+        JOIN = house_joins.plan(COLD_S, _media_dur(STING), _media_dur(BODY_FILE),
+                                house_joins.first_sound(load(BODY_FILE, 0.0, 3.0), SR), INTRO_REC, INTRO_SPEED, _hold)
+    except ValueError as exc:
+        sys.exit(f"finish: {exc}")
+    print("joins (flow):", {k: round(v, 3) for k, v in JOIN.items() if isinstance(v, float)})
+# The upload encode (Nathan 2026-10-05: "i would like highest bit rate ofc"): every pass above is a near-lossless
+# CRF 10 veryfast intermediate and this is the one high-quality encode, from output.longform.delivery
+# (render.delivery_encode_args: slow, High, CRF, closed 2 s GOP, BT.709). A delivery size other than W x H adds a
+# lanczos scale after the concat (2560x1440 is off by default).
+from boydclips import render as _render  # noqa: E402
+from boydclips.config import load_config as _load_config  # noqa: E402
+LF_DELIVERY = {**_render.DELIVERY_DEFAULTS, **(_load_config().get("output.longform.delivery") or {})}
+LF_W, LF_H = int(LF_DELIVERY.get("width") or W), int(LF_DELIVERY.get("height") or H)
+LF_SCALE = "" if (LF_W, LF_H) == (W, H) else f";[v]scale={LF_W}:{LF_H}:flags={LF_DELIVERY['scale_flags']},setsar=1[vd]"
+FINAL_GRAPH = (house_joins.graph(JOIN, bug_xy=(BX, BY), body_fade_at=BODY_END, intro_gain_db=intro_gain)
+               if JOIN is not None else
                 "[0:v]fps=30,format=yuv420p,setsar=1,fade=t=out:st=%.3f:d=0.25[v0];"
                 "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,afade=t=out:st=%.3f:d=0.25[a0];"
                 "[1:v]scale=1920:1080,fps=30,format=yuv420p,setsar=1[v1];"
@@ -1468,12 +1963,28 @@ subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *cold_in,
                 "[2:v][5:v]overlay=%d:%d,fade=t=out:st=%.3f:d=0.5:color=0x15181D,fps=30,format=yuv420p,setsar=1[v2];"
                 "[2:a]afade=t=out:st=%.3f:d=0.5,aformat=sample_rates=48000:channel_layouts=stereo[a2];"
                 "[4:v]fps=30,format=yuv420p,setsar=1[v4];[4:a]aformat=sample_rates=48000:channel_layouts=stereo[a4];"
-                "[3:v]setpts=PTS/%s,fps=30,format=yuv420p,setsar=1[v3];"          # Nathan: "speed up the motion video a tad"
-                "[3:a]atempo=%s,volume=%.2fdB,alimiter=limit=0.84:level=disabled,aresample=48000,"
-                "aformat=sample_rates=48000:channel_layouts=stereo[a3];"
-                "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
-                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END, INTRO_SPEED, INTRO_SPEED, intro_gain),
-                "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-c:a", "aac",
-                "-b:a", "384k", str(SCR / ARGS.out)], check=True)
-print("done", SCR / ARGS.out, f"cold open {c1 - c0:.1f}s + sting + intro + body {DUR:.1f}s")
+                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END)
+                + (("[3:v]setpts=PTS/%s,fps=30,format=yuv420p,setsar=1[v3];"
+                    "[3:a]atempo=%s,volume=%.2fdB,alimiter=limit=0.84:level=disabled,aresample=48000,"
+                    "aformat=sample_rates=48000:channel_layouts=stereo[a3];"
+                    "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
+                    % (INTRO_SPEED, INTRO_SPEED, intro_gain)) if INTRO_ENABLED else
+                    "[v0][a0][v1][a1][v2][a2][v4][a4]concat=n=4:v=1:a=1[v][a]"))
+
+
+def _final_cmd(enc):
+    return ["ffmpeg", "-loglevel", "error", "-y", *cold_in,
+                "-i", str(STING), "-i", str(BODY_FILE), "-i", str(INTRO if INTRO_ENABLED else BODY_FILE),
+                "-i", str(SCR / "outro.mp4"), "-i", str(SCR / "ttt_bug.png"),
+                "-filter_complex", FINAL_GRAPH + LF_SCALE,
+                "-map", "[vd]" if LF_SCALE else "[v]", "-map", "[a]", *_render.delivery_encode_args(LF_DELIVERY, FPS, enc),
+                "-c:a", "aac", "-b:a", str(LF_DELIVERY["audio_bitrate"]), "-ar", "48000", "-ac", "2",
+                "-movflags", "+faststart", str(SCR / ARGS.out)]
+
+
+LF_ENCODER = _render.run_delivery(_final_cmd, LF_DELIVERY)
+(SCR / (ARGS.out + ".joins.json")).write_text(json.dumps({"mode": JOINS, "marks": JOIN}, indent=1, default=str),
+                                              encoding="utf-8")
+
+print("done", SCR / ARGS.out, f"[{LF_ENCODER}]", f"cold open {c1 - c0:.1f}s + sting + intro + body {DUR:.1f}s")
 print("timeline:", write_timeline(SCR / ARGS.out, STING))

@@ -329,6 +329,39 @@ def test_a_second_listen_that_hears_too_little_is_not_taken(section):
     assert "Drugs." in unheard and "vitamins." in unheard           # kept from the captions, marked unheard
 
 
+def test_amplified_repair_needs_agreement_and_replays_without_decoding(section, monkeypatch):
+    fake = SpanWhisper(section.cuts, [])
+    base, heard, hrec = _first_pass(section, fake)
+    calls = []
+    def listen(decoder, kind, path, offset, a, b, keep, gain_db=0):
+        calls.append(gain_db)
+        if not gain_db:
+            return []
+        return [dict(w=w, t=s, e=e, sent_end=w.endswith(('.', '?')), probability=.9)
+                for w,s,e in SECOND_LISTEN if a <= s <= b]
+    monkeypatch.setattr(hearing_asr, '_listen', listen)
+    result, receipt = hearing_asr.repair_window(section.path, 6901., base.words, heard, hrec, whisper=fake)
+    assert receipt['accepted'] == 2
+    assert all(c['listen'] == 'quiet' for c in receipt['changes'] if c['accepted'])
+    assert 25. in calls
+    assert 'vitamins.' in [w.w for w in result]
+    calls.clear()
+    again, saved = hearing_asr.repair_window(section.path, 6901., base.words, heard, hrec,
+                                            whisper=fake, cached_only=True)
+    assert not calls and saved['accepted'] == receipt['accepted']
+    assert [(w.t,w.w,w.e) for w in again] == [(w.t,w.w,w.e) for w in result]
+
+
+def test_amplified_noise_cannot_replace_a_missing_answer(section, monkeypatch):
+    fake = SpanWhisper(section.cuts, [])
+    base, heard, hrec = _first_pass(section, fake)
+    monkeypatch.setattr(hearing_asr, '_listen', lambda *a, **kw: [
+        dict(w='Unrelated.', t=7645.5, e=7646., sent_end=True, probability=.99)])
+    result, receipt = hearing_asr.repair_window(section.path, 6901., base.words, heard, hrec, whisper=fake)
+    assert receipt['accepted'] == 0
+    assert [(w.t,w.w) for w in result] == [(w.t,w.w) for w in heard]
+
+
 def test_an_unpunctuated_second_listen_takes_its_sentence_ends_from_the_captions(section):
     """6925 pass, 2026-09-29: the listen that recovered her answer came back
     in Whisper's lowercase mode, and "...vitamins all right So when's the

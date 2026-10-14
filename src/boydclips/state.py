@@ -186,7 +186,7 @@ class Store:
         return list(
             self._conn.execute(
                 "SELECT * FROM dockets WHERE status IN ('discovered', 'transcribed') "
-                "ORDER BY docket_date ASC"
+                "ORDER BY docket_date DESC"
             )
         )
 
@@ -441,7 +441,8 @@ class Store:
 
     def decision_for_artifact(self, case_key: str, artifact_hash: str) -> str | None:
         row = self._conn.execute(
-            "SELECT decision FROM ledger WHERE case_key = ? AND artifact_hash = ? "
+            "SELECT decision FROM ledger WHERE case_key = ? AND "
+            "(artifact_hash = ? OR (artifact_hash IS NULL AND decision = 'rejected')) "
             "ORDER BY id DESC LIMIT 1",
             (case_key, artifact_hash),
         ).fetchone()

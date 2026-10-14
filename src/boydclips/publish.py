@@ -8,17 +8,25 @@ nothing else should call the platform adapters directly.
 from __future__ import annotations
 
 import os
+import datetime as dt
+import hashlib
+import json
+import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 from .config import Config
 from . import readiness, upload_packaging
 from .state import Store
 
-YOUTUBE_SCOPES = ["https://www.googleapis.com/auth/youtube.upload"]
+YOUTUBE_SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
 TOKEN_PATH = Path(__file__).resolve().parents[2] / "config" / "youtube_token.json"
 CLIENT_SECRET_PATH = Path(__file__).resolve().parents[2] / "config" / "youtube_client_secret.json"
+TTT_CHANNEL_ID = "UCT5Fde6OzBSFRmxw5mPn2CA"
+SCHEDULE_SCOPES = frozenset("https://www.googleapis.com/auth/" + name
+                            for name in ("youtube", "youtube.force-ssl", "youtubepartner"))
 
 
 @dataclass
@@ -37,20 +45,140 @@ class Publisher(Protocol):
     ) -> PublishResult: ...
 
 
+class UploadJournal(Protocol):
+    """Atomic, durable state replacement; caller holds the exclusive queue lease."""
+
+    def get_upload(self, upload_key: str) -> dict[str, Any] | None: ...
+
+    def save_upload(self, upload_key: str, state: dict[str, Any]) -> None: ...
+
+
+class UploadHold(RuntimeError):
+    """Manual reconciliation is required; never create a replacement upload."""
+
+
+class UploadRetryRequired(RuntimeError):
+    """Retry only by reconciling the same journal/session, with queue backoff."""
+
+
+class ScheduleVerificationError(RuntimeError):
+    """A schedule mutation has no independently verified remote receipt."""
+
+
+class ScheduleCapabilityError(RuntimeError):
+    """Existing authorization does not permit videos.update; no grant is requested."""
+
+
+def _utc_time(value: str | dt.datetime) -> dt.datetime:
+    if isinstance(value, str):
+        value = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if not isinstance(value, dt.datetime) or value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("An explicit timezone is required")
+    return value.astimezone(dt.timezone.utc)
+
+
+def _utc_text(value: dt.datetime) -> str:
+    return _utc_time(value).isoformat().replace("+00:00", "Z")
+
+
+def _utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def _bound_http_timeout(transport: Any) -> None:
+    """Bound the existing authenticated transport, including cached sockets."""
+    seen = set()
+    node = transport
+    while node is not None and id(node) not in seen:
+        seen.add(id(node))
+        # AuthorizedHttp and our lease wrapper delegate attribute reads. Setting
+        # a delegated attribute would only shadow it on the wrapper, leaving the
+        # actual socket transport unbounded. Find the node that owns timeout.
+        owns_timeout = "timeout" in getattr(node, "__dict__", {}) or any(
+            "timeout" in cls.__dict__ for cls in type(node).__mro__)
+        if owns_timeout:
+            prior = node.timeout
+            timeout = min(float(prior), 60.0) if isinstance(prior, (int, float)) and prior > 0 and math.isfinite(prior) else 60.0
+            node.timeout = timeout
+            for connection in (getattr(node, "connections", None) or {}).values():
+                if hasattr(connection, "timeout"):
+                    connection.timeout = timeout
+                sock = getattr(connection, "sock", None)
+                if sock is not None:
+                    sock.settimeout(timeout)
+            return
+        node = getattr(node, "http", None) or getattr(node, "_http", None)
+    raise RuntimeError("Release transport needs a bounded HTTP timeout before platform access")
+
+
+class _LeaseHttp:
+    def __init__(self, transport: Any, guard: Callable[[], None]):
+        self._http, self.guard = transport, guard
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._http, name)
+
+    def request(self, *args: Any, **kwargs: Any) -> Any:
+        self.guard()
+        response = self._http.request(*args, **kwargs)
+        self.guard()
+        return response
+
+
 # ---------------------------------------------------------------------- YouTube
 
 
 class YouTubePublisher:
     name = "youtube"
 
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, *, journal: UploadJournal | None = None,
+                 allow_interactive_auth: bool = False, expected_channel_id: str | None = None):
         self.cfg = cfg
+        self.journal = journal
+        self.allow_interactive_auth = allow_interactive_auth
+        self.expected_channel_id = expected_channel_id or cfg.get("publish.youtube.channel_id") or TTT_CHANNEL_ID
+        self.lease_guard: Callable[[], None] | None = None
 
-    def _service(self) -> Any:
+    def _bounded_service(self) -> Any:
+        self._check_lease()
+        service = self._service()
+        transport = service._http
+        while isinstance(transport, _LeaseHttp):
+            transport = transport._http
+        _bound_http_timeout(transport)
+        service._http = _LeaseHttp(transport, self.lease_guard) if self.lease_guard is not None else transport
+        self._check_lease()
+        return service
+
+    def _check_lease(self) -> None:
+        if self.lease_guard is not None:
+            self.lease_guard()
+
+    def _execute(self, request: Any) -> Any:
+        self._check_lease()
+        response = request.execute(num_retries=0)
+        self._check_lease()
+        return response
+
+    def get_authenticated_channel_id(self, *, _service: Any = None) -> str:
+        service = _service if _service is not None else self._bounded_service()
+        response = self._execute(service.channels().list(part="id", mine=True))
+        channels = response.get("items") or []
+        if len(channels) != 1 or not isinstance(channels[0].get("id"), str) or not channels[0]["id"]:
+            raise UploadHold("Authenticated YouTube channel is missing or ambiguous")
+        return channels[0]["id"]
+
+    def _require_channel(self, service: Any) -> None:
+        if self.get_authenticated_channel_id(_service=service) != self.expected_channel_id:
+            raise UploadHold("Authenticated YouTube channel differs from the approved destination")
+
+    def _service(self, *, allow_interactive_auth: bool | None = None) -> Any:
+        interactive = self.allow_interactive_auth if allow_interactive_auth is None else allow_interactive_auth
+        if not TOKEN_PATH.exists() and not interactive:
+            raise RuntimeError("Existing YouTube credentials are required; release never starts a new OAuth flow")
         try:
             from google.auth.transport.requests import Request
             from google.oauth2.credentials import Credentials
-            from google_auth_oauthlib.flow import InstalledAppFlow
             from googleapiclient.discovery import build
         except ImportError as exc:
             raise RuntimeError(
@@ -60,29 +188,70 @@ class YouTubePublisher:
 
         creds = None
         if TOKEN_PATH.exists():
-            creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), YOUTUBE_SCOPES)
+            # Passing upload-only scopes here would override broader grants already
+            # recorded in the token and narrow them on refresh. Request no scopes.
+            creds = Credentials.from_authorized_user_file(str(TOKEN_PATH))
 
         if not creds or not creds.valid:
             if creds and creds.expired and creds.refresh_token:
                 creds.refresh(Request())
             else:
-                if not CLIENT_SECRET_PATH.exists():
-                    raise RuntimeError(
-                        f"Missing {CLIENT_SECRET_PATH.name}.\n"
-                        "Create an OAuth desktop client in Google Cloud Console with the\n"
-                        "YouTube Data API v3 enabled, download the JSON, and save it there.\n"
-                        "Then run: boyd auth youtube"
-                    )
-                flow = InstalledAppFlow.from_client_secrets_file(
-                    str(CLIENT_SECRET_PATH), YOUTUBE_SCOPES
-                )
-                creds = flow.run_local_server(port=0)
+                raise RuntimeError("Existing YouTube credentials cannot be refreshed; explicit confirmed setup is required")
             TOKEN_PATH.write_text(creds.to_json(), encoding="utf-8")
 
-        return build("youtube", "v3", credentials=creds, cache_discovery=False)
+        service = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        scopes = getattr(creds, "granted_scopes", None)
+        if scopes is None:
+            scopes = getattr(creds, "scopes", None)
+        service._boyd_existing_scopes = frozenset(scopes.split() if isinstance(scopes, str) else scopes or ())
+        return service
 
-    def authorize(self) -> None:
-        self._service()
+    def authorize(self, *, allow_new_grant: bool = False) -> dict[str, Any]:
+        """Explicit setup only; verify scope and channel before replacing a token."""
+        if allow_new_grant is not True:
+            raise RuntimeError("YouTube access confirmation required: this setup requests youtube.force-ssl; "
+                               "confirm YouTube access explicitly before any login or grant")
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        from google_auth_oauthlib.flow import InstalledAppFlow
+        from googleapiclient.discovery import build
+
+        def scopes_of(credentials: Any) -> frozenset[str]:
+            values = getattr(credentials, "granted_scopes", None)
+            if values is None:
+                values = getattr(credentials, "scopes", None)
+            return frozenset(values.split() if isinstance(values, str) else values or ())
+
+        required = YOUTUBE_SCOPES[0]
+        creds = Credentials.from_authorized_user_file(str(TOKEN_PATH)) if TOKEN_PATH.exists() else None
+        changed = False
+        if creds and required in scopes_of(creds) and not creds.valid and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+            changed = True
+        if not creds or not creds.valid or required not in scopes_of(creds):
+            if not CLIENT_SECRET_PATH.exists():
+                raise RuntimeError(f"Missing {CLIENT_SECRET_PATH.name}; provide the desktop client file before confirmed setup")
+            flow = InstalledAppFlow.from_client_secrets_file(str(CLIENT_SECRET_PATH), list(YOUTUBE_SCOPES))
+            creds = flow.run_local_server(port=0, access_type="offline", prompt="consent",
+                                          authorization_prompt_message="")
+            changed = True
+            granted = getattr(creds, "granted_scopes", None)
+            if granted is None:
+                granted = (getattr(getattr(flow, "oauth2session", None), "token", None) or {}).get("scope")
+            verified_scopes = frozenset(granted.split() if isinstance(granted, str) else granted or ())
+        else:
+            verified_scopes = scopes_of(creds)
+        if required not in verified_scopes:
+            raise ScheduleCapabilityError("The required YouTube access was not verified as granted; existing token preserved")
+        service = build("youtube", "v3", credentials=creds, cache_discovery=False)
+        _bound_http_timeout(service._http)
+        service._boyd_existing_scopes = verified_scopes
+        channel_id = self.get_authenticated_channel_id(_service=service)
+        if channel_id != self.expected_channel_id:
+            raise UploadHold("Authorized channel differs from Texas Trial Tracker; existing token preserved")
+        if changed:
+            TOKEN_PATH.write_text(creds.to_json(), encoding="utf-8")
+        return {"channel_id": channel_id, "scopes": sorted(verified_scopes)}
 
     def test_and_compare(self, remote_id: str, variants: list[dict]) -> dict:
         # Verified against the current public v3 discovery document. thumbnails.set
@@ -93,70 +262,274 @@ class YouTubePublisher:
 
     def set_thumbnail(self, remote_id: str, path: Path) -> None:
         from googleapiclient.http import MediaFileUpload
-        self._service().thumbnails().set(
+        service = self._bounded_service()
+        self._require_channel(service)
+        self.get_video_status(remote_id, expected_channel_id=self.expected_channel_id, _service=service)
+        self._execute(service.thumbnails().set(
             videoId=remote_id, media_body=MediaFileUpload(str(path), mimetype=(
                 "image/png" if path.suffix.lower() == ".png" else "image/jpeg")),
-        ).execute()
+        ))
 
     def publish(
         self, video: Path, title: str, description: str, privacy: str, **kw: Any
     ) -> PublishResult:
-        from googleapiclient.http import MediaFileUpload
-
-        pkg = kw.get("packaging") or {}
-        # The case-file package's pairs, already verified by readiness and handed
-        # over by upload_packaging.prepare (the only long-form route, 2026-09-29).
+        # Legacy pair callers still use the checked title/thumbnail contract.
         pairs = kw.get("pairs") or {}
-        if not pairs:
-            raise ValueError("upload needs the case-file package's checked A/B/C pairs")
         selected_label = kw.get("selected_label")
-        if selected_label not in pairs or title != pairs[selected_label]["title"]:
+        if not pairs or selected_label not in pairs or title != pairs[selected_label]["title"]:
             raise ValueError("upload title must match the selected packaging pair")
-        service = self._service()
-        body = {
-            "snippet": {
-                "title": title[:100],
-                "description": description[:5000],
-                "tags": kw.get("tags") or self.cfg.get("packaging.longform.tags", []),
-                "categoryId": str(self.cfg.get("publish.youtube.category_id", "25")),
-            },
-            "status": {
-                "privacyStatus": privacy,
-                "selfDeclaredMadeForKids": False,
-            },
-        }
-
-        media = MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True)
-        request = service.videos().insert(part="snippet,status", body=body, media_body=media)
-
-        response = None
-        while response is None:
-            _, response = request.next_chunk()
-
-        vid = response["id"]
-
-        # The house style (spec/PACKAGING.md) is a quote thumbnail, and nothing
-        # was ever applying it — videos went up on whatever frame YouTube chose.
-        # Never fatal: custom thumbnails need a phone-verified channel, and a
-        # rejected thumbnail must not lose an upload that already succeeded.
+        result = self._upload(video, title, description, privacy, upload_key=kw.get("upload_key", ""),
+                              journal=kw.get("journal"), tags=kw.get("tags"))
         self._thumbnail_error = None
         thumb = kw.get("thumbnail")
         if thumb and Path(thumb).is_file():
             try:
-                service.thumbnails().set(
-                    videoId=vid,
-                    media_body=MediaFileUpload(str(thumb), mimetype=(
-                        "image/png" if Path(thumb).suffix.lower() == ".png" else "image/jpeg")),
-                ).execute()
+                self.set_thumbnail(result.remote_id, Path(thumb))
             except Exception as exc:
+                # The remote ID is already durable. A retry reuses it.
                 self._thumbnail_error = str(exc)
+        return result
 
-        return PublishResult(
-            platform=self.name,
-            remote_id=vid,
-            url=f"https://www.youtube.com/watch?v={vid}",
-            privacy=privacy,
-        )
+    def get_video_status(self, remote_id: str, *, expected_channel_id: str | None = None,
+                         _service: Any = None) -> dict[str, Any]:
+        """Read one known video; a missing ID never authorizes another upload."""
+        service = _service if _service is not None else self._bounded_service()
+        response = self._execute(service.videos().list(part="status,snippet", id=remote_id))
+        items = response.get("items") or []
+        if len(items) != 1 or items[0].get("id") != remote_id or not isinstance(items[0].get("status"), dict):
+            raise UploadHold("Known video could not be reconciled; retain its ID for manual review")
+        if expected_channel_id and (items[0].get("snippet") or {}).get("channelId") != expected_channel_id:
+            raise UploadHold("Remote video belongs to a different or unverified YouTube channel")
+        return items[0]
+
+    def verify_schedule(self, remote_id: str, publish_at: str | dt.datetime, *, _service: Any = None) -> dict[str, Any]:
+        """An update response is not a receipt: independently read the saved status."""
+        target = _utc_time(publish_at)
+        remote = self.get_video_status(remote_id, expected_channel_id=self.expected_channel_id, _service=_service)
+        status = remote["status"]
+        try:
+            matches = _utc_time(status.get("publishAt", "")) == target
+        except (ValueError, TypeError):
+            matches = False
+        if (status.get("privacyStatus") != "private" or not matches
+                or status.get("uploadStatus") in {"failed", "rejected", "deleted"}):
+            raise ScheduleVerificationError("Remote privacy or publishAt did not match the approved schedule")
+        return {"video_id": remote_id, "status": "scheduled", "privacy": "private",
+                "publish_at": _utc_text(target), "verified": True,
+                "observed_at": _utc_text(dt.datetime.now(dt.timezone.utc))}
+
+    def schedule_existing(self, remote_id: str, publish_at: str | dt.datetime, *,
+                          never_published: bool, now: dt.datetime | None = None) -> dict[str, Any]:
+        """Schedule a known, eligible private upload. The queue owns approval/history.
+
+        The API does not establish never-published history from a private status.
+        The caller must supply that separately verified eligibility explicitly.
+        Native Related video and Test & Compare remain Studio operations.
+        """
+        target = _utc_time(publish_at)
+        if target <= _utc_time(now or _utc_now()):
+            raise ValueError("publishAt must be in the future; a past time can publish immediately")
+        if never_published is not True:
+            raise ValueError("Scheduling requires verified never-published eligibility")
+        service = self._bounded_service()
+        if not SCHEDULE_SCOPES.intersection(getattr(service, "_boyd_existing_scopes", ())):
+            raise ScheduleCapabilityError(
+                "Existing YouTube credentials cannot schedule videos: videos.update requires an already granted "
+                "youtube, youtube.force-ssl or youtubepartner scope. No extra permissions were requested; "
+                "use Studio or explicitly configure suitable authorization.")
+        self._require_channel(service)
+        remote = self.get_video_status(remote_id, expected_channel_id=self.expected_channel_id, _service=service)
+        status = remote["status"]
+        if status.get("privacyStatus") != "private":
+            raise ValueError("Only an eligible existing private video can be scheduled")
+        if status.get("uploadStatus") in {"failed", "rejected", "deleted"}:
+            raise ValueError("The remote upload is not eligible for scheduling")
+        if status.get("publishAt"):
+            try:
+                if _utc_time(status["publishAt"]) == target:
+                    return self.verify_schedule(remote_id, target, _service=service)
+            except (ValueError, TypeError):
+                pass
+        # Preserve existing writable status fields: partial updates delete omitted
+        # properties in the selected part. Never send read-only status fields.
+        writable = {"embeddable", "license", "publicStatsViewable", "containsSyntheticMedia"}
+        updated = {key: value for key, value in status.items() if key in writable}
+        updated.update(privacyStatus="private", publishAt=_utc_text(target), selfDeclaredMadeForKids=False)
+        if target <= _utc_time(now or _utc_now()):
+            raise ValueError("publishAt passed during preflight; refusing a possible immediate publication")
+        try:
+            self._execute(service.videos().update(part="status", body={"id": remote_id, "status": updated}))
+        except Exception:
+            # A lost acknowledgement may follow a successful save. Read the same
+            # video, never retry blindly or insert a replacement.
+            try:
+                return self.verify_schedule(remote_id, target, _service=service)
+            except Exception:
+                raise ScheduleVerificationError("Schedule save was uncertain; reconcile the same video ID") from None
+        return self.verify_schedule(remote_id, target, _service=service)
+
+    def _media_upload(self, video: Path) -> Any:
+        from googleapiclient.http import MediaFileUpload
+        return MediaFileUpload(str(video), chunksize=8 * 1024 * 1024, resumable=True)
+
+    def upload_private(self, video: Path, title: str, description: str, *, upload_key: str,
+                       journal: UploadJournal | None = None, tags: list[str] | None = None) -> PublishResult:
+        """Upload an approved queue asset privately; caller owns release approval.
+
+        A durable journal and an exclusive queue lease are required. The journal
+        contains an opaque session URI and must stay in the local private state,
+        never logs, reports or a public repository. This method sets no schedule.
+        """
+        return self._upload(video, title, description, "private", upload_key=upload_key,
+                            journal=journal, tags=tags)
+
+    def _upload(self, video: Path, title: str, description: str, privacy: str, *, upload_key: str,
+                journal: UploadJournal | None = None, tags: list[str] | None = None) -> PublishResult:
+        journal = journal if journal is not None else self.journal
+        if journal is None or not upload_key:
+            raise ValueError("YouTube upload requires a durable journal and stable upload_key")
+        def check_lease() -> None:
+            self._check_lease()
+            guard = getattr(journal, "check_lease", None)
+            if guard is not None:
+                guard(upload_key)
+        check_lease()
+        if privacy != "private":
+            raise ValueError("Reliable uploads must start private; release the existing ID separately")
+        video = Path(video).resolve()
+        before = video.stat()
+        digest = readiness.sha256_file(video)
+        if (video.stat().st_size, video.stat().st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+            raise UploadHold("Upload source changed while its identity was checked")
+        if before.st_size <= 0:
+            raise ValueError("Cannot upload an empty file")
+        body = {"snippet": {"title": title[:100], "description": description[:5000],
+                            "tags": tags if tags is not None else self.cfg.get("packaging.longform.tags", []),
+                            "categoryId": str(self.cfg.get("publish.youtube.category_id", "25"))},
+                "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+        binding = {"artifact_sha256": digest, "bytes_total": before.st_size,
+                   "channel_id": self.expected_channel_id,
+                   "request_signature": hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()}
+        prior = journal.get_upload(upload_key)
+        if prior is not None and not isinstance(prior, dict):
+            raise UploadHold("Upload journal is malformed; manual reconciliation is required")
+        state = dict(prior or {}, **binding) if prior is None else dict(prior)
+        if prior is not None and any(prior.get(key) != value for key, value in binding.items()):
+            raise UploadHold("Upload key belongs to different file bytes or metadata; retain the original receipt")
+        if prior is not None and state.get("phase") == "hold":
+            raise UploadHold("An earlier upload is held; manual reconciliation is required")
+        if state.get("remote_id"):
+            check_lease()
+            remote = self.get_video_status(state["remote_id"], expected_channel_id=self.expected_channel_id)
+            check_lease()
+            return PublishResult(self.name, remote["id"], f"https://www.youtube.com/watch?v={remote['id']}",
+                                 remote["status"].get("privacyStatus", "unknown"))
+        if prior is not None and (state.get("phase") == "hold" or not state.get("session_uri")):
+            raise UploadHold("An earlier upload has uncertain completion; manual reconciliation is required")
+        if not self.cfg.get("publish.youtube.enabled") or not self.cfg.get("publish.youtube.api_audited", False):
+            raise RuntimeError("New API uploads remain disabled by the configured YouTube eligibility gate")
+        check_lease()
+        service = self._bounded_service()
+        self._require_channel(service)
+        check_lease()
+
+        def save(**changes: Any) -> None:
+            check_lease()
+            state.update(changes, updated_at=_utc_text(dt.datetime.now(dt.timezone.utc)))
+            journal.save_upload(upload_key, dict(state))
+
+        media = self._media_upload(video)
+        request = service.videos().insert(part="snippet,status", body=body, media_body=media)
+        transport = request.http
+        _bound_http_timeout(transport)
+        initial_uri = request.uri
+        if prior is None:
+            save(phase="intent", file_path=str(video), bytes_acked=0)
+
+        class DurableTransport:
+            def __getattr__(self, name: str) -> Any:
+                return getattr(transport, name)
+
+            def request(self, uri: str, method: str = "GET", body: Any = None,
+                        headers: dict | None = None, **kwargs: Any) -> Any:
+                check_lease()
+                current = video.stat()
+                if (current.st_size, current.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                    save(phase="hold", reason="source_changed")
+                    raise UploadHold("Upload source changed; retain the session for reconciliation")
+                response, content = transport.request(uri, method=method, body=body, headers=headers, **kwargs)
+                check_lease()
+                code = int(response.status)
+                if uri == initial_uri:
+                    location = response.get("location")
+                    if code not in {200, 201} or not location:
+                        save(phase="hold", reason="session_initialization_uncertain")
+                        raise UploadHold("Upload session initialization was uncertain; manual reconciliation is required")
+                    # Google next_chunk immediately sends media after this return.
+                    # A failed durable write therefore prevents the first byte.
+                    save(phase="session", session_uri=location)
+                elif method.upper() == "PUT":
+                    if code in {200, 201}:
+                        try:
+                            remote_id = json.loads(content)["id"]
+                            if not isinstance(remote_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", remote_id):
+                                raise ValueError("invalid ID")
+                        except (KeyError, TypeError, ValueError):
+                            save(phase="hold", reason="completion_without_video_id")
+                            raise UploadHold("Completed upload returned no usable video ID; reconcile manually") from None
+                        # Save before the HTTP response returns to Google's client,
+                        # thumbnail handling, or the queue's own transition.
+                        save(phase="uploaded", remote_id=remote_id, bytes_acked=before.st_size)
+                    elif code == 308:
+                        received = response.get("range", "")
+                        match = re.fullmatch(r"bytes=0-(\d+)", received) if received else None
+                        if received and match is None:
+                            save(phase="hold", reason="invalid_server_range")
+                            raise UploadHold("The server returned an invalid resume offset")
+                        acknowledged = int(match.group(1)) + 1 if match else 0
+                        if acknowledged > before.st_size:
+                            save(phase="hold", reason="invalid_server_range")
+                            raise UploadHold("The server resume offset exceeds the source file")
+                        save(phase="session", bytes_acked=acknowledged,
+                             session_uri=response.get("location") or state["session_uri"])
+                    elif code in {404, 410}:
+                        save(phase="hold", reason="session_expired_completion_unknown")
+                        raise UploadHold("Upload session expired with unknown completion; never re-upload blindly")
+                return response, content
+
+        request.http = DurableTransport()
+        if prior is not None:
+            request.resumable_uri = state["session_uri"]
+            # Ask the server for the actual offset/final result before sending data.
+            request._in_error_state = True
+        response = None
+        stalls = 0
+        try:
+            while response is None:
+                acknowledged = state.get("bytes_acked", 0)
+                _, response = request.next_chunk(num_retries=0)
+                stalls = stalls + 1 if response is None and state.get("bytes_acked", 0) <= acknowledged else 0
+                if stalls >= 3:
+                    raise UploadRetryRequired("Upload made no progress; retry the saved session later")
+        except UploadHold:
+            raise
+        except Exception as exc:
+            # Exception messages from HTTP libraries may contain session URIs.
+            # Persist a type only, and leave safe retries to the queue.
+            try:
+                save(last_error=type(exc).__name__)
+            except Exception:
+                pass  # A prior durable intent/session still prevents replacement.
+            raise UploadRetryRequired("Upload interrupted; reconcile the saved session before retrying") from None
+        if not state.get("remote_id") or response.get("id") != state["remote_id"]:
+            save(phase="hold", reason="completion_receipt_mismatch")
+            raise UploadHold("Upload completion did not match its durable receipt")
+        after = video.stat()
+        if (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+            save(phase="hold", reason="source_changed")
+            raise UploadHold("Upload source changed; retain the known video ID")
+        remote_id = state["remote_id"]
+        return PublishResult(self.name, remote_id, f"https://www.youtube.com/watch?v={remote_id}", "private")
 
 
 # ------------------------------------------------------------- TikTok / IG stubs

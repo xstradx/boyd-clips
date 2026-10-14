@@ -1,0 +1,34 @@
+{
+ "about": "Licensed stock B-roll the case-file intro may show as a 'broll' scene (tools/intro_scenes.py, tools/house_intro.py). The media files live on D: (the repo is public); this file lists what each shows, where it came from and its licence. Every broll scene is labelled ILLUSTRATIVE IMAGERY on screen: it is never presented as footage of the case. Add an asset only with its source URL, creator and licence filled in.",
+ "assets": [
+  {
+   "id": "empty-child-seat",
+   "file": "D:/Boyd Clips/boyd-brand/broll/empty-child-seat.jpg",
+   "kind": "photo",
+   "description": "An empty child car seat strapped into the back seat of a car at dusk, city lights through the window.",
+   "tags": ["child", "baby", "infant", "car seat", "back seat", "car interior", "empty", "vehicle"],
+   "focus": [0.56, 0.48],
+   "grade": null,
+   "source_url": "https://www.pexels.com/photo/empty-child-car-seat-in-modern-vehicle-interior-36552332/",
+   "creator": "Lee Salem",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/"
+  },
+  {
+   "id": "car-night-aerial",
+   "file": "D:/Boyd Clips/boyd-brand/broll/car-night.mp4",
+   "kind": "video",
+   "description": "Aerial drone shot at night of a single dark car moving slowly through an empty, unlit parking lot.",
+   "tags": ["car", "night", "alone", "empty parking lot", "aerial", "drone", "dark", "vehicle", "late night"],
+   "usable": [0.0, 10.5],
+   "default_in": 3.0,
+   "usable_note": "After about 11 s lit shopfronts enter the frame and the lot no longer reads as empty.",
+   "focus": [0.5, 0.5],
+   "grade": "eq=gamma=1.45:brightness=0.025:saturation=0.92",
+   "source_url": "https://www.pexels.com/video/drone-footage-of-a-car-in-an-empty-parking-lot-at-night-12374854/",
+   "creator": "ARK FILMS",
+   "license": "Pexels License",
+   "license_url": "https://www.pexels.com/license/"
+  }
+ ]
+}

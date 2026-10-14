@@ -5,9 +5,9 @@ Prioritize source-backed incidents with enough distinct police-camera footage fo
 Chat scores are hints. Status comes from reviewed URLs, camera identity, event matching, inventory, and local evidence.
 This bridge never emits READY_TO_EDIT. Local assets remain INCOMPLETE pending media-tool and editorial verification.
 
-Message revisions: 35. Non-lead messages: 13 (13 acknowledged). Unresolved malformed/non-lead messages: 0.
+Message revisions: 46. Non-lead messages: 13 (13 acknowledged). Unresolved malformed/non-lead messages: 0.
 
-INCOMPLETE: 0 | LOCATED_MULTI_ANGLE: 4 | ACCESS_BLOCKED_MULTI_ANGLE: 1 | LOCATED_SINGLE_ANGLE: 1 | METADATA_ONLY: 1 | SEARCHED_NOT_LOCATED: 0 | WRONG_EVENT: 0 | STALE_REVIEW: 0
+INCOMPLETE: 0 | LOCATED_MULTI_ANGLE: 4 | ACCESS_BLOCKED_MULTI_ANGLE: 1 | LOCATED_SINGLE_ANGLE: 1 | METADATA_ONLY: 2 | SEARCHED_NOT_LOCATED: 0 | WRONG_EVENT: 0 | STALE_REVIEW: 0
 
 ## Austin Police June 6, 2026 in-custody death at 7600 block Grover Avenue
 
@@ -178,6 +178,24 @@ Complete responding-camera inventory remains unknown.
 - Missing: The compiled page carries an age-restricted notice and is Unlisted. It played in the existing session without additional authentication, but no media-tool verification of an underlying file was performed.
 - Missing: No local usable media or synchronization evidence exists. No media was downloaded, and sync is NOT_CHECKED.
 
+## North Wayside rifle attack / HPD-DPS response — Houston
+
+**METADATA_ONLY**
+
+Checked: 2026-10-07T21:10:25.829178+00:00. Distinct located police-camera angles: 1. Local assets: 0.
+
+Inventory basis: **OFFICIAL_PARTIAL**. At least Avila BWC, Avery BWC and Metro dashcam are visually represented across inspected public material. Only Avery is mapped to a separately sampled officer file here. Does not prove every officer camera or full continuous recordings.
+
+Complete responding-camera inventory remains unknown.
+
+- [hpd-overview-1FXcLP3U248 / OTHER](https://www.youtube.com/watch?v=1FXcLP3U248): PUBLIC_PAGE; sampled_frames; MATCHED; EXCERPT; 710 seconds.
+- [J. Avery / BODYCAM](https://www.youtube.com/watch?v=N6K-ohWHFoI): PUBLIC_PAGE; sampled_frames; MATCHED; EXCERPT; 42 seconds.
+
+- Missing: No local usable media.
+- Missing: Full original footage playback and a unique setup/action/resolution timeline remain unverified.
+- Missing: Remaining standalone source URLs from monitor claims require direct verification.
+- Missing: Age-restricted content plays in current Chrome session; download access and other sessions remain unverified.
+
 ## Unreviewed monitor leads
 
 - `23195e8f723f416d930f4c6a505695c9a5c7b8c19e923db53b08d88736c801b5` — Clayton Stotts — Richardson SWAT shed standoff (chat score 91/100)
@@ -196,8 +214,18 @@ Complete responding-camera inventory remains unknown.
 - `4cce778db595db5ecc11f48891d84727ba215a08fa10f6e4855b052c5cf3bfc6` — Diamon-Maziarre Robinson — Dallas hospital-garage standoff (unscored)
 - `7742a62b41ead999be7ee6144fcf35a8200067690eea6ad4d1136ce2fccabf5d` — Nicholas Sides — Lake Worth pursuit and Fort Worth SWAT standoff (unscored)
 - `f3df7d598650ba72a714ca8d17e4373ef513a2080784da50aaeb5d6add82d617` — Roman Peña — San Antonio SWAT warrant-service shootout (unscored)
-- `f96332d97853192947ea02b11b1b5f819ae408fa514edcb741e962e499928b28` — Demetri O’Neal Thomas — North Wayside active-shooter response (unscored)
 - `ac1412cc87aaa3824f2b8dcbe60b7e39a206efadc00490dbc15e552b0d5f8837` — West Jefferson Boulevard gunfire exchange — Dallas (unscored)
 - `06cc1dc374a798703989f5a2e134cd127f131a7613eb52fe818615a3fd09a542` — Kedric McDonald — downtown Dallas mass shooting / officer confrontation (unscored)
 - `16d2d086bd25a6dd29f8c6151392a481c2f84271d2be5f9f27339bddcdd9c36a` — Stone Oak ambush — seven SAPD officers shot (unscored)
 - `8439cad46aafd51b025e88584a4a22314d7d8b53eb3726e1e1d7790159cf09da` — Lakewood Church active-shooter response — Houston (unscored)
+- `1d232e1dbd9a2a13ba1a11fd5665c73e2cbe9481beb6185a75c13f8220b679a4` — Alfonso Gonzales Texaco hostage/SWAT standoff — Austin (unscored)
+- `215e4ee4a90b4ea3501196f34a42d7fa6fe432e0a8d71541f9be861001d62f14` — Patrick Hurst traffic-stop pursuit and deputy shootout — Harris County (unscored)
+- `22c44b6874d83e2843f53d414c641139f7d245176a6aa38643e43cb1ae320902` — Ridlon Street deputy shootout — Channelview (unscored)
+- `3e07db983c35a0933f946711cd64dd86f0115aa55249baeaf8649fc2117daef3` — West 6th Street mass shooting — Austin (unscored)
+- `63e987dd92e6453d9dad0259c22a56c84f0d79f8c6ec15f7ca4c38945e057c55` — Thomas Dray Price armed confrontation — Austin (unscored)
+- `78d407f6331d99e2271e67c554302aac2e730ffda0d328e0452dfef16642ecd5` — North Wayside rifle attack / HPD-DPS shootout — Houston (unscored)
+- `79771a196342a2a5392658b697364de30b7d181de31f9b2eb8eb0013261803e8` — Danny Palomino / West William Cannon armed confrontation — Austin (unscored)
+- `844d2cd381d0c1564e61ce56d0764c8e8b6b39d93889f43895f738252eb68354` — Nicholas Sides pursuit / Skyline Drive SWAT shootout — Fort Worth (unscored)
+- `bb7329cc4742fe96b8261aba7e267b32f0f7001438d3dc51d82cda9863698f8d` — David Eversole armed confrontation — Arlington (unscored)
+- `c67d0acab52e1b3c7fe720aa586a3db884ee02609289b13ac36ee1b4a8c99722` — Roman Peña SWAT warrant gunfight — San Antonio (unscored)
+- `558c8173f125f68d98ebb6263ad652aadf692a8da54ef0d494d688817f306a5a` — Andrew Davila armed confrontation — San Antonio (unscored)

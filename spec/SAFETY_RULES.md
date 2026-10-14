@@ -51,8 +51,10 @@ Never a rejection. The scorer lists every spoken address, phone number, or
 employer of a victim, witness, or family member, and every spoken name of a
 minor (R2), that the court did **not** mute, as `safety.mute_spans` (stream seconds, tight around the words); the
 long-form and the Short are published with those spans muted, and the Short
-shows no caption for the muted words. Names alone are fine — they are on the
-public record.
+shows no caption for the muted words. The house long-form does the same since
+2026-10-12 (`tools/house_longform.py`: each span is widened to the whole of any
+word it cuts into, and no caption or report-page word comes from inside it).
+Names alone are fine — they are on the public record.
 
 **Why:** YouTube's harassment policy treats *broadcast* contact details as
 doxxing. Strike risk, not squeamishness. Muting removes the broadcast, so the
