@@ -1,7 +1,11 @@
 # Long-form editing: the plan (2026-09-29, draft for Nathan)
 
 **Status 2026-10-04:** phase 1 (one hearing) is built as the house pipeline; its format is
-`spec/HOUSE_EDIT.md`, which wins where the two differ. SPEC section 4 now points there.
+`spec/HOUSE_EDIT.md`, which wins where the two differ.
+
+**Status 2026-10-18: history.** On 2026-10-14 Nathan chose a stripped-back long-form (SPEC section 4,
+`tools/clean_cut.py`): story decides length with no eight-minute floor, and no evidence desk, papers or
+banners. The 8-20 minute length and the case-file intro below are superseded.
 
 ## Why
 

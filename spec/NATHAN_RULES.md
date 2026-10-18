@@ -63,7 +63,10 @@ Declare Not Made for Kids on the channel, uploads and streams.
 
 ### R13 — Publishing needs his OK
 Uploading, posting or making anything public needs Nathan's OK. Rendering
-locally does not. **Standing OK (2026-10-01):** a finished, checked video is
+locally does not. **Superseded 2026-10-14:** one post daily at 10:00 AM Central
+(long-form, then its Short the next day), and nothing posts until Nathan answers
+yes on his phone the night before (SPEC section 6). The text below is the
+2026-10-01 version. **Standing OK (2026-10-01):** a finished, checked video is
 scheduled into the daily slots (long-form 8:00 AM, Short 12:00 PM Central)
 without asking per batch: *"What do u mean just schedule ... don't stop on stuff
 like this tho just always do what's best"*. Anything else that goes public
@@ -393,8 +396,10 @@ delivered at all (it is not - the engine refuses; he has not said otherwise).
 
 ### R49 — A long-form opens on the hook, labelled "COMING UP...", before the sting
 
-**Where it lives now (2026-10-04):** the house long-form (spec/HOUSE_EDIT.md, the
-approved long-form since 2026-09-29) always opens on its cold open - the plan's
+**Since 2026-10-14** the approved long-form is the stripped-back clean-cut
+look (SPEC section 4): cold open first, then the sting and a case card on a real
+frame; no case-file desk intro. **Where it lived (2026-10-04):** the house long-form
+(spec/HOUSE_EDIT.md, the approved long-form from 2026-09-29 to 10-14) always opens on its cold open - the plan's
 `cold_open`, a complete line or two with both faces (Nathan 2026-10-01: *"in the
 begginging intro it only shows the judge and not him i think thats a bad
 opening"*) - then the sting and the case-file intro. The old `boyd run` long-form,
@@ -459,7 +464,10 @@ picker with task observer? Or did u already"*. I had not. The picker
 minute, narrative and sentencing - it finds hearings. It does not know what a
 viewer stays for, and I handed him its ordering as if it did.
 
-2026-10-04: the next cases come from `docs/VIDEO_QUEUE.md` first (Nathan: *"keep
+Since 2026-10-14 Nathan picks the next case himself: three candidates with a
+one-line pitch go to his phone and he taps one; in-person courtroom footage is
+preferred and a big live Texas trial jumps the line (SPEC section 3). The queue
+below is a candidate pool. 2026-10-04: the next cases come from `docs/VIDEO_QUEUE.md` first (Nathan: *"keep
 a mental note of that so we have those video to for sure make"*), found by the
 entertainment finder (two-AI "text a friend" test,
 `docs/reference/entertaining_finder_2026-10-04.md`). Entertaining beats correct:

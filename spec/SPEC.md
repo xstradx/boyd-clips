@@ -14,7 +14,7 @@ including the research tables and dead ends, is kept at
 Judge Stephanie Boyd, 187th District Court, clipped for Texas Trial Tracker.
 
     SHORT       the banger moment, as long as it takes (max 3 min), vertical
-    LONG-FORM   the hearing it came from, 8-20 min, house style (spec/HOUSE_EDIT.md)
+    LONG-FORM   the complete story it came from; story decides length, up to 20 min
 
 The whole job, in his words:
 
@@ -150,14 +150,17 @@ a sad fact or charge only read out is not.
    bangers (Warren, Brown, Chavez, Castillo, Morales, Curtis, Williams, Jenkins,
    Ortiz, plus the posted Porus, Moore and Valdez) and must reject the known
    duds (the late-lawyer reset, the paperwork mix-up).
-4. **The next cases come from `docs/VIDEO_QUEUE.md` first** - the list Nathan
-   committed 2026-10-04 (*"keep a mental note of that so we have those video to
-   for sure make"*), found by the entertainment finder
-   (`docs/reference/entertaining_finder_2026-10-04.md`). Anything new proposed to
-   him is a quoted-lines row (NATHAN_RULES R50). Pick on entertainment: never swap
-   a case down for convenience (2026-10-04, *"although you did it corectly its
-   just not as entertaining"*). Auto-captions are checked against the audio
-   before a cut.
+4. **Nathan picks the next case on his phone** (2026-10-14 grill, **"You tap 1 of
+   3"**): three candidates, each with a one-line pitch and its quoted lines
+   (NATHAN_RULES R50), go to his phone and he taps one. Prefer real in-person
+   courtroom footage over Zoom-era speaker view (2026-10-14: *"the real court room
+   in person footage is better"*). Boyd's docket stays the daily engine; a big
+   Texas trial that is live with public footage jumps the line (**"Both"**).
+   `docs/VIDEO_QUEUE.md` (committed 2026-10-04, *"keep a mental note of that so we
+   have those video to for sure make"*) is a pool of candidates, not the order.
+   Pick on entertainment: never swap a case down for convenience (2026-10-04,
+   *"although you did it corectly its just not as entertaining"*). Auto-captions
+   are checked against the audio before a cut.
 5. **Search YouTube for the case** and record who has already posted it. A
    high-profile case nobody else posted beats a well-packaged ordinary one;
    where someone has posted it, *"we will do it better and add more"*.
@@ -211,19 +214,36 @@ safety.
 
 ### Long-form
 
-- **8-20 minutes** (*"50 min is way too long"*). Under ~6-7 min is too thin.
-- **House style is the long-form** (Nathan 2026-09-29: *"okay so every video from
-  now on will be made like that?"*). `spec/HOUSE_EDIT.md` is the format: cold
-  open (both faces) -> sting -> case-file intro (Eric narration, papers
-  highlighted, the records-verified name and age on the tag) -> the hearing in
-  order as real court, off-story stretches left out, story-serving moves
-  (name tags, pop-ups, punch-ins, replays), natural colour, then the watch-back.
-  Edited like a pro, per video, not by a template (2026-10-03).
+- **Story decides length** (2026-10-14 grill, **"Story decides"**): cut acknowledged
+  drag even if the video lands under 8:00 and loses mid-roll ads; up to 20 minutes
+  (*"50 min is way too long"*). No floor, no padding.
+- **Strip back** (2026-10-14 grill, after he called the house-style lawyer video
+  slop and picked *Case-file intro, Zooms/highlights, Text cards/banners,
+  Lighting/color* as what looked cheap). The model is the best-performing "She
+  Showed Up to Court High on Meth" video: real court-cam footage, good captions,
+  a short narrated setup, only simple graphics that help the story.
+  - Cold open on the strongest line (he picked the cold-open-first preview, P3),
+    then the sting, then a case card on a real frame (the booking photo when
+    records give one).
+  - Narration: **"Short setup only"**, about 15-20 s (who, what they did, what is
+    at stake), Boyd muted under it; one bridging line only where a cut needs it.
+    It says the records-verified name.
+  - The hearing in order as real court, off-story stretches left out. Two panels,
+    **"Boyd + whoever talks"**: Boyd always on one side (right), the other side
+    shows whoever she is engaging, switching only when the speaker changes.
+  - Light moves only: slow push-ins on the biggest lines, key-word pops, number
+    callouts, one quote highlight, a label when someone new speaks, flow
+    dissolves, a question end card. No desk/paper intro, banners or zoom tricks.
+  - Natural colour. Edited like a pro, per video, not by a template (2026-10-03).
 - Crop the Zoom logo. High bitrate. Watermark on the body only, never on the
   sting.
-- The old `boyd run` long-form (sting, then the raw hearing from "court is
-  calling", only black screens and "call them back" cut) is the fallback when a
-  house render cannot be made, said so in the review.
+- **Route.** The approved look is built with `tools/clean_cut.py` (a plan JSON in,
+  the video out; its docstring is the contract) and `tools/clean_intro.py`, case
+  by case. Porting it into the automatic planner is pending ("Fix first": no
+  new long-form until the fixes pass his phone yes/skip), so `boyd house`
+  (`spec/HOUSE_EDIT.md`) and the old `boyd run` long-form still make the
+  pre-2026-10-14 look. Use them only when Nathan asks, and say which route made a
+  video in its review.
 
 ---
 
@@ -240,7 +260,9 @@ packaging spec (Audit-benchmark titles, BOYD_EDITORIAL_V2, the A/B/C pair route)
 
 ### Method (titles and thumbnails)
 
-Read the whole hearing and inspect its real frames before pitching. `CASE_FILE.md` holds source facts and proof. Use `prompts/editorial_direction.md` for current taste direction.
+Read the whole hearing and inspect its real frames with local tools before pitching (no Claude or Codex vision since 2026-10-14). `CASE_FILE.md` holds source facts and proof. Use `prompts/editorial_direction.md` for current taste direction.
+
+Thumbnail sources (2026-10-14 grill, **"1 and 2"**): real people cut from real frames plus text, built locally, and Codex image generation fed real case frames. The generation exception opens only the image session (`analysis.model_vision.thumbnail_generation`); no model reviews or judges the images.
 
 A/B/C are three meaningfully different comparisons for Test & Compare, chosen per case from the strongest truthful moments of that hearing (Nathan 2026-10-04: *"at the end were gonna have 3 very different thumbnails each time to ab test"*). Boyd's question, the clash, the fact and the defendant's own words are treatments the writer can reach for, not slots every case must fill. A case may use Boyd's question for A, the most heated real exchange between the defendant and Boyd for B (both faces big) and the single most shocking fact or outcome for C, or three other ideas (the evidence object, a wide courtroom picture, a reaction shot) when that hearing's best moments call for them. Each slot's moment comes from the hearing's most dramatic moments (emotion you can see and hear), never from a plain label of the charge, and the three never share the same main words. The pictures should differ at a glance. The usual picture words (defendant close, defendant wide, Boyd close, both faces, courtroom wide) and the face expression words are suggestions, and so is picking each face from a burst of real frames, where a calm face won 0 of 6 in Nathan's frame test (2026-10-05, *"1 2 and 3 pls"*). A picture outside the list, a picture with no face, a calm face, a repeated picture and a title that opens with Judge Boyd are recorded as advice by `tools/package_case.py` (the `advisory` entry of `stranger_check`) and by `check_titles`; none is a hold or a refusal. Approved looks (for example the 2026-10-11 Face-Off and Freeze Frame) are options, not mandatory styles. The hard checks are accuracy (a quote is word for word what the person it is pinned on said, no time or sentence nobody said, disputed claims attributed), real frames (a face's burst sheet must exist; real identities and real expressions, never an edited face), names and privacy, profanity censored in text, length limits (titles at most 70 characters; thumbnail words a phone can read) and Nathan's explicit rejection of a specific thumbnail or title. One more hold stays: a B whose writer declares that the hearing has no real clash (`clash_seen` starts with `NONE`) is held rather than padded, because there is nothing true to show; a held slot means a two-way test, which is a correct result. Context found in the hearing helps understand a moment and is not automatically the headline (*"the deputy stepping in was context for YOU"*). Nothing here fixes what a slot sells; the words, frames and layout are chosen fresh for each case. Draft notes behind this: `docs/THUMBNAIL_STYLES_SPEC_DRAFT.md`. What Nathan's rated tests showed (words that win, picture, lettering, light grain) is in `docs/taste_bank/README.md`; it informs the choice, it is not a template. New concepts include their own `composition`; the image brief uses their real source frames without injecting the old winner image. Existing saved compositions stay intact during unrelated repairs.
 
@@ -261,9 +283,10 @@ The former compositor and fixed A/B/C copy remain archived. A complete new packa
 3. `prompts/editorial_direction.md` — current creative direction. `spec/NATHAN_RULES.md` is a technical-check and historical-feedback reference, not an accumulated taste checklist.
 4. `config/pipeline.yaml` — the numbers the code reads.
 5. `prompts/*.md` — what the model is asked.
-6. `spec/HOUSE_EDIT.md` (the long-form), `spec/CONTENT_SPEC.md`,
-   `spec/RECORDS-API.md`, `spec/REVERSE_EDIT.md`,
-   `spec/LONGFORM_EDIT.md` (the 2026-09-29 plan behind HOUSE_EDIT) —
+6. The `tools/clean_cut.py` docstring (the approved long-form renderer since
+   2026-10-14), `spec/HOUSE_EDIT.md` (the pre-2026-10-14 `boyd house` route),
+   `spec/CONTENT_SPEC.md`, `spec/RECORDS-API.md`, `spec/REVERSE_EDIT.md`,
+   `spec/LONGFORM_EDIT.md` (the 2026-09-29 plan behind HOUSE_EDIT, history) —
    subordinate. Where one disagrees with this file, this file wins.
    `spec/THUMBNAIL_SPEC.md` and `spec/THUMBNAIL_RUBRIC.md` describe the archived
    compositor and bind nothing (THUMBNAIL_SPEC stays in place only because
@@ -279,6 +302,11 @@ The former compositor and fixed A/B/C copy remain archived. A complete new packa
 - Profanity: leave it in the audio, censor every text surface. Mild words
   (ass, damn, hell, piss) stay uncensored — Nathan 2026-09-28: "Leave them".
 - Never declare Made for Kids.
+- **Nothing posts unseen** (2026-10-14 grill, **"Phone yes/no"** and **"Push +
+  YouTube link"**). Local technical checks run; the night before a release Nathan
+  gets a Claude app push with the private YouTube link and answers yes or skip
+  (here or via Grok). "Skip" holds that release. The `ttt-release-nightly`
+  scheduled task runs this from `state/release_plan_2026-10.json`.
 - **Publishing needs Nathan's OK.** Rendering locally does not. His October 14,
   2026 cadence is one post daily at 10:00 AM `America/Chicago`: the approved
   long-form first and its matching Short the following day. This replaces the

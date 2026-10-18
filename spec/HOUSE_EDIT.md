@@ -1,5 +1,13 @@
 # House-style long-form: the per-case EDIT_PLAN.json
 
+**Status 2026-10-18: not the default long-form.** In the 2026-10-14 grill Nathan rejected this look (he picked
+*Case-file intro, Zooms/highlights, Text cards/banners, Lighting/color* as what looked cheap) and chose **"Strip
+back"**: no desk/paper intro, banners or zoom tricks, a 15-20 s narrated setup, story-decided length, Boyd plus
+whoever talks. That look is built with `tools/clean_cut.py` (see SPEC section 4, Long-form, and the
+`docs/verdicts/team_A_verdicts.md` 2026-10-14 entry). This file stays the renderer contract for the `boyd house`
+route, which the pipeline still runs until the new recipe is ported into the planner; use it only when Nathan asks.
+Its safety parts (mutes, names, facts) still apply to any long-form.
+
 Nathan 2026-09-29, after the handcuffs and nurse long-forms: *"okay so every video from now on will be made like
 that?"* -> *"okay then can you do that surgecily?"*, and *"there were still mistakes in there ... just dont
 anchor"*. The nurse and handcuffs builds are historical references, not the current quality ceiling or a template: every case is planned fresh from its
@@ -61,8 +69,10 @@ Current creative direction: `prompts/editorial_direction.md`. Historical taste e
   instead of waiting for a long one.
 - The watch-back's judge is a different model from the planner (`analysis.watch_backend` / `watch_model`, Codex
   gpt-6.1-sol on Nathan's ChatGPT login); WATCH.json names the judge, and a failed judge falls back to the main
-  backend, said so.
-- Story first: hook (cold open) -> stakes (intro) -> build -> climax -> resolution. Every overlay serves a beat;
+  backend, said so. With model vision disabled (Nathan 2026-10-14) the watch-back records `not_reviewed`: the
+  visual review stays pending; it is neither a pass nor a reason to revise.
+- Story first: a clear source opening -> understandable stakes -> build -> climax -> resolution. Dialogue may
+  supply the context; a narrated intro is optional. Every overlay serves a beat;
   no decoration. Nathan: *"dont just add stuff, rememeber youre telling a story with your editing"*.
 - Real court: the hearing plays in order; only silences over 1 s are trimmed (renderer does this). Whole off-story
   stretches (plea admonishments, waivers, scheduling, other cases) may be left out by choosing `edit`.
@@ -99,10 +109,11 @@ Current creative direction: `prompts/editorial_direction.md`. Historical taste e
   beside his face implied priors; Boyd said she did not know the facts of his case).
 - The intro card states the stake with the hearing's force: a maximum stays "UP TO N", a warning stays conditional
   ("IF HE ..."). No fixed lead-in (the old hard-coded "FACING" turned a warning into a fact).
-- Captions: large-v3 with case context; every line read against the case file; misheard words fixed from context
-  via `caption_fixes`; truly unintelligible -> "[inaudible]"/"[mumbles]", never a guessed quote.
+- Captions: large-v3 with case context; compare every line with the original audio. Context may flag a suspected
+  error but does not prove replacement words. Keep correction/source provenance; truly unintelligible remains
+  "[inaudible]"/"[unclear]", never a guessed quote. A text-model or confidence check is not listening approval.
 - Profanity: stays in audio, censored in all text.
-- Length: 8-20 minutes finished (SPEC section 4). `boyd house --stage render` prints a LENGTH note when the
+- Length: story decides length, up to 20 minutes. No eight-minute floor or padding. `boyd house --stage render` prints a LENGTH note when the
   finished file is outside `output.longform.min_duration_s` / `max_duration_s` (2026-10-04: the pizza sequel
   rendered 5:24 and nothing said so). A note, not a refusal: an entertaining short hearing can still be the pick.
 

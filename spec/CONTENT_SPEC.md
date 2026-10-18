@@ -19,20 +19,22 @@ One case produces **one publishable pair**:
 
 | Piece | What it is | Where it goes |
 |---|---|---|
-| **Long-form** | The case, house style (spec/HOUSE_EDIT.md), 8-20 min | YouTube (primary) |
+| **Long-form** | The case, stripped-back look (SPEC §4, `tools/clean_cut.py`); story decides length, up to 20 min | YouTube (primary) |
 | **Short** | A vertical hook cut from inside that case; no set length (SPEC §4) | Shorts, then Facebook Reels |
 
 The Short routes viewers to the long-form. It ends on "FULL VIDEO OUT NOW"
 (SPEC §4), its Related video is set to the long-form, and its description
-carries the long-form URL. **The long-form publishes first**: the daily slots
-are long-form 8:00 AM and Short 12:00 PM Central (memory
-`boyd-posting-schedule`), so the Short can point at a live long-form.
+carries the long-form URL. **The long-form publishes first**: since 2026-10-14
+there is one post daily at 10:00 AM Central, the long-form, then its Short the
+next day (SPEC §6; memory `boyd-posting-schedule`), so the Short can point at a
+live long-form.
 
 ---
 
 ## 2. Long-form
 
-`spec/SPEC.md` §4 governs, and `spec/HOUSE_EDIT.md` is the format. Pauses and
+`spec/SPEC.md` §4 governs, and the `tools/clean_cut.py` docstring is the
+renderer contract (`spec/HOUSE_EDIT.md` is the pre-2026-10-14 route). Pauses and
 dead air: `spec/SPEC.md` §4 governs. Never cut mid-sentence; never reorder
 speech (SAFETY_RULES R5) - the cold open previews one line and the hearing then
 plays in order.

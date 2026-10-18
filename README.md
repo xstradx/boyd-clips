@@ -55,7 +55,9 @@ package      long-form title + A/B/C: tools/package_case.py, three angles (case 
    ↓
 house        long-form PLAN (house_prep + house_plan, spec/HOUSE_EDIT.md); the render is
    ↓         `boyd house DIR --stage render` (narration needs --approve-voice), then watch-back
-   ↓         (the old render step's long-form is the fallback)
+   ↓         (the old render step's long-form is the fallback). NOTE 2026-10-14: this house step
+   ↓         makes the pre-Oct-14 look; Nathan's approved stripped-back look is tools/clean_cut.py,
+   ↓         run per case until it is ported into the planner (spec/SPEC.md section 4)
 thumbnails   Short cover (cover_gen) + package A/B/C from real frames — PENDING until Nathan OKs spend
    ↓
 publish      long-form first → URL → short          gated by autonomy.mode

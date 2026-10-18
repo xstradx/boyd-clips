@@ -1,5 +1,7 @@
 # Video queue — committed cases (from the 2026-10-04 entertainment finder)
 
+Since 2026-10-14 this is a candidate pool, not the order: Nathan taps 1 of 3 picks on his phone, in-person courtroom footage is preferred, and a big live Texas trial jumps the line (spec/SPEC.md section 3).
+
 Nathan, 2026-10-04: "keep a mental note of that so we have those video to for sure make".
 Source + scores: `docs/reference/entertaining_finder_2026-10-04.md`, `data/ent_finder_2026-10-04/`.
 Each id is `video_id start_s`. Mark a line `DONE <date>` when posted; do not delete it.
