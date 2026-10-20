@@ -19,6 +19,10 @@ import sys
 from pathlib import Path
 from unittest.mock import Mock
 
+import pytest
+
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
+
 ROOT = Path(__file__).resolve().parents[1]
 for _extra in (ROOT / "src", ROOT / "tools"):
     if str(_extra) not in sys.path:

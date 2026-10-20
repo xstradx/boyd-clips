@@ -1,4 +1,6 @@
 import pytest
+
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
 from PIL import Image
 
 from boydclips import thumbnail, upload_packaging

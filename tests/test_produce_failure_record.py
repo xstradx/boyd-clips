@@ -7,7 +7,10 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+from unittest.mock import Mock
 import pytest
+
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -139,6 +142,7 @@ def test_run_case_rebuilds_the_docket_session_from_the_stored_title(tmp_path, mo
 
 def test_manifest_records_transcript_provenance_session_and_stream_kind(tmp_path):
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
+    pipe.store = Mock(case_key=lambda video, start: f"{video}:{int(start)}")  # the manifest records case_key
     pipe.cfg = load_config()
     pipe._analyzer = SimpleNamespace(prompt_versions={}, usage_events=[], calls_used=0)
     transcript = Transcript("vid", [Word(100.0, "court")], "auto_captions+whisper:large-v3-turbo@90-420")

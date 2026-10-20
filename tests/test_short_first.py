@@ -12,6 +12,8 @@ from unittest.mock import Mock
 
 import pytest
 
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
+
 from boydclips import longform, pipeline, render
 from boydclips.config import load_config
 from boydclips.discover import Docket
@@ -163,6 +165,7 @@ def test_a_held_longform_without_a_short_still_raises(tmp_path, monkeypatch):
 
 def test_held_longform_is_written_into_manifest_and_review(tmp_path, monkeypatch):
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
+    pipe.store = Mock(case_key=lambda video, start: f"{video}:{int(start)}")  # the manifest records case_key
     pipe.cfg = load_config()
     pipe._analyzer = Mock(prompt_versions={}, usage_events=[], calls_used=0)
     monkeypatch.setattr(pipe, "_write_packaging_txt", lambda *a: None)
@@ -187,6 +190,9 @@ def test_held_longform_is_written_into_manifest_and_review(tmp_path, monkeypatch
 def test_under_the_floor_before_download_goes_short_only(tmp_path, monkeypatch):
     """228 s of hearing + a 3.2 s sting is under 480 s: Short-only from the start."""
     pipe, _ = _pipe(tmp_path, monkeypatch, [(100.0, 328.0)])
+    # 2026-10-14 SPEC: the live config has no floor (min_duration_s: 0, "story decides length").
+    # A configured floor must still route to Short-only before the download, so set one here.
+    pipe.cfg._data["output"]["longform"]["min_duration_s"] = 480
     monkeypatch.setattr(longform, "build_longform", Mock(side_effect=AssertionError("no long-form")))
     only = Mock(return_value={"workflow": "short_only"})
     monkeypatch.setattr(pipe, "_produce_short_only", only)

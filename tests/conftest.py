@@ -104,3 +104,29 @@ def _guarded_owned_run(cmd, *args, **kwargs):
 
 _guard_process.run_process = _guarded_owned_run
 _guard_house.run_process = _guarded_owned_run
+
+
+@pytest.fixture
+def source_selection_passes(monkeypatch):
+    """For tests of produce() AFTER the source-selection gate (2026-10-20).
+
+    Since mid-October produce() first runs Pipeline._ensure_source_selection: a
+    safety pass, a known audio quality, a saved source-comparison artifact and a
+    Short-viability check. Tests of the Short/long-form ordering, packaging and
+    failure records predate that gate and stub every other stage; this fixture
+    stands in for a passed selection so they keep testing what they were written
+    for. The gate itself is tested in test_source_selection_integration.py and
+    test_daily_v1_selection.py, which do not use this fixture."""
+    from boydclips import pipeline
+
+    def passed(self, docket, case):
+        case.setdefault("short_viability", {"ok": True, "reason": "test: selection gate stubbed"})
+
+    monkeypatch.setattr(pipeline.Pipeline, "_ensure_source_selection", passed)
+    # produce() re-checks the saved selection against the final windows; the
+    # receipt is the selector's (tested separately), so stand in for it too.
+    receipt = {"decision": {"exchange": [], "reason": "test: selection stubbed"}, "test_stub": True}
+    monkeypatch.setattr(pipeline.Pipeline, "_selection_source",
+                        lambda self, docket, case: ({"words": []}, None))
+    monkeypatch.setattr(pipeline.source_selection, "require_current", lambda *a, **k: dict(receipt))
+    monkeypatch.setattr(pipeline.source_selection, "require_story_spans", lambda *a, **k: None)

@@ -6,6 +6,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
 from PIL import Image
 
 from boydclips import cli, cover_gen, longform, pipeline, readiness, upload_packaging

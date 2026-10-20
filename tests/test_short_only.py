@@ -9,6 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from boydclips import cli, discover, locked_packaging, payoff_editor, pipeline  # noqa: E402
