@@ -1,6 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-$desktop = [IO.Path]::GetFullPath("C:\Users\natha\Desktop")
+$desktop = [IO.Path]::GetFullPath((Join-Path $env:USERPROFILE "Desktop"))
 $today = [IO.Path]::GetFullPath((Join-Path $desktop "BOYD TODAY"))
 $archive = [IO.Path]::GetFullPath((Join-Path $desktop "Boyd Clips\Older than 24h"))
 $desktopPrefix = $desktop.TrimEnd('\') + '\'

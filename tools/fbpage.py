@@ -25,7 +25,8 @@ import urllib.request, urllib.parse
 PAGE_ID = "1356264307565892"
 V = "v25.0"
 G = f"https://graph.facebook.com/{V}"
-TOKEN = open(r"C:\Users\natha\.secrets\fb_page_token.txt").read().strip()
+TOKEN = open(os.path.join(os.environ.get("BOYD_SECRETS_DIR") or os.path.join(os.path.expanduser("~"), ".secrets"),
+                          "fb_page_token.txt")).read().strip()
 CT = ZoneInfo("America/Chicago")
 
 

@@ -41,7 +41,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 MODEL_DIR = "D:/AI-Models/qwen-image-edit-2511"
-PY = "C:/Users/natha/miniconda3/envs/wan2gp/python.exe"
+PY = os.environ.get("BOYD_WAN2GP_PYTHON") or os.path.join(os.path.expanduser("~"), "miniconda3", "envs", "wan2gp", "python.exe")
 
 # Low strength on purpose. The brief is "make this look like it was shot in 4k",
 # not "imagine this person". High strength is how an edit model invents a

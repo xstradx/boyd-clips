@@ -44,7 +44,7 @@ from boydclips import payoff_editor as pe, render  # noqa: E402
 from boydclips.config import load_config  # noqa: E402
 
 # Data lives in the main checkout (work/ and out/ are not in git).
-DATA = Path(r"C:\Users\natha\Projects\boyd-clips")
+from boydclips.config import MAIN_CHECKOUT as DATA  # noqa: E402 - env BOYD_MAIN_CHECKOUT
 SRC = DATA / "work" / "2ke8yWbgfnk" / "2ke8yWbgfnk_5258_5234.00-6163.00.mp4"
 OFFSET = 5234.0
 # the render of 2026-09-28 18:17 (short_plan.json + speakers_words.json); pass

@@ -10,7 +10,7 @@ from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
 
-CANONICAL_RUNNER=Path(r'C:\Users\natha\Documents\Codex\2026-10-14\task\opus-batch-20261016\bounded_opus.py')
+from .config import OPUS_RUNNER as CANONICAL_RUNNER  # env BOYD_OPUS_RUNNER
 # First-party standard/global rates verified 2026-10-16:
 # https://platform.claude.com/docs/en/about-claude/pricing
 PRICES={'claude-opus-5-5':(Decimal('4'),Decimal('20')),

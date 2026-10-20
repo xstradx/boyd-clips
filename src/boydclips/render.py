@@ -3657,11 +3657,13 @@ def duo_punch_filter(
 # watermark" rather than failing the render, so every short since then went out
 # unbranded with only a log line to say so. Candidates rather than one path,
 # newest location first, so a move costs a warning instead of the mark.
+from . import config as _paths  # noqa: E402 - machine paths
+
 _INTRO_CANDIDATES = [
     Path(r"D:\Boyd Clips\boyd-brand\sting_v3.mp4"),   # 2026-09-28, 3.0s, "smoother and better"
     Path(__file__).resolve().parents[2] / "research" / "blender" / "renders" / "sting_v3.mp4",
     Path(r"D:\Boyd Clips\boyd-brand\sting_v2.mp4"),
-    Path(r"C:\Users\natha\OneDrive\Desktop\boyd-brand\sting_v2.mp4"),
+    _paths.BRAND_DIR_LEGACY / "sting_v2.mp4",
     Path(__file__).resolve().parents[2] / "assets" / "brand" / "sting_v2.mp4",
 ]
 
@@ -3687,7 +3689,7 @@ def resolve_intro(configured: str | None = None) -> Path | None:
 
 _WATERMARK_CANDIDATES = [
     Path(r"D:\Boyd Clips\boyd-brand\watermarks_v2\wm_brand_halo_40.png"),
-    Path(r"C:\Users\natha\OneDrive\Desktop\boyd-brand\watermarks_v2\wm_brand_halo_40.png"),
+    _paths.BRAND_DIR_LEGACY / "watermarks_v2" / "wm_brand_halo_40.png",
     Path(__file__).resolve().parents[2] / "assets" / "brand" / "wm_brand_halo_40.png",
 ]
 DEFAULT_WATERMARK = next(

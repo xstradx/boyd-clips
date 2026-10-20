@@ -14,6 +14,26 @@ CONFIG_PATH = ROOT / "config" / "pipeline.yaml"
 ENV_PATH = ROOT / "config" / ".env"
 SPEC_VERSION = "1.1.0"
 
+
+# --- Machine paths (2026-10-20) -------------------------------------------
+# Every path outside this repo, in one place. Each reads an environment variable
+# (set it in the shell or config/.env after load_env()) and falls back to the
+# value that was hard-coded before, so behaviour on Nathan's PC is unchanged.
+def env_path(name: str, default: str | Path) -> Path:
+    value = os.environ.get(name)
+    return Path(value) if value else Path(default)
+
+
+HOME = env_path("BOYD_HOME", Path.home())
+ONEDRIVE_DESKTOP = env_path("BOYD_ONEDRIVE_DESKTOP", HOME / "OneDrive" / "Desktop")
+BRAND_DIR_LEGACY = env_path("BOYD_BRAND_DIR_LEGACY", ONEDRIVE_DESKTOP / "boyd-brand")
+SECRETS_DIR = env_path("BOYD_SECRETS_DIR", HOME / ".secrets")
+MAIN_CHECKOUT = env_path("BOYD_MAIN_CHECKOUT", HOME / "Projects" / "boyd-clips")
+AI_TOOLS_DIR = env_path("BOYD_AI_TOOLS_DIR", HOME / "AI-Tools")
+MINICONDA_DIR = env_path("BOYD_MINICONDA_DIR", HOME / "miniconda3")
+OPUS_RUNNER = env_path("BOYD_OPUS_RUNNER", HOME / "Documents" / "Codex" / "2026-10-14" / "task"
+                       / "opus-batch-20261016" / "bounded_opus.py")
+
 # Must match the `scores` object in analyze.SCORE_SCHEMA — both read the one
 # definition in editorial.DIMENSIONS (BOYD_EDITORIAL_V2).
 from .editorial import DIMENSIONS as _EDITORIAL_DIMENSIONS  # noqa: E402

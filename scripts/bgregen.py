@@ -44,8 +44,9 @@ sys.path.insert(0, str(SCRIPTS))
 # installed, ComfyUI has zero weights, and no SDXL/Flux/SD checkpoint exists
 # anywhere on C: or D:. Fooocus's venv does have torch 2.10.0+cu128 with
 # cuda True, so the GPU path is real once a checkpoint is present.
-COMFY = Path(r"C:\Users\natha\AI-Tools\ComfyUI")
-FOOOCUS = Path(r"C:\Users\natha\AI-Tools\Fooocus")
+from boydclips.config import AI_TOOLS_DIR  # noqa: E402
+COMFY = AI_TOOLS_DIR / "ComfyUI"
+FOOOCUS = AI_TOOLS_DIR / "Fooocus"
 
 # Checkpoints live on D:. C: was at 94% and a 6.6 GB model has no business on
 # the system drive when D: has 669 GB free.

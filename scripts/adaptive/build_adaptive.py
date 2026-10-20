@@ -27,11 +27,11 @@ from layout_core import (ali_penalty, build_field, burnin_mask, detect_faces,
                          grad_map, integral, overlap_ratio, rect_sum)
 from place import fit_type, rasterise_arrow
 
-ROOT = "C:/Users/natha/Projects/boyd-clips"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")).replace("\\", "/")
 YUNET = f"{ROOT}/models/yunet.onnx"
 FONT = f"{ROOT}/assets/fonts/TTTHeadline-Regular.ttf"
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUTDIR = "C:/Users/natha/OneDrive/Desktop/Boyd Clips/ADAPTIVE-LAYOUT"
+OUTDIR = os.path.join(os.environ.get("BOYD_ONEDRIVE_DESKTOP") or os.path.join(os.path.expanduser("~"), "OneDrive", "Desktop"), "Boyd Clips", "ADAPTIVE-LAYOUT")
 W, H = 1280, 720
 
 HOUSE = dict(

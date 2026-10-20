@@ -920,7 +920,7 @@ def tilecache_only(args) -> int:
         # writes the same files ~13x faster (knife case: 47 frames/s vs 3.7 with the RAM-capped CPU pool; SSIM vs the
         # CPU tile 0.989-0.994). It needs a Python with CUDA torch (BOYD_GPU_PYTHON, default miniconda's). Whatever
         # it leaves missing, the CPU builder below still makes.
-        gpu_py = os.environ.get("BOYD_GPU_PYTHON", r"C:\Users\natha\miniconda3\python.exe")
+        gpu_py = os.environ.get("BOYD_GPU_PYTHON", str(Path.home() / "miniconda3" / "python.exe"))
         if gpu_py and os.environ.get("BOYD_TILECACHE_GPU", "1") != "0" and Path(gpu_py).is_file():
             gcmd = [gpu_py, str(ROOT / "research/longform_style/tilecache_gpu.py")] + cmd[2:]
             gcmd[gcmd.index("--workers") + 1] = "10"
