@@ -480,6 +480,7 @@ def test_source_metadata_and_manifest_carry_the_judge(tmp_path):
     }
 
     pipe = pipeline.Pipeline.__new__(pipeline.Pipeline)
+    pipe.store = SimpleNamespace(case_key=lambda video, start: f"{video}:{int(start)}")  # manifest records case_key
     pipe.cfg = CFG
     pipe._analyzer = SimpleNamespace(prompt_versions={"segment_cases": "fixture"},
                                      usage_events=[], calls_used=0)
@@ -930,7 +931,8 @@ def test_longform_duration_bounds_are_sane():
     """SPEC §4: 8-20 minutes. The config may tighten that, never widen it, and
     a floor above the cap would hold every case with a confusing message."""
     lf = CFG.require("output.longform")
-    assert 480 <= lf["min_duration_s"] < lf["max_duration_s"] <= 1200
+    # SPEC 4 since 2026-10-14 "story decides length": no floor, 20-minute cap
+    assert 0 <= lf["min_duration_s"] < lf["max_duration_s"] <= 1200
 
 
 def test_content_spec_defers_pauses_to_spec_and_no_silence_cutter_is_configured():

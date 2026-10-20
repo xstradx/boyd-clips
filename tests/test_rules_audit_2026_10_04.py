@@ -35,7 +35,9 @@ def test_fallback_titles_keep_the_case_facts():
 
 
 def test_house_length_note_flags_outside_8_to_20_minutes():
-    assert house.length_note(324.0) is not None and "under" in house.length_note(324.0)   # the pizza sequel, 5:24
+    # 2026-10-14 SPEC "story decides length": no default floor; a configured floor still flags
+    assert house.length_note(324.0) is None
+    assert "under" in (house.length_note(324.0, min_s=480.0) or "")   # the pizza sequel, 5:24
     assert house.length_note(610.0) is None                                                # jumpsuit, 10:10
     assert "over" in house.length_note(1500.0)
     assert house.length_note(None) is None

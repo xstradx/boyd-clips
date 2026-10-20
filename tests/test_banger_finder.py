@@ -170,7 +170,7 @@ def test_v6_catches_an_overruled_ask_and_conditions_punchlines_but_not_system_ta
     assert "A sentence that simply follows the plea deal is not a reversal" in flat
     assert "quotable personal punchline IS one" in flat
     assert "Boyd's comments on the system" in flat and "kindly granting the deal" in flat
-    assert bf.VERSION == "banger-finder-2026-10-07-v6"
+    assert bf.VERSION >= "banger-finder-2026-10-07-v6"   # v7 (2026-10-16) keeps the v6 rules above
 
 
 def test_rival_bangers_need_saved_or_beating_the_page(tmp_path):
