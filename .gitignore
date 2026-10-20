@@ -94,9 +94,10 @@ backups/rules-audit-20261004/
 **/*secret*.json
 **/*credential*
 *.bak
-*.mov
-*.mp3
-*.gif
+# (no blanket *.mov/*.mp3/*.gif: assets/ holds tracked narration, sfx and the subscribe-bell overlay)
+research/**/*.mov
+research/**/*.gif
+data/finder/audio_probe/
 *.sqlite3
 *.sqlite
 data/ent_finder_*/hearings*.json
