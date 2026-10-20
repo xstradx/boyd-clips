@@ -138,6 +138,7 @@ def test_case_bound_cache_reuses_fields_but_never_saved_writer_pairs(tmp_path):
     assert analyzer.packaging_fields.call_count == 2
 
 
+@pytest.mark.usefixtures("source_selection_passes")
 def test_produce_keeps_only_the_shorts_copy(tmp_path, monkeypatch):
     """The pipeline keeps the Short's title/cover and drops the old A/B/C pairs."""
     from test_vertical_source import _harness, _case, _docket

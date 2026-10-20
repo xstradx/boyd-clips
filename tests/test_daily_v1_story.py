@@ -94,3 +94,7 @@ def test_a_too_short_hearing_is_an_editorial_hold():
     assert issubclass(pipeline.TooShortError, longform.LongformHold)
     src = Path(pipeline.__file__).read_text(encoding="utf-8")
     assert "except (longform.LongformHold, EditorialHoldError, capfit.CapFitError)" in src
+
+import pytest  # noqa: E402
+
+pytestmark = pytest.mark.usefixtures("source_selection_passes")  # produce() tests after the selection gate
