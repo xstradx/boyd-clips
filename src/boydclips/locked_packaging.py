@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from pathlib import Path
 
@@ -44,6 +45,34 @@ hook_line: Boyd's bluntest complete statement about this person, 2-5 words,
 copied exactly; not a question.
 If Boyd makes no decision in this clip, return outcome and outcome_quote empty.
 """
+
+_log = logging.getLogger(__name__)
+
+
+def word_limits(quoted: bool) -> tuple[tuple[str, int, int], ...]:
+    return (("violation", 2, 5 if quoted else 4), ("outcome", 2, 10 if quoted else 6),
+            ("hook_line", 2, 5))
+
+
+def fit_word_counts(clean: dict, quoted: bool) -> list[str]:
+    """Trim over-long packaging fields in place; return human-readable warnings."""
+    warnings: list[str] = []
+    for key, lo, hi in word_limits(quoted):
+        words = clean[key].split()
+        if not words:
+            raise ValueError(f"packaging: {key} is empty")
+        if len(words) > hi:
+            trimmed = " ".join(words[:hi]).rstrip(" ,;:")
+            warnings.append(f"packaging: {key} had {len(words)} words (limit {lo}-{hi}); "
+                            f"trimmed to '{trimmed}' - review it")
+            clean[key] = trimmed
+        elif len(words) < lo:
+            warnings.append(f"packaging: {key} '{clean[key]}' has {len(words)} word(s), "
+                            f"suggested {lo}-{hi} - review it")
+    for w in warnings:
+        _log.warning(w)
+    return warnings
+
 
 
 class NoDecision(ValueError):
@@ -508,10 +537,12 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     # Quoted path: the outcome is a fact anchor proven by outcome_quote, not the
     # visible copy (B_thumb is), so the brain may keep the full phrase ("send
     # you to eight months in the Bexar County Jail" failed 2-6 three times).
-    for key, lo, hi in (("violation", 2, 5 if quoted else 4), ("outcome", 2, 10 if quoted else 6),
-                        ("hook_line", 2, 5)):
-        if not lo <= len(clean[key].split()) <= hi:
-            raise ValueError(f"packaging: {key} must contain {lo}-{hi} words")
+    # 2026-10-20: word-count limits warn instead of crashing the run (viral_*.log:
+    # "outcome must contain 2-6 words", "violation must contain 2-4 words").
+    # Too long -> trimmed to the first `hi` words (a prefix of a transcript
+    # excerpt is still an excerpt, so every check below still runs on it).
+    # Too short -> kept as-is with a warning. Empty still raises.
+    length_warnings = fit_word_counts(clean, quoted)
     issue, outcome, hook = (clean[key] for key in FIELD_KEYS)
     if f" {_normal(hook)} " not in f" {_normal(transcript_text)} ":
         raise ValueError("packaging: hook_line is not a transcript excerpt")
@@ -629,6 +660,7 @@ def build(fields: dict, transcript_text: str, titles: dict | None = None,
     summary_title = titles["ABC".index(recommended)]
     return {
         **extra,
+        "packaging_warnings": length_warnings,
         "packaging_mode": VERSION, "copy_version": COPY_VERSION,
         "recommended_pair": recommended, "recommendation_reason": recommendation_reason,
         "fields": clean,

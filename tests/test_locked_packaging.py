@@ -60,7 +60,8 @@ def test_porus_copy_keeps_context_and_legacy_receipt():
     assert 'Orders Prison Time After a protective order violation' in b['title']
     assert "Now You're Going to Prison" in c['title']
     assert pkg['short_cover_text']=='FOUR YEARS'
-    with pytest.raises(ValueError,match='2-5'):
+    # 2026-10-20: an over-long hook is trimmed (warned), then the trimmed text must still be a transcript excerpt
+    with pytest.raises(ValueError,match='not a transcript excerpt'):
         locked.build({**fields,'hook_line':'Then why are you texting her all those times?'},text)
 
 
