@@ -1,0 +1,28 @@
+{
+  "id": "upjOR9Tr0P8",
+  "opening_0_3s": {
+    "said": "have a very big following and i feel like that is the reason i get",
+    "speaker": "defendant",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: judge in robe on top with 'Judge Boyd' lower-third; defendant in black hoodie on bottom beside an older lawyer in grey suit and red tie. Large yellow caption words appear one at a time (HAVE, FOLLOWING, HARASSING, REPORT, PROBATION).",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "A man in a hoodie says his big following is why he gets harassed, with no context for who or why.",
+    "tension_present": "implied - a grievance (harassment) with no stakes shown yet"
+  },
+  "cliffs": [
+    {"second": 6, "loss_pct": 7.4,
+     "happening": "About 4-6 s the defendant's harassment complaint turns into the judge explaining that probation only required him to report on a regular basis. Judge is talking on screen; defendant listens.",
+     "likely_reason": "Dry procedural explanation of probation reporting. The hook's stakes (harassment) have not paid off and the explanation has no visual change.",
+     "confidence": "medium"},
+    {"second": 4, "loss_pct": 6.2,
+     "happening": "About 2-4 s: the defendant finishes his complaint and the judge starts a question ('what's probation harassing').",
+     "likely_reason": "The transition is a mumbled half-sentence ('probation harassing'), so the question is hard to follow and the viewer loses the thread.",
+     "confidence": "low"},
+    {"second": 9, "loss_pct": 5.6,
+     "happening": "About 7-9 s: 'what has he completed since he's been on probation' - the word 'probation' comes back for the third time in about six seconds.",
+     "likely_reason": "Repeated 'probation' beat with no new information. Viewers who already got the topic leave.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (56-59 s): the judge says the court will sentence him to four years in prison. The curve drifts from 77 to 75 with no loop exit and no cliff, so the payoff lands but does not lift retention.",
+  "notes": "Transcript at 48-50 s ('so the um') is a verbal stall. Caption words appear about 1-2 s later than the matching speech, so timing reads slightly off in the frames."
+}

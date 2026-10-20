@@ -1,0 +1,42 @@
+{
+ "case": "Keith Johansen",
+ "checked": "2026-09-28 11:03",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=BXB5DKhGhfM",
+   "title": "Interrogation of Killer (Keith Johansen) Husband Tells 3 Different Stories. Florida (2018). Unedited",
+   "channel": "Red Crime Interrogations & Stories ",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 7499.0,
+   "kind": "other",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=BXB5DKhGhfM"
+   ],
+   "titles": [
+    "Interrogation of Killer (Keith Johansen) Husband Tells 3 Different Stories. Florida (2018). Unedited"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=BXB5DKhGhfM",
+   "duration": 7499.0
+  }
+ ],
+ "shared_links": []
+}

@@ -1,0 +1,427 @@
+{
+ "case": "Alex Murdaugh",
+ "checked": "2026-09-28 11:02",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=nLAQtGBMslU",
+   "title": "Body cam footage of Alex Murdaugh on night of murders: Full video",
+   "channel": "News 19 WLTX",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 2385.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=hwnVLDu6DgE",
+   "title": "Alex Murdaugh police dash cam interview on night of murders: full video",
+   "channel": "News 19 WLTX",
+   "types": [
+    "dashcam"
+   ],
+   "duration": 2085.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=XjFZ4D1ypiY",
+   "title": "Prosecutors doubt Alex Murdaugh had time to check wife, son pulse before calling 911",
+   "channel": "ABC 7 Chicago",
+   "types": [
+    "911"
+   ],
+   "duration": 135.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=CGGH5XN6JPQ",
+   "title": "Never-before seen interrogation video of Alex Murdaugh",
+   "channel": "ABC 7 Chicago",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 158.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=x4bAD1oMbxk",
+   "title": "Alex Murdaugh trial | Officer describes body cam footage of murder scene: raw video",
+   "channel": "News 19 WLTX",
+   "types": [
+    "bodycam",
+    "court"
+   ],
+   "duration": 7398.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=F0rKGwri3c4",
+   "title": "Police bodycam footage reveals in Alex Murdaugh murder trial",
+   "channel": "NBC News",
+   "types": [
+    "bodycam",
+    "court"
+   ],
+   "duration": 139.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=MSX1ZXhi3bw",
+   "title": "Alex Murdaugh cries as 911 call from murder scene is played: full video",
+   "channel": "News 19 WLTX",
+   "types": [
+    "911"
+   ],
+   "duration": 1506.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=CaPVLVcBvfw",
+   "title": "Alex Murdaugh's emotional 911 call played in court",
+   "channel": "FOX 9 Minneapolis-St. Paul",
+   "types": [
+    "911",
+    "court"
+   ],
+   "duration": 1265.0,
+   "kind": "news",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": -1595.03,
+   "z": 6.1,
+   "r": 0.106,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": -105.45,
+   "z": 8.6,
+   "r": 0.286,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": -127.84,
+   "z": 4.8,
+   "r": 0.187,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": -1698.46,
+   "z": 5.7,
+   "r": 0.113,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": -98.82,
+   "z": 7.5,
+   "r": 0.281,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": 528.3,
+   "z": 3.6,
+   "r": 0.178,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": 775.37,
+   "z": 3.9,
+   "r": 0.155,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": 2050.7,
+   "z": 9.7,
+   "r": 0.269,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": -103.17,
+   "z": 7.2,
+   "r": 0.186,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": -2057.83,
+   "z": 8.0,
+   "r": 0.114,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": -62.8,
+   "z": 6.8,
+   "r": 0.218,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": 1662.12,
+   "z": 4.5,
+   "r": 0.145,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": 1667.78,
+   "z": 5.4,
+   "r": 0.154,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": 104.99,
+   "z": 5.6,
+   "r": 0.186,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": 103.5,
+   "z": 9.3,
+   "r": 0.323,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": 105.55,
+   "z": 5.1,
+   "r": 0.253,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": -1485.04,
+   "z": 7.3,
+   "r": 0.276,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": 95.88,
+   "z": 7.0,
+   "r": 0.246,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": 113.63,
+   "z": 6.6,
+   "r": 0.193,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": -88.92,
+   "z": 5.9,
+   "r": 0.195,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": 127.21,
+   "z": 4.4,
+   "r": 0.204,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": 102.82,
+   "z": 4.5,
+   "r": 0.177,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": -57.78,
+   "z": 6.9,
+   "r": 0.313,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": -1271.69,
+   "z": 6.2,
+   "r": 0.209,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": -1038.62,
+   "z": 6.4,
+   "r": 0.185,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": -1439.49,
+   "z": 4.9,
+   "r": 0.22,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": -1237.01,
+   "z": 5.6,
+   "r": 0.231,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": 237.14,
+   "z": 15.1,
+   "r": 0.91,
+   "rel": "same"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=nLAQtGBMslU"
+   ],
+   "titles": [
+    "Body cam footage of Alex Murdaugh on night of murders: Full video"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=nLAQtGBMslU",
+   "duration": 2385.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=hwnVLDu6DgE"
+   ],
+   "titles": [
+    "Alex Murdaugh police dash cam interview on night of murders: full video"
+   ],
+   "types": [
+    "dashcam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=hwnVLDu6DgE",
+   "duration": 2085.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=XjFZ4D1ypiY"
+   ],
+   "titles": [
+    "Prosecutors doubt Alex Murdaugh had time to check wife, son pulse before calling 911"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=XjFZ4D1ypiY",
+   "duration": 135.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=CGGH5XN6JPQ"
+   ],
+   "titles": [
+    "Never-before seen interrogation video of Alex Murdaugh"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=CGGH5XN6JPQ",
+   "duration": 158.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=x4bAD1oMbxk"
+   ],
+   "titles": [
+    "Alex Murdaugh trial | Officer describes body cam footage of murder scene: raw video"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=x4bAD1oMbxk",
+   "duration": 7398.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=F0rKGwri3c4"
+   ],
+   "titles": [
+    "Police bodycam footage reveals in Alex Murdaugh murder trial"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=F0rKGwri3c4",
+   "duration": 139.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=MSX1ZXhi3bw",
+    "https://www.youtube.com/watch?v=CaPVLVcBvfw"
+   ],
+   "titles": [
+    "Alex Murdaugh cries as 911 call from murder scene is played: full video",
+    "Alex Murdaugh's emotional 911 call played in court"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=MSX1ZXhi3bw",
+   "duration": 1506.0
+  }
+ ],
+ "shared_links": []
+}

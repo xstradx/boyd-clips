@@ -1,0 +1,14 @@
+{
+  "id": "d7Zt14FtdYE",
+  "said_0_3s": "I will find you guilty sentence you to three days in jail I will give you credit",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "guilty finding and three days in jail, both said by about 2.3 s",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a dark suit and glasses at a bench, face turned down toward papers, name bar 'id Fleischer'. Bottom: defendant in a light blue shirt standing at a table, a gray-suited man at right, wide courtroom shot with source bar 'Criminal Court at Law No. 05'. Judge's expression is hard to read at this size; face is down.",
+  "visual_motion_0_3s": "No cut. Top judge moves from face-forward (0.3 s) to head down (1.5 s and 3.0 s). Bottom panel static.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, flat 0.2-0.3 plateau through the middle, falls after about 60%"
+}

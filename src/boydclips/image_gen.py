@@ -35,8 +35,8 @@ def generation_route_blocker(runner) -> str | None:
     interpreting model. The local FakeRunner is such a test control; it is not
     a production substitute. A native image-tool handoff remains separate.
     """
-    from .llm import model_vision_enabled
-    if not model_vision_enabled() and getattr(runner, "uses_model_vision", True):
+    from .llm import model_vision_enabled, thumbnail_generation_enabled
+    if not (model_vision_enabled() or thumbnail_generation_enabled()) and getattr(runner, "uses_model_vision", True):
         return ("Generation route pending: this runner reads reference images through an outer Codex/Claude "
                 "model, which Nathan disabled. Preserve the prepared prompt and references for a separately "
                 "authorized native image-tool handoff; no safe CLI integration is configured. "
@@ -63,8 +63,8 @@ def run_codex(prompt: str, attachments: list[tuple[str, Path]], workdir: Path, c
     `cfg["stage_max_side"]` (default 1600) caps the staged attachment size -
     cover_gen raises it so a 1920x1080 hearing frame reaches the model at its
     native pixels."""
-    from .llm import ModelVisionDisabledError, model_vision_enabled
-    if not model_vision_enabled():
+    from .llm import ModelVisionDisabledError, model_vision_enabled, thumbnail_generation_enabled
+    if not (model_vision_enabled() or thumbnail_generation_enabled()):
         # This agentic session attaches references and can inspect tool output.
         # Block before reading/staging files or starting a paid session.
         raise ModelVisionDisabledError(

@@ -1,0 +1,14 @@
+{
+  "id": "G7v92XzQKZw",
+  "said_0_3s": "what are you bringing your kids to court because you know you're going to go to",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "The defendant is told he is going to jail; 'jail' is said at 3.00-3.26 s, so the stake lands just after 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "WHAT ARE YOU BRINGING",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: close-up of a judge in black robe at the bench, pen in hand, pointing, mouth open mid-speech. Bottom: wide courtroom with a man holding a child in a pink jacket by the gallery and empty chairs at a counsel table; 'Attorney - Poly E60' label bottom-left. Judge looks stern.",
+  "visual_motion_0_3s": "Top judge stays in the same pose. Bottom: the man carrying the child walks right (1.5 s); by 3.0 s he is at the right edge and the child is out of view. No cut; captions change.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.1 by 22%; near 0 from 47%; faint rise at end"
+}

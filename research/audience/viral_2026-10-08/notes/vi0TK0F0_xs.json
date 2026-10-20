@@ -1,0 +1,14 @@
+{
+  "id": "vi0TK0F0_xs",
+  "said_0_3s": "You're still using. I'm acceptable. I",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "Accusation that the defendant is still using after a positive test; no consequence is stated in the first 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "He's still using. (caption on screen; the words file transcribes 'You're still using.')",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a man in a teal suit and glasses at the bench, name bar cut off ('...leischer'). Bottom: a grey-haired woman in glasses and a man in a white shirt at the defense table, 'Court at Law No. 05' bar below. The judge looks down, neutral.",
+  "visual_motion_0_3s": "No cut; the frame is static across 0.3, 1.5 and 3.0 s. The caption is present at 0.3 s only; no caption at 1.5 s or 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0 by 40%, flat to the end"
+}

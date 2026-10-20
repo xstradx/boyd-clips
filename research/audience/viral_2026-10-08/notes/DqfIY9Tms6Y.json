@@ -1,0 +1,14 @@
+{
+  "id": "DqfIY9Tms6Y",
+  "said_0_3s": "In the fraudulent use case, in her clutch,",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "She had identifying credit and debit cards in her clutch, in a fraudulent-use case.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "In the fraudulent (blue caption); lower-screen label 'Court at Law No. 05 [Courtroom]' also visible",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a man in a pink jacket, teal shirt and patterned bow tie at a desk, seen from the side; nameplate partly visible ('...Fleischer'). Bottom: a woman with blonde hair in an orange 'COUNTY JAIL' jumpsuit standing in a courtroom, expression neutral.",
+  "visual_motion_0_3s": "No cut. Split layout stays. Caption changes: 'use case' at 1.5 s, 'in her clutch' at 3.0 s. Top man stays at the desk, leaning slightly; bottom woman stays still.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, then falls (0.30 at 10%, near 0.03 by 50%)"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "n0zJz39jcc8",
+  "said_0_3s": "Flint Overwater, Assistant Public Defender, on behalf of Ms. Latham. Ma'am,",
+  "speaker_0_3s": "lawyer",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "none: an attorney introduces himself and whom he represents",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a black robe with a yellow collar and glasses in a leather chair, flags and a seal behind. Bottom: wide courtroom with a woman in a tan jacket at a laptop at left, a woman standing centrally, and a man in a dark suit at right. Two-line caption 'MR WATER / ASSISTANT PUBLIC' with a phone icon.",
+  "visual_motion_0_3s": "Top judge static. Bottom uses the same wide shot with no cut; the standing woman and the man at the right move between 0.3 s and 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near zero by about 40%, small rise at the end"
+}

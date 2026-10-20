@@ -1,0 +1,435 @@
+{
+ "case": "Jeremy Dewitte",
+ "checked": "2026-09-28 11:01",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=aoRSrLOKSAU",
+   "title": "Jeremy Dewitte Employee Impersonating Police on BodyCam - So Illegal   Caught on Video",
+   "channel": "Jeremy Dewitte NEWS - by PoliceTube's Uncle",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 275.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=AiOexJBWf98",
+   "title": "Jeremy Dewitte. Police Interview Scam Victim",
+   "channel": "Fraudie International Operations",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 4454.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=LdhyHxw8wWo",
+   "title": "Jeremy Dewitte Home/Ring Cameras stalked",
+   "channel": "Fraudie International Operations",
+   "types": [
+    "surveillance"
+   ],
+   "duration": 1109.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=XIdVlvJj5aI",
+   "title": "Jeremy Dewitte \"He hit me with his truck\" DashCam",
+   "channel": "Fraudie International Operations",
+   "types": [
+    "dashcam"
+   ],
+   "duration": 534.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=Bypjq8NdhY4",
+   "title": "Jeremy Dewitte Off-Duty Deputy III, Jeremys 911 (the day we almost lost Motor One)",
+   "channel": "Fraudie International Operations",
+   "types": [
+    "911"
+   ],
+   "duration": 681.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=Y0R0ckPnzcU",
+   "title": "Jeremy Dewitte Bodycam Footage Motorcycle Crash into SUV Other Angle",
+   "channel": "Jeremy Dewitte NEWS - by PoliceTube's Uncle",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 1209.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=MpDH9-iwke0",
+   "title": "Jeremy Dewitte Swat Siege Arrest VOP Nov 2022 Full BodyCam",
+   "channel": "Fraudie International Operations",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 7866.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=kFaWfUKQnG4",
+   "title": "Jeremy Dewitte Breaking Bad/bond Full Bodycam RAW",
+   "channel": "Fraudie International Operations",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 5104.0,
+   "kind": "other",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": -2274.93,
+   "z": 6.5,
+   "r": 0.15,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": 203.53,
+   "z": 7.5,
+   "r": 0.143,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": -468.26,
+   "z": 5.6,
+   "r": 0.139,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": -522.15,
+   "z": 5.9,
+   "r": 0.14,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": 227.6,
+   "z": 5.5,
+   "r": 0.155,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": -1169.55,
+   "z": 5.5,
+   "r": 0.163,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": 228.29,
+   "z": 5.1,
+   "r": 0.146,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": -958.42,
+   "z": 9.8,
+   "r": 0.138,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": -280.03,
+   "z": 6.0,
+   "r": 0.211,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": -508.17,
+   "z": 6.8,
+   "r": 0.183,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": -814.94,
+   "z": 4.9,
+   "r": 0.202,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": -2023.3,
+   "z": 8.2,
+   "r": 0.239,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": -2012.92,
+   "z": 4.2,
+   "r": 0.158,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": -390.0,
+   "z": 7.8,
+   "r": 0.165,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": -484.38,
+   "z": 5.1,
+   "r": 0.113,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": 702.56,
+   "z": 4.1,
+   "r": 0.137,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": 891.31,
+   "z": 5.5,
+   "r": 0.12,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": 886.46,
+   "z": 5.4,
+   "r": 0.105,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": -494.9,
+   "z": 4.2,
+   "r": 0.149,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": 135.61,
+   "z": 3.6,
+   "r": 0.171,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": 234.64,
+   "z": 4.4,
+   "r": 0.199,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": 394.55,
+   "z": 7.5,
+   "r": 0.268,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": 554.19,
+   "z": 4.4,
+   "r": 0.225,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": 554.46,
+   "z": 5.9,
+   "r": 0.233,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": -318.66,
+   "z": 4.3,
+   "r": 0.166,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": -1381.32,
+   "z": 3.3,
+   "r": 0.208,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": 379.16,
+   "z": 2.8,
+   "r": 0.208,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": -1981.73,
+   "z": 3.9,
+   "r": 0.164,
+   "rel": "none"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=aoRSrLOKSAU"
+   ],
+   "titles": [
+    "Jeremy Dewitte Employee Impersonating Police on BodyCam - So Illegal   Caught on Video"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=aoRSrLOKSAU",
+   "duration": 275.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=AiOexJBWf98"
+   ],
+   "titles": [
+    "Jeremy Dewitte. Police Interview Scam Victim"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=AiOexJBWf98",
+   "duration": 4454.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=LdhyHxw8wWo"
+   ],
+   "titles": [
+    "Jeremy Dewitte Home/Ring Cameras stalked"
+   ],
+   "types": [
+    "surveillance"
+   ],
+   "rep": "https://www.youtube.com/watch?v=LdhyHxw8wWo",
+   "duration": 1109.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=XIdVlvJj5aI"
+   ],
+   "titles": [
+    "Jeremy Dewitte \"He hit me with his truck\" DashCam"
+   ],
+   "types": [
+    "dashcam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=XIdVlvJj5aI",
+   "duration": 534.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=Bypjq8NdhY4"
+   ],
+   "titles": [
+    "Jeremy Dewitte Off-Duty Deputy III, Jeremys 911 (the day we almost lost Motor One)"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=Bypjq8NdhY4",
+   "duration": 681.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=Y0R0ckPnzcU"
+   ],
+   "titles": [
+    "Jeremy Dewitte Bodycam Footage Motorcycle Crash into SUV Other Angle"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=Y0R0ckPnzcU",
+   "duration": 1209.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=MpDH9-iwke0"
+   ],
+   "titles": [
+    "Jeremy Dewitte Swat Siege Arrest VOP Nov 2022 Full BodyCam"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=MpDH9-iwke0",
+   "duration": 7866.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=kFaWfUKQnG4"
+   ],
+   "titles": [
+    "Jeremy Dewitte Breaking Bad/bond Full Bodycam RAW"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=kFaWfUKQnG4",
+   "duration": 5104.0
+  }
+ ],
+ "shared_links": []
+}

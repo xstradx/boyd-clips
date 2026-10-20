@@ -1,0 +1,14 @@
+{
+  "id": "RLvD-_GokfA",
+  "said_0_3s": "This father couldn't control his emotions and burst out at",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "the target of the outburst is the man who brutally assaulted the father's three daughters",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'THIS FATHER' (yellow-highlighted caption)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Full frame, no split. Blurred, handheld shot: a grey-haired man in a navy sweatshirt on the left, a woman with dark hair behind him on the right, dark courtroom background. The woman looks downcast.",
+  "visual_motion_0_3s": "Cut and pan between people, no split screen. 0.3 s: blurred close pan on the man and woman. 1.5 s: steady medium shot of the man alone, looking up. 3.0 s: a woman in a red top on the left, the man blurred on the right. Captions change 'THIS FATHER' -> 'HIS EMOTIONS' -> 'OUT AT'.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, slow decay: about 0.4 at segment 5, about 0.11 at 50, near 0 after 90"
+}

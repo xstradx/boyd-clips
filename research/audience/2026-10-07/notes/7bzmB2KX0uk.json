@@ -1,0 +1,28 @@
+{
+  "id": "7bzmB2KX0uk",
+  "opening_0_3s": {
+    "said": "oh well let's google",
+    "speaker": "judge",
+    "is_question_or_statement": "fragment",
+    "on_screen": "Split screen. Top: judge in black robe, blue-rimmed glasses, flag and flowers. Bottom: man in orange jumpsuit with a neck tattoo and a microphone in front of him, courtroom behind. Caption 'Well, let's' appears one word at a time.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "A judge wants to look something up while a man in orange waits in front of her; nothing about a shooting yet.",
+    "tension_present": "implied - an unexplained 'let's google'; the shooting is first mentioned at about 11 s"
+  },
+  "cliffs": [
+    {"second": 5, "loss_pct": 15.6,
+     "happening": "3-7 s: the judge's question comes out in broken fragments ('and was that before', 'this', 'this off that', 'that was off-road no'). Frames show her talking; the defendant is silent.",
+     "likely_reason": "The question is garbled and has no visible payoff yet; a cold viewer cannot tell what she is asking or why it matters.",
+     "confidence": "medium"},
+    {"second": 6, "loss_pct": 13.3,
+     "happening": "Same window as 5 s; caption 'this' at 6 s.",
+     "likely_reason": "Same cause: fragments with no shooting fact yet.",
+     "confidence": "medium"},
+    {"second": 7, "loss_pct": 12.6,
+     "happening": "7-8 s: judge says 'No, no, no' over a silent defendant; the first friction in the clip.",
+     "likely_reason": "Viewers who were already unsure what was being asked leave when the judge starts rejecting something they cannot hear the other side of.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (43-46 s): judge asks 'does anybody know what time that was'. Curve is flat at 42-43%; no loop exit and no cliff.",
+  "notes": "The transcript is garbled from about 5 s to 30 s ('a vibe sports charl', 'winds up with the k set news'), so the middle facts are uncertain. The shooting fact arrives late for a cold viewer, which is the likely reason for the early drop."
+}

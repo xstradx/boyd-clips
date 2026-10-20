@@ -1,0 +1,14 @@
+{
+  "src/boydclips/llm.py": "4d63018b6e5b1e69d330be959851168990c5eccf3e380d1e19d3a9736aae9f49",
+  "src/boydclips/analyze.py": "00798859ebcdbd2773221a43e955238483e1ee35613c96a644f10a4548c936f8",
+  "src/boydclips/pipeline.py": "57c9cce81b85e8581632633877ee44a43b3351af7ed9e34c47dd1f5327df2b8b",
+  "src/boydclips/readiness.py": "1922757daff38b21bb4a2c5c95bfc1f48d80c4d475dbd048f80488336ae2de13",
+  "src/boydclips/payoff_editor.py": "54d446df63421752ee5233ee388e2a8534620d3b4eb4b5646a5d52feb17524f3",
+  "src/boydclips/house.py": "7366450a35e776e944fe6b9bea66258b0c5a14beb5a14ce26c05a22e4ab6cef6",
+  "tools/house_plan.py": "2b1038573365260f815c0e17bd87e2b32dc69585ea8ec5456928a466b2a746fe",
+  "tools/house_intro.py": "a537d794ba1dd18a7cfeccb87e414837a34973db12bd5196ccb2c4de6236e96e",
+  "tools/house_longform.py": "9d9ed6273e4a04f1ef01028c6308068317297f95ce9d0828323faaed221be46f",
+  "config/pipeline.yaml": "a90e26f23eededeeb30c56cde8b0772b9f00a17f9f835c78aacc61c5e22ac13a",
+  "prompts/editorial_direction.md": "341a67484e6efe161ce2a55bc5fd891b3db6570d35a43ba96c4184b74050df84",
+  "tools\\package_case.py": "2248e56d28240e9d3fcd32ce324c2cca3f3988acba3038d7ba257c02c5c6fc8b"
+}

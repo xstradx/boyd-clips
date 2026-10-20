@@ -1,0 +1,14 @@
+{
+  "id": "oNuM-aE4B1w",
+  "said_0_3s": "I was behind the defendant's vehicle. He conducted",
+  "speaker_0_3s": "other",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "none in the first sentence ('I was behind the defendant's vehicle'); the second sentence (lane change without a signal) starts at about 2.7 s and runs past 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I was behind",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Three stacked panels. Top: man in a dark jacket inside a car, close to the camera, speaking. Middle: courtroom bench with a judge and a 'RECORDING' sign. Bottom: uniformed officer seated facing the camera. Top speaker looks serious and direct.",
+  "visual_motion_0_3s": "No cut across the three frames; panels stay in place. 0.3 s: caption 'I was behind'. 1.5 s: caption 'the defendant's' and an 'ALLEGAN, MI 57th District Court' banner appears. 3.0 s: caption 'He conducted', banner still shown.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0.25 by 10%, near 0 after mid-clip"
+}

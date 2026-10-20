@@ -1,0 +1,14 @@
+{
+  "id": "nk-575PiKhM",
+  "said_0_3s": "so i am speaking with ryan locke uh object",
+  "speaker_0_3s": "lawyer",
+  "opening_kind": "other",
+  "stake_in_first_sentence": "none: the speaker names the person he is speaking with and objects; no charge or sentence is stated",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: blonde woman judge in a black robe in a chair under an American flag, a thought-bubble icon at left. Bottom: close-up of a man with short gray-flecked hair, hand resting on his chin, looking down, plain wall behind. Caption 'SO I / AM SPEAKING WITH' over the join.",
+  "visual_motion_0_3s": "No cut. Both panels nearly static. Bottom man moves from hand on chin (0.3 s) to facing the camera (1.5 s) and back to a hand near the mouth (3.0 s). A lock icon appears over the top panel at 1.5 s only.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, fast drop to about 0.2 by 5%, near zero 45-75%, small rise at the end"
+}

@@ -1,0 +1,35 @@
+{
+  "files": {
+    "src/boydclips/llm.py": "d5ff91eb45a70f6be784d0595a745e304532c070750c31b3d5ab28318ec0364d",
+    "src/boydclips/analyze.py": "0909fcbad2e9c60348ba61dd6e771dd349f219dca98b1e0b48799bf9fcccf9ce",
+    "src/boydclips/narrated_open.py": "b1f7665f9c77041cb09b9b830b7f440c7d6fee6d541484fabc6867302925030d",
+    "src/boydclips/planning_agent.py": "673defa54b3a5e5c240f1b06c376ffe936c8d00cb54aba3bcd98b65e7b80247d",
+    "src/boydclips/opening_templates/vertical.py": "1543d02fc3fa1439b8ca2c78b16ec029b2e92558c28380603bc94c3240f263f9",
+    "src/boydclips/opening_templates/landscape.py": "4259aab125a5301a62e257a28eee57c4cf3c695cfd4867d06bb6f0af29c0cd3d",
+    "src/boydclips/house.py": "a24971b97a1376b005bbcc817392dbfbc6f4b71702719e2ba108f6480b049fe7",
+    "src/boydclips/readiness.py": "e23179b876efa4344506e5c30abe89583e8ad43862d1585599477dec1e11b899",
+    "src/boydclips/payoff_editor.py": "105f8245c45d5a17dad2e8d05a2a475cb81a1b9ab38a3c543069f62abd51db43",
+    "src/boydclips/pipeline.py": "03d6f8462d872ecc6fa8a24ffcd0baab62506c09a0394b680fcf516136f7700c",
+    "src/boydclips/cli.py": "270be1cbd2eb360dba594a22e40ca6d8af306fee1c93bb5c41d01bd72b7203f4",
+    "tools/package_case.py": "142cd736acf1bcd42f052cbdaba2a5fb315869e4ea7e5374ce46e94e620f4e16",
+    "tools/house_plan.py": "68d922780aa082aa036454618db2fc074bd3fe3cb2a13161151cd9536235187d",
+    "tools/house_intro.py": "1ee01d15a899a6f32f81bc3f07e4ec717b5a39ee39d773135c8320844622d401",
+    "tools/house_longform.py": "9a3a9cdd33622c7d2fd05cdedaacc36533024298deed13cd645f6b0884d5e5b7",
+    "tools/build_opening.py": "07b62b5eb3714539175b81da93fbdf727beb766f04cba1a8eda1e7ce66df5ae7",
+    "tools/prove_opening_style.py": "4b6e974d813f4dd4e6646cf9f70ddda50da41d3481d683e0137e192b9b733d43",
+    "config/pipeline.yaml": "af07a60b413bfd083230847ef2ef2a7753b1f3c39078c9634063f5d0a67796d1",
+    "prompts/editorial_direction.md": "8878c01d2db314f7f45ade1ac20b9598ce68af127b96076ce301ead610ba8cb2",
+    "docs/STYLE_PORTABILITY_2026-10-06.md": "347f3046013b9f04e466004f761f1fa09c47304d35e2b34ed703c92391942a92"
+  },
+  "focused_tests_passed": 470,
+  "selftest_suites_passed": 29,
+  "rule_check": "ALL_OK",
+  "frame_parity": {
+    "passed": 14,
+    "scope": "sampled full-resolution renderer frames, not creative judgment"
+  },
+  "fresh_generation_credits_spent": false,
+  "fresh_complete_story_comparison": "not performed",
+  "native_writer": "failed read-only; replaced with checked proposals",
+  "evidence": "D:\\Boyd Clips\\research\\style-portability-2026-10-06"
+}

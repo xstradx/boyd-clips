@@ -1,0 +1,14 @@
+{
+  "id": "RIyt1Z_HlNw",
+  "said_0_3s": "Sir, if I give you a test that's going to detect alcohol,",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "the defendant is asked whether he would pass a test that detects alcohol consumed recently",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'Sir, if I' (caption). Source label bottom-left: '...rt Courtroom \"C\"'.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a judge in a black robe with an open mouth, speaking, flag and seal behind. Bottom: a near-empty courtroom with wooden tiers and a woman at a table looking down.",
+  "visual_motion_0_3s": "Top judge stays in the same shot. Bottom changes at 1.5 s to a standing young man in a black shirt beside a woman in a beige jacket, and at 3.0 s to the judge at the bench (nameplate 'Honorable J. Cedric Simpson'). Captions change 'Sir, if I' -> 'that's going to' -> 'detect alcohol,'.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, about 0.2 by segment 20, near 0 after about 70 percent"
+}

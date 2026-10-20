@@ -1,0 +1,14 @@
+{
+  "id": "wj24iY7C840",
+  "said_0_3s": "This prisoner brutally beat and strangled his own cellmate after",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "The first sentence states that a prisoner beat and strangled his cellmate; the motive (the cellmate sexually abused a child) comes later in that sentence, after 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Narrator: This prisoner brutally (caption bar); watermark '@EVIDENCEEYE'",
+  "text_overlay_style": "captions only",
+  "first_frame": "Single shot, no split. A man in a blue prison shirt with an orange collar, glasses and a grey goatee, standing in a courtroom and looking to the side. Expression is composed and unemotional.",
+  "visual_motion_0_3s": "No cut; the same single shot at 0.3, 1.5 and 3.0 s. Caption text changes: 'This prisoner brutally' -> 'beat and strangled' -> 'his own cellmate'.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": null
+}

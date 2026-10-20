@@ -1,0 +1,14 @@
+{
+  "id": "fSXFecqmjO4",
+  "said_0_3s": "I'm not the sentencing judge in these cases okay",
+  "speaker_0_3s": "judge",
+  "opening_kind": "other",
+  "stake_in_first_sentence": "none: a disclaimer about the judge's role, no charge or sentence stated",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a black robe with glasses, both hands raised palms out in a stop gesture, seal and flags behind. Bottom: wide courtroom view of seated people in the gallery and two women in the foreground. Caption 'I'm not the' over the top panel.",
+  "visual_motion_0_3s": "Top judge keeps both hands raised across 0.3, 1.5 and 3.0 s. Bottom changes once: a cut from the gallery wide shot (0.3 s) to the judge at the bench with hands raised (1.5 s and 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, trough near 25%, slow rise to 0.53 at the very end"
+}

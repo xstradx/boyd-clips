@@ -1,0 +1,14 @@
+{
+  "id": "T20nUO66JFk",
+  "said_0_3s": "So let's get this right. Here in Harris",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "none in the first sentence; the second gives a prior record (burglary of a building, failure to identify)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'So let's get this right.' (caption). Source labels: '...vid Fleischer' name bar and 'Criminal Court at Law No. 05 [Courtroom]'.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a man in a blue suit with a patterned bow tie and glasses, seated, looking left. Bottom: a woman in an orange 'COUNTY JAIL' jumpsuit at the defense table, with a man in a tan shirt and bolo tie beside her. Woman looking forward.",
+  "visual_motion_0_3s": "Layout unchanged. Top and bottom shots stay the same from 0.3 to 1.5 s; at 3.0 s the top judge is in the same framing and only the captions change ('So let's get this right.' -> 'Here in Harris').",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, about 0.08 by segment 20, 0.03-0.07 later, 0 at the end"
+}

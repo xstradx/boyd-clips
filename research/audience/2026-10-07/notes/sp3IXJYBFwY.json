@@ -1,0 +1,28 @@
+{
+  "id": "sp3IXJYBFwY",
+  "opening_0_3s": {
+    "said": "those screams are the family of savannah soto she was 18",
+    "speaker": "narrator",
+    "is_question_or_statement": "statement",
+    "on_screen": "Not a Boyd courtroom shot: a true-crime recap. Top caption card '*SAVANNAHS MOTHER SCREAMING*' (yellow, 0.3-1.5 s) over blurry police bodycam footage labelled 'POLICE BODYCAM - DECEMBER 26, 2023'. By 3 s it is a bodycam scene with a yellow highlighted word 'screams'; by 5-6 s a still photo of a pregnant young woman in a brown dress with 'she was 18' / 'years old nine' captions. Later (17 s) a labelled 'DAY 1 TESTIMONY MARCH 16 2026' clip of officers at a police vehicle.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "Screams from a family after a bodycam incident in December 2023; the woman was a young pregnant victim.",
+    "tension_present": "explicit - screaming family plus police bodycam, a death implied by the caption"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 8.8,
+     "happening": "3-5 s: bodycam shot with 'those screams are' and the narrator starts naming the victim and her age.",
+     "likely_reason": "The screaming hook is replaced by a plain identity explanation before any image of the incident lands; the cut from footage to background reads as slow.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 9.8,
+     "happening": "4-6 s: still photo of the victim on a fence-line background with 'she was 18' then 'years old nine'.",
+     "likely_reason": "Static photo with exposition ('18', 'nine months pregnant') replaces the motion of the bodycam; viewers who came for the scene leave when the picture stops moving.",
+     "confidence": "medium"},
+    {"second": 16, "loss_pct": 8.1,
+     "happening": "14-17 s: 'in a locked car ... a female in the front passenger side' over bodycam, then the picture shifts to a filmed monitor of a testimony clip at 17 s.",
+     "likely_reason": "A shift from bodycam to a low-quality filmed screen of testimony with a new label; the viewer loses the thread of the locked car.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (46-49 s): 'papers, mail underneath that' then one blank-transcript second. Curve drifts from 73 to 71 with no loop exit and no cliff; the video ends on the bodycam scene.",
+  "notes": "This packet is not a Judge Boyd court clip (true-crime bodycam and testimony recap), so the courtroom framing does not apply. The 0-1 s transcript is blank and the caption reads 'SAVANNAHS'; the title reads 'Savanah Soto'. The 865k views and 77.7% stayed-to-watch show a strong hook; the cliffs are small (all 8-10%)."
+}

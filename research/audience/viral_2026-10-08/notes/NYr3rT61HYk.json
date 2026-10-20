@@ -1,0 +1,14 @@
+{
+  "id": "NYr3rT61HYk",
+  "said_0_3s": "What's she doing wrong? Is she walking while black? I mean, really, you tell",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none in the first 3 s: the charge is first named at 7.60-8.54 s ('you were charged').",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "WHAT WHAT'S SHE DOING",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: wide courtroom shot of a man in a grey suit holding a laptop and a woman in a grey hoodie standing with hands together, gallery behind. Bottom: judge in a purple suit and bow tie at the bench, glasses, nameplate. Emotion: judge serious.",
+  "visual_motion_0_3s": "No cut. Top pair stays in place across 0.3, 1.5 and 3.0 s; bottom judge is mostly still; captions change.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "none (heatmap null)"
+}

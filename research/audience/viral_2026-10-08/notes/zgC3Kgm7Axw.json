@@ -1,0 +1,14 @@
+{
+  "id": "zgC3Kgm7Axw",
+  "said_0_3s": "Wow, you have been a very busy",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "An amused reaction ('Wow, you have been a very busy person'); the record itself (open felonies across three states) is not stated in the first 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Wow. (caption); name bar '...id Fleischer'",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: Judge Fleischer in a dark suit and dark shirt, seated, mouth open mid-speech, looking left. Bottom: wide courtroom shot of a woman in an orange 'COUNTY JAIL' top standing at the defense table with an officer behind her. Judge's expression is light; defendant appears neutral.",
+  "visual_motion_0_3s": "No cut; both halves hold position through 3.0 s. Captions change: 'Wow.' (0.3 s), 'You have been a very' (1.5 s), 'busy person.' (3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to about 0.1 by 40%, near 0 at the end"
+}

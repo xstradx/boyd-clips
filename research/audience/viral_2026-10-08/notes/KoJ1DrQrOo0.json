@@ -1,0 +1,14 @@
+{
+  "id": "KoJ1DrQrOo0",
+  "said_0_3s": "All right. You look quite bored and indifferent to all this.",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "none concrete: the judge says she looks bored and indifferent. Her reply 'I'm not bored' starts at 3.06 s.",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "ALRIGHT YOU LOOK QUITE",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: judge with gray hair and dark robe at the bench, looking down at papers, nameplate bottom-left. Bottom: close-up of a young woman in a tan satin bonnet, hand against her cheek, bored expression. Judge looks stern; woman looks unimpressed.",
+  "visual_motion_0_3s": "No change in either panel across 0.3, 1.5 and 3.0 s: judge looks down, woman holds the same pose. No cut or zoom; only captions change.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.2 by 7%; near 0 from 60%; small bump near 85-90%"
+}

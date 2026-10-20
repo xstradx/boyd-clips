@@ -1,0 +1,447 @@
+{
+ "case": "Sarah Boone",
+ "checked": "2026-09-28 11:02",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=0MsZNNu9QL0",
+   "title": "911 call released in Florida suitcase murder trial of Sarah Boone",
+   "channel": "FOX 35 Orlando",
+   "types": [
+    "911",
+    "court"
+   ],
+   "duration": 504.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=yC7uPMSDT8c",
+   "title": "Sarah Boone Pretrial Review Damning Video, 911 Call, Bodycam",
+   "channel": "ATS NEWS",
+   "types": [
+    "bodycam",
+    "911",
+    "court"
+   ],
+   "duration": 5723.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=uBwBOblsqwU",
+   "title": "Sarah Boone Cell Phone Video 1 of Suitcase Murder",
+   "channel": "Mommy Ramblings ",
+   "types": [
+    "bystander"
+   ],
+   "duration": 124.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=0FmtrH8v4H8",
+   "title": "Psychologist Discusses Sarah Boone's Interrogation: From \"Good Day\" to \"B@ttered Spouse\"",
+   "channel": "Dr Patrice Berry: Psychologist Reacts",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 7170.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=QvL6A0rCcKo",
+   "title": "Sarah Boone Trial: Prosecution plays full 911 call",
+   "channel": "FOX 35 Orlando",
+   "types": [
+    "911",
+    "court"
+   ],
+   "duration": 542.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=GnrDYiPqpmc",
+   "title": "Sarah Boone Trial: 2018 Domestic Incident bodycam",
+   "channel": "FOX 35 Orlando",
+   "types": [
+    "bodycam",
+    "court"
+   ],
+   "duration": 555.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=NK8Vow8OsBM",
+   "title": "Disturbing call Sarah Boone made to 911 played in court during trial over boyfriend's suitcase death",
+   "channel": "Daily Mail News",
+   "types": [
+    "911",
+    "court"
+   ],
+   "duration": 238.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=OTYaA22M-4E",
+   "title": "Sarah Boone Trial: Body Cam Footage Behavior and Body Language",
+   "channel": "Dr. G Explains",
+   "types": [
+    "bodycam",
+    "court"
+   ],
+   "duration": 852.0,
+   "kind": "other",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": -1205.84,
+   "z": 14.7,
+   "r": 0.342,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": 472.13,
+   "z": 7.2,
+   "r": 0.361,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": 411.11,
+   "z": 8.8,
+   "r": 0.17,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": -16.4,
+   "z": 21.7,
+   "r": 0.535,
+   "rel": "shared"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": 394.11,
+   "z": 6.9,
+   "r": 0.258,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": 440.79,
+   "z": 5.6,
+   "r": 0.25,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": -723.79,
+   "z": 6.4,
+   "r": 0.096,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": 2366.37,
+   "z": 7.3,
+   "r": 0.271,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": 1628.22,
+   "z": 8.8,
+   "r": 0.145,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": 1189.44,
+   "z": 7.6,
+   "r": 0.171,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": 1925.01,
+   "z": 9.0,
+   "r": 0.324,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": -152.35,
+   "z": 7.2,
+   "r": 0.25,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": -693.86,
+   "z": 11.0,
+   "r": 0.146,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": 90.78,
+   "z": 9.4,
+   "r": 0.275,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": -514.61,
+   "z": 6.8,
+   "r": 0.319,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": -535.27,
+   "z": 6.2,
+   "r": 0.309,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": 84.19,
+   "z": 4.2,
+   "r": 0.236,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": 100.64,
+   "z": 6.0,
+   "r": 0.145,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": -327.69,
+   "z": 7.2,
+   "r": 0.14,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": -441.6,
+   "z": 7.5,
+   "r": 0.222,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": -182.33,
+   "z": 9.0,
+   "r": 0.236,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": -586.46,
+   "z": 7.5,
+   "r": 0.088,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": 411.65,
+   "z": 5.4,
+   "r": 0.176,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": 493.86,
+   "z": 5.8,
+   "r": 0.26,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": -749.05,
+   "z": 6.8,
+   "r": 0.098,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": 504.66,
+   "z": 6.1,
+   "r": 0.297,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": 369.05,
+   "z": 6.0,
+   "r": 0.11,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": -802.97,
+   "z": 6.6,
+   "r": 0.139,
+   "rel": "none"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=0MsZNNu9QL0"
+   ],
+   "titles": [
+    "911 call released in Florida suitcase murder trial of Sarah Boone"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=0MsZNNu9QL0",
+   "duration": 504.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=yC7uPMSDT8c"
+   ],
+   "titles": [
+    "Sarah Boone Pretrial Review Damning Video, 911 Call, Bodycam"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=yC7uPMSDT8c",
+   "duration": 5723.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=uBwBOblsqwU"
+   ],
+   "titles": [
+    "Sarah Boone Cell Phone Video 1 of Suitcase Murder"
+   ],
+   "types": [
+    "bystander"
+   ],
+   "rep": "https://www.youtube.com/watch?v=uBwBOblsqwU",
+   "duration": 124.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=0FmtrH8v4H8"
+   ],
+   "titles": [
+    "Psychologist Discusses Sarah Boone's Interrogation: From \"Good Day\" to \"B@ttered Spouse\""
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=0FmtrH8v4H8",
+   "duration": 7170.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=QvL6A0rCcKo"
+   ],
+   "titles": [
+    "Sarah Boone Trial: Prosecution plays full 911 call"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=QvL6A0rCcKo",
+   "duration": 542.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=GnrDYiPqpmc"
+   ],
+   "titles": [
+    "Sarah Boone Trial: 2018 Domestic Incident bodycam"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=GnrDYiPqpmc",
+   "duration": 555.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=NK8Vow8OsBM"
+   ],
+   "titles": [
+    "Disturbing call Sarah Boone made to 911 played in court during trial over boyfriend's suitcase death"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=NK8Vow8OsBM",
+   "duration": 238.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=OTYaA22M-4E"
+   ],
+   "titles": [
+    "Sarah Boone Trial: Body Cam Footage Behavior and Body Language"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=OTYaA22M-4E",
+   "duration": 852.0
+  }
+ ],
+ "shared_links": [
+  [
+   0,
+   4
+  ]
+ ]
+}

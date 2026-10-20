@@ -1,0 +1,14 @@
+{
+  "id": "wtcM5t7YKtE",
+  "said_0_3s": "well what are you going on about i didn't say nothing",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "No concrete stake in the first 3 s: a back-and-forth over whether something was said ('I didn't say nothing'). Speaker of each line is not labelled in the file; the judge is the on-screen speaker at 0.3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Part 3/3 (corner label); caption 'WHAT WHAT'; name strip 'K. McNally'",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge K. McNally in a black robe and glasses, hand raised and gesturing, mid-speech. Bottom: young man in a blue T-shirt with an orange graphic standing at the podium, a woman in a dark suit at the right edge. Judge is animated; defendant is still.",
+  "visual_motion_0_3s": "No cut; both halves keep their positions. Captions change: 'WHAT WHAT' (0.3 s), 'ON ABOUT' (1.5 s), speech-bubble emoji with 'I DIDN'T SAY NOTHING' (3.0 s). The judge's hand gesture changes.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": null
+}

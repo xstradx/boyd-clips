@@ -96,6 +96,8 @@ class _Token:
     t: float
     e: float
     w: str
+    probability: float | None = None
+    aligned: bool | None = None
 
 
 @dataclass
@@ -221,7 +223,8 @@ def _lines(case: dict, words: Sequence[Word]) -> list[_Line]:
                 # two caption words stamped at the same instant (h0UH9b8ymco:6582
                 # crashed here): give the first a sliver instead of refusing the case
                 token_end = min(end, word.t + 0.02)
-            current.append(_Token(i, word.t, token_end, strip_caption_artifact(word.w)))
+            current.append(_Token(i, word.t, token_end, strip_caption_artifact(word.w),
+                                  getattr(word,"probability",None),getattr(word,"aligned",None)))
             if i in break_after and not _END.search(current[-1].w):
                 lines.append(_Line(current, window, True, True))
                 current = []
@@ -820,7 +823,8 @@ def _banger_lines(case: dict, words: Sequence[Word], speakers: dict | None = Non
             e = min(_word_end(words, i), end)
             if e <= word.t:
                 e = word.t + 0.05
-            current.append(_Token(i, float(word.t), float(e), strip_caption_artifact(word.w)))
+            current.append(_Token(i, float(word.t), float(e), strip_caption_artifact(word.w),
+                                  getattr(word,"probability",None),getattr(word,"aligned",None)))
             if spk and spk != "unknown":
                 prev_spk = spk
             # a sentence end in the caption text, or one the aligner heard
@@ -1910,6 +1914,8 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
                 e = starts[k] + min(max(tok_e, src + 0.04), seg.end_s) - seg.start_s
                 plan.word_stream.append({"i": tok.i, "src_t": round(src, 3), "tx_t": round(tok.t, 3), "t": round(t, 3),
                                          "e": round(max(e, t + 0.04), 3), "w": censor(tok.w),
+                                         "probability": tok.probability, "aligned": tok.aligned,
+                                         "speaker_status": "attributed_unverified" if (speakers or {}).get(tok.i,"unknown") != "unknown" else "unknown",
                                          "speaker": (speakers or {}).get(tok.i, "unknown")})
                 last_t = t
         plan.body_text = censor(" ".join(line.text for line in cold_lines + kept_lines))
@@ -1969,7 +1975,7 @@ def plan_short(case: dict, case_key: str, words: Sequence[Word], cfg: dict | Non
         plan.interior_cuts = verify_banger(plan, words, case, c, length_checked=not brain_trims,
                                           edges_checked=not brain_trims)
         plan.qc = [{"gate": g, "ok": True} for g in
-                   ("banger_inside", "opens_on_boyd" if speakers else "opens_on_banger_start",
+                   ("banger_inside", "opens_on_source_exchange" if speakers else "opens_on_banger_start",
                     "ends_on_" + ending_kind, "cold_open_then_chronological" if cold else "chronological",
                     "fits_a_short", "whole_lines") if not brain_trims or g not in ("fits_a_short", "whole_lines")]
         plan.notes = plan.notes + [f"Built around {anchor_name} {b0:.1f}-{b1:.1f} ({flavour}, score {banger.get('score')}): "
@@ -1993,7 +1999,8 @@ def viability(case: dict, case_key: str, words: Sequence[Word], cfg: dict | None
     rendered, then the Short held on "16.4 s of exchange available".
     On top of the plan: a real line (not an acknowledgment or scheduling) must
     start inside the first HOOK_S of the Short, and the ending must say
-    something. Speakers are unknown here; the render still requires Boyd's opener.
+    something. Speakers are unknown here; the renderer's stranger check accepts
+    any source speaker whose complete opening makes the situation clear.
     """
     plan = plan_short(case, case_key, words, cfg, brain_trims=bool((cfg or {}).get("brain_edit", True)))
     out = {"ruleset": RULESET, "ok": False, "reason": plan.refusal,

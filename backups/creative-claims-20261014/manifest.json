@@ -1,0 +1,32 @@
+[
+  {
+    "path": "src\\boydclips\\banger_finder.py",
+    "backup": "backups\\creative-claims-20261014\\src__boydclips__banger_finder.py",
+    "sha256": "B4BDBC9F239DB8C2F877AE7EA08C16E6B6C58A64502AA2BEAF7A39956D062B24"
+  },
+  {
+    "path": "src\\boydclips\\payoff_editor.py",
+    "backup": "backups\\creative-claims-20261014\\src__boydclips__payoff_editor.py",
+    "sha256": "12C28BEF5C58E32DCE2FA54AE8C39C59A1AD86E1009BD895B9032277E3672858"
+  },
+  {
+    "path": "tools\\house_plan.py",
+    "backup": "backups\\creative-claims-20261014\\tools__house_plan.py",
+    "sha256": "A1A9E6BFF791E8D2BD53B5925C5AB73CF978B0A6EB8DDA1E7192C58328818F4F"
+  },
+  {
+    "path": "tests\\test_hook_cold_open.py",
+    "backup": "backups\\creative-claims-20261014\\tests__test_hook_cold_open.py",
+    "sha256": "8A53A013ABF2CBB0DE9F1540DA90A08A2B0B89C52188DA4DD1C905FF2FE0A5C5"
+  },
+  {
+    "path": "tests\\test_visual_hook_context.py",
+    "backup": "backups\\creative-claims-20261014\\tests__test_visual_hook_context.py",
+    "sha256": "CEB78214030971066DB21B2843916CD5382BA16B6EAFE9F11CBEAB28BC08BD97"
+  },
+  {
+    "path": "tests\\test_banger_short.py",
+    "backup": "backups\\creative-claims-20261014\\tests__test_banger_short.py",
+    "sha256": "18803B48F7DCBE98003D8589666798025FFD56E8E7617418530F045A22A8F770"
+  }
+]

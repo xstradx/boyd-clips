@@ -1,0 +1,27 @@
+[
+  {
+    "path": "C:\\Users\\natha\\Projects\\boyd-clips\\CLAUDE.md",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\claude-tool-routing-20261014-root\\CLAUDE.md",
+    "sha256": "6f671996e47a6f3ee8ef1d894281936805a7efab442481950018c5c8edfce6f8"
+  },
+  {
+    "path": "C:\\Users\\natha\\Projects\\boyd-clips\\prompts\\editorial_direction.md",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\claude-tool-routing-20261014-root\\prompts__editorial_direction.md",
+    "sha256": "9a2837551292fbb3b400b5057fdd356cfe650db887ebd72af1923a68b04c3738"
+  },
+  {
+    "path": "C:\\Users\\natha\\Projects\\boyd-clips\\docs\\VIDEO-STATUS-2026-10-14.md",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\claude-tool-routing-20261014-root\\docs__VIDEO-STATUS-2026-10-14.md",
+    "sha256": "92232aa4c434f0922225ef329ba777510905d94a740e539f123b08d2ac690b44"
+  },
+  {
+    "path": "C:\\Users\\natha\\Projects\\boyd-clips\\STATE.md",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\claude-tool-routing-20261014-root\\STATE.md",
+    "sha256": "87fea2779576ad9071a3e1a740928d5e8039273c7e5f77c8149c1704e5976eef"
+  },
+  {
+    "path": "C:\\Users\\natha\\.claude\\CLAUDE.md",
+    "backup": "C:\\Users\\natha\\.claude\\backups\\20261014-boyd-tool-routing\\CLAUDE.md",
+    "sha256": "09f57251ef7bab59ddbbac56b06550a3b214c14512fe1b01758736caa44c5e54"
+  }
+]

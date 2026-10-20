@@ -1,0 +1,14 @@
+{
+  "id": "qO0wV9HeZKE",
+  "said_0_3s": "I do not care what's going on in your life. If you do not have a Texas driver",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "none in the first sentence ('I do not care what's going on in your life'); the second sentence starts at about 2.8 s, says a Texas driver license and liability insurance are required, and the revocation consequence follows after 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I do not",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a patterned bow tie and plaid suit at a bench, name plate visible, mouth open, looking off to the side. Bottom: woman in a brown top and plaid skirt standing in a courtroom under a lower-third court banner, looking toward the bench. Judge stern, woman neutral.",
+  "visual_motion_0_3s": "No cut across the three frames; both panels stay in position. 0.3 s: caption 'I do not'. 1.5 s: caption 'going on in your life.', judge's head turned down. 3.0 s: caption 'a Texas driver's'. Woman stands still.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0.13 by mid-clip, small bumps at about 26% and 62-67%"
+}

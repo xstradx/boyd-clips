@@ -1,0 +1,435 @@
+{
+ "case": "Alec Baldwin",
+ "checked": "2026-09-28 11:03",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=o4MD5jH33Y8",
+   "title": "Alec Baldwin Bodycam Rust Shooting Aftermath & Halyna Hutchins Tragedy",
+   "channel": "Police Bodycam Arrests HQ",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 992.0,
+   "kind": "official",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=JpukoDiFono",
+   "title": "Alec Baldwin shooting: 911 call released",
+   "channel": "Sky News",
+   "types": [
+    "911"
+   ],
+   "duration": 65.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=t5fxF-Cxymc",
+   "title": "Alec Baldwin Questioned by Police After \u2018Rust\u2019 Shooting",
+   "channel": "Inside Edition",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 119.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=x0wOU5Emu5Q",
+   "title": "Exclusive: NEWSMAX obtains Alec Baldwin crash dashcam video",
+   "channel": "Newsmax",
+   "types": [
+    "dashcam"
+   ],
+   "duration": 78.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=yLbrLEj4icM",
+   "title": "Police Bodycam Footage From Alec Baldwin 'Rust' Shooting Moments Following On Film Set",
+   "channel": "Storyful News & Weather",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 1945.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=eHUvWPOMUkI",
+   "title": "Alec Baldwin 'Rust' shooting bodycam released | LiveNOW from FOX",
+   "channel": "LiveNOW from FOX",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 430.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=QwTns7nO8ig",
+   "title": "911 call reveals chaos and panic after deadly shooting | Alec Baldwin | WION News | English News",
+   "channel": "WION",
+   "types": [
+    "911"
+   ],
+   "duration": 154.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=HDEY69lWzZs",
+   "title": "Alec Baldwin shooting 911 calls",
+   "channel": "KVIA ABC-7",
+   "types": [
+    "911"
+   ],
+   "duration": 76.0,
+   "kind": "news",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": -52.42,
+   "z": 6.1,
+   "r": 0.274,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": 930.97,
+   "z": 4.7,
+   "r": 0.199,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": -56.91,
+   "z": 7.7,
+   "r": 0.246,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": -1593.19,
+   "z": 4.6,
+   "r": 0.252,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": 697.4,
+   "z": 4.4,
+   "r": 0.296,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": 494.33,
+   "z": 4.0,
+   "r": 0.235,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": 976.97,
+   "z": 7.3,
+   "r": 0.316,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": -100.56,
+   "z": 5.6,
+   "r": 0.247,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": 50.81,
+   "z": 4.7,
+   "r": 0.193,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": 49.77,
+   "z": 6.2,
+   "r": 0.265,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": 50.27,
+   "z": 7.1,
+   "r": 0.285,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": 53.09,
+   "z": 7.2,
+   "r": 0.299,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": -57.58,
+   "z": 6.9,
+   "r": 0.319,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": 98.78,
+   "z": 5.0,
+   "r": 0.179,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": 80.73,
+   "z": 6.7,
+   "r": 0.355,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": 83.94,
+   "z": 7.4,
+   "r": 0.326,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": -113.71,
+   "z": 5.1,
+   "r": 0.226,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": 92.36,
+   "z": 6.1,
+   "r": 0.306,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": -1916.22,
+   "z": 7.7,
+   "r": 0.242,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": -415.81,
+   "z": 7.0,
+   "r": 0.239,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": -140.94,
+   "z": 5.9,
+   "r": 0.217,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": 57.84,
+   "z": 6.5,
+   "r": 0.265,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": 1768.72,
+   "z": 6.3,
+   "r": 0.316,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": -121.37,
+   "z": 6.6,
+   "r": 0.34,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": -52.2,
+   "z": 7.4,
+   "r": 0.307,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": -124.68,
+   "z": 4.6,
+   "r": 0.322,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": -41.58,
+   "z": 6.0,
+   "r": 0.249,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": 140.62,
+   "z": 6.4,
+   "r": 0.314,
+   "rel": "none"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=o4MD5jH33Y8"
+   ],
+   "titles": [
+    "Alec Baldwin Bodycam Rust Shooting Aftermath & Halyna Hutchins Tragedy"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=o4MD5jH33Y8",
+   "duration": 992.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=JpukoDiFono"
+   ],
+   "titles": [
+    "Alec Baldwin shooting: 911 call released"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=JpukoDiFono",
+   "duration": 65.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=t5fxF-Cxymc"
+   ],
+   "titles": [
+    "Alec Baldwin Questioned by Police After \u2018Rust\u2019 Shooting"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=t5fxF-Cxymc",
+   "duration": 119.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=x0wOU5Emu5Q"
+   ],
+   "titles": [
+    "Exclusive: NEWSMAX obtains Alec Baldwin crash dashcam video"
+   ],
+   "types": [
+    "dashcam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=x0wOU5Emu5Q",
+   "duration": 78.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=yLbrLEj4icM"
+   ],
+   "titles": [
+    "Police Bodycam Footage From Alec Baldwin 'Rust' Shooting Moments Following On Film Set"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=yLbrLEj4icM",
+   "duration": 1945.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=eHUvWPOMUkI"
+   ],
+   "titles": [
+    "Alec Baldwin 'Rust' shooting bodycam released | LiveNOW from FOX"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=eHUvWPOMUkI",
+   "duration": 430.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=QwTns7nO8ig"
+   ],
+   "titles": [
+    "911 call reveals chaos and panic after deadly shooting | Alec Baldwin | WION News | English News"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=QwTns7nO8ig",
+   "duration": 154.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=HDEY69lWzZs"
+   ],
+   "titles": [
+    "Alec Baldwin shooting 911 calls"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=HDEY69lWzZs",
+   "duration": 76.0
+  }
+ ],
+ "shared_links": []
+}

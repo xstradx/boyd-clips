@@ -7,12 +7,14 @@ and its times come from where the quotes sit, not from the model.
 from __future__ import annotations
 
 import json
+import hashlib
 import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, asdict
 from typing import Any
 
 from .transcribe import Transcript
+from .creative_direction import current as creative_direction
 
 # v4 2026-10-05: what the person did and the turn count (Nathan: "a whole other angle of entertainment",
 # Judge Fleischer's "Mom Left 7-Week-Old Baby In Car To Shoplift" / "She thought she was going home")
@@ -22,7 +24,7 @@ from .transcribe import Transcript
 # v6 2026-10-07: Nathan's saved rival reels again (data/fb_rivals/miss_analysis_2026-10-07.md): Boyd overruling a
 # specific ask with a personal reason (the "six years wasn't the answer" DWI hearing, 4 rival reels, 64K views) and
 # quotable punchlines inside conditions ("not even a goldfish", "do you like your hair") were read past or under-scored.
-VERSION = "banger-finder-2026-10-07-v6"
+VERSION = "banger-finder-2026-10-16-v7"
 WINDOW_S = 300.0
 STEP_S = 210.0          # 90 s overlap so an exchange on a boundary is seen whole
 
@@ -306,6 +308,26 @@ def find(analyzer, transcript: Transcript, start_s: float = 0.0, end_s: float | 
             elif g.score >= min_score:
                 found.append(g)
     return {"version": VERSION, "video_id": transcript.video_id,
+            "evidence_basis": cache_basis(transcript, start_s=start_s, end_s=end_s, only=only),
             "scanned": [start_s, end_s if end_s is not None else transcript.duration_s],
             "windows": len(spans), "bangers": [asdict(b) for b in _dedupe(found)],
             "ungrounded": ungrounded, "errors": errors}
+
+
+def cache_basis(transcript: Transcript, *, start_s: float = 0.0, end_s: float | None = None,
+                only: list[tuple[float, float]] | None = None) -> dict:
+    spans = ([w for a,b in _merge(only) for w in windows(transcript,a,b)] if only is not None
+             else list(windows(transcript,start_s,end_s)))
+    return {"video_id": transcript.video_id, "transcript_sha256": transcript.sha256(),
+            "prompt_sha256": hashlib.sha256((creative_direction()+"\n\n"+PROMPT).encode()).hexdigest(),
+            "scan_windows": [[float(a),float(b)] for a,b in spans]}
+
+
+def cache_current(saved: dict, transcript: Transcript | None, *, only=None) -> bool:
+    if transcript is None or not isinstance(saved,dict):
+        return False
+    basis = cache_basis(transcript,only=only)
+    return (saved.get("version") == VERSION and saved.get("video_id") == transcript.video_id
+            and saved.get("evidence_basis") == basis and saved.get("errors") == []
+            and saved.get("windows") == len(basis["scan_windows"])
+            and isinstance(saved.get("bangers"),list))

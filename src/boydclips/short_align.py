@@ -67,6 +67,7 @@ class AWord:
     measured: bool = True
     turn_hint: bool = False
     asr: bool = False
+    probability: float | None = None  # ASR estimate; never an audio verification claim
 
 
 def _ntok(text: str) -> list[str]:

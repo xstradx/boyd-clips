@@ -1,0 +1,20 @@
+{
+  "id": "f9M1gD41vMw",
+  "opening_0_3s": {
+    "said": "You've been missing for a long time.",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split frame: judge in light-blue shirt (top), orange-jumpsuit defendant with neck tattoo and '87TH DC' label (bottom). Caption 'YOU'VE BEEN MISSING' then 'FOR A LONG TIME.' Strong, clean captions.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man who vanished is now in front of this judge.",
+    "tension_present": "implied - why he vanished is the open question"
+  },
+  "cliffs": [
+    {"second": 17, "loss_pct": 7.1,
+     "happening": "At 16-17 s the defendant begins the excuse: 'I was talking to a lawyer with my pastor.' Caption 'WITH MY PASTOR,' at 18 s, defendant's hands moving, judge listening.",
+     "likely_reason": "The judge already made the point at 3-9 s (the vape-pen arrest is the only reason he was found). The defendant's rambling excuse is the viewer's cue that the story is over and the verdict is known, so they leave.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Judge says the sentence (six years) at 44-46 s. Curve falls from about 70 to 62 over the last 4 s and the video ends at 48 s, so the exit is at the verdict. Not a loop exit.",
+  "notes": "The title promise ('Don't Put Jesus On Me') lands at 27 s, not in the opening; the hook is the vape-pen arrest. Only 3.8k views, so the curve is noisy. Transcript 47 s is blank in the packet."
+}

@@ -33,12 +33,21 @@ FLOOR_MARGIN = 12.0           # dB over the span's 5th-percentile level: a hissy
 WORD_FIXES = {"zoom": "Zoom"}  # caption word fixes every plan gets (its own "word_fixes" come on top)
 
 
-def segments(words: list[dict], e0: float, e1: float, gap: float = GAP, keep: float = KEEP) -> list[tuple]:
-    """[(a, b)] source spans to keep: the edit, cut only inside silences over `gap` s between its words."""
+def segments(words: list[dict], e0: float, e1: float, gap: float = GAP, keep: float = KEEP,
+             *, protected=()) -> list[tuple]:
+    """Automatic silence cuts never cross a selected source citation.
+
+    Keep the whole pause when its removal would intersect cited evidence.
+    Explicit editorial cuts are still applied separately and validated by the
+    source-story gate; this does not bless a missing word or ruling.
+    """
     segs, a_ = [], e0
     ew = [x for x in words if e0 <= x["t"] < e1]
     for x, y in zip(ew, ew[1:]):
         if y["t"] - x["e"] > gap:
+            ca, cb = x["e"] + keep, y["t"] - keep
+            if any(ca < b and cb > a for a, b in protected):
+                continue
             segs.append((a_, x["e"] + keep))
             a_ = y["t"] - keep
     segs.append((a_, e1))

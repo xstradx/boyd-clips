@@ -1,0 +1,14 @@
+{
+  "id": "PFJ3KLzKMAs",
+  "said_0_3s": "Back up, please. What kind of pants are you wearing?",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "0.3 s: one full-frame wide shot, no split screen. A young man in a black shirt and red heart-print pants walks through a courtroom; an older man and a suited man sit at a table behind him. No text on screen; expression not readable. From 1.5 s the frame is split: judge at top, defendant at bottom.",
+  "visual_motion_0_3s": "Cut from a single full-frame shot at 0.3 s to a split screen (judge top, defendant bottom) by 1.5 s. At 3.0 s the defendant gestures with both arms in the same split layout.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to near 0 by about segment 20, small rise at the end"
+}

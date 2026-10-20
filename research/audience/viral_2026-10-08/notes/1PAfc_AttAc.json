@@ -1,0 +1,14 @@
+{
+  "id": "1PAfc_AttAc",
+  "said_0_3s": "Why would on February 29th,",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "Judge asks why a preliminary examination was set for February 29th (the sentence runs past 3 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "WHY WOULD / ON FEBRUARY 29TH (word captions, \"WHY\" in yellow); \"Part 3\" tag top-left; red question-mark graphic above the bench",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: wide shot of judge at the bench, nameplate partly visible at right. Bottom: close-up of the judge's head and shoulders, looking down and speaking. Serious expression.",
+  "visual_motion_0_3s": "No cut. Both panels hold; bottom close-up shifts slightly; captions advance (\"WHY WOULD\" -> \"ON FEBRUARY 29TH\" -> cleared by 3.0 s); top-panel judge is looking down at papers by 3.0 s.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "null (no heatmap in meta)"
+}

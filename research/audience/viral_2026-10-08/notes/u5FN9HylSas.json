@@ -1,0 +1,14 @@
+{
+  "id": "u5FN9HylSas",
+  "said_0_3s": "none",
+  "speaker_0_3s": "none",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "none in 0-3 s; the first spoken sentence starts at 3.0 s and says a camera is in the dorm where it is not usually there",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "none",
+  "first_frame": "Full-frame shot of a dark metal fence with spiked tops in front of a blurred mountain and cloudy sky. No people visible. No emotion shown.",
+  "visual_motion_0_3s": "0.3 s: fence bars across the mountain and sky. 1.5 s: camera has tilted up so the spiked fence tops fill the frame (same shot, camera move). 3.0 s: cut to an interior hallway with a blue door sign reading 'BRIGHTON'. No captions in any frame.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "null (no heatmap in meta)"
+}

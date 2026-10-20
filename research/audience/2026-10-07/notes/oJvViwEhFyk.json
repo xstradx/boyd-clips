@@ -1,0 +1,28 @@
+{
+  "id": "oJvViwEhFyk",
+  "opening_0_3s": {
+    "said": "on the last question sure why am i going to prison",
+    "speaker": "defendant",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen. Top: judge at the bench with courthouse seal and flowers. Bottom: man in orange jail jumpsuit, hands on face at 1.5 s. Yellow burned-in captions with black outline: 'YOUR HONOR MAY I' (0.3 s), 'QUESTION?' (1.5 s), 'I GOING TO' (3 s). Judge speaks from 5 s on, with lock and star emoji overlays.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man in orange jail clothes asks the judge why he is going to prison.",
+    "tension_present": "explicit - a defendant who is about to be sent to prison, asking why"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 7.4,
+     "happening": "3-5 s: the judge's 'PRISON' caption (lock emoji) on top while the transcript runs 'you going to prison all right let me explain something'. The defendant's shot ends and the judge starts a legal explanation.",
+     "likely_reason": "The question was asked and the judge starts a long explanation of a protective order; the defendant's reaction is gone and the lecture has no new visual.",
+     "confidence": "medium"},
+    {"second": 6, "loss_pct": 7.1,
+     "happening": "5-7 s: 'all right let me explain something to you' with the judge on screen and a star emoji overlay; still a judge-only explanation.",
+     "likely_reason": "A second lecture beat right after the first; the judge is explaining procedure before any stakes are shown.",
+     "confidence": "medium"},
+    {"second": 55, "loss_pct": 11.4,
+     "happening": "53-56 s: 'and I request the therapeutic community' on the judge; the 'FULL VIDEO OUT NOW' arrow overlay appears on the defendant at 56 s.",
+     "likely_reason": "The sentence was already read (five years, 49-51 s), and the 'FULL VIDEO OUT NOW' promo overlay at 56 s reads as the clip ending, so the remaining viewers leave.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (56-58 s): judge says 'the therapeutic community' with a 'FULL VIDEO OUT NOW' arrow over the defendant; the curve drops from 70 to 62 at the end with a cliff at 55 s and no loop exit.",
+  "notes": "Transcript does not match the burned-in captions at 0-3 s ('YOUR HONOR MAY I / QUESTION? / I GOING TO' vs 'on the last question sure why am i going to'); check the words before using the opening line. Sentence is 'five years' (49-51 s) and the audio fits the 'five years' and 'therapeutic community' lines. Promo overlay at 56 s is part of the video's own packaging."
+}

@@ -318,6 +318,7 @@ def test_generation_preflight_precedes_advice_frames_and_paid_runner(tmp_path, m
     accepted.write_bytes(b"accepted original art")
     before = (out / "concepts.json").read_bytes()
     monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    monkeypatch.setattr(llm, "thumbnail_generation_enabled", lambda: False)
     def forbidden(*args, **kwargs):
         pytest.fail("unavailable route reached critics, frame prep or runner")
     monkeypatch.setattr(m, "vet", forbidden)

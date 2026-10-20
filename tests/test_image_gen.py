@@ -145,6 +145,7 @@ def test_run_codex_passes_the_schema_and_attachments(tmp_path, monkeypatch):
 def test_disabled_codex_generation_stops_before_staging_or_transport(tmp_path, monkeypatch, attachments):
     from boydclips import llm
     monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    monkeypatch.setattr(llm, "thumbnail_generation_enabled", lambda: False)
     def forbidden(*args, **kwargs):
         pytest.fail("disabled outer image model reached staging or transport")
     monkeypatch.setattr(IG, "_stage_image", forbidden)
@@ -152,3 +153,24 @@ def test_disabled_codex_generation_stops_before_staging_or_transport(tmp_path, m
     with pytest.raises(llm.ModelVisionDisabledError, match="outer Codex image interpretation is disabled"):
         IG.run_codex("generation requested", attachments, tmp_path / "work", {}, tmp_path / "schema.json")
     assert not (tmp_path / "work").exists()
+
+
+def test_thumbnail_generation_exception_opens_only_the_generation_route(monkeypatch):
+    # Nathan 2026-10-14: Codex may get real frames to GENERATE a thumbnail while
+    # model vision for review stays off. The route blocker follows that flag.
+    from boydclips import llm
+
+    class Reads:
+        uses_model_vision = True
+
+    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    monkeypatch.setattr(llm, "thumbnail_generation_enabled", lambda: True)
+    assert IG.generation_route_blocker(Reads()) is None
+    monkeypatch.setattr(llm, "thumbnail_generation_enabled", lambda: False)
+    assert "Generation route pending" in IG.generation_route_blocker(Reads())
+
+
+def test_production_policy_allows_thumbnail_generation_but_not_model_review():
+    from boydclips import llm
+    assert llm.model_vision_enabled() is False
+    assert llm.thumbnail_generation_enabled() is True

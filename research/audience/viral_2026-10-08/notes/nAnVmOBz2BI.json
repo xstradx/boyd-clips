@@ -1,0 +1,14 @@
+{
+  "id": "nAnVmOBz2BI",
+  "said_0_3s": "After reviewing some video footage it looks like he dropped",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "a man is said to have dropped something after video review; the baggie and blue powdery substance are named after 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Criminal charges are often dropped or reduced. All individuals appearing in this program are presumed innocent until proven guilty in a court of law. Viewer discretion is advised.",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Single full-frame panel, no split. Top: gray backdrop with the white disclaimer text. Below: a man with long hair and a beard in a yellow top, in a plain hallway, looking down.",
+  "visual_motion_0_3s": "Cut between 1.5 s and 3.0 s: the man in the hallway (0.3 s and 1.5 s, looking down) is replaced by a female officer in a dark uniform at a desk with a monitor (3.0 s). The disclaimer stays the same in all three frames.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

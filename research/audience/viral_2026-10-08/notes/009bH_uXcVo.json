@@ -1,0 +1,14 @@
+{
+  "id": "009bH_uXcVo",
+  "said_0_3s": "Officers have tracked down a suspect who",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "Officers tracked down a suspect hidden in thick woodland (sentence ends at 5.3 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "OFFICERS HAVE TRACKED DOWN A SUSPECT (word caption); small top line: \"The following program features the work of law enforcement.\"",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Full-frame dark blue-grey textured background, no person visible at 0.3 s. Small disclaimer line at top, word caption at bottom. Single layout, no face.",
+  "visual_motion_0_3s": "0.3 to 1.5 s: a dashed circle with white arc segments appears around a blurred figure; caption advances. 3.0 s: top line replaced by \"Not all outcomes are known, and criminal charges may have been reduced, dismissed, or never filed.\"; caption \"WHO IS HIDDEN IN THICK WOODLAND.\" No cut.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "null (no heatmap in meta)"
+}

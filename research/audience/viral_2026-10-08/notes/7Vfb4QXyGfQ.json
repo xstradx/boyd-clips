@@ -1,0 +1,14 @@
+{
+  "id": "7Vfb4QXyGfQ",
+  "said_0_3s": "He has failed to pay me any rent or for the utilities",
+  "speaker_0_3s": "other",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "Speaker says he has not paid the speaker any rent (rent clause done at 1.8 s; \"since June of last year\" follows at 3.4 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "HE HAS FAILED (word caption); name bars on the top and middle panels",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked three-panel screen. Top: judge on the bench in a wood-panelled room. Middle: a man in a grey-blue zip top and headset on a video call, arms folded. Bottom: judge seated at the bench in a courtroom with a nameplate. The middle participant is the likely speaker; role is not shown on screen.",
+  "visual_motion_0_3s": "No cut. Top and middle panels hold; the bottom panel changes from a close view of the judge (0.3 to 1.5 s) to a wider view with seated gallery (3.0 s); captions advance (\"ANY RENT OR\" at 1.5 s, \"FOR THE UTILITIES\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero by ~50%"
+}

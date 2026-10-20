@@ -1,0 +1,14 @@
+{
+  "id": "L7R9nSOGOkk",
+  "said_0_3s": "all right sir are you like can you put a shirt on please",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "none: the judge asks the man to put on a shirt. 'Conducting business' starts at 3.02 s.",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "ALRIGHT SIR",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: a woman judge in a dark top and glasses speaking, with a name caption bottom-left. Bottom: close-up of a man's face from a phone camera in a hallway. Both look neutral.",
+  "visual_motion_0_3s": "No cut. Top judge keeps speaking; bottom man stays in close-up. Captions change ('ALRIGHT SIR', 'ARE YOU LIKE CAN', 'ON PLEASE').",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "none (heatmap null)"
+}

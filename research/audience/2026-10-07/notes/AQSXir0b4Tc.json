@@ -1,0 +1,28 @@
+{
+  "id": "AQSXir0b4Tc",
+  "opening_0_3s": {
+    "said": "are you a gang member? no ma'am, they have me down affiliated as",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen. Top: judge at bench in black robe, flag, pink flowers at left edge. Bottom: man in red hoodie with hands behind his back in courtroom. No caption at 0.3 s; 'ARE YOU A GANG' at 1.5 s; 'THEY HAVE' at 3 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge asks a man in a red hoodie whether he is in a gang, and he says no, that he has been labeled one.",
+    "tension_present": "explicit - a yes-or-no question about gang membership with the consequence attached"
+  },
+  "cliffs": [
+    {"second": 27, "loss_pct": 17.2,
+     "happening": "25-28 s: the defendant says 'I've never been to prison, I've I've' and then 'how would I be in a gang if I never been to prison'. Caption 'I'VE NEVER BEEN TO' at 27 s; at 28 s a reaction shot with no caption.",
+     "likely_reason": "The question was already closed: the judge's 'okay that makes sense' at 22-23 s accepted the tattoo explanation. This restates it with a stutter and a new prison argument, so the viewer is hearing a repeat.",
+     "confidence": "medium"},
+    {"second": 4, "loss_pct": 11.4,
+     "happening": "3-5 s: the defendant's long answer ('as a gang member because they say this is the Alamo and it's the White House'). Captions 'BECAUSE THEY' at 5 s. No tattoo is visible in the sampled frames.",
+     "likely_reason": "The Alamo versus White House tattoo story is told in words before anything is shown, so a cold viewer has nothing to hook the explanation on.",
+     "confidence": "low"},
+    {"second": 26, "loss_pct": 10.9,
+     "happening": "Same 26-27 s stutter as the 27 s cliff.",
+     "likely_reason": "Same cause as 27 s.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (55-58 s): 'that's why I put it there, really' about his ex-wife's name. Curve slides from 36 to 33 with no loop exit and no cliff.",
+  "notes": "The hook is a clear yes-or-no question and the first 20 s work. Stayed-to-watch is only 42%, far below the other three (about 71%), so the first frame or the thumbnail may be the cause rather than the words."
+}

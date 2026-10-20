@@ -1,0 +1,28 @@
+{
+  "id": "dAI3GNmNt_s",
+  "opening_0_3s": {
+    "said": "Because we're not going to have a brawl in the 187th District Court.",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split frame: judge (top, flowers and US flag visible) over the wide 187th courtroom (bottom). Caption 'CAUSE WE'RE NOT GONNA' then 'THE 1 87 DISTRICT COURT'. No names on screen.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "The judge is stopping a courtroom fight before it starts.",
+    "tension_present": "explicit - a brawl is threatened, and the word 'Because' implies something already happened"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 10.2,
+     "happening": "At 3-4 s the judge says 'I had made a counter offer to Jason'. The bottom panel cuts from the wide court to a close-up of a shackled man in a red jumpsuit beside a woman lawyer. Captions read 'UM I HAD MADE'.",
+     "likely_reason": "The brawl stake is dropped for a legal-procedure detail (a counter offer) and a name the stranger does not know. The new face and the shackled defendant arrive with no explanation of who Jason is.",
+     "confidence": "medium"},
+    {"second": 6, "loss_pct": 7.3,
+     "happening": "'to Jason.' then 'Excuse me.' at 7 s; caption 'A COUNTER OFFER TO JASON' stays on screen 6-7 s.",
+     "likely_reason": "Second drop on the same unexplained procedural beat. Still no answer to the brawl question.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 7.1,
+     "happening": "Same 4-6 s window; the judge is mid-sentence on the counter offer while the bottom panel holds the red-jumpsuit close-up.",
+     "likely_reason": "Overlaps the 4 s and 6 s drops. Same cause: procedure with no stakes.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s are 'case' and 'on this case'. The curve falls steadily from about 81 at 49 s to 54 at 59 s; no loop exit is visible in the window.",
+  "notes": "Transcript check: 'Um' is on screen at 4-5 s but not in the Whisper words. Stranger hook is good; the 4-6 s counter-offer tangent is the cost. Retention is smooth after 10 s, so the early leak is the problem."
+}

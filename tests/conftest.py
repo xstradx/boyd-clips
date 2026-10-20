@@ -29,6 +29,21 @@ subprocess.run = _guarded_run
 
 import pytest  # noqa: E402
 
+@pytest.fixture(autouse=True)
+def _isolated_shared_budget(monkeypatch,tmp_path_factory):
+    """A real reservation algorithm over test accounting, never the live ledger."""
+    import json
+    from types import SimpleNamespace
+    from boydclips import shared_budget
+    canonical=shared_budget.load_runner()
+    root=tmp_path_factory.mktemp('shared-test-accounting')
+    (root/'cost-ledger.json').write_text(json.dumps({'authorized_limit_usd':str(canonical.LIMIT),'calls':[]}),encoding='utf-8')
+    test_runner=SimpleNamespace(**{name:getattr(canonical,name) for name in (
+        'read_ledger','reserve','write_json','exclusive_lock','now','committed','LIMIT','RESERVE','validate_ledger')})
+    test_runner.ROOT=root;test_runner.LEDGER=root/'cost-ledger.json';test_runner.LOCK=root/'paid-call.lock'
+    monkeypatch.setattr(shared_budget,'load_runner',lambda:test_runner)
+    return test_runner
+
 
 @pytest.fixture(autouse=True)
 def _face_gate_passes_unless_a_test_says_otherwise(monkeypatch):

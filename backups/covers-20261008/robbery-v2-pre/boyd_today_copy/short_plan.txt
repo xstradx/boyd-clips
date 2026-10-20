@@ -1,0 +1,39 @@
+BANGER_SHORT_V1 ZoWTH78M-RE:7327: OK
+31.67s around the banger (other); chronological, 7 interior cut(s)
+7847.650-7849.750 opener [boyd]: Why are you pointing guns in people's faces?
+7852.951-7853.651 context [defendant]: i have no excuses
+7859.390-7862.650 callout [boyd] *KEY*: why are you taking money from somebody who's working two jobs to support themselves?
+7865.420-7867.920 callout [boyd]: Why are you bringing
+7867.920-7870.560 context [boyd]: your mom down here for this nonsense that
+7870.560-7871.160 context [boyd]: you have done?
+7873.050-7874.530 context [boyd]: Because this is what I've discovered.
+7875.030-7878.170 context [boyd]: People, when they get in trouble, who do they always call their mom?
+7878.410-7880.910 context [boyd]: Why don't you call your mom before you did this nonsense?
+7901.080-7902.880 context [boyd]: You could end up getting killed yourself.
+7906.670-7906.790 context [boyd]: right.
+7906.810-7907.630 context [boyd]: Is there anything else?
+7908.290-7910.150 context [boyd]: Because the court is going to make its its ruling.
+7915.490-7919.550 ending [boyd] *KEY*: the court is going to sentence you to 22 years in the prison, give you credit for any time served.
+  omitted 7853.77-7854.13 (left out by the edit): Why
+  omitted 7855.09-7856.53 (left out by the edit): didn't you get a job?
+  omitted 7884.48-7885.38 (left out by the edit): How old are you?
+  omitted 7887.43-7888.87 (left out by the edit): So you're old enough to know better.
+  omitted 7890.87-7892.89 (left out by the edit): And a lot of people have problems in their life.
+  omitted 7892.95-7896.25 (left out by the edit): I know a lot of people who have mental health issues, a lot of people who have drug issues.
+  omitted 7897.45-7898.63 (left out by the edit): This is not the way to go.
+  omitted 7899.48-7900.76 (left out by the edit): You could end up killing her.
+  omitted 7913.27-7913.73 (left out by the edit): all right
+  omitted 7913.97-7915.41 (left out by the edit): Then each of the cost numbers,
+Edit: brain (brain-edit-2026-10-07-v27-audience-evidence) kept 15 line(s), 33.7 s; hook: line 8; hook_end 9 ignored (it changes speaker), the story starts on it; question: A judge asks a man why he is pointing guns in people's faces, and he quietly answers 'I have no excuses.' What does she say next, and what sentence does he get?; beats: hook > escalate > escalate > escalate > payoff; Correction applied from the previous accepted cut. Line 9, 'i have no excuses', is now kept as the defendant's line (speaker identified by lip motion) directly after Boyd's gun question. The pause between 7849.75 and 7852.95 should play uncut because it is the wait before his quiet answer. Lines 12-18 also run as one stretch, with no trim at 7862.65-7865.42, to stay within the cut limit.
+
+Lines 10-11 are cut: the speaker of 'Why' is ambiguous. Line 12 is the rebuttal: 'So why are you taking money from somebody who's working two jobs to support themselves?' Lines 13-18 are the full mom lecture. Lines 19-22 are cut: the age question has no recorded answer, and 21-22 are the generic problems passage you asked to remove. Line 24 is cut: nobody died, and 'her' would read as his mother.
+
+Line 31 is cut: the captions mishear 'cause' as 'cost'. Line 32 opens the payoff at 'the court is going to sentence you to 22 years in the prison, give you credit for any time served.' It is the final line, so body captions end before the end card. No words are invented, and nothing implies the sentence reacted to his answer. It follows Boyd's own 'make its ruling.'
+
+One requested line could not be kept. Line 23, 'This is not the way to go', sits between two required omissions (21-22 and 24). Keeping it would put cuts at 18→23, 23→25 and 29→32 within about 9.3 Short seconds at 1.10 speed. That is the same three-cuts-in-10-seconds failure that rejected the last cut.
+
+I kept line 25 instead, 'You could end up getting killed yourself', because it is the stronger warning. It runs continuously through lines 26-27 ('All right. All right.') into 28-29. Those two short lines act as a quiet beat after the warning and avoid a third cut. If you want line 23 back, the only valid trade is dropping line 25 or lines 28-29.
+
+The viewer gets the accusation, his admission and two escalating rebuttals, then the 22-year sentence and credit for time served. This cut is still provisional: the audio and continuous footage have not been reviewed.; viewer 7/10 (The cold open about pointing guns in faces hooks immediately, the mom lecture builds heat, and the 22-year sentence pays it off, though the 'All right. All right. Is there anything else?' stretch briefly drags.)
+Built around the banger 7832.0-7864.6 (other, score 7.0): 14 line(s) kept, 10 omitted, ending on the sentence.
+Speakers: attributed. Punch-in lines: 2.

@@ -1,0 +1,24 @@
+{
+  "id": "RnWXzuD5D_k",
+  "opening_0_3s": {
+    "said": "This is what I don't understand. When you are on paper and you're",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Top: judge at the bench speaking, US flag and county seal behind. Bottom: defendant in an orange jail jumpsuit, seated. TTT logo top right. Captions: 'I don't understand.' at 0.3 s, 'When you are' at 1.5 s, 'and you're looking' at 3 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is scolding a man on probation who is facing prison time.",
+    "tension_present": "implied - judge against a probationer who may go to prison"
+  },
+  "cliffs": [
+    {"second": 56, "loss_pct": 8.3,
+     "happening": "54-57 s: 'you're looking at prison. We don't care if you have an objection, whatever.' At 57 s the judge waves a hand dismissively; caption 'if you have an' with a black box FULL VIDEO OUT NOW and a yellow arrow at the desk.",
+     "likely_reason": "The judge shuts down the defendant's objection with a dismissive line, and the FULL VIDEO OUT NOW promo box arrives in the same second, which reads as the clip ending. The viewer gets the dismissal before any ruling.",
+     "confidence": "medium"},
+    {"second": 4, "loss_pct": 6.4,
+     "happening": "2-5 s: 'going to prison for 10 years and probation'. The stakes arrive in a procedural lecture ('on paper', 'probation tells you', 'A, B, and C') before any event or person is shown.",
+     "likely_reason": "The early stakes are abstract procedure, not a person or event, and the defendant is small in frame. Viewers who came for drama leave early.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (56-59 s): dismissal and promo box, then the transcript stops at 57 s. Curve slides 72 to 65 with no cliff and no loop bump. The clip is cut mid-argument, not on a payoff.",
+  "notes": "Whisper says 'say yarner i'm here' at 39 s; likely a misheard 'Your Honor' (unverified). The first on-screen caption reads 'I don't understand.' while Whisper has 'This is what I don't understand' at 0 s; check the first second."
+}

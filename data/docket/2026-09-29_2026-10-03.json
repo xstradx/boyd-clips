@@ -1,0 +1,538 @@
+{
+ "source": "portal-txbexar hearing search, pulled in the browser after Nathan passed the county CAPTCHA",
+ "pulled": "2026-09-29",
+ "from": "2026-09-29",
+ "to": "2026-10-03",
+ "hearings": [
+  {
+   "defendant": "OLVERA, NOAH",
+   "case_number": "2025CR008389",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "PARKER, JAMES AARON",
+   "case_number": "2025CR016051",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "CONTRERAS, GREGORIO D",
+   "case_number": "2026CR001481",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "BARBOUR, MATTHEW TUCKER",
+   "case_number": "2026CR004648",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion For",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "OLVERA, NOAH ALEXANDER",
+   "case_number": "2026CR010492",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "JOHNSON, KYZZAR JAYMIL",
+   "case_number": "2025CR004960",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "DAVILA, JUAN O",
+   "case_number": "2026CR005310",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "RODRIGUEZ, JOSE LUIS",
+   "case_number": "2026CR007870",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Plea Setting",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "WADE, JEROD MICHAEL",
+   "case_number": "2025CR004949",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Contested Motion to Revoke Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "GUAJARDO, ANTHONY",
+   "case_number": "2026CR002971",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion For",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "ORTIZ, CHRISTOPHER P",
+   "case_number": "2026CR001482",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "WESTBROOK, RYAN JORDAN",
+   "case_number": "2025CR001302",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "WADE, JEROD MICHAEL",
+   "case_number": "2025CR004950",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Contested Motion to Revoke Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "AGUIRRE, ANGELICA MARIA",
+   "case_number": "2026CR007697",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "ZIARMAL, AZIZULLAH",
+   "case_number": "2026CR005933",
+   "case_type": "Felony",
+   "hearing_date": "9/29/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MEJIA, JOSE ARMANDO",
+   "case_number": "DC2002CR8386",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "SALAS, DANIEL JARED",
+   "case_number": "2026CR007566",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Suppress - Dispositive",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MEJIA, JOSE ARMANDO",
+   "case_number": "DC2002CR8385",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "GONZALEZ, ADAM",
+   "case_number": "2026CR008469",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MEJIA, JOSE ARMANDO",
+   "case_number": "DC2002CR8384",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "GONZALEZ, ADAM",
+   "case_number": "2026CR008466",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "LUESING, HEATHER NICOLE",
+   "case_number": "2026CR007593",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "DICKSON, JONATHAN",
+   "case_number": "DC2018CR8854B",
+   "case_type": "Felony",
+   "hearing_date": "9/30/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Contested Motion to Revoke Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "SHELTON, JAYLYNN JAMES",
+   "case_number": "2026CR010523",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "STEVENSON, TREVON DESHAE",
+   "case_number": "DC2017CR10947B",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "DRAPER, SCOT DELEWIS",
+   "case_number": "2026CR002487",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "PRICE, PATRICK DAVIR",
+   "case_number": "2026CR005327C",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "FOWLER, NICHOLAS ANTHONY",
+   "case_number": "2026CR010786",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "APOLINAR, FELIX G, JR",
+   "case_number": "DC2023CR8787",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "NAPOLEON, AURRIONA TERESA LANAE",
+   "case_number": "2026CR007149C",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Pre-Sentence Inv Set",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "CUEVAS, MONTANA LAUREN",
+   "case_number": "2026CR010543",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "STEVENSON, TREVON DESHAE",
+   "case_number": "DC2023CR7454",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "CONTRERAS, MONE SHADE",
+   "case_number": "2025CR013664",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "ROBINSON, JACQUELINE ELAINE",
+   "case_number": "DC2023CR2525",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "RAYSHON, ESHAWN LEROY",
+   "case_number": "2026CR011029",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MARTINEZ, MARIA CONCEPCION",
+   "case_number": "2025CR010261",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Trial Date",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "ELLIOT, NOELLE LOUISE",
+   "case_number": "2025CR007617",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "PAYNE, DARRELL AVERY",
+   "case_number": "DC2024CR3511",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MOLINA, DANIEL",
+   "case_number": "2026CR010573",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "SOLIS, OSWALDO ARNULFO",
+   "case_number": "2026CR010576",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MUNOZ, MARIAH ISABEL",
+   "case_number": "2025CR015731",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "HICKMON, SONYA",
+   "case_number": "2026CR002741",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Plea Setting",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "MUGIRANEZA, PRINCE",
+   "case_number": "2025CR002913",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Contested Motion to Revoke Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "REYES, ISRAEL",
+   "case_number": "2026CR007619",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Status Conference",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "CONTRERAS, GREGORIO D",
+   "case_number": "2026CR001481",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "OLVERA, SERGIO, JR",
+   "case_number": "DC2022CR3177-02",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "STEVENSON, TREVON DESHAE",
+   "case_number": "DC2017CR10945B",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "GONZALEZ, ANTONIO DE JESUS",
+   "case_number": "2026CR010578",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "REDWINE, ANGELA LEE",
+   "case_number": "2024CR007292",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "JAMES, JABARI LEVI TAJOHN",
+   "case_number": "2026CR006406",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Jury Trial",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "BENITEZ VILLARREAL, EBER JAREN",
+   "case_number": "2025CR013501",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Plea Setting",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "GARCIA, GLORIA MENDEZ",
+   "case_number": "DC2023CR6331A",
+   "case_type": "Felony",
+   "hearing_date": "10/1/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Motion to Revoke Probation",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  },
+  {
+   "defendant": "PORTALES, VANESSA",
+   "case_number": "2024CR012506",
+   "case_type": "Felony",
+   "hearing_date": "10/2/2026",
+   "hearing_time": "9:00 AM",
+   "hearing_type": "Contested Motion to Revoke Probation Hearing",
+   "courtroom": "187th District Court",
+   "judge": "Boyd, Stephanie R"
+  }
+ ]
+}

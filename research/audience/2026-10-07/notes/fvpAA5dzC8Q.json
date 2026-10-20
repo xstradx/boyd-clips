@@ -1,0 +1,24 @@
+{
+  "id": "fvpAA5dzC8Q",
+  "opening_0_3s": {
+    "said": "So there are some things that I can just let go.",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split frame: judge in navy with yellow top (top), dreadlocked defendant in plaid shirt standing in the 187th courtroom (bottom). Captions 'SO THERE ARE', 'SOME THINGS THAT', 'LET GO. THEN'. No monkey visible until well after 6 s.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "The judge is weighing what she will let go of; the subject is not yet clear.",
+    "tension_present": "implied - 'some things I cannot' sets up a stakes choice, but the thing is not named until about 8 s"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 9.5,
+     "happening": "At 3-4 s: 'there are other things that I cannot'. The judge is abstract, a static talking head with hand gestures; the defendant is standing still in the bottom panel.",
+     "likely_reason": "A generic philosophical preface with no visible subject. The stranger has no idea what 'things' means and no image to anchor it, so they swipe before the spider monkey is named at about 8 s.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 9.3,
+     "happening": "At 5 s: 'with this case I'm gonna know where is Cash the spider monkey' is still coming; caption 'CANNOT.' on screen.",
+     "likely_reason": "Same window as the 4 s drop: the reveal is delayed for another 3-4 s after the stranger has already decided.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s are 'monkey.' The curve flattens around 81 from about 50 s to the end, so this is a loop-friendly ending with no cliff.",
+  "notes": "The title promises the spider monkey, but the monkey is not shown in any frame sampled (0.3-6 s). 1.3k views, so treat the curve as noisy. The hook needs the monkey or the plea earlier."
+}

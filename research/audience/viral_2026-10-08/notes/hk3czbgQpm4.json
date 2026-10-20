@@ -1,0 +1,14 @@
+{
+  "id": "hk3czbgQpm4",
+  "said_0_3s": "And Ms. Downing is your aunt. Ms. Downing is a defendant",
+  "speaker_0_3s": "judge",
+  "opening_kind": "shocking fact",
+  "stake_in_first_sentence": "the defendant is the aunt of the person addressed, stated by about 1 s; the victim is named after 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: Judge Tammi Long Hayward in glasses and a dark top, face forward, flat background, name bar 'Judge Tammi Long Haywar...'. Bottom: close-up of a woman with orange locs, looking at the camera, another person partly visible at the left edge. Green caption 'AND MISS' over the join.",
+  "visual_motion_0_3s": "No cut. Top judge stays steady. Bottom woman stays in frame; by 3.0 s graphic labels 'THE DEFENDANT', 'DEFENDANT' and 'VICTIM' with arrows appear over the bottom panel.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

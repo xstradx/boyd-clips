@@ -1,0 +1,14 @@
+{
+  "id": "wLH1s6bQxQQ",
+  "said_0_3s": "Your Honor, I think there was some miscommunication with my client and",
+  "speaker_0_3s": "lawyer",
+  "opening_kind": "excuse/plea",
+  "stake_in_first_sentence": "The lawyer says there was a miscommunication about reporting for testing; no jail or other consequence is stated in the first 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Your Honor, (caption); name bar 'Hon. J. Cedric Simpson' across the top shot",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: close-up of Judge J. Cedric Simpson in a black robe with a gold collar, looking sideways, name bar below. Bottom: wide shot of the judge at the bench with the 'Courtroom C' sign and the 'Honorable J. Cedric Simpson' plate. Judge appears serious.",
+  "visual_motion_0_3s": "Cut between 0.3 and 1.5 s: the bottom shot changes from the judge at the bench to a gallery with a woman in a pink top speaking; the top judge now rests his chin on his hands. Both halves hold from 1.5 to 3.0 s. Captions change: 'Your Honor,' -> 'was some' -> 'in reporting'.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0 by 40%, flat to the end"
+}

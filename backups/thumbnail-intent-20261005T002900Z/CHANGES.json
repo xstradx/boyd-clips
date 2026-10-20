@@ -1,0 +1,43 @@
+{
+  "status": "installed",
+  "scope": "six current guidance/case/state files; no production code or configuration changes",
+  "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z",
+  "files": [
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\prompts\\editorial_direction.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z\\00-editorial_direction.md",
+      "before_sha256": "7931ea4625409b4be285ea65fdca17c20f39b6806cc824df068b3752e4dd7d90",
+      "after_sha256": "d6ac58a2afed2895b2e219b488f33e50de9dd4bbbb46e9f76b34994fcdd00ee8"
+    },
+    {
+      "path": "C:\\Users\\natha\\.claude\\skills\\boyd-thumbnail\\SKILL.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z\\01-SKILL.md",
+      "before_sha256": "6288a78e13cb16519e4e709b0f16569d7b3d7a92ac1d73d513d1c34c4ab43a04",
+      "after_sha256": "fd694e9d44ba997ab579c3e2ff697cd279eee93b0d1a53abfa09467fb539dda7"
+    },
+    {
+      "path": "C:\\Users\\natha\\.agents\\skills\\boyd-thumbnail\\SKILL.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z\\02-SKILL.md",
+      "before_sha256": "6288a78e13cb16519e4e709b0f16569d7b3d7a92ac1d73d513d1c34c4ab43a04",
+      "after_sha256": "fd694e9d44ba997ab579c3e2ff697cd279eee93b0d1a53abfa09467fb539dda7"
+    },
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-10-06_QfKjHJ1A4KM_8182_package\\CASE_FILE.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z\\03-CASE_FILE.md",
+      "before_sha256": "44e9ab221fe0039bdd8606b58b0cb976b791681606682f2af1a3818777deb924",
+      "after_sha256": "7e3c3c1d578965bd7dc75ffe9fdb0946601403e296d5ca2ed3e1cf0c2902c196"
+    },
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\STATE.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z\\04-STATE.md",
+      "before_sha256": "e50ca2f63de5db8c200054884f1f20b4ad8ccbdd95f47b6edd834cd715578764",
+      "after_sha256": "b04eb99d95cb0be44976449bcd8b79b3c8bd92c2ec3c6230479ff3112ca9dafd"
+    },
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\docs\\verdicts\\team_A_verdicts.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\thumbnail-intent-20261005T002900Z\\05-team_A_verdicts.md",
+      "before_sha256": "a0a59503b9b338dcbbde70a44faebf9b5f8627c79d81232d8e64bdfc4de70391",
+      "after_sha256": "667a7e7c7a6091d1901d728763a2dbb9bc979f2ccd0dbf7ea353d5bccb8bc16d"
+    }
+  ]
+}

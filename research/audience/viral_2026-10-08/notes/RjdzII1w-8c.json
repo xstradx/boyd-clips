@@ -1,0 +1,14 @@
+{
+  "id": "RjdzII1w-8c",
+  "said_0_3s": "What's he doing wrong? You're charged with an awful kind of a weapon. You're facing",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none in the first sentence; the second names a weapon charge (caption 'charged with unlawful' at 1.5 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "'WHAT'S HE / DOING WRONG' (caption) with an emoji above it",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a young man in a black shirt standing in a courtroom with other people seated behind. Bottom: a man in glasses and a patterned bow tie in a dark leather chair, looking down; not labelled on screen. Expressions neutral.",
+  "visual_motion_0_3s": "The top defendant shot stays the same from 0.3 to 3.0 s. The bottom man changes pose (turned left at 0.3 s, looking down at 1.5 s and 3.0 s). Captions change 'WHAT'S HE / DOING WRONG' -> 'YOU'RE CHARGED / WITH UNLAWFUL' -> 'YOU'RE FACING / UP TO'.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

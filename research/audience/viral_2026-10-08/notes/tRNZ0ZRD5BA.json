@@ -1,0 +1,14 @@
+{
+  "id": "tRNZ0ZRD5BA",
+  "said_0_3s": "You smell of alcohol, I'm told, Ms. Hinkle. Are you drunk? I",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "The judge says the defendant smells of alcohol",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "You smell of alcohol",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: older judge with glasses in a navy robe, leaning toward the camera, mouth open, stern. Bottom: woman in a black quilted jacket and orange top standing at a lectern holding a yellow paper, spectators behind. Judge stern; defendant looking up.",
+  "visual_motion_0_3s": "No cut. Judge stays in frame. Caption changes: 'You smell of alcohol' (0.3 s), 'I'm told, Ms. Hinkle.' (1.5 s), 'Are your drunk?' (3.0 s, caption as rendered). Defendant shifts from holding the paper to looking at the judge.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to about 0.21 by 10%, small bump at about 25-30%"
+}

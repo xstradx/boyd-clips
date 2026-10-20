@@ -1,0 +1,14 @@
+{
+  "id": "kCrVOVoa6fY",
+  "said_0_3s": "Good morning, this is Public Senator Alison Muller on behalf of Crystal Bird,",
+  "speaker_0_3s": "lawyer",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "none: an appearance introduction naming counsel and a Zoom appearance",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a black robe with a yellow collar and glasses, gesturing, flag and seal behind. Bottom: wide courtroom with gallery seats and a sheriff's deputy in black uniform at lower left, source bar '...14A-1 District Court'. Caption 'Good morning.' over the top panel.",
+  "visual_motion_0_3s": "Top judge stays in place. Bottom cuts once: from a wide courtroom shot (0.3 s) to a close-up of the deputy (1.5 s and 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, steady decay to near zero by the end"
+}

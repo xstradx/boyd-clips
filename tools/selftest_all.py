@@ -30,6 +30,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 # (label, argv). Order is cheapest-first so a broken environment shows up fast.
 SUITE = [
+    ("source_selection source/route/caption/crop regression controls", ["tools/check_source_revision.py"]),
     ("tiles          seam / tile detection", ["tools/tiles.py", "--selftest"]),
     ("incidents      multi-angle incident grouping", ["tools/incidents.py", "--selftest"]),
     ("bwc_sync       N-camera audio alignment", ["tools/bwc_sync.py", "--selftest"]),

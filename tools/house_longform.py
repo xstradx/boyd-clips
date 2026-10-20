@@ -32,6 +32,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "research/longform_style"))
 import house_joins  # noqa: E402
@@ -47,6 +48,10 @@ ap.add_argument("--plan", required=True)
 ARGS = ap.parse_args()
 
 PLAN = json.load(open(ARGS.plan, encoding="utf-8"))
+from boydclips.source_selection import require_house_plan
+from boydclips.creative_direction import current as creative_direction
+from boydclips.source_frame import available_tile_fit, fit_available_tile, tile_box_to_source
+SOURCE_SELECTION_CHECK = require_house_plan(PLAN,creative_direction())
 SRC = ROOT / PLAN["source"]
 OFFSET = float(PLAN["offset"])
 WORDS = json.load(open(ROOT / PLAN["speakers_words"]))
@@ -71,7 +76,8 @@ COLD_PARTS = [tuple(x) for x in (PLAN.get("cold_open_parts") or [PLAN["cold_open
 # plan "cold_open_clip": a finished cold-open video (path relative to the plan's folder) that replaces the cut-from-body
 # cold open, e.g. the narrated open built for the poll-worker case (narrated_open/build_open.py, 2026-10-05)
 COLD_CLIP = (Path(ARGS.plan).resolve().parent / PLAN["cold_open_clip"]) if PLAN.get("cold_open_clip") else None
-WORDS_FILE, TRACK_FILE = SCR / "words_large.json", SCR / "track.npz"
+WORDS_FILE = (ROOT / PLAN["source_words"] if PLAN.get("source_contract_required") else SCR / "words_large.json")
+TRACK_FILE = SCR / "track.npz"
 INTRO = SCR / "casefile_intro.mp4"
 INTRO_ENABLED = not bool(PLAN.get("opening"))
 if (PLAN.get("opening") or {}).get("mode") == "narrated":
@@ -312,7 +318,8 @@ def _timeline(cuts):
     if not [x for x in tw if E0 <= x["t"] < E1]:
         sys.exit(f"no transcript words inside the edit {PLAN['edit']} ({WORDS_FILE}) - check the plan's edit and the "
                  "words file")
-    sg = house_trim.segments(tw, E0, E1, GAP, KEEP)
+    sg = house_trim.segments(tw, E0, E1, GAP, KEEP,
+                             protected=SOURCE_SELECTION_CHECK.get("protected_story_spans", []))
     if PLAN.get("trim_edge_db") is not None:
         sg = house_trim.widen(sg, house_trim.loudness(SRC, OFFSET, S0, S1), S0, float(PLAN["trim_edge_db"]))
     return tw, house_trim.clip_cuts(sg, cuts)
@@ -330,6 +337,8 @@ FINAL_TL = bool(OMIT) and ARGS.stage in ("plan", "captions", "timeline")
 CUTS = _carve(CUTS_ALL, OMIT) if OMIT and not FINAL_TL else CUTS_ALL
 twords, SEGS = _timeline(CUTS)
 SRC_T, NF, DUR, OUT_A = _frames(SEGS)
+SOURCE_SELECTION_CHECK = require_house_plan(PLAN,creative_direction(),
+                                           actual_body_windows=[[a,b] for a,b in SEGS])
 # the body as rendered (cold span still in), for taking the cold open from it
 SEGS_R, OUT_A_R, DUR_R = (SEGS, OUT_A, DUR) if not FINAL_TL else (lambda sg: (sg, _frames(sg)[3], _frames(sg)[2]))(
     _timeline(_carve(CUTS_ALL, OMIT))[1] if OMIT else SEGS)
@@ -571,6 +580,15 @@ def tface(tr, who, n):
     return (x, y, x + w, y + h)
 
 
+def available_camera(who):
+    """Preserve the measured defendant camera, including anyone sharing its edge.
+
+    Boyd retains her established tracked framing. Fullcam is a separate legacy
+    court-camera path, with overlays disabled; this policy does not validate it.
+    """
+    return (PLAN.get("source_tiles") or {}).get(who) if who == "defendant" else None
+
+
 SPAN_FX = {}
 
 
@@ -596,7 +614,8 @@ def layout(tr, n):
     out = []
     for who, d0, d1 in ((LEFT_WHO, 0, xs), (RIGHT_WHO, xs, W)):   # sides measured per hearing (house_facing.py)
         pw = d1 - d0
-        fx = panel_x0(tr, who, n)
+        # A fitted available camera has no face-centred horizontal crop.
+        fx = panel_x0(tr, who, n) if not available_camera(who) else pw / 2
         sx = min(max(0.0, fx - pw / 2), W - pw)
         out.append((who, d0, d1, sx, 1.0))
     return out
@@ -618,6 +637,18 @@ def screen_face(tr, who, n):
     for w_, d0, d1, sx, z in layout(tr, n):
         if w_ != who:
             continue
+        available = available_camera(who)
+        if available:
+            # Tracking is still measured in the old tight 1920x1080 tile.
+            # Undo that transform, then use the exact fit used by compose().
+            pw, px = int(round(d1 - d0)), int(round(d0))
+            if pw <= 0:
+                return None
+            source_face = tile_box_to_source(tface(tr, who, n), TILE[who], W, H)
+            fb = available_tile_fit(available, pw, H).project_box(source_face, clip=True)
+            if fb is None:
+                return None
+            return (fb[0] + px, fb[1], fb[2] + px, fb[3]), (px, px + pw)
         fb = xform(tface(tr, who, n), z) if d1 - d0 >= W - 0.5 else tface(tr, who, n)
         fb = (fb[0] - sx + d0, fb[1], fb[2] - sx + d0, fb[3])
         if fb[2] < d0 or fb[0] > d1:
@@ -1019,21 +1050,31 @@ def tile(frame, who, z=1.0, s=None):
 
 def compose(frame, tr, n):
     if in_fullcam(n):                                        # the court camera fills the Zoom frame: show it whole
+        # Existing fullcam exception, unchanged here: no overlay projection or
+        # claim that its edge coverage was reviewed by the available-tile fix.
         # 85% crop from the top: cuts Zoom's own "zoom" logo and "187th DC" label off the bottom edge
         small = cv2.fastNlMeansDenoisingColored(np.ascontiguousarray(np.asarray(frame)[0:612, 96:1184]), None, 3, 3, 5, 13)
         return Image.fromarray(small).resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 80, 3)).convert("RGBA")
     parts = layout(tr, n)
-    if len(parts) == 1:
+    if len(parts) == 1 and not available_camera(parts[0][0]):
         return tile(frame, parts[0][0], parts[0][4], SRC_T[n])
     fr = Image.new("RGBA", (W, H), GROUND + (255,))
     for who, d0, d1, sx, z in parts:
-        img = tile(frame, who, 1.0, SRC_T[n])
         pw = int(round(d1 - d0))
         if pw > 0:
+            available = available_camera(who)
+            if available:
+                # Counsel can share this camera: preserve its full measured
+                # field of view instead of cropping around one tracked face.
+                fitted=fit_available_tile(np.asarray(frame),available,pw,H,GROUND)
+                fr.paste(Image.fromarray(fitted).convert("RGBA"),(int(round(d0)),0))
+                continue
+            img = tile(frame, who, 1.0, SRC_T[n])
             fr.paste(img.crop((int(sx), 0, int(sx) + pw, H)), (int(round(d0)), 0))
-    xs = int(round(XS[n]))
-    d = ImageDraw.Draw(fr)
-    d.rectangle((xs - 4, 0, xs + 4, H), fill=GROUND + (255,))    # the divider
+    if len(parts) > 1:
+        xs = int(round(XS[n]))
+        d = ImageDraw.Draw(fr)
+        d.rectangle((xs - 4, 0, xs + 4, H), fill=GROUND + (255,))    # the divider
     return fr
 
 
@@ -1773,10 +1814,11 @@ def cut_omit_from_body():
     """full_body.mp4 without the OMIT span (frame-exact video, 25 ms audio fades at the join); SEGS, SRC_T, NF, DUR,
     OUT_A and the per-frame shot list become the final body's. The untouched body stays as full_body_uncut.mp4."""
     global COLD_BODY, twords, SEGS, SRC_T, NF, DUR, OUT_A, shot
+    tw_f, segs_f = _timeline(CUTS_ALL)
+    require_house_plan(PLAN, creative_direction(), actual_body_windows=[[a, b] for a, b in segs_f])
     unc = SCR / "full_body_uncut.mp4"
     shutil.copy2(SCR / "full_body.mp4", unc)
     COLD_BODY = unc
-    tw_f, segs_f = _timeline(CUTS_ALL)
     st_f, nf_f, dur_f, oa_f = _frames(segs_f)
     n_cut = NF - nf_f
     if n_cut <= 0:

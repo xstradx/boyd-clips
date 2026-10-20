@@ -1,0 +1,126 @@
+{
+  "note": "Nathan 2026-10-14 (grill, verdict ledger top entry): one post per day at 10:00 AM America/Chicago; long-form first, its Short the next day after the long-form is public and set as the Short's Related video; each item goes to his phone the night before and 'skip' holds it. Maintained by the ttt-release-nightly scheduled task. status: planned | scheduled | published | held | blocked. Never move or duplicate a public video.",
+  "timezone": "America/Chicago",
+  "slot_time": "10:00 AM",
+  "studio_channel": "UCT5Fde6OzBSFRmxw5mPn2CA",
+  "items": [
+    {
+      "date": "2026-10-15",
+      "kind": "longform",
+      "case": "knife",
+      "video_id": "fZGAY6YlfDg",
+      "title": "He Called the Knife at His Mom's Throat a Hug and Asked for Probation",
+      "status": "published",
+      "evidence": "2026-10-14 09:05 CT Claude e7de9cd3: edit page read back Oct 15, 2026 10:00 AM after reload | 2026-10-14 20:10 CT ttt-release-nightly: re-verified edit page Visibility 'Scheduled', dialog read Oct 15, 2026 10:00 AM, zone GMT-0500, Escape, #save aria-disabled=true | 2026-10-15 20:05 CT ttt-release-nightly: oEmbed HTTP 200, title matches (public)"
+    },
+    {
+      "date": "2026-10-16",
+      "kind": "short",
+      "case": "knife",
+      "video_id": "VRENStS0-Bg",
+      "pairs_with": "fZGAY6YlfDg",
+      "title": "His Excuse for the Knife at His Mom's Throat: \"My Mom's Short\"",
+      "status": "planned",
+      "evidence": "2026-10-15 20:15 CT ttt-release-nightly: draft dialog udvid=VRENStS0-Bg, 'Checks complete. No issues found'. Related video set on edit page to fZGAY6YlfDg (picker card thumbnail vi/fZGAY6YlfDg), saved, read back after reload. Schedule NOT done: dialog had Oct 16, 2026 / 10:00 AM / GMT-0500 picked, but the Schedule click was denied by the Claude Code permission classifier ('Create Public Surface'); reload shows still a private draft. Status left 'planned'. | 2026-10-16 20:03 CT ttt-release-nightly: oEmbed HTTP 403 (still private) - the Oct 16 slot was missed because the Schedule click was never allowed. Status left 'planned'; needs a new date from Nathan."
+    },
+    {
+      "date": "2026-10-17",
+      "kind": "longform",
+      "case": "backpack",
+      "video_id": "GM6t6qxzTuQ",
+      "status": "blocked",
+      "evidence": "2026-10-16 20:10 CT ttt-release-nightly: draft dialog udvid=GM6t6qxzTuQ, 'Checks complete. No issues found', title 'She Says She Didn't Know There Was a Baby in the Backpack', not made for kids checked. Visibility: Oct 17, 2026 / 10:00 AM picked from list / zone GMT-0500. Schedule click DENIED by Claude Code permission classifier (2nd night running). Reloaded content list: still a draft; oEmbed 403. Status left 'planned'. | 2026-10-17 21:15 CT ttt-release-nightly: oEmbed HTTP 403 (not public) -> status blocked.",
+      "blocker": "Not public on its 2026-10-17 slot: oEmbed HTTP 403. Never scheduled (Schedule click denied by Claude Code permission classifier on 2026-10-16). Needs Nathan to schedule/publish it or pick a new date."
+    },
+    {
+      "date": "2026-10-18",
+      "kind": "short",
+      "case": "backpack",
+      "video_id": "vpsVpnSnXMo",
+      "pairs_with": "GM6t6qxzTuQ",
+      "title": "\"Where Did You Expect the Baby to Be?\" Judge Asks Backpack Mom",
+      "status": "blocked",
+      "blocker": "pairs_with GM6t6qxzTuQ is not public (oEmbed 403 at 2026-10-17 21:15 CT); a Short only goes out after its long-form is public.",
+      "evidence": "2026-10-17 21:15 CT ttt-release-nightly: pairs_with GM6t6qxzTuQ oEmbed 403, own oEmbed 403. Not scheduled; Studio not touched."
+    },
+    {
+      "date": "2026-10-19",
+      "kind": "longform",
+      "case": "shotgun",
+      "video_id": "jseaeJ1vmn8",
+      "status": "planned"
+    },
+    {
+      "date": "2026-10-20",
+      "kind": "short",
+      "case": "shotgun",
+      "video_id": "mOL0nonNfR0",
+      "pairs_with": "jseaeJ1vmn8",
+      "title": "She Says the Shotgun Was Just to Scare Her. The Judge Gave Her 8 Years",
+      "status": "blocked",
+      "blocker": "Selected cover says WOULDN'T HURT A FLY?, a line the v2 cut removed (TTT-investigation-2026-10-14 finding 3). Needs a cover that matches the cut before it can be scheduled."
+    },
+    {
+      "date": "2026-10-21",
+      "kind": "longform",
+      "case": "stolen car",
+      "video_id": "9tDv-bduGIA",
+      "status": "published",
+      "evidence": "2026-10-16 20:05 CT ttt-release-nightly: OUT OF PLAN - Studio content list shows 'Public Oct 16, 2026 Premiered', oEmbed HTTP 200 title 'He Stole a Car With a Baby Inside. Then Asked for Probation'. Not published by this task; no record found in STATE.md or release_log. Planned date was 2026-10-21; that slot is now free."
+    },
+    {
+      "date": "2026-10-22",
+      "kind": "short",
+      "case": "stolen car",
+      "video_id": "kVGo8o4ZW0A",
+      "pairs_with": "9tDv-bduGIA",
+      "title": "He Stole a Car With a Baby Inside and Left. Judge: Eight Years",
+      "status": "planned"
+    },
+    {
+      "date": "2026-10-23",
+      "kind": "longform",
+      "case": "bunny",
+      "video_id": "iYEbiP6FuxY",
+      "status": "planned"
+    },
+    {
+      "date": "2026-10-24",
+      "kind": "short",
+      "case": "bunny",
+      "video_id": "bEGc5AktlN4",
+      "pairs_with": "iYEbiP6FuxY",
+      "title": "Man With a Playboy Bunny on His Face Tells the Judge \"I Was Drunk\"",
+      "status": "planned"
+    },
+    {
+      "date": "2026-10-25",
+      "kind": "longform",
+      "case": "bathroom",
+      "video_id": "BoMKqNRJnC8",
+      "status": "planned",
+      "evidence": "BoMKqNRJnC8 is the fixed-caption upload (STATE.md 2026-10-13 line 'Bathroom long-form (fixed captions) uploaded private as BoMKqNRJnC8'; SCHEDULE.json video_id). Same title/filename as the bad draft, so always use this exact ID."
+    }
+  ],
+  "never_schedule": [
+    {
+      "video_id": "GbblQBQecTE",
+      "reason": "Bathroom draft with uncensored burned-in caption (STATE.md 2026-10-13). Same title as BoMKqNRJnC8. Nathan to delete; never schedule or publish."
+    }
+  ],
+  "long_form_draft_check_2026-10-14": "Claude e7de9cd3 read each edit page by DOM: GM6t6qxzTuQ 10:46, jseaeJ1vmn8 15:24, 9tDv-bduGIA 12:42, iYEbiP6FuxY 8:15, BoMKqNRJnC8 8:59 - each has two A/B titles set, its *_final.mp4 filename and 'not made for kids'. Monetization/ad-suitability steps were not opened for these four (knife's were complete).",
+  "held": [
+    {
+      "case": "lawyer recording / dead bodies arc",
+      "video_id": "5uEuEMxDCrY",
+      "kind": "longform",
+      "reason": "Nathan HOLD 2026-10-13 ('slop'); do not investigate, rebuild, upload or reschedule until he resumes it"
+    },
+    {
+      "case": "dead bodies Short",
+      "video_id": "CT2miDI-D_s",
+      "kind": "short",
+      "reason": "Its long-form is the held 5uEuEMxDCrY; a Short only goes out after its long-form is public"
+    }
+  ]
+}

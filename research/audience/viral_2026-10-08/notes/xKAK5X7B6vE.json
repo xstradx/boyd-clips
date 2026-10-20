@@ -1,0 +1,14 @@
+{
+  "id": "xKAK5X7B6vE",
+  "said_0_3s": "Can I go over here, please? No, stand up and take",
+  "speaker_0_3s": "defendant",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "A request to move, then an order to 'stand up and take it like a man'; no charge or outcome is stated in the first 3 s. The probation violation hearing in Lebanon, Ohio is named after 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none (subtitle 'Defendant: Can I go over here, please?' appears by 1.5 s; 'No, stand up and take it like a man.' by 3.0 s)",
+  "text_overlay_style": "none",
+  "first_frame": "Wide shot of a courtroom. A defendant in a striped jail jumpsuit stands at the left podium; a man in grey stands behind him and a woman in a black suit is at the right. Black static bands show above and below the picture. Defendant's expression is not clear.",
+  "visual_motion_0_3s": "A change between 1.5 and 3.0 s: the static bands are gone by 3.0 s and the frame becomes a close-up of the defendant with the officer behind him. The frame is static from 0.3 to 1.5 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0.15 by 5%, near 0 by 40%, flat to the end"
+}

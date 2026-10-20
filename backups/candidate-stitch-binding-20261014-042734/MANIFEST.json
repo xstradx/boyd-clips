@@ -1,0 +1,12 @@
+[
+  {
+    "path": "tools/house_batch.py",
+    "sha256": "afcb19934687fededd6613ff6610f6a90db4297a4d036b536692b4be27110540",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-stitch-binding-20261014-042734\\tools\\house_batch.py"
+  },
+  {
+    "path": "tests/test_house_batch.py",
+    "sha256": "4e7919f16448bc4ba1c848e3eafece40e408a4b0f6321bbb78d8db286aab2fc3",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-stitch-binding-20261014-042734\\tests\\test_house_batch.py"
+  }
+]

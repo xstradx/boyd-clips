@@ -1,0 +1,14 @@
+{
+  "id": "NaRtk5RzMdY",
+  "said_0_3s": "I'm not going to have you and I'm not going to stand for your threatening anyone",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "the defendant is accused of threatening people in court; 'threatening' is said at 2.10 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I'm not going",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: judge in a dark blue suit and red bow tie, glasses, seated in a green leather chair in profile, flag behind. Bottom: a man in a red sweater with a lanyard standing beside a white-haired man in a black suit; 'Court at Law No. 05' label. Judge looks stern.",
+  "visual_motion_0_3s": "Top judge turns from profile (0.3 s) to facing the camera (1.5 and 3.0 s). Bottom: unchanged; no cut.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.2 by 17%; 0.04 by 50%; near 0 after 75%"
+}

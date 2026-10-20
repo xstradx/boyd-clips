@@ -1,0 +1,37 @@
+[
+  {
+    "path": "tools/house_batch.py",
+    "sha256": "fda6bdfff89ed062bc27b9f77911bd1350f478d5c36b1ecbf39d8d749d987881",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\tools\\house_batch.py"
+  },
+  {
+    "path": "src/boydclips/house.py",
+    "sha256": "f4a8ee1f0b7bb0e871e3702c8e743a397532e07fc0a8ef65674d71193fccae72",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\src\\boydclips\\house.py"
+  },
+  {
+    "path": "src/boydclips/cli.py",
+    "sha256": "be16681bc5cbd7f2bce42e553a67c2ce00db483d8d2ed5048755784a2ed3f2f9",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\src\\boydclips\\cli.py"
+  },
+  {
+    "path": "tests/test_house_batch.py",
+    "sha256": "daca807e4cb4ab088ce3de908825ad4a124e4a85afa2a57c6c76e3ca7f9692a6",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\tests\\test_house_batch.py"
+  },
+  {
+    "path": "tests/test_house_cli.py",
+    "sha256": "e0244d5528cbde4d7831a972ead3fee51a9d92be473df598deba284ef883a903",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\tests\\test_house_cli.py"
+  },
+  {
+    "path": "tools/house_watch.py",
+    "sha256": "546e5d3ae7d05301cf2ac1a9eb349a26145781d96cda7540f246d002d8634fd0",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\tools\\house_watch.py"
+  },
+  {
+    "path": "tests/test_house_watch.py",
+    "sha256": "02370ea2afb76b5dbb39ad5b4bfba4286d51de096fd771d3dee97c43ab43d80c",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\candidate-status-20261014-035739\\tests\\test_house_watch.py"
+  }
+]

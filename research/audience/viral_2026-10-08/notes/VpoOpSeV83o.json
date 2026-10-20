@@ -1,0 +1,14 @@
+{
+  "id": "VpoOpSeV83o",
+  "said_0_3s": "So let me get this right. He was charged with operating",
+  "speaker_0_3s": "judge",
+  "opening_kind": "shocking fact",
+  "stake_in_first_sentence": "none in the first sentence ('So let me get this right.'); the charge, operating while intoxicated causing death, is in the second sentence, which runs past 5 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top panel: close-up of a Black judge in a dark robe with both hands on his face and eyes wide. Bottom panel: courtroom wide shot with a man in a yellow shirt at a lectern and a man in a grey suit beside him. Lower-left source label reads '...impson--14A-1 District Co...'. The judge's visible expression is exaggerated surprise.",
+  "visual_motion_0_3s": "Top panel changes pose: hands on face (0.3 s), one hand at forehead (1.5 s), looking up (3.0 s). Bottom panel cuts from the courtroom wide shot (0.3 s) to the judge seated at the bench (1.5 s and 3.0 s). Captions: 'So let me' (0.3), 'He was charged' (1.5), 'with operating while' (3.0).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero by ~17%, flat after"
+}

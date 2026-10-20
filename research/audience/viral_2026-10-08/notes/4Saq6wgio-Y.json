@@ -1,0 +1,14 @@
+{
+  "id": "4Saq6wgio-Y",
+  "said_0_3s": "miss webb who are you here for today because i don't have you on my",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "Judge asks who the woman is there for and says she is not on the docket (the docket clause ends at 3.5 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "MISS WEB (word caption) with a globe emoji; lower-third \"Detroit 36th District Court\" on top panel; name label on bottom panel",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen with green border. Top: judge seated at a desk behind a plexiglass divider in a courtroom. Bottom: a woman on a video call in front of a city-skyline backdrop, hand on forehead, looking down.",
+  "visual_motion_0_3s": "No cut. Top panel holds; a red map-pin graphic appears on the top panel at 1.5 s; woman goes from hand on forehead (0.3 s) to smiling broadly (3.0 s); captions advance (\"WHO ARE YOU HERE\" at 1.5 s, \"YOU ON MY DOCKET\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero after ~30%"
+}

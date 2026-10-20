@@ -11,6 +11,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import house_plan as hp  # noqa: E402
+from source_contract_fixture import historical_fixture
 
 
 def mk(t0, text, label="boyd", p=0.95):
@@ -62,6 +63,7 @@ def base_plan(**kw):
          "span": [10.0, 200.0], "edit": [15.0, 180.0], "cold_open": [150.0, 154.0], "react": [], "two_shots": [],
          "pages": [], "overlays": [], "caption_fixes": [], "names_masked": {}, "word_fixes": {}, "intro": good_intro()}
     p.update(kw)
+    p["legacy_source_evidence"] = historical_fixture(p)
     return p
 
 

@@ -1,0 +1,14 @@
+{
+  "id": "t4UeVjHBNe4",
+  "said_0_3s": "Did you fail to report to your supervising agents? Yeah, because",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "The question asks whether the defendant failed to report to her supervising agents",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "none",
+  "first_frame": "Split screen. Top: judge in a black robe with gray hair and a goatee at the bench, head tilted down. Bottom: woman in an orange jumpsuit with handcuffs standing in a courtroom, a man in a navy suit beside her. Judge neutral; defendant looking down.",
+  "visual_motion_0_3s": "No cut or zoom. Judge's head shifts slightly. Defendant's cuffed hands change position between frames. No captions in any frame.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near 0 by 10%, small bumps at about 21% and 92%"
+}

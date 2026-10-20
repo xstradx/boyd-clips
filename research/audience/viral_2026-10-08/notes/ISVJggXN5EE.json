@@ -1,0 +1,14 @@
+{
+  "id": "ISVJggXN5EE",
+  "said_0_3s": "I don't understand why you are still pushing your luck.",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "none concrete: 'pushing your luck' names no consequence. The case item (release on the 23rd, the IOP) starts at 3.48 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I don't understand",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: close-up of a judge in glasses with a hand at his chin, leaning on the bench; 'GG' watermark. Bottom: wide courtroom, a blonde woman in a black jacket and a woman in a blue striped top near the counsel table. Judge looks puzzled and skeptical.",
+  "visual_motion_0_3s": "Top: judge moves from hand-to-chin (0.3 s) to speaking (1.5 s and 3.0 s). Bottom: framing unchanged, no cut; captions change.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.2 by 20%; 0.1 by 45%; near 0 by 80%"
+}

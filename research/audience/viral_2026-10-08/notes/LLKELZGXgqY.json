@@ -1,0 +1,14 @@
+{
+  "id": "LLKELZGXgqY",
+  "said_0_3s": "again and again and",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "none: the first 3 s are a repeated word. 'Mr. Woods' and the numbers 8, 14, 20 start at 5.70 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Again",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: judge in a grey-blue houndstooth jacket and patterned bow tie, glasses, seated in a green leather chair. Bottom: wide courtroom, a man in a navy hoodie standing at the defense table, hands clasped; 'Court at Law No. 05' label. Judge looks stern.",
+  "visual_motion_0_3s": "Top judge holds nearly the same pose across 0.3, 1.5 and 3.0 s. Bottom: the man in the hoodie stays in place; a man in a grey suit appears at the left edge by 3.0 s. No cut; captions change.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.2 by 15%; near 0 from 55%; small rise to 0.03 at end"
+}

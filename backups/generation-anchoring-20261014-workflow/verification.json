@@ -1,0 +1,93 @@
+{
+  "made_at_utc": "2026-10-14T09:26:44.869704+00:00",
+  "backups": [
+    {
+      "path": "src/boydclips/image_gen.py",
+      "backup_ok": true,
+      "original_sha256": "D2EB98EC26290E13C3D436758892A02228408F43A10DC6958FA83B8927621E01",
+      "current_sha256": "0F41F171A8E817A40913D45A9DBD45586ACB44ADDA6F0E6EEBAC02D667D68754"
+    },
+    {
+      "path": "src/boydclips/face_gate.py",
+      "backup_ok": true,
+      "original_sha256": "318EBE6A6F74A2BEC6B4FE43B1AE45FF7110B0F3E06850A8E7C9D619E4FFCD24",
+      "current_sha256": "8A202BA7EA09AEF2DA744FB7F8A49B8A4DE5D50B6EE52E2B1AEB6DFC00E53FEE"
+    },
+    {
+      "path": "src/boydclips/cover_gen.py",
+      "backup_ok": true,
+      "original_sha256": "85B2C561FAE7FA6C8722419C471F60066C9AE45C0F705377B1E0A80FF39AB5FB",
+      "current_sha256": "26AB36381447BF350E1A5B7D2D8F21B14954059EA2751A457C7CC7567A815B26"
+    },
+    {
+      "path": "tools/package_case.py",
+      "backup_ok": true,
+      "original_sha256": "F7802F02A45365030869076056DCE08D69E753BD085687CEC8508AC529D142B7",
+      "current_sha256": "29B16F4DCA1D44E9C26BDA8394FBECC3889C45D0B7747DC49C663B3E2E309E25"
+    },
+    {
+      "path": "tests/test_image_gen.py",
+      "backup_ok": true,
+      "original_sha256": "BAF2CC6F8DB9331C94E91C4809408973BBADD381202A528271ED06F6D982F4B4",
+      "current_sha256": "C7BA06153F7519C7C1781DADCE53AC4FC9D2C82AEA4E63518A81C329F18F84B6"
+    },
+    {
+      "path": "tests/test_cover_gen.py",
+      "backup_ok": true,
+      "original_sha256": "1A994DD2F25B7CD44D9C516A616F08C3F662B589A242C064EB22FC8337D32A58",
+      "current_sha256": "6562D08901839BE61ACCA92479DEA23A06B5C34FC6E5926B699952429A6EBCEF"
+    },
+    {
+      "path": "tests/test_case_package.py",
+      "backup_ok": true,
+      "original_sha256": "55E2465B231DFAED0B293EE3788ABFD1ECD5DE23976BA281234E89BAD76740CA",
+      "current_sha256": "A653F72ACD696C86765EADBB24E8E76DBD0C7326E590F695231915FE3365B679"
+    },
+    {
+      "path": "tests/test_package_pictures.py",
+      "backup_ok": true,
+      "original_sha256": "8B557901D29DDEAD3E2609A7F69D78FAD908D5AF1E6EE5FF6010623A4ED6E160",
+      "current_sha256": "01B3F7C0A99F7772D0400BF6A873E4B431E4C76CB89DA24EA8EE32AE0858EC9F"
+    },
+    {
+      "path": "tests/test_face_gate_floor.py",
+      "backup_ok": true,
+      "original_sha256": "F773585A9B99300CDCDF80B32AB26C4F67E3A601AE44199F0228819ECB3E9F9D",
+      "current_sha256": "3DBEB574E693EA4AFD04670EA0553B7065B07BEC307739702E0CDDB0BFDF292E"
+    },
+    {
+      "path": "tests/test_boyd_question.py",
+      "backup_ok": true,
+      "original_sha256": "BD851D557EAB57BC534A1B397B116790B8F39478451404654EFA4A990E701F87",
+      "current_sha256": "7CC7E9A5C8A1146E060976A685A3B4F4033978150ABFA86C891C50FC24DD943E"
+    },
+    {
+      "path": "tests/test_thumbnail_craft_block.py",
+      "backup_ok": true,
+      "original_sha256": "799EBBF44D53B1A88FCA320B224A55F245788612E99AE7460E7A64D5CF1B1FB0",
+      "current_sha256": "60A799FE5459BF7745675A94400D8F20B3B8298E76420BEBCB0C1978F98DDA45"
+    },
+    {
+      "path": "tests/test_package_cli_path.py",
+      "backup_ok": true,
+      "original_sha256": "535910C3C1C7D4876D2BB0888568EA022DE63CDF112A19969F3C4B4D14B86874",
+      "current_sha256": "535910C3C1C7D4876D2BB0888568EA022DE63CDF112A19969F3C4B4D14B86874"
+    }
+  ],
+  "verification": {
+    "passed": 170,
+    "command": "python -m pytest -q --tb=line tests/test_image_gen.py tests/test_face_gate_floor.py tests/test_cover_gen.py tests/test_case_package.py tests/test_package_pictures.py tests/test_boyd_question.py tests/test_thumbnail_craft_block.py tests/test_package_cli_path.py tests/test_no_model_vision.py tests/test_planning_agent.py tests/test_planning_agent_stdin.py"
+  },
+  "actual_model_calls": 0,
+  "actual_image_generation_calls": 0,
+  "production_artifacts_modified": false,
+  "peer_findings_closed": [
+    "Preserve selected accepted bindings through approve_and_generate; promote separate candidate only after explicit exact-byte review.",
+    "Decode burst pixels with PIL.load, rejecting truncated JPEG."
+  ],
+  "unresolved": [
+    "Native image-generator integration remains separate and untested; video-specific generation authorization stays required.",
+    "Free-form support references are structural evidence only; source contents are not automatically verified.",
+    "Fresh text-only proposals require human frame selection, likeness and taste review."
+  ]
+}

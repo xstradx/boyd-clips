@@ -1,0 +1,74 @@
+[
+  {
+    "path": "src/boydclips/image_gen.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\src__boydclips__image_gen.py",
+    "sha256": "D2EB98EC26290E13C3D436758892A02228408F43A10DC6958FA83B8927621E01",
+    "backup_sha256": "D2EB98EC26290E13C3D436758892A02228408F43A10DC6958FA83B8927621E01"
+  },
+  {
+    "path": "src/boydclips/face_gate.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\src__boydclips__face_gate.py",
+    "sha256": "318EBE6A6F74A2BEC6B4FE43B1AE45FF7110B0F3E06850A8E7C9D619E4FFCD24",
+    "backup_sha256": "318EBE6A6F74A2BEC6B4FE43B1AE45FF7110B0F3E06850A8E7C9D619E4FFCD24"
+  },
+  {
+    "path": "src/boydclips/cover_gen.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\src__boydclips__cover_gen.py",
+    "sha256": "85B2C561FAE7FA6C8722419C471F60066C9AE45C0F705377B1E0A80FF39AB5FB",
+    "backup_sha256": "85B2C561FAE7FA6C8722419C471F60066C9AE45C0F705377B1E0A80FF39AB5FB"
+  },
+  {
+    "path": "tools/package_case.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tools__package_case.py",
+    "sha256": "F7802F02A45365030869076056DCE08D69E753BD085687CEC8508AC529D142B7",
+    "backup_sha256": "F7802F02A45365030869076056DCE08D69E753BD085687CEC8508AC529D142B7"
+  },
+  {
+    "path": "tests/test_image_gen.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_image_gen.py",
+    "sha256": "BAF2CC6F8DB9331C94E91C4809408973BBADD381202A528271ED06F6D982F4B4",
+    "backup_sha256": "BAF2CC6F8DB9331C94E91C4809408973BBADD381202A528271ED06F6D982F4B4"
+  },
+  {
+    "path": "tests/test_cover_gen.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_cover_gen.py",
+    "sha256": "1A994DD2F25B7CD44D9C516A616F08C3F662B589A242C064EB22FC8337D32A58",
+    "backup_sha256": "1A994DD2F25B7CD44D9C516A616F08C3F662B589A242C064EB22FC8337D32A58"
+  },
+  {
+    "path": "tests/test_case_package.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_case_package.py",
+    "sha256": "55E2465B231DFAED0B293EE3788ABFD1ECD5DE23976BA281234E89BAD76740CA",
+    "backup_sha256": "55E2465B231DFAED0B293EE3788ABFD1ECD5DE23976BA281234E89BAD76740CA"
+  },
+  {
+    "path": "tests/test_package_pictures.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_package_pictures.py",
+    "sha256": "8B557901D29DDEAD3E2609A7F69D78FAD908D5AF1E6EE5FF6010623A4ED6E160",
+    "backup_sha256": "8B557901D29DDEAD3E2609A7F69D78FAD908D5AF1E6EE5FF6010623A4ED6E160"
+  },
+  {
+    "path": "tests/test_face_gate_floor.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_face_gate_floor.py",
+    "sha256": "F773585A9B99300CDCDF80B32AB26C4F67E3A601AE44199F0228819ECB3E9F9D",
+    "backup_sha256": "F773585A9B99300CDCDF80B32AB26C4F67E3A601AE44199F0228819ECB3E9F9D"
+  },
+  {
+    "path": "tests/test_boyd_question.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_boyd_question.py",
+    "sha256": "BD851D557EAB57BC534A1B397B116790B8F39478451404654EFA4A990E701F87",
+    "backup_sha256": "BD851D557EAB57BC534A1B397B116790B8F39478451404654EFA4A990E701F87"
+  },
+  {
+    "path": "tests/test_thumbnail_craft_block.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_thumbnail_craft_block.py",
+    "sha256": "799EBBF44D53B1A88FCA320B224A55F245788612E99AE7460E7A64D5CF1B1FB0",
+    "backup_sha256": "799EBBF44D53B1A88FCA320B224A55F245788612E99AE7460E7A64D5CF1B1FB0"
+  },
+  {
+    "path": "tests/test_package_cli_path.py",
+    "backup": "backups\\generation-anchoring-20261014-workflow\\tests__test_package_cli_path.py",
+    "sha256": "535910C3C1C7D4876D2BB0888568EA022DE63CDF112A19969F3C4B4D14B86874",
+    "backup_sha256": "535910C3C1C7D4876D2BB0888568EA022DE63CDF112A19969F3C4B4D14B86874"
+  }
+]

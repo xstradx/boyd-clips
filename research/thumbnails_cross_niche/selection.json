@@ -1,0 +1,506 @@
+{
+ "commentary": {
+  "threshold": 3,
+  "outliers": [
+   {
+    "id": "1OYU38dGlBI",
+    "ch": "penguinz0",
+    "views": 5600000,
+    "ratio": 3.73,
+    "title": "I Can't Believe They Streamed This"
+   },
+   {
+    "id": "ccuorNSC8KQ",
+    "ch": "SunnyV2",
+    "views": 14000000,
+    "ratio": 3.29,
+    "title": "10 Biggest YouTubers Who Are Permanently Banned (& Why)"
+   },
+   {
+    "id": "mPqdOSeBHbs",
+    "ch": "penguinz0",
+    "views": 7300000,
+    "ratio": 3.4,
+    "title": "Not Surprised At All"
+   },
+   {
+    "id": "Hvk63LADbFc",
+    "ch": "SunnyV2",
+    "views": 24000000,
+    "ratio": 3.18,
+    "title": "How Primitive Building Videos Are Staged"
+   },
+   {
+    "id": "L55AxCnyQxc",
+    "ch": "penguinz0",
+    "views": 8200000,
+    "ratio": 3.22,
+    "title": "Worst Movie of the Year Just Dropped"
+   }
+  ],
+  "flops": [
+   {
+    "id": "_-ePtOtBeeo",
+    "ch": "penguinz0",
+    "views": 453000,
+    "ratio": 0.17,
+    "title": "I Played Every Sly Cooper Game to Find the Best One"
+   },
+   {
+    "id": "lvYySLYv4MQ",
+    "ch": "penguinz0",
+    "views": 492000,
+    "ratio": 0.18,
+    "title": "This is a Top 5 Game of 2026"
+   },
+   {
+    "id": "h5nRDUYtgJw",
+    "ch": "SunnyV2",
+    "views": 1700000,
+    "ratio": 0.28,
+    "title": "The Funniest Conversations In Joe Rogan History"
+   }
+  ]
+ },
+ "entertainment": {
+  "threshold": 3,
+  "outliers": [
+   {
+    "id": "z2SPBQMrye8",
+    "ch": "ryan",
+    "views": 29000000,
+    "ratio": 8.06,
+    "title": "I Tried Every Room on the Most Expensive Cruise"
+   },
+   {
+    "id": "A10M15TdZpI",
+    "ch": "dudeperfect",
+    "views": 42000000,
+    "ratio": 4.47,
+    "title": "HOW MANY BALLOONS TO FLY? (Mini Games Battle)"
+   },
+   {
+    "id": "0e3GPea1Tyg",
+    "ch": "MrBeast",
+    "views": 971000000,
+    "ratio": 3.53,
+    "title": "$456,000 Squid Game In Real Life!"
+   },
+   {
+    "id": "31VHogI00T0",
+    "ch": "ryan",
+    "views": 25000000,
+    "ratio": 6.94,
+    "title": "I Took the Longest Train Ride in America"
+   },
+   {
+    "id": "rWt4ME_xyfM",
+    "ch": "dudeperfect",
+    "views": 31000000,
+    "ratio": 3.3,
+    "title": "Dude Perfect vs Robots"
+   }
+  ],
+  "flops": [
+   {
+    "id": "_uwNDiU04zE",
+    "ch": "MrBeast",
+    "views": 57000000,
+    "ratio": 0.24,
+    "title": "I Donated $300,000 To People In Need"
+   },
+   {
+    "id": "TDiXxsQ0w2Q",
+    "ch": "MrBeast",
+    "views": 59000000,
+    "ratio": 0.27,
+    "title": "Why I Haven’t Been Uploading"
+   },
+   {
+    "id": "lHticm97HAI",
+    "ch": "dudeperfect",
+    "views": 7500000,
+    "ratio": 0.27,
+    "title": "Games With Consequences | Flight Simulator"
+   }
+  ]
+ },
+ "finance": {
+  "threshold": 2,
+  "outliers": [
+   {
+    "id": "6ByB00sweDk",
+    "ch": "GrahamStephan",
+    "views": 3900000,
+    "ratio": 8.82,
+    "title": "WTF Happened To Santa Monica, California?!"
+   },
+   {
+    "id": "coWEG7zwKzE",
+    "ch": "GrahamStephan",
+    "views": 1800000,
+    "ratio": 4.05,
+    "title": "It Started: Japan Just Broke The US Stock Market"
+   },
+   {
+    "id": "PvUE5JZBjnE",
+    "ch": "GrahamStephan",
+    "views": 1700000,
+    "ratio": 3.41,
+    "title": "\"No More Income Taxes!\" - The 10% Trump Tariff Explained"
+   },
+   {
+    "id": "8h1G6Dm1uQc",
+    "ch": "GrahamStephan",
+    "views": 1400000,
+    "ratio": 3.08,
+    "title": "\"Do NOT Buy A House!\" (Warren Buffett's Final Warning)"
+   },
+   {
+    "id": "s_gAnBxoGN8",
+    "ch": "GrahamStephan",
+    "views": 1100000,
+    "ratio": 2.98,
+    "title": "BREAKING: Trump Announces 50 Year Mortgage - What You MUST Know!"
+   }
+  ],
+  "flops": [
+   {
+    "id": "2SzEnXMbM1k",
+    "ch": "GrahamStephan",
+    "views": 194000,
+    "ratio": 0.31,
+    "title": "How To Use The 2025 Recession To Get Rich"
+   },
+   {
+    "id": "7YOJx3D-3RQ",
+    "ch": "GrahamStephan",
+    "views": 142000,
+    "ratio": 0.39,
+    "title": "How To Save $10,000 ASAP"
+   },
+   {
+    "id": "90BMWZOgVdY",
+    "ch": "GrahamStephan",
+    "views": 171000,
+    "ratio": 0.39,
+    "title": "How The Global Economy Could Collapse (Instantly)"
+   }
+  ]
+ },
+ "food": {
+  "threshold": 2,
+  "outliers": [
+   {
+    "id": "jOjJY3xEI8o",
+    "ch": "NickDiGiovanni",
+    "views": 187000000,
+    "ratio": 4.4,
+    "title": "50 Ways To Use Chocolate"
+   },
+   {
+    "id": "9A3XumgUtWA",
+    "ch": "BeardMeatsFood",
+    "views": 19000000,
+    "ratio": 3.73,
+    "title": "THE GREATEST BBQ CHALLENGE I'VE EVER ATTEMPTED! | BeardMeatsFood"
+   },
+   {
+    "id": "IdENz7Spr74",
+    "ch": "NickDiGiovanni",
+    "views": 112000000,
+    "ratio": 2.64,
+    "title": "Can I Make MrBeast A Chef?"
+   },
+   {
+    "id": "r6eE6BnU_BU",
+    "ch": "BeardMeatsFood",
+    "views": 22000000,
+    "ratio": 3.28,
+    "title": "THE HARDEST STEAK CHALLENGE I'VE DONE IN YEARS! | BeardMeatsFood"
+   },
+   {
+    "id": "eUQZcXrciRA",
+    "ch": "NickDiGiovanni",
+    "views": 84000000,
+    "ratio": 2.58,
+    "title": "50 Ways To Use A Watermelon"
+   }
+  ],
+  "flops": [
+   {
+    "id": "SlXIk08_yTs",
+    "ch": "NickDiGiovanni",
+    "views": 10000000,
+    "ratio": 0.24,
+    "title": "The Full MasterChef Season 10"
+   },
+   {
+    "id": "8WLvEdJODP8",
+    "ch": "NickDiGiovanni",
+    "views": 12000000,
+    "ratio": 0.27,
+    "title": "I Turned A Robot Into A Chef"
+   },
+   {
+    "id": "WlKbyr5RLn0",
+    "ch": "BeardMeatsFood",
+    "views": 1600000,
+    "ratio": 0.29,
+    "title": "NEVER AGAIN..."
+   }
+  ]
+ },
+ "podcast": {
+  "threshold": 3,
+  "outliers": [
+   {
+    "id": "_g4l7YkDQwA",
+    "ch": "TheDiaryOfACEO",
+    "views": 20000000,
+    "ratio": 6.56,
+    "title": "ChatGPT Whistleblower: They Offered Me $2m To Keep Quiet, No One Is Ready For What's Coming!"
+   },
+   {
+    "id": "yUNoJ32eLBc",
+    "ch": "TheDiaryOfACEO",
+    "views": 17000000,
+    "ratio": 5.15,
+    "title": "CIA Whistleblower John Kiriakou: They Can See All Your Messages!"
+   },
+   {
+    "id": "UclrVWafRAI",
+    "ch": "TheDiaryOfACEO",
+    "views": 23000000,
+    "ratio": 5.11,
+    "title": "The AI Safety Expert: These Are The Only 5 Jobs That Will Remain In 2030! - Dr. Roman Yampolskiy"
+   },
+   {
+    "id": "BTJGr78-zyw",
+    "ch": "TheDiaryOfACEO",
+    "views": 17000000,
+    "ratio": 4.3,
+    "title": "Professor Jiang: Is World War 3 About To Begin?"
+   },
+   {
+    "id": "giT0ytynSqg",
+    "ch": "TheDiaryOfACEO",
+    "views": 14000000,
+    "ratio": 4.0,
+    "title": "Godfather of AI: They Keep Silencing Me But I’m Trying to Warn Them!"
+   }
+  ],
+  "flops": [
+   {
+    "id": "puc5pZVsFPY",
+    "ch": "TheDiaryOfACEO",
+    "views": 654000,
+    "ratio": 0.18,
+    "title": "Tom Aspinall Opens Up About Brain Damage & His Future In the UFC"
+   },
+   {
+    "id": "s52O1JH2tnU",
+    "ch": "TheDiaryOfACEO",
+    "views": 818000,
+    "ratio": 0.21,
+    "title": "Uber CEO: I Have To Be Honest, AI Will Replace 9.4 Million Jobs At Uber! - Dara Khosrowshahi"
+   },
+   {
+    "id": "1NLoTuRR3hE",
+    "ch": "TheDiaryOfACEO",
+    "views": 1100000,
+    "ratio": 0.21,
+    "title": "America Is at Breaking Point, Is Gavin Newsom America’s Next President?"
+   }
+  ]
+ },
+ "science": {
+  "threshold": 3,
+  "outliers": [
+   {
+    "id": "BtN-goy9VOY",
+    "ch": "kurzgesagt",
+    "views": 89000000,
+    "ratio": 7.12,
+    "title": "The Coronavirus Explained & What You Should Do"
+   },
+   {
+    "id": "MiUHjLxm3V0",
+    "ch": "veritasium",
+    "views": 62000000,
+    "ratio": 5.9,
+    "title": "The Closest Thing We Have to Alien Technology"
+   },
+   {
+    "id": "AF8d72mA41M",
+    "ch": "veritasium",
+    "views": 56000000,
+    "ratio": 5.71,
+    "title": "Why It Was Almost Impossible to Make the Blue LED"
+   },
+   {
+    "id": "6akmv1bsz1M",
+    "ch": "veritasium",
+    "views": 37000000,
+    "ratio": 3.74,
+    "title": "Something Strange Happens When You Follow Einstein's Math"
+   },
+   {
+    "id": "pir_muTzYM8",
+    "ch": "veritasium",
+    "views": 46000000,
+    "ratio": 3.54,
+    "title": "Inside The Navy's Indoor Ocean"
+   }
+  ],
+  "flops": [
+   {
+    "id": "UnrtLi7YIY4",
+    "ch": "kurzgesagt",
+    "views": 331000,
+    "ratio": 0.07,
+    "title": "We Made A New Journal"
+   },
+   {
+    "id": "OvKr6loCciE",
+    "ch": "kurzgesagt",
+    "views": 1100000,
+    "ratio": 0.12,
+    "title": "What Makes Kurzgesagt So Special?"
+   },
+   {
+    "id": "XunabxHzMuM",
+    "ch": "kurzgesagt",
+    "views": 707000,
+    "ratio": 0.13,
+    "title": "This Game Took Us Two Years To Make"
+   }
+  ]
+ },
+ "sports": {
+  "threshold": 3,
+  "outliers": [
+   {
+    "id": "S3HU4sjhv_M",
+    "ch": "JomBoyMedia",
+    "views": 1600000,
+    "ratio": 8.91,
+    "title": "Ball boy gets ejected for aggressively handing the baseballs to the umpire, a breakdown"
+   },
+   {
+    "id": "vEo19O7_WpQ",
+    "ch": "JomBoyMedia",
+    "views": 926000,
+    "ratio": 5.16,
+    "title": "Buster Olney is upset with me, a breakdown"
+   },
+   {
+    "id": "KeVn2hh2GWU",
+    "ch": "JomBoyMedia",
+    "views": 917000,
+    "ratio": 5.14,
+    "title": "Dodgers stun Blue Jays to win World Series, a breakdown"
+   },
+   {
+    "id": "o-i8Aj_U-50",
+    "ch": "JomBoyMedia",
+    "views": 1000000,
+    "ratio": 5.1,
+    "title": "MLB umpiring changed after this blown call, a breakdown"
+   },
+   {
+    "id": "FwSLKsI2uqk",
+    "ch": "JomBoyMedia",
+    "views": 884000,
+    "ratio": 5.1,
+    "title": "41-year-old Max Scherzer shouted at his manager for coming out to check on him, a breakdown"
+   }
+  ],
+  "flops": [
+   {
+    "id": "l-zSNo9R8DQ",
+    "ch": "JomBoyMedia",
+    "views": 41000,
+    "ratio": 0.21,
+    "title": "Sonny Gray gets traded to the Red Sox and hates the Yankees | Weekly Dumb"
+   },
+   {
+    "id": "0ZeLZAvJbIU",
+    "ch": "JomBoyMedia",
+    "views": 50000,
+    "ratio": 0.26,
+    "title": "Mets fans are shocked as the stove gets hot at the Winter Meetings | Weekly Dumb"
+   },
+   {
+    "id": "ICSO2DY-nTI",
+    "ch": "JomBoyMedia",
+    "views": 53000,
+    "ratio": 0.27,
+    "title": "Philip Rivers plays first NFL game in 5 years for the Colts & throws a touchdown | Weekly Dumb"
+   }
+  ]
+ },
+ "truecrime": {
+  "threshold": 3,
+  "outliers": [
+   {
+    "id": "wQCqgXyppO8",
+    "ch": "CodeBlueCam",
+    "views": 12000000,
+    "ratio": 8.0,
+    "title": "Woman Tries to Assassinate Cop Driving Her to Jail"
+   },
+   {
+    "id": "nMX32Ip3BR0",
+    "ch": "LawAndCrime",
+    "views": 1400000,
+    "ratio": 7.29,
+    "title": "TikTok Couple TORCHED Abandoned Home: Cops"
+   },
+   {
+    "id": "ymlLRh3PEfc",
+    "ch": "CodeBlueCam",
+    "views": 9500000,
+    "ratio": 5.76,
+    "title": "Cocky Teen's Brilliant Escape Plan Ruins His Life in Minutes"
+   },
+   {
+    "id": "An4esLWF69w",
+    "ch": "LawAndCrime",
+    "views": 1100000,
+    "ratio": 6.11,
+    "title": "Gypsy Rose ‘LYING’ About Fiancé Ken Urker's Death: Report"
+   },
+   {
+    "id": "DRfkvO8dU-0",
+    "ch": "CodeBlueCam",
+    "views": 10000000,
+    "ratio": 5.41,
+    "title": "Mom Gets So Drunk Her Own 8-Year-Old Turns Her In"
+   }
+  ],
+  "flops": [
+   {
+    "id": "ZfUtWVcRNGY",
+    "ch": "LawAndCrime",
+    "views": 50000,
+    "ratio": 0.14,
+    "title": "Drunk Cop Gets Behind the Wheel: Police"
+   },
+   {
+    "id": "DzziC7FIbjw",
+    "ch": "LawAndCrime",
+    "views": 43000,
+    "ratio": 0.17,
+    "title": "Chainsaw-Wielding Florida Man Steals $12K in Pokémon Cards: Cops"
+   },
+   {
+    "id": "KSXq4hDXkqY",
+    "ch": "LawAndCrime",
+    "views": 77000,
+    "ratio": 0.21,
+    "title": "Man Bites Cops During Pizza Shop Meltdown: Police"
+   }
+  ]
+ }
+}

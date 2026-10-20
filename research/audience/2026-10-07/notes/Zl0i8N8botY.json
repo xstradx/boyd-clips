@@ -1,0 +1,20 @@
+{
+  "id": "Zl0i8N8botY",
+  "opening_0_3s": {
+    "said": "And now you're asking me for mercy.",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split frame: judge at desk on top, orange-jumpsuit defendant standing at a table below. Bold red/white karaoke captions in the middle seam ('and', 'asking', 'which', 'for').",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is answering a man who is begging her for mercy.",
+    "tension_present": "explicit - the defendant is pleading and the judge is about to refuse"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 6.6,
+     "happening": "Judge says 'I'm fine with people asking me for mercy' (3 s), then 'asking me for mercy' again (4 s). Same static two-shot, no new information.",
+     "likely_reason": "The opening line already set up the refusal and the next lines restate it before the payoff ('no, and here's why') arrives, so a viewer who got the premise leaves. Loss is about 3x the typical 2 s loss, but the sample is 16k views.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s are 'She don't want you anymore.' The curve drifts down (about 75 to 73) with no end cliff, consistent with a loop-friendly ending.",
+  "notes": "Strongest hook in this set: 80.7% stayed and 173% audience in the first second, so the premise carries it. Whisper at 3 s and 5 s has 'which' and 'for' on screen where the words spoken are 'I'm fine with people asking' and 'mercy. Did she ask you'; the caption and transcript disagree slightly, so check the audio before trusting the 3 s line."
+}

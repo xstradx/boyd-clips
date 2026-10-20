@@ -11,8 +11,10 @@ and safety rules live in config/ and spec/.
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -34,6 +36,9 @@ from .prior_work import PriorWork
 from .state import Store
 from .stories import StoryLedger
 from . import transcribe
+from . import source_selection
+from . import source_exclusions
+from .creative_direction import current as creative_direction
 from .transcribe import get_transcript, hhmmss
 
 log = logging.getLogger("boydclips")
@@ -535,15 +540,20 @@ class Pipeline:
         work = self.work / docket.video_id
         cache = work / "bangers.json"
         found = None
-        if cache.is_file():
-            saved = json.loads(cache.read_text(encoding="utf-8"))
-            if saved.get("version") == banger_finder.VERSION:
-                found = saved
         # Jury trials are closed-room Zoom audio (SPEC §2: always drop). On a
         # mixed docket+jury stream only the non-trial hearings are read.
         jury = {id(c) for c in scored if c.get("proceeding_type") == "trial_segment"}
         hearings = [(max(0.0, float(c["start_s"]) - 30.0), float(c["end_s"]) + 30.0)
                     for c in scored if id(c) not in jury]
+        if transcript is None or transcript.video_id != docket.video_id:
+            raise RuntimeError("finder requires the matching source transcript")
+        if cache.is_file():
+            try:
+                saved = json.loads(cache.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                saved = None
+            if banger_finder.cache_current(saved, transcript, only=hearings if jury else None):
+                found = saved
         if found is None:
             log.info("  bangers: reading %s of captions (%d jury segment(s) skipped)",
                      hhmmss(transcript.duration_s), len(jury))
@@ -604,9 +614,9 @@ class Pipeline:
                 # be cut around this banger? None = no transcript to judge.
                 viable = self._short_viability(docket.video_id, case, transcript)
                 case["short_viability"] = viable
-                if viable is not None and viable["ok"] is False:
+                if not isinstance(viable, dict) or viable.get("ok") is not True:
                     case["eligible"] = False
-                    case["ineligible_reason"] = f"no Short: {viable['reason']}"
+                    case["ineligible_reason"] = f"Short viability unverified: {(viable or {}).get('reason', 'not checked')}"
         scored.sort(key=lambda c: (c["eligible"], c["total_score"]), reverse=True)
         for i, case in enumerate(scored, start=1):
             case["rank"] = i if case["eligible"] else None
@@ -650,6 +660,12 @@ class Pipeline:
             # the cached transcript only: a restamp never downloads anything
             transcript = (get_transcript(row["video_id"], cache.parent)
                           if transcribe.cache_file(cache.parent, row["video_id"]).is_file() else None)
+            jury = {id(c) for c in cases if c.get("proceeding_type") == "trial_segment"}
+            hearings = [(max(0.0,float(c["start_s"])-30),float(c["end_s"])+30)
+                        for c in cases if id(c) not in jury]
+            saved = json.loads(cache.read_text(encoding="utf-8"))
+            if not banger_finder.cache_current(saved, transcript, only=hearings if jury else None):
+                continue  # restamp is local only; stale evidence never triggers a paid rescan here
             for case in self._apply_bangers(_stored_docket(row), transcript, cases):
                 self.store.save_case(row["video_id"], case, case.get("rank"))
             stamped += len(cases)
@@ -674,9 +690,15 @@ class Pipeline:
         self._manifest_transcript = None
         with self._hearing_lock(docket.video_id, case["start_s"]):
             try:
+                # Shared boundary for daily, explicit --case/--at, batch and
+                # Short-only entry points. An old eligibility/score is not a
+                # current source-backed selection. This precedes media work.
+                self._ensure_source_selection(docket, case)
                 return self._produce_attempt(docket, case, attempt,
                                              source_media=source_media, workflow=workflow)
             except Exception as exc:
+                if isinstance(exc,source_selection.SelectionHold):
+                    raise EditorialHoldError(str(exc)) from exc
                 review_dir = attempt.get("review_dir")
                 if review_dir is not None:
                     try:
@@ -686,6 +708,194 @@ class Pipeline:
                     except Exception as record_exc:  # the record must never mask the error
                         log.error("  could not write FAILED.json in %s: %s", review_dir, record_exc)
                 raise
+
+    def _selection_windows(self, video_id, case):
+        """One source-window owner shared by selection and negative history."""
+        raw = case.get("story_windows") or self.store.case_windows(video_id, case["start_s"]) or [
+            [case["start_s"], case["end_s"]]]
+        bounds = []
+        pad_before = float(self.cfg.get("output.longform.pad_before_s", 4.0))
+        pad_after = max(45.0, float(self.cfg.get("output.longform.pad_after_s", 3.0)))
+        for index, (a, b) in enumerate(raw):
+            a, b = float(a), float(b)
+            if index == 0:
+                anchor = (case.get("banger") or {}).get("start_s")
+                if anchor is not None and 0 < a-float(anchor) <= 150:
+                    a = max(0.0, float(anchor)-5.0)
+            following = self.store.next_case_start(video_id, float(raw[index][0]))
+            end = b + pad_after
+            if following is not None and following > b:
+                end = min(end, max(b, float(following)-1.0))
+            bounds.append([max(0.0, a-pad_before), end])
+        # Adjacent context windows may overlap; merge without reordering.
+        merged = []
+        for a, b in bounds:
+            if merged and a <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], b)
+            else:
+                merged.append([a, b])
+        return merged
+
+    def _selection_source(self, docket, case):
+        transcript = get_transcript(docket.video_id, self.work / docket.video_id,
+            source=self.cfg.get("transcription.source", "auto_captions"),
+            language=self.cfg.get("transcription.language", "en"),whisper_fallback=False)
+        merged=self._selection_windows(docket.video_id,case)
+        item = source_selection.candidate(docket.video_id,
+            self.store.case_key(docket.video_id, case["start_s"]), merged, transcript, creative_direction())
+        item["case_bounds"] = [float(case["start_s"]),float(case["end_s"])]
+        item["source_sha256"] = source_selection.digest({k:v for k,v in item.items() if k != "source_sha256"})
+        return item, transcript
+
+    def _selection_objective_hold(self, case):
+        if (case.get("safety") or {}).get("safety_pass") is not True:
+            return "source safety has not passed"
+        if case.get("proceeding_type") == "trial_segment":
+            return "jury trial segment is excluded"
+        try:
+            quality = float(case.get("audio_quality"))
+            if not math.isfinite(quality):
+                return "source audio quality is unknown"
+            if quality < float(self.cfg.get("analysis.gates.min_audio_quality",0)):
+                return "source audio is below the configured minimum"
+        except (TypeError,ValueError):
+            return "source audio quality is unknown"
+        return None
+
+    def _compare_source_candidates(self, candidates):
+        """Normal daily selection; no numeric score can promote a case here."""
+        offered, usable = [], []
+        prior = self._prior_work()
+        negative_history=self._source_reviewed_keys()
+        exclusions, exclusion_receipt = source_exclusions.inventory(
+            self.cfg.get("analysis.source_selection.exclusions_path"))
+        # A bounded, date-diverse pool replaces score-only final ordering.
+        cap = max(2, min(24, int(self.cfg.get("analysis.source_selection.max_hearings", 12))))
+        seen_dates = set()
+        grouped = {}
+        explicit = []
+        for row in candidates:
+            if row[2] == "explicit":
+                explicit.append(row)
+            else:
+                grouped.setdefault(str(row[0].docket_date or "undated")[:4], []).append(row)
+        ordered = list(explicit)
+        while grouped:
+            for year in sorted(list(grouped), reverse=True):
+                ordered.append(grouped[year].pop(0))
+                if not grouped[year]:
+                    del grouped[year]
+        diverse, remainder = [], []
+        for row in ordered:
+            marker = row[0].docket_date or row[0].video_id
+            (remainder if marker in seen_dates else diverse).append(row)
+            seen_dates.add(marker)
+        budget_words = max(2000, min(40000, int(self.cfg.get("analysis.source_selection.max_words", 24000))))
+        held = []
+        for row in diverse + remainder:
+            if len(offered) >= cap:
+                break
+            docket, case, _origin, _order = row
+            key = self.store.case_key(docket.video_id, case["start_s"])
+            if key in negative_history:
+                held.append({'case_key':key,'reason':'unchanged source already held/rejected by source comparison or independent verifier'})
+                continue
+            objective_hold = self._selection_objective_hold(case)
+            if objective_hold:
+                held.append({"case_key":key,"reason":objective_hold})
+                continue
+            why = prior.block(docket.video_id, case["start_s"], case["end_s"], case.get("cause_number"))
+            why = why or source_exclusions.block(exclusions,docket.video_id,case["start_s"],case["end_s"],case.get("cause_number"))
+            if why:
+                held.append({"case_key": key, "reason": "prior work: " + why})
+                continue
+            try:
+                item, _transcript = self._selection_source(docket, case)
+            except (source_selection.SelectionHold, OSError, ValueError) as exc:
+                held.append({"case_key": key, "reason": str(exc)})
+                continue
+            if sum(len(r["words"]) for r in offered) + len(item["words"]) > budget_words:
+                held.append({"case_key": key, "reason": "not reviewed: bounded source-word allowance"})
+                continue
+            offered.append(item)
+            usable.append(row)
+        def call(label, system, user, schema):
+            if isinstance(getattr(self.analyzer,"prompt_versions",None),dict):
+                self.analyzer.prompt_versions[label] = source_selection.VERSION
+            return self.analyzer._complete(label, source_selection.VERSION, system, user, schema)
+        try:
+            review = source_selection.compare(offered, creative_direction(), call)
+        except analyze.ModelCallLimitError:
+            raise
+        except Exception as exc:
+            raise source_selection.SelectionHold("source comparison unavailable: " + type(exc).__name__ + ": " + str(exc)) from exc
+        review["not_reviewed_or_blocked"] = held
+        review["inventory_count"] = len(candidates)
+        review["canonical_exclusions"] = exclusion_receipt
+        review["model_route"] = llm.routing(self.cfg,getattr(self.analyzer,"backend",None))
+        review["dedup_scope"] = "live local PriorWork plus dated canonical exclusion inventory; unresolved remote identity is not novelty clearance"
+        destination = self.out / "selection"
+        destination.mkdir(parents=True, exist_ok=True)
+        path = destination / (time.strftime("%Y%m%dT%H%M%S") + "-" + source_selection.digest(review)[:12] + ".json")
+        if not path.exists():
+            path.write_text(json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8")
+        self._last_source_selection = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                                       "review_digest": source_selection.digest(review),
+                                       "accepted_keys": review["accepted_keys"], "coverage": review.get("coverage")}
+        by_key = {self.store.case_key(d.video_id, c["start_s"]): row for row in usable for d,c,_,_ in [row]}
+        accepted = []
+        for key in review["accepted_keys"]:
+            row = by_key[key]
+            row[1]["_source_selection"] = review
+            row[1]["source_selection_artifact"] = dict(self._last_source_selection)
+            accepted.append(row)
+        log.info("source selection: %d inventoried, %d hearings/%d words text-reviewed, %d accepted; %s",
+                 len(candidates), len(offered), sum(len(r["words"]) for r in offered), len(accepted), path)
+        return accepted
+
+    def _ensure_source_selection(self, docket, case):
+        objective_hold = self._selection_objective_hold(case)
+        if objective_hold:
+            raise EditorialHoldError(objective_hold)
+        exclusions,_exclusion_receipt = source_exclusions.inventory(self.cfg.get("analysis.source_selection.exclusions_path"))
+        why = source_exclusions.block(exclusions,docket.video_id,case["start_s"],case["end_s"],case.get("cause_number"))
+        if why:
+            raise EditorialHoldError("canonical existing/held/rejected story: " + why + "; use an explicitly source-bound revision workflow")
+        if not case.get("_source_selection"):
+            key = self.store.case_key(docket.video_id, case["start_s"])
+            alternatives = self._bank_candidates(1, {key})
+            choices = self._compare_source_candidates([(docket, case, "explicit", -1)] + alternatives)
+            if not any(self.store.case_key(d.video_id, c["start_s"]) == key for d,c,_,_ in choices):
+                raise EditorialHoldError("explicit pick was not supported by current source comparison")
+        item, _transcript = self._selection_source(docket, case)
+        try:
+            artifact = case.get("source_selection_artifact") or {}
+            artifact_path = Path(artifact.get("path", ""))
+            if (not artifact_path.is_file() or hashlib.sha256(artifact_path.read_bytes()).hexdigest() != artifact.get("sha256")
+                    or source_selection.digest(json.loads(artifact_path.read_text(encoding="utf-8"))) !=
+                       source_selection.digest(case.get("_source_selection"))):
+                raise source_selection.SelectionHold("saved source selection evidence is missing or changed")
+            if (case.get("_source_selection",{}).get("canonical_exclusions") or {}).get("sha256") != _exclusion_receipt["sha256"]:
+                raise source_selection.SelectionHold("canonical prior-story evidence changed after selection")
+            case["source_selection_receipt"] = source_selection.require_current(
+                case.get("_source_selection"), item, creative_direction())
+        except source_selection.SelectionHold as exc:
+            raise EditorialHoldError(str(exc)) from exc
+        # A supported source-bank story need not carry an old finder score.
+        # The editor still needs a grounded exchange anchor, not a synthetic
+        # entertainment score or an invented quote.
+        if not case.get("banger"):
+            evidence = case["source_selection_receipt"]["decision"]["exchange"]
+            case["banger"] = {"start_s": min(b["a"] for b in evidence),
+                "end_s": max(b["b"] for b in evidence), "score": 0, "flavour": "other",
+                "why": case["source_selection_receipt"]["decision"]["reason"],
+                "start_quote": evidence[0]["quote"], "end_quote": evidence[-1]["quote"],
+                "source": "verified_source_selection"}
+        viable = self._short_viability(docket.video_id, case, _transcript)
+        case["short_viability"] = viable
+        if not isinstance(viable, dict) or viable.get("ok") is not True:
+            raise EditorialHoldError("Short viability remains unverified before media work: " +
+                                      str((viable or {}).get("reason", "not checked")))
 
     def _hearing_lock(self, video_id: str, start_s: float):
         return case_lock.hold(f"{video_id}:{int(round(float(start_s)))}",
@@ -911,6 +1121,19 @@ class Pipeline:
         lf_end = lf_windows[-1][1]
         used_s = sum(e - s for s, e in lf_windows)
 
+        # Window finishing/widening/cropping must not silently change the
+        # evidence the selector and independent text check actually reviewed.
+        item, _selection_transcript = self._selection_source(docket, case)
+        try:
+            case["source_selection_receipt"] = source_selection.require_current(
+                case.get("_source_selection"), item, creative_direction(),
+                actual_windows=[[a, b] for a, b in lf_windows])
+            source_selection.require_story_spans(case["source_selection_receipt"],
+                                                 [[a,b] for a,b in lf_windows])
+        except source_selection.SelectionHold as exc:
+            raise EditorialHoldError(str(exc)) from exc
+        story_case["source_selection_receipt"] = case["source_selection_receipt"]
+
         if len(lf_windows) > 1:
             log.info(
                 "  case: %d sittings — %s (recessed and recalled; all are rendered)",
@@ -1080,9 +1303,9 @@ class Pipeline:
 
         # THE LONG-FORM: one entry point (src/boydclips/longform.py). It plans
         # the court-call start, the Zoom-logo crop, SPEC §4's only two cuts
-        # (black screen, explicit call-back), the 8-20 min bounds, the -14 LUFS
+        # (black screen, explicit call-back), the story-led duration, the -14 LUFS
         # master and the watermark spot, renders once, and gates the finished
-        # file; a hearing too short for the floor raises LongformHold.
+        # file. Source-backed arguments and disposition cannot be cut for length.
         #
         # With a Short in hand, a long-form that is held or fails makes the case
         # Short-only: the reason is recorded (manifest longform_held, REVIEW.txt)
@@ -1187,7 +1410,7 @@ class Pipeline:
             log.error("  Short cover failed (recorded; the renders stand): %s: %s", type(exc).__name__, exc)
             if result.get("short"):
                 result["short"]["vertical_thumbnail"] = {"error": f"{type(exc).__name__}: {exc}"[:4000]}
-        self._write_manifest(review_dir, docket, story_case, pkg, result)
+        self._write_manifest(review_dir, docket, story_case, pkg, result, source=source, offset=offset)
         self._copy_review_package(review_dir, result)
         self._house_plan(review_dir, result)     # after the Short is delivered; plans only, never renders
         return result
@@ -1302,6 +1525,8 @@ class Pipeline:
                                "file_path": str(source.resolve()),
                                "sha256": readiness.sha256_file(source), "offset_s": offset},
                     "transcript": self._transcript_record(result),
+                    "source_selection": case.get("source_selection_receipt"),
+                    "source_selection_artifact": case.get("source_selection_artifact"),
                     "case": {"case_key": result["case_key"], "start_s": case["start_s"],
                              "end_s": case["end_s"], "story_windows": case.get("story_windows")},
                     "packaging": pkg, "short_editor": result.get("short_editor"),
@@ -1963,8 +2188,9 @@ class Pipeline:
         if unknown > max_unknown:
             return hold(f"{unknown:.0%} of the Short's words have no speaker (ceiling {max_unknown:.0%}; "
                         f"method: {att.method})", plan)
-        if plan.beats and plan.beats[0].get("speaker") not in ("boyd",):
-            return hold(f"the Short does not open on Boyd (first line is {plan.beats[0].get('speaker')})", plan)
+        # Current direction permits the strongest clear opening from any
+        # source speaker. The existing cold check tests stranger context;
+        # requiring Boyd here discarded valid lawyer/defendant exchanges.
         record_plan(plan)
         log.info("  plan: %.1fs around the banger, %d line(s), %d cut(s), ending on the %s",
                  plan.duration_s, len(plan.beats), len(plan.interior_cuts), plan.anchor.get("kind"))
@@ -2666,7 +2892,8 @@ class Pipeline:
         excluded: set[str],
     ) -> list[tuple[discover.Docket, dict[str, Any], str, int]]:
         rows: list[tuple[discover.Docket, dict[str, Any], str, int]] = []
-        for raw_row in self.store.banked_cases(max(20, per_day * 5), self._prior_work()):
+        reviewed = self._source_reviewed_keys()
+        for raw_row in self.store.source_candidates(max(60, per_day * 12), self._prior_work(), excluded=reviewed):
             raw = dict(raw_row)
             try:
                 case = json.loads(raw.get("payload") or "{}")
@@ -2677,14 +2904,50 @@ class Pipeline:
             if not video_id or docket_row is None:
                 continue
             key = self.store.case_key(video_id, float(case.get("start_s", raw.get("start_s", 0))))
-            if key in excluded or not Store.bankable(case):
+            if key in excluded:
                 continue
             excluded.add(key)
             docket = _stored_docket(docket_row)
             case.setdefault("total_score", float(raw.get("total_score") or 0.0))
             case.setdefault("summary", "stored eligible case")
-            rows.append((docket, case, "bank", len(rows)))
+            rows.append((docket, case, "source_bank", len(rows)))
         return rows
+
+    def _source_reviewed_keys(self):
+        """Do not pay to reread unchanged rejected/held hearings every day."""
+        excluded = set()
+        direction_sha = hashlib.sha256(creative_direction().encode()).hexdigest()
+        transcript_hashes = {}
+        for path in (self.out/"selection").glob("*.json"):
+            try:
+                review = json.loads(path.read_text(encoding="utf-8"))
+                if review.get("version") != source_selection.VERSION:
+                    continue
+                negative = {d["case_key"] for d in review["selection"]["decisions"] if d["decision"] in {"hold","reject"}}
+                # Consume the final outcome, not only the first editor's vote.
+                # An unchanged verifier rejection otherwise buys another pair
+                # of calls every time this candidate re-enters discovery.
+                if review.get('verification_basis_sha256')==source_selection.digest({'sources':review['sources'],'selection':review['selection']}):
+                    negative.update(c['case_key'] for c in (review.get('verification') or {}).get('checks',[])
+                                    if c.get('supported') is False)
+                for source in review["sources"]:
+                    key,vid = source["case_key"],source["video_id"]
+                    if key not in negative or source["direction_sha256"] != direction_sha:
+                        continue
+                    current = self.store.get_case(key)
+                    if not current or source.get("case_bounds") != [float(current["start_s"]),float(current["end_s"])]:
+                        continue
+                    if source.get('windows')!=self._selection_windows(vid,current):
+                        continue
+                    if vid not in transcript_hashes:
+                        cache = transcribe.cache_file(self.work/vid,vid)
+                        transcript_hashes[vid] = (transcribe.Transcript.from_json(cache.read_text(encoding="utf-8")).sha256()
+                                                  if cache.is_file() else None)
+                    if transcript_hashes[vid] == source["transcript_sha256"]:
+                        excluded.add(key)
+            except (OSError,ValueError,KeyError,TypeError):
+                continue # broken history is never acceptance; the next fresh review still fails closed
+        return excluded
 
     def _attach_competitor_matches(
         self,
@@ -2886,9 +3149,12 @@ class Pipeline:
             log.warning("case %s: finder found no banger; operator pick anchors the Short at %.0fs",
                         case_key, anchor["start_s"])
             case = {**case, "banger": anchor, "eligible": True, "ineligible_reason": ""}
-        if not case.get("eligible", True):
-            log.error("case %s is not eligible: %s — refusing to render",
-                      case_key, case.get("ineligible_reason"))
+        # Old finder/rubric taste eligibility is inventory metadata. The
+        # current source comparison below decides whether this explicit
+        # hearing is worth producing; safety/audio/jury exclusions remain.
+        if (case.get("proceeding_type") == "trial_segment" or
+                case.get("audio_quality", 5) < self.cfg.get("analysis.gates.min_audio_quality", 0)):
+            log.error("case %s fails proceeding/audio gate", case_key)
             return None
 
         safety = case.get("safety", {})
@@ -2902,7 +3168,7 @@ class Pipeline:
 
         try:
             result = self.produce(docket, case, workflow=workflow)
-        except (StoryReuseError, HearingBusyError) as exc:
+        except (StoryReuseError, HearingBusyError, EditorialHoldError) as exc:
             log.error("  %s", exc)
             return None
         log.info("  rendered -> %s", result["review_dir"])
@@ -3059,7 +3325,7 @@ class Pipeline:
         if new:
             # Selection may use the rest of the Sol allowance, but it cannot
             # consume the minimum needed to turn a winner into a full bundle.
-            self.analyzer.reserved_calls = bundle_call_reserve
+            self.analyzer.reserved_calls = bundle_call_reserve + 2  # comparative selection + independent text challenge
 
         # Analyze every available docket before choosing anything. The previous
         # loop selected up to `clips_per_day` inside each docket, so limit=1
@@ -3161,7 +3427,18 @@ class Pipeline:
 
         # Best banger first; at an equal banger a case no rival has posted goes
         # ahead of one a rival already posted (competitor.candidate_priority).
-        candidates.sort(key=lambda item: competitor.candidate_priority(item[1], item[3]))
+        if not dry_run:
+            try:
+                candidates = self._compare_source_candidates(candidates)
+            except (source_selection.SelectionHold, analyze.ModelCallLimitError) as exc:
+                self._write_daily_record(candidates, [], [str(exc)], "held_source_selection")
+                log.warning("source selection held before production: %s", exc)
+                return []
+            if not candidates:
+                self._write_daily_record([], [], [], "held_source_selection_zero_pass")
+                return []
+        else:
+            candidates.sort(key=lambda item: competitor.candidate_priority(item[1], item[3]))
         if self.cfg.get("output.bank_extras") and len(candidates) > per_day:
             log.info("banking %d globally ranked runner-up case(s)", len(candidates) - per_day)
 
@@ -3308,6 +3585,7 @@ class Pipeline:
         case: dict[str, Any],
         pkg: dict[str, Any],
         result: dict[str, Any],
+        *, source: Path | None = None, offset: float | None = None,
     ) -> None:
         """SAFETY_RULES R7: every clip must be reconstructible from its record."""
         manifest = {
@@ -3317,6 +3595,9 @@ class Pipeline:
             "generated_at": _now(),
             "source": {
                 "video_id": docket.video_id,
+                "file_path": str(source.resolve()) if source is not None else None,
+                "offset_s": float(offset) if offset is not None else None,
+                "sha256": readiness.sha256_file(source) if source is not None else None,
                 "url": docket.url,
                 "title": docket.title,
                 "docket_date": docket.docket_date,
@@ -3335,7 +3616,12 @@ class Pipeline:
             # (auto_captions, whisper:<model>, a splice) and the sha256 of the
             # exact words used, so the clip can be reconstructed (R7).
             "transcript": self._transcript_record(result),
+            "source_selection": case.get("source_selection_receipt"),
+            "source_selection_artifact": case.get("source_selection_artifact"),
+            "editorial_contract": {"direction_sha256":hashlib.sha256(creative_direction().encode()).hexdigest(),
+                                   "source_selection_version":source_selection.VERSION},
             "case": {
+                "case_key": self.store.case_key(docket.video_id, case["start_s"]),
                 "start_s": case["start_s"],
                 "end_s": case["end_s"],
                 "story_windows": case.get("story_windows") or [[case["start_s"], case["end_s"]]],

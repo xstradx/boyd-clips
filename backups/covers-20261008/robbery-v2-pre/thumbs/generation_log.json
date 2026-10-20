@@ -1,0 +1,24 @@
+{
+  "calls": [
+    {
+      "step": "cover",
+      "runner": "codex_cli",
+      "model": "codex_cli:gpt-6-astra",
+      "started_at": "2026-10-08T06:55:59+00:00",
+      "status": "returned",
+      "images_generated_total": 1,
+      "finished_at": "2026-10-08T06:57:16+00:00",
+      "log": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\work\\cover\\codex_1791442560.log"
+    },
+    {
+      "step": "cover",
+      "runner": "codex_cli",
+      "model": "codex_cli:gpt-6-astra",
+      "started_at": "2026-10-08T06:57:25+00:00",
+      "status": "returned",
+      "images_generated_total": 1,
+      "finished_at": "2026-10-08T06:58:46+00:00",
+      "log": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\work\\cover\\codex_1791442645.log"
+    }
+  ]
+}

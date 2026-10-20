@@ -1,0 +1,14 @@
+{
+  "id": "S6av4XR5txg",
+  "said_0_3s": "This is a court. When you come to court, please dress appropriately, okay?",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "'This is a court.' (caption). Numbered list graphics: badges 1-3 beside the judge; '4.' and '5. The \"shirt\"' labels beside the defendant.",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Split screen. Top: a man in a blue plaid suit and bow tie in a judge's chair, with numbered badges 1-3 beside him. Bottom: a woman in a brown top and plaid skirt standing in court, with the list headline '5. The \"shirt\"'. Judge serious; woman neutral.",
+  "visual_motion_0_3s": "No cut. Both panels keep their framing; captions change 'This is a court.' -> 'come to court, please' -> 'Okay?'. The numbered overlay (badges 1-5, '5. The shirt') stays on screen.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, about 0.2 by segment 20, near 0 after about 70 percent"
+}

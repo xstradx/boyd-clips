@@ -1,0 +1,2068 @@
+[
+ {
+  "id": "Y-_2z7D65Rw",
+  "title": "Savanah Soto Capital Murder Trial / DNA Evidence, Bloody Money & Courtroom Drama / Day 4",
+  "views": 72364,
+  "published_at": "2026-03-21T11:24:26+00:00",
+  "duration_s": 473,
+  "win_s": 12,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 10.6,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 35,
+    "loss": 8.9,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 350,
+    "loss": 2.6,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found."
+ },
+ {
+  "id": "6V1pKKVR17k",
+  "title": "Christopher Preciado Found GUILTY - Reaction & Family Impact Statements / Savanah Soto Murder Trial",
+  "views": 62710,
+  "published_at": "2026-03-27T02:02:25+00:00",
+  "duration_s": 1073,
+  "win_s": 27,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 27.0,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 199,
+    "loss": 5.3,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 405,
+    "loss": 2.7,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found. duration-only near match (Carvajal 1071.9 s) is another case."
+ },
+ {
+  "id": "d2f5pMXvBSs",
+  "title": "She Showed Up to Court High on Meth",
+  "views": 46908,
+  "published_at": "2026-09-30T05:00:34+00:00",
+  "duration_s": 306,
+  "win_s": 10,
+  "matched_file": "D:\\Boyd Clips\\nurse_longform_2025-06-03.mp4",
+  "match_evidence": "STATE.md 2026-09-29: nurse LONG-FORM Of3WRJrWw0U:6925 scheduled as d2f5pMXvBSs, title 'She Showed Up to Court High on Meth'; STATE names D:/Boyd Clips/nurse_longform_2025-06-03.mp4; 306.0 s vs studio 306 s",
+  "ffprobe_duration_s": 305.96,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "This is why you're going in custody."
+   },
+   {
+    "t": 1.8,
+    "text": "You are extremely high today."
+   },
+   {
+    "t": 7.9,
+    "text": "A woman stands before Judge Stephanie Boyd,"
+   },
+   {
+    "t": 10.9,
+    "text": "charged with possessing less than a gram of a controlled substance."
+   },
+   {
+    "t": 14.6,
+    "text": "She's here to accept a plea deal, probation, and an $800 fine."
+   },
+   {
+    "t": 18.9,
+    "text": "But it's a state jail felony with up to two years on the table,"
+   },
+   {
+    "t": 22.5,
+    "text": "and the judge doesn't have to accept the deal."
+   },
+   {
+    "t": 26.7,
+    "text": "Anything you would say on behalf of your client?"
+   },
+   {
+    "t": 28.4,
+    "text": "we just ask the court follow the recommendation from the state all right are you employed"
+   },
+   {
+    "t": 34.0,
+    "text": "how do you support yourself my boyfriend who's your boyfriend i'm pedro pedro who"
+   },
+   {
+    "t": 42.1,
+    "text": "and what happened to roberto avalos well i mean what happened to him i mean you were in a car"
+   },
+   {
+    "t": 49.8,
+    "text": "with him is he no longer in your life i know he's incarcerated but nobody stated that i was dating"
+   },
+   {
+    "t": 54.9,
+    "text": "him. I was just getting a ride from him. All right. Did you know him before you accepted a ride?"
+   }
+  ],
+  "on_screen": {
+   "0": "cold open: close crop defendant woman + Boyd, burned caption 'This is why you're going in custody.'",
+   "5": "TTT sting logo",
+   "15": "animated paper CASE FILE card (possession <1 g, 'State jail felony' circled, 180 days-2 years)",
+   "30": "full-frame defendant with 'THE DEFENDANT' lower third + caption"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 7.2,
+    "window_s": [
+     10,
+     25
+    ],
+    "text_window": "A woman stands before Judge Stephanie Boyd, charged with possessing less than a gram of a controlled substance. She's here to accept a plea deal, probation, and an $800 fine. But it's a state jail felony with up to two years on the table, and the judge doesn't have to accept the deal.",
+    "what_happens": "narrator case-file explanation of the charge and plea deal over the case-file card"
+   },
+   {
+    "start_s": 35,
+    "loss": 7.0,
+    "window_s": [
+     30,
+     45
+    ],
+    "text_window": "we just ask the court follow the recommendation from the state all right are you employed how do you support yourself my boyfriend who's your boyfriend i'm pedro pedro who and what happened to roberto avalos well i mean what happened to him i mean you were in a car",
+    "what_happens": "defense 'follow the recommendation'; Boyd asks how she supports herself, boyfriend Pedro, Roberto Avalos"
+   },
+   {
+    "start_s": 125,
+    "loss": 4.6,
+    "window_s": [
+     120,
+     135
+    ],
+    "text_window": "Do you have any family support? Yes. Yes. All right. Who's supporting you as far as someone you can go to to help you maintain your sobriety? My brother. Your brother? My oldest brother.",
+    "what_happens": "Boyd asks about family support for sobriety; 'my brother' - quiet back-and-forth"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [120, 135]]",
+  "seconds_spent": 6.0,
+  "notes": ""
+ },
+ {
+  "id": "ztBrTKT2Gbk",
+  "title": "Savanah Soto Murder Trial Update: Deleted DMs Exposed a Killers Plan In Court / Day 6",
+  "views": 37978,
+  "published_at": "2026-03-26T01:44:01+00:00",
+  "duration_s": 513,
+  "win_s": 13,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 36,
+    "loss": 12.4,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 15,
+    "loss": 8.0,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 160,
+    "loss": 3.1,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found."
+ },
+ {
+  "id": "y_43R2cDx-A",
+  "title": "The Closing Argument That Sent Christopher Preciado to Prison For Life - Savanah Soto Murder Trial",
+  "views": 17280,
+  "published_at": "2026-03-28T00:01:00+00:00",
+  "duration_s": 6745,
+  "win_s": 169,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 47.0,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 288,
+    "loss": 6.8,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 560,
+    "loss": 2.9,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found."
+ },
+ {
+  "id": "VkgyONGqcGk",
+  "title": "The Interrogation That Got Him Life Without Parole / Christopher Preciado, Savanah Soto Murder Trial",
+  "views": 16375,
+  "published_at": "2026-03-24T11:35:18+00:00",
+  "duration_s": 2853,
+  "win_s": 71,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 19.5,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 188,
+    "loss": 5.5,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 1312,
+    "loss": 4.5,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found."
+ },
+ {
+  "id": "hpvtEyIqBao",
+  "title": "Savanah Soto Capital Murder Trial / NEW Bodycam Footage Released / Day 2",
+  "views": 11907,
+  "published_at": "2026-03-19T16:02:56+00:00",
+  "duration_s": 402,
+  "win_s": 10,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 8.5,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 35,
+    "loss": 5.1,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 120,
+    "loss": 4.3,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found. duration-only near match (XiWwYFPhPn0 house_longform_v1 402.6 s) is a Boyd hearing, not the Savanah Soto trial."
+ },
+ {
+  "id": "cSz-vkSwVlk",
+  "title": "Drug Dealer BEGS Judge Boyd To Not Send Him To Prison",
+  "views": 9815,
+  "published_at": "2025-02-06T22:32:45+00:00",
+  "duration_s": 966,
+  "win_s": 24,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 18.6,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 113,
+    "loss": 3.2,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 883,
+    "loss": 3.2,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case."
+ },
+ {
+  "id": "o1S6Kbnckro",
+  "title": "Teen Stole His Mom's PILLS Then SLAPS Her! Judge Fletcher Reacts Like This",
+  "views": 4701,
+  "published_at": "2024-11-20T00:08:41+00:00",
+  "duration_s": 1238,
+  "win_s": 31,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 16.6,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 478,
+    "loss": 2.6,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 203,
+    "loss": 2.6,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case."
+ },
+ {
+  "id": "mZDSXG_dt18",
+  "title": "Savanah Soto Capital Murder Trial / Opening Statements / Day 1",
+  "views": 4631,
+  "published_at": "2026-03-18T23:25:53+00:00",
+  "duration_s": 941,
+  "win_s": 24,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 15.7,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 53,
+    "loss": 3.0,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Savanah Soto / Preciado trial video (not a Boyd 187th stream); no local copy or transcript found. duration-only near match (5iW28a3oTWA full_body 942.2 s) is a Boyd hearing, not the Savanah Soto trial."
+ },
+ {
+  "id": "1vxNnl1ULv4",
+  "title": "Thug In Disbelief After Judge Boyd Sentences Him To Prison.",
+  "views": 4401,
+  "published_at": "2025-02-22T01:10:56+00:00",
+  "duration_s": 1099,
+  "win_s": 27,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 24.5,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 1003,
+    "loss": 3.6,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 104,
+    "loss": 2.6,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_GP0apLeja_k_2498/package_input.json says this video came from stream GP0apLeja_k window [2498.0, 3600.0]; that window's length differs from the posted 1099 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted."
+ },
+ {
+  "id": "fDBeKRd8lxg",
+  "title": "Judge Boyd Sentences Famous San Antonio Rapper \"IZZY93\" To PRISON! Both Cases",
+  "views": 3127,
+  "published_at": "2025-02-13T00:28:27+00:00",
+  "duration_s": 1429,
+  "win_s": 36,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 23.1,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 73,
+    "loss": 7.0,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 130,
+    "loss": 4.5,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_JTvmXlUgm7o_3075/package_input.json says this video came from stream JTvmXlUgm7o window [3075.0, 4075.0]; that window's length differs from the posted 1429 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted."
+ },
+ {
+  "id": "iaJQCLjtW6c",
+  "title": "Judge Boyd EXPOSES Credit Card Fraud Scheme",
+  "views": 2386,
+  "published_at": "2025-02-27T23:56:01+00:00",
+  "duration_s": 917,
+  "win_s": 23,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 22.9,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 52,
+    "loss": 4.1,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 839,
+    "loss": 3.6,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_JTvmXlUgm7o_6719/package_input.json says this video came from stream JTvmXlUgm7o window [6719.0, 7650.0]; that window's length differs from the posted 917 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted."
+ },
+ {
+  "id": "wpfuNO92PzE",
+  "title": "Judge Boyd SHUTS DOWN Gang Member's Request for Early Probation Release",
+  "views": 1415,
+  "published_at": "2025-02-25T00:08:19+00:00",
+  "duration_s": 734,
+  "win_s": 18,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 16.7,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 45,
+    "loss": 8.1,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 82,
+    "loss": 2.0,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_hLkacu7GObk_1340/package_input.json says this video came from stream hLkacu7GObk window [1340.0, 2390.0]; that window's length differs from the posted 734 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted."
+ },
+ {
+  "id": "fml1wsqWN5I",
+  "title": "Jail Deputy Chose a Felony Conviction Over 30 Days in Jail",
+  "views": 630,
+  "published_at": "2026-09-07T20:00:30+00:00",
+  "duration_s": 1164,
+  "win_s": 29,
+  "matched_file": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-07_dAKO7myCd-g_8340\\longform_mastered.mp4",
+  "match_evidence": "out/batch_2026-09-06/UPLOADS.json garcia_long = fml1wsqWN5I; STATE.md source map fml1wsqWN5I = dAKO7myCd-g:8340; longform_mastered.mp4 1163.6 s vs studio 1164 s (longform.mp4 is the same cut pre-master; which of the two was uploaded is not recorded; words and timeline identical)",
+  "ffprobe_duration_s": 1163.61,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "a conviction and i'm going to give you a conviction"
+   },
+   {
+    "t": 3.7,
+    "text": "is there anything else"
+   },
+   {
+    "t": 9.1,
+    "text": "all right thank you"
+   },
+   {
+    "t": 13.8,
+    "text": "all right who's here on andrew garcia"
+   },
+   {
+    "t": 30.0,
+    "text": "All right, the court is calling 2023 CR10327,"
+   },
+   {
+    "t": 59.5,
+    "text": "State of"
+   }
+  ],
+  "on_screen": {
+   "0": "Zoom 2-up: Boyd left, defendant (blue shirt) + lawyers right; 'COMING UP...' text (cold open)",
+   "5": "same, 'COMING UP...'",
+   "15": "2-up: Boyd with paper left, wide courtroom right (between cases)",
+   "30": "2-up: Boyd left, wide courtroom right"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 27.5,
+    "window_s": [
+     10,
+     44
+    ],
+    "text_window": "all right thank you all right who's here on andrew garcia All right, the court is calling 2023 CR10327,",
+    "what_happens": "cold open ends; no speech ~14-30 s, then case call '2023 CR10327' - procedural"
+   },
+   {
+    "start_s": 274,
+    "loss": 6.4,
+    "window_s": [
+     269,
+     303
+    ],
+    "text_window": "They don't say Andrew Garcia was tasing people in the jail. They say a Bexar County Sheriff's deputy was tasing people. He has besmirched the badge of the Bexar County Sheriff's office. This is supposed to be a controlled environment, and he added chaos to an already chaotic environment. By doing this in front of the inmates, it put not only him in jeopardy and the cadets, but also the other inmates. And it's his sole job in the jail to maintain the health and safety of the inmates who are there.",
+    "what_happens": "State's argument: a Bexar County deputy tasing people in the jail, besmirched the badge"
+   },
+   {
+    "start_s": 1038,
+    "loss": 6.0,
+    "window_s": [
+     1033,
+     1067
+    ],
+    "text_window": "anti-bullying course so you can understand the impact that you have when you bully people. There's to be no contact with any of the complainants. That's Dayton Lopez, Xavier Garcia Rios, Efren Acosta, uh probation is there anything else oh",
+    "what_happens": "conditions read: anti-bullying course, no contact with named complainants - procedural wrap-up"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [269, 303], [1033, 1067]]",
+  "seconds_spent": 5.5,
+  "notes": "no speech transcribed 13.8-30 s (frames show between-case courtroom)."
+ },
+ {
+  "id": "EPK7BJoPn5M",
+  "title": "Man Kept Texting a Woman Despite a No-Contact Order, Then Told the Judge 'I Don't Want Her'",
+  "views": 611,
+  "published_at": "2026-09-22T14:46:26+00:00",
+  "duration_s": 377,
+  "win_s": 10,
+  "matched_file": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-22_Porus-package\\longform.mp4",
+  "match_evidence": "outcomes.jsonl review_folder 2026-09-22_Porus-package (UPLOAD.txt: 'Upload longform.mp4'); longform.mp4 376.7 s vs studio 377 s; transcript names Porras, protective-order violation",
+  "ffprobe_duration_s": 376.68,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "Court is calling 2026 CR004395, State v. Demas."
+   },
+   {
+    "t": 8.0,
+    "text": "Porras, could I have parties announce?"
+   },
+   {
+    "t": 11.0,
+    "text": "Glenn Payne for the defense."
+   },
+   {
+    "t": 13.0,
+    "text": "You pronounce your last name."
+   },
+   {
+    "t": 14.0,
+    "text": "Porras."
+   },
+   {
+    "t": 15.0,
+    "text": "See, I can't roll my R. I'm going to work on that."
+   },
+   {
+    "t": 17.0,
+    "text": "Porras."
+   },
+   {
+    "t": 18.0,
+    "text": "Okay."
+   },
+   {
+    "t": 20.0,
+    "text": "Porras."
+   },
+   {
+    "t": 21.0,
+    "text": "See, I can't do it."
+   },
+   {
+    "t": 22.0,
+    "text": "Porras."
+   },
+   {
+    "t": 23.0,
+    "text": "Porras."
+   },
+   {
+    "t": 24.0,
+    "text": "Porras."
+   },
+   {
+    "t": 25.0,
+    "text": "I can't roll the R."
+   },
+   {
+    "t": 28.0,
+    "text": "Sorry about that."
+   },
+   {
+    "t": 29.0,
+    "text": "council you received all discovery did you review with your client yes john court will find that the"
+   },
+   {
+    "t": 33.8,
+    "text": "state is in compliance with discovery mr porus did you review the true bill of indictment with"
+   },
+   {
+    "t": 39.1,
+    "text": "your attorney did you understand it yes your honor council do you weigh the reading of the indictment"
+   },
+   {
+    "t": 43.6,
+    "text": "we do state proceeding as presented yes mr porus did you review the excuse me here you go"
+   },
+   {
+    "t": 51.2,
+    "text": "admonishments with your attorney did you understand it and sign it in all the appropriate"
+   },
+   {
+    "t": 55.0,
+    "text": "places. All right. You're charged with violation of bond or protective order two times or more"
+   }
+  ],
+  "on_screen": {
+   "0": "TTT sting logo",
+   "5": "Zoom 2-up: wide courtroom left, Boyd right",
+   "15": "2-up: defendant (orange) + lawyer left, Boyd right",
+   "30": "same 2-up"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 10.0,
+    "window_s": [
+     10,
+     25
+    ],
+    "text_window": "Porras, could I have parties announce? Glenn Payne for the defense. You pronounce your last name. Porras. See, I can't roll my R. I'm going to work on that. Porras. Okay. Porras. See, I can't do it. Porras. Porras. Porras.",
+    "what_happens": "Boyd keeps trying to pronounce 'Porras' / roll the R"
+   },
+   {
+    "start_s": 55,
+    "loss": 5.9,
+    "window_s": [
+     50,
+     65
+    ],
+    "text_window": "we do state proceeding as presented yes mr porus did you review the excuse me here you go admonishments with your attorney did you understand it and sign it in all the appropriate places. All right. You're charged with violation of bond or protective order two times or more within one year as a third degree felony. The range of punishment is anywhere from two to",
+    "what_happens": "charge read: violation of bond/protective order two or more times; punishment range"
+   },
+   {
+    "start_s": 320,
+    "loss": 4.9,
+    "window_s": [
+     315,
+     330
+    ],
+    "text_window": "prison taking consideration 2026 CR 004392. There's to be no contact with the complainant that is there's to be no residing in households with minors and no unsupervised",
+    "what_happens": "probation conditions read: no contact with complainant, no residing with minors - procedural wrap-up"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 65], [315, 330]]",
+  "seconds_spent": 5.5,
+  "notes": "0-30 s ASR lists 'Porras' many times; the judge does repeat the name trying to roll the R, but the exact repetition count is unverified ASR."
+ },
+ {
+  "id": "A6gxdEg5kN0",
+  "title": "Family Starting Drama In Judge Boyd's Court Room! WITH FULL NEWS STORY",
+  "views": 514,
+  "published_at": "2025-01-29T20:42:01+00:00",
+  "duration_s": 548,
+  "win_s": 14,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 26,
+    "loss": 5.2,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 59,
+    "loss": 3.7,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 430,
+    "loss": 3.2,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_kAtSjdxZjLg_9755/package_input.json says this video came from stream kAtSjdxZjLg window [9755.0, 10015.0]; that window's length differs from the posted 548 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted. duration-only near matches (OFFERUP 550.3 s, 2025-07-31 hearing files) are other cases or post-date the 2025-01-29 upload."
+ },
+ {
+  "id": "YdbnLs6Z620",
+  "title": "Judge Boyd Shows NO MERCY Sentencing Pregnant Woman Who Can't Stop Getting Arrested!",
+  "views": 433,
+  "published_at": "2024-11-13T21:00:20+00:00",
+  "duration_s": 2105,
+  "win_s": 53,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 25.2,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 100,
+    "loss": 5.9,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 206,
+    "loss": 3.9,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_evuO7Mr3q7E_4765/package_input.json says this video came from stream evuO7Mr3q7E window [4765.0, 5410.0]; that window's length differs from the posted 2105 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted."
+ },
+ {
+  "id": "lwpngpcZvd0",
+  "title": "Mom in Jail Asked to Go Home to Her Son. The Judge Gave Her 3 Years in Prison",
+  "views": 389,
+  "published_at": "2026-08-30T00:08:23+00:00",
+  "duration_s": 444,
+  "win_s": 11,
+  "matched_file": "D:\\Boyd Clips\\READY-TO-POST\\SANCHEZ_LONGFORM_FINAL.mp4",
+  "match_evidence": "before-STATE.md: Sanchez long-form https://youtu.be/lwpngpcZvd0, rebuilt as SANCHEZ_LONGFORM_FINAL.mp4 (7:23.8) before the 08-30 post; 443.9 s vs studio 444 s; transcript names State v. Victoria Sanchez",
+  "ffprobe_duration_s": 443.9,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "Court is calling 2020 CR2715 State v. Victoria Sanchez."
+   },
+   {
+    "t": 8.5,
+    "text": "Can I have parties announce?"
+   },
+   {
+    "t": 9.8,
+    "text": "Duffy Pitlocker, the state of Texas."
+   },
+   {
+    "t": 11.7,
+    "text": "Ted Wood representing Ms. Sanchez."
+   },
+   {
+    "t": 14.5,
+    "text": "And are you Ms. Sanchez?"
+   },
+   {
+    "t": 15.8,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 16.6,
+    "text": "All right."
+   },
+   {
+    "t": 17.2,
+    "text": "Did you review the document entitled Motion to Enter Adjudication of Guilt and Revoke Community Supervision with your attorney?"
+   },
+   {
+    "t": 23.1,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 23.8,
+    "text": "And also the first amendment motion with your attorney?"
+   },
+   {
+    "t": 26.4,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 26.9,
+    "text": "Did you understand it?"
+   },
+   {
+    "t": 28.5,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 29.0,
+    "text": "Are you the same Victoria Marie Sanchez who was placed on deferred adjudication in 2020 CR2715 for the offense of possession of a controlled substance penalty group one, one gram to four grams on August 5th, 2020 for a period of two years. Is that you?"
+   },
+   {
+    "t": 46.2,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 46.9,
+    "text": "And extended for a total of five years?"
+   },
+   {
+    "t": 48.8,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 49.5,
+    "text": "All right, state."
+   },
+   {
+    "t": 50.1,
+    "text": "yes your honor violation of condition number 28 honor about the 11th of april 2025 and"
+   }
+  ],
+  "on_screen": {
+   "0": "TTT sting logo",
+   "5": "Zoom 2-up: wide courtroom left, Boyd right",
+   "15": "2-up: lawyer standing left, Boyd right",
+   "30": "2-up: defendant (blue scrubs) + lawyer left, Boyd right"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 16.9,
+    "window_s": [
+     10,
+     26
+    ],
+    "text_window": "Duffy Pitlocker, the state of Texas. Ted Wood representing Ms. Sanchez. And are you Ms. Sanchez? Yes, ma'am. All right. Did you review the document entitled Motion to Enter Adjudication of Guilt and Revoke Community Supervision with your attorney? Yes, ma'am. And also the first amendment motion with your attorney?",
+    "what_happens": "case call, identification, reading the deferred adjudication history - procedural"
+   },
+   {
+    "start_s": 410,
+    "loss": 7.2,
+    "window_s": [
+     405,
+     421
+    ],
+    "text_window": "with your attorney? Did you understand it and sign it? Yes, I did. All right. Do you have a limited right to appeal? That right to appeal is as it relates to the allegations in the motion, not the fact that you're on deferred adjudication. Because this is a felony conviction, you're not allowed to own or possess any weapons.",
+    "what_happens": "post-sentence admonishments: limited right to appeal, no weapons - procedural wrap-up"
+   },
+   {
+    "start_s": 130,
+    "loss": 4.9,
+    "window_s": [
+     125,
+     141
+    ],
+    "text_window": "is that the only allegation that this is the only violation all right yeah i definitely didn't have the correct paperwork all right did you understand by pleading true to violation of condition number 28 the court could find it true grant the motion find you guilty",
+    "what_happens": "defendant pleads true ('didn't have the correct paperwork'); Boyd admonishes range - procedural"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [125, 141], [405, 421]]",
+  "seconds_spent": 6.9,
+  "notes": ""
+ },
+ {
+  "id": "q0TmaHt4Jms",
+  "title": "Stalker Ex Boyfriend BEGS Judge Boyd To Not Send Him To Prison",
+  "views": 323,
+  "published_at": "2025-03-04T06:30:44+00:00",
+  "duration_s": 1217,
+  "win_s": 30,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 9.5,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 728,
+    "loss": 3.9,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 1035,
+    "loss": 3.6,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_qaIwPERIac8_5945/package_input.json says this video came from stream qaIwPERIac8 window [5945.0, 7420.0]; that window's length differs from the posted 1217 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted. duration-only near match (out/review/castillo_long body 1215.5 s, Aug 2026) is a different trial edit built after this 2025-03 upload."
+ },
+ {
+  "id": "QXq14mWeIbQ",
+  "title": "64-Year-Old Trump Supporter Assaults a Poll Worker Over His MAGA Hat",
+  "views": 296,
+  "published_at": "2026-10-06T04:38:18+00:00",
+  "duration_s": 485,
+  "win_s": 12,
+  "matched_file": "D:\\Boyd Clips\\house_work\\2025-10-06_QfKjHJ1A4KM_8182_house\\house_longform.mp4",
+  "match_evidence": "STATE.md: PUBLISHED 2026-10-05 poll-worker long-form QXq14mWeIbQ (8:04), 'File: house_work/..._house/house_longform.mp4' = D:/Boyd Clips/house_work/2025-10-06_QfKjHJ1A4KM_8182_house/house_longform.mp4, 484.3 s vs studio 485 s",
+  "ffprobe_duration_s": 484.33,
+  "opening_0_60s": [
+   {
+    "t": 0.1,
+    "text": "This 64-year-old man assaulted a voting poll worker because he refused to remove his Trump hat."
+   },
+   {
+    "t": 9.5,
+    "text": "Jesse Lutzenberger is 64. He went to vote, and a worker at the polls told him to take"
+   },
+   {
+    "t": 14.6,
+    "text": "off his campaign hat. The police report says he struck that worker with his fist."
+   },
+   {
+    "t": 19.2,
+    "text": "Today, he pleads no contest to assault, punishable by up to a year in jail."
+   },
+   {
+    "t": 23.8,
+    "text": "Yet he calls the report all incorrect."
+   },
+   {
+    "t": 25.8,
+    "text": "attachments the court will find there's sufficient evidence to find you guilty"
+   },
+   {
+    "t": 30.8,
+    "text": "court will defer finding of guilt as you apply for deferred adjudication are you proceeding with"
+   },
+   {
+    "t": 35.9,
+    "text": "sentencing we are yeah anything you wish to say on behalf of your client just that we wish that"
+   },
+   {
+    "t": 40.6,
+    "text": "you follow the agreement your honor all right what were your issues that day were my issues"
+   },
+   {
+    "t": 45.6,
+    "text": "yes well i couldn't believe what happened because all i wanted to do was go vote"
+   },
+   {
+    "t": 51.0,
+    "text": "No, the problem is, was not you going to vote? And I will tell you, I teach campaign and election law. And when people"
+   }
+  ],
+  "on_screen": {
+   "0": "cold open: 2-up defendant + Boyd with big red/white text 'THIS 64-YEAR-OLD MAN', 'AGE 64'",
+   "5": "TTT sting logo",
+   "15": "defendant close-up with red brackets, 'JESSE LUTZENBERGER / AGE 64' label",
+   "30": "full-frame Boyd with name lower third, caption"
+  },
+  "drops": [
+   {
+    "start_s": 35,
+    "loss": 22.3,
+    "window_s": [
+     30,
+     47
+    ],
+    "text_window": "attachments the court will find there's sufficient evidence to find you guilty court will defer finding of guilt as you apply for deferred adjudication are you proceeding with sentencing we are yeah anything you wish to say on behalf of your client just that we wish that you follow the agreement your honor all right what were your issues that day were my issues yes well i couldn't believe what happened because all i wanted to do was go vote",
+    "what_happens": "after narrated open: deferred-finding procedure, defense 'follow the agreement', Boyd asks 'what were your issues that day'"
+   },
+   {
+    "start_s": 15,
+    "loss": 17.7,
+    "window_s": [
+     10,
+     27
+    ],
+    "text_window": "Jesse Lutzenberger is 64. He went to vote, and a worker at the polls told him to take off his campaign hat. The police report says he struck that worker with his fist. Today, he pleads no contest to assault, punishable by up to a year in jail. Yet he calls the report all incorrect. attachments the court will find there's sufficient evidence to find you guilty",
+    "what_happens": "narrator intro over the name card: struck the worker, pleads no contest, calls the report incorrect"
+   },
+   {
+    "start_s": 295,
+    "loss": 11.8,
+    "window_s": [
+     290,
+     307
+    ],
+    "text_window": "to remove your campaign gear and that you were not allowed in the area? That was after the fact when I had already gone out. I was in the library section already. Let me just tell you, within that 100 line, you are not allowed to wear campaign gear.",
+    "what_happens": "defendant says he was already in the library section; Boyd explains the campaign-gear line"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [290, 307]]",
+  "seconds_spent": 5.5,
+  "notes": ""
+ },
+ {
+  "id": "WLK5P-I03sg",
+  "title": "Mom Missed Probation, Then Blamed the Judge for Letting Her Out of Jail",
+  "views": 266,
+  "published_at": "2026-09-09T14:00:06+00:00",
+  "duration_s": 634,
+  "win_s": 16,
+  "matched_file": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-25_bHAuH5U4NYI_4383\\longform_mastered.mp4",
+  "match_evidence": "out/batch_2026-09-06/UPLOADS.json alonzo_long = WLK5P-I03sg; outcomes review_folder 2024-03-25_bHAuH5U4NYI_4383; longform_mastered.mp4 633.6 s vs studio 634 s; transcript names State v. Alonzo",
+  "ffprobe_duration_s": 633.6,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "So we, we let her out of custody and then you go use."
+   },
+   {
+    "t": 22.8,
+    "text": "All right. If you're sitting behind the court reporter, no talking,"
+   },
+   {
+    "t": 26.2,
+    "text": "we're about to go on the record."
+   },
+   {
+    "t": 30.0,
+    "text": "Court is calling 2022 CR 7 7 7 5 state of Texas versus Jules Ray Jean Alonzo."
+   },
+   {
+    "t": 39.9,
+    "text": "If I can have parties announced for the record for the state."
+   },
+   {
+    "t": 42.5,
+    "text": "Hank Wilkins for the state, your honor."
+   },
+   {
+    "t": 44.0,
+    "text": "Defense."
+   },
+   {
+    "t": 44.8,
+    "text": "Good morning, your honor."
+   },
+   {
+    "t": 45.5,
+    "text": "Robert Olmsted."
+   },
+   {
+    "t": 46.4,
+    "text": "And are you Ms. Alonzo?"
+   },
+   {
+    "t": 47.6,
+    "text": "Yes."
+   },
+   {
+    "t": 48.4,
+    "text": "Showing you what's entitled motion to revoke community supervision."
+   },
+   {
+    "t": 51.6,
+    "text": "Did you review that with your attorney?"
+   },
+   {
+    "t": 53.2,
+    "text": "Did you understand it?"
+   },
+   {
+    "t": 54.2,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 54.9,
+    "text": "All right."
+   },
+   {
+    "t": 55.2,
+    "text": "Why is there the crowd over here?"
+   },
+   {
+    "t": 56.3,
+    "text": "Okay."
+   }
+  ],
+  "on_screen": {
+   "0": "Zoom 2-up: Boyd chin-in-hand left, defendant (blue scrubs) + lawyers right; 'COMING UP...' (cold open)",
+   "5": "same, 'COMING UP...'",
+   "15": "2-up: Boyd looking away left, wide courtroom right (between cases)",
+   "30": "2-up: Boyd left, defendant + lawyers right"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 7.9,
+    "window_s": [
+     10,
+     31
+    ],
+    "text_window": "All right. If you're sitting behind the court reporter, no talking, we're about to go on the record. Court is calling 2022 CR 7 7 7 5 state of Texas versus Jules Ray Jean Alonzo.",
+    "what_happens": "cold open line ends ~1 s; no transcribed speech until ~23 s, then 'no talking, we're about to go on the record' and case call"
+   },
+   {
+    "start_s": 169,
+    "loss": 4.6,
+    "window_s": [
+     164,
+     185
+    ],
+    "text_window": "uh actually this is incorrect according to this paperwork it says the the punishment is to be assessed at six months in the state jail facility but according to the judgment the terms of the plea bargain",
+    "what_happens": "'this is incorrect' - six months state jail vs the judgment - paperwork fix, procedural"
+   },
+   {
+    "start_s": 246,
+    "loss": 4.3,
+    "window_s": [
+     241,
+     262
+    ],
+    "text_window": "you help um because I was supposed to be in custody and y'all let me out so we we let her out of custody and then you go use drugs or whatever you get no drugs when I got out well you didn't report so it's our fault no not at all my fault right so why are you acting",
+    "what_happens": "defendant says 'y'all let me out'; Boyd: 'so it's our fault?' - the title exchange"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [164, 185], [241, 262]]",
+  "seconds_spent": 5.6,
+  "notes": "no speech transcribed ~1-22.8 s; frames show the 'COMING UP...' cold open then a between-case courtroom."
+ },
+ {
+  "id": "11_PVRXnPRc",
+  "title": "Judge Boyd Gives Drug Addict A REALITY CHECK For Her Birthday!",
+  "views": 253,
+  "published_at": "2025-03-10T05:24:12+00:00",
+  "duration_s": 382,
+  "win_s": 10,
+  "matched_file": null,
+  "match_evidence": null,
+  "opening_0_60s": [],
+  "on_screen": {},
+  "drops": [
+   {
+    "start_s": 20,
+    "loss": 4.0,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 65,
+    "loss": 3.7,
+    "text_window": null,
+    "what_happens": null
+   },
+   {
+    "start_s": 40,
+    "loss": 2.8,
+    "text_window": null,
+    "what_happens": null
+   }
+  ],
+  "seconds_spent": null,
+  "notes": "Searched: grep for the id in out/, state/ (outcomes.jsonl has no review_folder), STATE.md and backups; ffprobe duration index of all 2286 video files under D:/Boyd Clips (incl. READY-TO-POST, READY-TO-REVIEW, Manual Video Library [Posted is empty], VERTICAL-FULL, boyd-longform, house_work, longwork, phone, _retired) and boyd-clips/out and work; no file within 2 s that is this case. Known source: out/review/repack_tbcRFeUd8Ts_4960/package_input.json says this video came from stream tbcRFeUd8Ts window [4960.0, 5330.0]; that window's length differs from the posted 382 s, so the posted timeline (intro/cuts) is unknown and stream text was NOT substituted. duration-only near matches (Escobar retired cut 383.5 s, X4fifbLpvYs longform 383.5 s, phone/sequel 384.1 s) are other cases."
+ },
+ {
+  "id": "yL4Ylx15HIY",
+  "title": "Man Says He Missed One Check-In. Judge: \"What Do You Want, a Cookie?\"",
+  "views": 209,
+  "published_at": "2026-09-05T18:47:56+00:00",
+  "duration_s": 575,
+  "win_s": 14,
+  "matched_file": "D:\\Boyd Clips\\READY-TO-POST\\CLAYTON\\CLAYTON_LONGFORM.mp4",
+  "match_evidence": "STATE.md source map yL4Ylx15HIY = TZsrm_Kwx2s:11060.4 (CLAYTON); READY-TO-POST/CLAYTON/CLAYTON_LONGFORM.mp4 574.8 s vs studio 575 s; transcript names State v. Julius Clayton",
+  "ffprobe_duration_s": 574.85,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "Well, here's the thing. These are your choices. One, I can follow through on what the state is recommending, or I can send you to prison for three years. Which do you prefer?"
+   },
+   {
+    "t": 10.3,
+    "text": "All right. Court is calling 2020 CR 3926 State v. Julius Clayton. Can I have parties announced for the record?"
+   },
+   {
+    "t": 18.6,
+    "text": "Megan Gowling for the state."
+   },
+   {
+    "t": 20.3,
+    "text": "Erica Bryant for Mr. Clayton."
+   },
+   {
+    "t": 23.9,
+    "text": "And are you Mr. Clayton?"
+   },
+   {
+    "t": 26.4,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 27.1,
+    "text": "All right. Did you review the motion to enter adjudication of guilt and revoke community supervision with your attorney? Did you understand it?"
+   },
+   {
+    "t": 35.0,
+    "text": "Yes."
+   },
+   {
+    "t": 35.9,
+    "text": "Are you the same Julius Lamar Clayton who was placed on deferred adjudication in 2020 CR 3926 for the offense of failure to stop and render aid SBI on January 23rd, 2023 for a period of seven years? Is that you?"
+   },
+   {
+    "t": 54.0,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 54.9,
+    "text": "State?"
+   },
+   {
+    "t": 55.2,
+    "text": "A violation of condition number four at Bexar County, Texas."
+   }
+  ],
+  "on_screen": {
+   "0": "Zoom 2-up: defendant (orange) + lawyer left, Boyd right; 'COMING UP...' (cold open)",
+   "5": "same, 'COMING UP...'",
+   "15": "2-up: wide courtroom left (people moving), Boyd right",
+   "30": "2-up: defendant + lawyer left, Boyd reading right"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 21.2,
+    "window_s": [
+     10,
+     29
+    ],
+    "text_window": "All right. Court is calling 2020 CR 3926 State v. Julius Clayton. Can I have parties announced for the record? Megan Gowling for the state. Erica Bryant for Mr. Clayton. And are you Mr. Clayton? Yes, ma'am. All right. Did you review the motion to enter adjudication of guilt and revoke community supervision with your attorney? Did you understand it?",
+    "what_happens": "cold open (follow the State or 3 years prison) ends; case call and long reading of the deferred adjudication history"
+   },
+   {
+    "start_s": 67,
+    "loss": 7.1,
+    "window_s": [
+     62,
+     81
+    ],
+    "text_window": "Did then and there fail to report to the supervision officer as directed for the month of December 2025 in violation of condition number four? How do you plead to that? True or not true? Violation of condition number 19 on about the third day of December 2020.",
+    "what_happens": "State reads the failure-to-report allegation; plea true or not true - procedural"
+   },
+   {
+    "start_s": 96,
+    "loss": 3.4,
+    "window_s": [
+     91,
+     110
+    ],
+    "text_window": "Revision and Corrections Department Gain Diversion Program and that the defendant failed to attend intake and violation of condition number 19. How do you plead to that? True or not true? True. Well, we've been abandoned. Any objection? No objection, yeah. Do you understand by pleading true to violations 419, the court could find...",
+    "what_happens": "second allegation (failed to attend intake), plea true, admonishments - procedural"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [62, 81], [91, 110]]",
+  "seconds_spent": 6.4,
+  "notes": ""
+ },
+ {
+  "id": "9mrARjeKJd8",
+  "title": "Man in Jail Says He Carried a Gun Because He Got Shot - So the Judge Checked",
+  "views": 151,
+  "published_at": "2026-09-03T17:53:26+00:00",
+  "duration_s": 1085,
+  "win_s": 27,
+  "matched_file": "D:\\Boyd Clips\\READY-TO-POST\\PERKINS\\PERKINS_LONGFORM.mp4",
+  "match_evidence": "STATE.md: PERKINS long-form LIVE as 9mrARjeKJd8 2026-09-03; READY-TO-POST/PERKINS/PERKINS_LONGFORM.mp4 1084.1 s vs studio 1085 s; transcript names State v. Charlie Ray Perkins",
+  "ffprobe_duration_s": 1084.14,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "well let's google let me google it"
+   },
+   {
+    "t": 4.1,
+    "text": "all right the court is calling"
+   },
+   {
+    "t": 8.5,
+    "text": "2026 cr 004753 state versus charlie ray perkins can i have parties announced"
+   },
+   {
+    "t": 18.7,
+    "text": "all right and are you mr perkins"
+   },
+   {
+    "t": 28.6,
+    "text": "we're here today for sentencing and counsel here you are thank you judge"
+   },
+   {
+    "t": 36.0,
+    "text": "according to your plea bargain agreement punishment is to be assessed at a cap of"
+   },
+   {
+    "t": 43.5,
+    "text": "seven years in the prison there's a twelve hundred dollar fine state is opposed to your"
+   },
+   {
+    "t": 47.8,
+    "text": "application. Have both parties had a chance to review the PSI report? Yes, Judge. Any objections"
+   },
+   {
+    "t": 53.8,
+    "text": "to the PSI report? All right. Just make sure you keep your voice up so I can hear and the"
+   },
+   {
+    "t": 58.0,
+    "text": "court reporter can hear. Yes. All right."
+   }
+  ],
+  "on_screen": {
+   "0": "Zoom 2-up: defendant in orange + lawyer left, Boyd right; 'COMING UP...' text bottom-left (cold open)",
+   "5": "same 2-up cold open, 'COMING UP...' still on screen",
+   "15": "2-up, wide courtroom left (people moving), Boyd right; no overlay",
+   "30": "2-up, defendant walking up with lawyer, Boyd right"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 7.9,
+    "window_s": [
+     10,
+     42
+    ],
+    "text_window": "2026 cr 004753 state versus charlie ray perkins can i have parties announced all right and are you mr perkins we're here today for sentencing and counsel here you are thank you judge according to your plea bargain agreement punishment is to be assessed at a cap of",
+    "what_happens": "cold open ends ('let me google it'), straight into case call and parties - procedural"
+   },
+   {
+    "start_s": 114,
+    "loss": 4.5,
+    "window_s": [
+     109,
+     141
+    ],
+    "text_window": "I did not have any other questions. Any other questions? All right. I have a, well, I think the phone is ringing. I have questions if there are no objections. None for me. All right. So here's the thing. The information that you've given me, it's surface level information, right? it's his criminal history it's",
+    "what_happens": "lawyers say no more questions; dead air ('I think the phone is ringing'), then Boyd starts 'So here's the thing... surface level information'"
+   },
+   {
+    "start_s": 508,
+    "loss": 3.3,
+    "window_s": [
+     503,
+     535
+    ],
+    "text_window": "last time I get a job, just work and do what I gotta do. I ain't gotta worry about nobody shooting my car, doing nothing to it. So I put 10 on my cars, all of the shots. And I believe in the PSI, there is some mention that you haven't been associated with the gang since 2020. All right. Too busy working still. Okay, and how did you get the firearm on the instant offense?",
+    "what_happens": "defendant explaining shots at his cars; Boyd reads PSI gang note, asks how he got the firearm"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [109, 141], [503, 535]]",
+  "seconds_spent": 7.6,
+  "notes": ""
+ },
+ {
+  "id": "vLCkL_X1tWE",
+  "title": "18-Year-Old in Court for Stealing a Car and Running From Police at 100 MPH",
+  "views": 131,
+  "published_at": "2026-08-31T00:34:46+00:00",
+  "duration_s": 1003,
+  "win_s": 25,
+  "matched_file": "D:\\Boyd Clips\\READY-TO-POST\\CARTHIEF_LONGFORM_FINAL.mp4",
+  "match_evidence": "before-STATE.md: long-form https://youtu.be/vLCkL_X1tWE Aug 31 2026 (CARTHIEF); READY-TO-POST/CARTHIEF_LONGFORM_FINAL.mp4 (written 08-30, newer of two same-length variants) 1002.9 s vs studio 1003 s; transcript names State v. Jesus Lopez",
+  "ffprobe_duration_s": 1002.88,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "Court is calling 2023 CR8930, State of Texas v. Jesus Lopez."
+   },
+   {
+    "t": 8.0,
+    "text": "Can I have parties announce for the record for the state?"
+   },
+   {
+    "t": 11.2,
+    "text": "Please give your hand, Your Honor."
+   },
+   {
+    "t": 12.4,
+    "text": "Defense?"
+   },
+   {
+    "t": 13.6,
+    "text": "Sean Schiffer, Your Honor."
+   },
+   {
+    "t": 15.1,
+    "text": "And are you Jesus Lopez?"
+   },
+   {
+    "t": 16.7,
+    "text": "Yes, Your Honor."
+   },
+   {
+    "t": 17.6,
+    "text": "All right. Probation, this is an application."
+   },
+   {
+    "t": 21.8,
+    "text": "Jesus Lopez."
+   },
+   {
+    "t": 24.0,
+    "text": "False number ending in 8930."
+   },
+   {
+    "t": 26.1,
+    "text": "Zero."
+   },
+   {
+    "t": 27.5,
+    "text": "Counselor, you received all the discovery in this case, and did you review it with your client?"
+   },
+   {
+    "t": 31.2,
+    "text": "I have, Your Honor."
+   },
+   {
+    "t": 31.9,
+    "text": "Court will find that the state is in compliance with discovery."
+   },
+   {
+    "t": 35.0,
+    "text": "Mr. Lopez, I'm showing you what's entitled application for deferred adjudication or community supervision."
+   },
+   {
+    "t": 40.3,
+    "text": "Did you review that with your attorney?"
+   },
+   {
+    "t": 42.1,
+    "text": "Did you understand it?"
+   },
+   {
+    "t": 43.2,
+    "text": "Yes, Your Honor."
+   },
+   {
+    "t": 44.9,
+    "text": "I'm going to show you what's entitled true bill of indictment."
+   },
+   {
+    "t": 47.3,
+    "text": "Did you review that with your attorney?"
+   },
+   {
+    "t": 48.6,
+    "text": "Did you understand it?"
+   },
+   {
+    "t": 49.7,
+    "text": "Yes, Your Honor."
+   },
+   {
+    "t": 50.5,
+    "text": "Counselor, do you waive the reading of the indictment?"
+   },
+   {
+    "t": 52.5,
+    "text": "We do, Your Honor."
+   },
+   {
+    "t": 53.2,
+    "text": "State, are you proceeding on the indictment as presented?"
+   },
+   {
+    "t": 58.0,
+    "text": "Mr. Lopez, I'm going to show you what..."
+   }
+  ],
+  "on_screen": {
+   "0": "TTT sting logo",
+   "5": "Zoom 2-up: Boyd left, defendant (orange) right",
+   "15": "2-up: Boyd left, lawyer + defendant right",
+   "30": "same 2-up"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 22.8,
+    "window_s": [
+     10,
+     40
+    ],
+    "text_window": "Can I have parties announce for the record for the state? Please give your hand, Your Honor. Defense? Sean Schiffer, Your Honor. And are you Jesus Lopez? Yes, Your Honor. All right. Probation, this is an application. Jesus Lopez. False number ending in 8930. Zero. Counselor, you received all the discovery in this case, and did you review it with your client? I have, Your Honor. Court will find that the state is in compliance with discovery. Mr. Lopez, I'm showing you what's entitled application for deferred adjudication or community supervision.",
+    "what_happens": "after sting: case call, discovery, application for deferred, true bill of indictment - long procedural"
+   },
+   {
+    "start_s": 380,
+    "loss": 15.9,
+    "window_s": [
+     375,
+     405
+    ],
+    "text_window": "miles per hour do you understand the consequences of your action what are what are your consequences so far three years no i mean three years is what they're offering you i don't have to give you three years deferred adjudication so why are you doing this and why are you in portland texas taking somebody's vehicle, then coming to San Antonio.",
+    "what_happens": "Boyd on the 100 mph chase: consequences, 'three years is what they're offering you, I don't have to give you', why Portland TX to San Antonio"
+   },
+   {
+    "start_s": 207,
+    "loss": 11.8,
+    "window_s": [
+     202,
+     232
+    ],
+    "text_window": "Alejandro Aguirre. Did you understand that to be the plea? Yes, Your Honor. Defense, is that the plea? Yes, Your Honor. State, is that the plea? Yes, it is, Your Honor. Showing you the wave of appeal paragraph, did you review that paragraph with your attorney? Did you understand it? Did you sign it in both places? Yes, Your Honor. Did you understand by signing that you're waiving your right to appeal, the only items that can be appealed are written pretrial motions that have been filed, heard, and ruled upon.",
+    "what_happens": "guilty plea confirmed by each party, waiver-of-appeal paragraph - procedural"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [202, 232], [375, 405]]",
+  "seconds_spent": 8.5,
+  "notes": ""
+ },
+ {
+  "id": "AFlXF1ez68Q",
+  "title": "Dad Wouldn't Turn Himself In Because of His Kids. He Got 8 Months",
+  "views": 116,
+  "published_at": "2026-09-21T18:10:40+00:00",
+  "duration_s": 622,
+  "win_s": 16,
+  "matched_file": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-21_Moore-final-package\\Moore-longform-ready.mp4",
+  "match_evidence": "out/review/2026-09-21_Moore-final-package/DELIVERY.md: upload file 1 = Moore-longform-ready.mp4, published as https://youtu.be/AFlXF1ez68Q; 621.6 s vs studio 622 s; transcript names State v. Mitchell Moore",
+  "ffprobe_duration_s": 621.59,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "Court is calling 2025 CR001524, State v. Mitchell Moore."
+   },
+   {
+    "t": 9.2,
+    "text": "Can I have parties announce?"
+   },
+   {
+    "t": 11.1,
+    "text": "I, Danny, Ms. Moore, for the State of Texas."
+   },
+   {
+    "t": 12.8,
+    "text": "Arlene Gay for the defendant."
+   },
+   {
+    "t": 14.3,
+    "text": "And are you, Mr. Moore?"
+   },
+   {
+    "t": 15.4,
+    "text": "Yes."
+   },
+   {
+    "t": 16.3,
+    "text": "Did you review the motion to revoke community supervision in State's first motion to supplement pending motion to revoke probation with your attorney?"
+   },
+   {
+    "t": 24.2,
+    "text": "Did you understand it?"
+   },
+   {
+    "t": 25.5,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 26.0,
+    "text": "Are you the same Mitchell Claire Moore who was placed on community supervision in 2025 CR 001524 for the offense of driving while intoxicated 0.15 or higher on May 5th, 2025 for a term of two years."
+   },
+   {
+    "t": 45.4,
+    "text": "Is that you?"
+   },
+   {
+    "t": 48.4,
+    "text": "I'm sorry."
+   },
+   {
+    "t": 51.8,
+    "text": "How's your middle name spelled?"
+   },
+   {
+    "t": 53.2,
+    "text": "A-I-A-R-E."
+   },
+   {
+    "t": 55.6,
+    "text": "All right."
+   },
+   {
+    "t": 56.0,
+    "text": "Thank you."
+   },
+   {
+    "t": 57.9,
+    "text": "All right, State."
+   },
+   {
+    "t": 59.8,
+    "text": "This is on the supplemental motion."
+   }
+  ],
+  "on_screen": {
+   "0": "TTT sting logo on dark background",
+   "5": "Zoom 2-up: defendant (orange, long locs) + female lawyer left, Boyd right",
+   "15": "same 2-up, Boyd talking",
+   "30": "same 2-up, lawyer holding paper"
+  },
+  "drops": [
+   {
+    "start_s": 15,
+    "loss": 10.7,
+    "window_s": [
+     10,
+     31
+    ],
+    "text_window": "Can I have parties announce? I, Danny, Ms. Moore, for the State of Texas. Arlene Gay for the defendant. And are you, Mr. Moore? Yes. Did you review the motion to revoke community supervision in State's first motion to supplement pending motion to revoke probation with your attorney? Did you understand it? Yes, ma'am. Are you the same Mitchell Claire Moore who was placed on community supervision in 2025 CR 001524 for the offense of driving while intoxicated 0.15 or higher on May 5th, 2025 for a term of two years.",
+    "what_happens": "right after sting: case call, identification and long reading of the original DWI placement - procedural"
+   },
+   {
+    "start_s": 122,
+    "loss": 8.5,
+    "window_s": [
+     117,
+     138
+    ],
+    "text_window": "Yes. Court will find violation of condition number 4 true. Is there a proposed agreement? Your Honor, we are requesting. All right. State, what are you requesting? Your Honor, we are requesting that when we enter the bail, Mr. Vaughn appears to have not reported a patent of 80% after the day of his plea deal. like a christian baby",
+    "what_happens": "violation found true; State begins its request (ASR partly garbled)"
+   },
+   {
+    "start_s": 65,
+    "loss": 6.1,
+    "window_s": [
+     60,
+     81
+    ],
+    "text_window": "This is on the supplemental motion. It's violating conditions of war and very high taxes for the defendant. Vigil, Claire, Moore, present in the here and there to report the suitability of an officer as directed for the month of July, August, September, October, November, and December of 2015 by a full violation of the Constitution. How do you place that? True or not true? Oh, true.",
+    "what_happens": "State reads the failure-to-report allegation month by month; plea of true"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 81], [117, 138]]",
+  "seconds_spent": 7.1,
+  "notes": "large-v3 garbled parts of the State's reading 59-80 s and 125-138 s (e.g. 'conditions of war', 'like a christian baby'); treat those lines as unreliable ASR, not quotes."
+ },
+ {
+  "id": "gMdQwkaFGMw",
+  "title": "Man Tells the Judge His Whole Family Was Killed, So the Court Googled Every Name",
+  "views": 85,
+  "published_at": "2026-08-17T15:45:06+00:00",
+  "duration_s": 658,
+  "win_s": 16,
+  "matched_file": "D:\\Boyd Clips\\READY-TO-POST\\1_LONGFORM_Thompson.mp4",
+  "match_evidence": "before-STATE.md (2026-09-20 backup): THOMPSON (Louis Thompson, gMdQwkaFGMw) from READY-TO-POST/1_LONGFORM_Thompson.mp4, 657.7 s vs studio 658 s; transcript names State v. Louis Thompson",
+  "ffprobe_duration_s": 657.71,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "I do have a, I don't know if they're asking for a ."
+   },
+   {
+    "t": 7.0,
+    "text": "I'm convinced they are."
+   },
+   {
+    "t": 8.0,
+    "text": "Let me do a ."
+   },
+   {
+    "t": 10.0,
+    "text": "And it'll be on ."
+   },
+   {
+    "t": 16.0,
+    "text": "Louis Thompson."
+   },
+   {
+    "t": 17.0,
+    "text": "Yes, ma'am."
+   },
+   {
+    "t": 18.0,
+    "text": "Hello."
+   },
+   {
+    "t": 22.0,
+    "text": "All right, council, are you all ready to proceed on this motion?"
+   },
+   {
+    "t": 25.0,
+    "text": "Ready, your honor."
+   },
+   {
+    "t": 26.0,
+    "text": "Yes, we are, your honor."
+   },
+   {
+    "t": 27.0,
+    "text": "Can I say something?"
+   },
+   {
+    "t": 28.0,
+    "text": "on her way. Oh, just give us a moment. I'm sorry. Court is calling 2022 CR 0273 state versus Louis"
+   },
+   {
+    "t": 40.9,
+    "text": "Thompson. Can I have parties announced? Rick Banner for the state of Texas."
+   },
+   {
+    "t": 44.1,
+    "text": "And are you Mr. Thompson? Yes, ma'am. Did you review the document entitled motion to"
+   },
+   {
+    "t": 50.6,
+    "text": "interjudication of guilt and revoke community supervision with your attorney? Did you"
+   },
+   {
+    "t": 54.2,
+    "text": "understand it yes ma'am are you the same louis fletcher thompson who's placed under"
+   }
+  ],
+  "on_screen": {
+   "0": "TTT sting logo",
+   "5": "Zoom: wide courtroom tile only (Boyd tile empty)",
+   "15": "2-up: wide courtroom left, Boyd right",
+   "30": "2-up: defendant (orange) with paper + elderly lawyer left, Boyd right"
+  },
+  "drops": [
+   {
+    "start_s": 115,
+    "loss": 5.7,
+    "window_s": [
+     110,
+     131
+    ],
+    "text_window": "to that. True or not true. Take away the other violation, Your Honor. Any objection to the waiver? No, Your Honor. Did you understand by pleading true to violation of Condition 48, the court can find it true, grant the motion, find you guilty, and sentence you up to 20 years in prison and up to a $10,000 fine? Knowing that...",
+    "what_happens": "waiver of the other violation; Boyd admonishes the range (up to 20 years) - procedural"
+   },
+   {
+    "start_s": 28,
+    "loss": 5.5,
+    "window_s": [
+     23,
+     44
+    ],
+    "text_window": "All right, council, are you all ready to proceed on this motion? Ready, your honor. Yes, we are, your honor. Can I say something? on her way. Oh, just give us a moment. I'm sorry. Court is calling 2022 CR 0273 state versus Louis Thompson. Can I have parties announced? Rick Banner for the state of Texas.",
+    "what_happens": "'Can I say something?' interruption, then case call and motion-to-adjudicate admonishments - procedural"
+   },
+   {
+    "start_s": 254,
+    "loss": 4.0,
+    "window_s": [
+     249,
+     270
+    ],
+    "text_window": "your counsel and we'll google all right all right who's next I believe they're ready to approach on Thompson Louis at the bottom yes all right we're back on the record in 2022 CR 0273 state versus Louis Thompson",
+    "what_happens": "off-record break ('we'll google'), 'who's next', then back on the record on Thompson - dead air / restart"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [110, 131], [249, 270]]",
+  "seconds_spent": 9.2,
+  "notes": "0-10 s ASR fragments with dropped words - low-confidence audio before the case call."
+ },
+ {
+  "id": "LrORjaboxjI",
+  "title": "20-Year-Old Handcuffed in the Middle of His Hearing",
+  "views": 70,
+  "published_at": "2026-10-01T14:36:51+00:00",
+  "duration_s": 398,
+  "win_s": 10,
+  "matched_file": "D:\\Boyd Clips\\handcuffs_longform_2023-08-14.mp4",
+  "match_evidence": "STATE.md: handcuffs LONG-FORM h0UH9b8ymco:6582 published as LrORjaboxjI, file D:/Boyd Clips/handcuffs_longform_2023-08-14.mp4; 397.1 s vs studio 398 s",
+  "ffprobe_duration_s": 397.13,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "could you place the handcuffs on him, please? Each time you come before me,"
+   },
+   {
+    "t": 4.6,
+    "text": "I know I've told you you're looking at doing 10 years in prison."
+   },
+   {
+    "t": 13.1,
+    "text": "20 years old, on probation, three motions to revoke. His report says zero effort,"
+   },
+   {
+    "t": 19.7,
+    "text": "and he tested positive for cocaine and meth. Now he's facing up to 10 years in prison."
+   },
+   {
+    "t": 26.4,
+    "text": "All right, Saul Okuna."
+   },
+   {
+    "t": 30.0,
+    "text": "Hello, how are you doing today?"
+   },
+   {
+    "t": 33.6,
+    "text": "Good, and you?"
+   },
+   {
+    "t": 34.6,
+    "text": "Oh, I'm doing great."
+   },
+   {
+    "t": 36.1,
+    "text": "Why do you think you're here?"
+   },
+   {
+    "t": 38.6,
+    "text": "For compliance here and for coming out positive."
+   },
+   {
+    "t": 41.8,
+    "text": "And what else?"
+   },
+   {
+    "t": 44.5,
+    "text": "That should be it."
+   },
+   {
+    "t": 46.2,
+    "text": "Well, let me just tell you the report I'm receiving on you."
+   },
+   {
+    "t": 49.4,
+    "text": "All right, and this is what the probation officer is saying to me about you."
+   },
+   {
+    "t": 58.8,
+    "text": "And how old are you?"
+   }
+  ],
+  "on_screen": {
+   "0": "cold open: 2-up defendant (red polo) + Boyd, caption 'Could you place the handcuffs on him, please?'",
+   "5": "full-frame defendant with red corner brackets and 'TAKEN INTO CUSTODY' tag, caption",
+   "15": "desaturated freeze of defendant, 'THE DEFENDANT, 20' label (case-file intro)",
+   "30": "full-frame Boyd holding paper, caption 'What does that mean?'"
+  },
+  "drops": [
+   {
+    "start_s": 195,
+    "loss": 14.0,
+    "window_s": [
+     190,
+     205
+    ],
+    "text_window": "provide any proof. I can tell you right now, I'm not going to allow you to work with your mom because I don't know if your mom is actually having you work with her. So you're going to ISF and the reason why I'm sending you to ISF is because you need an attitude adjustment.",
+    "what_happens": "Boyd refuses to let him work with his mom and sends him to ISF 'because you need an attitude adjustment'"
+   },
+   {
+    "start_s": 105,
+    "loss": 9.1,
+    "window_s": [
+     100,
+     115
+    ],
+    "text_window": "stressing the small actions such as simply calling this probation officer within 24 hours after an attempted field visit or taking accountability for his action. The probationer appears to continue to struggle.",
+    "what_happens": "Boyd reading the probation officer's report aloud"
+   },
+   {
+    "start_s": 345,
+    "loss": 7.0,
+    "window_s": [
+     340,
+     355
+    ],
+    "text_window": "up happening is a warrant is issued for your arrest and you will be picked up wherever you may be. You could be at the grocery store in the middle of checking out or have already checked out. You know what's going to happen. Those groceries are going to be put to the side and they're going to.",
+    "what_happens": "Boyd's warning: a warrant will issue and he'll be picked up even at the grocery store"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [100, 115], [190, 205], [340, 355]]",
+  "seconds_spent": 7.5,
+  "notes": ""
+ },
+ {
+  "id": "UaFdUHpVt7I",
+  "title": "He Robbed Drug Dealers, Then Asked for 7 Years Instead of 9 - The Judge Said He Was Lucky",
+  "views": 57,
+  "published_at": "2026-10-03T13:00:00+00:00",
+  "duration_s": 1113,
+  "win_s": 28,
+  "matched_file": "D:\\Boyd Clips\\robbery_longform_2024-07-09.mp4",
+  "match_evidence": "STATE.md: Oct 3 8:00 AM long UaFdUHpVt7I (robbery, 8BpyYIAS6b8:2532); STATE references D:/Boyd Clips/robbery_longform_2024-07-09.mp4 (same 1112.7 s as house_work/2024-07-09_8BpyYIAS6b8_2532_house/house_longform.mp4); vs studio 1113 s",
+  "ffprobe_duration_s": 1112.69,
+  "opening_0_60s": [
+   {
+    "t": 0.0,
+    "text": "Don't have any proof of that. $2,000 worth of cocaine. They're not getting that back."
+   },
+   {
+    "t": 9.3,
+    "text": "A 28-year-old man stands before Judge Stephanie Boyd after three years in the Bexar County jail."
+   },
+   {
+    "t": 15.6,
+    "text": "He has pled to aggravated robbery on three counts. The people in that house were selling"
+   },
+   {
+    "t": 20.3,
+    "text": "drugs from their home. His plea agreement is nine years in prison. Today, he asks her for"
+   },
+   {
+    "t": 25.9,
+    "text": "probation instead and the choice is hers and you understand that mental illness or"
+   },
+   {
+    "t": 35.8,
+    "text": "extreme abuse as a child is not an excuse for doing what you pled to yes sir i understand that"
+   },
+   {
+    "t": 43.1,
+    "text": "so why should this court even consider putting you back on the street or back in society because"
+   },
+   {
+    "t": 49.4,
+    "text": "i promised i could be a productive member of society i would do as much time of probation"
+   },
+   {
+    "t": 54.3,
+    "text": "as you want me to."
+   },
+   {
+    "t": 55.3,
+    "text": "I promise I will not mess up."
+   },
+   {
+    "t": 56.7,
+    "text": "I just ask if you could"
+   },
+   {
+    "t": 57.6,
+    "text": "please give me a second chance."
+   },
+   {
+    "t": 59.0,
+    "text": "That's all I'm asking for."
+   }
+  ],
+  "on_screen": {
+   "0": "cold open: 2-up defendant (orange) + Boyd, caption 'Don't have any proof of that.'",
+   "5": "dark frame (sting / transition)",
+   "15": "desaturated defendant close-up, 'JACOB CHRISTIAN DELEON / AGE 28' label",
+   "30": "full-frame defendant in orange, caption"
+  },
+  "drops": [
+   {
+    "start_s": 195,
+    "loss": 11.7,
+    "window_s": [
+     190,
+     223
+    ],
+    "text_window": "counseling and or proof of taking your medication are you willing to do that yes sir i really don't need the drugs the drugs i i don't have a problem stopping drugs at all because i take medications out there and they they work fine for me they help me so i really just started doing drugs because i lost my mind when my grandma died i really she was like everything to me that was the only thing i had left and me and my dad didn't really have a connection so i didn't really i didn't really talked to him and then when I was in here he died and now I really don't got anybody so but I got my",
+    "what_happens": "defendant's long monologue: doesn't need drugs, started after grandma died, dad died while he was in jail"
+   },
+   {
+    "start_s": 127,
+    "loss": 10.0,
+    "window_s": [
+     122,
+     155
+    ],
+    "text_window": "So the court could order a mental health, not screening, but a program for you to participate in if the court so chooses. Yes, sir. Are you willing to do that? I will gladly go to any programs that they want me to, any classes that I need to. I will show up to everything. I just please ask, can I have one more chance? This is my first time getting locked up. I can promise you I will do all I can in my will to do better and finish probation. I will do as much time as you want. And I know you probably hear that a lot and people mess up, but.",
+    "what_happens": "court offers a mental-health program; defendant begs for one more chance, 'first time getting locked up'"
+   },
+   {
+    "start_s": 15,
+    "loss": 9.7,
+    "window_s": [
+     10,
+     43
+    ],
+    "text_window": "A 28-year-old man stands before Judge Stephanie Boyd after three years in the Bexar County jail. He has pled to aggravated robbery on three counts. The people in that house were selling drugs from their home. His plea agreement is nine years in prison. Today, he asks her for probation instead and the choice is hers and you understand that mental illness or extreme abuse as a child is not an excuse for doing what you pled to yes sir i understand that",
+    "what_happens": "narrator intro over the name card: 3 years in jail, aggravated robbery x3 at a drug house, 9-year deal, asks for probation"
+   }
+  ],
+  "text_source": "transcribed locally from the posted file: ffmpeg audio cut + faster-whisper large-v3 (CUDA float16, beam 5, en); windows [[0, 60], [122, 155], [190, 223]]",
+  "seconds_spent": 8.5,
+  "notes": ""
+ }
+]

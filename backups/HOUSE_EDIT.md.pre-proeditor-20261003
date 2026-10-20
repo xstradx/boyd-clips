@@ -1,0 +1,109 @@
+# House-style long-form: the per-case EDIT_PLAN.json
+
+Nathan 2026-09-29, after the handcuffs and nurse long-forms: *"okay so every video from now on will be made like
+that?"* -> *"okay then can you do that surgecily?"*, and *"there were still mistakes in there ... just dont
+anchor"*. The nurse and handcuffs builds are the approved editing style, not a template: every case is planned fresh from its
+own CASE_FILE.md and transcript.
+
+Pipeline (all new files; the old `longform.build_longform` path is untouched and stays the fallback):
+
+| step | tool | writes (in `out/review/<date>_<vid>_<start>_house/`) |
+|---|---|---|
+| prep | `tools/house_prep.py` | `PREP.json` (source, offset, tiles, face priors, layout breaks, span), `words_large.json` (large-v3 + case context), `track.npz`, tile cache |
+| plan | `tools/house_plan.py` | `EDIT_PLAN.json` (brain + deterministic checks), `PLAN_REVIEW.txt` (story beats, overlays, every caption line) |
+| review stop | a person | reads PLAN_REVIEW.txt; edits EDIT_PLAN.json if needed |
+| check | `tools/house_plan.py DIR --check` (`boyd house DIR --stage check`) | re-checks the plan as edited (no brain call, the plan is not written), rewrites `PLAN_REVIEW.txt`; exit 3 while blockers remain |
+| render | `boyd house DIR --stage render [--workdir "D:/Boyd Clips/house_work"] [--approve-voice]` = check, `run_chunks.py --preflight` (disk), `tools/house_intro.py`, `house_longform.py layers`, `run_chunks.py tools/house_longform.py` | `casefile_intro.mp4`, `layer_*.mov` + `layers.json` (stamped with the plan), `house_longform.mp4` |
+| CLI | `boyd house DIR --stage prep|plan|check|render|all [--replan]` | |
+
+- A plan a person reviewed or edited (its `plan_check.planner_sha256` no longer matches, a `review` block, or no stamp)
+  is never replaced by a planner run - not by `--stage plan|all`, not by the pipeline hook - without `--replan`.
+- The render needs ~20 GB of scratch for a 10-minute body (parts + three encodes); C: cannot hold it. `--workdir`
+  renders in `<workdir>/<house folder name>/` (inputs synced from the house folder, the plan stays there; the paid
+  narration and a `RENDER.json` pointer come back).
+- The intro narration is ElevenLabs (credits): it is generated only with `--approve-voice`; without it the render
+  stops at the intro and prints the character count. Cached intro assets are fingerprinted (`intro_assets.json`)
+  and remade when the plan fields they come from change.
+
+## Standing rules the plan must satisfy (sources in memory `boyd-house-edit-style`, `boyd-captions-quality`)
+
+- Story first: hook (cold open) -> stakes (intro) -> build -> climax -> resolution. Every overlay serves a beat;
+  no decoration. Nathan: *"dont just add stuff, rememeber youre telling a story with your editing"*.
+- Real court: the hearing plays in order; only silences over 1 s are trimmed (renderer does this). Whole off-story
+  stretches (plea admonishments, waivers, scheduling, other cases) may be left out by choosing `edit`.
+- Two-shots: defendant LEFT, Boyd RIGHT. No arrows. No chapter cards. TTT colours.
+- Facts: every fact on screen (intro lines, pop-up definitions of what happened, banners) is said in the hearing or
+  in a record; `intro.sources` maps each fact to transcript seconds. Charges/priors never guessed.
+- Names: no defendant or third-party names in caption text or on screen, EXCEPT the intro tag, which shows the
+  defendant's real name only when `intro.name_verified` is true (spelling checked against a record). Nothing looks
+  names up yet: a person sets `name_verified` together with `intro.name_record: {"name", "source"}`; the checks block
+  a verified name without that record or one that differs from it.
+- Pop-ups sit beside whoever is on screen: a term the judge explains in general (a repeater count, priors) must not
+  read as a fact about this defendant unless the hearing says it applies to him (jumpsuit 2026-09-30: REPEATER COUNT
+  beside his face implied priors; Boyd said she did not know the facts of his case).
+- The intro card states the stake with the hearing's force: a maximum stays "UP TO N", a warning stays conditional
+  ("IF HE ..."). No fixed lead-in (the old hard-coded "FACING" turned a warning into a fact).
+- Captions: large-v3 with case context; every line read against the case file; misheard words fixed from context
+  via `caption_fixes`; truly unintelligible -> "[inaudible]"/"[mumbles]", never a guessed quote.
+- Profanity: stays in audio, censored in all text.
+
+## Schema (times are SOURCE seconds unless noted)
+
+```json
+{
+  "case": "3S7qk31dXdU:1",
+  "source": "work/<vid>/<section>.mp4",          // repo-relative section file
+  "offset": 0.0,                                  // source seconds at t=0 of the section file
+  "speakers_words": "out/review/<case>_short_only/speakers_words.json",
+  "tiles": {"boyd": [x, y, w, h], "defendant": [x, y, w, h]},   // 1280x720 source px, ~16:9, clear of Zoom labels/borders
+  "face_priors": {"boyd": [cx, cy, w], "defendant": [cx, cy, w]},  // in the tile's own 1920x1080 frame
+  "face_x_limits": {"defendant": [x0, x1]},       // optional: ignore faces outside (e.g. the lawyer beside them)
+  "span": [s0, s1],                               // transcribed + tracked span (covers edit and cold open)
+  "edit": [e0, e1],                               // story start / end
+  "cold_open": [c0, c1],                          // the hook, a complete line or two, 3-10 s
+  "react": [[a, b, "why"]],                       // full screen on the defendant (reactions, admissions)
+  "two_shots": [[a, b, "why"]],                   // sliding split, both faces (exchanges, the hook line)
+  "boyd_shots": [[a, b, "why"]],                  // optional, by hand: Boyd full screen whoever speaks (a lawyer off
+                                                  //   camera, an empty podium); no quick-answer two-shot inside
+  "trim_edge_db": -50.0,                          // new plans: cut edges move out of audio above this (tools/house_trim.py)
+  "speakers_words_range": [a, b],                 // what speakers_words.json covers; outside it every word is "Boyd"
+  "defendant_off": [[a, b]],                      // measured by prep: his tile black -> Boyd full screen, no two-shot
+  "push": [a, b],                                 // one slow push-in, the climax (optional)
+  "defendant_leaves": 1234.5,                     // null if they never leave frame
+  "boyd_off": [[a, b]], "fullcam": [a, b],        // measured by prep: Boyd tile black / Zoom full court camera
+  "pages": [{"on": a, "off": b, "spans": [[a, b]], "title": "PROBATION REPORT", "subtitle": "As read by the Court"}],
+  "overlays": [
+    {"kind": "tag", "at": null, "dur": 3.4, "payload": ["boyd", "JUDGE STEPHANIE BOYD", "187TH DISTRICT COURT"]},
+    {"kind": "tag", "at": null, "dur": 3.0, "payload": ["defendant", "THE DEFENDANT", "<plain fact line>"]},
+    {"kind": "brackets", "at": t, "dur": 3.0, "payload": ["defendant", "<SHORT LABEL>"]},
+    {"kind": "popup", "at": t, "dur": 5.0, "payload": ["<LEGAL TERM>", "<line 1, <=38 chars>", "<line 2, <=38 chars>"]},
+    {"kind": "banner", "at": t, "dur": 4.0, "payload": ["<STAKES LINE>"]}
+  ],
+  "caption_fixes": [[a, b, "what was actually said"]],
+  "names_masked": {"Surname": "", "Firstname": "[his name]"},
+  "word_fixes": {"heard": "said"},
+  "context_prompt": "<court, charge terms, program names for whisper>",
+  "intro": {
+    "date": "JULY 18, 2023", "name": "", "name_verified": false,
+    "vo_script": "<short, plain, a little personality: what happened, and why you want to watch>",
+    "beats": {"freeze": "<word>", "desk": "<word>", "paper": "<word>", "hl1": "<word>", "hl2": "<word>", "card": "<word>"},
+    "file_lines": [[null, "187TH DISTRICT COURT"], ["key", "LINE TO CIRCLE"]], "circle": "key",
+    "paper_title": "<record title>", "paper_lines": [[null, "AS READ IN COURT:"], ["z1", "..."], ["z2", "..."], ["c1", "..."], ["c2", "..."]],
+    "note": "<sticky note, 2 short lines>", "card": ["<lead-in>", "<BIG LINE>", "<line under it>"],  // 3 lines, this case's words
+    "bg_span": [a, b], "still_def": t, "still_boyd": t,
+    "sources": {"<fact>": "<transcript seconds or record id>"}
+  }
+}
+```
+
+Renderer constraints the planner must respect (measured on the builds):
+- Overlays: tag/brackets appear only while their person is on screen; the solver places everything clear of faces,
+  the subtitle band, the watermark and the two-shot divider, and drops (prints `PLACEMENT FAIL`) what cannot fit.
+  Fix a failure by moving `at`/`dur` off a slide or a report page, never by forcing a position.
+- A pop-up must not overlap a report page (`in_report` pad 0.6 s) - trimmed silences stretch source time.
+- A pop-up or banner ends with the shot it opens on (the solver shortens it; under 2 s left = PLACEMENT FAIL).
+- Brackets need a steady face: not during a slide, not while the defendant walks or leans into camera; brackets over
+  a stretch where the person is never on screen are dropped (PLACEMENT FAIL).
+- A missing `words_large.json`, a PREP.json whose words step is not ok, a brand asset (sting, logo, any sound
+  effect), or layers made from another version of the plan stop the render - nothing renders around a gap.
+- `beats` words must appear in the narration exactly once (the intro keys visual beats to their first occurrence).

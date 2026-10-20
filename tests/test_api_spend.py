@@ -20,7 +20,7 @@ class FakeNS:
     def stream(self, **kw):
         self.owner.calls.append(kw)
         u = SimpleNamespace(input_tokens=1000, output_tokens=500,
-                            cache_creation_input_tokens=2000, cache_read_input_tokens=10000)
+                            cache_creation_input_tokens=0, cache_read_input_tokens=0)
         msg = SimpleNamespace(usage=u, stop_reason="end_turn", model=kw["model"],
                               content=[SimpleNamespace(type="text", text=json.dumps({"a": "x"}))])
         yield SimpleNamespace(get_final_message=lambda: msg)
@@ -53,27 +53,31 @@ def test_ledger_accumulates_and_cap_blocks(tmp_path):
     llm.set_case("vid:100")
     try:
         assert be.complete("sys", "user", SCHEMA, "t") == {"a": "x"}
-        assert be.last_usage["usd"] == pytest.approx(0.026)
-        be.complete("sys", "user", SCHEMA, "t")                       # total 0.052 >= cap
+        assert be.last_usage["usd"] == pytest.approx(0.014)
+        be.complete("sys", "user", SCHEMA, "t")
+        be.complete("sys", "user", SCHEMA, "t")
+        be.complete("sys", "user", SCHEMA, "t")                       # total0.056 >= local cap; shared worst-case guard is independent
         ledger = json.loads((tmp_path / "spend.json").read_text())
-        assert ledger["vid:100"]["calls"] == 2
-        assert ledger["vid:100"]["usd"] == pytest.approx(0.052)
+        assert ledger["vid:100"]["calls"] == 4
+        assert ledger["vid:100"]["usd"] == pytest.approx(0.056)
         with pytest.raises(llm.ApiCapError, match="API cap reached for vid:100"):
             be.complete("sys", "user", SCHEMA, "t")
-        assert len(be.client.calls) == 2                              # third never reached the API
+        assert len(be.client.calls) == 4
         llm.set_case("vid:200")                                       # another case is unaffected
         be.complete("sys", "user", SCHEMA, "t")
     finally:
         llm.set_case("")
 
 
-def test_system_prompt_cached_and_long_user_cached(tmp_path):
+def test_shared_route_disables_cache_fallback_and_premium_modes(tmp_path):
     be = backend(tmp_path)
     be.cache_user_min_chars = 10
     be.complete("sys", "x" * 50, SCHEMA, "t")
     kw = be.client.calls[0]
-    assert kw["system"][0]["cache_control"] == {"type": "ephemeral"}
-    assert kw["messages"][0]["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert 'cache_control' not in kw['system'][0]
+    assert 'cache_control' not in kw['messages'][0]['content'][0]
+    assert kw['service_tier']=='standard_only' and kw['inference_geo']=='global'
+    assert 'fallbacks' not in kw and 'betas' not in kw and 'tools' not in kw
     be.complete("sys", "short", SCHEMA, "t")
     assert "cache_control" not in be.client.calls[1]["messages"][0]["content"][0]
 

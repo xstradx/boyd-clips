@@ -1,0 +1,144 @@
+{
+  "receipt_type": "boyd-thumbnail-generation-pending-v1",
+  "status": "generation_pending",
+  "mode": "generated-from-frames-2026-09-28-v1",
+  "created_at": "2026-10-08T06:55:52+00:00",
+  "case_key": "ZoWTH78M-RE:7327",
+  "manifest_path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\manifest.json",
+  "recipe": "prompts/editorial_direction.md",
+  "approved_cover": null,
+  "rules": {
+    "arrow": "none on the Short cover (Nathan 2026-09-28: arrow is \"A only\")",
+    "short_cover": "defendant top, Judge Boyd bottom (2026-09-28)",
+    "long_form": "not planned here - tools/package_case.py (spec/SPEC.md section 5)",
+    "spend": "nothing is generated until `boyd thumbs ... --approve`"
+  },
+  "runner": "codex_cli",
+  "model": "codex_cli:gpt-6-astra",
+  "estimated_images": 1,
+  "approve_command": "boyd thumbs --manifest \"C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\manifest.json\" --approve",
+  "advisory": {},
+  "frames": {
+    "source_frame": {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\packaging-source.png",
+      "sha256": "2d2afb67dc5ab50f7b1e5156f32fe76fedc865d7fb57189a2b32bce9a7516e33",
+      "size": [
+        1280,
+        720
+      ],
+      "video_s": 31.85,
+      "hearing_s": 7859.85,
+      "source_video": "D:\\Boyd Clips\\research\\top-five-2026-10-06\\robbery\\source.mp4"
+    },
+    "identity_defendant": {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\identity_defendant.png",
+      "sha256": "ecf155c1e81d922113a7c7abe6e07987eee3b21eaafc7b637a47c30826a517dc",
+      "box_in_tile": [
+        247,
+        24,
+        384,
+        230
+      ],
+      "size": [
+        137,
+        206
+      ],
+      "face_px": [
+        45,
+        60
+      ],
+      "resized": false
+    },
+    "identity_boyd": {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\identity_boyd.png",
+      "sha256": "b6145c9508e45f1d65d1a65ac6cc4a85c2c6a01c8512e006d87247fee0876bbd",
+      "box_in_tile": [
+        221,
+        0,
+        440,
+        314
+      ],
+      "size": [
+        219,
+        314
+      ],
+      "face_px": [
+        73,
+        102
+      ],
+      "resized": false
+    },
+    "tiles": {
+      "boyd": [
+        612,
+        338,
+        18,
+        12
+      ],
+      "defendant": [
+        620,
+        338,
+        644,
+        12
+      ]
+    },
+    "faces": {
+      "boyd": [
+        293.816650390625,
+        73.1474609375,
+        73.08356475830078,
+        102.24686431884766
+      ],
+      "defendant": [
+        292.705078125,
+        72.60548400878906,
+        45.46296691894531,
+        60.44968795776367
+      ]
+    },
+    "subject_side": "left",
+    "side_source": "identity, cosine 0.39",
+    "defendant_side": "right",
+    "upscaled": false
+  },
+  "copy": {
+    "cover": {
+      "text": "POINTING GUNS IN PEOPLE'S FACES?"
+    }
+  },
+  "settings": {
+    "cover_circle": true
+  },
+  "plan": [
+    {
+      "step": "cover",
+      "kind": "composite",
+      "label": "cover",
+      "orientation": "portrait",
+      "arrow": false,
+      "edit_of": null,
+      "inputs": [
+        {
+          "role": "source_frame",
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\packaging-source.png",
+          "sha256": "2d2afb67dc5ab50f7b1e5156f32fe76fedc865d7fb57189a2b32bce9a7516e33"
+        },
+        {
+          "role": "identity_defendant",
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\identity_defendant.png",
+          "sha256": "ecf155c1e81d922113a7c7abe6e07987eee3b21eaafc7b637a47c30826a517dc"
+        },
+        {
+          "role": "identity_boyd",
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\identity_boyd.png",
+          "sha256": "b6145c9508e45f1d65d1a65ac6cc4a85c2c6a01c8512e006d87247fee0876bbd"
+        }
+      ],
+      "text": "POINTING GUNS IN PEOPLE'S FACES?",
+      "prompt_file": "prompts/cover.txt",
+      "prompt_sha256": "d7a5d85b8395e99835e4e1f8727dd849638a97a20be532320be230e3601c456b",
+      "native": "native/cover.png",
+      "final": "short_cover.jpg"
+    }
+  ]
+}

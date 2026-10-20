@@ -1,0 +1,9 @@
+{
+ "pick": "A",
+ "confidence_pct": 72,
+ "why": "A states the no-contact order first, so the Pizza Hut answer lands as an instant ironic payoff. B starts mid-story, with no setup.",
+ "made_at": "2026-10-08T01:05",
+ "A_first9": "There is to be no contact with Pizza Hut. And then you order pizza from? Pizza Hut, using her credit card, and",
+ "B_first9": "And then you order pizza from? Pizza Hut, using her credit card, and then you have it delivered to your work, and",
+ "judge": "opus pairwise 9s (70% on 54 held-out hit/flop pairs, 2026-10-08)"
+}

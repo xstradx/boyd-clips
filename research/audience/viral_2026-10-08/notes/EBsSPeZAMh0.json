@@ -1,0 +1,14 @@
+{
+  "id": "EBsSPeZAMh0",
+  "said_0_3s": "Honor, can I tell you something? I watch you on the internet, too. You're funny.",
+  "speaker_0_3s": "other",
+  "opening_kind": "other",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Honor, Your Honor, can (yellow caption on black)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: the judge in profile in a light blue suit and striped bow tie at a desk; nameplate partly visible ('...id Fleischer'). Bottom: a man in a red shirt standing in a courtroom with both hands raised in front of him, facing the judge; 'No. 05 [Cou...' label at lower left.",
+  "visual_motion_0_3s": "No cut. Split layout stays. Captions advance: 'I tell you something?' at 1.5 s, 'you're funny.' at 3.0 s. Judge leans and looks down; the man lowers his hands by 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, then falls (0.26 at 10%, near 0.03 by 60%)"
+}

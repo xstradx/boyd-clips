@@ -1,0 +1,62 @@
+[
+  {
+    "source": "src/boydclips/llm.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\src__boydclips__llm.py",
+    "sha256": "2118D5F7B5F9DB4D4C799C18B68CE69472F7B26C06E9F84925600831ED225E24"
+  },
+  {
+    "source": "config/pipeline.yaml",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\config__pipeline.yaml",
+    "sha256": "22F56EA2A44B8CF9CC70AB52A145EE6A8BA75C6AAA4AB3C1135A19F7D39D3804"
+  },
+  {
+    "source": "tools/house_watch.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tools__house_watch.py",
+    "sha256": "9F540A6B7F382AFF097A59CE102907873BCD0B97E1FF232106737C2F5B07DC96"
+  },
+  {
+    "source": "tests/test_house_watch.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__test_house_watch.py",
+    "sha256": "BD024DD334DE456448CF4DF542CA66AC968DB0FDC54263674461EC3478D66B33"
+  },
+  {
+    "source": "tests/test_codex_backend.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__test_codex_backend.py",
+    "sha256": "CD0F4CF021A1F4AE8E8B8CE51AA002223611C623C1A790067F8110C79C88D199"
+  },
+  {
+    "source": "tests/test_render_watch.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__test_render_watch.py",
+    "sha256": "0CD150DD39C949D9A1E9514AA2CA30430028B4DB57BAAF85D3F85B6AFCDDCFA2"
+  },
+  {
+    "source": "src/boydclips/render_watch.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\src__boydclips__render_watch.py",
+    "sha256": "4E8C507A156F956300E647B1291DECF26671601DA317039A5B34AB4E5915934E"
+  },
+  {
+    "source": "tests/test_render_visual_story.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__test_render_visual_story.py",
+    "sha256": "E9C012A4202B67122746D5BA2BD376B750EE03338317FCBA1B85CF5C0DDB7A39"
+  },
+  {
+    "source": "src/boydclips/planning_agent.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\src__boydclips__planning_agent.py",
+    "sha256": "FFC513042BA4B605EDD4EEA9D318D6A426B9F070BB3A4167994E7F96DE248F34"
+  },
+  {
+    "source": "tests/test_planning_agent.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__test_planning_agent.py",
+    "sha256": "C2DDB3E96CA4DAA0E2C77B35D12F076BE833DFDE5A3B689FB5A4AE411E2CAA87"
+  },
+  {
+    "source": "tests/test_planning_agent_stdin.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__test_planning_agent_stdin.py",
+    "sha256": "BD5A734704FFF59D326D01787AC02A4730DCE421220C4F47E39C075C8CB7582F"
+  },
+  {
+    "source": "tests/conftest.py",
+    "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\no-model-vision-20261014\\tests__conftest.py",
+    "sha256": "5A49F28DB29278AE570340DE482D952A349C7CA79F58DD6D699B64548CF4937A"
+  }
+]

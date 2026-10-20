@@ -1,0 +1,14 @@
+{
+  "id": "Pm1Q9rp_kBo",
+  "said_0_3s": "what's the hold up it's trespassing",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "the charge is trespassing; the judge asks what the hold-up is (the answer 'it's trespassing' ends at 3.1 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'WHAT'S THE / HOLD UP' (caption). Bench nameplate in the bottom panel: 'HONORABLE J. CEDRIC SIMPSON'.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a bald judge with glasses, black robe and red collar, looking down. Bottom: a judge at the bench behind a laptop, head bowed. Expression not clearly readable.",
+  "visual_motion_0_3s": "Cut at about 1.5 s: the bottom panel changes from the bench view to a man in a blue t-shirt and a woman in a beige jacket at the defense table, and the top shows the judge facing the camera. At 3.0 s the two-panel layout holds with captions 'IT'S TRESPASSING' / 'PARDON'.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, then a long low tail of about 0.08-0.1 through the middle, near 0 at the end"
+}

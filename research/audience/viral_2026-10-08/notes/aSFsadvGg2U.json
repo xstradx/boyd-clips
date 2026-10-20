@@ -1,0 +1,14 @@
+{
+  "id": "aSFsadvGg2U",
+  "said_0_3s": "on your other ankle i'm going to put a scram monitor so i know that you're",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "a SCRAM monitor goes on the defendant's other ankle (the sentence runs past 5 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top panel: close-up of a man in a dark suit and bow tie seated at a bench, with a flag at upper left and a label 'vid Fleischer' at lower left. Bottom panel: courtroom wide shot of a defendant in an orange jail jumpsuit standing beside a woman in a black blazer; label 'No. 05 [Cou...'. Caption 'On your other ankle,' at 0.3 s.",
+  "visual_motion_0_3s": "No cut: the top judge close-up and the bottom wide shot both hold across 0.3, 1.5 and 3.0 s. Captions: 'On your other ankle,' (0.3), 'a SCRAM monitor' (1.5), 'so I know that you're' (3.0).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, slow decline, near zero by ~30%"
+}

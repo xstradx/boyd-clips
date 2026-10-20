@@ -1,0 +1,1691 @@
+--- backups\generation-anchoring-20261014-workflow\src__boydclips__image_gen.py
++++ src\boydclips\image_gen.py
+@@ -26,6 +26,22 @@
+ class UsageLimit(RuntimeError):
+     """The subscription's rolling limit refused the session. Not a bug: wait
+     for the time in the message (or buy credits - his call), then rerun."""
++
++
++def generation_route_blocker(runner) -> str | None:
++    """Refuse an image-reading outer model before generation can spend.
++
++    A safe runner must explicitly declare that it does not send images to an
++    interpreting model. The local FakeRunner is such a test control; it is not
++    a production substitute. A native image-tool handoff remains separate.
++    """
++    from .llm import model_vision_enabled
++    if not model_vision_enabled() and getattr(runner, "uses_model_vision", True):
++        return ("Generation route pending: this runner reads reference images through an outer Codex/Claude "
++                "model, which Nathan disabled. Preserve the prepared prompt and references for a separately "
++                "authorized native image-tool handoff; no safe CLI integration is configured. "
++                "Likeness and taste still require manual review of the exact output.")
++    return None
+ 
+ 
+ def _stage_image(src: Path, dst: Path, max_side: int = 1600) -> None:
+@@ -47,6 +63,13 @@
+     `cfg["stage_max_side"]` (default 1600) caps the staged attachment size -
+     cover_gen raises it so a 1920x1080 hearing frame reaches the model at its
+     native pixels."""
++    from .llm import ModelVisionDisabledError, model_vision_enabled
++    if not model_vision_enabled():
++        # This agentic session attaches references and can inspect tool output.
++        # Block before reading/staging files or starting a paid session.
++        raise ModelVisionDisabledError(
++            "image generation: outer Codex image interpretation is disabled; use the prepared native "
++            "image-tool handoff only when generation for this video is authorized")
+     workdir.mkdir(parents=True, exist_ok=True)
+     staged: list[Path] = []
+     max_side = int(cfg.get("stage_max_side") or 1600)
+--- backups\generation-anchoring-20261014-workflow\src__boydclips__face_gate.py
++++ src\boydclips\face_gate.py
+@@ -87,9 +87,36 @@
+     return out
+ 
+ 
++def local_review(generated: Path, sources: list[Path]) -> dict:
++    """Local measurements with explicit manual likeness review, never a model call."""
++    try:
++        from PIL import Image
++        with Image.open(generated) as image:
++            image.load()
++        sharp = face_sharpness(Path(generated))
++        measured = bool(sharp)
++        measurement = {"status": "measured" if measured else "not_measured",
++                       "reason": "" if measured else "no eligible frontal colour face measured",
++                       "ok": all(s >= MIN_FACE_SHARPNESS for s in sharp) if measured else None}
++    except Exception as exc:  # a missing detector is unavailable evidence, never a face pass
++        sharp = []
++        measurement = {"status": "unavailable", "ok": None,
++                       "reason": f"{type(exc).__name__}: {exc}"}
++    return {"ok": None, "status": "manual_review_required", "faces": [], "sharpness": sharp,
++            "sharpness_measurement": measurement, "version": VERSION,
++            "source_validation": {"status": "unverified",
++                                  "missing_files": [str(p) for p in sources if not Path(p).is_file()]},
++            "same_person": None, "natural": None,
++            "why": "Claude/Codex vision disabled; likeness, eyes and naturalness need manual review. "
++                   "Local sharpness measures blur only."}
++
++
+ def check(generated: Path, sources: list[Path], backend=None) -> dict:
+     """{"ok": bool, "faces": [...], "sharpness": [...], "why": str}: ok only when no main face is blurry (measured)
+     and the critic finds none of the concrete defects."""
++    from .llm import model_vision_enabled
++    if not model_vision_enabled():
++        return local_review(generated, sources)
+     sharp = face_sharpness(Path(generated))
+     blurry = [s for s in sharp if s < MIN_FACE_SHARPNESS]
+     if backend is None:
+--- backups\generation-anchoring-20261014-workflow\src__boydclips__cover_gen.py
++++ src\boydclips\cover_gen.py
+@@ -502,7 +502,7 @@
+     meta: dict[str, Any] = field(default_factory=dict)
+ 
+ 
+-class CodexRunner:
++class CodexRunner:
+     """One `codex exec` session per image through image_gen.run_codex.
+ 
+     The session is told to call the built-in image tool exactly once with the
+@@ -511,7 +511,8 @@
+     (`boyd thumbs --approve`, the Short cover) and tools/package_case.py
+     (`boyd package ... --approve`, the long-form A/B/C) construct it.
+     """
+-    name = "codex_cli"
++    name = "codex_cli"
++    uses_model_vision = True
+ 
+     def __init__(self, s: dict[str, Any]):
+         self.s = s
+@@ -532,8 +533,10 @@
+ {job.brief}
+ """
+ 
+-    def generate(self, job: Job, workdir: Path) -> dict[str, Any]:
+-        from . import image_gen
++    def generate(self, job: Job, workdir: Path) -> dict[str, Any]:
++        from . import image_gen
++        if reason := image_gen.generation_route_blocker(self):
++            raise CoverGenError(reason)
+         workdir.mkdir(parents=True, exist_ok=True)
+         schema = workdir / "generation_schema.json"
+         schema.write_text(json.dumps(GEN_SCHEMA), encoding="utf-8")
+@@ -549,12 +552,13 @@
+                 "runner_prompt_sha256": _text_sha(prompt)}
+ 
+ 
+-class FakeRunner:
++class FakeRunner:
+     """Deterministic stand-in for tests and dry runs. Spends nothing.
+ 
+     Fits the first input to the model's native size (1672x941 / 941x1672,
+     what image_gen returned for Moore) and paints the copy in a band."""
+-    name = "fake"
++    name = "fake"
++    uses_model_vision = False
+     model = "fake-image-model"
+ 
+     def __init__(self, native_landscape=(1672, 941), native_portrait=(941, 1672)):
+@@ -748,7 +752,7 @@
+     return [s for s in STEP_ORDER if s in wanted]
+ 
+ 
+-def generate(pending_path: str | Path, runner, *, max_images: int, only: list[str] | None = None,
++def generate(pending_path: str | Path, runner, *, max_images: int, only: list[str] | None = None,
+              qc: Callable[..., dict[str, Any]] | None = None,
+              s: dict[str, Any] | None = None,
+              face_check: Callable[..., dict[str, Any]] | None = None) -> dict[str, Any]:
+@@ -757,8 +761,16 @@
+     Refuses before any call when the plan needs more images than the approval
+     allows. Every call is logged before it starts, so an interrupted run still
+     shows what may have been spent."""
+-    s = s or configured_settings()
+-    pending_path = Path(pending_path)
++    s = s or configured_settings()
++    pending_path = Path(pending_path)
++    from .image_gen import generation_route_blocker
++    if reason := generation_route_blocker(runner):
++        # Do not mutate hash-bound PENDING.json or accepted output. The sidecar
++        # explains the separate native-tool handoff without claiming it ran.
++        _write_json(pending_path.with_name("GENERATION_ROUTE_PENDING.json"),
++                    {"status": PENDING, "reason": reason, "pending_path": str(pending_path.resolve()),
++                     "runner": runner.name, "model": runner.model, "images_generated_total": 0})
++        raise CoverGenError(reason)
+     record = check_pending(pending_path)
+     thumbs = pending_path.parent
+     review_dir = thumbs.parent
+@@ -766,9 +778,12 @@
+     order = _plan_order(record, only)
+     if len(order) > int(max_images):
+         raise CoverGenError(f"this approval covers {max_images} image(s); the plan needs {len(order)} ({order})")
+-    qc = qc or quality_checks
+-    if face_check is None:
+-        from .face_gate import check as face_check
++    qc = qc or quality_checks
++    from .llm import model_vision_enabled
++    if not model_vision_enabled():
++        from .face_gate import local_review as face_check
++    elif face_check is None:
++        from .face_gate import check as face_check
+     ledger_path = thumbs / "generation_log.json"
+     ledger = _read_json(ledger_path) if ledger_path.is_file() else {"calls": []}
+     images_total = calls = 0
+@@ -800,7 +815,11 @@
+             produced = Path(result["file"])
+             if not produced.is_file():
+                 raise CoverGenError(f"runner reported {produced} for {step}, but no file exists")
+-            native = thumbs / row["native"]
++            native = thumbs / row["native"]
++            if native.exists():
++                # A new unreviewed trial must not overwrite an earlier native
++                # image that an approval/receipt may still reference.
++                native = native.with_name(f"{native.stem}.candidate.{sha256(produced)[:16]}.{len(ledger['calls'])}{native.suffix}")
+             native.parent.mkdir(parents=True, exist_ok=True)
+             with Image.open(produced) as im:
+                 im.convert("RGB").save(native, "PNG")
+@@ -813,10 +832,13 @@
+                 with Image.open(native) as im:
+                     native_size = list(im.size)
+             size = LANDSCAPE if orientation == "landscape" else COVER
+-            final_name = row.get("final") or f"thumbs/native/{step}_{size[0]}.jpg"
+-            output = normalize(native, review_dir / final_name, size)
++            final_name = row.get("final") or f"thumbs/native/{step}_{size[0]}.jpg"
++            destination = review_dir / final_name
++            if destination.exists():
++                destination = thumbs / "candidates" / f"{step}.{sha256(native)[:16]}.{len(ledger['calls'])}.jpg"
++            output = normalize(native, destination, size)
+             face_verdicts.append(face_check(Path(output["path"]), [p for p in refs.values() if p.is_file()]))
+-            if face_verdicts[-1]["ok"] or images_total >= int(max_images):
++            if face_verdicts[-1].get("ok") is None or face_verdicts[-1]["ok"] or images_total >= int(max_images):
+                 break
+         ctx = {"text": row["text"], "refs": refs, "orientation": orientation,
+                "runner_notes": result.get("notes")}
+@@ -824,11 +846,19 @@
+             qc_report = qc(step, Path(output["path"]), ctx, s)
+         except Exception as exc:  # noqa: BLE001 - QC is evidence; its absence is recorded, not hidden
+             qc_report = {"ok": False, "gates": [{"gate": "qc_ran", "ok": False, "detail": str(exc)}]}
+-        face = face_verdicts[-1]
+-        qc_report.setdefault("gates", []).append({"gate": "faces_natural", "ok": bool(face["ok"]),
+-                                                  "detail": face["why"] or f"{len(face_verdicts)} image(s)"})
+-        if not face["ok"]:
+-            qc_report["ok"] = False
++        face = face_verdicts[-1]
++        if measurement := face.get("sharpness_measurement"):
++            qc_report.setdefault("gates", []).append({"gate": "face_sharpness", "ok": measurement.get("ok"),
++                                                       "status": measurement["status"],
++                                                       "detail": measurement.get("reason") or str(face.get("sharpness", []))})
++        qc_report.setdefault("gates", []).append({"gate": "faces_natural", "ok": face["ok"],
++                                                  "status": face.get("status", "reviewed"),
++                                                  "detail": face["why"] or f"{len(face_verdicts)} image(s)"})
++        if face["ok"] is None:
++            qc_report["ok"] = False
++            qc_report["review_status"] = "manual_review_required"
++        elif not face["ok"]:
++            qc_report["ok"] = False
+         inputs_rec = [dict(item) for item in row["inputs"]]
+         receipt = {
+             "receipt_type": RECEIPT_TYPE, "mode": MODE, "step": step, "label": row["label"],
+@@ -844,12 +874,15 @@
+                        "geometry_error": geometry_error},
+             "output": output if row.get("final") else None,
+             "preview": output if not row.get("final") else None,
+-            "qc": qc_report,
++            "qc": qc_report,
++            "face_review": face, "review_status": "manual_review_required" if face["ok"] is None else "reviewed",
+             "images_generated_total": used, "runner_notes": result.get("notes"),
+             "runner_log": str(result.get("log")) if result.get("log") else None,
+             "pending_sha256": sha256(pending_path), "generated_at": _now(),
+         }
+-        receipt_path = thumbs / "receipts" / f"{step}.json"
++        receipt_path = thumbs / "receipts" / f"{step}.json"
++        if receipt_path.exists():
++            receipt_path = receipt_path.with_name(f"{step}.candidate.{output['sha256'][:16]}.{len(ledger['calls'])}.json")
+         _write_json(receipt_path, receipt)
+         receipts[step] = str(receipt_path.resolve())
+         if images_total > int(max_images):
+@@ -858,24 +891,30 @@
+     summary = {"mode": MODE, "pending_path": str(pending_path.resolve()), "steps": order,
+                "receipts": receipts, "images_generated_total": images_total, "model_calls_used": calls,
+                "runner": runner.name, "model": runner.model, "generated_at": _now()}
+-    all_receipts = {p.stem: str(p.resolve()) for p in sorted((thumbs / "receipts").glob("*.json"))}
++    all_receipts = {step: str(p.resolve()) for step in STEP_ORDER
++                    if (p := thumbs / "receipts" / f"{step}.json").is_file()}
++    all_receipts.update(receipts)
+     summary["all_receipts"] = all_receipts
+     summary["qc_failures"] = {step: [g["gate"] for g in (_read_json(Path(p)).get("qc") or {}).get("gates", [])
+                                      if not g.get("ok")]
+                               for step, p in all_receipts.items()}
+-    sheet = review_sheet(review_dir)
++    sheet = review_sheet(review_dir, receipts=receipts)
+     summary["review_sheet"] = str(sheet) if sheet else None
+     _write_json(thumbs / "GENERATED.json", summary)
+     return summary
+ 
+ 
+-def review_sheet(review_dir: Path) -> Path | None:
++def review_sheet(review_dir: Path, *, receipts: dict[str, str] | None = None) -> Path | None:
+     """The generated cover at review size, with every failing QC gate and
+     runner note under it - cropped to what it holds."""
+     import textwrap
+     from PIL import ImageFont
+     review_dir = Path(review_dir)
+-    finals = {k: review_dir / v for k, v in FINAL_NAMES.items() if (review_dir / v).is_file()}
++    finals = {k: review_dir / v for k, v in FINAL_NAMES.items() if (review_dir / v).is_file()}
++    for key, path in (receipts or {}).items():
++        candidate = (_read_json(Path(path)).get("output") or {}).get("path")
++        if candidate and Path(candidate).is_file():
++            finals[key] = Path(candidate)
+     if not finals:
+         return None
+     thumbs = review_dir / THUMBS
+@@ -890,7 +929,7 @@
+         head = f"{key}: {title}" if title else ("Short cover" if key == "cover" else key)
+         lines = [(t, "white") for t in textwrap.wrap(head, w // 9)]
+         for step in [key]:
+-            receipt = thumbs / "receipts" / f"{step}.json"
++            receipt = Path(receipts[step]) if receipts and step in receipts else thumbs / "receipts" / f"{step}.json"
+             rec = _read_json(receipt) if receipt.is_file() else {}
+             tag = f"{step} " if step != key else ""
+             lines += [(t, (255, 90, 90)) for g in (rec.get("qc") or {}).get("gates", []) if not g.get("ok")
+@@ -957,12 +996,20 @@
+             "short_path": str(short_path.resolve()) if short.get("file_path") else None,
+             "short_sha256": sha256(short_path) if short_path.is_file() else None,
+             "runner": rec["runner"], "model": rec["model"], "visual_review": None,
+-        }
+-        if short:
+-            short["vertical_thumbnail"] = vertical
+-            short["vertical_thumbnail_required"] = True
+-        if "short_cover" in outputs:
+-            outputs["short_cover"] = vertical
++        }
++        if short:
++            selected = short.get("vertical_thumbnail") or {}
++            if isinstance(selected, dict) and selected.get("file_path"):
++                short["vertical_thumbnail_candidate"] = vertical
++            else:
++                short["vertical_thumbnail"] = vertical
++            short["vertical_thumbnail_required"] = True
++        if "short_cover" in outputs:
++            selected = outputs.get("short_cover") or {}
++            if isinstance(selected, dict) and selected.get("file_path"):
++                outputs["short_cover_candidate"] = vertical
++            else:
++                outputs["short_cover"] = vertical
+     _write_json(manifest_path, data)
+     if isinstance(outputs.get("thumbnail"), dict) and outputs.get("short"):
+         from . import readiness
+@@ -1012,8 +1059,16 @@
+     if not path.is_file():
+         raise CoverGenError(f"Short cover is missing: {path}")
+     digest = sha256(path)
+-    if digest != (rec.get("output") or {}).get("sha256") or digest != vertical.get("sha256"):
+-        raise CoverGenError("Short cover is not the file its generation receipt recorded")
++    if digest != (rec.get("output") or {}).get("sha256") or digest != vertical.get("sha256"):
++        raise CoverGenError("Short cover is not the file its generation receipt recorded")
++    for item in rec.get("inputs") or []:
++        source = Path(str(item.get("path") or ""))
++        if not source.is_file() or sha256(source) != item.get("sha256"):
++            raise CoverGenError(f"Short cover source input is missing or changed: {item.get('role')}")
++    native = rec["native"]
++    native_path = Path(str(native.get("path") or ""))
++    if not native_path.is_file() or sha256(native_path) != native["sha256"]:
++        raise CoverGenError("Short cover native output is missing or changed")
+     if rec.get("arrow") or vertical.get("arrow"):
+         raise CoverGenError("the Short cover carries no arrow")
+     require_cover_text(rec["copy"]["text"])
+@@ -1059,7 +1114,12 @@
+     current: dict[str, str] = {}
+     receipts: dict[str, str] = {}
+     short = outputs.get("short") or {}
+-    vertical = short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
++    candidate = short.get("vertical_thumbnail_candidate") or outputs.get("short_cover_candidate")
++    vertical = candidate or short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
++    if candidate:
++        for other in (short.get("vertical_thumbnail_candidate"), outputs.get("short_cover_candidate")):
++            if other and any(other.get(k) != vertical.get(k) for k in ("file_path", "sha256", "receipt_path", "short_sha256")):
++                raise CoverGenError("candidate cover copies do not carry the same exact media binding")
+     if isinstance(vertical, dict) and vertical.get("mode") == MODE:
+         verify_cover(vertical, Path(short["file_path"]) if short.get("file_path") else None)
+         current["cover"] = str(Path(vertical["file_path"]).resolve())
+@@ -1079,13 +1139,24 @@
+               "qc_failures_accepted": failures}
+     thumbs_dir = Path(next(iter(receipts.values()))).parent.parent
+     _write_json(thumbs_dir / "REVIEW.json", review)
+-    if isinstance(vertical, dict) and vertical.get("mode") == MODE:
+-        cover_item = items["cover"]
+-        for target in (short.get("vertical_thumbnail"), outputs.get("short_cover")):
+-            if isinstance(target, dict) and target.get("mode") == MODE:
+-                target["visual_review"] = {"full_size": "passed", "phone_size": "passed",
+-                                           "sha256": cover_item["sha256"], "reviewer": reviewer,
+-                                           "reviewed_at": stamp, "items": {"cover": cover_item}}
++    if isinstance(vertical, dict) and vertical.get("mode") == MODE:
++        cover_item = items["cover"]
++        targets = (short.get("vertical_thumbnail_candidate"), outputs.get("short_cover_candidate")) if candidate else (
++            short.get("vertical_thumbnail"), outputs.get("short_cover"))
++        for target in targets:
++            if isinstance(target, dict) and target.get("mode") == MODE:
++                target["visual_review"] = {"full_size": "passed", "phone_size": "passed",
++                                           "sha256": cover_item["sha256"], "reviewer": reviewer,
++                                           "reviewed_at": stamp, "items": {"cover": cover_item}}
++        if candidate:
++            # Only this explicit, hash-bound manual review promotes a new
++            # candidate. Generation alone preserves the prior selected review.
++            if short:
++                short["vertical_thumbnail"] = vertical
++                short.pop("vertical_thumbnail_candidate", None)
++            if "short_cover" in outputs or "short_cover_candidate" in outputs:
++                outputs["short_cover"] = vertical
++                outputs.pop("short_cover_candidate", None)
+     _write_json(manifest_path, data)
+     return review
+ 
+@@ -1098,10 +1169,14 @@
+     vertical = short.get("vertical_thumbnail") or outputs.get("short_cover") or {}
+     pending, _ = _find_pending(data)
+     case_package = data.get("case_package") if isinstance(data.get("case_package"), dict) else {}
+-    report: dict[str, Any] = {"manifest": str(Path(manifest_path).resolve()),
++    report: dict[str, Any] = {"manifest": str(Path(manifest_path).resolve()),
+                               "cover": vertical.get("generation_status") if vertical.get("mode") == MODE else vertical.get("layout"),
+                               "long_form_package": case_package.get("dir") or case_package.get("error"),
+-                              "pending_package": pending}
++                              "pending_package": pending}
++    candidate = short.get("vertical_thumbnail_candidate") or outputs.get("short_cover_candidate")
++    if isinstance(candidate, dict):
++        report["candidate"] = {"file_path": candidate.get("file_path"), "sha256": candidate.get("sha256"),
++                               "receipt_path": candidate.get("receipt_path"), "review_status": "manual_review_required"}
+     if pending and Path(pending).is_file():
+         record = _read_json(Path(pending))
+         report.update(estimated_images=record.get("estimated_images"), model=record.get("model"),
+--- backups\generation-anchoring-20261014-workflow\tools__package_case.py
++++ tools\package_case.py
+@@ -60,11 +60,8 @@
+ EXPRESSIONS = ("calm", "smug", "smirk", "grin", "laughing", "wide-eyed", "shocked", "angry", "shouting", "crying",
+                "pleading", "eye-roll", "skeptical", "glaring", "disgusted")
+ NO_CLASH = "NONE"
+-# Slot A is Boyd's question. Nathan 2026-10-11, on why the long-form thumbnails were bad: "use a line from in there with
+-# judge Boyd grilling him and put quotations and a question mark and it would do good and then you make the title make
+-# sense with it". Every Short cover he liked was her own grilling question in quotes ("HITTING YOUR MOM?", "POINTING
+-# GUNS IN PEOPLE'S FACES?"). A plan whose A carries bet "boyd_question" is held to the checks in boyd_question_issues;
+-# an older saved A (no bet key) stays reproducible as it was.
++# A concept explicitly planned as Boyd's question keeps its strict quote checks.
++# A/B/C themselves do not assign creative roles to new proposals.
+ BOYD_QUESTION = "boyd_question"
+ QUESTION_SUPPORT_SLACK_S = 45.0   # a cited spoken-support second must sit this close to where the question is said
+ # Nathan 2026-10-11 approved the thumbnail "AFTER YOU SHOOT THE HOUSE, WHAT DO YOU DO?" (9 words, her "And then after you
+@@ -104,28 +101,29 @@
+ AUDIENCE_EVIDENCE = """Audience evidence: use only supplied, dated and comparable measurements. A prior hit is a clue, not a formula. Views alone do not establish CTR or retention, and a single video does not prove why an idea worked. If no comparable evidence is supplied, describe the creative idea as a hypothesis."""
+ 
+ FRAME = '{"t": source_second, "box": [x0, y0, x1, y1] = that person\'s Zoom tile in the 1280x720 source frame}'
+-PICTURE = f'one of {" | ".join(PICTURES)} - who is in it and how big; no two slots the same'
+-FACES = ('[{"who": "defendant" or "boyd", "t": source_second, "expression": one of ' + " | ".join(EXPRESSIONS)
+-         + ', "burst": "absolute path of the side-by-side sheet of the frames you compared for this face", '
+-         '"why": "why this frame beat the others in the burst"}] - every face shown, the biggest first')
++PICTURE = 'the arrangement that communicates this particular promise, chosen from its evidence'
++FACES = ('[{"who": "the verified person", "t": source_second, "expression": "plain observed description", '
++         '"burst": "absolute path of a real image sheet actually reviewed for this face", '
++         '"why": "why this real frame supports the promise"}] - [] while frame selection is pending')
+ CONCEPTS_SCHEMA = f"""{{
+-  "defendant": "how to tell the defendant from everyone else in frame (clothes, position) - never counsel or a deputy",
+-  "A": {{"bet": "{BOYD_QUESTION}", "angle": "BOYD'S QUESTION: the grilling question she puts to the defendant and why a viewer needs the answer", "viewer_promise": "the answer the viewer needs: what he says back or what he did",
+-         "support": [{{"t": source_second, "detail": "the verified question, word for word, and who is asking", "source": "transcript reference or inspected clip path", "kind": "spoken"}}],
+-         "composition": "how her question and the frames are arranged", "title": "the context or answer-tease that makes the question make sense (who he is, what happens); never repeats the question's words",
+-         "words": "Boyd's real question to the defendant, a contiguous run of her words, ALL CAPS, at most {MAX_QUESTION_WORDS} words, ending with ?", "highlight": "suffix of words to colour yellow",
+-         "quote": true, "speaker": "boyd", "defendant_frame": {FRAME} (their real reaction to it), "boyd_frame": {FRAME} (her, asking it),
+-         "defendant_look": "their real expression and gesture as she asks", "boyd_look": "her real expression as she asks it",
++  "defendant": "use supplied verified identification; visual identification unverified when no frames were reviewed",
++  "frame_selection_status": "pending_manual_selection when no current frames were reviewed; selected only with actual evidence",
++  "A": {{"angle": "one source-backed reason to watch, freely chosen", "viewer_promise": "what this idea makes the viewer want to see",
++         "support": [{{"t": source_second, "detail": "exact supplied line or genuinely observed event", "source": "actual evidence reference", "kind": "spoken"}}],
++         "composition": "proposed arrangement, conditional on real frame selection", "title": "context that makes this promise clear",
++         "words": "exact proposed copy, ALL CAPS, at most {MAX_WORDS['A']} words", "highlight": "suffix of words to colour yellow",
++         "quote": false, "speaker": null, "frame": null, "defendant_frame": null, "boyd_frame": null,
++         "defendant_look": null, "boyd_look": null,
+          "picture": "{PICTURE}", "faces": {FACES}}},
+-  "B": {{"angle": "THE CLASH: the most heated real moment between the defendant and Boyd", "viewer_promise": "the confrontation they want to watch",
+-         "clash_seen": "the verified heated exchange (raised voice, arguing back, refusing, cut off, someone stepping in, or Boyd confronting the lie with the proof) and its source second - or {NO_CLASH} if this hearing has none",
+-         "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "spoken"}}],
+-         "composition": "both faces big, each showing its real reaction: the defendant mid-gesture, Boyd's real reaction, words in the space between", "title": "...", "left_label": "first half of one short sentence naming the conflict", "right_label": "second half - the pair reads as one sentence",
+-         "before_frame": {FRAME} (the defendant at the heated moment), "after_frame": {FRAME} (Boyd's real reaction to it) or null, "after_detail": "what Boyd's face or gesture shows in that frame",
++  "B": {{"angle": "a different source-backed reason to watch", "viewer_promise": "its particular reason to watch",
++         "support": [{{"t": source_second, "detail": "exact supplied line or genuinely observed event", "source": "actual evidence reference", "kind": "spoken"}}],
++         "composition": "its own evidence-backed arrangement", "title": "...", "left_label": "first part of its exact copy", "right_label": "remaining copy; empty if one part suffices",
++         "words": "optional single copy field instead of split labels", "frame": null,
++         "before_frame": null, "after_frame": null, "after_detail": null,
+          "picture": "{PICTURE}", "faces": {FACES}}},
+-  "C": {{"angle": "THE FACT: the single most shocking concrete fact or outcome", "viewer_promise": "the 'wait, what?' they want explained",
+-         "support": [{{"t": source_second, "detail": "verified line or observed event", "source": "inspected frame/clip path or transcript reference", "kind": "audio"}}],
+-         "composition": "a picture that looks different from A's at a glance, the fact in big words", "title": "...", "words": "the fact in a few plain words, ALL CAPS", "frame": {FRAME}, "look": "their real expression",
++  "C": {{"angle": "a third distinct source-backed reason to watch", "viewer_promise": "its particular reason to watch",
++         "support": [{{"t": source_second, "detail": "exact supplied line or genuinely observed event", "source": "actual evidence reference", "kind": "spoken"}}],
++         "composition": "its own evidence-backed arrangement", "title": "...", "words": "exact proposed copy, ALL CAPS, at most {MAX_WORDS['C']} words", "frame": null, "look": null,
+          "picture": "{PICTURE}", "faces": {FACES}}},
+   "why_click": {{"A": "one honest sentence", "B": "...", "C": "..."}},
+   "producer_selection": {{"slot": "A, B or C", "reason": "why this is the strongest supported reason to watch",
+@@ -155,9 +153,9 @@
+ 
+ def slots(c: dict) -> dict:
+     """{A,B,C: {title, thumb_text}} - what each Test & Compare pair says."""
+-    b = c["B"]
+-    return {"A": {"title": c["A"]["title"], "thumb_text": c["A"]["words"]},
+-            "B": {"title": b["title"], "thumb_text": f"{b['left_label']} / {b['right_label']}"},
++    b = c["B"]
++    return {"A": {"title": c["A"]["title"], "thumb_text": c["A"]["words"]},
++            "B": {"title": b["title"], "thumb_text": b.get("words") or f"{b['left_label']} / {b['right_label']}"},
+             "C": {"title": c["C"]["title"], "thumb_text": c["C"]["words"]}}
+ 
+ 
+@@ -214,6 +212,12 @@
+     sp = Path(info.get("short_plan") or "")
+     short_line = (f"- The Short already cut from it: {sp}" if sp.is_file()
+                   else "- No Short has been cut yet (this case file feeds the Short editor too).")
++    from boydclips.llm import model_vision_enabled
++    visual_scope = ("Inspect only actually available footage; save reviewed frames/clips under " + str(frames_dir) +
++                    ". Measure real tile boxes and report inspection limits." if model_vision_enabled() else
++                    "Claude/Codex vision is disabled. This writer receives source text only, no frames or audio. "
++                    "Frame selection and visual/audio observations remain pending manual review. "
++                    "Do not infer visible identity, expressions, tone or inspected image paths.")
+     prompt = creative_direction() + "\n\n" + f"""Build the CASE FILE for one Judge Stephanie Boyd hearing (187th District Court, Bexar County TX,
+ streamed on Zoom), then THREE title + thumbnail concepts. Know the case like the back of your hand before you write a word.
+ Do NOT generate images, do NOT edit code, do NOT post anything.
+@@ -221,28 +225,16 @@
+ - Transcript (whole docket, word times in SOURCE seconds): {info['transcript']}. Find where this hearing is called and
+   where it ends (it is around the case {info['case_key']}); read ALL of it. Auto-captions: no speaker labels - infer.
+   Before a spoken line goes on a thumbnail, check it is really what was said (captions mishear).
+-- Video: {info['section']} - its t=0 is source second {info['offset']}. Before deciding the key moments, scan the
+-  whole hearing visually with frames about every 10-15 s plus visible scene changes. Look for changes in posture,
+-  expressions, movement, people approaching or physical contact even when the transcript sounds routine. Inspect
+-  a bounded sequence around promising visual changes (about every 1 s over 10-20 s; a few frames per second for
+-  brief contact) and compare it with the spoken exchange. Save inspected frames/clips under {frames_dir}.
+-  Consider vocal escalation where you can actually review the audio; never infer tone from capitals or claim to
+-  have heard audio you did not inspect. Record that limitation. Zoom: Boyd has her own
+-  tile (her chambers); the courtroom tile shows the defendant with counsel/deputies - learn who is who, and measure
+-  each tile's pixel box in the 1280x720 frame.
++- Video: {info['section']} - its t=0 is source second {info['offset']}. {visual_scope}
+ {short_line}
+ - Rival packaging of this hearing: {_rival(info['video'])}
+ - Historical packaging research at {PLAYBOOK} is optional, for a specific comparison only; it is not current direction.
+ 
+-Write {out / 'CASE_FILE.md'}: the story (who, charge, why here, what they claim, what Boyd does, exact outcome), the
+-5 most dramatic moments a stranger would stop scrolling for, ranked - emotion you can SEE and HEAR (someone losing
+-their temper, arguing back, lying to the judge's face, refusing, breaking down, getting shut down mid-excuse), not
+-the charge - with timestamps and spoken/visual/audio evidence, the defendant's own lines that the hearing proves false
+-or that sound wrong in a courtroom (denials, excuses, defiance), what we SEE (clothes, cuffs,
+-objects, expressions, movement or contact) with frame/clip files, Boyd's strongest reactions, her sharpest grilling
+-questions to the defendant (word for word, source second, ranked by how badly a viewer wants the answer), and what the rival
+-sold and got wrong. Compare audiovisual moments as well as lines. Describe observed contact precisely: an officer
+-touching an arm does not by itself establish arrest, restraint, intent or a custody order. State uncertainty.
++Write {out / 'CASE_FILE.md'}: who, charge, why here, what each person claims, what Boyd does and exact outcome.
++Find the strongest source-backed moments with timestamps and enough context to understand them. Describe only
++inspected evidence: words establish the spoken exchange, not clothing, gestures, emotion, tone, contact or identity.
++Separate disputed claims from findings and keep uncertainty explicit. An officer touching an arm does not by
++itself establish arrest, restraint, intent or a custody order. Record missing visual/audio inspection as a limitation.
+ 
+ The CASE_FILE.md is also read by the Short editor BEFORE it chooses the cut. Include these source headers on
+ their own lines (replace the window placeholders with the verified hearing bounds, in source seconds):
+@@ -267,86 +259,28 @@
+ 
+ Then write {out / 'concepts.json'} exactly in this shape:
+ {CONCEPTS_SCHEMA}
+-A/B/C are three different bets on why a stranger clicks, the same three every case (Nathan 2026-10-04: "3 very
+-different thumbnails each time to ab test"):
+-A BOYD'S QUESTION - Judge Boyd's own grilling question to the defendant, word for word, in quotation marks, ending
+-  with a question mark (Nathan 2026-10-11: "use a line from in there with judge Boyd grilling him and put quotations
+-  and a question mark ... and then you make the title make sense with it"; every Short cover he liked was her question
+-  in quotes, "HITTING YOUR MOM?", "POINTING GUNS IN PEOPLE'S FACES?"). Pick the question with the MOST tension: the one
+-  a viewer most wants answered, where she is cornering him, doubting him or refusing to let a story stand and the
+-  answer is not obvious. Not a routine question (name, plea, "do you understand?") and not a lecture line. The words
+-  are a contiguous run of what she really said, at most {MAX_QUESTION_WORDS} words (fewer is stronger when the question
+-  still stands whole): you may cut words from the front or the back of her sentence to fit, and a leading filler
+-  ({LEADING_FILLER_TEXT}) is the first thing to cut, but never reword, reorder, drop a word from the middle or
+-  fill anything in, and read it against the transcript (captions mishear). Set bet "{BOYD_QUESTION}", speaker "boyd", quote true, and put the verified question in support as a
+-  "spoken" row at its source second. The thumbnail does not have to explain the case: it makes a stranger NEED to know
+-  what he says back or what he did. The TITLE supplies the context or the answer-tease (who he is, what happens) and
+-  must make sense with the question, in different words. Pick boyd_frame where she asks it and defendant_frame for his
+-  real reaction (eyes up, caught, defiant). The defendant's own line is not slot A any more: it can still be C's words
+-  or part of B's labels when it IS the fact or the clash (quoted word for word, attributed to him).
+-B THE CLASH - the most heated real moment between the defendant and Boyd: raised voice, arguing back, pleading,
+-  being cut off, someone stepping in, or Boyd confronting the lie with the proof. Both faces big, his gesture and
+-  her real reaction. The words name the confrontation as drama in plain words a stranger gets instantly, never the
+-  charge. If this hearing has no real clash, set B.clash_seen to "{NO_CLASH}" (still fill B's other keys): B is then held
+-  and A/C run as a two-way test. A held B is a correct result; a padded one is not (two calm faces won 22% in
+-  Nathan's ratings, and "SHE ASKS WHY / HE HAS NO ANSWER" fit any court clip).
+-C THE FACT - the one concrete fact or outcome that makes people say "wait, what?" (the age, the deal vs the
+-  sentence, the absurd reason), in a picture that looks different from A's.
+-Three different pictures (Nathan: "3 very different thumbnails each time to ab test"): give each slot a picture
+-from {", ".join(PICTURES)}, no two slots the same. The same person at the same size twice is one thumbnail with new
+-words. If A is the defendant close, C can be Boyd's real reaction to the fact (boyd close), the defendant at a
+-different moment shown wider (defendant wide: the podium, the deputies, the cuffs) or the whole courtroom tile.
+-Faces that react: for every face you put on a thumbnail, pull a burst of that person's tile around the moment (a
+-frame every 0.25-0.5 s across about 8 s), put them side by side in one sheet under {frames_dir}, look at it, and
+-pick the frame whose expression is most wrong for the moment. Record each face in "faces", biggest first, with that
+-sheet's path. "calm" is an honest answer and is never refused (it is only noted as advice): a flat face won 0 of 6 in
+-Nathan's frame test, and a small reacting inset does not rescue it (insets won 1 of 12). When the defendant never reacts,
+-the reacting face is often Boyd's - make her the main face. A picture with no face (the evidence object, a wide room)
+-may have an empty "faces" list.
+-What Nathan's 126 rated test thumbnails showed (docs/taste_bank, 2026-10-05) - evidence for choosing, not a template:
+-- Words that won: a LIE or denial the viewer can tell is false ("IT WASN'T MINE.", "I DON'T STEAL CARS" from the man
+-  who stole a car), Boyd calling the lie ("I DON'T BELIEVE YOU."), or the shocking act in plain words with its
+-  context ("JAIL GUARD TASED HIS OWN TRAINEES"). Words that lost: shrugs and dodges ("I DON'T KNOW, MA'AM.",
+-  "I CANNOT REMEMBER ANY NAMES"), Boyd's lecture lines, side jokes, and a bare charge label.
+-- Picture that won: the defendant alone, big, with their strongest real expression (42% yes vs 22% for two faces).
+-  Two people won only when Boyd holds the proof (a signed confession) or is calling out the lie; two calm faces lose.
+-- Lettering: big condensed letters with a thick black outline and NO box behind them. White, yellow, or white with
+-  a yellow last word all won on the same image; strips, bars and boxes behind the words lost. Quotes keep their
+-  quotation marks ("yes but with quotations").
+-- The frame sets the ceiling: with a flat frame no words won (0 of 6); with the defendant's smirk or worried face
+-  4 of 6 lines won. Lines that lost even on good frames: side jokes ("JUDGE WOULD BAN HIM FROM PIZZA"), a bare
+-  charge label ("64 AND PUNCHED AN ELECTION WORKER"), a sympathetic line with no twist ("ALL I WANTED TO DO WAS
+-  GO VOTE"), and lines longer than about six words.
+-- Choosing the frame (frame test, same words, only the moment changed): won = eyes up and visible with a face that is
+-  wrong for the moment - smug chin-up, a big grin, or wide-eyed like they just got caught mid-denial. Lost = eyes
+-  down, face hidden in hands, head down, pleading, or flat mid-sentence talking. Single verdicts are noisy (the same
+-  idea re-rendered flipped yes/no), so these are patterns across cases, not rules about one image.
+-Decide from the ranked dramatic moments, not from the charge: each slot's picture is one of the strongest moments
+-you found. The three must not share the same main words; each sells a different reason to click. Never invent an
+-argument the footage does not show.
+-For EVERY slot add viewer_promise (what the viewer wants to see resolved or experience, not just the topic)
+-and support (a nonempty list of {{"t": source_seconds, "detail": "the verified line, visible event or heard vocal
+-change supporting it", "source": "inspected frame/clip path or transcript reference", "kind": "spoken"}}).
+-For each support item choose kind from spoken, visual or audio according to what was actually inspected;
+-the example kinds do not assign evidence types to slots. Source references and observed detail are required.
+-Before finalising words, check each slot as a stranger: would they stop on the picture and words, and would
+-a plain label of the charge (what happened on paper) lose to the emotion this hearing actually shows? If so, rewrite.
+-A thumbnail is not an explanation: it makes the viewer need to know what happens, and the title makes it make sense.
+-A quoted Boyd question that leaves the answer open is doing its job.
+-In producer_selection recommend one slot, explain the strongest alternative and its tradeoff, and say how the
+-three viewer promises differ. Different wording, colours or faces alone do not make different promises. If the
+-case does not support three strong distinct ideas, say that in distinctness; do not invent one to fill a slot.
+-Choose each composition to communicate its promise at phone size; why_click explains why it could work.
+-Frames: A supplies Boyd asking the question (boyd_frame) + the defendant's real reaction (defendant_frame; either
+-may be used small or left out if it weakens the question), B supplies the defendant at the heated moment
+-(before_frame) + Boyd's real reaction (after_frame), C supplies the frame for its own picture.
+-Add a composition string to each slot describing the fresh arrangement of its real frames and exact text.
+-Keep recognizable typography and natural courtroom footage. Do not copy an old winner's composition or expressions.
++A/B/C are test labels for THREE distinct, source-backed viewer promises. Choose each idea from this hearing.
++No slot has a mandatory question, clash, fact, speaker or composition. Do not fill a slot with invented drama.
++Different wording or colours alone do not establish distinct promises. Explain their differences and recommend
++one in producer_selection, including the strongest alternative and its tradeoff. Existing approved art stays unchanged.
++Use supplied source text for spoken support. Visual or audio support requires actual inspection; absent evidence
++stays unverified. A proposed arrangement is not an observed expression. When no current frames were reviewed,
++set frame_selection_status to "pending_manual_selection", leave every frame key null and faces [], and say that
++human frame selection, likeness and taste review remain pending. Never invent an expression or a burst path.
++When frames really were reviewed, use source seconds and real measured boxes ({FRAME}), and record each shown
++face's existing, decodable image burst sheet and what was actually observed. Any truthful expression or arrangement
++may suit this case. A missing image or source reference is unresolved evidence, never a passing visual check.
++A concept intentionally using Boyd's question may set bet "{BOYD_QUESTION}", speaker "boyd", quote true.
++That optional concept keeps her contiguous verbatim words, quotation marks, ending with ?, at most {MAX_QUESTION_WORDS} words.
++A leading filler ({LEADING_FILLER_TEXT}) may be omitted from the front; never change, reorder or drop an internal word.
++Other concepts may use another verified speaker's line or accurate unquoted copy. Attribute disputed claims.
++For each slot write viewer_promise, composition and nonempty timestamped support with detail, source and kind
++(spoken, visual or audio). These fields describe the evidence available; they do not prove its contents were verified.
++Choose typography and real courtroom framing that communicate the idea at phone size without covering faces.
++Historical win rates and old winners are optional comparisons only, never fixed creative-role or expression rules.
+ {AUDIENCE_EVIDENCE}
+ {WORDS_RULES}
+-{CRAFT_BLOCK}
+-Frames: real moments only, where the named person is clearly visible and their REAL expression fits - never plan to
+-edit an expression. Titles at most 70 characters. No defendant names; censor profanity. why_click: honest, per angle.
++Titles at most 70 characters. No defendant names; censor displayed profanity. Explain each hypothesis honestly.
+ {TITLE_LEAD}"""
+     if not concepts:
+         prompt = prompt.split("Then write ", 1)[0].replace(
+@@ -362,9 +296,18 @@
+     expected = out / ("concepts.json" if concepts else "CASE_FILE.md")
+     if res.returncode or not expected.is_file():
+         raise SystemExit(f"case file failed (exit {res.returncode}), expected {expected.name} - see {out / 'casefile_run.log'}")
+-    if concepts:
+-        if notes := validate_new_concepts(json.loads(expected.read_text(encoding="utf-8")), Path(info["transcript"])):
+-            print(f"concepts accepted; unusual treatments recorded (advice only): {json.dumps(notes, ensure_ascii=False)}")
++    if concepts:
++        proposed = json.loads(expected.read_text(encoding="utf-8"))
++        if not model_vision_enabled():
++            proposed["frame_selection_status"] = "pending_manual_selection"
++            # A refused proposal remains explicitly pending on disk; resume
++            # must not reinterpret invented frames as a selected image plan.
++            expected.write_text(json.dumps(proposed, indent=1, ensure_ascii=False), encoding="utf-8")
++        if notes := validate_new_concepts(proposed, Path(info["transcript"])):
++            print(f"concepts accepted; unusual treatments recorded (advice only): {json.dumps(notes, ensure_ascii=False)}")
++        expected.write_text(json.dumps(proposed, indent=1, ensure_ascii=False), encoding="utf-8")
++        if proposed.get("frame_selection_status") == "pending_manual_selection":
++            print("Text concepts prepared; frame selection, likeness and taste remain pending manual review.")
+     print(res.stdout[-2000:])
+ 
+ 
+@@ -478,11 +421,11 @@
+     b = c["B"]
+     pic_b = ("two panels: the defendant as they walked in, then " + (b.get("after_detail") or "the consequence")
+              if b.get("after_frame") else "the defendant alone, big, in a courtroom")
+-    a_words = (f"{LQ}{c['A']['words']}{RQ}" if is_boyd_question(c["A"]) and c["A"].get("quote")
++    a_words = (f"{LQ}{c['A']['words']}{RQ}" if is_boyd_question(c["A"]) and c["A"].get("quote")
+                else c["A"]["words"])   # a scroller sees the quotation marks on Boyd's question
+     return {"A": {"title": c["A"]["title"], "thumbnail_words": a_words,
+                   "picture": c["A"].get("composition") or "the defendant and the judge side by side"},
+-            "B": {"title": b["title"], "thumbnail_words": f"{b['left_label']} {b['right_label']}", "picture": b.get("composition") or pic_b},
++            "B": {"title": b["title"], "thumbnail_words": b.get("words") or f"{b['left_label']} {b['right_label']}", "picture": b.get("composition") or pic_b},
+             "C": {"title": c["C"]["title"], "thumbnail_words": c["C"]["words"],
+                   "picture": c["C"].get("composition") or "close-up of the defendant, the courtroom behind in black and white, words in a red box"}}
+ 
+@@ -501,7 +444,9 @@
+     hay = " " + " ".join(transcript_words) + " "
+     bad = {}
+     for k in "ABC":
+-        texts = [str(c[k].get(x) or "") for x in ("title", "words", "left_label", "right_label")]
++        texts = [str(c[k].get(x) or "") for x in ("title", "words", "left_label", "right_label")]
++        if c[k].get("quote") and c[k].get("words"):
++            texts.append(f'{LQ}{c[k]["words"]}{RQ}')
+         miss = [q for t in texts for q in _QUOTE.findall(t) if " " + " ".join(_norm_words(q)) + " " not in hay]
+         if miss:
+             bad[k] = miss
+@@ -513,12 +458,12 @@
+     return str((concept or {}).get("bet") or "").strip().lower() == BOYD_QUESTION
+ 
+ 
+-def word_cap(slot: str, concept: dict | None = None) -> int:
+-    """The most thumbnail words a phone can read for this slot: MAX_WORDS, except a slot A planned as Boyd's
++def word_cap(slot: str, concept: dict | None = None) -> int:
++    """The most thumbnail words a phone can read for this slot: MAX_WORDS, except a concept planned as Boyd's
+     question, which may run to MAX_QUESTION_WORDS (her whole question, e.g. 9 words, beats a clipped one)."""
+-    if slot == "A" and is_boyd_question(concept or {}):
+-        return MAX_QUESTION_WORDS
+-    return MAX_WORDS[slot]
++    if is_boyd_question(concept or {}):
++        return MAX_QUESTION_WORDS
++    return MAX_WORDS.get(slot, MAX_LABEL_WORDS)
+ 
+ 
+ def _strip_wrapping_quotes(text: str) -> tuple[str, bool]:
+@@ -597,12 +542,16 @@
+     return issues
+ 
+ 
+-def b_has_no_clash(c: dict) -> bool:
++def b_has_no_clash(c: dict) -> bool:
+     """A new plan's B whose writer explicitly declared that the hearing has no real clash (clash_seen starts with NONE).
+     That declaration is the only thing that holds B: a B with no clash_seen, or a blank one, is a normal concept (the
+     2026-10-12 creative-restrictions repair; a clash is still never invented, so a declared NONE stays held)."""
+-    b = c.get("B") or {}
+-    return str(b.get("clash_seen") or "").strip().upper().startswith(NO_CLASH)
++    return unsupported_clash(c.get("B") or {})
++
++
++def unsupported_clash(concept: dict) -> bool:
++    """An explicitly chosen clash cannot be sold when its evidence says NONE."""
++    return str(concept.get("clash_seen") or "").strip().upper().startswith(NO_CLASH)
+ 
+ 
+ def picture_holds(c: dict) -> dict:
+@@ -611,7 +560,7 @@
+     calm and a slot that repeats an earlier slot's picture. Legacy plans carry none of these keys.
+     Faces are listed biggest first: a calm main face is not rescued by a reacting inset (insets won 1 of 12 in
+     Nathan's ratings); with two faces at equal size one reacting face carries it (Boyd calling the lie)."""
+-    no_clash = ["B"] if b_has_no_clash(c) else []
++    no_clash = [k for k in "ABC" if unsupported_clash(c.get(k) or {})]
+ 
+     def calm(f) -> bool:
+         return isinstance(f, dict) and str(f.get("expression") or "").strip().lower() == "calm"
+@@ -679,11 +628,13 @@
+     saved = c.get("stranger_check") or {}
+     scores = {k: v for k, v in (saved.get("scores") or {}).items() if v.get("sha") == shas.get(k)}
+     todo = [k for k in "ABC" if k not in scores]
+-    if todo:
++    judges = critics if critics is not None else _critics({**STRANGER_SCHEMA,
++        "properties": {k: STRANGER_SCHEMA["properties"][k] for k in todo}, "required": todo}) if todo else []
++    if todo and judges:
+         schema = {**STRANGER_SCHEMA, "properties": {k: STRANGER_SCHEMA["properties"][k] for k in todo},
+                   "required": todo}
+         answered = {k: set() for k in todo}
+-        for name, ask in (critics if critics is not None else _critics(schema)):
++        for name, ask in judges:
+             for view in ("with title", "thumbnail alone"):
+                 shown = {k: (options[k] if view == "with title" else
+                              {kk: vv for kk, vv in options[k].items() if kk != "title"}) for k in todo}
+@@ -712,8 +663,9 @@
+     too_long = [k for k in "ABC" if len(options[k]["title"]) > MAX_TITLE]
+     # Words a phone can read: the birthday A "JUDGE CATCHES HER COCAINE DRUG TEST TRICK" (7 words) rendered as one
+     # small line, unreadable at feed size (2026-10-01). Legibility only - what the words say stays free.
+-    too_wordy = [k for k in "ABC" if (max(len(str(c["B"].get(x) or "").split()) for x in ("left_label", "right_label"))
+-                                      > MAX_LABEL_WORDS if k == "B" else len(str(c[k]["words"]).split()) > word_cap(k, c[k]))]
++    too_wordy = [k for k in "ABC" if (max(len(str(c["B"].get(x) or "").split()) for x in ("left_label", "right_label"))
++                                      > MAX_LABEL_WORDS if k == "B" and not c[k].get("words")
++                                      else len(str(c[k]["words"]).split()) > word_cap(k, c[k]))]
+     holds = picture_holds(c)
+     # Nathan's verdict outranks the critic: a slot he rejected fails until its words change (2026-10-01, robbery C
+     # "ROBBED DRUG DEALERS. JUDGE GAVE THEM $0" passed the critic at 7: "C is kinda weak it doesn't make sense")
+@@ -736,7 +688,9 @@
+     # (Nathan 2026-10-12 creative-restrictions repair); the same lists also stay at the top level for older readers.
+     res = {"min": lp.CLICK_MIN, "scores": scores, "judge_first": judge_first, "too_long": too_long, "too_wordy": too_wordy, "owner_rejected": owner,
+            "unsaid_quotes": unsaid, "boyd_question": boyd_q, "quote_check_ran": quote_check, **holds,
+-           "advisory_low": [k for k in "ABC" if scores[k]["score"] < lp.CLICK_MIN],
++           "advisory_status": "not_requested" if todo and not judges else "reviewed",
++           "source_validation": "structural_only; source claims require verification",
++           "advisory_low": [k for k in "ABC" if k in scores and scores[k]["score"] < lp.CLICK_MIN],
+            "advisory": {"judge_first": judge_first, "all_calm": holds["all_calm"], "same_picture": holds["same_picture"],
+                         **treatment_notes(c)},
+            "failed": [k for k in "ABC" if k in too_long or k in too_wordy or k in owner or k in unsaid or k in boyd_q
+@@ -749,7 +703,9 @@
+ def _critics(schema: dict = STRANGER_SCHEMA) -> list:
+     from boydclips.config import load_config
+     from boydclips.llm import build_backend
+-    cfg = load_config()
++    cfg = load_config()
++    if cfg.get("packaging.thumbnail.advisory_critics", False) is not True:
++        return []
+     be = build_backend(cfg)
+     critics = [("claude", lambda prompt, opts: be.complete(
+         prompt, json.dumps(opts, ensure_ascii=False, indent=1), schema, "package_stranger_check"))]
+@@ -764,8 +720,9 @@
+     out = _package_dir(review)
+     c_now = json.loads((out / "concepts.json").read_text(encoding="utf-8"))
+     notes = advisory_notes(res)
+-    why = NL.join(f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
+-                  f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}"
++    why = NL.join((f"  {k}: the stranger thought it was \"{res['scores'][k]['about']}\" and scored it "
++                  f"{res['scores'][k]['score']}/10 - {res['scores'][k]['reason']}"
++                  if k in res.get("scores", {}) else f"  {k}: local validation or explicit rejection requires correction")
+                   + (f" | the title is {len(_options(json.loads((out / 'concepts.json').read_text(encoding='utf-8')))[k]['title'])}"
+                      f" characters, over {MAX_TITLE}: shorten ONLY the title, keep the words"
+                      if k in res.get("too_long", []) else "")
+@@ -786,7 +743,7 @@
+ and the frame only if the new words need a different real moment ({FRAME}) or the problem is the picture or a calm
+ face; then update that slot's picture and faces too (a new burst sheet under {out / 'frames_seen'}). Keep each slot's angle and every other
+ key as it is, including "stranger_check" and "feed_notes". Do NOT generate images, edit code or post anything.
+-Keep each slot's bet as planned (for example A Boyd's question, B the clash, C the fact). The words (with the title) must
++Preserve an explicitly planned bet during this bounded correction; do not assign roles by A/B/C label. The words (with the title) must
+ tell a stranger what is at stake AND make them need the answer, over viral crime videos - never fall back to a plain label
+ of the charge or sentence. A slot planned as Boyd's question stays her own question: a contiguous run of her real words,
+ in quotation marks, ending with "?", bet "{BOYD_QUESTION}", speaker "boyd", quote true; if it was held for the words, pick
+@@ -834,14 +791,15 @@
+         res = check()
+     notes = advisory_notes(res)
+     for k in "ABC":
+-        s = res["scores"][k]
+-        print(f"stranger {k}: {s['score']}/10 {'HELD' if k in res['failed'] else 'ok'} - thinks: {s['about']}")
++        s = res["scores"].get(k)
++        print((f"stranger {k}: {s['score']}/10 {'HELD' if k in res['failed'] else 'ok'} - thinks: {s['about']}" if s else
++               f"{k}: {'HELD' if k in res['failed'] else 'local text checks completed'}; advisory critic not requested"))
+         for note in notes.get(k, []):
+             print(f"  advice {k}: {note}")
+     return res
+ 
+ 
+-def validate_new_concepts(c: dict, transcript: Path | None = None) -> dict:
++def validate_new_concepts(c: dict, transcript: Path | None = None) -> dict:
+     """New work must contain its reasoning; legacy input remains readable elsewhere. A slot marked as Boyd's question
+     (bet boyd_question) is checked word for word against the hearing's transcript when given. Accuracy and real frames
+     are hard: support evidence, a composition, any face's existing burst sheet, a producer selection. Which slot sells
+@@ -849,8 +807,12 @@
+     values are recorded, not refused. Returns the advisory notes (treatment_notes), {} when there are none."""
+     from feed_check import support_issue
+     tokens = None
+-    if transcript and Path(transcript).is_file():
+-        tokens = _spoken_tokens(json.loads(Path(transcript).read_text(encoding="utf-8")).get("words", []))
++    if transcript and Path(transcript).is_file():
++        tokens = _spoken_tokens(json.loads(Path(transcript).read_text(encoding="utf-8")).get("words", []))
++    pending_frames = c.get("frame_selection_status") == "pending_manual_selection"
++    c["evidence_validation"] = {"status": "structural_only", "support_contents_verified": False,
++                                "quote_check": "transcript_checked" if tokens is not None else "not_run",
++                                "visual_review": "pending_manual_selection" if pending_frames else "unverified"}
+     for slot in "ABC":
+         concept = c.get(slot) or {}
+         if issue := support_issue(concept):
+@@ -860,9 +822,15 @@
+         if is_boyd_question(concept):
+             if issues := boyd_question_issues(concept, tokens):
+                 raise ValueError(f"new concept {slot}: " + "; ".join(issues))
+-        if slot == "B" and b_has_no_clash(c):
++        if unsupported_clash(concept):
+             continue   # declared no clash: held, never generated, so no picture plan needed
+-        faces = concept.get("faces")
++        faces = concept.get("faces")
++        if pending_frames:
++            if faces or any(concept.get(k) for k in ("defendant_frame", "boyd_frame", "before_frame", "after_frame",
++                                                     "frame", "defendant_look", "boyd_look", "look", "after_detail")):
++                raise ValueError(f"new concept {slot}: frame selection is pending; do not invent frames or expressions")
++            if any(row.get("kind") != "spoken" for row in concept["support"]):
++                raise ValueError(f"new concept {slot}: text-only proposals cannot claim new visual/audio inspection")
+         if faces is None:
+             continue   # an object-led or wide picture may show no face
+         if not isinstance(faces, list):
+@@ -870,9 +838,18 @@
+         for face in faces:
+             if not isinstance(face, dict) or not isinstance(face.get("expression"), str) or not face["expression"].strip():
+                 raise ValueError(f"new concept {slot}: each face needs an expression (any plain word for what it shows)")
+-            if not Path(str(face.get("burst") or "")).is_file():
++            if not Path(str(face.get("burst") or "")).is_file():
+                 raise ValueError(f"new concept {slot}: the burst sheet for {face.get('who')} does not exist "
+-                                 f"({face.get('burst')}) - compare real frames before choosing one")
++                                 f"({face.get('burst')}) - compare real frames before choosing one")
++            burst = Path(face["burst"])
++            try:
++                from PIL import Image
++                if burst.suffix.lower() not in (".jpg", ".jpeg", ".png", ".webp"):
++                    raise ValueError("not an image extension")
++                with Image.open(burst) as image:
++                    image.load()
++            except (OSError, ValueError) as exc:
++                raise ValueError(f"new concept {slot}: burst sheet is not a decodable image ({burst})") from exc
+     if producer_choice(c) is None:
+         raise ValueError("new concepts need an explicit producer selection and alternative rationale")
+     return treatment_notes(c)
+@@ -885,8 +862,8 @@
+         return None
+     if not isinstance(choice, dict) or choice.get("slot") not in ("A", "B", "C"):
+         raise ValueError("producer_selection needs an explicit A, B or C slot")
+-    if choice["slot"] == "B" and b_has_no_clash(c):
+-        raise ValueError("producer_selection cannot be B: B is held because the hearing has no real clash")
++    if unsupported_clash(c.get(choice["slot"]) or {}):
++        raise ValueError(f"producer_selection cannot be {choice['slot']}: {choice['slot']} is held because the hearing has no real clash")
+     for key in ("reason", "strongest_alternative", "why_not_alternative"):
+         if not isinstance(choice.get(key), str) or not choice[key].strip():
+             raise ValueError(f"producer_selection is missing {key}")
+@@ -910,13 +887,24 @@
+         print("Legacy package: existing/default headline retained; no producer selection recorded.")
+ 
+ 
+-def prepare(review: Path) -> dict:
++def prepare(review: Path) -> dict:
+     info, out = _load(review), _package_dir(review)
+-    c = _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review)
++    c = _guard(json.loads((out / "concepts.json").read_text(encoding="utf-8")), review)
++    if c.get("frame_selection_status") == "pending_manual_selection":
++        validate_new_concepts(c, Path(info["transcript"]) if info.get("transcript") else None)
++        plan = {"concepts": c, "frames": {}, "section": info["section"], "slots": slots(c),
++                "recommended_slot": producer_choice(c), "selection_status": "pending_manual_selection",
++                "generation_status": "generation_pending",
++                "reason": "Text proposals are ready; human selection of real frames, likeness and taste remain pending."}
++        (out / "PLAN.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
++        (out / "PENDING.json").write_text(json.dumps(plan, indent=1), encoding="utf-8")
++        print(plan["reason"])
++        return plan
+     fdir = out / "frames"
+     fdir.mkdir(exist_ok=True)
+-    specs = {"A_defendant": c["A"]["defendant_frame"], "A_boyd": c["A"]["boyd_frame"],
+-             "B_before": c["B"]["before_frame"], "B_after": c["B"].get("after_frame"), "C": c["C"]["frame"]}
++    specs = {"A_defendant": c["A"].get("defendant_frame"), "A_boyd": c["A"].get("boyd_frame"),
++             "B_before": c["B"].get("before_frame"), "B_after": c["B"].get("after_frame"),
++             **{k: c[k].get("frame") for k in "ABC"}}
+     frames = {k: str(_frame(info["section"], info["offset"], v, fdir / f"{k}.png", info.get("video", "")))
+               for k, v in specs.items() if v}
+     chosen = producer_choice(c)
+@@ -958,8 +946,27 @@
+         "never place her in the courtroom. " + FACE_BRIEF)
+ 
+ 
+-def _briefs(c: dict, frames: dict) -> dict:
+-    who = f"The defendant is: {c['defendant']}. Never put counsel, deputies or anyone else in their place."
++def _briefs(c: dict, frames: dict) -> dict:
++    who = f"The defendant is: {c['defendant']}. Never put counsel, deputies or anyone else in their place."
++    if all(str(c[k].get("composition") or "").strip() for k in "ABC"):
++        # New proposals use their own composition. Historical field names are
++        # input storage only, never mandatory creative roles or subjects.
++        source_keys = {"A": ("A", "A_defendant", "A_boyd"), "B": ("B", "B_before", "B_after"), "C": ("C",)}
++        briefs = {}
++        for slot in "ABC":
++            raw = slots(c)[slot]["thumb_text"]
++            text = f"{LQ}{raw}{RQ}" if c[slot].get("quote") else raw
++            inputs = [frames[k] for k in source_keys[slot] if frames.get(k)]
++            brief = (f"{HEAD}{NL}{who}{NL}COMPOSITION: {c[slot]['composition']}{NL}"
++                     "Recognizable channel type: bold condensed, high contrast, readable on a phone. "
++                     "Natural courtroom colour. Fit the text without covering faces. "
++                     f"Exact text, no additional words: {text}.{NL}{KEEP}{NL}"
++                     f"VIEWER PROMISE: {c[slot].get('viewer_promise', '')}{NL}"
++                     f"Supporting hearing evidence: {json.dumps(c[slot].get('support') or [], ensure_ascii=False)}. "
++                     "Communicate this idea through the supplied real frames and exact approved text. "
++                     "Evidence describes what happened; it does not authorize inventing a visible event.")
++            briefs[slot] = (inputs, brief, text)
++        return briefs
+     a = c["A"]
+     words, hi = a["words"], a.get("highlight") or a["words"].split()[-1]
+     white = words[: len(words) - len(hi)].strip()
+@@ -1025,7 +1032,7 @@
+     """FACECHECK.jpg: each generated image next to the real frames it came from, for the
+     identity check (a generated face must still be that person)."""
+     from PIL import Image
+-    src = {"A": ["A_defendant", "A_boyd"], "B": ["B_before", "B_after"], "C": ["C"]}
++    src = {"A": ["A", "A_defendant", "A_boyd"], "B": ["B", "B_before", "B_after"], "C": ["C"]}
+     rows = []
+     for k in "ABC":
+         if not (out / f"{k}.jpg").is_file():
+@@ -1074,14 +1081,27 @@
+                     encoding="utf-8")
+ 
+ 
+-def generate(review: Path, only: list[str]) -> None:
+-    from boydclips import cover_gen
+-    out = _package_dir(review)
+-    # Cold-reader advice and objective checks precede spending. Scores never trigger a remake.
+-    want = only or list("ABC")
+-    if any(k not in ("A", "B", "C") for k in want):
+-        raise ValueError("--only accepts A, B and/or C")
+-    vetted = vet(review, "".join(want))
++def generate(review: Path, only: list[str], *, runner=None) -> dict | None:
++    from boydclips import cover_gen
++    from boydclips.image_gen import generation_route_blocker
++    out = _package_dir(review)
++    want = only or list("ABC")
++    if any(k not in ("A", "B", "C") for k in want):
++        raise ValueError("--only accepts A, B and/or C")
++    runner = runner or cover_gen.make_runner(cover_gen.configured_settings())
++    if reason := generation_route_blocker(runner):
++        # Do not pay for critics or choose frames for an unavailable image route.
++        # Existing art and its metadata remain untouched.
++        out.mkdir(parents=True, exist_ok=True)
++        pending = {"generation_status": "generation_pending", "reason": reason,
++                   "requested_slots": want, "images_generated_total": 0,
++                   "plan_path": str(out / "PLAN.json"), "concepts_path": str(out / "concepts.json"),
++                   "review_status": "manual_review_required"}
++        (out / "PENDING.json").write_text(json.dumps(pending, indent=1), encoding="utf-8")
++        print(reason)
++        return pending
++    # Objective checks and optional cold-reader advice precede authorized generation.
++    vetted = vet(review, "".join(want))
+     held = [k for k in vetted["failed"] if k in want]
+     # a held slot no longer stops the others (2026-10-04: one held A blocked B and C that passed)
+     if held:
+@@ -1090,27 +1110,42 @@
+     only = [k for k in want if k not in held]
+     if not only:
+         raise SystemExit(f"HELD {', '.join(held)}: nothing passed the stranger test")
+-    plan = prepare(review)
+-    runner = cover_gen.make_runner(cover_gen.configured_settings())
+-    sources = {"A": ["A_defendant", "A_boyd"], "B": ["B_before", "B_after"], "C": ["C"]}
++    plan = prepare(review)
++    if plan.get("generation_status") == "generation_pending":
++        return plan
++    sources = {"A": ["A", "A_defendant", "A_boyd"], "B": ["B", "B_before", "B_after"], "C": ["C"]}
+     gate_log = out / "FACE_GATE.json"
+-    gates = json.loads(gate_log.read_text(encoding="utf-8")) if gate_log.is_file() else {}
++    gates = json.loads(gate_log.read_text(encoding="utf-8")) if gate_log.is_file() else {}
++    pending_candidates = {}
++    promoted = []
+     for slot, (inputs, brief, text) in _briefs(plan["concepts"], plan["frames"]).items():
+         if only and slot not in only:
+             continue
+         # every real face checked against its real frame; a failed image is made again, then held (face_gate)
+-        for attempt in range(1, FACE_TRIES + 1):
++        for attempt in range(1, FACE_TRIES + 1):
++            trial_number = len(gates.get(slot, [])) + 1
++            while (out / f"{slot}.try{trial_number}.jpg").exists():
++                trial_number += 1
+             job = cover_gen.Job(step="A_base", kind="composite", orientation="landscape", brief=brief, text=text,
+                                 inputs=[("style_ref" if Path(p) == WINNER else "source_frame", Path(p)) for p in inputs],
+                                 out_name=f"{slot}.png")
+-            res = runner.generate(job, out / "work" / f"{slot}_{attempt}")
+-            trial = out / f"{slot}.try{attempt}.jpg"
++            res = runner.generate(job, out / "work" / f"{slot}_{trial_number}")
++            trial = out / f"{slot}.try{trial_number}.jpg"
+             cover_gen.normalize(Path(res["file"]), trial, cover_gen.LANDSCAPE)
+-            verdict = face_gate.check(trial, [Path(plan["frames"][f]) for f in sources[slot] if plan["frames"].get(f)])
+-            gates.setdefault(slot, []).append({"attempt": attempt, "file": trial.name, **verdict})
++            from boydclips.llm import model_vision_enabled
++            review_face = face_gate.check if model_vision_enabled() else face_gate.local_review
++            verdict = review_face(trial, [Path(plan["frames"][f]) for f in sources[slot] if plan["frames"].get(f)])
++            gates.setdefault(slot, []).append({"attempt": attempt, "file": trial.name, **verdict})
+             gate_log.write_text(json.dumps(gates, indent=1, ensure_ascii=False), encoding="utf-8")
+-            if verdict["ok"]:
+-                trial.replace(out / f"{slot}.jpg")
++            if verdict.get("ok") is None:
++                pending_candidates[slot] = {"file_path": str(trial.resolve()), "sha256": cover_gen.sha256(trial),
++                                            "face_review": verdict, "title": plan["slots"][slot]["title"],
++                                            "thumb_text": text, "review_status": "manual_review_required"}
++                print(f"{slot}: candidate preserved at {trial}; likeness and taste require manual review.")
++                break
++            if verdict["ok"]:
++                trial.replace(out / f"{slot}.jpg")
++                promoted.append(slot)
+                 # light grain after the face check (Nathan 2026-10-05: "i only like the lightest level")
+                 sys.path.insert(0, str(ROOT / "tools"))
+                 from realify import realify
+@@ -1122,12 +1157,18 @@
+                 print(slot, "->", out / f"{slot}.jpg", f"faces real (try {attempt})")
+                 break
+             print(f"{slot} try {attempt}: face not natural - {verdict['why']}")
+-        else:
+-            (out / f"{slot}.jpg").unlink(missing_ok=True)
+-            print(f"HELD {slot}: no try kept real, natural faces ({FACE_TRIES} images) - see {gate_log}")
+-    _write_held(out, vetted, want)
+-    _write_selected_title(out, plan["concepts"])
+-    (out / "TITLES.json").write_text(json.dumps(plan["slots"], indent=1), encoding="utf-8")
++        else:
++            print(f"HELD {slot}: no try kept real, natural faces ({FACE_TRIES} images) - see {gate_log}")
++    _write_held(out, vetted, [k for k in want if k not in pending_candidates])
++    if promoted:
++        _write_selected_title(out, plan["concepts"])
++        (out / "TITLES.json").write_text(json.dumps(plan["slots"], indent=1), encoding="utf-8")
++    if pending_candidates:
++        pending = {"generation_status": "generated_review_pending", "candidates": pending_candidates,
++                   "titles": plan["slots"], "review_status": "manual_review_required",
++                   "reason": "Generated candidates are preserved. No likeness or taste pass; no automatic retry."}
++        (out / "PENDING.json").write_text(json.dumps(pending, indent=1, ensure_ascii=False), encoding="utf-8")
++        return pending
+     _facecheck(out, plan)
+     # Review the actual pixels. A cold feed reaction is followed by an informed
+     # comparison with the intended promise; both advise, neither spends again.
+@@ -1157,7 +1198,7 @@
+         return _main_locked(a, review)
+ 
+ 
+-def _main_locked(a, review):
++def _main_locked(a, review):
+     if a.step == "casefile":
+         casefile(review)
+     elif a.step == "prepare":
+@@ -1166,7 +1207,9 @@
+         if not a.approve:
+             print("generate spends image credits: pass --approve (Nathan's OK)")
+             return 2
+-        generate(review, [x.strip().upper() for x in a.only.split(",") if x.strip()])
++        result = generate(review, [x.strip().upper() for x in a.only.split(",") if x.strip()])
++        if isinstance(result, dict) and result.get("generation_status") in ("generation_pending", "generated_review_pending"):
++            return 3
+     return 0
+ 
+ 
+--- backups\generation-anchoring-20261014-workflow\tests__test_image_gen.py
++++ tests\test_image_gen.py
+@@ -102,10 +102,12 @@
+     assert all(not f["cut_by_frame"] for f in fi["faces"])
+ 
+ 
+-def test_usage_limit_is_reported_as_such(tmp_path, monkeypatch):
++def test_usage_limit_is_reported_as_such(tmp_path, monkeypatch):
+     """A refused session must surface the platform's reason and retry time,
+     not a generic 'no output' error."""
+-    log_text = ("prompt echoed..." + chr(10) + "ERROR: You've hit your usage limit. Upgrade to Pro, "
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # mocked legacy transport control only
++    log_text = ("prompt echoed..." + chr(10) + "ERROR: You've hit your usage limit. Upgrade to Pro, "
+                 "visit usage or try again at 7:48 PM." + chr(10))
+ 
+     def fake_run(cmd, **kw):
+@@ -119,7 +121,9 @@
+     assert "7:48 PM" in str(ei.value)
+ 
+ 
+-def test_run_codex_passes_the_schema_and_attachments(tmp_path, monkeypatch):
++def test_run_codex_passes_the_schema_and_attachments(tmp_path, monkeypatch):
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # mocked legacy transport control only
+     seen = {}
+ 
+     def fake_run(cmd, **kw):
+@@ -134,4 +138,17 @@
+     cmd = seen["cmd"]
+     assert data["file"] == "x.png"
+     assert cmd[cmd.index("--output-schema") + 1] == str(tmp_path / "s.json")
+-    assert cmd[cmd.index("-m") + 1] == "m1" and str(tmp_path / "w" / "frame.png") in cmd
++    assert cmd[cmd.index("-m") + 1] == "m1" and str(tmp_path / "w" / "frame.png") in cmd
++
++
++@pytest.mark.parametrize("attachments", [[], [("missing", Path("missing-reference.png"))]])
++def test_disabled_codex_generation_stops_before_staging_or_transport(tmp_path, monkeypatch, attachments):
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    def forbidden(*args, **kwargs):
++        pytest.fail("disabled outer image model reached staging or transport")
++    monkeypatch.setattr(IG, "_stage_image", forbidden)
++    monkeypatch.setattr(IG.subprocess, "run", forbidden)
++    with pytest.raises(llm.ModelVisionDisabledError, match="outer Codex image interpretation is disabled"):
++        IG.run_codex("generation requested", attachments, tmp_path / "work", {}, tmp_path / "schema.json")
++    assert not (tmp_path / "work").exists()
+--- backups\generation-anchoring-20261014-workflow\tests__test_cover_gen.py
++++ tests\test_cover_gen.py
+@@ -42,8 +42,15 @@
+     return {"ok": True, "gates": [{"gate": "stub", "ok": True, "detail": "test"}]}
+ 
+ 
+-def qc_flags(step, final, ctx, s):
+-    return {"ok": False, "gates": [{"gate": "identity_boyd", "ok": False, "detail": "test flag"}]}
++def qc_flags(step, final, ctx, s):
++    return {"ok": False, "gates": [{"gate": "identity_boyd", "ok": False, "detail": "test flag"}]}
++
++
++@pytest.fixture(autouse=True)
++def legacy_fake_face_review_control(monkeypatch):
++    """Legacy fake-review tests opt in locally; disabled-policy controls override this."""
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)
+ 
+ 
+ @pytest.fixture
+@@ -368,7 +375,9 @@
+         cover_gen.verify_review(vertical["visual_review"], current)
+ 
+ 
+-def test_codex_runner_uses_its_own_model_key_and_runs_package_case_jobs(tmp_path, monkeypatch):
++def test_codex_runner_uses_its_own_model_key_and_runs_package_case_jobs(tmp_path, monkeypatch):
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # fake run_codex, never a live transport
+     """tools/package_case.py sends landscape A/B/C jobs straight to this runner."""
+     s = settings()
+     brain = str(load_config().require("analysis.model"))
+@@ -508,7 +517,7 @@
+     assert any(g["gate"] == "faces_natural" and g["ok"] for g in rec["qc"]["gates"])
+ 
+ 
+-def test_a_cover_face_that_stays_uncanny_is_kept_only_as_failed_qc(tmp_path, frames, monkeypatch):
++def test_a_cover_face_that_stays_uncanny_is_kept_only_as_failed_qc(tmp_path, frames, monkeypatch):
+     from boydclips import face_gate
+     monkeypatch.setattr(face_gate, "check", lambda generated, sources, backend=None:
+                         {"ok": False, "faces": [], "why": "Judge Boyd: airbrushed"})
+@@ -516,4 +525,105 @@
+     summary = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=1, qc=qc_ok, s=settings())
+     assert summary["images_generated_total"] == 1                       # never past the approval
+     rec = json.loads((manifest.parent / "thumbs" / "receipts" / "cover.json").read_text(encoding="utf-8"))
+-    assert rec["qc"]["ok"] is False and any(g["gate"] == "faces_natural" and not g["ok"] for g in rec["qc"]["gates"])
++    assert rec["qc"]["ok"] is False and any(g["gate"] == "faces_natural" and not g["ok"] for g in rec["qc"]["gates"])
++
++
++def test_paid_cover_preflight_preserves_pending_and_art_without_calling_runner(tmp_path, frames, monkeypatch):
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    manifest = make_bundle(tmp_path)
++    pending = manifest.parent / "thumbs/PENDING.json"
++    prior_pending, prior_manifest = pending.read_bytes(), manifest.read_bytes()
++    accepted = manifest.parent / "short_cover.jpg"
++    accepted.write_bytes(b"accepted art must remain unchanged")
++    runner = cover_gen.CodexRunner(settings())
++    monkeypatch.setattr(runner, "generate", lambda *a: pytest.fail("preflight called paid image runner"))
++    with pytest.raises(cover_gen.CoverGenError, match="Generation route pending"):
++        cover_gen.approve_and_generate(manifest, runner, max_images=3, qc=qc_ok, s=settings())
++    assert pending.read_bytes() == prior_pending and manifest.read_bytes() == prior_manifest
++    assert accepted.read_bytes() == b"accepted art must remain unchanged"
++    route = json.loads((pending.parent / "GENERATION_ROUTE_PENDING.json").read_text())
++    assert route["images_generated_total"] == 0 and "native image-tool handoff" in route["reason"]
++    assert not (pending.parent / "generation_log.json").exists()
++
++
++def test_unknown_face_review_keeps_one_safe_candidate_and_receipt_without_retry(tmp_path, frames, monkeypatch):
++    from boydclips import face_gate, llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    manifest = make_bundle(tmp_path)
++    runner = cover_gen.FakeRunner()
++    monkeypatch.setattr(face_gate, "check", lambda *a, **k: pytest.fail("disabled generation called vision face review"))
++    monkeypatch.setattr(face_gate, "face_sharpness", lambda *a: [500])
++    summary = cover_gen.approve_and_generate(manifest, runner, max_images=3, qc=qc_ok, s=settings())
++    assert len(runner.calls) == 1 and summary["images_generated_total"] == 1
++    receipt = json.loads(Path(summary["receipts"]["cover"]).read_text())
++    assert receipt["review_status"] == "manual_review_required" and receipt["qc"]["ok"] is False
++    assert any(g["gate"] == "faces_natural" and g["ok"] is None for g in receipt["qc"]["gates"])
++    short = json.loads(manifest.read_text())["outputs"]["short"]
++    assert Path(short["vertical_thumbnail"]["file_path"]).is_file()
++    with pytest.raises(readiness.ReadinessError, match="visual review"):
++        readiness._require_cover_review(short)
++
++
++def test_new_safe_candidate_does_not_replace_existing_art_or_receipt(tmp_path, frames, monkeypatch):
++    from boydclips import face_gate, llm
++    manifest = make_bundle(tmp_path)
++    first = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=1, qc=qc_ok, s=settings())
++    first_receipt = Path(first["receipts"]["cover"])
++    first_bytes = first_receipt.read_bytes()
++    record = json.loads(first_bytes)
++    bundle = json.loads(manifest.read_text())
++    bundle["outputs"]["short_cover"] = dict(bundle["outputs"]["short"]["vertical_thumbnail"])
++    manifest.write_text(json.dumps(bundle))
++    cover_gen.record_review(manifest)
++    approved = json.loads(manifest.read_text())["outputs"]
++    preserved = {p: p.read_bytes() for p in (Path(record["output"]["path"]), Path(record["native"]["path"]))}
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    monkeypatch.setattr(face_gate, "check", lambda *a, **k: {
++        "ok": None, "status": "manual_review_required", "faces": [], "why": "manual look needed"})
++    second = cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=3, qc=qc_ok, s=settings())
++    assert Path(second["receipts"]["cover"]) != first_receipt
++    assert first_receipt.read_bytes() == first_bytes
++    assert all(p.read_bytes() == content for p, content in preserved.items())
++    assert json.loads(Path(second["receipts"]["cover"]).read_text())["review_status"] == "manual_review_required"
++    outputs = json.loads(manifest.read_text())["outputs"]
++    assert outputs["short"]["vertical_thumbnail"] == approved["short"]["vertical_thumbnail"]
++    assert outputs["short_cover"] == approved["short_cover"]
++    candidate = outputs["short"]["vertical_thumbnail_candidate"]
++    assert candidate["visual_review"] is None and candidate["short_sha256"] == approved["short"]["vertical_thumbnail"]["short_sha256"]
++    assert cover_gen.status(manifest)["candidate"]["file_path"] == candidate["file_path"]
++    before_review = manifest.read_bytes()
++    with pytest.raises(cover_gen.CoverGenError, match="accept-qc-failures"):
++        cover_gen.record_review(manifest)
++    assert manifest.read_bytes() == before_review
++    cover_gen.record_review(manifest, accept_qc_failures=True)
++    promoted = json.loads(manifest.read_text())["outputs"]
++    assert promoted["short"]["vertical_thumbnail"]["file_path"] == candidate["file_path"]
++    assert promoted["short"]["vertical_thumbnail"]["visual_review"]["sha256"] == candidate["sha256"]
++    assert "vertical_thumbnail_candidate" not in promoted["short"] and "short_cover_candidate" not in promoted
++    readiness._require_cover_review(promoted["short"])
++
++
++@pytest.mark.parametrize("changed", ["candidate", "source", "short"])
++def test_changed_candidate_or_source_cannot_replace_accepted_binding(tmp_path, frames, monkeypatch, changed):
++    from boydclips import llm
++    manifest = make_bundle(tmp_path)
++    cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=1, qc=qc_ok, s=settings())
++    cover_gen.record_review(manifest)
++    selected = json.loads(manifest.read_text())["outputs"]["short"]["vertical_thumbnail"]
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    cover_gen.approve_and_generate(manifest, cover_gen.FakeRunner(), max_images=3, qc=qc_ok, s=settings())
++    after_generation = manifest.read_bytes()
++    short = json.loads(after_generation)["outputs"]["short"]
++    candidate = short["vertical_thumbnail_candidate"]
++    if changed == "candidate":
++        target = Path(candidate["file_path"])
++    elif changed == "short":
++        target = Path(short["file_path"])
++    else:
++        target = Path(json.loads(Path(candidate["receipt_path"]).read_text())["inputs"][0]["path"])
++    target.write_bytes(b"changed after generation")
++    with pytest.raises(cover_gen.CoverGenError, match="changed|not the file|current Short"):
++        cover_gen.record_review(manifest, accept_qc_failures=True)
++    assert manifest.read_bytes() == after_generation
++    assert json.loads(manifest.read_text())["outputs"]["short"]["vertical_thumbnail"] == selected
+--- backups\generation-anchoring-20261014-workflow\tests__test_case_package.py
++++ tests\test_case_package.py
+@@ -2,7 +2,8 @@
+ every future thumbnail to come out like this ... kill the older version")."""
+ import importlib.util
+ import json
+-from pathlib import Path
++from pathlib import Path
++import pytest
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ 
+@@ -56,10 +57,10 @@
+     for stale in ("THEN THIS IS YOUR ATTORNEY", "SPRAY-PAINTED HER RIMS", "THAT'S NOT A MISTAKE"):
+         assert stale not in m.WORDS_RULES
+     src = (ROOT / "tools/package_case.py").read_text(encoding="utf-8")
+-    # three fixed bets (Nathan 2026-10-04; A became Boyd's question 2026-10-11), not one idea in three outfits; no nudge
+-    # back to a plain charge label
+-    for bet in ("A BOYD'S QUESTION", "B THE CLASH", "C THE FACT"):
+-        assert bet in src
++    # New proposals have no fixed roles. Existing explicit question plans keep accuracy checks.
++    for bet in ("A BOYD'S QUESTION", "B THE CLASH", "C THE FACT"):
++        assert bet not in src
++    assert "No slot has a mandatory question, clash, fact, speaker or composition" in src
+     assert "A plain incident can be the strongest" not in src
+ 
+ 
+@@ -143,9 +144,10 @@
+     m = _mod()
+     review, _out = _pkg(tmp_path)
+     monkeypatch.setattr(m, "vet", lambda r, want="ABC", critics=None: {"failed": ["B"], "scores": {}})
+-    import pytest
+-    with pytest.raises(SystemExit, match="HELD B"):
+-        m.generate(review, ["B"])
++    import pytest
++    from boydclips.cover_gen import FakeRunner
++    with pytest.raises(SystemExit, match="HELD B"):
++        m.generate(review, ["B"], runner=FakeRunner())
+ 
+ 
+ def test_writer_and_critic_use_current_direction_without_old_phrase_lists():
+@@ -242,15 +244,17 @@
+ 
+ # Nathan 2026-10-01: "look at judge boyds face it looks all uncanny" - "make sure that never happens to any
+ # thumbnail pls". Every generated image passes boydclips.face_gate or is made again; after FACE_TRIES it is held.
+-def _generate_with(m, monkeypatch, tmp_path, verdicts):
+-    from boydclips import cover_gen
++def _generate_with(m, monkeypatch, tmp_path, verdicts):
++    from boydclips import cover_gen, llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # injected legacy face verdicts only
+     review, out = _pkg(tmp_path)
+     frames = {k: str(tmp_path / f"{k}.png") for k in ("A_defendant", "A_boyd", "B_before", "B_after", "C")}
+     monkeypatch.setattr(m, "vet", lambda r, want="ABC", critics=None: {"failed": [], "scores": {}})
+     monkeypatch.setattr(m, "prepare", lambda r: {"concepts": CONCEPTS, "frames": frames, "slots": m.slots(CONCEPTS)})
+     monkeypatch.setattr(m, "_facecheck", lambda out, plan: None)
+ 
+-    class Runner:
++    class Runner:
++        uses_model_vision = False
+         def generate(self, job, work):
+             work.mkdir(parents=True, exist_ok=True)
+             (work / "x.png").write_bytes(b"png")
+@@ -287,11 +291,13 @@
+     assert "keep the frame's soft" not in m.HEAD and "never blurry or soft" in m.HEAD and "eye colour" in m.HEAD
+ 
+ 
+-def test_a_blurry_face_fails_the_gate_by_measurement(tmp_path, monkeypatch):
++def test_a_blurry_face_fails_the_gate_by_measurement(tmp_path, monkeypatch):
+     """Nathan 2026-10-01 on the softened remake: "look how blurry it is". The critic missed it; the measure does not."""
+     from boydclips import face_gate
+     import importlib
+-    fg = importlib.reload(face_gate)                         # the real check, not the suite-wide stub
++    fg = importlib.reload(face_gate)                         # the real check, not the suite-wide stub
++    from boydclips import llm
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: True)  # supplied local stub backend
+ 
+     class OK:
+         def complete(self, *a, **k):
+@@ -301,4 +307,71 @@
+     v = fg.check(tmp_path / "x.jpg", [], backend=OK())
+     assert not v["ok"] and "blurry" in v["why"]
+     monkeypatch.setattr(fg, "face_sharpness", lambda p: [535])
+-    assert fg.check(tmp_path / "x.jpg", [], backend=OK())["ok"]
++    assert fg.check(tmp_path / "x.jpg", [], backend=OK())["ok"]
++
++
++def test_generation_preflight_precedes_advice_frames_and_paid_runner(tmp_path, monkeypatch):
++    from boydclips import llm
++    m = _mod()
++    review, out = _pkg(tmp_path)
++    accepted = out / "A.jpg"
++    accepted.write_bytes(b"accepted original art")
++    before = (out / "concepts.json").read_bytes()
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    def forbidden(*args, **kwargs):
++        pytest.fail("unavailable route reached critics, frame prep or runner")
++    monkeypatch.setattr(m, "vet", forbidden)
++    monkeypatch.setattr(m, "prepare", forbidden)
++    result = m.generate(review, ["A"])
++    assert result["generation_status"] == "generation_pending" and result["images_generated_total"] == 0
++    assert accepted.read_bytes() == b"accepted original art" and (out / "concepts.json").read_bytes() == before
++    assert "native image-tool handoff" in json.loads((out / "PENDING.json").read_text())["reason"]
++    assert not (out / "FACE_GATE.json").exists()
++
++
++def test_optional_advice_does_not_call_models_or_relax_rejections(tmp_path, monkeypatch):
++    from boydclips import llm
++    m = _mod()
++    review, out = _pkg(tmp_path)
++    monkeypatch.setattr(llm, "build_backend", lambda *a, **k: pytest.fail("optional advice called a model"))
++    result = m.vet(review)
++    assert result["scores"] == {} and result["advisory_status"] == "not_requested"
++    assert result["failed"] == [] and "structural_only" in result["source_validation"]
++    c = json.loads((out / "concepts.json").read_text())
++    c["owner_rejected"] = {"A": {"words": c["A"]["words"], "why": "Nathan rejected this exact copy"}}
++    c["C"]["title"] = "x" * 71
++    (out / "concepts.json").write_text(json.dumps(c), encoding="utf-8")
++    result = m.vet(review)
++    assert result["failed"] == ["A", "C"] and result["scores"] == {}
++
++
++def test_unknown_face_review_preserves_longform_candidate_and_existing_art(tmp_path, monkeypatch):
++    from boydclips import cover_gen
++    m = _mod()
++    review, out = _pkg(tmp_path)
++    accepted = out / "A.jpg"
++    accepted.write_bytes(b"accepted original art")
++    old_titles = out / "TITLES.json"
++    old_titles.write_text('{"A":"accepted existing title"}')
++    frames = {k: str(tmp_path / f"{k}.png") for k in ("A_defendant", "A_boyd", "B_before", "B_after", "C")}
++    monkeypatch.setattr(m, "vet", lambda *a, **k: {"failed": [], "scores": {}})
++    monkeypatch.setattr(m, "prepare", lambda *a: {"concepts": CONCEPTS, "frames": frames, "slots": m.slots(CONCEPTS)})
++    monkeypatch.setattr(cover_gen, "normalize", lambda src, dst, size: Path(dst).write_bytes(b"candidate image fixture"))
++    monkeypatch.setattr(m.face_gate, "check", lambda *a: pytest.fail("disabled generation called vision face review"))
++    class Safe:
++        uses_model_vision = False
++        calls = 0
++        def generate(self, job, work):
++            self.calls += 1
++            work.mkdir(parents=True, exist_ok=True)
++            file = work / "output.png"
++            file.write_bytes(b"local fake candidate")
++            return {"file": str(file), "images_generated_total": 1}
++    runner = Safe()
++    result = m.generate(review, ["A"], runner=runner)
++    assert runner.calls == 1 and result["generation_status"] == "generated_review_pending"
++    assert Path(result["candidates"]["A"]["file_path"]).is_file()
++    assert result["candidates"]["A"]["face_review"]["ok"] is None
++    assert accepted.read_bytes() == b"accepted original art"
++    assert old_titles.read_text() == '{"A":"accepted existing title"}'
++    assert json.loads((out / "FACE_GATE.json").read_text())["A"][0]["ok"] is None
+--- backups\generation-anchoring-20261014-workflow\tests__test_package_pictures.py
++++ tests\test_package_pictures.py
+@@ -23,7 +23,8 @@
+ 
+ 
+ def face(expression="wide-eyed", who="defendant"):
+-    return {"who": who, "t": 12.0, "expression": expression, "burst": __file__, "why": "eyes up, caught mid-denial"}
++    return {"who": who, "t": 12.0, "expression": expression,
++            "burst": str(ROOT / "tests/fixtures/face_gate/profile_face_crisp.jpg"), "why": "local image fixture"}
+ 
+ 
+ def concepts():
+@@ -216,13 +217,14 @@
+     assert check(tmp_path, c)["failed"] == []
+ 
+ 
+-def test_the_writer_is_asked_for_a_burst_three_pictures_and_an_honest_clash():
++def test_new_writer_keeps_three_promises_without_forced_roles_or_unseen_expressions():
+     src = Path(pc.__file__).read_text(encoding="utf-8")
+-    for needle in ("Three different pictures", "Faces that react", "pull a burst", 'B.clash_seen to "{NO_CLASH}"'):
++    for needle in ("THREE distinct, source-backed viewer promises", "pending_manual_selection", "Never invent an expression or a burst path"):
+         assert needle in src
+     assert "give B the strongest honest tension" not in src     # the old instruction that padded B
+-    for k in ("picture", "faces", "clash_seen"):
++    for k in ("picture", "faces", "frame_selection_status"):
+         assert f'"{k}"' in pc.CONCEPTS_SCHEMA
++    assert '"clash_seen"' not in pc.CONCEPTS_SCHEMA
+ 
+ 
+ def test_a_picture_with_a_description_after_it_still_counts():
+@@ -261,13 +263,95 @@
+         raise Reached
+ 
+     monkeypatch.setattr(pc, "prepare", prepare)
++    from boydclips.cover_gen import FakeRunner
+     with pytest.raises(Reached):                        # past the hold gate: nothing was held
+-        pc.generate(review, [])
++        pc.generate(review, [], runner=FakeRunner())
+     assert "HELD" not in capsys.readouterr().out
+     saved = json.loads((out / "concepts.json").read_text(encoding="utf-8"))["stranger_check"]
+     assert saved["failed"] == [] and saved["advisory"]["judge_first"] == ["A"]
+     c["C"]["title"] = "x" * 71                          # control: a real defect still holds its slot
+     (out / "concepts.json").write_text(json.dumps(c), encoding="utf-8")
+     with pytest.raises(Reached):                        # A and B still proceed, so generate gets to prepare
+-        pc.generate(review, [])
++        pc.generate(review, [], runner=FakeRunner())
+     assert "HELD C" in capsys.readouterr().out
++
++
++def test_burst_requires_a_real_decodable_image_and_remains_source_unverified(tmp_path):
++    c = concepts()
++    c["A"]["faces"][0]["burst"] = __file__
++    with pytest.raises(ValueError, match="not a decodable image"):
++        pc.validate_new_concepts(c)
++    from PIL import Image
++    truncated = tmp_path / "truncated.jpg"
++    Image.new("RGB", (64, 64), "white").save(truncated)
++    truncated.write_bytes(truncated.read_bytes()[:-30])
++    c["A"]["faces"][0]["burst"] = str(truncated)
++    with pytest.raises(ValueError, match="not a decodable image"):
++        pc.validate_new_concepts(c)
++    fake = tmp_path / "fake.jpg"
++    fake.write_text("text masquerading as image")
++    c["A"]["faces"][0]["burst"] = str(fake)
++    with pytest.raises(ValueError, match="not a decodable image"):
++        pc.validate_new_concepts(c)
++    c = concepts()
++    pc.validate_new_concepts(c)
++    assert c["evidence_validation"]["support_contents_verified"] is False
++    assert c["evidence_validation"]["status"] == "structural_only"
++
++
++def test_pending_text_concepts_create_no_frames_or_invented_expressions(tmp_path, monkeypatch):
++    review = tmp_path / "fresh-review"
++    review.mkdir()
++    out = pc._package_dir(review)
++    out.mkdir()
++    c = concepts()
++    c["frame_selection_status"] = "pending_manual_selection"
++    for slot in "ABC":
++        c[slot]["faces"] = []
++        for key in ("frame", "defendant_frame", "boyd_frame", "before_frame", "after_frame", "look"):
++            c[slot][key] = None
++    (out / "concepts.json").write_text(json.dumps(c))
++    monkeypatch.setattr(pc, "_load", lambda *a: {"section": "existing-source.mp4"})
++    monkeypatch.setattr(pc, "_frame", lambda *a, **k: pytest.fail("pending frame selection extracted invented frame"))
++    plan = pc.prepare(review)
++    assert plan["frames"] == {} and plan["generation_status"] == "generation_pending"
++    assert json.loads((out / "PENDING.json").read_text())["selection_status"] == "pending_manual_selection"
++    c["A"]["faces"] = [face()]
++    with pytest.raises(ValueError, match="do not invent frames or expressions"):
++        pc.validate_new_concepts(c)
++    c["A"]["faces"] = []
++    c["C"]["support"][0]["kind"] = "visual"
++    with pytest.raises(ValueError, match="cannot claim new visual/audio inspection"):
++        pc.validate_new_concepts(c)
++
++
++def test_clash_none_hold_follows_explicit_concept_not_slot_identity(tmp_path):
++    c = concepts()
++    del c["B"]["clash_seen"]
++    c["C"]["clash_seen"] = "NONE - this proposed clash never happened"
++    c["producer_selection"]["slot"] = "A"
++    result = check(tmp_path, c)
++    assert result["failed"] == ["C"] and result["no_clash"] == ["C"]
++
++
++def test_refused_fresh_proposal_stays_pending_on_disk_and_cannot_resume_as_frames(tmp_path, monkeypatch):
++    import subprocess
++    from boydclips import llm, planning_agent
++    review = tmp_path / "fresh-review"
++    review.mkdir()
++    out = pc._package_dir(review)
++    info = {"section": "source.mp4", "transcript": str(tmp_path / "missing-transcript.json"),
++            "offset": 0, "case_key": "x:1", "video": "x"}
++    monkeypatch.setattr(pc, "_load", lambda *a: info)
++    monkeypatch.setattr(pc, "_rival", lambda *a: "not supplied")
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    def propose(*args, **kwargs):
++        (out / "concepts.json").write_text(json.dumps(concepts()))  # invalidly claims reviewed faces
++        return subprocess.CompletedProcess([], 0, "", "")
++    monkeypatch.setattr(planning_agent, "run", propose)
++    with pytest.raises(ValueError, match="do not invent frames or expressions"):
++        pc.casefile(review)
++    assert json.loads((out / "concepts.json").read_text())["frame_selection_status"] == "pending_manual_selection"
++    monkeypatch.setattr(pc, "_frame", lambda *a, **k: pytest.fail("refused proposal resumed frame extraction"))
++    with pytest.raises(ValueError, match="do not invent frames or expressions"):
++        pc.prepare(review)
+--- backups\generation-anchoring-20261014-workflow\tests__test_face_gate_floor.py
++++ tests\test_face_gate_floor.py
+@@ -4,6 +4,9 @@
+ sneaker B made with the v1 brief). The vision critic is not called here.
+ """
+ from pathlib import Path
++import importlib
++
++import pytest
+ 
+ from boydclips import face_gate as fg
+ 
+@@ -27,3 +30,39 @@
+ 
+ def test_soft_face_still_fails():
+     assert _blurry("soft_face_reject.jpg")
++
++
++def test_disabled_face_review_never_turns_sharpness_into_likeness(monkeypatch):
++    from boydclips import llm
++    real = importlib.reload(fg)  # bypass the suite's fake face pass for this policy control
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    class Forbidden:
++        def complete(self, *args, **kwargs):
++            pytest.fail("disabled face review reached model transport")
++    monkeypatch.setattr(real, "face_sharpness", lambda image: [500])
++    result = real.check(FIX / "profile_face_crisp.jpg", [], backend=Forbidden())
++    assert result["ok"] is None and result["same_person"] is None and result["natural"] is None
++    assert result["sharpness_measurement"] == {"status": "measured", "ok": True, "reason": ""}
++    assert result["status"] == "manual_review_required"
++    monkeypatch.setattr(real, "face_sharpness", lambda image: [25])
++    result = real.check(FIX / "soft_face_reject.jpg", [], backend=Forbidden())
++    assert result["ok"] is None and result["sharpness_measurement"]["ok"] is False
++
++
++def test_disabled_face_review_reports_absent_measurements_and_detector_failure(monkeypatch):
++    from boydclips import llm
++    real = importlib.reload(fg)
++    monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
++    monkeypatch.setattr(real, "face_sharpness", lambda image: [])
++    result = real.check(FIX / "profile_face_crisp.jpg", [])
++    assert result["sharpness_measurement"]["status"] == "not_measured"
++    assert result["sharpness_measurement"]["ok"] is None
++    def failed(image):
++        raise RuntimeError("local detector unavailable")
++    monkeypatch.setattr(real, "face_sharpness", failed)
++    result = real.check(FIX / "profile_face_crisp.jpg", [])
++    assert result["sharpness_measurement"]["status"] == "unavailable"
++    assert result["ok"] is None and "detector unavailable" in result["sharpness_measurement"]["reason"]
++    result = real.check(FIX / "missing.jpg", [FIX / "missing-source.jpg"])
++    assert result["sharpness_measurement"]["status"] == "unavailable"
++    assert result["source_validation"]["missing_files"]
+--- backups\generation-anchoring-20261014-workflow\tests__test_boyd_question.py
++++ tests\test_boyd_question.py
+@@ -41,7 +41,8 @@
+ 
+ 
+ def face():
+-    return {"who": "boyd", "t": 100.0, "expression": "skeptical", "burst": __file__, "why": "eyes up, mid-question"}
++    return {"who": "boyd", "t": 100.0, "expression": "skeptical",
++            "burst": str(ROOT / "tests/fixtures/face_gate/profile_face_crisp.jpg"), "why": "local image fixture"}
+ 
+ 
+ def concepts(words="POINTING GUNS IN PEOPLE'S FACES?", at=100.0, **a):
+@@ -261,7 +262,7 @@
+     monkeypatch.setattr(planning_agent, "run", lambda cmd, *a, **k: prompts.append(cmd[2]) or Done())
+     pc._rewrite(review, res["failed"], res)
+     assert "NOT A VALID BOYD QUESTION" in prompts[0] and "word for word" in prompts[0]
+-    assert "A Boyd's question" in prompts[0]
++    assert "Preserve an explicitly planned bet" in prompts[0]
+ 
+ 
+ # ---- the defendant's own line stays available to B and C, and older A plans are untouched ----------------------------
+@@ -285,9 +286,22 @@
+     c = concepts()
+     for key in ("bet", "speaker"):
+         del c["A"][key]
+-    c["A"]["words"], c["A"]["quote"] = "IT WASN'T MINE", True
++    c["A"]["words"], c["A"]["quote"] = "I WAS SCARED", True
+     res = check(tmp_path, c)
+     assert res["boyd_question"] == {} and res["failed"] == []
++    c["A"]["words"] = "IT WASN'T MINE"
++    res = check(tmp_path, c)
++    assert res["boyd_question"] == {} and res["failed"] == ["A"]  # ordinary quote truth still applies
++
++
++def test_an_explicit_question_can_use_c_without_a_fixed_slot_role(tmp_path):
++    c = concepts()
++    c["C"] = dict(c["A"])
++    c["A"].pop("bet")
++    c["A"].pop("speaker")
++    c["A"]["words"], c["A"]["quote"] = "I WAS SCARED", True
++    assert pc.word_cap("C", c["C"]) == pc.MAX_QUESTION_WORDS
++    assert check(tmp_path, c)["failed"] == []
+ 
+ 
+ # ---- writer and critic wording ----------------------------------------------------------------------------------------
+@@ -301,18 +315,16 @@
+     assert check(tmp_path, guarded)["failed"] == []
+ 
+ 
+-def test_the_writer_prompt_asks_for_boyd_s_question_with_a_title_that_makes_sense_of_it():
++def test_question_is_optional_for_new_proposals_and_keeps_verbatim_accuracy():
+     src = (ROOT / "tools" / "package_case.py").read_text(encoding="utf-8")
+-    for needle in ("A BOYD'S QUESTION", "MOST tension", "contiguous run of what she really said", "ending\n  with a question mark",
+-                   "supplies the context or the answer-tease", "The defendant's own line is not slot A any more"):
++    for needle in ("A concept intentionally using Boyd's question", "contiguous verbatim words", "No slot has a mandatory question"):
+         assert needle in src
+-    assert "A THEIR WORDS" not in src
+-    assert '"bet": "boyd_question"' in pc.CONCEPTS_SCHEMA and '"speaker": "boyd"' in pc.CONCEPTS_SCHEMA
+-    assert 'ending with ?' in pc.CONCEPTS_SCHEMA
++    assert '"bet": "boyd_question"' not in pc.CONCEPTS_SCHEMA
++    assert '"speaker": null' in pc.CONCEPTS_SCHEMA
+ 
+ 
+ def test_the_writer_and_the_docs_say_ten_words_and_name_the_fillers():
+-    assert "at most 10 words" in pc.CONCEPTS_SCHEMA and "at most 5 words" not in pc.CONCEPTS_SCHEMA
++    assert "at most 5 words" in pc.CONCEPTS_SCHEMA  # generic A; explicit Boyd questions still allow ten
+     src = (ROOT / "tools" / "package_case.py").read_text(encoding="utf-8")
+     assert "at most {MAX_QUESTION_WORDS} words" in src and "{LEADING_FILLER_TEXT}" in src
+     assert pc.LEADING_FILLER_TEXT == "and then, and, so, well, okay"
+--- backups\generation-anchoring-20261014-workflow\tests__test_thumbnail_craft_block.py
++++ tests\test_thumbnail_craft_block.py
+@@ -16,8 +16,9 @@
+     assert "DON'T" in m.CRAFT_BLOCK and "Untried patterns" in m.CRAFT_BLOCK
+ 
+ 
+-def test_block_is_in_concept_prompt():
+-    assert "{CRAFT_BLOCK}" in inspect.getsource(m.casefile)
++def test_historical_craft_block_is_optional_and_not_in_new_proposal_prompt():
++    assert "{CRAFT_BLOCK}" not in inspect.getsource(m.casefile)
++    assert "Historical win rates and old winners are optional comparisons only" in inspect.getsource(m.casefile)
+ 
+ 
+ def test_missing_markers_fail_loudly(tmp_path, monkeypatch):

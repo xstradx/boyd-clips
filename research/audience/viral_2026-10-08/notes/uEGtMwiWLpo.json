@@ -1,0 +1,14 @@
+{
+  "id": "uEGtMwiWLpo",
+  "said_0_3s": "So I'm not arguing that the weapon wasn't stolen, but I'm arguing",
+  "speaker_0_3s": "lawyer",
+  "opening_kind": "other",
+  "stake_in_first_sentence": "Knowledge: the state has not shown the defendant knew the weapon was stolen (the sentence finishes after 3 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "WELL I'M NOT ARGUING",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a black robe and red shirt, smiling broadly under a flag. Bottom: man in a dark suit at a lectern in a courtroom, a uniformed officer at the edge, 'Part 2' badge. Judge amused; lawyer speaking.",
+  "visual_motion_0_3s": "No cut. Judge keeps smiling in the top panel. 1.5 s: caption 'THAT THE WEAPON WASN'T STOLEN', lawyer gesturing at the lectern. 3.0 s: caption 'BUT I'M ARGUING THAT', lawyer's hands moving at the lectern.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "null (no heatmap in meta)"
+}

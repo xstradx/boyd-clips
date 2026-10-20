@@ -1,0 +1,28 @@
+{
+  "id": "Usxub-MQm9k",
+  "opening_0_3s": {
+    "said": "So you realize the judge is probably going to send you to prison. This man thought",
+    "speaker": "narrator",
+    "is_question_or_statement": "statement",
+    "on_screen": "Top: judge at the desk reading papers, flag and county seal. Bottom: courtroom wide with a defendant in an orange jumpsuit beside a man in a suit holding papers. Yellow and white word captions: SO YOU / REALIZE THE at 0.3 s, JUDGE IS PROBABLY GONNA at 1.5 s, SEND YOU TO PRISON at 3 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man in court is facing prison, and the judge is about to sentence him.",
+    "tension_present": "explicit - a sentencing with prison at stake"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 12.0,
+     "happening": "3-5 s: 'this man thought there was nothing wrong'. Frame at 3 s: caption SEND YOU TO PRISON over the judge; at 5 s a red circle is drawn around the defendant with caption THERE WAS NOTHING.",
+     "likely_reason": "The premise (sentence coming, 'nothing wrong') is delivered in about four seconds, before any visible evidence. Viewers who got the gist leave while the court picture is still a static wide.",
+     "confidence": "low"},
+    {"second": 5, "loss_pct": 11.9,
+     "happening": "4-6 s: 'wrong when authorities found'. The 5 s frame is the red-circle shot; the 6 s frame switches to WHEN AUTHORITIES with magnifier and calendar emoji.",
+     "likely_reason": "A second drop on the same beat: the overlay switches to emoji icons over the same wide shot, which reads as a repackaged template.",
+     "confidence": "low"},
+    {"second": 8, "loss_pct": 9.6,
+     "happening": "7-9 s: 'daughter weighing only 27 pounds'. Caption WEIGHING ONLY 27 POUNDS at 9 s over the judge with a scale emoji.",
+     "likely_reason": "The 27-pound fact is the strongest reveal and it lands here. Once it is stated the viewer has its point, and the curve drops as the story moves on to repeated detail.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (57-59 s): defendant answers 'I would find out what's going on, yes'. Curve holds flat at 78-79%. No cliff and no loop bump; it holds to the end.",
+  "notes": "Whisper at 34-37 s ('many roles are somewhere in the range of above 70 pounds') looks mis-transcribed; unverified. The speaker label for 0-3 s is inferred from third-person phrasing and the channel-style captions, not confirmed."
+}

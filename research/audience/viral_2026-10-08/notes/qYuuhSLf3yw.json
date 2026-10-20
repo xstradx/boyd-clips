@@ -1,0 +1,14 @@
+{
+  "id": "qYuuhSLf3yw",
+  "said_0_3s": "Your lawyer is asking me to set you a bond. I don't know.",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "The judge is deciding whether to set a bond for the defendant",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Your lawyer is",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Split screen. Top: judge in a dark suit and red tie at a bench, leaning forward and looking down. Bottom: woman in an orange jumpsuit standing at a counsel table in a wide courtroom shot. Judge serious; defendant looking down, neutral.",
+  "visual_motion_0_3s": "No cut. 0.3 s: caption 'Your lawyer is'. 1.5 s: blue 'HOUSTON, TX' banner appears with caption 'set you a bond.' 3.0 s: caption 'I don't know,' and a man in dark clothing moves into view behind the defendant.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, drops to about 0.09 by 10%, then flat near 0.04"
+}

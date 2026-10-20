@@ -85,3 +85,22 @@ backups/**/*.toml
 
 # --- 2026-10-04: rules-audit backup holds memory files (personal); never commit ---
 backups/rules-audit-20261004/
+.source-test-temp/
+
+# --- 2026-10-20: grok baseline snapshot ---
+*.env
+.env*
+**/*token*.json
+**/*secret*.json
+**/*credential*
+*.bak
+*.mov
+*.mp3
+*.gif
+*.sqlite3
+*.sqlite
+data/ent_finder_*/hearings*.json
+data/finder/cases.json
+data/fb_rivals/reels.json
+
+data/**/subs/

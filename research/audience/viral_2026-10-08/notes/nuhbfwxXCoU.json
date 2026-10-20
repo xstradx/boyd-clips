@@ -1,0 +1,14 @@
+{
+  "id": "nuhbfwxXCoU",
+  "said_0_3s": "is your name you don't know my name yes what is your name you",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "WHAT IS YOUR NAME",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a black robe at a bench under a flag and seal, speaking, with a 'Part 1/2' badge. Bottom: man in a blue t-shirt seated in a cell with arms crossed, expression wry or smirking. Judge serious, defendant relaxed.",
+  "visual_motion_0_3s": "No cut or zoom. 0.3 s: caption 'WHAT IS YOUR NAME'. 1.5 s: no caption shown, defendant grimacing, a uniformed officer's arm enters at the left edge. 3.0 s: caption 'YES WHAT IS YOUR NAME' with a thumbs-up emoji sticker at right.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to near 0 by about 25%, rises again toward the end (0.2-0.3 at 90-99%)"
+}

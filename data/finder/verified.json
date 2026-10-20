@@ -1,0 +1,613 @@
+{
+ "Jeffrey Epstein": {
+  "sig": "7cbd2a7227a7",
+  "incident": "Jeffrey Epstein sex-trafficking case: investigations/raids of his properties (Palm Beach, Zorro Ranch), his 2019 jail detention, and death in federal custody, including related surveillance/jail-video controversy",
+  "state": null,
+  "picks": {
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=kgIIT_xjjp8",
+    "title": "HEAVILY REDACTED Raw Bodycam: Cops Search Jeffrey Epstein\u2019s Zorro Ranch",
+    "channel": "Sgt. Pepperspray",
+    "duration": 9270.0,
+    "views": 10224,
+    "kind": "other",
+    "why": "2026 raw (heavily redacted) bodycam from the NM AG's reopened search of Epstein's Zorro Ranch \u2014 genuine primary law-enforcement bodycam footage, long unedited runtime; the other bodycam candidates are dubious clickbait (implausible '2005 bodycam' raid footage, and a 3-min 'secret' clip) not real primary footage"
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=_gE5EjDqP4Q",
+    "title": "Jeffrey Epstein's final movements captured on surveillance video shortly before his death",
+    "channel": "The Independent",
+    "duration": 110.0,
+    "views": 426651,
+    "kind": "other",
+    "why": "The Independent's broadcast of the DOJ-released surveillance footage showing Epstein's final movements \u2014 a legitimate news upload of actual released footage, unlike the jail-video entries which are all CBS investigative reports ABOUT discrepancies/missing footage rather than the footage itself"
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:06"
+ },
+ "Gabby Petito": {
+  "sig": "089e2134d538",
+  "incident": "August 2021 Moab, Utah police stop of Gabby Petito and Brian Laundrie following a 911 domestic-dispute call, part of the broader case of Petito's murder by Laundrie in Wyoming",
+  "state": "Utah",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=JXMnkS3ccok",
+    "title": "911 audio reveals witness saw Brian Laundrie slap, strike Gabby Petito in Utah",
+    "channel": "10 Tampa Bay News",
+    "duration": 151.0,
+    "views": 10181,
+    "kind": "news",
+    "why": "News upload that actually plays the newly obtained 911 audio of the witness report, not just a recap/analysis of the call"
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=fCGsW41aQEw",
+    "title": "Gabby Petito case: Full Utah bodycam video",
+    "channel": "FOX 13 Tampa Bay",
+    "duration": 4659.0,
+    "views": 16779982,
+    "kind": "news",
+    "why": "Longest, highest-view clean news upload of the full, unedited Moab PD bodycam footage of the traffic stop"
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=QQ9KEa3AeU4",
+    "title": "WATCH: New surveillance video shows Gabby Petito days before her murder",
+    "channel": "WPBF 25 News",
+    "duration": 71.0,
+    "views": 797,
+    "kind": "news",
+    "why": "Longest clean news-channel upload of the actual released surveillance footage (not a commentary/other-channel compilation)"
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": "Yes \u2014 'Raw: Second body cam angle on Moab police stop' explicitly indicates footage from a second responding officer in addition to the primary full bodycam video",
+  "checked": "2026-09-28 11:07"
+ },
+ "Jeremy Dewitte": {
+  "sig": "ebe514f68689",
+  "incident": "Jeremy Dewitte, a Florida man who repeatedly impersonated a police officer/created a fake 'Metro One'/'Motor One' police unit, leading to multiple arrests, a motorcycle crash, a high-speed pursuit, a SWAT standoff, and probation violations",
+  "state": "Florida",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=CvCAeoQycmk",
+    "title": "Jeremy Dewitte  911 call",
+    "channel": "5-0 PATROL",
+    "duration": 1197.0,
+    "views": 3167,
+    "kind": "other",
+    "why": "Plainly titled 'Jeremy Dewitte 911 call' with a factual (non-editorial) snippet describing the actual call content (Jennifer Burton reporting Dewitte shutting a car door on her foot); longest clean upload of an actual 911 recording without commentary framing."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=Y0R0ckPnzcU",
+    "title": "Jeremy Dewitte Bodycam Footage Motorcycle Crash into SUV Other Angle",
+    "channel": "Jeremy Dewitte NEWS - by PoliceTube's Uncle",
+    "duration": 1209.0,
+    "views": 22530,
+    "kind": "news",
+    "why": "From the 'Jeremy Dewitte NEWS' channel (news-type upload), title indicates genuine bodycam footage of the motorcycle-crash-into-SUV incident; 'Other Angle' plus a linked 'Part 1' points to this being real agency bodycam release rather than a narrated recap."
+   },
+   "dashcam": {
+    "url": "https://www.youtube.com/watch?v=XIdVlvJj5aI",
+    "title": "Jeremy Dewitte \"He hit me with his truck\" DashCam",
+    "channel": "Fraudie International Operations",
+    "duration": 534.0,
+    "views": 52855,
+    "kind": "other",
+    "why": "Only dashcam candidate; description ties it directly to a real incident (Dewitte's crew chasing an off-duty deputy near a funeral procession), consistent with primary dashcam footage."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=AiOexJBWf98",
+    "title": "Jeremy Dewitte. Police Interview Scam Victim",
+    "channel": "Fraudie International Operations",
+    "duration": 4454.0,
+    "views": 114177,
+    "kind": "other",
+    "why": "Description explicitly states a recorded interview conducted by Corporal Ramsey (Orange County Sheriff's Dept) with a witness/scam victim (Tony the landlord) \u2014 actual law-enforcement questioning on record, not a media interview or podcast."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=LdhyHxw8wWo",
+    "title": "Jeremy Dewitte Home/Ring Cameras stalked",
+    "channel": "Fraudie International Operations",
+    "duration": 1109.0,
+    "views": 74738,
+    "kind": "other",
+    "why": "Only surveillance candidate; title indicates footage sourced from Dewitte's home/Ring cameras, the closest match to primary surveillance footage for this case despite narrative framing in the description."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": "Likely yes \u2014 the bodycam pick's title says 'Other Angle' and references a separate 'Part 1' video, indicating at least two distinct bodycam angles exist for the crash incident.",
+  "checked": "2026-09-28 11:08"
+ },
+ "Nancy Guthrie": {
+  "sig": "13b087d806f9",
+  "incident": "Disappearance/abduction investigation of Nancy Guthrie, 84 (mother of TODAY co-anchor Savannah Guthrie), from her home in Pima County, Arizona, with FBI and Pima County Sheriff's Office involvement and a person-of-interest captured on doorbell/surveillance camera.",
+  "state": "Arizona",
+  "picks": {
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=BEmtnsQ4Jrk",
+    "title": "BREAKING: Surveillance camera captured potential subject in Nancy Guthrie investigation",
+    "channel": "NBC News",
+    "duration": 98.0,
+    "views": 58002,
+    "kind": "news",
+    "why": "NBC News upload directly showing the released surveillance camera footage of the person of interest in the case, a straightforward news release of the actual clip rather than commentary or recap."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:08"
+ },
+ "Caleb Flynn": {
+  "sig": "e80f67ac3157",
+  "incident": "Murder of Ashley Flynn (shot in her bed) in Tipp City, Ohio, on Feb. 16, 2026; her husband, pastor and former American Idol contestant Caleb Flynn, was tried for the killing after calling 911 and claiming an intruder shot her.",
+  "state": "Ohio",
+  "picks": {
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=vcdlL4D_z7g",
+    "title": "\"IS SHE GONE?\": Bodycam shows Caleb Flynn sobbing, throwing up after wife found shot in bed",
+    "channel": "LOCAL 12",
+    "duration": 1124.0,
+    "views": 15234,
+    "kind": "news",
+    "why": "LOCAL 12 news upload explicitly described as 'Newly released police body camera and dash camera footage' from the early hours of the investigation \u2014 a direct news release of the raw footage, not a recap or commentary."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=qfYh-uHqPdA",
+    "title": "'I Froze': Caleb Flynn Talks To Police About Wife's Murder \u2014 Entire Interrogations",
+    "channel": "Meghann Cuniff",
+    "duration": 4837.0,
+    "views": 20585,
+    "kind": "other",
+    "why": "Longest available cut (1:20:37) of Caleb Flynn's actual recorded police interviews with Det. Mike Morgan of Tipp City PD, labeled 'Entire Interrogations,' clearly full raw interview footage rather than a short news clip or fan recap."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=bgg-c_aPKwo",
+    "title": "FULL TESTIMONY: Neighbor\u2019s Surveillance Video Tracks Caleb Flynn's Mistress on the Night Ashley Died",
+    "channel": "Docket Unsealed",
+    "duration": 405.0,
+    "views": 62921,
+    "kind": "other",
+    "why": "Only surveillance-footage candidate; shows the neighbor's surveillance video tracking the mistress on the night of the shooting, the actual video evidence rather than commentary/analysis."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:11"
+ },
+ "Alec Baldwin": {
+  "sig": "1ee346915834",
+  "incident": "Fatal shooting on the set of the film 'Rust' \u2014 Alec Baldwin discharged a prop gun that killed cinematographer Halyna Hutchins and wounded director Joel Souza, Oct 21, 2021, Bonanza Creek Ranch, Santa Fe, NM. (The 'dashcam' results returned are from an unrelated later Baldwin car-crash incident in the Hamptons, NY, and were rejected as off-incident.)",
+  "state": "New Mexico",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=NXcWYzh9jWs",
+    "title": "911 Call \u2502 Alec Baldwin Shooting",
+    "channel": "What The News Said",
+    "duration": 335.0,
+    "views": 69,
+    "kind": "news",
+    "why": "Plainly-labeled full 911 call from the Rust set, straightforward news upload with no editorializing/commentary framing."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=yLbrLEj4icM",
+    "title": "Police Bodycam Footage From Alec Baldwin 'Rust' Shooting Moments Following On Film Set",
+    "channel": "Storyful News & Weather",
+    "duration": 1945.0,
+    "views": 153215,
+    "kind": "news",
+    "why": "Reputable news-wire (Storyful) upload of the officially released bodycam footage from the Rust set, long (32:25) clean cut with high view count, no reaction/commentary framing."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=drvgdE1bJCM",
+    "title": "Alec Baldwin Police Interview: Full Interrogation After Rust Shooting Death (Full Video)",
+    "channel": "John M. Phillips",
+    "duration": 4392.0,
+    "views": 303,
+    "kind": "other",
+    "why": "Full-length (1:13:12), plainly-described upload of Alec Baldwin's actual police interview/interrogation following the shooting \u2014 matches near-identical runtime of the Hannah Gutierrez-Reed 'interrogation' clip, indicating both are raw released law-enforcement interview footage rather than a recap."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:09"
+ },
+ "Brian Laundrie": {
+  "sig": "ad150ee51425",
+  "incident": "Disappearance and death of Gabby Petito; her fianc\u00e9 Brian Laundrie was investigated/pursued and later found dead after a body was recovered in Florida (Moab, UT domestic dispute stop precedes his manhunt)",
+  "state": "Florida",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=CUloiiWALKw",
+    "title": "New Gabby Petito/Brian Laundrie dispatch audio released by Grand County",
+    "channel": "FOX 13 News Utah",
+    "duration": 49.0,
+    "views": 27894,
+    "kind": "news",
+    "why": "FOX 13 News upload of actual Grand County dispatch/911 audio release related to the Moab domestic incident, not a commentary or reenactment."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=Nc5S4zxXk7c",
+    "title": "Bodycam video: Brian Laundrie interaction with police after 911 call",
+    "channel": "KIFI Local News 8",
+    "duration": 121.0,
+    "views": 31393,
+    "kind": "news",
+    "why": "News (KIFI) upload of the raw Moab PD bodycam footage of the police stop following the 911 domestic dispute call; matches AUDIO EVIDENCE-style factual description over the longer 'reaction' style Pascal Show upload."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=_IR_V_m9xwg",
+    "title": "FBI looking at new phone purchased by Brian Laundrie, reviewing surveillance video from Fort De Soto",
+    "channel": "WFLA News Channel 8",
+    "duration": 117.0,
+    "views": 380838,
+    "kind": "news",
+    "why": "Highest-viewed legitimate news (WFLA) segment specifically covering the Fort De Soto campground surveillance footage tied to Laundrie's movements, the closest primary-release coverage among the candidates."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:09"
+ },
+ "Alex Murdaugh": {
+  "sig": "43cc9e0409d5",
+  "incident": "Double murder of Maggie and Paul Murdaugh at their Colleton County, SC hunting property by Alex Murdaugh (June 2021), including police response, his police interview, and trial (Richland County)",
+  "state": "South Carolina",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=1iT9WsC-u7c",
+    "title": "Murdaugh Murder Trial: Alex Murdaugh breaks down the 911 call from night of the murders",
+    "channel": "FOX 9 Minneapolis-St. Paul",
+    "duration": 1809.0,
+    "views": 21756,
+    "kind": "news",
+    "why": "Longest news upload (30:09) showing the actual 911 call playback in court; MSX1ZXhi3bw/CaPVLVcBvfw are audio-confirmed duplicates of a shorter version, so the longer distinct clean upload is preferred."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=nLAQtGBMslU",
+    "title": "Body cam footage of Alex Murdaugh on night of murders: Full video",
+    "channel": "News 19 WLTX",
+    "duration": 2385.0,
+    "views": 3021915,
+    "kind": "news",
+    "why": "WLTX 'Full video' (39:45) of Sgt. Daniel Greene's actual bodycam from the night of the murders, the longest clean release of the raw footage itself rather than court testimony about it."
+   },
+   "dashcam": {
+    "url": "https://www.youtube.com/watch?v=hwnVLDu6DgE",
+    "title": "Alex Murdaugh police dash cam interview on night of murders: full video",
+    "channel": "News 19 WLTX",
+    "duration": 2085.0,
+    "views": 673925,
+    "kind": "news",
+    "why": "WLTX news upload of the full (34:45) dashcam/interview footage from the night of the murders, released by the agency and reported by local news; the near-identical ZseLSnt4-Fc is a lower-effort reupload on an 'other' channel."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=AykAHo6PU4Q",
+    "title": "Audio from Alex Murdaugh police interview played at murder trial | Day 4",
+    "channel": "CBS News",
+    "duration": 27386.0,
+    "views": 26940,
+    "kind": "news",
+    "why": "CBS News' extended trial-day upload contains the actual raw audio of Alex Murdaugh's police interview played back in court (Day 4), the longest clean news release of the real interrogation recording; shorter clips like CGGH5XN6JPQ are trimmed excerpts and r0vcNakqeI8/Y6E3aQtEnTE are commentary-style compilations."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:10"
+ },
+ "Chris Watts": {
+  "sig": "82712ba57722",
+  "incident": "Death of Shanann Watts and her daughters Bella and Celeste, murdered by husband Chris Watts (Frederick, Colorado, August 2018)",
+  "state": "Colorado",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=uYgWL2VqYm4",
+    "title": "Chris Watts Case - Full NA 911 Call - Fredrick Colorado - Wellness Check on Shanann Watts",
+    "channel": "Chris Watts Discovery",
+    "duration": 455.0,
+    "views": 1373,
+    "kind": "other",
+    "why": "Full NA 911 wellness-check call sourced from the Colorado Open Records discovery library, i.e. raw agency-released audio, not a commentary compilation."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=if2s0bW_abM",
+    "title": "All security/police bodycam videos of the Chris Watts and Shanann Watts case August 13th -14th 2018",
+    "channel": "Kane Alson",
+    "duration": 13645.0,
+    "views": 820087,
+    "kind": "news",
+    "why": "News-channel upload compiling the available raw security/police bodycam footage from Aug 13-14, longest clean upload with no commentary framing."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=uCHVIvXNOck",
+    "title": "Chris Watts FULL 2nd police interview (with timeline) lie detector test and confession 8-15-18",
+    "channel": "Crime Vault",
+    "duration": 25074.0,
+    "views": 1676865,
+    "kind": "other",
+    "why": "Full, seemingly unedited Aug 15 2018 second police interview/interrogation including polygraph and confession, uploaded by the same high-trust Crime Vault channel that produced the top bodycam compilation and drawing the most views of any candidate."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=brqV5JdF7zY",
+    "title": "Accurate Footage: Chris Watts' Neighbor's Surveillance Camera!",
+    "channel": "Lucy Harrelson",
+    "duration": 2982.0,
+    "views": 182297,
+    "kind": "other",
+    "why": "Neighbor's motion-sensor surveillance camera footage of the family/truck, described as lightly cleaned (duplicates/overlays removed) rather than narrated or reconstructed, with the highest view count among raw-footage claims."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": "Likely yes: one 911-related listing is explicitly labeled 'Officer Coonrod Bodycam' and the bodycam compilations are titled 'All security/police bodycam videos' (plural), implying footage from more than one officer's camera was compiled.",
+  "checked": "2026-09-28 11:11"
+ },
+ "Charlie Kirk": {
+  "sig": "5184acbe89fd",
+  "incident": "Assassination/shooting of political activist Charlie Kirk at Utah Valley University (UVU) on September 10, 2025, and the subsequent investigation, arrest, and prosecution of suspect Tyler Robinson.",
+  "state": "Utah",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=htXgijYt7FI",
+    "title": "911 calls released from Charlie Kirk shooting",
+    "channel": "ABC7",
+    "duration": 146.0,
+    "views": 95337,
+    "kind": "news",
+    "why": "News-released raw 911 call audio from the shooting, longer/cleaner than the near-duplicate ABC4 clips and not analysis/commentary like the ABC News discussion piece."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=gUrHkvQnsGQ",
+    "title": "Lance Twiggs' Police Interview Will Be Evidence In Charlie Kirk Murder Prelim Hearing",
+    "channel": "Meghann Cuniff",
+    "duration": 2502.0,
+    "views": 6762,
+    "kind": "other",
+    "why": "41-minute upload centered on the actual police interview/interrogation of roommate Lance Twiggs being entered as prelim-hearing evidence, the closest thing to raw law-enforcement questioning footage among the candidates (others are courtroom-chaos recap or unrelated news summary)."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=ebA8zTW3DT8",
+    "title": "New security footage of Tyler Robinson at UVU before the Charlie Kirk shooting",
+    "channel": "KSL News Utah",
+    "duration": 2090.0,
+    "views": 77693,
+    "kind": "news",
+    "why": "KSL News's 34:50 upload of the actual UVU security-camera footage as presented during the preliminary hearing \u2014 the longest, cleanest, agency-sourced surveillance material, vs. short clips or a non-news 'other' channel compilation."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:12"
+ },
+ "Sarah Boone": {
+  "sig": "df5993e678ce",
+  "incident": "Sarah Boone is accused of murdering her boyfriend Jorge Torres by zipping him inside a suitcase during what she claimed was a 'hide and seek' game in Orlando, Florida, Feb. 2020 (the 'suitcase murder' case).",
+  "state": "Florida",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=0MsZNNu9QL0",
+    "title": "911 call released in Florida suitcase murder trial of Sarah Boone",
+    "channel": "FOX 35 Orlando",
+    "duration": 504.0,
+    "views": 45500,
+    "kind": "news",
+    "why": "FOX 35 Orlando news upload dedicated to the released 911 call itself (not courtroom playback commentary), longest clean version of the actual call with the highest view count; the correlated clip (QvL6A0rCcKo) is the same audio replayed during trial coverage, a secondary rendering."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=mOZ3GVBwztA",
+    "title": "\ud83d\udca5ALL UNREDACTED SARAH BOONE BODY CAM FOOTAGE 2018-2020 /TIMESTAMPED (SENSITIVE CONTENT)",
+    "channel": "Kerryctures Productions",
+    "duration": 13735.0,
+    "views": 20032,
+    "kind": "other",
+    "why": "Longest available compilation explicitly framed as raw/unredacted, timestamped body-cam footage spanning the 2018-2020 incidents from this case; no agency/news channel uploaded the full raw footage, and other candidates are trial-livestream coverage, a drinking-game reaction, or a chatty stream with merch talk."
+   },
+   "bystander": {
+    "url": "https://www.youtube.com/watch?v=uBwBOblsqwU",
+    "title": "Sarah Boone Cell Phone Video 1 of Suitcase Murder",
+    "channel": "Mommy Ramblings ",
+    "duration": 124.0,
+    "views": 248149,
+    "kind": "other",
+    "why": "Only candidate; a short raw cell-phone clip tied directly to the suitcase-murder case rather than commentary or recap."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=WX0Ej5vDHNU",
+    "title": "MOTION TO SUPPRESS THIS VIDEO | SARAH BOONE 2/25/20 INTERROGATION | JORGE TORRES INVESTIGATION",
+    "channel": "RealTalk\ud83c\udf99Bougie",
+    "duration": 7455.0,
+    "views": 2048,
+    "kind": "other",
+    "why": "Dated (2/25/20) and duration (2h04m) match a full raw police interrogation session; other entries are explicit psychologist/commentary reaction videos, a drinking-game overlay, or a casual live-stream 'revisit', which are not primary interrogation footage."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:13"
+ },
+ "Tiger Woods": {
+  "sig": "1380597c89df",
+  "incident": "2017 DUI arrest of Tiger Woods after he was found asleep at the wheel near his home in Jupiter Island, Florida (Martin/Palm Beach County line); police dashcam and body camera captured the traffic stop, field sobriety test, and arrest.",
+  "state": "Florida",
+  "picks": {
+   "dashcam": {
+    "url": "https://www.youtube.com/watch?v=S2Qf_U7eyIA",
+    "title": "WATCH: Raw dashcam video of Tiger Woods' arrest",
+    "channel": "News4JAX The Local Station",
+    "duration": 5394.0,
+    "views": 28,
+    "kind": "other",
+    "why": "Labeled 'RAW dashcam video' with an actual case number (17-2626 redacted) and a long ~90-min runtime consistent with an unedited full patrol tape release, matching the DUI arrest/traffic stop described in the other same-incident items."
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=eUdaUJloprA",
+    "title": "Tiger Woods bodycam released after DUI crash",
+    "channel": "WCTI News 12",
+    "duration": 7543.0,
+    "views": 3579,
+    "kind": "news",
+    "why": "Full 2:05:43 body-cam release matching the same duration used across multiple news outlets covering this DUI arrest/traffic stop; highest view count among the identical-length news re-uploads, indicating the most-seen clean copy of the released footage."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:14"
+ },
+ "Dan Abrams": {
+  "sig": "84710a30c575",
+  "incident": "Not identifiable as a single incident \u2014 the candidate pool mixes primary footage from at least three unrelated cases (the University of Idaho student murders in Idaho, the Robb Elementary/Uvalde shooting in Texas, and the Danelo Cavalcante prison escape in Pennsylvania), all sourced from the same news-commentary show's uploads rather than one incident's multi-angle coverage. No coherent single case can be reconstructed from these results.",
+  "state": null,
+  "picks": {},
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:07"
+ },
+ "Tyler Robinson": {
+  "sig": "6e095d2f6ce5",
+  "incident": "Fatal shooting of Charlie Kirk; Tyler Robinson is the accused shooter, case being prosecuted in Utah",
+  "state": "Utah",
+  "picks": {
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=adHijHVyxGY",
+    "title": "Alleged Charlie Kirk Killer Tyler Robinson Seen in Newly Discovered Bodycam Video From 2022",
+    "channel": "New York Post",
+    "duration": 433.0,
+    "views": 1348320,
+    "kind": "news",
+    "why": "News upload (New York Post) of Scripps News-obtained 2022 police bodycam footage of Tyler Robinson at a traffic stop; explicit sourcing to police bodycam, not commentary."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=qwzsEYf7u0k",
+    "title": "Surveillance video shown at preliminary hearing of Tyler Robinson",
+    "channel": "Coastal ABC",
+    "duration": 884.0,
+    "views": 312,
+    "kind": "news",
+    "why": "News upload showing the compilation of surveillance video the judge allowed to be played at the preliminary hearing \u2014 primary footage of Robinson from the case, not reaction/analysis."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:15"
+ },
+ "Debra Newton": {
+  "sig": "1a066f99019b",
+  "incident": "1983 parental kidnapping cold case: Debra Newton, who disappeared with her 3-year-old daughter Michelle from Louisville, KY in 1983, was arrested in The Villages, FL on Nov 24, 2025.",
+  "state": "Florida",
+  "picks": {
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=CvZcZxhis_8",
+    "title": "Debra Newton arrest bodycam",
+    "channel": "WAVE News -  Louisville, KY",
+    "duration": 166.0,
+    "views": 17602,
+    "kind": "news",
+    "why": "News upload (WAVE News, Louisville) of the arrest bodycam; audio-confirmed as the same recording as the other news re-uploads (r=0.99 with -6Eg1TAv90g and H38Cn0H5RAg), and highest view count among the identical-recording group, indicating the clean primary news release."
+   },
+   "interrogation": {
+    "url": "https://www.youtube.com/watch?v=N0NKWgLcFEQ",
+    "title": "RAW: Debra Newton Interrogation \u2014 Is She Telling The Truth?",
+    "channel": "Criminally Obsessed",
+    "duration": 4526.0,
+    "views": 23760,
+    "kind": "other",
+    "why": "Longest available cut (1:15:26) explicitly labeled 'RAW' full interrogation of Debra Newton by investigators, distinguishing it from shorter combined arrest+interrogation recap edits."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:15"
+ },
+ "John Oliver": {
+  "sig": "31b2775148e8",
+  "incident": "Not a police incident \u2014 'John Oliver' here refers to the HBO comedy show Last Week Tonight, whose episodes cover general topics (911 systems, body cameras, interrogations, surveillance) rather than a specific criminal case with primary POV footage",
+  "state": null,
+  "picks": {},
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:08"
+ },
+ "Nolan Wells": {
+  "sig": "4a376d58afad",
+  "incident": "Death/disappearance investigation of Nolan Wells (a friend/associate named Warren and a 'Kadir Skinner' bodycam are referenced), spanning Mississippi/Washington/Louisiana; covered heavily by sensational YouTube commentary channels rather than official news outlets.",
+  "state": null,
+  "picks": {},
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:12"
+ },
+ "Rachel Morin": {
+  "sig": "1b7f6ed981c1",
+  "incident": "Murder of Rachel Morin in Harford County, Maryland; suspect Victor Martinez-Hernandez later arrested at a bar in Tulsa, Oklahoma",
+  "state": "Maryland",
+  "picks": {
+   "911": {
+    "url": "https://www.youtube.com/watch?v=kDKQQHp65Dg",
+    "title": "Rachel Morin 911 call!!! #rachelmorin #truecrime #crime",
+    "channel": "Behind Bars",
+    "duration": 65.0,
+    "views": 988,
+    "kind": "other",
+    "why": "Short upload that appears to primarily present the 911 call itself rather than a commentary/profile discussion; best available option, though not an official agency/news release"
+   },
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=Mxk6nXyS040",
+    "title": "RAW VIDEO: Rachel Morin murder suspect arrest on body cam video",
+    "channel": "FOX 5 Washington DC",
+    "duration": 5493.0,
+    "views": 104483,
+    "kind": "news",
+    "why": "Labeled 'RAW VIDEO', longest clean news upload (1:31:33) of the actual body camera footage capturing the Tulsa bar arrest, from a news outlet (FOX 5 DC)"
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:14"
+ },
+ "Levi Trumbull": {
+  "sig": "db44f2aa0c0e",
+  "incident": "Traffic stop and DUI arrest of Levi Trumbull by Frederick City/Frederick County police in Frederick, Maryland (March 29, 2025), captured on officer bodycam",
+  "state": "Maryland",
+  "picks": {
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=RV3HbqMdKuU",
+    "title": "BodyCam Footage RELEASED in Frederick City Police Department Traffic Stop onto Levi Trumbull",
+    "channel": "Levi Trumbull",
+    "duration": 1769.0,
+    "views": 67454,
+    "kind": "other",
+    "why": "Agency-released bodycam footage of the actual traffic stop, uploaded at full length (29:29), matching the described incident"
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:15"
+ },
+ "Tiger King": {
+  "sig": "e4848da44b4e",
+  "incident": "Joe Exotic / Tiger King zoo saga \u2013 multiple related law-enforcement incidents (DUI arrests of Jeff & Lauren Lowe and murder-for-hire hitman Allen Glover; Carole Baskin husband disappearance probe; drone dispute at G.W. Zoo)",
+  "state": "OK",
+  "picks": {
+   "bodycam": {
+    "url": "https://www.youtube.com/watch?v=Dgq0Ens_WMg",
+    "title": "DUI arrest of Tiger King Park owners Jeff and Lauren Lowe - Body cam footage",
+    "channel": "Roadside Zoonews",
+    "duration": 2974.0,
+    "views": 10385,
+    "kind": "other",
+    "why": "Full released body cam footage (49:34) of the Lowes' DUI arrest, the more substantial primary release; the Glover clip is also legit but only a 4-min news snippet with 19 views."
+   },
+   "surveillance": {
+    "url": "https://www.youtube.com/watch?v=MTm4uAs0XaE",
+    "title": "Fists fly after Carole Baskin-deployed drone focuses surveillance camera on Tiger King park",
+    "channel": "KFOR Oklahoma's News 4",
+    "duration": 72.0,
+    "views": 20143,
+    "kind": "news",
+    "why": "News-aired footage from the actual surveillance/drone camera capturing the on-property altercation, not commentary."
+   }
+  },
+  "extra_bodycams": [],
+  "multi_bodycam_evidence": null,
+  "checked": "2026-09-28 11:16"
+ }
+}

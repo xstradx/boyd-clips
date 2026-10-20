@@ -1,0 +1,15 @@
+{
+  "id": "IUeMUrAz__c",
+  "opening_0_3s": {
+    "said": "you don't do anything on your probation. And once you're brought back",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: young defendant in orange jumpsuit with a mic on top, judge in dark jacket on bottom. Yellow captions: 0.3 s 'YOU DON'T DO ANYTHING', 1.5 s 'ON YOUR PROBATION,', 3.0 s 'AND ONCE'.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is scolding a man on probation about what happens when he is brought back to court.",
+    "tension_present": "implied - a probation violation hearing is coming, but no outcome is named yet"
+  },
+  "cliffs": [],
+  "end_behavior": "Last 3 s (28-31 s): 'would I want somebody to do this to me?' then 2 s of silence with the curve flat at 45. No loop bump and no cliff, so the video ends on dead air.",
+  "notes": "No cliff is detected. The audience leaks steadily from 143 to 85 in the first 9 s and then from 85 to 45 over the rest, with a repeated run of 'knowledge to commit crimes / to do right' at 17-27 s that adds no new fact. Stayed-to-watch 61.6% is the lowest of the four, so cut the repeated knowledge lines and the 2 s of dead air at the end."
+}

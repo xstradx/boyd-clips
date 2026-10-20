@@ -1,0 +1,203 @@
+"""Facebook rival pages -> which Boyd stream moment each reel used, with its views.
+
+Nathan 2026-10-05: track the Facebook pages that clip Boyd (Justice Record, Law Justice,
+courtroom uncut, Courtroom Reports) so their hits count as rival proof in the finder
+(docs/FB_SAVED_FINDS_2026-10-05.md: none of the nine reels he saved had ever been seen).
+
+yt-dlp cannot list a Facebook page, and Facebook only renders a page's newest ~9 videos
+to this browser session, so the reel ids come from a daily look at each page's Videos
+tab in Chrome (scheduled task ttt-fb-rival-scout). Running daily builds the history.
+
+    python tools/fb_rivals.py add ID [ID ...]      queue reel ids
+    python tools/fb_rivals.py process              metadata, audio, Whisper, align
+    python tools/fb_rivals.py report               print the aligned Boyd hits
+
+State: data/fb_rivals/reels.json (one record per reel id) and the finder input
+state/fb_rival_alignment.json ({reel_id: {video_id, start_s, end_s, views, page, title}}).
+"""
+from __future__ import annotations
+
+import glob
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "fb_rivals"
+AUDIO = DATA / "audio"
+REELS = DATA / "reels.json"
+ALIGN = ROOT / "state" / "fb_rival_alignment.json"
+
+# Facebook page id -> name. Add a page here to track it.
+PAGES = {
+    "61591916578802": "Justice Record",
+    "61574732610985": "Law Justice",
+    "61593200670864": "courtroom uncut",
+    "61580242810135": "Courtroom Reports",
+}
+GRAM = 5
+
+
+def _load() -> dict:
+    return json.loads(REELS.read_text(encoding="utf-8")) if REELS.exists() else {}
+
+
+def _save(reels: dict) -> None:
+    DATA.mkdir(parents=True, exist_ok=True)
+    REELS.write_text(json.dumps(reels, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def _norm(text: str) -> list[str]:
+    return re.sub(r"[^a-z0-9' ]", " ", text.lower().replace("’", "'")).split()
+
+
+def _grams(words: list[str]) -> set[str]:
+    return {" ".join(words[i:i + GRAM]) for i in range(len(words) - GRAM + 1)}
+
+
+def add(ids: list[str]) -> None:
+    reels = _load()
+    new = [i for i in ids if i.isdigit() and i not in reels]
+    for i in new:
+        reels[i] = {"id": i, "added": time.strftime("%Y-%m-%d"), "status": "queued"}
+    _save(reels)
+    print(f"queued {len(new)} new of {len(ids)}")
+
+
+def _meta(rid: str) -> dict | None:
+    p = subprocess.run(["yt-dlp", "-J", "--no-warnings", f"https://www.facebook.com/reel/{rid}"],
+                       capture_output=True, text=True, encoding="utf-8")
+    if p.returncode != 0 or not p.stdout.strip():
+        return None
+    d = json.loads(p.stdout)
+    title = d.get("title") or ""
+    # yt-dlp's title is "64K views · 1.2K reactions | <caption> | <page>"; the leading count is total plays
+    m = re.match(r"\s*([\d.,]+)([KM]?) views", title)
+    views = d.get("view_count") or 0
+    if m:
+        views = max(views, int(float(m.group(1).replace(",", "")) * {"": 1, "K": 1e3, "M": 1e6}[m.group(2)]))
+    caption = title.split(" | ")[1] if title.count(" | ") >= 2 else title
+    return {"page_id": str(d.get("uploader_id") or ""), "page": d.get("uploader") or "",
+            "title": caption.strip(), "views": int(views), "posted": d.get("timestamp"),
+            "duration": d.get("duration")}
+
+
+def _audio(rid: str) -> Path | None:
+    AUDIO.mkdir(parents=True, exist_ok=True)
+    out = AUDIO / f"{rid}.wav"
+    if not out.exists():
+        subprocess.run(["yt-dlp", "-q", "--no-warnings", "-f", "ba/b", "-x", "--audio-format", "wav",
+                        "-o", str(AUDIO / f"{rid}.%(ext)s"), f"https://www.facebook.com/reel/{rid}"],
+                       capture_output=True)
+    return out if out.exists() else None
+
+
+def _align(texts: dict[str, str]) -> dict[str, dict]:
+    """Best 400 s window of one stream per reel, by distinct 5-word phrases shared."""
+    want, n = {}, {}
+    for rid, t in texts.items():
+        g = _grams(_norm(t))
+        n[rid] = len(g)
+        for x in g:
+            want.setdefault(x, set()).add(rid)
+    hits: dict[str, dict[str, list]] = {rid: {} for rid in texts}
+    for f in glob.glob(str(ROOT / "work" / "*" / "*.transcript.json")):
+        d = json.loads(Path(f).read_text(encoding="utf-8"))
+        toks, times = [], []
+        for w in d["words"]:
+            for tk in _norm(w["w"]):
+                toks.append(tk)
+                times.append(w["t"])
+        for i in range(len(toks) - GRAM + 1):
+            g = " ".join(toks[i:i + GRAM])
+            for rid in want.get(g, ()):
+                hits[rid].setdefault(d["video_id"], []).append((times[i], g))
+    out = {}
+    for rid, per in hits.items():
+        cands = []
+        for vid, lst in per.items():
+            lst.sort()
+            best, j = (0, 0.0, 0.0), 0
+            for i in range(len(lst)):
+                while lst[i][0] - lst[j][0] > 400:
+                    j += 1
+                k = len({g for _, g in lst[j:i + 1]})
+                if k > best[0]:
+                    best = (k, lst[j][0], lst[i][0])
+            cands.append((best[0], vid, best[1], best[2]))
+        cands.sort(reverse=True)
+        top = cands[0] if cands else (0, "", 0, 0)
+        second = cands[1][0] if len(cands) > 1 else 0
+        ok = top[0] >= 15 and top[0] >= 0.25 * max(1, n[rid]) and top[0] >= 1.3 * max(1, second)
+        out[rid] = {"matched": ok, "video_id": top[1], "start_s": round(top[2], 1), "end_s": round(top[3], 1),
+                    "shared": top[0], "reel_phrases": n[rid], "runner_up": second}
+    return out
+
+
+def process() -> None:
+    reels = _load()
+    todo = [r for r in reels.values() if r["status"] in ("queued", "transcribed")]
+    for r in todo:
+        if r["status"] == "queued":
+            m = _meta(r["id"])
+            if m is None:
+                r["status"] = "meta_failed"
+                continue
+            r.update(m)
+            if r["page_id"] not in PAGES:
+                r["status"] = "not_tracked_page"     # e.g. our own reels that show in notifications
+                continue
+            if _audio(r["id"]) is None:
+                r["status"] = "audio_failed"
+                continue
+            r["status"] = "audio"
+    _save(reels)
+    need = [r for r in reels.values() if r["status"] == "audio"]
+    if need:
+        from faster_whisper import WhisperModel
+        model = WhisperModel("large-v3", device="cuda", compute_type="float16")
+        for r in need:
+            segs, _ = model.transcribe(str(AUDIO / f"{r['id']}.wav"), language="en", vad_filter=True)
+            r["text"] = " ".join(s.text.strip() for s in segs)
+            r["status"] = "transcribed"
+            _save(reels)
+    pend = {r["id"]: r["text"] for r in reels.values() if r["status"] == "transcribed"}
+    if pend:
+        for rid, a in _align(pend).items():
+            reels[rid]["align"] = a
+            reels[rid]["status"] = "aligned" if a["matched"] else "no_boyd_match"
+        _save(reels)
+    write_alignment(reels)
+
+
+def write_alignment(reels: dict | None = None) -> None:
+    reels = reels if reels is not None else _load()
+    out = {r["id"]: {"video_id": r["align"]["video_id"], "start_s": r["align"]["start_s"],
+                     "end_s": r["align"]["end_s"], "views": r.get("views", 0), "page": r.get("page", ""),
+                     "title": r.get("title", "")}
+           for r in reels.values() if r.get("status") == "aligned"}
+    ALIGN.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    counts: dict[str, int] = {}
+    for r in reels.values():
+        counts[r["status"]] = counts.get(r["status"], 0) + 1
+    print(json.dumps(counts), f"-> {ALIGN.relative_to(ROOT)} ({len(out)} Boyd hits)")
+
+
+def report() -> None:
+    for r in sorted(_load().values(), key=lambda r: -r.get("views", 0)):
+        if r.get("status") == "aligned":
+            a = r["align"]
+            print(f"{r.get('views', 0):>8,}  {r.get('page', ''):<18} {a['video_id']} {a['start_s']:>7.0f}s  {r.get('title', '')[:70]}")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "process"
+    if cmd == "add":
+        add(sys.argv[2:])
+    elif cmd == "report":
+        report()
+    else:
+        process()

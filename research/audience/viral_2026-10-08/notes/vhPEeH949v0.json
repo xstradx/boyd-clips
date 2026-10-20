@@ -1,0 +1,14 @@
+{
+  "id": "vhPEeH949v0",
+  "said_0_3s": "The way that you've acted to me, the way that you've threatened",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "Accusation that the defendant threatened someone; who was threatened (the staff, his coordinator on the phone) is not named until after 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "THE WAY THAT YOU'VE ACTED (white caption); corner label 'Part 2/2'",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a grey-blue jacket in profile, seated at the bench, looking left. Bottom: a woman in a black jacket standing at a podium with hands clasped, a courtroom gallery behind her. Judge appears stern; woman appears composed.",
+  "visual_motion_0_3s": "No cut. Captions change: 'THE WAY' (0.3 s), 'TO ME' (1.5 s), 'THE WAY THAT YOU'VE THREATENED' with a skull emoji (3.0 s). The judge stays in profile and the woman stays static. The 'Part 2/2' label stays.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": null
+}

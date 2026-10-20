@@ -1,0 +1,14 @@
+{
+  "id": "PsUxzfzP5Xg",
+  "said_0_3s": "James Lee Page, Jr. My best appearance? Oh",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'James Lee Page, Jr.' (caption)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a grey-haired judge in glasses with his hand on his cheek, looking bored. Bottom: a wide courtroom with a man in a black hooded top walking toward the lectern. The frame text 'Here by special appearance.' appears at 1.5 s; that line is not in the words file for 0-3 s. The frames do not show which person speaks each line.",
+  "visual_motion_0_3s": "0.3 s: split (judge top, lectern wide bottom). 1.5 s: split with a different bottom wide shot (a man in a dark suit at a far lectern, a woman in green). 3.0 s: one full-frame tight shot of the judge, hand still on cheek, caption 'Oh boy.'",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near 0 by about segment 50"
+}

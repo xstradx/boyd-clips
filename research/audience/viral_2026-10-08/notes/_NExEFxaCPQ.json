@@ -1,0 +1,14 @@
+{
+  "id": "_NExEFxaCPQ",
+  "said_0_3s": "I'm not going to listen to you interrupt me or raise your voice.",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top panel: close-up of an older white judge with grey hair and glasses in a black robe, speaking, with a US seal and flag behind. Bottom panel: courtroom wide shot of a person in a blue hooded top standing at a lectern, with people seated in the gallery behind. Lower label 'Rm 3 Attorney - Poly E60'. Caption 'I'm not going' at 0.3 s.",
+  "visual_motion_0_3s": "No cut across 0.3, 1.5 and 3.0 s; both panels hold. Captions: 'I'm not going' (0.3), 'you interrupt me' (1.5), 'voice with me.' (3.0). The file reads 'raise your voice.' at that point, so the burned caption and the words file differ.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

@@ -42,11 +42,21 @@ def test_casefile_answer_is_not_forced_to_select_an_alternate_opening(schema):
     assert validate({"opening": {"mode": "invalid"}}, opening_schema)
 
 
-def test_longform_prompt_does_not_inject_the_shared_alternate_opening_recipe():
+def test_longform_prompt_permits_source_dialogue_without_forcing_casefile_recipe():
     prompt = hp.PLAN_SYSTEM.format(rules=hp.spec_rules())
     assert OPENING_BRIEF not in prompt
-    assert "Omit the optional opening field" in prompt
+    assert "opening.mode='dialogue'" in prompt
+    assert "Omit the optional opening field" not in prompt
     assert "The intro block remains source-check metadata" not in prompt
+
+
+def test_dialogue_does_not_lint_absent_narration_or_resurrect_scenes():
+    n=hp.Notes()
+    hp.check_narration({}, {'opening':{'mode':'dialogue'}}, [], n)
+    assert n.blockers == []
+    from intro_scenes import scenes_of
+    assert scenes_of({'scenes':[]}) == []
+    assert len(scenes_of({'beats':{}})) == 5
 
 
 @pytest.mark.parametrize("alternate", [False, True])

@@ -1,0 +1,408 @@
+{
+ "case": "Debra Newton",
+ "checked": "2026-09-28 11:03",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=FzH04IMhcg0",
+   "title": "40 years later(Debra Newton) The bodycam",
+   "channel": "Nationwide Police Activity",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 329.0,
+   "kind": "official",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=y4TdV_Jqdk0",
+   "title": "42 Years Later: Debra Newton Full Interrogation | Arrest + Daughter Calls",
+   "channel": "Real Crime Videos",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 2838.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=CvZcZxhis_8",
+   "title": "Debra Newton arrest bodycam",
+   "channel": "WAVE News -  Louisville, KY",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 166.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=-6Eg1TAv90g",
+   "title": "BODYCAM: Debra Newton\u2019s arrest in The Villages in connection with 1983 kidnapping case",
+   "channel": "Villages-News.com",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 166.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=N0NKWgLcFEQ",
+   "title": "RAW: Debra Newton Interrogation \u2014 Is She Telling The Truth?",
+   "channel": "Criminally Obsessed",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 4526.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=H38Cn0H5RAg",
+   "title": "42 Years Later: Missing Child Case Ends in Debra Newton\u2019s Arrest | Police Bodycam",
+   "channel": "Real Crime Videos",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 346.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=pAdERwaSeJ8",
+   "title": "She Kidnaped Her Daughter 40 Years Ago and Started a New Life | Debra Newton Interrogation",
+   "channel": "RAW Interrogations",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 1696.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=rjKhoCnzMH8",
+   "title": "Bodycam Footage of Debra Newton\u2019s Arrest. 40 Year Missing Child Cold Case. ",
+   "channel": "Renee ",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 183.0,
+   "kind": "other",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": -15.57,
+   "z": 18.8,
+   "r": 0.285,
+   "rel": "shared"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": 87.48,
+   "z": 24.4,
+   "r": 0.682,
+   "rel": "shared"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": 87.43,
+   "z": 24.5,
+   "r": 0.683,
+   "rel": "shared"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": -2342.35,
+   "z": 9.6,
+   "r": 0.205,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": 1.92,
+   "z": 15.9,
+   "r": 0.28,
+   "rel": "shared"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": -1595.76,
+   "z": 7.2,
+   "r": 0.133,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": 298.23,
+   "z": 8.8,
+   "r": 0.233,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": 103.05,
+   "z": 50.6,
+   "r": 0.988,
+   "rel": "same"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": 102.99,
+   "z": 50.8,
+   "r": 0.988,
+   "rel": "same"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": -647.93,
+   "z": 4.9,
+   "r": 0.116,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": 17.49,
+   "z": 23.2,
+   "r": 0.429,
+   "rel": "shared"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": -1109.43,
+   "z": 5.5,
+   "r": 0.194,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": 2372.68,
+   "z": 10.3,
+   "r": 0.198,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": -0.06,
+   "z": 27.0,
+   "r": 0.989,
+   "rel": "same"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": 124.84,
+   "z": 8.8,
+   "r": 0.218,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": -85.56,
+   "z": 39.1,
+   "r": 0.99,
+   "rel": "same"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": -1662.59,
+   "z": 9.4,
+   "r": 0.204,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": -79.76,
+   "z": 8.4,
+   "r": 0.249,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": 124.9,
+   "z": 8.8,
+   "r": 0.218,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": -85.5,
+   "z": 39.2,
+   "r": 0.992,
+   "rel": "same"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": -1662.53,
+   "z": 9.3,
+   "r": 0.202,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": -79.7,
+   "z": 8.5,
+   "r": 0.251,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": 160.3,
+   "z": 4.8,
+   "r": 0.116,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": -1165.39,
+   "z": 5.3,
+   "r": 0.175,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": -138.99,
+   "z": 9.8,
+   "r": 0.233,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": -1618.44,
+   "z": 5.9,
+   "r": 0.114,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": 308.86,
+   "z": 7.1,
+   "r": 0.164,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": 1650.13,
+   "z": 10.8,
+   "r": 0.23,
+   "rel": "none"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=FzH04IMhcg0"
+   ],
+   "titles": [
+    "40 years later(Debra Newton) The bodycam"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=FzH04IMhcg0",
+   "duration": 329.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=y4TdV_Jqdk0",
+    "https://www.youtube.com/watch?v=CvZcZxhis_8",
+    "https://www.youtube.com/watch?v=-6Eg1TAv90g",
+    "https://www.youtube.com/watch?v=H38Cn0H5RAg"
+   ],
+   "titles": [
+    "42 Years Later: Debra Newton Full Interrogation | Arrest + Daughter Calls",
+    "Debra Newton arrest bodycam",
+    "BODYCAM: Debra Newton\u2019s arrest in The Villages in connection with 1983 kidnapping case",
+    "42 Years Later: Missing Child Case Ends in Debra Newton\u2019s Arrest | Police Bodycam"
+   ],
+   "types": [
+    "bodycam",
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=y4TdV_Jqdk0",
+   "duration": 2838.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=N0NKWgLcFEQ"
+   ],
+   "titles": [
+    "RAW: Debra Newton Interrogation \u2014 Is She Telling The Truth?"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=N0NKWgLcFEQ",
+   "duration": 4526.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=pAdERwaSeJ8"
+   ],
+   "titles": [
+    "She Kidnaped Her Daughter 40 Years Ago and Started a New Life | Debra Newton Interrogation"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=pAdERwaSeJ8",
+   "duration": 1696.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=rjKhoCnzMH8"
+   ],
+   "titles": [
+    "Bodycam Footage of Debra Newton\u2019s Arrest. 40 Year Missing Child Cold Case. "
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=rjKhoCnzMH8",
+   "duration": 183.0
+  }
+ ],
+ "shared_links": [
+  [
+   0,
+   1
+  ]
+ ]
+}

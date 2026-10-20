@@ -1,0 +1,14 @@
+{
+  "id": "XyfqS43YO_g",
+  "said_0_3s": "He noticed our lock.",
+  "speaker_0_3s": "other",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "a man inside the house noticed the owners' lock (the sentence ends at 1.26 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "Top white text, no box: 'The following program features trained professionals. Please do not attempt to remove a squatter from a house.'",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Single wide shot from behind a man in a white sweatshirt and a camouflage cap, standing in a kitchen beside a white door with a handle; stove and counter at right. Caption 'He noticed our lock.' at bottom. Face not visible; no emotion readable. No split.",
+  "visual_motion_0_3s": "0.3 s: man stands facing the door. 1.5 s: man reaches toward the door handle, same framing. 3.0 s: a cut to a tilted, wider view of the kitchen with the man walking to the left, with phone-recording interface edges visible (a red record dot and a zoom slider). Captions: 'He noticed our lock.' at 0.3 and 1.5 s; none visible at 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero by ~21%"
+}

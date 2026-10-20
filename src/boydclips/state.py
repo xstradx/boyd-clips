@@ -350,6 +350,44 @@ class Store:
                 out.append(r)
         return out[:limit]
 
+    def source_candidates(self, limit: int, prior: Any, excluded: set[str] | None = None) -> list[dict[str, Any]]:
+        """Bounded year/date-diverse source inventory, without an old taste score.
+
+        Candidate inventory is not editorial acceptance. Full source comparison
+        and the current production safety/viability checks still apply.
+        """
+        groups: dict[str, list[dict[str, Any]]] = {}
+        for row in self._conn.execute(
+                "SELECT c.*, d.docket_date FROM cases c JOIN dockets d USING(video_id) "
+                "WHERE c.safety_pass = 1 ORDER BY d.docket_date DESC, c.video_id, c.start_s"):
+            try:
+                case = json.loads(row["payload"])
+                if row["case_key"] in (excluded or set()):
+                    continue
+                if (case.get("proceeding_type") == "trial_segment" or case.get("source") == "moments"
+                        or case.get("superseded_by") or not 120 <= row["end_s"]-row["start_s"] <= 1800):
+                    continue
+                if prior.block(row["video_id"], row["start_s"], row["end_s"], row["cause_number"]):
+                    continue
+                groups.setdefault(str(row["docket_date"] or "undated")[:4], []).append(dict(row))
+            except (TypeError, ValueError):
+                continue
+        out = []
+        while groups and len(out) < max(0, limit):
+            for year in sorted(list(groups), reverse=True):
+                rows = groups[year]
+                # Date diversity happens in the producer's bounded comparison;
+                # do not hide every later hearing on a docket forever.
+                chosen = rows[0] if rows else None
+                if chosen is None:
+                    del groups[year]
+                    continue
+                rows.remove(chosen)
+                out.append(chosen)
+                if len(out) >= limit:
+                    break
+        return out
+
     # ------------------------------------------------------------------ clips
 
     def save_clip(

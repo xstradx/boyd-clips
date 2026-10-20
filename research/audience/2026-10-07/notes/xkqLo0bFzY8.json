@@ -1,0 +1,24 @@
+{
+  "id": "xkqLo0bFzY8",
+  "opening_0_3s": {
+    "said": "you don't have money for that but all you do is have this criminal case how far did you go in school",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen: defendant in plaid shirt standing on top with a TTT watermark at top right; judge in dark jacket and glasses on bottom with a flag behind. White captions with red highlight words ('BUT YOU DON'T HAVE' at 0.3 s, 'ALL YOU DO IS' at 1.5 s, 'HOW FAR DID YOU' at 3 s).",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is grilling a man in a plaid shirt about money and his criminal case, and asks how far he got in school.",
+    "tension_present": "implied - the judge is pressing a jab about money and a criminal case"
+  },
+  "cliffs": [
+    {"second": 5, "loss_pct": 10.1,
+     "happening": "About 3-5 s: 'senior year why' and then a lone 'why' at 5 s. Caption 'SENIOR YEAR.' is on screen. The defendant's answer ('why I didn't graduate') does not come until about 6-7 s.",
+     "likely_reason": "The judge's question stalls on a repeated 'why' with dead air, and the answer is delayed. The viewer waits and leaves.",
+     "confidence": "medium"},
+    {"second": 4, "loss_pct": 9.8,
+     "happening": "About 3-4 s: the judge shifts from money and the case to the defendant's school history ('how far did you go in school senior year').",
+     "likely_reason": "The viewer came for the money/case jab, and the school-history question is a new, slower thread with no visible stakes yet.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 5 s (55-59 s): the judge asks about the drug test results and the curve is flat at 69 with no loop exit or cliff. The clip ends on 'Thank you.' with the answer not heard.",
+  "notes": "The title promises a dirty drug test, but the clip ends on the judge's question; the answer is not audible. The transcript at 56-58 s ('results going to be 30 man') looks garbled, so check the audio before trusting it. The judge sentences the defendant to four years deferred adjudication at 45-47 s, which is the real payoff."
+}

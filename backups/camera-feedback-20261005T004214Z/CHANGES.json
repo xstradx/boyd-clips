@@ -1,0 +1,24 @@
+{
+  "status": "installed",
+  "files": [
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\prompts\\editorial_direction.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\camera-feedback-20261005T004214Z\\00-editorial_direction.md",
+      "before_sha256": "d6ac58a2afed2895b2e219b488f33e50de9dd4bbbb46e9f76b34994fcdd00ee8",
+      "after_sha256": "6c6e82e7698fd538da9a062978646769d49ab8223906bf4e34be184c6afdc8c2"
+    },
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\STATE.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\camera-feedback-20261005T004214Z\\01-STATE.md",
+      "before_sha256": "b04eb99d95cb0be44976449bcd8b79b3c8bd92c2ec3c6230479ff3112ca9dafd",
+      "after_sha256": "186244307523241af1a8f47b5432e91c92554ae7460f6ffe46dd176d05bc8b11"
+    },
+    {
+      "path": "C:\\Users\\natha\\Projects\\boyd-clips\\docs\\verdicts\\team_A_verdicts.md",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\camera-feedback-20261005T004214Z\\02-team_A_verdicts.md",
+      "before_sha256": "667a7e7c7a6091d1901d728763a2dbb9bc979f2ccd0dbf7ea353d5bccb8bc16d",
+      "after_sha256": "d95e3455b453231fc41426e125e4f930668d4b3da0d7d04311705fdfe454fa79"
+    }
+  ],
+  "scope": "current shared creative direction and existing case feedback/state; no rendering configuration or production exports changed"
+}

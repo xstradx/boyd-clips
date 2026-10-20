@@ -1,0 +1,95 @@
+commentary    SunnyV2          n=145 median=   5,100,000 >=3x: 2
+commentary    penguinz0        n=145 median=   2,300,000 >=3x: 4
+entertainment MrBeast          n=135 median= 245,000,000 >=3x: 1
+entertainment dudeperfect      n=143 median=  18,000,000 >=3x: 3
+entertainment ryan             n=145 median=   9,100,000 >=3x: 9
+finance       GrahamStephan    n=145 median=     417,000 >=3x: 4
+food          BeardMeatsFood   n=145 median=   6,200,000 >=3x: 2
+food          NickDiGiovanni   n=90 median=  26,000,000 >=3x: 1
+podcast       TheDiaryOfACEO   n=145 median=   3,500,000 >=3x: 7
+science       kurzgesagt       n=145 median=  10,000,000 >=3x: 1
+science       veritasium       n=140 median=  11,000,000 >=3x: 8
+sports        JomBoyMedia      n=137 median=     364,000 >=3x: 14
+truecrime     CodeBlueCam      n=71 median=   1,600,000 >=3x: 6
+truecrime     LawAndCrime      n=145 median=     307,000 >=3x: 12
+truecrime     PoliceActivity   n=145 median=     431,000 >=3x: 0
+
+## commentary (outlier threshold 3x)
+  outl   3.73x   5,600,000 penguinz0    I Can't Believe They Streamed This  [1OYU38dGlBI]
+  outl   3.29x  14,000,000 SunnyV2      10 Biggest YouTubers Who Are Permanently Banned (& Why)  [ccuorNSC8KQ]
+  outl    3.4x   7,300,000 penguinz0    Not Surprised At All  [mPqdOSeBHbs]
+  outl   3.18x  24,000,000 SunnyV2      How Primitive Building Videos Are Staged  [Hvk63LADbFc]
+  outl   3.22x   8,200,000 penguinz0    Worst Movie of the Year Just Dropped  [L55AxCnyQxc]
+  flop   0.17x     453,000 penguinz0    I Played Every Sly Cooper Game to Find the Best One  [_-ePtOtBeeo]
+  flop   0.18x     492,000 penguinz0    This is a Top 5 Game of 2026  [lvYySLYv4MQ]
+  flop   0.28x   1,700,000 SunnyV2      The Funniest Conversations In Joe Rogan History  [h5nRDUYtgJw]
+
+## entertainment (outlier threshold 3x)
+  outl   8.06x  29,000,000 ryan         I Tried Every Room on the Most Expensive Cruise  [z2SPBQMrye8]
+  outl   4.47x  42,000,000 dudeperfect  HOW MANY BALLOONS TO FLY? (Mini Games Battle)  [A10M15TdZpI]
+  outl   3.53x 971,000,000 MrBeast      $456,000 Squid Game In Real Life!  [0e3GPea1Tyg]
+  outl   6.94x  25,000,000 ryan         I Took the Longest Train Ride in America  [31VHogI00T0]
+  outl    3.3x  31,000,000 dudeperfect  Dude Perfect vs Robots  [rWt4ME_xyfM]
+  flop   0.24x  57,000,000 MrBeast      I Donated $300,000 To People In Need  [_uwNDiU04zE]
+  flop   0.27x  59,000,000 MrBeast      Why I Haven’t Been Uploading  [TDiXxsQ0w2Q]
+  flop   0.27x   7,500,000 dudeperfect  Games With Consequences | Flight Simulator  [lHticm97HAI]
+
+## finance (outlier threshold 2x)
+  outl   8.82x   3,900,000 GrahamStepha WTF Happened To Santa Monica, California?!  [6ByB00sweDk]
+  outl   4.05x   1,800,000 GrahamStepha It Started: Japan Just Broke The US Stock Market  [coWEG7zwKzE]
+  outl   3.41x   1,700,000 GrahamStepha "No More Income Taxes!" - The 10% Trump Tariff Explained  [PvUE5JZBjnE]
+  outl   3.08x   1,400,000 GrahamStepha "Do NOT Buy A House!" (Warren Buffett's Final Warning)  [8h1G6Dm1uQc]
+  outl   2.98x   1,100,000 GrahamStepha BREAKING: Trump Announces 50 Year Mortgage - What You MUST Know!  [s_gAnBxoGN8]
+  flop   0.31x     194,000 GrahamStepha How To Use The 2025 Recession To Get Rich  [2SzEnXMbM1k]
+  flop   0.39x     142,000 GrahamStepha How To Save $10,000 ASAP  [7YOJx3D-3RQ]
+  flop   0.39x     171,000 GrahamStepha How The Global Economy Could Collapse (Instantly)  [90BMWZOgVdY]
+
+## food (outlier threshold 2x)
+  outl    4.4x 187,000,000 NickDiGiovan 50 Ways To Use Chocolate  [jOjJY3xEI8o]
+  outl   3.73x  19,000,000 BeardMeatsFo THE GREATEST BBQ CHALLENGE I'VE EVER ATTEMPTED! | BeardMeatsFood  [9A3XumgUtWA]
+  outl   2.64x 112,000,000 NickDiGiovan Can I Make MrBeast A Chef?  [IdENz7Spr74]
+  outl   3.28x  22,000,000 BeardMeatsFo THE HARDEST STEAK CHALLENGE I'VE DONE IN YEARS! | BeardMeatsFood  [r6eE6BnU_BU]
+  outl   2.58x  84,000,000 NickDiGiovan 50 Ways To Use A Watermelon  [eUQZcXrciRA]
+  flop   0.24x  10,000,000 NickDiGiovan The Full MasterChef Season 10  [SlXIk08_yTs]
+  flop   0.27x  12,000,000 NickDiGiovan I Turned A Robot Into A Chef  [8WLvEdJODP8]
+  flop   0.29x   1,600,000 BeardMeatsFo NEVER AGAIN...  [WlKbyr5RLn0]
+
+## podcast (outlier threshold 3x)
+  outl   6.56x  20,000,000 TheDiaryOfAC ChatGPT Whistleblower: They Offered Me $2m To Keep Quiet, No One Is Ready For What's   [_g4l7YkDQwA]
+  outl   5.15x  17,000,000 TheDiaryOfAC CIA Whistleblower John Kiriakou: They Can See All Your Messages!  [yUNoJ32eLBc]
+  outl   5.11x  23,000,000 TheDiaryOfAC The AI Safety Expert: These Are The Only 5 Jobs That Will Remain In 2030! - Dr. Roman  [UclrVWafRAI]
+  outl    4.3x  17,000,000 TheDiaryOfAC Professor Jiang: Is World War 3 About To Begin?  [BTJGr78-zyw]
+  outl    4.0x  14,000,000 TheDiaryOfAC Godfather of AI: They Keep Silencing Me But I’m Trying to Warn Them!  [giT0ytynSqg]
+  flop   0.18x     654,000 TheDiaryOfAC Tom Aspinall Opens Up About Brain Damage & His Future In the UFC  [puc5pZVsFPY]
+  flop   0.21x     818,000 TheDiaryOfAC Uber CEO: I Have To Be Honest, AI Will Replace 9.4 Million Jobs At Uber! - Dara Khosr  [s52O1JH2tnU]
+  flop   0.21x   1,100,000 TheDiaryOfAC America Is at Breaking Point, Is Gavin Newsom America’s Next President?  [1NLoTuRR3hE]
+
+## science (outlier threshold 3x)
+  outl   7.12x  89,000,000 kurzgesagt   The Coronavirus Explained & What You Should Do  [BtN-goy9VOY]
+  outl    5.9x  62,000,000 veritasium   The Closest Thing We Have to Alien Technology  [MiUHjLxm3V0]
+  outl   5.71x  56,000,000 veritasium   Why It Was Almost Impossible to Make the Blue LED  [AF8d72mA41M]
+  outl   3.74x  37,000,000 veritasium   Something Strange Happens When You Follow Einstein's Math  [6akmv1bsz1M]
+  outl   3.54x  46,000,000 veritasium   Inside The Navy's Indoor Ocean  [pir_muTzYM8]
+  flop   0.07x     331,000 kurzgesagt   We Made A New Journal  [UnrtLi7YIY4]
+  flop   0.12x   1,100,000 kurzgesagt   What Makes Kurzgesagt So Special?  [OvKr6loCciE]
+  flop   0.13x     707,000 kurzgesagt   This Game Took Us Two Years To Make  [XunabxHzMuM]
+
+## sports (outlier threshold 3x)
+  outl   8.91x   1,600,000 JomBoyMedia  Ball boy gets ejected for aggressively handing the baseballs to the umpire, a breakdo  [S3HU4sjhv_M]
+  outl   5.16x     926,000 JomBoyMedia  Buster Olney is upset with me, a breakdown  [vEo19O7_WpQ]
+  outl   5.14x     917,000 JomBoyMedia  Dodgers stun Blue Jays to win World Series, a breakdown  [KeVn2hh2GWU]
+  outl    5.1x   1,000,000 JomBoyMedia  MLB umpiring changed after this blown call, a breakdown  [o-i8Aj_U-50]
+  outl    5.1x     884,000 JomBoyMedia  41-year-old Max Scherzer shouted at his manager for coming out to check on him, a bre  [FwSLKsI2uqk]
+  flop   0.21x      41,000 JomBoyMedia  Sonny Gray gets traded to the Red Sox and hates the Yankees | Weekly Dumb  [l-zSNo9R8DQ]
+  flop   0.26x      50,000 JomBoyMedia  Mets fans are shocked as the stove gets hot at the Winter Meetings | Weekly Dumb  [0ZeLZAvJbIU]
+  flop   0.27x      53,000 JomBoyMedia  Philip Rivers plays first NFL game in 5 years for the Colts & throws a touchdown | We  [ICSO2DY-nTI]
+
+## truecrime (outlier threshold 3x)
+  outl    8.0x  12,000,000 CodeBlueCam  Woman Tries to Assassinate Cop Driving Her to Jail  [wQCqgXyppO8]
+  outl   7.29x   1,400,000 LawAndCrime  TikTok Couple TORCHED Abandoned Home: Cops  [nMX32Ip3BR0]
+  outl   5.76x   9,500,000 CodeBlueCam  Cocky Teen's Brilliant Escape Plan Ruins His Life in Minutes  [ymlLRh3PEfc]
+  outl   6.11x   1,100,000 LawAndCrime  Gypsy Rose ‘LYING’ About Fiancé Ken Urker's Death: Report  [An4esLWF69w]
+  outl   5.41x  10,000,000 CodeBlueCam  Mom Gets So Drunk Her Own 8-Year-Old Turns Her In  [DRfkvO8dU-0]
+  flop   0.14x      50,000 LawAndCrime  Drunk Cop Gets Behind the Wheel: Police  [ZfUtWVcRNGY]
+  flop   0.17x      43,000 LawAndCrime  Chainsaw-Wielding Florida Man Steals $12K in Pokémon Cards: Cops  [DzziC7FIbjw]
+  flop   0.21x      77,000 LawAndCrime  Man Bites Cops During Pizza Shop Meltdown: Police  [KSXq4hDXkqY]

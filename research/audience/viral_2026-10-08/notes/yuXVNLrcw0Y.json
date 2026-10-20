@@ -1,0 +1,14 @@
+{
+  "id": "yuXVNLrcw0Y",
+  "said_0_3s": "So you're charged with interference with the duties of a public servant, and",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "Names the charge in the first sentence: interference with the duties of a public servant.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Sir you're charged (caption; the words file transcribes 'So you're charged'); name plate '...id Fleischer'",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: Judge David Fleischer in a grey-blue houndstooth jacket, seated at the bench, speaking. Bottom: a bearded man in a tan sweater with hands clasped, standing beside a man in a dark suit and tie. Judge appears neutral and direct.",
+  "visual_motion_0_3s": "No cut in either half. The judge shifts posture slightly. Captions change: 'Sir you're charged' (0.3 s), 'with interference' (1.5 s), 'And this is a class' (3.0 s). The bottom pair stays static.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays steadily to about 0.1 by 40%, about 0.01 at the end"
+}

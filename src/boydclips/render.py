@@ -2124,7 +2124,7 @@ def cut_section(full: Path, section_start: float, section_end: float, out_path: 
 # the re-cut. CONTENT_SPEC §5 requires captions be verbatim, which is a rule
 # about not paraphrasing what was *said*; a speaker-change glyph was never said
 # by anyone, so removing it is not an edit to the testimony.
-_CAPTION_ARTIFACT = re.compile(r">>+|\[[^\]]*\]")
+_CAPTION_ARTIFACT = re.compile(r">>+|\[(?!(?:unclear|inaudible|unintelligible)\])[^\]]*\]", re.I)
 
 
 def strip_caption_artifact(token: str) -> str:

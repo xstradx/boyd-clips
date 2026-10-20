@@ -471,7 +471,9 @@ class Analyzer:
         """One caption window -> banger picks (banger_finder grounds them)."""
         from . import banger_finder
         self.prompt_versions["find_bangers"] = banger_finder.VERSION
-        return self._complete("find_bangers", banger_finder.VERSION, banger_finder.PROMPT,
+        from .creative_direction import current as creative_direction
+        return self._complete("find_bangers", banger_finder.VERSION,
+                              creative_direction()+"\n\n"+banger_finder.PROMPT,
                               window_text, banger_finder.SCHEMA, reserve=False,
                               backend=self._finder_backend())
 

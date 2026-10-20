@@ -1,0 +1,28 @@
+{
+  "id": "Z6xw2FGUCsc",
+  "opening_0_3s": {
+    "said": "The evidence, let's let you know, the evidence tells us the story.",
+    "speaker": "narrator",
+    "is_question_or_statement": "statement",
+    "on_screen": "Static CCTV-style interview-room shot: woman with glasses in a dark top and red crocs seated at a table; detective in a blue jacket, back to camera, at the near edge. Lowercase white captions: 'the evidence' at 0.3 s, 'im gonna let you know' at 1.5 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "Police interview footage where investigators say the evidence contradicts someone's story.",
+    "tension_present": "implied - a suspect's account set against the evidence"
+  },
+  "cliffs": [
+    {"second": 58, "loss_pct": 14.8,
+     "happening": "56-59 s: 'These are inconsistencies to your story. They don't match up.' Frame at 59 s: the same locked CCTV two-shot with caption 'they don't match up'.",
+     "likely_reason": "The verdict line lands and the video's thesis is delivered at 58 s. Viewers who wanted the reveal have it, and what remains is repetition on the same static shot.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 8.0,
+     "happening": "4-6 s: 'what you're saying of pushing the weapon, it'. Frame at 6 s: caption 'of pushing' over the static interview shot.",
+     "likely_reason": "The narrator calls the suspect's self-defense account a mismatch before any question has been shown on screen. The viewer hears the answer before the evidence.",
+     "confidence": "low"},
+    {"second": 10, "loss_pct": 7.7,
+     "happening": "9-11 s: 'face. Well even if you push it, the angles don't match'. Caption 'well even if you push it' at 11 s. Speaker moves from the narrator to the interview audio without a label.",
+     "likely_reason": "The speaker switches mid-thought with no label while the camera stays locked, so the viewer loses track of who is talking. Unclear, confidence low.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (58-61 s): caption 'they don't match up', then the curve drops 61 to 48 with no loop bump. The video ends on the static interview shot after the largest cliff at 58 s.",
+  "notes": "Whisper at 0-2 s ('let's let you know') differs from the on-screen caption 'im gonna let you know'; check the transcript. The frame at 3 s shows no caption (hands clasped), so the speaker there is unclear."
+}

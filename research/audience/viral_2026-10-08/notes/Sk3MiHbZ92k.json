@@ -1,0 +1,14 @@
+{
+  "id": "Sk3MiHbZ92k",
+  "said_0_3s": "Did you get printed the other day at Woodhaven? Yes, I did,",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "whether the man was fingerprinted at Woodhaven the other day (answer 'Yes, I did' at 2.4-3.0 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "none",
+  "first_frame": "Split screen. Top: a grey-haired judge in a black robe and glasses, reading papers at a bench, US flag and state seal behind. Bottom: a young man with curly blond hair in a dark green shirt, close to a camera in a video-call style frame. Judge reading; young man serious.",
+  "visual_motion_0_3s": "No cut. The judge turns his head and holds papers; the defendant frame stays the same. No captions at 0.3, 1.5 or 3.0 s.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

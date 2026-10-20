@@ -1,0 +1,28 @@
+{
+  "id": "gh2Z3hrLxqs",
+  "opening_0_3s": {
+    "said": "This is the bracelet. I need you to pawn it.",
+    "speaker": "unclear",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split frame: blonde woman in black with a necklace, standing in court (top), judge in glasses and blue shirt (bottom). Caption 'THIS IS THE BRACELET.' then 'I NEED YOU TO PAWN IT.' No bracelet shown in any frame 0-7 s. Red circle around the woman at 7 s with 'This woman thought two years' as an editor label.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "Someone is being told to pawn a bracelet; who said it and why is not clear.",
+    "tension_present": "implied - a theft is hinted at, but the stakes are not shown"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 14.6,
+     "happening": "At 4-5 s a woman in court explains 'when I made them choices back then, it ain't nothing like now'. Caption 'CHOICES BACK THEN' then 'IT AIN'T NOTHIN' LIKE NOW'. Judge is stationary in the bottom panel.",
+     "likely_reason": "A self-justifying monologue from an unidentified woman, with no bracelet visible, no label telling the viewer who she is, and no reason to care, arrives right after the 'pawn it' hook. The stranger does not know who she is or why the choices matter, so the largest drop in this set comes here.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 10.7,
+     "happening": "Same woman, 'then, it ain't nothing like now' at 5 s, judge listening.",
+     "likely_reason": "Same window as the 4 s drop. Still no identifier for the woman.",
+     "confidence": "medium"},
+    {"second": 6, "loss_pct": 9.5,
+     "happening": "'like now. This woman thought' at 6 s; the editor labels her only at 7 s.",
+     "likely_reason": "The first identifying label arrives at 7 s, after three seconds of drops. The woman-on-screen has no name or role for the first 6 s.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s are 46 to 44 percent; the curve declines slowly from 49 at 45 s to 44 at 47 s. No loop exit or cliff visible.",
+  "notes": "Transcript check: 10-25 s reads 'Then Boyd reads the evidence' and 'Well, according to the stipulations'; these look like editor narration, not courtroom speech, so the speaker label is unclear. The bracelet itself is never shown in the sampled frames. Only 1.3k views."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "vP8uHz6Ja5s",
+  "said_0_3s": "You're 19 years old. You've got seven priors",
+  "speaker_0_3s": "judge",
+  "opening_kind": "shocking fact",
+  "stake_in_first_sentence": "Defendant is 19 years old (first sentence); the seven priors come in the second sentence, at about 2.4 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "You're 19 years old.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: Judge David Fleischer seated at the bench in a dark suit and blue bow tie, mid-speech, name bar partly cut off. Bottom: 19-year-old defendant in an orange 'COUNTY JAIL' top at the defense table, a bailiff standing behind her and a suited man at right. Judge looks stern; defendant looks neutral.",
+  "visual_motion_0_3s": "No cut. The caption changes to 'priors already.' by 3.0 s. A 'HOUSTON, TX / She's Asking For Bond' banner appears at 1.5 s and stays at 3.0 s. Both halves hold position.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near 0 by 40%, small rise to about 0.23 at the end"
+}

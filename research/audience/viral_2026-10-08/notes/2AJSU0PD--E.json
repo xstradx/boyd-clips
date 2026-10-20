@@ -1,0 +1,14 @@
+{
+  "id": "2AJSU0PD--E",
+  "said_0_3s": "Would you please remove your hat in the courtroom? It's to my understanding, sir, that",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "Judge asks a man to remove his hat in the courtroom (question done at 1.1 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "WOULD YOU / PLEASE REMOVE (word captions) with a smiling-face emoji above",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in a black robe at the bench, grey hair, head lowered toward papers. Bottom: a man with long dark hair and beard in a dark-hooded grey-blue top, at a podium with a microphone, looking forward.",
+  "visual_motion_0_3s": "No cut. Both panels hold; man's head shifts; judge faces the camera by 3.0 s; captions advance (\"YOUR HAT / IN THE COURTROOM\" at 1.5 s, \"IT'S TO MY UNDERSTANDING SIR\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero after ~10%, small rise in last tenth"
+}

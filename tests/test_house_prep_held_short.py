@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import house_prep as hp  # noqa: E402
+from source_contract_fixture import historical_fixture
 
 
 def test_a_held_short_folder_is_enough_for_the_long_form(tmp_path):
@@ -19,8 +20,10 @@ def test_a_held_short_folder_is_enough_for_the_long_form(tmp_path):
     (rv / "FAILED.json").write_text(json.dumps({"status": "held", "case_key": "XiWwYFPhPn0:10206",
                                                 "case": {"start_s": 10206, "end_s": 10697},
                                                 "error": "no usable edit"}))
+    legacy = historical_fixture({'case': 'XiWwYFPhPn0:10206', 'source': str(sec), 'offset': 10182.0,
+                                 'speakers_words': str(rv / 'speakers_words.json')})
     (rv / "package_input.json").write_text(json.dumps({"case_key": "XiWwYFPhPn0:10206", "section": str(sec),
-                                                       "offset": 10182.0}))
+                                                       "offset": 10182.0, "legacy_source_evidence": legacy}))
     c = hp.resolve_case(str(rv))
     assert c["case_window"] == [10206.0, 10697.0] and c["offset"] == 10182.0 and c["source"] == sec
     assert c["case_key"] == "XiWwYFPhPn0:10206" and c["manifest"]["held_short"] == "no usable edit"

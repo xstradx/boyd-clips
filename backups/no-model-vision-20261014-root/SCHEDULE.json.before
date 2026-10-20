@@ -1,0 +1,128 @@
+{
+ "note": "Upload plan for the top-8 batch (Nathan 2026-10-12 23:40: schedule all when done, pair same-case Shorts). Long-form 8:00 AM, Short 12:00 PM Central. status: ready = file checked, waiting for upload; pending = render/finish not done; scheduled = read back in Studio (add video_id).",
+ "slots": [
+  {
+   "date": "2026-10-13",
+   "longform": {
+    "case": "Henson arc",
+    "video_id": "5HM0Shccvk0",
+    "status": "scheduled"
+   },
+   "short": {
+    "case": "Target daughter",
+    "video_id": "3LtvCXbpXOw",
+    "status": "scheduled"
+   }
+  },
+  {
+   "date": "2026-10-14",
+   "longform": {
+    "case": "2023-09-21_xks19yN2uQg_5010",
+    "status": "uploaded-private; Oct 14 8:00 AM + A/B set, waiting for Nathan's Schedule click (tab READY-target-LF)",
+    "video_id": "YlUpaM0uBbA"
+   },
+   "short": null
+  },
+  {
+   "date": "2026-10-15",
+   "longform": {
+    "case": "2024-08-01_dxpgWApXbzs_5073",
+    "status": "uploaded-private; Oct 15 8:00 AM + A/B (realmoment/collage) set in the dialog, waiting for Nathan's Schedule click (tab READY-knife-LF)",
+    "video_id": "fZGAY6YlfDg"
+   },
+   "short": {
+    "file": "D:/Boyd Clips/thumbfirst/top10_shorts/final/01_dxpg_short_v2.mp4",
+    "cover": "D:/Boyd Clips/thumbfirst/top10_shorts/covers/dxpgWApXbzs_5408_cover.jpg",
+    "title": "His Excuse for the Knife at His Mom's Throat: \"My Mom's Short\"",
+    "status": "uploaded-private; schedule set in dialog, waiting for Nathan's Schedule click",
+    "video_id": "VRENStS0-Bg"
+   }
+  },
+  {
+   "date": "2026-10-16",
+   "longform": {
+    "case": "2021-12-07_TI8CT3gNQhk_6771",
+    "status": "uploaded-private; Oct 16 8:00 AM + mid-rolls + A/B set, waiting for Nathan's Schedule click (tab READY-backpack-LF)",
+    "video_id": "GM6t6qxzTuQ"
+   },
+   "short": {
+    "file": "C:/Users/natha/Projects/boyd-clips/out/review/2021-12-07_TI8CT3gNQhk_6771_short_only_repair_4c8dec7edc/short.mp4",
+    "title": "\"Where Did You Expect the Baby to Be?\" Judge Asks Backpack Mom",
+    "status": "uploaded-private; schedule set in dialog, waiting for Nathan's Schedule click",
+    "video_id": "vpsVpnSnXMo"
+   }
+  },
+  {
+   "date": "2026-10-17",
+   "longform": {
+    "case": "2021-08-17_Nx6emAYfHGE_10312",
+    "status": "uploaded-private; Oct 17 8:00 AM + mid-rolls + A/B set, waiting for Nathan's Schedule click (tab READY-shotgun-LF)",
+    "video_id": "jseaeJ1vmn8"
+   },
+   "short": {
+    "file": "D:/Boyd Clips/thumbfirst/top10_shorts/final/06_shotgun_short_v2.mp4",
+    "cover": "D:/Boyd Clips/thumbfirst/top10_shorts/covers/Nx6emAYfHGE_11697_cover.jpg",
+    "title": "She Says the Shotgun Was Just to Scare Her. The Judge Gave Her 8 Years",
+    "status": "uploaded-private; schedule set in dialog, waiting for Nathan's Schedule click",
+    "note": "cover text WOULDN'T HURT A FLY? is not in v2",
+    "video_id": "mOL0nonNfR0"
+   }
+  },
+  {
+   "date": "2026-10-18",
+   "longform": {
+    "case": "2023-05-01_46Rh2_yk2kg_11004",
+    "status": "uploaded-private; Oct 18 8:00 AM + mid-rolls + A/B set, waiting for Nathan's Schedule click (tab READY-stolencar-LF)",
+    "video_id": "9tDv-bduGIA"
+   },
+   "short": {
+    "file": "D:/Boyd Clips/review_offload/2023-05-01_46Rh2_yk2kg_11004_short_only.v1-held-card-visible_repair_0aba6ace48/short.mp4",
+    "title": "He Stole a Car With a Baby Inside and Left. Judge: Eight Years",
+    "status": "uploaded-private; schedule set in dialog, waiting for Nathan's Schedule click",
+    "video_id": "kVGo8o4ZW0A"
+   }
+  },
+  {
+   "date": "2026-10-19",
+   "longform": {
+    "case": "2021-06-12_w2TCZ6P6Y0s_9676",
+    "status": "uploaded-private; Oct 19 8:00 AM + mid-rolls + A/B set, waiting for Nathan's Schedule click (tab READY-bunny-LF)",
+    "video_id": "iYEbiP6FuxY"
+   },
+   "short": {
+    "file": "D:/Boyd Clips/thumbfirst/top10_shorts/final/03_bunny_short_v2.mp4",
+    "cover": "D:/Boyd Clips/thumbfirst/top10_shorts/covers/w2TCZ6P6Y0s_10692_cover.jpg",
+    "title": "Man With a Playboy Bunny on His Face Tells the Judge \"I Was Drunk\"",
+    "status": "uploaded-private; schedule set in dialog, waiting for Nathan's Schedule click",
+    "video_id": "bEGc5AktlN4"
+   }
+  },
+  {
+   "date": "2026-10-20",
+   "longform": {
+    "case": "deadbodies arc (2025-07-28 + 2025-07-29)",
+    "status": "uploaded-private; Oct 20 8:00 AM + mid-rolls + A/B set, waiting for Nathan's Schedule click (tab READY-deadbodies-LF)",
+    "file": "D:/Boyd Clips/thumbfirst/longform_upgrade/batch/deadbodies_arc/deadbodies_final.mp4",
+    "video_id": "5uEuEMxDCrY"
+   },
+   "short": {
+    "file": "D:/Boyd Clips/thumbfirst/top10_shorts/pair/deadbodies/v2/short.mp4",
+    "title": "He Told His Own Lawyer \"There's Dead Bodies Everywhere\"",
+    "status": "uploaded-private; schedule set in dialog, waiting for Nathan's Schedule click",
+    "note": "existing cover was made for July 29; check fit",
+    "video_id": "CT2miDI-D_s"
+   }
+  },
+  {
+   "date": "2026-10-21",
+   "longform": {
+    "case": "bathroom arc (2025-08-28 + 2026-02-25 + 2026-03-02)",
+    "status": "uploaded-private; Oct 21 8:00 AM + mid-rolls + A/B set, waiting for Nathan's Schedule click (tab READY-bathroom-FIXED-LF)",
+    "file": "D:/Boyd Clips/thumbfirst/longform_upgrade/batch/bathroom_arc/bathroom_final.mp4",
+    "bad_draft": "GbblQBQecTE (uncensored caption; do NOT schedule; Nathan to delete)",
+    "video_id": "BoMKqNRJnC8"
+   },
+   "short": null
+  }
+ ]
+}

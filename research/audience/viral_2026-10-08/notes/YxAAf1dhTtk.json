@@ -1,0 +1,14 @@
+{
+  "id": "YxAAf1dhTtk",
+  "said_0_3s": "We're going to need to deal with this violation. You're going to have to give me an explanation",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "a violation must be dealt with (the sentence ends at 1.52 s); the violation itself is not named in it",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Stacked split screen. Top panel: close-up of a Black judge in a dark robe holding a sheet of paper up near his face, with a US flag and seal behind. Bottom panel: courtroom wide shot with a man in a grey suit at a lectern holding papers, a uniformed deputy at right, and a gallery behind. Caption at 0.3 s reads 'We're gonna' (the words file has 'We're going to need').",
+  "visual_motion_0_3s": "0.3 s and 1.5 s: same layout, top judge unchanged, bottom shows the lawyer at the lectern and the deputy. 3.0 s: the top panel cuts to a side-profile shot of the judge, and a black headline box appears at the top: 'He got arrested for felony assault of an officer, then got into an altercation with an officer during his intake.' Captions: 'We're gonna' (0.3), 'this violation.' (1.5), 'an explanation' (3.0).",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

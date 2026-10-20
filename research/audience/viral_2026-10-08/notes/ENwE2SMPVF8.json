@@ -1,0 +1,14 @@
+{
+  "id": "ENwE2SMPVF8",
+  "said_0_3s": "stop crying stop that this",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Stop crying. (white subtitle at bottom)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Single shot. A blonde woman judge in a black robe, US flag at top left, one fist raised near her chest, mouth open mid-word, expression forceful. White subtitle at the bottom.",
+  "visual_motion_0_3s": "No cut. Same framing throughout. Subtitle changes from 'Stop crying.' at 0.3 s to 'Stop that.' at 1.5 s and 3.0 s. Judge's fist lowers slightly by 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "sharp peak at start, then near zero (0.06 at 10%)"
+}

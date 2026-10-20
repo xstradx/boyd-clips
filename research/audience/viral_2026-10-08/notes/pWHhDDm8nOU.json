@@ -1,0 +1,14 @@
+{
+  "id": "pWHhDDm8nOU",
+  "said_0_3s": "This teen stabbed three officers and smirked in court until",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "shocking fact",
+  "stake_in_first_sentence": "A teen stabbed three officers",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "THIS TEEN",
+  "text_overlay_style": "captions only",
+  "first_frame": "Tight, blurred close shot of a young man's dark shirt collar and chin with an out-of-focus background; face not visible. Caption 'THIS TEEN' with a small handle line beneath. No emotion readable.",
+  "visual_motion_0_3s": "Framing changes between every frame, looks like cuts or zooms. 0.3 s: tight blurred chest and collar. 1.5 s: wider shot of the young man smiling in a courtroom with officers and spectators behind, caption 'OFFICERS AND'. 3.0 s: tight close-up of his smiling face, caption 'COURT UNTIL'.",
+  "heatmap_peak_segment": 99,
+  "heatmap_shape": "starts at 0.4, nearly flat through the middle, peaks at the final segment"
+}

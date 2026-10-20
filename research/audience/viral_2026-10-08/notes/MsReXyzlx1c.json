@@ -1,0 +1,14 @@
+{
+  "id": "MsReXyzlx1c",
+  "said_0_3s": "did you make too much for hawk is that what the deal is",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none concrete: the question names a program ('hawk' in the transcript, 'HAWC' in the captions) but does not explain it or the amount.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Did you",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: bald judge in glasses with a hand over his mouth, 'GG' watermark. Bottom: woman in a yellow-and-black plaid shirt standing at a lectern in the courtroom, '--14A-1 District Co...' label. Judge looks pensive.",
+  "visual_motion_0_3s": "Top judge's hand moves from mouth (0.3 s) to chin (1.5 and 3.0 s). Bottom: same woman at the lectern at 0.3 and 1.5 s; at 3.0 s it cuts to a wide shot of the judge seated at the bench.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.3 by 15%; near 0 from 55%; rise to 0.06 at end"
+}

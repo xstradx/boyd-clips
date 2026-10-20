@@ -1,0 +1,210 @@
+{
+  "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\local-repair-20261004T224325Z",
+  "files": [
+    {
+      "path": "src/boydclips/analyze.py",
+      "before": "d0267f3cf1974196128523ce40eb233c0c85c83f01c72cedc4b175fc1910d163",
+      "live": "d0267f3cf1974196128523ce40eb233c0c85c83f01c72cedc4b175fc1910d163",
+      "after": "00798859ebcdbd2773221a43e955238483e1ee35613c96a644f10a4548c936f8"
+    },
+    {
+      "path": "src/boydclips/cli.py",
+      "before": "7d4c5ad37d59d7efcd5d3018a5009d136829a6023f6e972ef6812e399502632a",
+      "live": "7d4c5ad37d59d7efcd5d3018a5009d136829a6023f6e972ef6812e399502632a",
+      "after": "95d8fd484810f0062704a7c9d866506f8e0a5246390bec64b8b80692f7519bc7"
+    },
+    {
+      "path": "src/boydclips/cover_gen.py",
+      "before": "d1103caee5a9c27b5777a0a9311cc62cebbba8049503809f4026a887b6e1a4bf",
+      "live": "d1103caee5a9c27b5777a0a9311cc62cebbba8049503809f4026a887b6e1a4bf",
+      "after": "41e2c93dc4eb39217500b3f20dcb9465212e25bcea5f37749b28e43fa98a1b3c"
+    },
+    {
+      "path": "src/boydclips/house.py",
+      "before": "6ac2a49553b080cb20493776e6f110a6b9c1ef9b8832d20090bc8daefff10f10",
+      "live": "6ac2a49553b080cb20493776e6f110a6b9c1ef9b8832d20090bc8daefff10f10",
+      "after": "7366450a35e776e944fe6b9bea66258b0c5a14beb5a14ce26c05a22e4ab6cef6"
+    },
+    {
+      "path": "src/boydclips/locked_packaging.py",
+      "before": "84494778a91954d2353608b4c37e32a637d997b912763dd42c1f878b397e2e25",
+      "live": "84494778a91954d2353608b4c37e32a637d997b912763dd42c1f878b397e2e25",
+      "after": "c9cc7f6290ebe3a09ed507e2e944ef52ed9e09da2dee816288073b780d2bd427"
+    },
+    {
+      "path": "src/boydclips/payoff_editor.py",
+      "before": "25b5111e7636011934d8200612f5ec99fc25fe325ec2a6a6eb318f1ddc752f1a",
+      "live": "25b5111e7636011934d8200612f5ec99fc25fe325ec2a6a6eb318f1ddc752f1a",
+      "after": "110f265bdb6e3c23e4ab171d41bb0dea92e0dd7da5395de82e58f9c035622b71"
+    },
+    {
+      "path": "src/boydclips/pipeline.py",
+      "before": "58bd77c7a3733ab07d724f711746ae21b7afb96d5d669f31cff080d21370f8e5",
+      "live": "58bd77c7a3733ab07d724f711746ae21b7afb96d5d669f31cff080d21370f8e5",
+      "after": "175aab59b32a6c145318a66c06955b9f8238e61f07e40c7e77a7fa23af5ca5fc"
+    },
+    {
+      "path": "tools/house_plan.py",
+      "before": "ce31f7be90a741e0800a87fc7d65e6fbe79eb3ba1e7806a4b008f1e929363041",
+      "live": "ce31f7be90a741e0800a87fc7d65e6fbe79eb3ba1e7806a4b008f1e929363041",
+      "after": "b6c0ced5f182bef19c9d8a759af0a299d26b861ba9d7014bee51313043e4cb9d"
+    },
+    {
+      "path": "tools/house_prep.py",
+      "before": "3a7d40e55bf61c8d5b774a7e6e407894c1646455e1863e3da9faf9e5f79fc235",
+      "live": "3a7d40e55bf61c8d5b774a7e6e407894c1646455e1863e3da9faf9e5f79fc235",
+      "after": "7e45d0def1500f69008c40cc788b19ef47ec718ab5489ef78ca35b346cc2627f"
+    },
+    {
+      "path": "tools/house_watch.py",
+      "before": "8560440b968e72305324eba9bf0a94c9c89e3fbf413470680aacb0d76827a890",
+      "live": "8560440b968e72305324eba9bf0a94c9c89e3fbf413470680aacb0d76827a890",
+      "after": "9fbd29d1e674fcf785db6a43eefc369cc58c27ca74a293277ffbe4e20650b5c0"
+    },
+    {
+      "path": "tools/package_case.py",
+      "before": "56b81b321b3efe13acd92fd259094cedc653f6e9952bfec287dc3eec7aaeb892",
+      "live": "56b81b321b3efe13acd92fd259094cedc653f6e9952bfec287dc3eec7aaeb892",
+      "after": "181706f64dcf9f1fa0849571eb4cd83ec7e6465690a9983c4d49cbe289553ef0"
+    },
+    {
+      "path": "tests/conftest.py",
+      "before": "6266c7a8cf0b3b440927bffdbbaecfdcb33e1c40da49a0d549d2280c0b85a6f0",
+      "live": "6266c7a8cf0b3b440927bffdbbaecfdcb33e1c40da49a0d549d2280c0b85a6f0",
+      "after": "191927b5845f3fe96c6e16e900690965f78f91965e55d3ecaa91581b0e2aced9"
+    },
+    {
+      "path": "tests/test_audit_pack_old_rules.py",
+      "before": "c9cbb3d38030f26700463e5441c7e8eb5ffd886686158e4eb485ac38b2048030",
+      "live": "c9cbb3d38030f26700463e5441c7e8eb5ffd886686158e4eb485ac38b2048030",
+      "after": "06e806343718d30f46161a8e8a7f445725d3b8da513af90fc322c0eade618168"
+    },
+    {
+      "path": "tests/test_banger_queue.py",
+      "before": "8f47080031d33833ae7ca1fa228b78defabff8c740606433d5912b9c74bd048a",
+      "live": "8f47080031d33833ae7ca1fa228b78defabff8c740606433d5912b9c74bd048a",
+      "after": "7a7e23fcc7d909a957262a8c034566496f016e12bca6f1ee0eeca31a895cf2d6"
+    },
+    {
+      "path": "tests/test_case_package.py",
+      "before": "973a888a26cd1ef9da7df6d83909a532485e5e2e880acdfb05fd6fe7d7dd16e9",
+      "live": "973a888a26cd1ef9da7df6d83909a532485e5e2e880acdfb05fd6fe7d7dd16e9",
+      "after": "2da49eacf8d29fd12eb331843e308dd04ebe78c92b251d513d8a794d2bfaf60f"
+    },
+    {
+      "path": "tests/test_cover_gen.py",
+      "before": "a997d2e26c6a9ea6fadbd87efaf27049dae9ec6ef1fe2726d349659f0b976386",
+      "live": "a997d2e26c6a9ea6fadbd87efaf27049dae9ec6ef1fe2726d349659f0b976386",
+      "after": "7a0859256cc6e15e9c41fae37e6178b064e4b5b00b5d7d1e8cdbfaaa83f60c62"
+    },
+    {
+      "path": "tests/test_edit_examples.py",
+      "before": "8d9777b93c7ef59b571f5a9af05ebce93a0431416464ca03f4bc77cedfdf8a3f",
+      "live": "8d9777b93c7ef59b571f5a9af05ebce93a0431416464ca03f4bc77cedfdf8a3f",
+      "after": "ccf3134c1e5beff3732aeb926368a6545c805ca19f6ed65d73bb998fe4df8e55"
+    },
+    {
+      "path": "tests/test_house_cli.py",
+      "before": "999d50da9837b66e5899877027610d0bef7fca817dc1e7f8da527005291bfb22",
+      "live": "999d50da9837b66e5899877027610d0bef7fca817dc1e7f8da527005291bfb22",
+      "after": "a47a1188a5b6f0c9b31d1af8118ed3a9d891ce94bb6c32cfb8c30296d18c6e00"
+    },
+    {
+      "path": "tests/test_locked_packaging.py",
+      "before": "2ced19455472c9b147dcda760b4a3e8a5c90fe8993759d00d1696ade50a692a6",
+      "live": "2ced19455472c9b147dcda760b4a3e8a5c90fe8993759d00d1696ade50a692a6",
+      "after": "e5079b230c08f89fcd00294c72fd74296cf0c91bce612b8e79c8f4291bfd346e"
+    },
+    {
+      "path": "config/pipeline.yaml",
+      "before": "81c4d599b4f9f2f45924ac89a72f465639f7c05a8fbdb930f104624f3488bb70",
+      "live": "81c4d599b4f9f2f45924ac89a72f465639f7c05a8fbdb930f104624f3488bb70",
+      "after": "2d13f7b9b71a48fb8926902a8c63db98279f79af15fbfa1d60413b94200e8633"
+    },
+    {
+      "path": "spec/HOUSE_EDIT.md",
+      "before": "a1e998fd199e095ec910cd645f9f43e02eaf7a3845e4bb774491d12b6ae581d8",
+      "live": "a1e998fd199e095ec910cd645f9f43e02eaf7a3845e4bb774491d12b6ae581d8",
+      "after": "739821cd0dcc0678748990752024e25d52468ed898877794e32248ede14e4a7a"
+    },
+    {
+      "path": "spec/NATHAN_RULES.md",
+      "before": "15e47395d140e656bbea0187a9d6873deac445af4808b02e2cd0d4d35f4d690f",
+      "live": "15e47395d140e656bbea0187a9d6873deac445af4808b02e2cd0d4d35f4d690f",
+      "after": "2bd37f57882baaf557c90fabc9a6b7ba788acd97ae53001c48ece896e2feb04f"
+    },
+    {
+      "path": "spec/SPEC.md",
+      "before": "2023c2b0379f67d6c0c75298e389e4d2b0200a8e1f3c06b95f56cde77c223643",
+      "live": "2023c2b0379f67d6c0c75298e389e4d2b0200a8e1f3c06b95f56cde77c223643",
+      "after": "94a12e7c39b5ef0b7cb15c071541ae22268122d3de8ca898c726acecf3b6cdba"
+    },
+    {
+      "path": "README.md",
+      "before": "4788da49ce27fbc06376424592696231aae0ab789b254ac6f808c274cbe3fad2",
+      "live": "4788da49ce27fbc06376424592696231aae0ab789b254ac6f808c274cbe3fad2",
+      "after": "d72aa6fa68c4125c40b85ac60de73c429d99933d1e135309902de5f33ddb7224"
+    },
+    {
+      "path": "CLAUDE.md",
+      "before": "57bd5185a03c54f61221dd77f4478bf329855cad178640c0458d8c7542295171",
+      "live": "57bd5185a03c54f61221dd77f4478bf329855cad178640c0458d8c7542295171",
+      "after": "b0d47f8b545701d7cbfba3852e54cb23ad412fdd37e71404cd93ed45b56f97b5"
+    },
+    {
+      "path": "src/boydclips/case_lock.py",
+      "before": null,
+      "live": null,
+      "after": "33b68b54dbd2902b57ae7d401b517f0dbc08e58206046bd2db64a49e461070ad"
+    },
+    {
+      "path": "src/boydclips/short_repair.py",
+      "before": null,
+      "live": null,
+      "after": "c5f1591a540cbea8e0fbcf5c760ebe42defb336b11cc57482fb479c69209b288"
+    },
+    {
+      "path": "src/boydclips/process.py",
+      "before": null,
+      "live": null,
+      "after": "82d411456c15d6bdad5ea999eea7c3094524ae0791c368dd6db5c79ecc1d3853"
+    },
+    {
+      "path": "src/boydclips/batch.py",
+      "before": null,
+      "live": null,
+      "after": "81ee8d97443444cfbf48797b118a2f1b6c336ead8a7e99f852e23aea7493f390"
+    },
+    {
+      "path": "src/boydclips/creative_direction.py",
+      "before": null,
+      "live": null,
+      "after": "529498121bb0cd1d4e8d4e3cbf502f9ec7858f02b3ab3fcf80813d40b3374c56"
+    },
+    {
+      "path": "prompts/editorial_direction.md",
+      "before": null,
+      "live": null,
+      "after": "d978ae85bbf1381f3207a1040c5bb072c4f28a965d658c3daf5034693d43027d"
+    },
+    {
+      "path": "tools/run_case_batch.py",
+      "before": null,
+      "live": null,
+      "after": "7089cfe4b63a7df8347c2bdbd8cddb610e847e3b728bfd360a8ef051d29fe7f9"
+    },
+    {
+      "path": "tests/test_case_scope.py",
+      "before": null,
+      "live": null,
+      "after": "318997489adb10aa3397461c3772a0bc1feb8eff7cac2f01733ad43d2ca17418"
+    },
+    {
+      "path": "tests/test_local_repair.py",
+      "before": null,
+      "live": null,
+      "after": "ef4c01906c6428c9f0ddc95b18011cbb2a369471d4f564d4b6418ad7428daf78"
+    }
+  ],
+  "status": "installed"
+}

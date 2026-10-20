@@ -1,0 +1,14 @@
+{
+  "id": "cc5vEAL1n8M",
+  "said_0_3s": "What in your life have you done that would make your mother proud?",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none: no charge or sentence is named; the shock is the judge's rebuke about the defendant's mother",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a light blue suit and blue tie with glasses, leaning forward in a leather chair under a US flag, name bar 'id Fleischer'. Bottom: defendant in a white T-shirt with hands behind his back, a gray-suited man at left and a uniformed officer at right, courtroom behind. Judge's face is set and leaning in.",
+  "visual_motion_0_3s": "No cut. Top judge moves from upright (0.3 s) to leaning forward with head turned (1.5 s and 3.0 s). Bottom defendant stays in place; the panel reframes slightly by 3.0 s with the officer more visible.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, steep decay to near zero by about 15%"
+}

@@ -28,7 +28,9 @@ BROLL_LICENCE = ("source_url", "creator", "license", "license_url")
 
 def scenes_of(intro: dict) -> list[dict]:
     """The intro's scenes in play order; a plan without them plays the classic order from its beats."""
-    if intro.get("scenes"):
+    if "scenes" in intro:
+        if not isinstance(intro["scenes"],list):
+            raise ValueError("intro.scenes must be a list")
         return [dict(x) for x in intro["scenes"]]
     b = intro.get("beats", {})
     return [{"kind": "live", "at": ""}] + [{"kind": k, "at": b.get(k, "")} for k in CLASSIC]

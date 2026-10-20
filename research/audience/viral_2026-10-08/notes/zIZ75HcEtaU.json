@@ -1,0 +1,14 @@
+{
+  "id": "zIZ75HcEtaU",
+  "said_0_3s": "so on mr malone do we have a bond violation yes judge",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "Names a bond violation in the first sentence; the 'alleged curfew violations' detail comes after 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "So on Mr. (caption); name bar '...id Fleischer'",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: Judge David Fleischer in a light-blue suit with a yellow bow tie and glasses, looking down-left, mid-speech. Bottom: wide courtroom shot with a man in a dark suit standing at right and the 'Criminal Court at Law No. 05' bar. Judge looks focused.",
+  "visual_motion_0_3s": "The top judge holds position. The bottom shot adds a defendant in a white 'HELLS' shirt walking in from the left between 0.3 and 1.5 s; he is still in frame at 3.0 s. Captions change: 'So on Mr.' -> 'Malone, do we have' -> 'Yes Judge.'",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to about 0.1 by 40%, about 0.02 at the end"
+}

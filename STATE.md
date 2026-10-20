@@ -2,6 +2,22 @@
 
 Older entries: docs/archive/STATE-history-2026-10-18.md (full copy of this file before the cut). Add new entries at the top.
 
+## 2026-10-19 CT - Wade, shotgun, backpack all scheduled (Claude session db9fdf73)
+
+- Nathan approved the schedule actions in this session and added a permission rule for tools/studio_upload.ps1 and Studio scheduling. Release order is now in state/release_plan_2026-10.json (backup `.pre-20261019-sched`).
+- Scheduled at 10:00 AM CT. Each date was read from Studio's Schedule dialog and checked again in the content list:
+  - Wade long-form L8esWvMGApQ: Oct 19. Thumbnail B.try2.
+  - Wade Short G6eEWVxH1ns: Oct 20. Cover short_cover.try1 confirmed by pixel grid.
+  - Shotgun long-form jseaeJ1vmn8: Oct 21.
+  - Shotgun Short mOL0nonNfR0: Oct 22. Cover v2 confirmed against v1 by pixel grid.
+  - Backpack long-form GM6t6qxzTuQ: Oct 26.
+  - Backpack Short vpsVpnSnXMo: Oct 27.
+- The shotgun and backpack Short descriptions now link to their long-forms ("▶ FULL CASE").
+- Still to do: set each Short's Related video after its long-form goes public (L8esWvMGApQ for Wade, jseaeJ1vmn8 for shotgun, GM6t6qxzTuQ for backpack). Bunny 23/24, bathroom 25, stolen car Short 28 and knife Short 29 are still only planned.
+- Studio notes:
+  - A Short's mqdefault/sddefault image is the 9:16 cover pillarboxed into 16:9. Crop the center before comparing grids.
+  - The Edit draft dialog's Visibility step is #step-badge-5 for long-forms and #step-badge-4 for Shorts.
+
 ## 2026-10-18 15:20 CT - Release re-plan; Schedule click blocked again (Claude session db9fdf73)
 
 - Nathan: "put wade in the next open 10am slot, long-form first then the short the day after, and fix the stuck backpack and shotgun ones too". New plan in state/release_plan_2026-10.json (backup state/release_plan_2026-10.json.pre-20261018 or backups/): shotgun LF Oct 19, shotgun Short Oct 20, Wade LF Oct 21, Wade Short Oct 22, bunny 23/24, bathroom LF 25, backpack LF 26 / Short 27, stolen car Short 28, knife Short 29.

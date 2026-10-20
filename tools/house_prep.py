@@ -30,6 +30,7 @@ never overwritten without --force, and a remade file's previous version is kept 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -108,10 +109,8 @@ def load_manifest(review: Path) -> dict:
         return json.load(open(review / "manifest.json", encoding="utf-8"))
     failed = json.load(open(review / "FAILED.json", encoding="utf-8"))
     inp = json.load(open(review / "package_input.json", encoding="utf-8"))
-    case = dict(failed.get("case") or {})
-    case.setdefault("case_key", failed.get("case_key") or inp.get("case_key"))
-    return {"case": case, "source": {"file_path": inp.get("section"), "offset_s": inp.get("offset")},
-            "held_short": failed.get("error")}
+    from boydclips.source_selection import held_house_manifest
+    return held_house_manifest(failed, inp)
 
 
 def resolve_case(arg: str) -> dict:
@@ -163,6 +162,22 @@ def resolve_case(arg: str) -> dict:
     offset = float(sec["t0_source_s"])
     if srcrec.get("offset_s") is not None and abs(float(srcrec["offset_s"]) - offset) > 0.01:
         raise Refusal(f"offset mismatch: manifest {srcrec['offset_s']} vs section t0_source_s {offset}")
+    from boydclips.source_selection import (require_house_manifest, require_historical_house_plan,
+        file_record, HOUSE_CONTRACT_VERSION, SelectionHold)
+    from boydclips.creative_direction import current
+    historical = man.get("legacy_source_evidence")
+    try:
+        if historical is not None:
+            require_historical_house_plan({"case":case.get("case_key"), "source":str(src), "offset":offset,
+                "speakers_words":str(review / "speakers_words.json"), "legacy_source_evidence":historical,
+                "source_selection":man.get("source_selection"),
+                "source_selection_artifact":man.get("source_selection_artifact")})
+        else:
+            require_house_manifest(man,current())
+            if srcrec.get("sha256") != file_record(src)["sha256"]:
+                raise SelectionHold("house source media differs from the source-bound manifest")
+    except SelectionHold as exc:
+        raise Refusal(str(exc)) from exc
     pkg = parent / (prefix + "_package")
     return {"prefix": prefix, "review": review, "package": pkg if pkg.is_dir() else None,
             "case_file": (pkg / "CASE_FILE.md") if (pkg / "CASE_FILE.md").exists() else None,
@@ -180,6 +195,13 @@ def resolve_case(arg: str) -> dict:
             # Nathan 2026-10-12 ("Allow speaker view"): a hearing streamed in Zoom speaker view (one camera, whoever
             # talks) is cut the way Zoom shows it. Per-case manifest flag; never inferred.
             "speaker_view": bool(case.get("speaker_view")),
+            "source_selection": man.get("source_selection"),
+            "source_selection_artifact": man.get("source_selection_artifact"),
+            "source_contract_required": HOUSE_CONTRACT_VERSION if historical is None else None,
+            "manifest_path": (review / "manifest.json" if (review / "manifest.json").is_file() else
+                {"kind": "held_short_input", "failed": file_record(review / "FAILED.json"),
+                 "package_input": file_record(review / "package_input.json")}),
+            "legacy_source_evidence": historical,
             "speaker_faces": case.get("speaker_faces") or {}}
 
 
@@ -1199,6 +1221,11 @@ def _main_locked(args):
 
         # ---- the block house_plan copies into EDIT_PLAN.json
         pf = {"case": c["case_key"], "source": rel(src), "offset": off, "speakers_words": rel(c["speakers_words"]),
+              "source_tiles": zt,
+              "source_selection": c.get("source_selection"),
+              "source_selection_artifact": c.get("source_selection_artifact"),
+              "source_contract_required": c.get("source_contract_required"),
+              "legacy_source_evidence": c.get("legacy_source_evidence"),
               "tiles": crops, "face_priors": priors, "face_x_limits": limits, "span": span,
               "boyd_off": brk["boyd_off"]}
         if brk["fullcam"]:
@@ -1207,6 +1234,8 @@ def _main_locked(args):
                 notes.append(f"{len(brk['fullcam'])} full-camera spans {brk['fullcam']}; house_longform takes one "
                              f"('fullcam'), the longest is in plan_fields - the planner must handle the rest")
         prep.update({"zoom_tiles": zt, "faces": faces, "tiles": crops, "face_priors": priors, "face_x_limits": limits,
+                     "source_selection": c.get("source_selection"),
+                     "source_selection_artifact": c.get("source_selection_artifact"),
                      "boyd_off": brk["boyd_off"], "fullcam": brk["fullcam"], "defendant_off": brk["defendant_off"],
                      "plan_fields": pf})
         save()
@@ -1260,7 +1289,9 @@ def _main_locked(args):
         except Exception:  # noqa: BLE001 - no CUDA runtime: CPU
             whisper_gpu = False
         whisper_compute = "float16" if whisper_gpu else "int8"
+        from boydclips.source_selection import file_record
         fp_words = {"source": rel(src), "span": span, "context_prompt": prompt, "model": "large-v3",
+                    "media_sha256": file_record(src)["sha256"], "offset_s": off,
                     "compute_type": whisper_compute, "beam_size": 5, "condition_on_previous_text": False,
                     "repunctuate": [RUN_ON_WORDS, REPUNCTUATE_PASSES]}
         if fresh("words", fp_words, words_file):
@@ -1324,6 +1355,17 @@ def _main_locked(args):
             save()
             print(f"speakers  the whole span {rng[0]:.1f}-{rng[1]:.1f} labelled by diarize.attribute_words "
                   f"(the Short's labels covered {sw_rng[0]:.1f}-{sw_rng[1]:.1f})")
+        # Bind after ASR and whole-span speaker attribution, never before the
+        # files actually consumed by the renderer are final.
+        if c.get("source_contract_required"):
+            from boydclips.source_selection import bind_house_inputs
+            from boydclips.creative_direction import current
+            bound = bind_house_inputs(c["manifest_path"], src, off, pf["speakers_words"], words_file,
+                                      house / "HOUSE_SOURCE_CONTRACT.json", current())
+            prep.update(bound)
+            pf.update(bound)
+        else:
+            prep["legacy_source_evidence"] = c["legacy_source_evidence"]
     except Refusal as exc:
         step = next((s for s in STEPS if f"--force {s}" in str(exc)), "prep")
         refuse(step, str(exc))

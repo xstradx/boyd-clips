@@ -50,13 +50,10 @@ output:
   bank_extras: true          # qualifying runners-up go to out/bank/ for slow days
 
   longform:
-    # SPEC §4 (2026-09-28): "8-20 minutes", measured on the FINISHED file,
-    # sting included. src/boydclips/longform.py clamps to these and its
-    # post-render gate measures the file against them. Under the floor is an
-    # editorial hold with the reason, not a crash. Over the cap, cap_fit below
-    # (src/boydclips/capfit.py) keeps the story and drops the material
-    # farthest from it.
-    min_duration_s: 480
+    # Story decides length. The finished-file gate retains the maximum and
+    # positive-duration checks; source-backed arguments/outcome remain protected
+    # through cap fitting. A complete shorter hearing is never padded.
+    min_duration_s: 0           # Story decides length; never pad a complete hearing to eight minutes.
     max_duration_s: 1200
 
     # Protected regions when the case is over max_duration_s. If these alone
@@ -495,6 +492,10 @@ analysis:
   # Global policy: profile switches and direct backend construction obey it.
   model_vision:
     enabled: false
+    # Nathan 2026-10-14 grill ("1 and 2"): thumbnails may come from real cut-outs
+    # AND Codex image generation fed real case frames. This allows only that
+    # generation session; reviewing or judging images with a model stays off.
+    thumbnail_generation: true
   # ACTIVE PRODUCTION PROFILE. One switch for every model stage. Nathan ran
   # DeepSeek-only on 2026-10-07 while Claude usage was out, then switched back to
   # `opus` the same day ("switch ... analysis.profile back to opus"). Each

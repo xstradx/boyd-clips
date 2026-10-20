@@ -1,0 +1,31 @@
+{
+  "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\local-repair-20261004T224836Z",
+  "files": [
+    {
+      "path": "src/boydclips/pipeline.py",
+      "before": "175aab59b32a6c145318a66c06955b9f8238e61f07e40c7e77a7fa23af5ca5fc",
+      "after": "520f25dfee359d6179e3c981c654a48d9e42936cdc6666ebb96b1ee8d9f8ea54"
+    },
+    {
+      "path": "src/boydclips/short_repair.py",
+      "before": "c5f1591a540cbea8e0fbcf5c760ebe42defb336b11cc57482fb479c69209b288",
+      "after": "35aaa7c109e7e7d5d0c21befad5db0a64128ee800311801dfdb6fe4220f3103e"
+    },
+    {
+      "path": "src/boydclips/hearing_asr.py",
+      "before": "d203c37eebb933616c85e8008356bdef3c491ff4341c2a3f31dd07652d94db2c",
+      "after": "35266c780c957c410dfd5b3c5e2ad8e7bd78e85a7e12dd3c048bc10ca6b24f1a"
+    },
+    {
+      "path": "tests/test_local_repair.py",
+      "before": "ef4c01906c6428c9f0ddc95b18011cbb2a369471d4f564d4b6418ad7428daf78",
+      "after": "c2b0df087e51478ef272d47b181861575e5effa3a2ca2ca295527ffb5dc0921e"
+    },
+    {
+      "path": "tests/test_short_upgrades.py",
+      "before": "9e8f2d8cb01cae21448eae938abaecd1dfc030c4ee921f56062721e6f23fa8c0",
+      "after": "e86a15fdd9285742de23e5bae29df406a1eb4b13b9a5ba060ba1df5423a32670"
+    }
+  ],
+  "status": "installed"
+}

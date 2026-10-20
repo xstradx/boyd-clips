@@ -1,0 +1,14 @@
+{
+  "id": "2tz9fbl3_dk",
+  "said_0_3s": "Okay, Your Honor, look, man, I got to be straight up to you, man. You",
+  "speaker_0_3s": "defendant",
+  "opening_kind": "excuse/plea",
+  "stake_in_first_sentence": "none concrete: \"I got to be straight up to you\" (the prison-and-probation claim starts after 3 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "OKAY YOUR HONOR (word caption, \"OKAY\" in red) with an OK-hand emoji above; \"Part 3/3\" tag at bottom; watermark @JudgeFleischerTV",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in a black robe with yellow collar, head tilted, looking toward the camera. Bottom: a man in a white T-shirt and dark cap on a video call, looking toward the camera.",
+  "visual_motion_0_3s": "No cut. Judge panel moves: looking forward at 0.3 s, leaning right at 1.5 s, head lower at 3.0 s; man's position shifts; captions advance (\"OKAY YOUR HONOR\" -> \"I GOTTA BE STRAIGHT\" -> \"UP TO YOU MAN\").",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near zero by ~60%"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "_YaWC09XsVY",
+  "said_0_3s": "please next time don't",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "a man is told not to come to court in shorts ('shorts' is at 3.26 s); the speech runs past 5 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none (judge name label at the lower-left of the top panel: '...e David Fleischer')",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top panel: close-up of a man in a dark suit and glasses, leaning forward and speaking, with the name label 'David Fleischer'. Bottom panel: courtroom wide shot of a man in a white t-shirt standing before a table, with a court label 'Court at Law No. 05'. Caption 'Please.' at 0.3 s.",
+  "visual_motion_0_3s": "Both panels hold across 0.3, 1.5 and 3.0 s; no cut, and the judge's position barely changes. Captions: 'Please.' (0.3), 'Next time,' (1.5), 'don't come in' (3.0).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to ~0.1 by ~11%, small bumps near 75% and 89-97%"
+}

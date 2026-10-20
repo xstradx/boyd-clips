@@ -1,0 +1,5648 @@
+{
+  "case_key": "ZoWTH78M-RE:7327",
+  "source_case_key": "ZoWTH78M-RE:7327",
+  "video_id": "ZoWTH78M-RE",
+  "ok": true,
+  "refusal": null,
+  "ruleset": "BANGER_SHORT_V1",
+  "anchor": {
+    "kind": "sentence",
+    "t": 7915.49,
+    "end_s": 7919.55,
+    "note": "the court is going to sentence you to 22 years in the prison, give you credit for any time served."
+  },
+  "beats": [
+    {
+      "role": "opener",
+      "start_s": 7847.65,
+      "end_s": 7849.75,
+      "text": "Why are you pointing guns in people's faces?",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7852.951,
+      "end_s": 7853.651,
+      "text": "i have no excuses",
+      "speaker": "defendant",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "defendant",
+      "audio_accent": null
+    },
+    {
+      "role": "callout",
+      "start_s": 7859.39,
+      "end_s": 7862.65,
+      "text": "why are you taking money from somebody who's working two jobs to support themselves?",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": true,
+      "punch_in": true,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "callout",
+      "start_s": 7865.42,
+      "end_s": 7867.92,
+      "text": "Why are you bringing",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7867.92,
+      "end_s": 7870.56,
+      "text": "your mom down here for this nonsense that",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7870.56,
+      "end_s": 7871.16,
+      "text": "you have done?",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7873.05,
+      "end_s": 7874.53,
+      "text": "Because this is what I've discovered.",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7875.03,
+      "end_s": 7878.17,
+      "text": "People, when they get in trouble, who do they always call their mom?",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7878.41,
+      "end_s": 7880.91,
+      "text": "Why don't you call your mom before you did this nonsense?",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7901.08,
+      "end_s": 7902.88,
+      "text": "You could end up getting killed yourself.",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7906.67,
+      "end_s": 7906.79,
+      "text": "right.",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7906.81,
+      "end_s": 7907.63,
+      "text": "Is there anything else?",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "context",
+      "start_s": 7908.29,
+      "end_s": 7910.15,
+      "text": "Because the court is going to make its its ruling.",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": false,
+      "punch_in": false,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    },
+    {
+      "role": "ending",
+      "start_s": 7915.49,
+      "end_s": 7919.55,
+      "text": "the court is going to sentence you to 22 years in the prison, give you credit for any time served.",
+      "speaker": "boyd",
+      "focus": "duo",
+      "key": true,
+      "punch_in": true,
+      "punch_speaker": "boyd",
+      "audio_accent": null
+    }
+  ],
+  "segments": [
+    [
+      7847.9391669999995,
+      7850.170854
+    ],
+    [
+      7853.094354000001,
+      7853.983062
+    ],
+    [
+      7859.39,
+      7862.8738335
+    ],
+    [
+      7865.216792,
+      7871.480854
+    ],
+    [
+      7873.287354,
+      7881.456542
+    ],
+    [
+      7901.298729,
+      7903.329958
+    ],
+    [
+      7906.586396000001,
+      7910.614604
+    ],
+    [
+      7915.43,
+      7919.56
+    ],
+    [
+      7919.56,
+      7920.000062
+    ]
+  ],
+  "duration_s": 31.66697749999912,
+  "qc": [
+    {
+      "gate": "banger_inside",
+      "ok": true
+    },
+    {
+      "gate": "opens_on_boyd",
+      "ok": true
+    },
+    {
+      "gate": "ends_on_sentence",
+      "ok": true
+    },
+    {
+      "gate": "chronological",
+      "ok": true
+    },
+    {
+      "gate": "fits_a_short",
+      "ok": true
+    },
+    {
+      "gate": "whole_lines",
+      "ok": true
+    }
+  ],
+  "notes": [
+    "Edit: brain (brain-edit-2026-10-07-v27-audience-evidence) kept 15 line(s), 33.7 s; hook: line 8; hook_end 9 ignored (it changes speaker), the story starts on it; question: A judge asks a man why he is pointing guns in people's faces, and he quietly answers 'I have no excuses.' What does she say next, and what sentence does he get?; beats: hook > escalate > escalate > escalate > payoff; Correction applied from the previous accepted cut. Line 9, 'i have no excuses', is now kept as the defendant's line (speaker identified by lip motion) directly after Boyd's gun question. The pause between 7849.75 and 7852.95 should play uncut because it is the wait before his quiet answer. Lines 12-18 also run as one stretch, with no trim at 7862.65-7865.42, to stay within the cut limit.\n\nLines 10-11 are cut: the speaker of 'Why' is ambiguous. Line 12 is the rebuttal: 'So why are you taking money from somebody who's working two jobs to support themselves?' Lines 13-18 are the full mom lecture. Lines 19-22 are cut: the age question has no recorded answer, and 21-22 are the generic problems passage you asked to remove. Line 24 is cut: nobody died, and 'her' would read as his mother.\n\nLine 31 is cut: the captions mishear 'cause' as 'cost'. Line 32 opens the payoff at 'the court is going to sentence you to 22 years in the prison, give you credit for any time served.' It is the final line, so body captions end before the end card. No words are invented, and nothing implies the sentence reacted to his answer. It follows Boyd's own 'make its ruling.'\n\nOne requested line could not be kept. Line 23, 'This is not the way to go', sits between two required omissions (21-22 and 24). Keeping it would put cuts at 18→23, 23→25 and 29→32 within about 9.3 Short seconds at 1.10 speed. That is the same three-cuts-in-10-seconds failure that rejected the last cut.\n\nI kept line 25 instead, 'You could end up getting killed yourself', because it is the stronger warning. It runs continuously through lines 26-27 ('All right. All right.') into 28-29. Those two short lines act as a quiet beat after the warning and avoid a third cut. If you want line 23 back, the only valid trade is dropping line 25 or lines 28-29.\n\nThe viewer gets the accusation, his admission and two escalating rebuttals, then the 22-year sentence and credit for time served. This cut is still provisional: the audio and continuous footage have not been reviewed.; viewer 7/10 (The cold open about pointing guns in faces hooks immediately, the mom lecture builds heat, and the 22-year sentence pays it off, though the 'All right. All right. Is there anything else?' stretch briefly drags.)",
+    "Built around the banger 7832.0-7864.6 (other, score 7.0): 14 line(s) kept, 10 omitted, ending on the sentence.",
+    "Speakers: attributed. Punch-in lines: 2."
+  ],
+  "tile_map": {},
+  "word_stream": [
+    {
+      "i": 15564,
+      "src_t": 7847.989,
+      "tx_t": 7847.65,
+      "t": 0.05,
+      "e": 0.09,
+      "w": "Why",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15565,
+      "src_t": 7848.029,
+      "tx_t": 7848.01,
+      "t": 0.09,
+      "e": 0.211,
+      "w": "are",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15566,
+      "src_t": 7848.15,
+      "tx_t": 7848.15,
+      "t": 0.211,
+      "e": 0.271,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15567,
+      "src_t": 7848.21,
+      "tx_t": 7848.21,
+      "t": 0.271,
+      "e": 0.491,
+      "w": "pointing",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15568,
+      "src_t": 7848.43,
+      "tx_t": 7848.43,
+      "t": 0.491,
+      "e": 0.771,
+      "w": "guns",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15569,
+      "src_t": 7848.71,
+      "tx_t": 7848.71,
+      "t": 0.771,
+      "e": 1.111,
+      "w": "in",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15570,
+      "src_t": 7849.05,
+      "tx_t": 7849.05,
+      "t": 1.111,
+      "e": 1.471,
+      "w": "people's",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15571,
+      "src_t": 7849.41,
+      "tx_t": 7849.41,
+      "t": 1.471,
+      "e": 1.811,
+      "w": "faces?",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15572,
+      "src_t": 7853.204,
+      "tx_t": 7852.951,
+      "t": 2.342,
+      "e": 2.388,
+      "w": "i",
+      "speaker": "defendant"
+    },
+    {
+      "i": 15573,
+      "src_t": 7853.244,
+      "tx_t": 7853.031,
+      "t": 2.382,
+      "e": 2.468,
+      "w": "have",
+      "speaker": "defendant"
+    },
+    {
+      "i": 15574,
+      "src_t": 7853.284,
+      "tx_t": 7853.19,
+      "t": 2.422,
+      "e": 2.627,
+      "w": "no",
+      "speaker": "defendant"
+    },
+    {
+      "i": 15575,
+      "src_t": 7853.351,
+      "tx_t": 7853.351,
+      "t": 2.488,
+      "e": 2.788,
+      "w": "excuses",
+      "speaker": "defendant"
+    },
+    {
+      "i": 15583,
+      "src_t": 7859.39,
+      "tx_t": 7859.39,
+      "t": 3.12,
+      "e": 3.3,
+      "w": "why",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15584,
+      "src_t": 7859.57,
+      "tx_t": 7859.57,
+      "t": 3.3,
+      "e": 3.42,
+      "w": "are",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15585,
+      "src_t": 7859.69,
+      "tx_t": 7859.69,
+      "t": 3.42,
+      "e": 3.54,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15586,
+      "src_t": 7859.81,
+      "tx_t": 7859.81,
+      "t": 3.54,
+      "e": 3.74,
+      "w": "taking",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15587,
+      "src_t": 7860.01,
+      "tx_t": 7860.01,
+      "t": 3.74,
+      "e": 4.04,
+      "w": "money",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15588,
+      "src_t": 7860.31,
+      "tx_t": 7860.31,
+      "t": 4.04,
+      "e": 4.28,
+      "w": "from",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15589,
+      "src_t": 7860.55,
+      "tx_t": 7860.55,
+      "t": 4.28,
+      "e": 4.56,
+      "w": "somebody",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15590,
+      "src_t": 7860.83,
+      "tx_t": 7860.83,
+      "t": 4.56,
+      "e": 4.84,
+      "w": "who's",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15591,
+      "src_t": 7861.11,
+      "tx_t": 7861.11,
+      "t": 4.84,
+      "e": 5.04,
+      "w": "working",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15592,
+      "src_t": 7861.31,
+      "tx_t": 7861.31,
+      "t": 5.04,
+      "e": 5.26,
+      "w": "two",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15593,
+      "src_t": 7861.53,
+      "tx_t": 7861.53,
+      "t": 5.26,
+      "e": 5.64,
+      "w": "jobs",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15594,
+      "src_t": 7861.91,
+      "tx_t": 7861.91,
+      "t": 5.64,
+      "e": 5.8,
+      "w": "to",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15595,
+      "src_t": 7862.07,
+      "tx_t": 7862.07,
+      "t": 5.8,
+      "e": 6.0,
+      "w": "support",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15596,
+      "src_t": 7862.306,
+      "tx_t": 7862.27,
+      "t": 6.036,
+      "e": 6.38,
+      "w": "themselves?",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15597,
+      "src_t": 7865.599,
+      "tx_t": 7865.42,
+      "t": 6.986,
+      "e": 7.207,
+      "w": "Why",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15598,
+      "src_t": 7865.82,
+      "tx_t": 7865.82,
+      "t": 7.207,
+      "e": 8.987,
+      "w": "are",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15599,
+      "src_t": 7867.6,
+      "tx_t": 7867.6,
+      "t": 8.987,
+      "e": 9.107,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15600,
+      "src_t": 7867.72,
+      "tx_t": 7867.72,
+      "t": 9.107,
+      "e": 9.307,
+      "w": "bringing",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15601,
+      "src_t": 7867.92,
+      "tx_t": 7867.92,
+      "t": 9.307,
+      "e": 9.507,
+      "w": "your",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15602,
+      "src_t": 7868.12,
+      "tx_t": 7868.12,
+      "t": 9.507,
+      "e": 9.727,
+      "w": "mom",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15603,
+      "src_t": 7868.34,
+      "tx_t": 7868.34,
+      "t": 9.727,
+      "e": 9.927,
+      "w": "down",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15604,
+      "src_t": 7868.54,
+      "tx_t": 7868.54,
+      "t": 9.927,
+      "e": 10.207,
+      "w": "here",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15605,
+      "src_t": 7868.82,
+      "tx_t": 7868.82,
+      "t": 10.207,
+      "e": 10.407,
+      "w": "for",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15606,
+      "src_t": 7869.039,
+      "tx_t": 7869.02,
+      "t": 10.426,
+      "e": 10.567,
+      "w": "this",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15607,
+      "src_t": 7869.18,
+      "tx_t": 7869.18,
+      "t": 10.567,
+      "e": 10.947,
+      "w": "nonsense",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15608,
+      "src_t": 7869.56,
+      "tx_t": 7869.56,
+      "t": 10.947,
+      "e": 11.947,
+      "w": "that",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15609,
+      "src_t": 7870.56,
+      "tx_t": 7870.56,
+      "t": 11.947,
+      "e": 12.207,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15610,
+      "src_t": 7870.82,
+      "tx_t": 7870.82,
+      "t": 12.207,
+      "e": 12.327,
+      "w": "have",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15611,
+      "src_t": 7870.94,
+      "tx_t": 7870.94,
+      "t": 12.327,
+      "e": 12.547,
+      "w": "done?",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15612,
+      "src_t": 7873.397,
+      "tx_t": 7873.05,
+      "t": 12.978,
+      "e": 13.031,
+      "w": "Because",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15613,
+      "src_t": 7873.45,
+      "tx_t": 7873.45,
+      "t": 13.031,
+      "e": 13.231,
+      "w": "this",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15614,
+      "src_t": 7873.65,
+      "tx_t": 7873.65,
+      "t": 13.231,
+      "e": 13.391,
+      "w": "is",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15615,
+      "src_t": 7873.81,
+      "tx_t": 7873.81,
+      "t": 13.391,
+      "e": 13.551,
+      "w": "what",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15616,
+      "src_t": 7873.97,
+      "tx_t": 7873.97,
+      "t": 13.551,
+      "e": 13.711,
+      "w": "I've",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15617,
+      "src_t": 7874.13,
+      "tx_t": 7874.13,
+      "t": 13.711,
+      "e": 14.111,
+      "w": "discovered.",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15618,
+      "src_t": 7875.416,
+      "tx_t": 7875.03,
+      "t": 14.997,
+      "e": 15.037,
+      "w": "People,",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15619,
+      "src_t": 7875.63,
+      "tx_t": 7875.63,
+      "t": 15.211,
+      "e": 15.391,
+      "w": "when",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15620,
+      "src_t": 7875.81,
+      "tx_t": 7875.81,
+      "t": 15.391,
+      "e": 15.471,
+      "w": "they",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15621,
+      "src_t": 7875.89,
+      "tx_t": 7875.89,
+      "t": 15.471,
+      "e": 15.671,
+      "w": "get",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15622,
+      "src_t": 7876.09,
+      "tx_t": 7876.09,
+      "t": 15.671,
+      "e": 15.791,
+      "w": "in",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15623,
+      "src_t": 7876.21,
+      "tx_t": 7876.21,
+      "t": 15.791,
+      "e": 16.191,
+      "w": "trouble,",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15624,
+      "src_t": 7876.73,
+      "tx_t": 7876.73,
+      "t": 16.311,
+      "e": 16.431,
+      "w": "who",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15625,
+      "src_t": 7876.878,
+      "tx_t": 7876.85,
+      "t": 16.459,
+      "e": 16.571,
+      "w": "do",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15626,
+      "src_t": 7876.99,
+      "tx_t": 7876.99,
+      "t": 16.571,
+      "e": 16.631,
+      "w": "they",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15627,
+      "src_t": 7877.05,
+      "tx_t": 7877.05,
+      "t": 16.631,
+      "e": 16.931,
+      "w": "always",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15628,
+      "src_t": 7877.35,
+      "tx_t": 7877.35,
+      "t": 16.931,
+      "e": 17.291,
+      "w": "call",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15629,
+      "src_t": 7877.71,
+      "tx_t": 7877.71,
+      "t": 17.291,
+      "e": 17.491,
+      "w": "their",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15630,
+      "src_t": 7877.91,
+      "tx_t": 7877.91,
+      "t": 17.491,
+      "e": 17.751,
+      "w": "mom?",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15631,
+      "src_t": 7878.778,
+      "tx_t": 7878.41,
+      "t": 18.359,
+      "e": 18.399,
+      "w": "Why",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15632,
+      "src_t": 7878.818,
+      "tx_t": 7878.81,
+      "t": 18.399,
+      "e": 18.571,
+      "w": "don't",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15633,
+      "src_t": 7878.99,
+      "tx_t": 7878.99,
+      "t": 18.571,
+      "e": 18.611,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15634,
+      "src_t": 7879.03,
+      "tx_t": 7879.03,
+      "t": 18.611,
+      "e": 18.871,
+      "w": "call",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15635,
+      "src_t": 7879.29,
+      "tx_t": 7879.29,
+      "t": 18.871,
+      "e": 19.051,
+      "w": "your",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15636,
+      "src_t": 7879.47,
+      "tx_t": 7879.47,
+      "t": 19.051,
+      "e": 19.271,
+      "w": "mom",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15637,
+      "src_t": 7879.69,
+      "tx_t": 7879.69,
+      "t": 19.271,
+      "e": 19.551,
+      "w": "before",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15638,
+      "src_t": 7879.97,
+      "tx_t": 7879.97,
+      "t": 19.551,
+      "e": 19.731,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15639,
+      "src_t": 7880.15,
+      "tx_t": 7880.15,
+      "t": 19.731,
+      "e": 19.911,
+      "w": "did",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15640,
+      "src_t": 7880.33,
+      "tx_t": 7880.33,
+      "t": 19.911,
+      "e": 20.131,
+      "w": "this",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15641,
+      "src_t": 7880.55,
+      "tx_t": 7880.55,
+      "t": 20.131,
+      "e": 20.491,
+      "w": "nonsense?",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15695,
+      "src_t": 7901.409,
+      "tx_t": 7901.08,
+      "t": 21.147,
+      "e": 21.187,
+      "w": "You",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15696,
+      "src_t": 7901.449,
+      "tx_t": 7901.4,
+      "t": 21.187,
+      "e": 21.279,
+      "w": "could",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15697,
+      "src_t": 7901.54,
+      "tx_t": 7901.54,
+      "t": 21.279,
+      "e": 21.419,
+      "w": "end",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15698,
+      "src_t": 7901.68,
+      "tx_t": 7901.68,
+      "t": 21.419,
+      "e": 21.699,
+      "w": "up",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15699,
+      "src_t": 7901.96,
+      "tx_t": 7901.96,
+      "t": 21.699,
+      "e": 22.119,
+      "w": "getting",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15700,
+      "src_t": 7902.38,
+      "tx_t": 7902.38,
+      "t": 22.119,
+      "e": 22.419,
+      "w": "killed",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15701,
+      "src_t": 7902.68,
+      "tx_t": 7902.68,
+      "t": 22.419,
+      "e": 22.619,
+      "w": "yourself.",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15705,
+      "src_t": 7906.696,
+      "tx_t": 7906.67,
+      "t": 23.179,
+      "e": 23.272,
+      "w": "right.",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15706,
+      "src_t": 7906.81,
+      "tx_t": 7906.81,
+      "t": 23.292,
+      "e": 23.392,
+      "w": "Is",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15707,
+      "src_t": 7906.91,
+      "tx_t": 7906.91,
+      "t": 23.392,
+      "e": 23.472,
+      "w": "there",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15708,
+      "src_t": 7906.99,
+      "tx_t": 7906.99,
+      "t": 23.472,
+      "e": 23.632,
+      "w": "anything",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15709,
+      "src_t": 7907.15,
+      "tx_t": 7907.15,
+      "t": 23.632,
+      "e": 24.112,
+      "w": "else?",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15710,
+      "src_t": 7908.579,
+      "tx_t": 7908.29,
+      "t": 25.061,
+      "e": 25.101,
+      "w": "Because",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15711,
+      "src_t": 7908.619,
+      "tx_t": 7908.61,
+      "t": 25.101,
+      "e": 25.212,
+      "w": "the",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15712,
+      "src_t": 7908.73,
+      "tx_t": 7908.73,
+      "t": 25.212,
+      "e": 25.392,
+      "w": "court",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15713,
+      "src_t": 7908.91,
+      "tx_t": 7908.91,
+      "t": 25.392,
+      "e": 25.512,
+      "w": "is",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15714,
+      "src_t": 7909.03,
+      "tx_t": 7909.03,
+      "t": 25.512,
+      "e": 25.592,
+      "w": "going",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15715,
+      "src_t": 7909.11,
+      "tx_t": 7909.11,
+      "t": 25.592,
+      "e": 25.732,
+      "w": "to",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15716,
+      "src_t": 7909.25,
+      "tx_t": 7909.25,
+      "t": 25.732,
+      "e": 25.872,
+      "w": "make",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15717,
+      "src_t": 7909.39,
+      "tx_t": 7909.39,
+      "t": 25.872,
+      "e": 26.092,
+      "w": "its",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15718,
+      "src_t": 7909.609,
+      "tx_t": 7909.609,
+      "t": 26.091,
+      "e": 26.131,
+      "w": "its",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15719,
+      "src_t": 7909.61,
+      "tx_t": 7909.61,
+      "t": 26.092,
+      "e": 26.632,
+      "w": "ruling.",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15728,
+      "src_t": 7915.49,
+      "tx_t": 7915.49,
+      "t": 27.157,
+      "e": 27.297,
+      "w": "the",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15729,
+      "src_t": 7915.63,
+      "tx_t": 7915.63,
+      "t": 27.297,
+      "e": 27.497,
+      "w": "court",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15730,
+      "src_t": 7915.83,
+      "tx_t": 7915.83,
+      "t": 27.497,
+      "e": 27.637,
+      "w": "is",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15731,
+      "src_t": 7915.97,
+      "tx_t": 7915.97,
+      "t": 27.637,
+      "e": 27.717,
+      "w": "going",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15732,
+      "src_t": 7916.05,
+      "tx_t": 7916.05,
+      "t": 27.717,
+      "e": 27.857,
+      "w": "to",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15733,
+      "src_t": 7916.19,
+      "tx_t": 7916.19,
+      "t": 27.857,
+      "e": 28.077,
+      "w": "sentence",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15734,
+      "src_t": 7916.41,
+      "tx_t": 7916.41,
+      "t": 28.077,
+      "e": 28.297,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15735,
+      "src_t": 7916.63,
+      "tx_t": 7916.63,
+      "t": 28.297,
+      "e": 28.377,
+      "w": "to",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15736,
+      "src_t": 7916.71,
+      "tx_t": 7916.71,
+      "t": 28.377,
+      "e": 28.657,
+      "w": "22",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15737,
+      "src_t": 7916.99,
+      "tx_t": 7916.99,
+      "t": 28.657,
+      "e": 29.017,
+      "w": "years",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15738,
+      "src_t": 7917.35,
+      "tx_t": 7917.35,
+      "t": 29.017,
+      "e": 29.257,
+      "w": "in",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15739,
+      "src_t": 7917.59,
+      "tx_t": 7917.59,
+      "t": 29.257,
+      "e": 29.297,
+      "w": "the",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15740,
+      "src_t": 7917.63,
+      "tx_t": 7917.63,
+      "t": 29.297,
+      "e": 29.597,
+      "w": "prison,",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15741,
+      "src_t": 7918.03,
+      "tx_t": 7918.03,
+      "t": 29.697,
+      "e": 29.797,
+      "w": "give",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15742,
+      "src_t": 7918.13,
+      "tx_t": 7918.13,
+      "t": 29.797,
+      "e": 29.897,
+      "w": "you",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15743,
+      "src_t": 7918.23,
+      "tx_t": 7918.23,
+      "t": 29.897,
+      "e": 30.177,
+      "w": "credit",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15744,
+      "src_t": 7918.51,
+      "tx_t": 7918.51,
+      "t": 30.177,
+      "e": 30.377,
+      "w": "for",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15745,
+      "src_t": 7918.71,
+      "tx_t": 7918.71,
+      "t": 30.377,
+      "e": 30.537,
+      "w": "any",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15746,
+      "src_t": 7918.87,
+      "tx_t": 7918.87,
+      "t": 30.537,
+      "e": 30.857,
+      "w": "time",
+      "speaker": "boyd"
+    },
+    {
+      "i": 15747,
+      "src_t": 7919.19,
+      "tx_t": 7919.19,
+      "t": 30.857,
+      "e": 31.217,
+      "w": "served.",
+      "speaker": "boyd"
+    }
+  ],
+  "interior_cuts": [
+    {
+      "from_s": 7850.171,
+      "to_s": 7853.094,
+      "ok": true,
+      "reason": "omitted lines",
+      "skipped_words": 2,
+      "text": "i have"
+    },
+    {
+      "from_s": 7853.983,
+      "to_s": 7859.39,
+      "ok": true,
+      "reason": "omitted lines",
+      "skipped_words": 6,
+      "text": "didn't you get a job? So"
+    },
+    {
+      "from_s": 7862.874,
+      "to_s": 7865.217,
+      "ok": true,
+      "reason": "dead air",
+      "skipped_words": 0,
+      "text": ""
+    },
+    {
+      "from_s": 7871.481,
+      "to_s": 7873.287,
+      "ok": true,
+      "reason": "omitted lines",
+      "skipped_words": 1,
+      "text": "Because"
+    },
+    {
+      "from_s": 7881.457,
+      "to_s": 7901.299,
+      "ok": true,
+      "reason": "omitted lines",
+      "skipped_words": 54,
+      "text": "How old are you? So you're old enough to know better. And a lot of people have problems in their life. I know a lot of people who have mental health issues, a lot of people who have drug issues. This "
+    },
+    {
+      "from_s": 7903.33,
+      "to_s": 7906.586,
+      "ok": true,
+      "reason": "omitted lines",
+      "skipped_words": 3,
+      "text": "All right. All"
+    },
+    {
+      "from_s": 7910.615,
+      "to_s": 7915.43,
+      "ok": true,
+      "reason": "omitted lines",
+      "skipped_words": 8,
+      "text": "all right Then each of the cost numbers,"
+    }
+  ],
+  "captions": [
+    {
+      "start": 0,
+      "end": 4,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          0.05,
+          "Why"
+        ],
+        [
+          0.09,
+          "are"
+        ],
+        [
+          0.211,
+          "you"
+        ],
+        [
+          0.271,
+          "pointing"
+        ]
+      ],
+      "src": [
+        [
+          15564
+        ],
+        [
+          15565
+        ],
+        [
+          15566
+        ],
+        [
+          15567
+        ]
+      ],
+      "tokens": [
+        "WHY",
+        "ARE",
+        "YOU",
+        "POINTING"
+      ],
+      "lines": [
+        "WHY ARE YOU POINTING"
+      ],
+      "text": "WHY ARE YOU POINTING",
+      "width_px": 693.0,
+      "start_s": 0.05,
+      "end_s": 0.271,
+      "clear_s": 0.491,
+      "events": [
+        {
+          "t": 0.05,
+          "end": 0.491,
+          "visible": "WHY ARE YOU POINTING",
+          "new": "WHY ARE YOU POINTING",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            0.05,
+            0.16
+          ]
+        }
+      ],
+      "chunks": [
+        "WHY ARE YOU POINTING"
+      ],
+      "x_left": 192,
+      "ink_left": 0.0,
+      "ink_right": 693.0,
+      "visual_width": 707.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 192,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              137.3,
+              134.1,
+              158.6
+            ],
+            "width": 717.7
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 4,
+      "end": 8,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          0.491,
+          "guns"
+        ],
+        [
+          0.771,
+          "in"
+        ],
+        [
+          1.111,
+          "people's"
+        ],
+        [
+          1.471,
+          "faces?"
+        ]
+      ],
+      "src": [
+        [
+          15568
+        ],
+        [
+          15569
+        ],
+        [
+          15570
+        ],
+        [
+          15571
+        ]
+      ],
+      "tokens": [
+        "GUNS",
+        "IN",
+        "PEOPLE'S",
+        "FACES?"
+      ],
+      "lines": [
+        "GUNS IN PEOPLE'S FACES?"
+      ],
+      "text": "GUNS IN PEOPLE'S FACES?",
+      "width_px": 774.0,
+      "start_s": 0.491,
+      "end_s": 1.471,
+      "clear_s": 2.282,
+      "events": [
+        {
+          "t": 0.491,
+          "end": 2.282,
+          "visible": "GUNS IN PEOPLE'S FACES?",
+          "new": "GUNS IN PEOPLE'S FACES?",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            0.491,
+            0.601
+          ]
+        }
+      ],
+      "chunks": [
+        "GUNS IN PEOPLE'S FACES?"
+      ],
+      "x_left": 152,
+      "ink_left": 0.0,
+      "ink_right": 774.0,
+      "visual_width": 788.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": [
+          0,
+          1
+        ],
+        "tag": null,
+        "x_left0": 152,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              131.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 131.0,
+            "punch": true,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              134.0,
+              159.2,
+              159.2
+            ],
+            "width": 912.0
+          }
+        ]
+      },
+      "center_error_px": 1.0,
+      "measured_center": 541.0,
+      "center_error_y_px": -1.5
+    },
+    {
+      "start": 8,
+      "end": 12,
+      "speaker": "defendant",
+      "side": "center",
+      "words": [
+        [
+          2.342,
+          "i"
+        ],
+        [
+          2.382,
+          "have"
+        ],
+        [
+          2.422,
+          "no"
+        ],
+        [
+          2.488,
+          "excuses"
+        ]
+      ],
+      "src": [
+        [
+          15572
+        ],
+        [
+          15573
+        ],
+        [
+          15574
+        ],
+        [
+          15575
+        ]
+      ],
+      "tokens": [
+        "I",
+        "HAVE",
+        "NO",
+        "EXCUSES"
+      ],
+      "lines": [
+        "I HAVE NO EXCUSES"
+      ],
+      "text": "I HAVE NO EXCUSES",
+      "width_px": 572.0,
+      "start_s": 2.342,
+      "end_s": 2.488,
+      "clear_s": 3.06,
+      "events": [
+        {
+          "t": 2.342,
+          "end": 3.06,
+          "visible": "I HAVE NO EXCUSES",
+          "new": "I HAVE NO EXCUSES",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            2.342,
+            2.452
+          ]
+        }
+      ],
+      "chunks": [
+        "I HAVE NO EXCUSES"
+      ],
+      "x_left": 253,
+      "ink_left": 0.0,
+      "ink_right": 572.0,
+      "visual_width": 586.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 253,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              139.9,
+              139.9,
+              157.2
+            ],
+            "width": 598.0
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 12,
+      "end": 16,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          3.12,
+          "why"
+        ],
+        [
+          3.3,
+          "are"
+        ],
+        [
+          3.42,
+          "you"
+        ],
+        [
+          3.54,
+          "taking"
+        ]
+      ],
+      "src": [
+        [
+          15583
+        ],
+        [
+          15584
+        ],
+        [
+          15585
+        ],
+        [
+          15586
+        ]
+      ],
+      "tokens": [
+        "WHY",
+        "ARE",
+        "YOU",
+        "TAKING"
+      ],
+      "lines": [
+        "WHY ARE YOU TAKING"
+      ],
+      "text": "WHY ARE YOU TAKING",
+      "width_px": 633.0,
+      "start_s": 3.12,
+      "end_s": 3.54,
+      "clear_s": 3.74,
+      "events": [
+        {
+          "t": 3.12,
+          "end": 3.74,
+          "visible": "WHY ARE YOU TAKING",
+          "new": "WHY ARE YOU TAKING",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            3.12,
+            3.23
+          ]
+        }
+      ],
+      "chunks": [
+        "WHY ARE YOU TAKING"
+      ],
+      "x_left": 222,
+      "ink_left": 0.0,
+      "ink_right": 633.0,
+      "visual_width": 647.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 222,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              137.3,
+              134.1,
+              149.1
+            ],
+            "width": 655.9
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 16,
+      "end": 20,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          3.74,
+          "money"
+        ],
+        [
+          4.04,
+          "from"
+        ],
+        [
+          4.28,
+          "somebody"
+        ],
+        [
+          4.56,
+          "who's"
+        ]
+      ],
+      "src": [
+        [
+          15587
+        ],
+        [
+          15588
+        ],
+        [
+          15589
+        ],
+        [
+          15590
+        ]
+      ],
+      "tokens": [
+        "MONEY",
+        "FROM",
+        "SOMEBODY",
+        "WHO'S"
+      ],
+      "lines": [
+        "MONEY FROM SOMEBODY WHO'S"
+      ],
+      "text": "MONEY FROM SOMEBODY WHO'S",
+      "width_px": 967.0,
+      "start_s": 3.74,
+      "end_s": 4.56,
+      "clear_s": 4.84,
+      "events": [
+        {
+          "t": 3.74,
+          "end": 4.84,
+          "visible": "MONEY FROM SOMEBODY WHO'S",
+          "new": "MONEY FROM SOMEBODY WHO'S",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            3.74,
+            3.85
+          ]
+        }
+      ],
+      "chunks": [
+        "MONEY FROM SOMEBODY WHO'S"
+      ],
+      "x_left": 56,
+      "ink_left": 0.0,
+      "ink_right": 967.0,
+      "visual_width": 981.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 56,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ],
+            "pop_ms": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "space_scale": [
+              100.0,
+              100.0,
+              100.0
+            ],
+            "width": 967.0
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 20,
+      "end": 23,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          4.84,
+          "working"
+        ],
+        [
+          5.04,
+          "two"
+        ],
+        [
+          5.26,
+          "jobs"
+        ]
+      ],
+      "src": [
+        [
+          15591
+        ],
+        [
+          15592
+        ],
+        [
+          15593
+        ]
+      ],
+      "tokens": [
+        "WORKING",
+        "TWO",
+        "JOBS"
+      ],
+      "lines": [
+        "WORKING TWO JOBS"
+      ],
+      "text": "WORKING TWO JOBS",
+      "width_px": 599.0,
+      "start_s": 4.84,
+      "end_s": 5.26,
+      "clear_s": 5.58,
+      "events": [
+        {
+          "t": 4.84,
+          "end": 5.58,
+          "visible": "WORKING TWO JOBS",
+          "new": "WORKING TWO JOBS",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            4.84,
+            4.95
+          ]
+        }
+      ],
+      "chunks": [
+        "WORKING TWO JOBS"
+      ],
+      "x_left": 240,
+      "ink_left": 0.0,
+      "ink_right": 599.0,
+      "visual_width": 613.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 240,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              159.4,
+              140.3
+            ],
+            "width": 617.9
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 23,
+      "end": 26,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          5.64,
+          "to"
+        ],
+        [
+          5.8,
+          "support"
+        ],
+        [
+          6.036,
+          "themselves?"
+        ]
+      ],
+      "src": [
+        [
+          15594
+        ],
+        [
+          15595
+        ],
+        [
+          15596
+        ]
+      ],
+      "tokens": [
+        "TO",
+        "SUPPORT",
+        "THEMSELVES?"
+      ],
+      "lines": [
+        "TO SUPPORT THEMSELVES?"
+      ],
+      "text": "TO SUPPORT THEMSELVES?",
+      "width_px": 799.0,
+      "start_s": 5.64,
+      "end_s": 6.036,
+      "clear_s": 6.926,
+      "events": [
+        {
+          "t": 5.64,
+          "end": 6.926,
+          "visible": "TO SUPPORT THEMSELVES?",
+          "new": "TO SUPPORT THEMSELVES?",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            5.64,
+            5.75
+          ]
+        }
+      ],
+      "chunks": [
+        "TO SUPPORT THEMSELVES?"
+      ],
+      "x_left": 140,
+      "ink_left": 0.0,
+      "ink_right": 799.0,
+      "visual_width": 813.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 140,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              157.8,
+              182.6
+            ],
+            "width": 825.7
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 26,
+      "end": 28,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          6.986,
+          "Why"
+        ],
+        [
+          7.207,
+          "are"
+        ]
+      ],
+      "src": [
+        [
+          15597
+        ],
+        [
+          15598
+        ]
+      ],
+      "tokens": [
+        "WHY",
+        "ARE"
+      ],
+      "lines": [
+        "WHY ARE"
+      ],
+      "text": "WHY ARE",
+      "width_px": 268.0,
+      "start_s": 6.986,
+      "end_s": 7.207,
+      "clear_s": 8.207,
+      "events": [
+        {
+          "t": 6.986,
+          "end": 8.207,
+          "visible": "WHY ARE",
+          "new": "WHY ARE",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            6.986,
+            7.096
+          ]
+        }
+      ],
+      "chunks": [
+        "WHY ARE"
+      ],
+      "x_left": 405,
+      "ink_left": 0.0,
+      "ink_right": 268.0,
+      "visual_width": 282.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 405,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              137.3
+            ],
+            "width": 275.1
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 28,
+      "end": 32,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          8.987,
+          "you"
+        ],
+        [
+          9.107,
+          "bringing"
+        ],
+        [
+          9.307,
+          "your"
+        ],
+        [
+          9.507,
+          "mom"
+        ]
+      ],
+      "src": [
+        [
+          15599
+        ],
+        [
+          15600
+        ],
+        [
+          15601
+        ],
+        [
+          15602
+        ]
+      ],
+      "tokens": [
+        "YOU",
+        "BRINGING",
+        "YOUR",
+        "MOM"
+      ],
+      "lines": [
+        "YOU BRINGING YOUR MOM"
+      ],
+      "text": "YOU BRINGING YOUR MOM",
+      "width_px": 768.0,
+      "start_s": 8.987,
+      "end_s": 9.507,
+      "clear_s": 9.727,
+      "events": [
+        {
+          "t": 8.987,
+          "end": 9.727,
+          "visible": "YOU BRINGING YOUR MOM",
+          "new": "YOU BRINGING YOUR MOM",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            8.987,
+            9.097
+          ]
+        }
+      ],
+      "chunks": [
+        "YOU BRINGING YOUR MOM"
+      ],
+      "x_left": 157,
+      "ink_left": 0.0,
+      "ink_right": 768.0,
+      "visual_width": 782.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 155,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              159.7,
+              159.7,
+              141.4
+            ],
+            "width": 798.6
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 32,
+      "end": 34,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          9.727,
+          "down"
+        ],
+        [
+          9.927,
+          "here"
+        ]
+      ],
+      "src": [
+        [
+          15603
+        ],
+        [
+          15604
+        ]
+      ],
+      "tokens": [
+        "DOWN",
+        "HERE"
+      ],
+      "lines": [
+        "DOWN HERE"
+      ],
+      "text": "DOWN HERE",
+      "width_px": 346.0,
+      "start_s": 9.727,
+      "end_s": 9.927,
+      "clear_s": 10.207,
+      "events": [
+        {
+          "t": 9.727,
+          "end": 10.207,
+          "visible": "DOWN HERE",
+          "new": "DOWN HERE",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            9.727,
+            9.837
+          ]
+        }
+      ],
+      "chunks": [
+        "DOWN HERE"
+      ],
+      "x_left": 366,
+      "ink_left": 0.0,
+      "ink_right": 346.0,
+      "visual_width": 360.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 366,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              144.1
+            ],
+            "width": 354.4
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": -0.5
+    },
+    {
+      "start": 34,
+      "end": 38,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          10.207,
+          "for"
+        ],
+        [
+          10.426,
+          "this"
+        ],
+        [
+          10.567,
+          "nonsense"
+        ],
+        [
+          10.947,
+          "that"
+        ]
+      ],
+      "src": [
+        [
+          15605
+        ],
+        [
+          15606
+        ],
+        [
+          15607
+        ],
+        [
+          15608
+        ]
+      ],
+      "tokens": [
+        "FOR",
+        "THIS",
+        "NONSENSE",
+        "THAT"
+      ],
+      "lines": [
+        "FOR THIS NONSENSE THAT"
+      ],
+      "text": "FOR THIS NONSENSE THAT",
+      "width_px": 751.0,
+      "start_s": 10.207,
+      "end_s": 10.947,
+      "clear_s": 11.887,
+      "events": [
+        {
+          "t": 10.207,
+          "end": 11.887,
+          "visible": "FOR THIS NONSENSE THAT",
+          "new": "FOR THIS NONSENSE THAT",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            10.207,
+            10.317
+          ]
+        }
+      ],
+      "chunks": [
+        "FOR THIS NONSENSE THAT"
+      ],
+      "x_left": 164,
+      "ink_left": 0.0,
+      "ink_right": 751.0,
+      "visual_width": 765.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 164,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              136.3,
+              164.3,
+              164.3
+            ],
+            "width": 782.3
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": -0.5
+    },
+    {
+      "start": 38,
+      "end": 41,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          11.947,
+          "you"
+        ],
+        [
+          12.207,
+          "have"
+        ],
+        [
+          12.327,
+          "done?"
+        ]
+      ],
+      "src": [
+        [
+          15609
+        ],
+        [
+          15610
+        ],
+        [
+          15611
+        ]
+      ],
+      "tokens": [
+        "YOU",
+        "HAVE",
+        "DONE?"
+      ],
+      "lines": [
+        "YOU HAVE DONE?"
+      ],
+      "text": "YOU HAVE DONE?",
+      "width_px": 502.0,
+      "start_s": 11.947,
+      "end_s": 12.327,
+      "clear_s": 12.918,
+      "events": [
+        {
+          "t": 11.947,
+          "end": 12.918,
+          "visible": "YOU HAVE DONE?",
+          "new": "YOU HAVE DONE?",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            11.947,
+            12.057
+          ]
+        }
+      ],
+      "chunks": [
+        "YOU HAVE DONE?"
+      ],
+      "x_left": 288,
+      "ink_left": 0.0,
+      "ink_right": 502.0,
+      "visual_width": 516.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 288,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              139.9,
+              146.6
+            ],
+            "width": 518.4
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 41,
+      "end": 45,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          12.978,
+          "Because"
+        ],
+        [
+          13.031,
+          "this"
+        ],
+        [
+          13.231,
+          "is"
+        ],
+        [
+          13.391,
+          "what"
+        ]
+      ],
+      "src": [
+        [
+          15612
+        ],
+        [
+          15613
+        ],
+        [
+          15614
+        ],
+        [
+          15615
+        ]
+      ],
+      "tokens": [
+        "BECAUSE",
+        "THIS",
+        "IS",
+        "WHAT"
+      ],
+      "lines": [
+        "BECAUSE THIS IS WHAT"
+      ],
+      "text": "BECAUSE THIS IS WHAT",
+      "width_px": 678.0,
+      "start_s": 12.978,
+      "end_s": 13.391,
+      "clear_s": 13.551,
+      "events": [
+        {
+          "t": 12.978,
+          "end": 13.551,
+          "visible": "BECAUSE THIS IS WHAT",
+          "new": "BECAUSE THIS IS WHAT",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            12.978,
+            13.088
+          ]
+        }
+      ],
+      "chunks": [
+        "BECAUSE THIS IS WHAT"
+      ],
+      "x_left": 200,
+      "ink_left": 0.0,
+      "ink_right": 678.0,
+      "visual_width": 692.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 200,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              157.3,
+              136.3,
+              142.8
+            ],
+            "width": 703.9
+          }
+        ]
+      },
+      "center_error_px": null,
+      "measured_center": null,
+      "center_error_y_px": null
+    },
+    {
+      "start": 45,
+      "end": 47,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          13.551,
+          "I've"
+        ],
+        [
+          13.711,
+          "discovered."
+        ]
+      ],
+      "src": [
+        [
+          15616
+        ],
+        [
+          15617
+        ]
+      ],
+      "tokens": [
+        "I'VE",
+        "DISCOVERED."
+      ],
+      "lines": [
+        "I'VE DISCOVERED."
+      ],
+      "text": "I'VE DISCOVERED.",
+      "width_px": 508.0,
+      "start_s": 13.551,
+      "end_s": 13.711,
+      "clear_s": 14.711,
+      "events": [
+        {
+          "t": 13.551,
+          "end": 14.711,
+          "visible": "I'VE DISCOVERED.",
+          "new": "I'VE DISCOVERED.",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            13.551,
+            13.661
+          ]
+        }
+      ],
+      "chunks": [
+        "I'VE DISCOVERED."
+      ],
+      "x_left": 285,
+      "ink_left": 0.0,
+      "ink_right": 508.0,
+      "visual_width": 522.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 285,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              175.8
+            ],
+            "width": 522.4
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 47,
+      "end": 49,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          14.997,
+          "People,"
+        ],
+        [
+          15.211,
+          "when"
+        ]
+      ],
+      "src": [
+        [
+          15618
+        ],
+        [
+          15619
+        ]
+      ],
+      "tokens": [
+        "PEOPLE,",
+        "WHEN"
+      ],
+      "lines": [
+        "PEOPLE, WHEN"
+      ],
+      "text": "PEOPLE, WHEN",
+      "width_px": 431.0,
+      "start_s": 14.997,
+      "end_s": 15.211,
+      "clear_s": 15.391,
+      "events": [
+        {
+          "t": 14.997,
+          "end": 15.391,
+          "visible": "PEOPLE, WHEN",
+          "new": "PEOPLE, WHEN",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            14.997,
+            15.107
+          ]
+        }
+      ],
+      "chunks": [
+        "PEOPLE, WHEN"
+      ],
+      "x_left": 324,
+      "ink_left": 0.0,
+      "ink_right": 431.0,
+      "visual_width": 445.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 324,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              153.4
+            ],
+            "width": 441.1
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": 3.0
+    },
+    {
+      "start": 49,
+      "end": 53,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          15.391,
+          "they"
+        ],
+        [
+          15.471,
+          "get"
+        ],
+        [
+          15.671,
+          "in"
+        ],
+        [
+          15.791,
+          "trouble,"
+        ]
+      ],
+      "src": [
+        [
+          15620
+        ],
+        [
+          15621
+        ],
+        [
+          15622
+        ],
+        [
+          15623
+        ]
+      ],
+      "tokens": [
+        "THEY",
+        "GET",
+        "IN",
+        "TROUBLE,"
+      ],
+      "lines": [
+        "THEY GET IN TROUBLE,"
+      ],
+      "text": "THEY GET IN TROUBLE,",
+      "width_px": 642.0,
+      "start_s": 15.391,
+      "end_s": 15.791,
+      "clear_s": 16.251,
+      "events": [
+        {
+          "t": 15.391,
+          "end": 16.251,
+          "visible": "THEY GET IN TROUBLE,",
+          "new": "THEY GET IN TROUBLE,",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            15.391,
+            15.501
+          ]
+        }
+      ],
+      "chunks": [
+        "THEY GET IN TROUBLE,"
+      ],
+      "x_left": 218,
+      "ink_left": 0.0,
+      "ink_right": 642.0,
+      "visual_width": 656.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 218,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              138.5,
+              132.5,
+              159.2
+            ],
+            "width": 666.7
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": 3.0
+    },
+    {
+      "start": 53,
+      "end": 57,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          16.311,
+          "who"
+        ],
+        [
+          16.459,
+          "do"
+        ],
+        [
+          16.571,
+          "they"
+        ],
+        [
+          16.631,
+          "always"
+        ]
+      ],
+      "src": [
+        [
+          15624
+        ],
+        [
+          15625
+        ],
+        [
+          15626
+        ],
+        [
+          15627
+        ]
+      ],
+      "tokens": [
+        "WHO",
+        "DO",
+        "THEY",
+        "ALWAYS"
+      ],
+      "lines": [
+        "WHO DO THEY ALWAYS"
+      ],
+      "text": "WHO DO THEY ALWAYS",
+      "width_px": 666.0,
+      "start_s": 16.311,
+      "end_s": 16.631,
+      "clear_s": 16.931,
+      "events": [
+        {
+          "t": 16.311,
+          "end": 16.931,
+          "visible": "WHO DO THEY ALWAYS",
+          "new": "WHO DO THEY ALWAYS",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            16.311,
+            16.421
+          ]
+        }
+      ],
+      "chunks": [
+        "WHO DO THEY ALWAYS"
+      ],
+      "x_left": 206,
+      "ink_left": 0.0,
+      "ink_right": 666.0,
+      "visual_width": 680.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 206,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              137.7,
+              138.5,
+              154.6
+            ],
+            "width": 690.9
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 57,
+      "end": 60,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          16.931,
+          "call"
+        ],
+        [
+          17.291,
+          "their"
+        ],
+        [
+          17.491,
+          "mom?"
+        ]
+      ],
+      "src": [
+        [
+          15628
+        ],
+        [
+          15629
+        ],
+        [
+          15630
+        ]
+      ],
+      "tokens": [
+        "CALL",
+        "THEIR",
+        "MOM?"
+      ],
+      "lines": [
+        "CALL THEIR MOM?"
+      ],
+      "text": "CALL THEIR MOM?",
+      "width_px": 550.0,
+      "start_s": 16.931,
+      "end_s": 17.491,
+      "clear_s": 18.299,
+      "events": [
+        {
+          "t": 16.931,
+          "end": 18.299,
+          "visible": "CALL THEIR MOM?",
+          "new": "CALL THEIR MOM?",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            16.931,
+            17.041
+          ]
+        }
+      ],
+      "chunks": [
+        "CALL THEIR MOM?"
+      ],
+      "x_left": 264,
+      "ink_left": 0.0,
+      "ink_right": 550.0,
+      "visual_width": 564.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 264,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              141.8,
+              147.7
+            ],
+            "width": 567.0
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 60,
+      "end": 64,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          18.359,
+          "Why"
+        ],
+        [
+          18.399,
+          "don't"
+        ],
+        [
+          18.571,
+          "you"
+        ],
+        [
+          18.611,
+          "call"
+        ]
+      ],
+      "src": [
+        [
+          15631
+        ],
+        [
+          15632
+        ],
+        [
+          15633
+        ],
+        [
+          15634
+        ]
+      ],
+      "tokens": [
+        "WHY",
+        "DON'T",
+        "YOU",
+        "CALL"
+      ],
+      "lines": [
+        "WHY DON'T YOU CALL"
+      ],
+      "text": "WHY DON'T YOU CALL",
+      "width_px": 625.0,
+      "start_s": 18.359,
+      "end_s": 18.611,
+      "clear_s": 18.871,
+      "events": [
+        {
+          "t": 18.359,
+          "end": 18.871,
+          "visible": "WHY DON'T YOU CALL",
+          "new": "WHY DON'T YOU CALL",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            18.359,
+            18.469
+          ]
+        }
+      ],
+      "chunks": [
+        "WHY DON'T YOU CALL"
+      ],
+      "x_left": 226,
+      "ink_left": 0.0,
+      "ink_right": 625.0,
+      "visual_width": 639.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 226,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              142.8,
+              142.8,
+              138.7
+            ],
+            "width": 648.6
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 64,
+      "end": 66,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          18.871,
+          "your"
+        ],
+        [
+          19.051,
+          "mom"
+        ]
+      ],
+      "src": [
+        [
+          15635
+        ],
+        [
+          15636
+        ]
+      ],
+      "tokens": [
+        "YOUR",
+        "MOM"
+      ],
+      "lines": [
+        "YOUR MOM"
+      ],
+      "text": "YOUR MOM",
+      "width_px": 336.0,
+      "start_s": 18.871,
+      "end_s": 19.051,
+      "clear_s": 19.271,
+      "events": [
+        {
+          "t": 18.871,
+          "end": 19.271,
+          "visible": "YOUR MOM",
+          "new": "YOUR MOM",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            18.871,
+            18.981
+          ]
+        }
+      ],
+      "chunks": [
+        "YOUR MOM"
+      ],
+      "x_left": 373,
+      "ink_left": 0.0,
+      "ink_right": 336.0,
+      "visual_width": 350.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 371,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              141.4
+            ],
+            "width": 343.9
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 66,
+      "end": 69,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          19.271,
+          "before"
+        ],
+        [
+          19.551,
+          "you"
+        ],
+        [
+          19.731,
+          "did"
+        ]
+      ],
+      "src": [
+        [
+          15637
+        ],
+        [
+          15638
+        ],
+        [
+          15639
+        ]
+      ],
+      "tokens": [
+        "BEFORE",
+        "YOU",
+        "DID"
+      ],
+      "lines": [
+        "BEFORE YOU DID"
+      ],
+      "text": "BEFORE YOU DID",
+      "width_px": 472.0,
+      "start_s": 19.271,
+      "end_s": 19.731,
+      "clear_s": 19.911,
+      "events": [
+        {
+          "t": 19.271,
+          "end": 19.911,
+          "visible": "BEFORE YOU DID",
+          "new": "BEFORE YOU DID",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            19.271,
+            19.381
+          ]
+        }
+      ],
+      "chunks": [
+        "BEFORE YOU DID"
+      ],
+      "x_left": 303,
+      "ink_left": 0.0,
+      "ink_right": 472.0,
+      "visual_width": 486.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 303,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              150.4,
+              134.1
+            ],
+            "width": 488.1
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.5
+    },
+    {
+      "start": 69,
+      "end": 71,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          19.911,
+          "this"
+        ],
+        [
+          20.131,
+          "nonsense?"
+        ]
+      ],
+      "src": [
+        [
+          15640
+        ],
+        [
+          15641
+        ]
+      ],
+      "tokens": [
+        "THIS",
+        "NONSENSE?"
+      ],
+      "lines": [
+        "THIS NONSENSE?"
+      ],
+      "text": "THIS NONSENSE?",
+      "width_px": 496.0,
+      "start_s": 19.911,
+      "end_s": 20.131,
+      "clear_s": 21.087,
+      "events": [
+        {
+          "t": 19.911,
+          "end": 21.087,
+          "visible": "THIS NONSENSE?",
+          "new": "THIS NONSENSE?",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            19.911,
+            20.021
+          ]
+        }
+      ],
+      "chunks": [
+        "THIS NONSENSE?"
+      ],
+      "x_left": 291,
+      "ink_left": 0.0,
+      "ink_right": 496.0,
+      "visual_width": 510.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 291,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              170.6
+            ],
+            "width": 509.4
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 71,
+      "end": 75,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          21.147,
+          "You"
+        ],
+        [
+          21.187,
+          "could"
+        ],
+        [
+          21.279,
+          "end"
+        ],
+        [
+          21.419,
+          "up"
+        ]
+      ],
+      "src": [
+        [
+          15695
+        ],
+        [
+          15696
+        ],
+        [
+          15697
+        ],
+        [
+          15698
+        ]
+      ],
+      "tokens": [
+        "YOU",
+        "COULD",
+        "END",
+        "UP"
+      ],
+      "lines": [
+        "YOU COULD END UP"
+      ],
+      "text": "YOU COULD END UP",
+      "width_px": 557.0,
+      "start_s": 21.147,
+      "end_s": 21.419,
+      "clear_s": 21.699,
+      "events": [
+        {
+          "t": 21.147,
+          "end": 21.699,
+          "visible": "YOU COULD END UP",
+          "new": "YOU COULD END UP",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            21.147,
+            21.257
+          ]
+        }
+      ],
+      "chunks": [
+        "YOU COULD END UP"
+      ],
+      "x_left": 260,
+      "ink_left": 0.0,
+      "ink_right": 557.0,
+      "visual_width": 571.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 260,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              145.9,
+              145.9,
+              133.9
+            ],
+            "width": 580.9
+          }
+        ]
+      },
+      "center_error_px": -1.0,
+      "measured_center": 539.0,
+      "center_error_y_px": -0.5
+    },
+    {
+      "start": 75,
+      "end": 78,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          21.699,
+          "getting"
+        ],
+        [
+          22.119,
+          "killed"
+        ],
+        [
+          22.419,
+          "yourself."
+        ]
+      ],
+      "src": [
+        [
+          15699
+        ],
+        [
+          15700
+        ],
+        [
+          15701
+        ]
+      ],
+      "tokens": [
+        "GETTING",
+        "KILLED",
+        "YOURSELF."
+      ],
+      "lines": [
+        "GETTING KILLED YOURSELF."
+      ],
+      "text": "GETTING KILLED YOURSELF.",
+      "width_px": 786.0,
+      "start_s": 21.699,
+      "end_s": 22.419,
+      "clear_s": 23.119,
+      "events": [
+        {
+          "t": 21.699,
+          "end": 23.119,
+          "visible": "GETTING KILLED YOURSELF.",
+          "new": "GETTING KILLED YOURSELF.",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            21.699,
+            21.809
+          ]
+        }
+      ],
+      "chunks": [
+        "GETTING KILLED YOURSELF."
+      ],
+      "x_left": 146,
+      "ink_left": 0.0,
+      "ink_right": 786.0,
+      "visual_width": 800.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 146,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              153.4,
+              165.1
+            ],
+            "width": 808.5
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 78,
+      "end": 81,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          23.179,
+          "right."
+        ],
+        [
+          23.292,
+          "Is"
+        ],
+        [
+          23.392,
+          "there"
+        ]
+      ],
+      "src": [
+        [
+          15705
+        ],
+        [
+          15706
+        ],
+        [
+          15707
+        ]
+      ],
+      "tokens": [
+        "RIGHT.",
+        "IS",
+        "THERE"
+      ],
+      "lines": [
+        "RIGHT. IS THERE"
+      ],
+      "text": "RIGHT. IS THERE",
+      "width_px": 465.0,
+      "start_s": 23.179,
+      "end_s": 23.392,
+      "clear_s": 23.472,
+      "events": [
+        {
+          "t": 23.179,
+          "end": 23.472,
+          "visible": "RIGHT. IS THERE",
+          "new": "RIGHT. IS THERE",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            23.179,
+            23.289
+          ]
+        }
+      ],
+      "chunks": [
+        "RIGHT. IS THERE"
+      ],
+      "x_left": 306,
+      "ink_left": 0.0,
+      "ink_right": 465.0,
+      "visual_width": 479.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 306,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              145.8,
+              144.2
+            ],
+            "width": 482.1
+          }
+        ]
+      },
+      "center_error_px": null,
+      "measured_center": null,
+      "center_error_y_px": null
+    },
+    {
+      "start": 81,
+      "end": 83,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          23.472,
+          "anything"
+        ],
+        [
+          23.632,
+          "else?"
+        ]
+      ],
+      "src": [
+        [
+          15708
+        ],
+        [
+          15709
+        ]
+      ],
+      "tokens": [
+        "ANYTHING",
+        "ELSE?"
+      ],
+      "lines": [
+        "ANYTHING ELSE?"
+      ],
+      "text": "ANYTHING ELSE?",
+      "width_px": 489.0,
+      "start_s": 23.472,
+      "end_s": 23.632,
+      "clear_s": 24.632,
+      "events": [
+        {
+          "t": 23.472,
+          "end": 24.632,
+          "visible": "ANYTHING ELSE?",
+          "new": "ANYTHING ELSE?",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            23.472,
+            23.582
+          ]
+        }
+      ],
+      "chunks": [
+        "ANYTHING ELSE?"
+      ],
+      "x_left": 294,
+      "ink_left": 0.0,
+      "ink_right": 489.0,
+      "visual_width": 503.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 294,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              161.7
+            ],
+            "width": 500.7
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 83,
+      "end": 86,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          25.061,
+          "Because"
+        ],
+        [
+          25.101,
+          "the"
+        ],
+        [
+          25.212,
+          "court"
+        ]
+      ],
+      "src": [
+        [
+          15710
+        ],
+        [
+          15711
+        ],
+        [
+          15712
+        ]
+      ],
+      "tokens": [
+        "BECAUSE",
+        "THE",
+        "COURT"
+      ],
+      "lines": [
+        "BECAUSE THE COURT"
+      ],
+      "text": "BECAUSE THE COURT",
+      "width_px": 597.0,
+      "start_s": 25.061,
+      "end_s": 25.212,
+      "clear_s": 25.392,
+      "events": [
+        {
+          "t": 25.061,
+          "end": 25.392,
+          "visible": "BECAUSE THE COURT",
+          "new": "BECAUSE THE COURT",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            25.061,
+            25.171
+          ]
+        }
+      ],
+      "chunks": [
+        "BECAUSE THE COURT"
+      ],
+      "x_left": 240,
+      "ink_left": 0.0,
+      "ink_right": 597.0,
+      "visual_width": 611.0,
+      "predicted_center": 539.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 240,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              157.3,
+              145.6
+            ],
+            "width": 616.6
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 86,
+      "end": 90,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          25.392,
+          "is"
+        ],
+        [
+          25.512,
+          "going"
+        ],
+        [
+          25.592,
+          "to"
+        ],
+        [
+          25.732,
+          "make"
+        ]
+      ],
+      "src": [
+        [
+          15713
+        ],
+        [
+          15714
+        ],
+        [
+          15715
+        ],
+        [
+          15716
+        ]
+      ],
+      "tokens": [
+        "IS",
+        "GOING",
+        "TO",
+        "MAKE"
+      ],
+      "lines": [
+        "IS GOING TO MAKE"
+      ],
+      "text": "IS GOING TO MAKE",
+      "width_px": 540.0,
+      "start_s": 25.392,
+      "end_s": 25.732,
+      "clear_s": 26.031,
+      "events": [
+        {
+          "t": 25.392,
+          "end": 26.031,
+          "visible": "IS GOING TO MAKE",
+          "new": "IS GOING TO MAKE",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            25.392,
+            25.502
+          ]
+        }
+      ],
+      "chunks": [
+        "IS GOING TO MAKE"
+      ],
+      "x_left": 269,
+      "ink_left": 0.0,
+      "ink_right": 540.0,
+      "visual_width": 554.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 269,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              144.2,
+              144.2,
+              143.3
+            ],
+            "width": 565.0
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": -0.5
+    },
+    {
+      "start": 90,
+      "end": 92,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          26.091,
+          "its"
+        ],
+        [
+          26.092,
+          "ruling."
+        ]
+      ],
+      "src": [
+        [
+          15718
+        ],
+        [
+          15719
+        ]
+      ],
+      "tokens": [
+        "ITS",
+        "RULING."
+      ],
+      "lines": [
+        "ITS RULING."
+      ],
+      "text": "ITS RULING.",
+      "width_px": 338.0,
+      "start_s": 26.091,
+      "end_s": 26.092,
+      "clear_s": 27.092,
+      "events": [
+        {
+          "t": 26.091,
+          "end": 27.092,
+          "visible": "ITS RULING.",
+          "new": "ITS RULING.",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            26.091,
+            26.201
+          ]
+        }
+      ],
+      "chunks": [
+        "ITS RULING."
+      ],
+      "x_left": 370,
+      "ink_left": 0.0,
+      "ink_right": 338.0,
+      "visual_width": 352.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 370,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              152.1
+            ],
+            "width": 347.9
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 92,
+      "end": 96,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          27.157,
+          "the"
+        ],
+        [
+          27.297,
+          "court"
+        ],
+        [
+          27.497,
+          "is"
+        ],
+        [
+          27.637,
+          "going"
+        ]
+      ],
+      "src": [
+        [
+          15728
+        ],
+        [
+          15729
+        ],
+        [
+          15730
+        ],
+        [
+          15731
+        ]
+      ],
+      "tokens": [
+        "THE",
+        "COURT",
+        "IS",
+        "GOING"
+      ],
+      "lines": [
+        "THE COURT IS GOING"
+      ],
+      "text": "THE COURT IS GOING",
+      "width_px": 590.0,
+      "start_s": 27.157,
+      "end_s": 27.637,
+      "clear_s": 27.717,
+      "events": [
+        {
+          "t": 27.157,
+          "end": 27.717,
+          "visible": "THE COURT IS GOING",
+          "new": "THE COURT IS GOING",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            27.157,
+            27.267
+          ]
+        }
+      ],
+      "chunks": [
+        "THE COURT IS GOING"
+      ],
+      "x_left": 244,
+      "ink_left": 0.0,
+      "ink_right": 590.0,
+      "visual_width": 604.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 244,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              145.6,
+              145.6,
+              144.2
+            ],
+            "width": 615.7
+          }
+        ]
+      },
+      "center_error_px": null,
+      "measured_center": null,
+      "center_error_y_px": null
+    },
+    {
+      "start": 96,
+      "end": 98,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          27.717,
+          "to"
+        ],
+        [
+          27.857,
+          "sentence"
+        ]
+      ],
+      "src": [
+        [
+          15732
+        ],
+        [
+          15733
+        ]
+      ],
+      "tokens": [
+        "TO",
+        "SENTENCE"
+      ],
+      "lines": [
+        "TO SENTENCE"
+      ],
+      "text": "TO SENTENCE",
+      "width_px": 384.0,
+      "start_s": 27.717,
+      "end_s": 27.857,
+      "clear_s": 28.077,
+      "events": [
+        {
+          "t": 27.717,
+          "end": 28.077,
+          "visible": "TO SENTENCE",
+          "new": "TO SENTENCE",
+          "new_range": [
+            0,
+            2
+          ],
+          "pop": [
+            27.717,
+            27.827
+          ]
+        }
+      ],
+      "chunks": [
+        "TO SENTENCE"
+      ],
+      "x_left": 347,
+      "ink_left": 0.0,
+      "ink_right": 384.0,
+      "visual_width": 398.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 347,
+        "level": [
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              162.1
+            ],
+            "width": 395.8
+          }
+        ]
+      },
+      "center_error_px": -0.5,
+      "measured_center": 539.5,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 98,
+      "end": 102,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          28.077,
+          "you"
+        ],
+        [
+          28.297,
+          "to"
+        ],
+        [
+          28.377,
+          "22"
+        ],
+        [
+          28.657,
+          "years"
+        ]
+      ],
+      "src": [
+        [
+          15734
+        ],
+        [
+          15735
+        ],
+        [
+          15736
+        ],
+        [
+          15737
+        ]
+      ],
+      "tokens": [
+        "YOU",
+        "TO",
+        "22",
+        "YEARS"
+      ],
+      "lines": [
+        "YOU TO 22 YEARS"
+      ],
+      "text": "YOU TO 22 YEARS",
+      "width_px": 515.0,
+      "start_s": 28.077,
+      "end_s": 28.657,
+      "clear_s": 28.957,
+      "events": [
+        {
+          "t": 28.077,
+          "end": 28.957,
+          "visible": "YOU TO 22 YEARS",
+          "new": "YOU TO 22 YEARS",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            28.077,
+            28.187
+          ]
+        }
+      ],
+      "chunks": [
+        "YOU TO 22 YEARS"
+      ],
+      "x_left": 282,
+      "ink_left": 0.0,
+      "ink_right": 515.0,
+      "visual_width": 529.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": [
+          2,
+          4
+        ],
+        "tag": null,
+        "x_left0": 282,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 2,
+            "ems": [
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              134.1
+            ],
+            "width": 213.5
+          },
+          {
+            "k0": 2,
+            "k1": 4,
+            "ems": [
+              131.0,
+              131.0
+            ],
+            "em": 131.0,
+            "punch": true,
+            "peaks": [
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              138.5
+            ],
+            "width": 470.9
+          }
+        ]
+      },
+      "center_error_px": 0.5,
+      "measured_center": 540.5,
+      "center_error_y_px": 2.5
+    },
+    {
+      "start": 102,
+      "end": 105,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          29.017,
+          "in"
+        ],
+        [
+          29.257,
+          "the"
+        ],
+        [
+          29.297,
+          "prison,"
+        ]
+      ],
+      "src": [
+        [
+          15738
+        ],
+        [
+          15739
+        ],
+        [
+          15740
+        ]
+      ],
+      "tokens": [
+        "IN",
+        "THE",
+        "PRISON,"
+      ],
+      "lines": [
+        "IN THE PRISON,"
+      ],
+      "text": "IN THE PRISON,",
+      "width_px": 440.0,
+      "start_s": 29.017,
+      "end_s": 29.297,
+      "clear_s": 29.637,
+      "events": [
+        {
+          "t": 29.017,
+          "end": 29.637,
+          "visible": "IN THE PRISON,",
+          "new": "IN THE PRISON,",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            29.017,
+            29.127
+          ]
+        }
+      ],
+      "chunks": [
+        "IN THE PRISON,"
+      ],
+      "x_left": 319,
+      "ink_left": 0.0,
+      "ink_right": 440.0,
+      "visual_width": 454.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 319,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              132.7,
+              152.9
+            ],
+            "width": 456.3
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": 3.0
+    },
+    {
+      "start": 105,
+      "end": 108,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          29.697,
+          "give"
+        ],
+        [
+          29.797,
+          "you"
+        ],
+        [
+          29.897,
+          "credit"
+        ]
+      ],
+      "src": [
+        [
+          15741
+        ],
+        [
+          15742
+        ],
+        [
+          15743
+        ]
+      ],
+      "tokens": [
+        "GIVE",
+        "YOU",
+        "CREDIT"
+      ],
+      "lines": [
+        "GIVE YOU CREDIT"
+      ],
+      "text": "GIVE YOU CREDIT",
+      "width_px": 488.0,
+      "start_s": 29.697,
+      "end_s": 29.897,
+      "clear_s": 30.177,
+      "events": [
+        {
+          "t": 29.697,
+          "end": 30.177,
+          "visible": "GIVE YOU CREDIT",
+          "new": "GIVE YOU CREDIT",
+          "new_range": [
+            0,
+            3
+          ],
+          "pop": [
+            29.697,
+            29.807
+          ]
+        }
+      ],
+      "chunks": [
+        "GIVE YOU CREDIT"
+      ],
+      "x_left": 295,
+      "ink_left": 0.0,
+      "ink_right": 488.0,
+      "visual_width": 502.0,
+      "predicted_center": 540.0,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 295,
+        "level": [
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 3,
+            "ems": [
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              136.5,
+              147.8
+            ],
+            "width": 504.0
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": -1.0
+    },
+    {
+      "start": 108,
+      "end": 112,
+      "speaker": "boyd",
+      "side": "center",
+      "words": [
+        [
+          30.177,
+          "for"
+        ],
+        [
+          30.377,
+          "any"
+        ],
+        [
+          30.537,
+          "time"
+        ],
+        [
+          30.857,
+          "served."
+        ]
+      ],
+      "src": [
+        [
+          15744
+        ],
+        [
+          15745
+        ],
+        [
+          15746
+        ],
+        [
+          15747
+        ]
+      ],
+      "tokens": [
+        "FOR",
+        "ANY",
+        "TIME",
+        "SERVED."
+      ],
+      "lines": [
+        "FOR ANY TIME SERVED."
+      ],
+      "text": "FOR ANY TIME SERVED.",
+      "width_px": 675.0,
+      "start_s": 30.177,
+      "end_s": 30.857,
+      "clear_s": 31.377,
+      "events": [
+        {
+          "t": 30.177,
+          "end": 31.857,
+          "visible": "FOR ANY TIME SERVED.",
+          "new": "FOR ANY TIME SERVED.",
+          "new_range": [
+            0,
+            4
+          ],
+          "pop": [
+            30.177,
+            30.287
+          ]
+        }
+      ],
+      "chunks": [
+        "FOR ANY TIME SERVED."
+      ],
+      "x_left": 202,
+      "ink_left": 0.0,
+      "ink_right": 675.0,
+      "visual_width": 689.0,
+      "predicted_center": 540.5,
+      "smart": {
+        "punch": null,
+        "tag": null,
+        "x_left0": 202,
+        "level": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "level_db": [
+          null,
+          null,
+          null,
+          null
+        ],
+        "lines": [
+          {
+            "k0": 0,
+            "k1": 4,
+            "ems": [
+              82.0,
+              82.0,
+              82.0,
+              82.0
+            ],
+            "em": 82.0,
+            "punch": false,
+            "peaks": [
+              106.0,
+              106.0,
+              106.0,
+              106.0
+            ],
+            "pop_ms": [
+              110.0,
+              110.0,
+              110.0,
+              110.0
+            ],
+            "space_scale": [
+              134.4,
+              138.8,
+              154.0
+            ],
+            "width": 699.2
+          }
+        ]
+      },
+      "center_error_px": 0.0,
+      "measured_center": 540.0,
+      "center_error_y_px": -1.0
+    }
+  ],
+  "caption_hard_breaks": [],
+  "caption_planner": "deterministic",
+  "caption_audit": [],
+  "caption_density": {},
+  "body_text": "Why are you pointing guns in people's faces? i have no excuses why are you taking money from somebody who's working two jobs to support themselves? Why are you bringing your mom down here for this nonsense that you have done? Because this is what I've discovered. People, when they get in trouble, who do they always call their mom? Why don't you call your mom before you did this nonsense? You could end up getting killed yourself. right. Is there anything else? Because the court is going to make its its ruling. the court is going to sentence you to 22 years in the prison, give you credit for any time served.",
+  "scores": {},
+  "total": 0,
+  "mismatch_with_scorer": null,
+  "teaser": null,
+  "nonlinear": false,
+  "banger": {
+    "start_s": 7832,
+    "end_s": 7864.56,
+    "score": 7.0,
+    "flavour": "other",
+    "why": "Nathan requested five Shorts; source-reviewed October 6 selection",
+    "exchange": null,
+    "start_quote": "why are you pointing guns",
+    "end_quote": "why are you pointing guns",
+    "source": "operator_pick",
+    "case_file_item": null
+  },
+  "speakers_method": "ECAPA voices named by Boyd's voice reference, re-centred on this hearing + lip motion on the identified tiles",
+  "omissions": [
+    {
+      "start_s": 7853.77,
+      "end_s": 7854.13,
+      "text": "Why",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7855.09,
+      "end_s": 7856.53,
+      "text": "didn't you get a job?",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7884.48,
+      "end_s": 7885.38,
+      "text": "How old are you?",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7887.43,
+      "end_s": 7888.87,
+      "text": "So you're old enough to know better.",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7890.87,
+      "end_s": 7892.89,
+      "text": "And a lot of people have problems in their life.",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7892.95,
+      "end_s": 7896.25,
+      "text": "I know a lot of people who have mental health issues, a lot of people who have drug issues.",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7897.45,
+      "end_s": 7898.63,
+      "text": "This is not the way to go.",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7899.48,
+      "end_s": 7900.76,
+      "text": "You could end up killing her.",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7913.271,
+      "end_s": 7913.731,
+      "text": "all right",
+      "reason": "left out by the edit"
+    },
+    {
+      "start_s": 7913.97,
+      "end_s": 7915.41,
+      "text": "Then each of the cost numbers,",
+      "reason": "left out by the edit"
+    }
+  ],
+  "story": {
+    "viewer_question": "A judge asks a man why he is pointing guns in people's faces, and he quietly answers 'I have no excuses.' What does she say next, and what sentence does he get?",
+    "hook_line": "Why are you pointing guns in people's faces?",
+    "payoff_line": "Is there anything else? Because the court is going to make its its ruling. the court is going to sentence you to 22 years in the prison, give you credit for any time served.",
+    "hook_alternatives": [
+      {
+        "line": 12,
+        "start_s": 7858.99,
+        "text": "So why are you taking money from somebody who's working two jobs to support themselves?",
+        "speaker": "boyd",
+        "why_not": "The two-jobs line is a sharper rebuttal, but without the gun question and his admission a stranger does not know what he took or why it matters. It works best in seconds 4-7 as the new, harder question after his answer."
+      },
+      {
+        "line": 13,
+        "start_s": 7865.42,
+        "text": "Why are you bringing",
+        "speaker": "boyd",
+        "why_not": "The mom lecture needs his mother's earlier mitigation to land. Opening on it makes a stranger ask whose mom and why, and our audience data shows lecture-first openings bleed."
+      }
+    ],
+    "opening_check": {
+      "line": "Why are you pointing guns in people's faces?",
+      "pass": true,
+      "missing": "",
+      "reason": "A stranger can picture the situation: a defendant ('you') is being asked why they threatened people by pointing guns at their faces.",
+      "version": "cold-opening-2026-10-08-v1",
+      "tries": [
+        {
+          "line": "Why are you pointing guns in people's faces?",
+          "pass": true,
+          "missing": "",
+          "reason": "A stranger can picture the situation: a defendant ('you') is being asked why they threatened people by pointing guns at their faces.",
+          "version": "cold-opening-2026-10-08-v1"
+        }
+      ]
+    },
+    "opening": {
+      "mode": "dialogue",
+      "reason": "The complete exchange carries the story by itself. Boyd's gun question states the conduct, and the defendant's own quiet 'I have no excuses' gives an immediate, real response. Narration would only delay that self-contained moment.",
+      "script": "",
+      "cards": [],
+      "emphasis": [],
+      "impact_word": -1,
+      "age_word": -1,
+      "sound_mode": "quiet",
+      "age_value": "",
+      "age_evidence": "",
+      "support_lines": []
+    },
+    "visual_moments": [
+      {
+        "start_s": 7841.77,
+        "end_s": 7853.36,
+        "detail": "1. **7841.77-7853.36: the orange-clad man holds a tan paper object, then has his hands together in the next sample.** - Transcript: \"why are you pointing guns in people's faces\" at 7847.76-7849.44. - Visible action: At 7841.77, he holds a tan envelope or folder diagonally in front of his torso. At 7850.95, it is no longer visibly held there and his hands are together near the rail. The suited man looks toward him. The intervening handling, any transfer and the defendant's delivery of his answer are not visible in these samples. - Evidence frame: [source evidence]. - Evidence frame: [source evidence].",
+        "evidence": [
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7841.77.jpg",
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7850.95.jpg"
+        ]
+      },
+      {
+        "start_s": 7855.44,
+        "end_s": 7862.4,
+        "detail": "2. **7855.44-7862.4: Boyd has a blurred hand raised during the work-and-money exchange.** - Transcript: \"so why are you taking money from somebody who's working two jobs to support themselves\" at 7859.199-7862.4. - Visible action: The 7860.13 still shows a blurred hand raised in front of Boyd's torso. The defendant stands with his hands together. The still does not establish the gesture's direction, duration or force, and no audio intensity was inspected. - Evidence frame: [source evidence].",
+        "evidence": [
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7860.13.jpg"
+        ]
+      },
+      {
+        "start_s": 7873.199,
+        "end_s": 7888.719,
+        "detail": "3. **7873.199-7888.719: the lower-tile participant's head orientation and distance from the camera change across samples.** - Transcript: \"why don't you call your mom before you did this nonsense\" at 7878.639-7880.56. - Visible action: At 7878.49, the masked headset-wearing woman in the lower tile looks toward screen right. At 7887.67, she faces forward and appears farther from the camera. Her identity, role and reason for moving are unverified. This is not evidence that Washington's mother reacted to Boyd, and it is not a recommended hook by itself. - Evidence frame: [source evidence]. - Evidence frame: [source evidence].",
+        "evidence": [
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7878.49.jpg",
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7887.67.jpg"
+        ]
+      },
+      {
+        "start_s": 7890.96,
+        "end_s": 7907.36,
+        "detail": "4. **7890.96-7907.36: the defendant remains upright in two samples spanning Boyd's warning.** - Transcript: \"you could end up getting killed yourself\" at 7901.199-7902.8. - Visible action: At 7896.85 and 7906.03, the orange-clad man faces forward with his hands together near the rail. The lower-tile woman has a forearm raised across her upper torso in the earlier still and lowered in the later one. Boyd looks downward in the later still. These endpoints cannot establish the defendant's continuous reaction to the intervening warning or the reason for the woman's movement. - Evidence frame: [source evidence]. - Evidence frame: [source evidence].",
+        "evidence": [
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7896.85.jpg",
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7906.03.jpg"
+        ]
+      },
+      {
+        "start_s": 7913.28,
+        "end_s": 7933.58,
+        "detail": "5. **7913.28-7933.58: the suited man handles papers and later appears to write while Boyd announces sentencing terms.** - Transcript: \"there's an affirmative finding of deadly weapon in each cause number\" at 7924.719-7927.52. - Visible action: At 7915.22, the suited man holds papers and a small pen-like object. At 7924.40 and 7933.58, he looks down and appears to write on the papers. The defendant remains standing beside him. Boyd looks down in the sentencing samples and leans farther forward in the last one. No removal, physical restraint or dramatic defendant reaction is established. - Evidence frame: [source evidence]. - Evidence frame: [source evidence]. - Evidence frame: [source evidence].",
+        "evidence": [
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7915.22.jpg",
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7924.40.jpg",
+          "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_package\\frames_seen\\portable_7933.58.jpg"
+        ]
+      }
+    ]
+  },
+  "cold_open": {},
+  "segment_focus": [
+    "duo",
+    "duo",
+    "duo",
+    "duo",
+    "duo",
+    "duo",
+    "duo",
+    "duo",
+    "duo"
+  ],
+  "segment_punch": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "chronological_except_teaser": true
+}

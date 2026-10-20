@@ -60,8 +60,11 @@ for _deno in (Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "WinGet" 
 
 
 def run(cmd: list[str], timeout: int = 300) -> subprocess.CompletedProcess:
+    # pythonw has no console, so console children need this flag to stay hidden.
+    creationflags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=timeout)
+                          errors="replace", timeout=timeout,
+                          creationflags=creationflags)
 
 
 def bot_checked(proc: subprocess.CompletedProcess) -> bool:

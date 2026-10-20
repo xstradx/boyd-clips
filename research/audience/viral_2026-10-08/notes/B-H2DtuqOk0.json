@@ -1,0 +1,14 @@
+{
+  "id": "B-H2DtuqOk0",
+  "said_0_3s": "and it looks like you were approved at for community service",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "He was approved for community service at a prior court date (no charge or sentence is named).",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "And it looks like you (blue caption box; 'GG' watermark at left)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a woman judge with glasses and dark hair in a black robe at a desk in front of a US flag and a wall calendar; nameplate cut off, reads '...rate Hilary Braley'. Bottom: a bald, bearded man in a dark shirt in a room with a plant, speaking toward the camera, relaxed expression.",
+  "visual_motion_0_3s": "No cut. Split layout stays. Caption changes: 'were approved' at 1.5 s, 'for community service' at 3.0 s. Judge reaches toward the bench at 3.0 s; the man's head turns slightly.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

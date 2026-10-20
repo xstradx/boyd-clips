@@ -1,0 +1,14 @@
+{
+  "id": "KRkWMukU3fI",
+  "said_0_3s": "Good morning, Mr. Houlihan. Good morning. How's jail?",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "none in the greeting; the stake is that the defendant has been in jail, which the judge asks about in 'How's jail?' (2.08 s). His answer 'Sucks.' starts at 3.14 s.",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "Morning, Mr. Houlihan.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: judge in a blue suit and green bow tie, glasses, seated in a leather chair with a flag behind. Bottom: wide, empty courtroom with counsel tables and 'Court at Law No. 05' label. Judge looks calm.",
+  "visual_motion_0_3s": "Top judge stays seated and speaking. Bottom: a man in an orange jumpsuit walks in from the right (1.5 s) and stands at the defense table with a suited man at right (3.0 s). No cut; captions change.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.2 by 6%; 0.06 by 25%; near 0 from 60%"
+}

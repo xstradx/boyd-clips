@@ -1,0 +1,14 @@
+{
+  "id": "1kZmAgPEXts",
+  "said_0_3s": "yesterday i was informed that he was going to fire me so",
+  "speaker_0_3s": "other",
+  "opening_kind": "excuse/plea",
+  "stake_in_first_sentence": "Speaker says he was informed yesterday that he was going to be fired (sentence done at 1.9 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "YESTERDAY I / WAS INFORMED (word captions, \"YESTERDAY\" in red) with a calendar emoji above; \"Part 1/2\" tag at bottom; watermark @JudgeFleischerTV",
+  "text_overlay_style": "captions only",
+  "first_frame": "Single shot, two people. Man in a yellow shirt centre-right, speaking into a clip mic, pained expression. Man in a dark suit with reddish hair and glasses in the left foreground, head lowered. The speaker's role is not shown on screen.",
+  "visual_motion_0_3s": "No cut. Same framing; suited man in the foreground shifts his head; speaker stays in frame; captions advance (\"THAT HE WAS GONNA\" at 1.5 s, \"SO I WAS JUST\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near zero by ~70%"
+}

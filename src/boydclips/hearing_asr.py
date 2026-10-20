@@ -175,7 +175,8 @@ def to_awords(rows: Sequence[dict[str, Any]]) -> list[AWord]:
     punctuated one. A chunk decoded in Whisper's lowercase mode writes "i'm";
     the caption shows "I'm"."""
     return [AWord(float(r["t"]), _LOWER_I.sub("I", str(r["w"])), float(r["e"]), aligned=True,
-                  sent_end=ends_sentence(str(r["w"])), measured=True, asr=True) for r in rows]
+                  sent_end=ends_sentence(str(r["w"])), measured=True, asr=True,
+                  probability=float(r["p"]) if r.get("p") is not None else None) for r in rows]
 
 
 def _inherit_sentence_ends(listen: list[AWord], caption_words: Sequence[Any], a: float, b: float,

@@ -1,0 +1,14 @@
+{
+  "id": "feaPolI320c",
+  "said_0_3s": "All right, this is a little delicate. You got into an argument with your",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "argument with the defendant's girlfriend, completed at about 3.5 s; the child is named later",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: close-up of judge Jeffrey Middleton in a black robe, gray hair, in a paneled room, name bar 'Jeffrey Middleto'. Bottom: wide courtroom with a man in a blue shirt seated at a table and a woman in white beside a laptop, source bar 'Joseph District Court Rm C'. Judge's face neutral, speaking.",
+  "visual_motion_0_3s": "Top judge stays in the same close-up. Bottom cuts once: from the defendant and clerk at the table (0.3 s) to the judge at the bench with nameplate (1.5 s and 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, sharp drop by about 10%, slow decay to near zero by about 75%"
+}

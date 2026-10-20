@@ -1,0 +1,14 @@
+{
+  "id": "3T9iLHjSLk4",
+  "said_0_3s": "Do you have a job? What do you do in life?",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "Judge asks whether the defendant has a job (question done at 0.5 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "Do you have a job? (blue word caption); partial name bar at left; court-name ticker at bottom",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in a black-and-white striped jacket and glasses, seated, looking off to the left. Bottom: a young man in a grey hoodie standing in a courtroom, with a woman in a purple top at right.",
+  "visual_motion_0_3s": "No cut. Top judge holds; bottom panel reframes to a tighter view of the defendant by 3.0 s (the woman at right leaves frame).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, steady decay to near zero by the end"
+}

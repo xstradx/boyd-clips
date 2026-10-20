@@ -262,13 +262,18 @@ def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for k, x in enumerate(words):
         if isinstance(x, dict):
-            out.append({"i": x.get("i", k), "t": float(x["t"]), "w": str(x["w"]),
+            out.append({**x, "i": x.get("i", k), "t": float(x["t"]), "w": str(x["w"]),
                         "speaker": x.get("speaker"), "src_t": x.get("src_t"), "src": list(x.get("src", [x.get("i", k)])),
+                        "speaker_original": x.get("speaker_original",x.get("speaker")),
+                        "speaker_status": x.get("speaker_status","attributed_unverified"),
                         "pos": [k]})
             if x.get("e") is not None:
                 out[-1]["e"] = float(x["e"])          # the word's measured end (clean_disfluencies 1b)
             if x.get("tx_t") is not None:
                 out[-1]["tx_t"] = float(x["tx_t"])    # the transcript's own time, before any snap
+            out[-1]["source_word_provenance"] = list(x.get("source_word_provenance") or [{
+                k:x.get(k) for k in ("i","src_t","tx_t","t","e","w","probability","aligned",
+                                      "speaker","speaker_status","source_proof","caption_corrections")}])
         else:
             t, w = x[0], x[1]
             out.append({"i": k, "t": float(t), "w": str(w), "speaker": None, "src_t": None, "src": [k], "pos": [k]})
@@ -283,6 +288,9 @@ def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
             out[-1]["w"] += tail["w"]
             out[-1]["src"] = out[-1]["src"] + tail["src"]
             out[-1]["pos"] = out[-1]["pos"] + tail["pos"]
+            out[-1]["source_word_provenance"] = out[-1].get("source_word_provenance",[]) + tail.get("source_word_provenance",[])
+            probabilities=[v for v in (out[-1].get("probability"),tail.get("probability")) if isinstance(v,(int,float))]
+            if probabilities:out[-1]["probability"]=min(probabilities)
             if tail.get("e") is not None:
                 out[-1]["e"] = tail["e"]
     # A lone word labelled with the previous speaker but separated from that speaker's last word by a
@@ -296,6 +304,7 @@ def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
                 and float(x["t"]) - float(prev.get("e", prev["t"])) >= 0.8
                 and float(nxt["t"]) - float(x["t"]) <= 0.15):
             x["speaker"] = other
+            x["speaker_status"] = "inferred_context"
     # A run of "unknown" words (no evidence either way) inside someone's sentence takes that speaker: the
     # stutter "it / was it was it was / uh / rejected" flickered unknown/other and left lone "IT" and
     # "REJECTED" cards (burrito repair run 4, 2026-10-07). Backward first - it continues the turn - unless
@@ -321,6 +330,7 @@ def normalize_stream(words: Sequence[Any]) -> list[dict[str, Any]]:
         if take and take != "unknown":
             for m in range(k, j + 1):
                 out[m]["speaker"] = take
+                out[m]["speaker_status"] = "inferred_context"
         k = j + 1
     return out
 
@@ -352,6 +362,7 @@ def apply_word_fixes(stream: Sequence[dict[str, Any]], fixes: Any) -> tuple[list
                 hit = x
                 break
         if hit is not None:
+            hit.setdefault("caption_corrections",[]).append({"source_s":t,"heard":heard,"corrected":corrected,"reason":reason})
             tail = re.search(r"[.,?!;:]*$", hit["w"]).group(0)
             hit["w"] = corrected if re.search(r"[.,?!;:]$", corrected) else corrected + tail
         report.append({"source_s": t, "heard": heard, "corrected": corrected, "reason": reason,
@@ -370,7 +381,7 @@ def display_tokens(stream: Sequence[dict[str, Any]], upper: bool = True) -> list
 
 
 def speaker_runs(stream: Sequence[dict[str, Any]]) -> list[tuple[int, int, Any]]:
-    """[(start, end, speaker)] — maximal runs of one verified speaker label.
+    """[(start, end, speaker)] - maximal runs of one assigned speaker label.
     Hard boundaries: no phrase is ever planned across them."""
     runs: list[tuple[int, int, Any]] = []
     for k, x in enumerate(stream):

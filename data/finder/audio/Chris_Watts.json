@@ -1,0 +1,435 @@
+{
+ "case": "Chris Watts",
+ "checked": "2026-09-28 11:02",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=suoiTSgKDUA",
+   "title": "The First Chris Watts Police Interrogation Hits Different After Knowing the Truth",
+   "channel": "Police Bodycam Videos",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 8062.0,
+   "kind": "official",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=ClaOfIj7jTw",
+   "title": "FULL Bodycam Footage of Chris Watts' Lying to Police",
+   "channel": "True Life TV",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 1930.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=0nNx6AWD4e4",
+   "title": "EXTREMELY CCTV Footage- Chris Watts picks up breakfast after dumping daughters bodies",
+   "channel": "D&D News",
+   "types": [
+    "surveillance"
+   ],
+   "duration": 23.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=fWt2pYHgEog",
+   "title": "\u274c CHRIS WATTS - NA\u2018s Welfare  Check Request - FULL 911 CALL",
+   "channel": "\u274c THE RED X CRIME FILES",
+   "types": [
+    "911"
+   ],
+   "duration": 452.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=sB5zIw55QhU",
+   "title": "Body Cam CHRIS WATTS",
+   "channel": "TrueCrime365 News Network",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 633.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=G0qZZc2nNzM",
+   "title": "Police bodycam footage in Chronological order the day Chris Watts' family were reported missing",
+   "channel": "Crime Vault",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 8989.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=gKYS_mcYnxo",
+   "title": "Chris Watts: Criminal Confessions | Oxygen | Full Episode",
+   "channel": "Lukas",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 3838.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=p6cxbRZn3CE",
+   "title": "Chris Watts' Mistress Sobs in Police Interview Tape: 'He's So Disgusting!'",
+   "channel": "Inside Edition",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 129.0,
+   "kind": "other",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": 131.19,
+   "z": 2.8,
+   "r": 0.175,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": -365.33,
+   "z": 8.8,
+   "r": 0.193,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": 821.67,
+   "z": 3.6,
+   "r": 0.185,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": -1804.38,
+   "z": 5.2,
+   "r": 0.099,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": -1894.23,
+   "z": 6.2,
+   "r": 0.09,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": -16.18,
+   "z": 5.3,
+   "r": 0.208,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": -243.83,
+   "z": 5.1,
+   "r": 0.223,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": 544.06,
+   "z": 2.9,
+   "r": 0.386,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": -2059.81,
+   "z": 6.0,
+   "r": 0.227,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": 1528.84,
+   "z": 4.4,
+   "r": 0.143,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": 1887.91,
+   "z": 5.8,
+   "r": 0.399,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": null,
+   "z": 0.0,
+   "r": 0.0,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": -276.78,
+   "z": 3.5,
+   "r": 0.215,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": 364.57,
+   "z": 7.4,
+   "r": 0.189,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": 324.77,
+   "z": 8.2,
+   "r": 0.258,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": -103.45,
+   "z": 7.0,
+   "r": 0.361,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": -1497.07,
+   "z": 4.6,
+   "r": 0.239,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": 72.69,
+   "z": 4.8,
+   "r": 0.301,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": 603.48,
+   "z": 3.8,
+   "r": 0.29,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": 1956.97,
+   "z": 7.1,
+   "r": 0.146,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": 2372.27,
+   "z": 4.6,
+   "r": 0.265,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": -90.85,
+   "z": 9.2,
+   "r": 0.51,
+   "rel": "none"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=suoiTSgKDUA"
+   ],
+   "titles": [
+    "The First Chris Watts Police Interrogation Hits Different After Knowing the Truth"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=suoiTSgKDUA",
+   "duration": 8062.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=ClaOfIj7jTw"
+   ],
+   "titles": [
+    "FULL Bodycam Footage of Chris Watts' Lying to Police"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=ClaOfIj7jTw",
+   "duration": 1930.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=0nNx6AWD4e4"
+   ],
+   "titles": [
+    "EXTREMELY CCTV Footage- Chris Watts picks up breakfast after dumping daughters bodies"
+   ],
+   "types": [
+    "surveillance"
+   ],
+   "rep": "https://www.youtube.com/watch?v=0nNx6AWD4e4",
+   "duration": 23.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=fWt2pYHgEog"
+   ],
+   "titles": [
+    "\u274c CHRIS WATTS - NA\u2018s Welfare  Check Request - FULL 911 CALL"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=fWt2pYHgEog",
+   "duration": 452.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=sB5zIw55QhU"
+   ],
+   "titles": [
+    "Body Cam CHRIS WATTS"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=sB5zIw55QhU",
+   "duration": 633.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=G0qZZc2nNzM"
+   ],
+   "titles": [
+    "Police bodycam footage in Chronological order the day Chris Watts' family were reported missing"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=G0qZZc2nNzM",
+   "duration": 8989.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=gKYS_mcYnxo"
+   ],
+   "titles": [
+    "Chris Watts: Criminal Confessions | Oxygen | Full Episode"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=gKYS_mcYnxo",
+   "duration": 3838.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=p6cxbRZn3CE"
+   ],
+   "titles": [
+    "Chris Watts' Mistress Sobs in Police Interview Tape: 'He's So Disgusting!'"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=p6cxbRZn3CE",
+   "duration": 129.0
+  }
+ ],
+ "shared_links": []
+}

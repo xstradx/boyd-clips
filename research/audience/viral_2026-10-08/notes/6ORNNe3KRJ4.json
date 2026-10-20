@@ -1,0 +1,14 @@
+{
+  "id": "6ORNNe3KRJ4",
+  "said_0_3s": "I'm sending you now for a drug test. I want to know if anything is",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "Judge says \"I'm sending you now for a drug test\" (sentence done at 1.5 s)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "I'm sending you (word caption); partial name bar on top panel; court-name ticker at bottom",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in a light-grey suit and bow tie, speaking, looking to the right. Bottom: a woman with dark hair in a light top seated at a courtroom table, looking up.",
+  "visual_motion_0_3s": "No cut. Both panels hold; captions advance (\"now for a drug test.\" at 1.5 s, \"if anything is\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, trough at 20-40%, rises again to 0.33 in last tenth"
+}

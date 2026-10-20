@@ -1,0 +1,17 @@
+[
+  {
+    "path": "tools\\house_arc.py",
+    "backup": "backups\\arc-input-binding-20261014\\tools__house_arc.py",
+    "sha256": "7A1AB12FF1064B3AA8ECDF0B77DE191BF3CCAC8C70D4CAF359665F6E16DD88E0"
+  },
+  {
+    "path": "tests\\test_house_arc.py",
+    "backup": "backups\\arc-input-binding-20261014\\tests__test_house_arc.py",
+    "sha256": "68E30B6E9BDA206AA140AD68A598920530D4921C76460F79B883E49175C56D85"
+  },
+  {
+    "path": "tests\\test_house_arc_comparison.py",
+    "backup": "backups\\arc-input-binding-20261014\\tests__test_house_arc_comparison.py",
+    "sha256": "066C839B20185D89E96D5915C5E36A9877A89666E6508756409D9A97E5EED699"
+  }
+]

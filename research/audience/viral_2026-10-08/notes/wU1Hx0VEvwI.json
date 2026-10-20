@@ -1,0 +1,14 @@
+{
+  "id": "wU1Hx0VEvwI",
+  "said_0_3s": "Mr. McLaughlin, I have before me a charge of battery",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "Names a charge of battery in the first 3 s; the 'against a law enforcement officer' and 'level five person felony' parts come after 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "MISTER MCLAUGHLIN (two-line white caption); top name strip partly cut off ('udge David Ricke')",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: close-up of Judge David Ricke, grey hair, looking down, blurred background. Bottom: close-up of a young man in a grey T-shirt and glasses, looking to the side. The judge appears serious; the defendant appears neutral.",
+  "visual_motion_0_3s": "No cut. Captions change: 'MISTER MCLAUGHLIN' (0.3 s), 'I HAVE BEFORE ME' (1.5 s), 'A CHARGE OF BATTERY' (3.0 s). A clock emoji appears over the defendant at 1.5 s and a battery emoji at 3.0 s.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": null
+}

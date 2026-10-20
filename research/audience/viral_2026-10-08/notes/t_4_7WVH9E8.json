@@ -1,0 +1,14 @@
+{
+  "id": "t_4_7WVH9E8",
+  "said_0_3s": "i mean this isn't a negotiation you want to wave or not i do but",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "A decision whether to waive something ('you want to wave or not'), asked in the first sentence",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I mean, this isn't",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: close-up of a judge with glasses, looking up and sideways, mouth open, name lower-third visible. Bottom: man in a green shirt and an attorney in a gray suit beside him in a courtroom. Judge looks frustrated.",
+  "visual_motion_0_3s": "0.3 s: judge close-up on top; defendant and attorney on bottom. 1.5 s: caption 'a negotiation.'; bottom still shows defendant and attorney. 3.0 s: bottom switches to a wide shot of the judge at the bench, caption 'I do, but I don't'.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0.13 by 10%, small bumps at 14-25%, rises again at the end (0.2 at 99%)"
+}

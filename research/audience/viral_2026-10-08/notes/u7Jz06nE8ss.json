@@ -1,0 +1,14 @@
+{
+  "id": "u7Jz06nE8ss",
+  "said_0_3s": "you can't come to court like that did you",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "none; a rebuke about how she dressed ('you can't come to court like that'), no legal consequence in the first 3 s",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "You can't come to",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a navy suit and blue checked shirt with glasses, leaning forward, mouth open, one hand gesturing. Bottom: woman in a blue top and orange cardigan standing in a courtroom beside an older man in a suit, lower-third court banner. Judge irritated; woman still.",
+  "visual_motion_0_3s": "No cut. 0.3 s: caption 'You can't come to'. 1.5 s: caption 'court like that', woman's arms on her hips, judge's hand raised. 3.0 s: caption 'Did you think', woman standing with arms at her sides.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "long high plateau through about 5%, 0.75 at 10%, falls to about 0.14 by 50%, near 0 after"
+}

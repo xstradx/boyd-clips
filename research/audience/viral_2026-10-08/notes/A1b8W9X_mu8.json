@@ -1,0 +1,14 @@
+{
+  "id": "A1b8W9X_mu8",
+  "said_0_3s": "You're to pay $855 fines in court costs, $100",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "Judge states the amount owed: \"$855 fines in court costs\" (amount stated at 1.2 s; the list continues)",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "You're to pay $855 (white caption on black box); court-name ticker at bottom",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: close-up of the judge, bald head, frowning, speaking forward. Bottom: wide view of the judge at the bench writing; nameplate \"HONORABLE J. CEDRIC SIMPSON\".",
+  "visual_motion_0_3s": "No cut. Both panels hold; captions advance (\"You're to pay $855\" at 1.5 s, \"$100 prosecution\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near zero by ~60%"
+}

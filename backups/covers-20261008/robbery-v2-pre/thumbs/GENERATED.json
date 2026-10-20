@@ -1,0 +1,25 @@
+{
+  "mode": "generated-from-frames-2026-09-28-v1",
+  "pending_path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\PENDING.json",
+  "steps": [
+    "cover"
+  ],
+  "receipts": {
+    "cover": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\receipts\\cover.json"
+  },
+  "images_generated_total": 2,
+  "model_calls_used": 2,
+  "runner": "codex_cli",
+  "model": "codex_cli:gpt-6-astra",
+  "generated_at": "2026-10-08T06:59:03+00:00",
+  "all_receipts": {
+    "cover": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\receipts\\cover.json"
+  },
+  "qc_failures": {
+    "cover": [
+      "identity_defendant",
+      "faces_natural"
+    ]
+  },
+  "review_sheet": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\review_sheet.jpg"
+}

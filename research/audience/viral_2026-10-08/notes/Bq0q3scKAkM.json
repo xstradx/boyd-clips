@@ -1,0 +1,14 @@
+{
+  "id": "Bq0q3scKAkM",
+  "said_0_3s": "You've got to show up. You've got to warrant. You've got to come in here and take care",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "She is told she must show up and take care of a warrant today.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "YOU GOTTA SHOW UP (white and red caps)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a judge in a black robe with glasses at a bench in front of a US flag, mouth open, nameplate 'Michael K. McNally' partly cut off; a red TV emoji sits above the caption. Bottom: a close-up of a woman in a brown knit hat and dark quilted jacket, facing the camera and talking.",
+  "visual_motion_0_3s": "No cut. Split layout stays. Caption changes: YOU GOT A WARRANT at 1.5 s, HERE AND TAKE CARE at 3.0 s. Top judge shifts position slightly; bottom woman keeps the same framing.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, then steep decay (0.26 at 10%, 0.09 at 30%)"
+}

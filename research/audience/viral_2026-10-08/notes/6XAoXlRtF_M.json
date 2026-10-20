@@ -1,0 +1,14 @@
+{
+  "id": "6XAoXlRtF_M",
+  "said_0_3s": "You're 31 years of age, you have six prior felonies and six prior misdemeanors.",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "Judge recites a 31-year-old's record: six prior felonies and six prior misdemeanors (sentence ends at 3.3 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "YOU'RE 31 / YEARS OF AGE (word caption, \"31\" in red); red arrow graphic pointing at the man in white shirt; partial name bar on top panel",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in a black robe with grey hair, head bowed toward papers. Bottom: a man in a white dress shirt standing in a courtroom with a red arrow graphic pointing at him; a man in a dark suit and red tie beside him; audience in the background.",
+  "visual_motion_0_3s": "No cut. Judge's head turns down and left; the man's hands move from at his sides (0.3 s) to clasped in front (1.5 s and 3.0 s); red arrow stays on screen; captions advance (\"YOU HAVE SIX PRIOR\" at 1.5 s, \"FELONIES AND SIX PRIOR MISDEMEANORS\" at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero 40-60%, second rise 70-90%"
+}

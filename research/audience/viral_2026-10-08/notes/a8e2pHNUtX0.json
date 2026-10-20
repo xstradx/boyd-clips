@@ -1,0 +1,14 @@
+{
+  "id": "a8e2pHNUtX0",
+  "said_0_3s": "Yeah, the defense is requesting an adjournment on this matter. There's",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "the defense asks for an adjournment (a delay) on this matter; the matter itself is not named in the sentence",
+  "resolved_within_3s": true,
+  "on_screen_text_0s": "'YOUR HONOR' (red highlight) and 'THE DEFENSE' (white, with a medal emoji) as karaoke captions; a 'Part 1/2' tag at bottom right",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top panel: close-up of an older Black judge in glasses and a black robe, speaking, with a seal and flag behind. Bottom panel: courtroom footage of a woman in a white puffer jacket and a man in a green suit at a lectern. Lower-left label '...Cedric Simp...' in the top panel.",
+  "visual_motion_0_3s": "The top panel holds the judge close-up throughout. The bottom panel changes: the two people at the lectern (0.3 s), the judge seated at the bench (1.5 s), then a wide courtroom with counsel tables and a gallery (3.0 s). Captions: 'YOUR HONOR / THE DEFENSE' (0.3), 'IS REQUESTING / AN ADJOURNMENT / UH' (1.5), 'THIS MATTER' (3.0). 'Part 1/2' stays on screen.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, near zero by ~9%, small rise near the end"
+}

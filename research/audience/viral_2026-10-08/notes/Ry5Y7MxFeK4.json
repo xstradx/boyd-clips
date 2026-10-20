@@ -1,0 +1,14 @@
+{
+  "id": "Ry5Y7MxFeK4",
+  "said_0_3s": "if you turn your head from me one more time",
+  "speaker_0_3s": "judge",
+  "opening_kind": "consequence/sentence",
+  "stake_in_first_sentence": "a threat of a contempt finding if the person turns away again",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'IF YOU / TURN YOUR' (caption) with a thinking-face emoji",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a blurred, dim figure of a person in a yellow top, turned away from the camera. Bottom: a woman judge in a black robe and pearl necklace, glasses, speaking to the camera; a state seal and an 'Association of Black Judges' banner behind. Expression serious.",
+  "visual_motion_0_3s": "Layout unchanged. The top figure shifts; the bottom judge stays in the same shot. Captions change 'IF YOU / TURN YOUR' -> 'HEAD FROM ME ONE' -> 'MORE TIME' with a clock emoji at 3.0 s.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

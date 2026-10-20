@@ -1,0 +1,14 @@
+{
+  "id": "Wd0Zq4zFIgM",
+  "said_0_3s": "Can you imagine standing in court and describing how your child's",
+  "speaker_0_3s": "victim/family",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "her child's neck and spine were shattered (the sentence ends at 4.66 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none (captions only; the handle '@EVIDENCEEYE' sits under the captions)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Blurred, handheld close-up of a woman in a white top with blue marks; her face is only partly visible and out of focus, so emotion is not readable. Caption 'CAN YOU'.",
+  "visual_motion_0_3s": "Between 0.3 s and 1.5 s the frame changes from the blurred close-up to a sharper medium shot of the same woman in a white top with blue marks, hands over her face (1.5 s). At 3.0 s she is speaking with one hand out, same framing. Captions: 'CAN YOU' (0.3), 'IN COURT' (1.5), 'HOW YOUR' (3.0).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, ~0.4 by 10%, near zero by ~31%"
+}

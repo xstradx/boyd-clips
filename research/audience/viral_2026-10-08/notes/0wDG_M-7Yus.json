@@ -1,0 +1,14 @@
+{
+  "id": "0wDG_M-7Yus",
+  "said_0_3s": "okay let me just say this i will be",
+  "speaker_0_3s": "other",
+  "opening_kind": "other",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Okay, let me (word caption); partial name tag at top-left (\"mpson\")",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge seated in a black robe with yellow collar in a wood-panelled room with seal and flag. Bottom: a smiling woman in a video-call window with a Zoom watermark; her role is not shown on screen, and the caption sits on her panel.",
+  "visual_motion_0_3s": "No cut. Judge panel reframes slightly (head lower at 1.5 s, closer at 3.0 s); woman keeps smiling; captions advance (\"let me\" -> \"just say this.\" -> \"I'm going to be blunt\").",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, decays to near zero by ~50%, small rise in last tenth"
+}

@@ -1,0 +1,3768 @@
+{
+  "schema": "ttt.story-exclusions.v1",
+  "as_of": "2026-10-16T11:44:10.605729+00:00",
+  "scope": "Dated local evidence, not live Studio status. Unresolved identities remain human-review blockers before release.",
+  "evidence_index_sha256": "3430f473df5dc8ced823c8c1bd5dfc612120bfd2d0212db7b13458b012cb49e9",
+  "blocked": [
+    {
+      "kind": "held",
+      "source_video_id": "-2mn6E0yv4I",
+      "case_key": "-2mn6E0yv4I:8203",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "5uEuEMxDCrY",
+        "CT2miDI-D_s"
+      ],
+      "evidence_refs": [
+        "delegated task restriction",
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/7",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:-2mn6E0yv4I:8142:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "source_wide_hold": true,
+      "revision_allowed": false
+    },
+    {
+      "kind": "held",
+      "source_video_id": "-2mn6E0yv4I",
+      "case_key": "-2mn6E0yv4I:8142",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "5uEuEMxDCrY",
+        "CT2miDI-D_s"
+      ],
+      "evidence_refs": [
+        "delegated task restriction",
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/7",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:-2mn6E0yv4I:8142:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "source_wide_hold": true,
+      "revision_allowed": false
+    },
+    {
+      "kind": "never_schedule",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "GbblQBQecTE"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/8/longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": false,
+      "identity_unresolved": true
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "CqAKrxLobT0",
+      "case_key": "CqAKrxLobT0:6499",
+      "cause_number": "2024 CR0787",
+      "source_windows": [
+        [
+          6499.0,
+          7259.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:cause:2024cr0787",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr0787:CqAKrxLobT0:6499.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "story_id": "cause:2024cr0787",
+      "decision_as_recorded": "NEEDS_USER_REEDIT",
+      "reason": "the allocution cut was rejected; the plea-colloquy Short has no user verdict on record",
+      "revision_allowed": false
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8340",
+      "cause_number": "2023 CR 10327",
+      "source_windows": [
+        [
+          8340.0,
+          9465.0
+        ]
+      ],
+      "remote_ids": [
+        "H9q-LcYqHZg",
+        "fml1wsqWN5I"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:cause:2023cr10327",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2023cr10327:dAKO7myCd-g:8340.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "story_id": "cause:2023cr10327",
+      "decision_as_recorded": "REJECTED",
+      "reason": "the Short cut is rejected: it needs Nathan's own edit (compact source pack first), not another automatic cut",
+      "revision_allowed": false
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8929",
+      "cause_number": "2023 CR 10327",
+      "source_windows": [
+        [
+          8929.0,
+          9469.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:cause:2023cr10327",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2023cr10327:dAKO7myCd-g:8929.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "story_id": "cause:2023cr10327",
+      "decision_as_recorded": "REJECTED",
+      "reason": "the Short cut is rejected: it needs Nathan's own edit (compact source pack first), not another automatic cut",
+      "revision_allowed": false
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "IPgb02mrhDs",
+      "case_key": "IPgb02mrhDs:8566",
+      "cause_number": "2026 CR05993",
+      "source_windows": [
+        [
+          8566.0,
+          9438.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:cause:2026cr05993",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr05993:IPgb02mrhDs:8566.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "story_id": "cause:2026cr05993",
+      "decision_as_recorded": "REJECTED",
+      "reason": "Nathan: short cut wrong, thumbnail weak, case too thin - moving to next defendant",
+      "revision_allowed": false
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "IPgb02mrhDs",
+      "case_key": "IPgb02mrhDs:8566",
+      "cause_number": "2026 CR05993",
+      "source_windows": [
+        [
+          8566.0,
+          9438.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#ledger:1"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "Nathan: short cut wrong, thumbnail weak, case too thin - moving to next defendant",
+      "decision_as_recorded": "rejected",
+      "revision_allowed": false
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8929",
+      "cause_number": "unknown",
+      "source_windows": [
+        [
+          8929.0,
+          9469.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#ledger:2"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "the Short cut is rejected: it needs Nathan's own edit (compact source pack first), not another automatic cut",
+      "decision_as_recorded": "rejected",
+      "revision_allowed": false
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8929",
+      "cause_number": "unknown",
+      "source_windows": [
+        [
+          8929.0,
+          9469.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#ledger:3"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "the Short cut is rejected: it needs Nathan's own edit (compact source pack first), not another automatic cut",
+      "decision_as_recorded": "rejected",
+      "revision_allowed": false
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "2ke8yWbgfnk",
+      "case_key": "2ke8yWbgfnk:5258",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:2ke8yWbgfnk:5258:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:2ke8yWbgfnk:5258:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-22_2ke8yWbgfnk_5258\\short.mp4",
+          "bytes": 18080825,
+          "modified_at_utc": "2026-09-29T12:56:24.826158+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-22_2ke8yWbgfnk_5258\\longform.mp4",
+          "bytes": 320205076,
+          "modified_at_utc": "2026-09-29T13:02:02.906601+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "3R_YVVGgCn4",
+      "case_key": "3R_YVVGgCn4:8052",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:3R_YVVGgCn4:8052:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-07-01_3R_YVVGgCn4_8052_short_only\\short.mp4",
+          "bytes": 31860636,
+          "modified_at_utc": "2026-10-02T00:11:52.167788+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "3S7qk31dXdU",
+      "case_key": "3S7qk31dXdU:1",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:3S7qk31dXdU:1:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-07-18_3S7qk31dXdU_1_short_only\\short.mp4",
+          "bytes": 22283219,
+          "modified_at_utc": "2026-09-29T18:24:46.490537+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "3yrs1a4NKhs",
+      "case_key": "3yrs1a4NKhs:8583",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:3yrs1a4NKhs:8583:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-05-05_3yrs1a4NKhs_8583_short_only\\short.mp4",
+          "bytes": 45073403,
+          "modified_at_utc": "2026-10-02T00:42:11.036425+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "46Rh2_yk2kg",
+      "case_key": "46Rh2_yk2kg:11004",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "9tDv-bduGIA",
+        "kVGo8o4ZW0A"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:46Rh2_yk2kg:11004:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "D:\\Boyd Clips\\review_offload\\2023-05-01_46Rh2_yk2kg_11004_short_only.v1-held-card-visible_repair_0aba6ace48\\short.mp4",
+          "bytes": 179599544,
+          "modified_at_utc": "2026-10-13T04:57:11.776539+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "4IG0RJ6EDtE",
+      "case_key": "4IG0RJ6EDtE:1297",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:4IG0RJ6EDtE:1297:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-09_4IG0RJ6EDtE_1297\\longform.mp4",
+          "bytes": 151824884,
+          "modified_at_utc": "2026-09-22T14:00:49.648427+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "4zkUTUavW4I",
+      "case_key": "4zkUTUavW4I:116",
+      "cause_number": "2025 CR0133",
+      "source_windows": [
+        [
+          116.0,
+          2145.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:4zkUTUavW4I:116:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:4zkUTUavW4I:116:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr0133:4zkUTUavW4I:116.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-13_4zkUTUavW4I_116\\longform.mp4",
+          "bytes": 363881640,
+          "modified_at_utc": "2026-08-14T11:19:42.064858+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-13_4zkUTUavW4I_116\\short.mp4",
+          "bytes": 7275330,
+          "modified_at_utc": "2026-08-17T01:53:03.663338+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "5OZS4uy5J84",
+      "case_key": "5OZS4uy5J84:5119",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:5OZS4uy5J84:5119:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-05-29_5OZS4uy5J84_5119\\longform.mp4",
+          "bytes": 335594741,
+          "modified_at_utc": "2026-09-29T16:15:24.256805+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "5iW28a3oTWA",
+      "case_key": "5iW28a3oTWA:4030",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:5iW28a3oTWA:4030:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-01-31_5iW28a3oTWA_4030_short_only\\short.mp4",
+          "bytes": 50857739,
+          "modified_at_utc": "2026-10-01T21:43:18.963066+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "8BpyYIAS6b8",
+      "case_key": "8BpyYIAS6b8:2532",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:8BpyYIAS6b8:2532:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-07-09_8BpyYIAS6b8_2532_short_only\\short.mp4",
+          "bytes": 31570497,
+          "modified_at_utc": "2026-10-01T17:09:11.618243+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "8BpyYIAS6b8",
+      "case_key": "8BpyYIAS6b8:5127",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:8BpyYIAS6b8:5127:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-07-09_8BpyYIAS6b8_5127_short_only\\short.mp4",
+          "bytes": 35879969,
+          "modified_at_utc": "2026-09-30T13:53:16.415234+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "Bw0wl0iD4OA",
+      "case_key": "Bw0wl0iD4OA:912",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Bw0wl0iD4OA:912:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-10-27_Bw0wl0iD4OA_912\\longform.mp4",
+          "bytes": 15844018,
+          "modified_at_utc": "2026-09-22T10:15:31.700638+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "CqAKrxLobT0",
+      "case_key": "CqAKrxLobT0:2364",
+      "cause_number": "2026 CR00008758",
+      "source_windows": [
+        [
+          2364.0,
+          2968.9
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:CqAKrxLobT0:2364:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr00008758:CqAKrxLobT0:2364.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-10_CqAKrxLobT0_2364\\short.mp4",
+          "bytes": 25541382,
+          "modified_at_utc": "2026-09-12T20:53:40.377360+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "CqAKrxLobT0",
+      "case_key": "CqAKrxLobT0:3895",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:CqAKrxLobT0:3895:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-10_CqAKrxLobT0_3895\\longform.mp4",
+          "bytes": 204742949,
+          "modified_at_utc": "2026-09-22T13:52:41.522848+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "CqAKrxLobT0",
+      "case_key": "CqAKrxLobT0:6499",
+      "cause_number": "2024 CR0787",
+      "source_windows": [
+        [
+          6499.0,
+          7259.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:CqAKrxLobT0:6499:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr0787:CqAKrxLobT0:6499.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-10_CqAKrxLobT0_6499\\short.mp4",
+          "bytes": 66866738,
+          "modified_at_utc": "2026-09-16T22:50:16.599388+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "D1KUxuqopi0",
+      "case_key": "D1KUxuqopi0:13006",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:D1KUxuqopi0:13006:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-07-17_D1KUxuqopi0_13006_short_only\\short.mp4",
+          "bytes": 18491283,
+          "modified_at_utc": "2026-09-29T19:54:43.375885+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "DvhWK_BfG6A",
+      "case_key": "DvhWK_BfG6A:11900",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:DvhWK_BfG6A:11900:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-08-15_DvhWK_BfG6A_11900_short_only_repair_33e45cd3d7\\short.mp4",
+          "bytes": 133004236,
+          "modified_at_utc": "2026-10-08T07:20:59.383472+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "F8XrPJKyRE0",
+      "case_key": "F8XrPJKyRE0:10271",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:F8XrPJKyRE0:10271:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-11-06_F8XrPJKyRE0_10271_short_only_repair_718c585332\\short.mp4",
+          "bytes": 154318263,
+          "modified_at_utc": "2026-10-08T07:06:35.198420+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "GUOzwzGiPYU",
+      "case_key": "GUOzwzGiPYU:4661",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:GUOzwzGiPYU:4661:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-07-16_GUOzwzGiPYU_4661\\longform.mp4",
+          "bytes": 187037921,
+          "modified_at_utc": "2026-09-28T17:16:25.513119+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "H_hXwF2dl7E",
+      "case_key": "H_hXwF2dl7E:3540",
+      "cause_number": "2025 CR012572-02",
+      "source_windows": [
+        [
+          3540.0,
+          4722.0
+        ]
+      ],
+      "remote_ids": [
+        "DghBzSuQmJg",
+        "PlyDJ-7zCUU",
+        "lvvPd7URzr8"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:H_hXwF2dl7E:3540:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:H_hXwF2dl7E:3540:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr01257202:H_hXwF2dl7E:3540.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_H_hXwF2dl7E_3540\\longform.mp4",
+          "bytes": 269856041,
+          "modified_at_utc": "2026-09-06T22:53:28.669827+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_H_hXwF2dl7E_3540\\short.mp4",
+          "bytes": 43627564,
+          "modified_at_utc": "2026-09-06T23:01:27.002831+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "H_hXwF2dl7E",
+      "case_key": "H_hXwF2dl7E:5383",
+      "cause_number": "2024 CR008365",
+      "source_windows": [
+        [
+          5383.0,
+          5757.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:H_hXwF2dl7E:5383:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:H_hXwF2dl7E:5383:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr008365:H_hXwF2dl7E:5383.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_H_hXwF2dl7E_5383\\longform.mp4",
+          "bytes": 73447554,
+          "modified_at_utc": "2026-08-18T06:11:47.669526+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_H_hXwF2dl7E_5383\\short.mp4",
+          "bytes": 23837454,
+          "modified_at_utc": "2026-08-18T06:12:12.604687+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "IDGfe1rPUQo",
+      "case_key": "IDGfe1rPUQo:10376",
+      "cause_number": "2026 CR007424",
+      "source_windows": [
+        [
+          10376.0,
+          10990.2
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:10376:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:10376:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr007424:IDGfe1rPUQo:10376.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_10376\\longform.mp4",
+          "bytes": 110682395,
+          "modified_at_utc": "2026-09-12T20:36:57.079549+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_10376\\short.mp4",
+          "bytes": 31171615,
+          "modified_at_utc": "2026-09-12T21:02:38.097505+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "IDGfe1rPUQo",
+      "case_key": "IDGfe1rPUQo:6130",
+      "cause_number": "2026 CR00004664",
+      "source_windows": [
+        [
+          6130.0,
+          6700.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:6130:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:6130:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr00004664:IDGfe1rPUQo:6130.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_6130\\longform.mp4",
+          "bytes": 118116497,
+          "modified_at_utc": "2026-09-12T19:06:24.849952+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_6130\\short.mp4",
+          "bytes": 46578454,
+          "modified_at_utc": "2026-09-14T04:10:39.385970+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "IDGfe1rPUQo",
+      "case_key": "IDGfe1rPUQo:8024",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:8024:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_8024\\longform.mp4",
+          "bytes": 291740874,
+          "modified_at_utc": "2026-09-22T10:53:12.784006+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "IDGfe1rPUQo",
+      "case_key": "IDGfe1rPUQo:8988",
+      "cause_number": "2026 CR00002360",
+      "source_windows": [
+        [
+          8988.0,
+          9656.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:8988:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IDGfe1rPUQo:8988:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr00002360:IDGfe1rPUQo:8988.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_8988\\longform.mp4",
+          "bytes": 128508651,
+          "modified_at_utc": "2026-09-12T09:54:39.880255+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-08_IDGfe1rPUQo_8988\\short.mp4",
+          "bytes": 14976510,
+          "modified_at_utc": "2026-09-12T10:00:23.420401+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "IPgb02mrhDs",
+      "case_key": "IPgb02mrhDs:8566",
+      "cause_number": "2026 CR05993",
+      "source_windows": [
+        [
+          8566.0,
+          9438.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IPgb02mrhDs:8566:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:IPgb02mrhDs:8566:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr05993:IPgb02mrhDs:8566.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\undated_IPgb02mrhDs_8566\\longform.mp4",
+          "bytes": 186254292,
+          "modified_at_utc": "2026-08-18T10:47:40.914895+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\undated_IPgb02mrhDs_8566\\short.mp4",
+          "bytes": 36283616,
+          "modified_at_utc": "2026-08-18T14:15:00.436491+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "JgvW7oCQxuI",
+      "case_key": "JgvW7oCQxuI:5183",
+      "cause_number": "2024 CR6058",
+      "source_windows": [
+        [
+          5183.0,
+          5490.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JgvW7oCQxuI:5183:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JgvW7oCQxuI:5183:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr6058:JgvW7oCQxuI:5183.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_JgvW7oCQxuI_5183\\longform.mp4",
+          "bytes": 57632084,
+          "modified_at_utc": "2026-08-18T04:22:22.183253+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_JgvW7oCQxuI_5183\\short.mp4",
+          "bytes": 11814846,
+          "modified_at_utc": "2026-08-18T04:22:28.276150+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "JgvW7oCQxuI",
+      "case_key": "JgvW7oCQxuI:6698",
+      "cause_number": "2022 CR0273",
+      "source_windows": [
+        [
+          6698.0,
+          6958.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JgvW7oCQxuI:6698:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JgvW7oCQxuI:6698:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr0273:JgvW7oCQxuI:6698.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_JgvW7oCQxuI_6698\\longform.mp4",
+          "bytes": 163229345,
+          "modified_at_utc": "2026-08-17T01:11:20.538007+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-27_JgvW7oCQxuI_6698\\short.mp4",
+          "bytes": 12192378,
+          "modified_at_utc": "2026-08-17T01:11:29.037881+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "JjRfzudxY1w",
+      "case_key": "JjRfzudxY1w:345",
+      "cause_number": "unknown",
+      "source_windows": [
+        [
+          345.0,
+          557.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JjRfzudxY1w:345:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JjRfzudxY1w:345:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:window:JjRfzudxY1w:345:JjRfzudxY1w:345.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_JjRfzudxY1w_345\\longform.mp4",
+          "bytes": 48585318,
+          "modified_at_utc": "2026-08-18T06:16:13.435252+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_JjRfzudxY1w_345\\short.mp4",
+          "bytes": 23719555,
+          "modified_at_utc": "2026-08-18T06:16:33.083252+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "JjRfzudxY1w",
+      "case_key": "JjRfzudxY1w:4468",
+      "cause_number": "2020 CR 10452",
+      "source_windows": [
+        [
+          4468.0,
+          4766.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JjRfzudxY1w:4468:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JjRfzudxY1w:4468:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2020cr10452:JjRfzudxY1w:4468.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_JjRfzudxY1w_4468\\longform.mp4",
+          "bytes": 63198702,
+          "modified_at_utc": "2026-08-18T06:09:54.785371+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_JjRfzudxY1w_4468\\short.mp4",
+          "bytes": 26396167,
+          "modified_at_utc": "2026-08-18T06:10:17.008330+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "JjRfzudxY1w",
+      "case_key": "JjRfzudxY1w:6142",
+      "cause_number": "2022 CR 5498W",
+      "source_windows": [
+        [
+          6142.0,
+          7200.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JjRfzudxY1w:6142:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:JjRfzudxY1w:6142:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr5498:JjRfzudxY1w:6142.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_JjRfzudxY1w_6142\\longform.mp4",
+          "bytes": 243855177,
+          "modified_at_utc": "2026-08-18T06:19:18.036893+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_JjRfzudxY1w_6142\\short.mp4",
+          "bytes": 6606455,
+          "modified_at_utc": "2026-08-18T06:20:24.917665+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "K5qQyyhH_00",
+      "case_key": "K5qQyyhH_00:3277",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:K5qQyyhH_00:3277:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-05-02_K5qQyyhH_00_3277_short_only\\short.mp4",
+          "bytes": 25643499,
+          "modified_at_utc": "2026-10-01T23:19:52.317060+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "MK5gYUbB8fY",
+      "case_key": "MK5gYUbB8fY:1845",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:MK5gYUbB8fY:1845:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-10-06_MK5gYUbB8fY_1845_short_only\\short.mp4",
+          "bytes": 39163844,
+          "modified_at_utc": "2026-10-01T22:16:02.372808+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "MiNisjOh61c",
+      "case_key": "MiNisjOh61c:2309",
+      "cause_number": "2025 CR013212",
+      "source_windows": [
+        [
+          2309.0,
+          2660.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:MiNisjOh61c:2309:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:MiNisjOh61c:2309:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr013212:MiNisjOh61c:2309.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-14_MiNisjOh61c_2309\\longform.mp4",
+          "bytes": 62540854,
+          "modified_at_utc": "2026-08-18T06:07:45.370106+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-14_MiNisjOh61c_2309\\short.mp4",
+          "bytes": 14357962,
+          "modified_at_utc": "2026-08-18T06:08:07.916191+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "N28A19B11WE",
+      "case_key": "N28A19B11WE:5645",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:N28A19B11WE:5645:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-08-05_N28A19B11WE_5645\\longform.mp4",
+          "bytes": 17226989,
+          "modified_at_utc": "2026-09-22T10:13:02.482717+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "Of3WRJrWw0U",
+      "case_key": "Of3WRJrWw0U:3461",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Of3WRJrWw0U:3461:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-06-03_Of3WRJrWw0U_3461\\longform.mp4",
+          "bytes": 300138697,
+          "modified_at_utc": "2026-09-29T14:41:54.435034+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "Of3WRJrWw0U",
+      "case_key": "Of3WRJrWw0U:6925",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Of3WRJrWw0U:6925:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-06-03_Of3WRJrWw0U_6925_short_only\\short.mp4",
+          "bytes": 26917853,
+          "modified_at_utc": "2026-09-30T01:00:11.479440+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "P12xYrfnaeU",
+      "case_key": "P12xYrfnaeU:3612",
+      "cause_number": "2022CR6213",
+      "source_windows": [
+        [
+          3612.0,
+          4180.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:P12xYrfnaeU:3612:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:P12xYrfnaeU:3612:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr6213:P12xYrfnaeU:3612.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-10_P12xYrfnaeU_3612\\longform.mp4",
+          "bytes": 82155582,
+          "modified_at_utc": "2026-08-18T04:24:59.057028+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-10_P12xYrfnaeU_3612\\short.mp4",
+          "bytes": 8864010,
+          "modified_at_utc": "2026-08-18T04:25:05.017159+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "Pgm0q_csnVY",
+      "case_key": "Pgm0q_csnVY:10740",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Pgm0q_csnVY:10740:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Pgm0q_csnVY:10740:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-08-12_Pgm0q_csnVY_10740\\short.mp4",
+          "bytes": 20584088,
+          "modified_at_utc": "2026-09-29T14:29:14.379414+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-08-12_Pgm0q_csnVY_10740\\longform.mp4",
+          "bytes": 310724924,
+          "modified_at_utc": "2026-09-29T14:36:34.797960+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "QfKjHJ1A4KM",
+      "case_key": "QfKjHJ1A4KM:8182",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:QfKjHJ1A4KM:8182:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-10-06_QfKjHJ1A4KM_8182_short_only_repair_f1e71e5286_repair_9e65e41f2b_repair_d114361797_repair_5b21d1bccf_repair_e0367e0f3a_repair_35ee71aeb7\\short.mp4",
+          "bytes": 376264645,
+          "modified_at_utc": "2026-10-06T03:45:55.418808+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "RzjGikNbHMA",
+      "case_key": "RzjGikNbHMA:8485",
+      "cause_number": "2024 CR 4372 and 2025 CR 008059",
+      "source_windows": [
+        [
+          8485.0,
+          8916.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:RzjGikNbHMA:8485:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:RzjGikNbHMA:8485:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr4372+2025cr008059:RzjGikNbHMA:8485.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-08_RzjGikNbHMA_8485\\longform.mp4",
+          "bytes": 81001675,
+          "modified_at_utc": "2026-08-18T06:04:27.531063+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-08_RzjGikNbHMA_8485\\short.mp4",
+          "bytes": 22664808,
+          "modified_at_utc": "2026-08-18T06:04:52.042063+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "SPSHGzlOe8c",
+      "case_key": "SPSHGzlOe8c:2623",
+      "cause_number": "2026CR002954",
+      "source_windows": [
+        [
+          2623.0,
+          3421.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:2623:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:2623:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr002954:SPSHGzlOe8c:2623.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c_2623\\longform.mp4",
+          "bytes": 184726036,
+          "modified_at_utc": "2026-08-18T02:16:53.899059+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c_2623\\short.mp4",
+          "bytes": 13265857,
+          "modified_at_utc": "2026-08-18T02:17:01.387077+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "SPSHGzlOe8c",
+      "case_key": "SPSHGzlOe8c:4540",
+      "cause_number": "2026CR002608, 2026CR002606",
+      "source_windows": [
+        [
+          4540.0,
+          5110.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:4540:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:4540:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr002606+2026cr002608:SPSHGzlOe8c:4540.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c_4540\\longform.mp4",
+          "bytes": 90499991,
+          "modified_at_utc": "2026-08-18T02:03:28.631204+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c_4540\\short.mp4",
+          "bytes": 9771392,
+          "modified_at_utc": "2026-08-18T02:03:34.580333+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "SPSHGzlOe8c",
+      "case_key": "SPSHGzlOe8c:6031",
+      "cause_number": "2026CR000448",
+      "source_windows": [
+        [
+          6031.0,
+          6300.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:6031:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:6031:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr000448:SPSHGzlOe8c:6031.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c\\longform.mp4",
+          "bytes": 190193774,
+          "modified_at_utc": "2026-08-11T04:18:16.516040+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c\\short.mp4",
+          "bytes": 13344795,
+          "modified_at_utc": "2026-08-11T04:18:24.607409+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "SPSHGzlOe8c",
+      "case_key": "SPSHGzlOe8c:753",
+      "cause_number": "2025CR008697",
+      "source_windows": [
+        [
+          753.0,
+          1112.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:753:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:SPSHGzlOe8c:753:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr008697:SPSHGzlOe8c:753.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c_753\\longform.mp4",
+          "bytes": 46905464,
+          "modified_at_utc": "2026-08-18T04:35:23.634487+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_SPSHGzlOe8c_753\\short.mp4",
+          "bytes": 12151559,
+          "modified_at_utc": "2026-08-18T04:35:30.039145+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "TI8CT3gNQhk",
+      "case_key": "TI8CT3gNQhk:6771",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "GM6t6qxzTuQ",
+        "vpsVpnSnXMo"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:TI8CT3gNQhk:6771:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2021-12-07_TI8CT3gNQhk_6771_short_only_repair_4c8dec7edc\\short.mp4",
+          "bytes": 274830917,
+          "modified_at_utc": "2026-10-13T04:51:14.841500+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "UtydTa4kZhk",
+      "case_key": "UtydTa4kZhk:10098",
+      "cause_number": "2022 CR 0122",
+      "source_windows": [
+        [
+          10098.0,
+          10615.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:UtydTa4kZhk:10098:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:UtydTa4kZhk:10098:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr0122:UtydTa4kZhk:10098.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-10_UtydTa4kZhk_10098\\short.mp4",
+          "bytes": 0,
+          "modified_at_utc": "2026-08-18T05:29:51.568177+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-10_UtydTa4kZhk_10098\\longform.mp4",
+          "bytes": 88099858,
+          "modified_at_utc": "2026-08-18T05:29:51.416948+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "UtydTa4kZhk",
+      "case_key": "UtydTa4kZhk:10766",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:UtydTa4kZhk:10766:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-10_UtydTa4kZhk_10766_short_only\\short.mp4",
+          "bytes": 47472926,
+          "modified_at_utc": "2026-09-30T13:34:28.562071+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "UtydTa4kZhk",
+      "case_key": "UtydTa4kZhk:4072",
+      "cause_number": "2024 CR4899",
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:UtydTa4kZhk:4072:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:UtydTa4kZhk:4072:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr4899:UtydTa4kZhk:4072.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-10_UtydTa4kZhk_4072\\longform.mp4",
+          "bytes": 126951613,
+          "modified_at_utc": "2026-08-18T06:25:37.074921+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-10_UtydTa4kZhk_4072\\short.mp4",
+          "bytes": 18538095,
+          "modified_at_utc": "2026-08-18T06:26:17.912136+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "VKbTbQ8mex8",
+      "case_key": "VKbTbQ8mex8:10946",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:VKbTbQ8mex8:10946:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-10-26_VKbTbQ8mex8_10946_short_only\\short.mp4",
+          "bytes": 36921526,
+          "modified_at_utc": "2026-10-02T00:17:44.626096+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "VaMubANyDnk",
+      "case_key": "VaMubANyDnk:8755",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:VaMubANyDnk:8755:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-11-06_VaMubANyDnk_8755\\longform.mp4",
+          "bytes": 21727856,
+          "modified_at_utc": "2026-09-22T10:17:16.044368+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "W8IvfROpZc8",
+      "case_key": "W8IvfROpZc8:774",
+      "cause_number": "unknown",
+      "source_windows": [
+        [
+          774.0,
+          828.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:W8IvfROpZc8:774:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:W8IvfROpZc8:774:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:window:W8IvfROpZc8:774:W8IvfROpZc8:774.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_W8IvfROpZc8\\longform.mp4",
+          "bytes": 10866819,
+          "modified_at_utc": "2026-08-10T04:41:01.994663+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-08-06_W8IvfROpZc8\\short.mp4",
+          "bytes": 10485131,
+          "modified_at_utc": "2026-08-10T04:41:06.986442+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "WQMMqJp9s0g",
+      "case_key": "WQMMqJp9s0g:4321",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:WQMMqJp9s0g:4321:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:WQMMqJp9s0g:4321:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-01_WQMMqJp9s0g_4321\\longform.mp4",
+          "bytes": 433734511,
+          "modified_at_utc": "2026-09-29T10:36:27.536236+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-01_WQMMqJp9s0g_4321_short_only\\short.mp4",
+          "bytes": 27444738,
+          "modified_at_utc": "2026-09-29T17:56:17.871472+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "X4fifbLpvYs",
+      "case_key": "X4fifbLpvYs:10421",
+      "cause_number": "2026 CR 006285 (drug case taken into consideration); evading arrest cause number not stated on the record",
+      "source_windows": [
+        [
+          10421.0,
+          10827.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:10421:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:10421:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr006285:X4fifbLpvYs:10421.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_10421\\longform.mp4",
+          "bytes": 127162226,
+          "modified_at_utc": "2026-08-18T06:22:35.745814+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_10421\\short.mp4",
+          "bytes": 17319165,
+          "modified_at_utc": "2026-08-18T06:23:03.716057+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "X4fifbLpvYs",
+      "case_key": "X4fifbLpvYs:3143",
+      "cause_number": "2021 CR 1825",
+      "source_windows": [
+        [
+          3143.0,
+          3596.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:3143:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:3143:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2021cr1825:X4fifbLpvYs:3143.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_3143\\longform.mp4",
+          "bytes": 69684120,
+          "modified_at_utc": "2026-08-18T05:35:36.829937+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_3143\\short.mp4",
+          "bytes": 14364787,
+          "modified_at_utc": "2026-08-18T05:35:46.542881+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "X4fifbLpvYs",
+      "case_key": "X4fifbLpvYs:4400",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:4400:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:4400:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_4400\\short.mp4",
+          "bytes": 19522538,
+          "modified_at_utc": "2026-09-29T11:20:04.013046+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_4400\\longform.mp4",
+          "bytes": 416302474,
+          "modified_at_utc": "2026-09-29T11:28:05.624238+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "X4fifbLpvYs",
+      "case_key": "X4fifbLpvYs:6608",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X4fifbLpvYs:6608:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-09_X4fifbLpvYs_6608\\longform.mp4",
+          "bytes": 460507621,
+          "modified_at_utc": "2026-09-28T17:31:31.553648+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "X6UHdjrHx0c",
+      "case_key": "X6UHdjrHx0c:6317",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:X6UHdjrHx0c:6317:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-08-19_X6UHdjrHx0c_6317\\longform.mp4",
+          "bytes": 374410243,
+          "modified_at_utc": "2026-09-29T13:31:29.939148+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "XiWwYFPhPn0",
+      "case_key": "XiWwYFPhPn0:10206",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:XiWwYFPhPn0:10206:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-07-21_XiWwYFPhPn0_10206_short_only\\short.mp4",
+          "bytes": 24767146,
+          "modified_at_utc": "2026-10-04T07:41:40.824122+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "Y3UGSc7Cx3Q",
+      "case_key": "Y3UGSc7Cx3Q:7723",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "AFlXF1ez68Q",
+        "wG49Nlf1pdo"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Y3UGSc7Cx3Q:7723:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:Y3UGSc7Cx3Q:7723:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-14_Y3UGSc7Cx3Q_7723\\longform.mp4",
+          "bytes": 255576456,
+          "modified_at_utc": "2026-09-21T07:17:36.485212+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-09-14_Y3UGSc7Cx3Q_7723\\short.mp4",
+          "bytes": 13844037,
+          "modified_at_utc": "2026-09-21T08:18:17.403037+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "ZoWTH78M-RE",
+      "case_key": "ZoWTH78M-RE:7327",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:ZoWTH78M-RE:7327:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_8fb72958bd\\short.mp4",
+          "bytes": 78690716,
+          "modified_at_utc": "2026-10-08T07:46:31.787610+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "bHAuH5U4NYI",
+      "case_key": "bHAuH5U4NYI:2725",
+      "cause_number": "2023-CR-7231",
+      "source_windows": [
+        [
+          2725.0,
+          3661.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:bHAuH5U4NYI:2725:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:bHAuH5U4NYI:2725:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2023cr7231:bHAuH5U4NYI:2725.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-25_bHAuH5U4NYI_2725\\longform.mp4",
+          "bytes": 138861942,
+          "modified_at_utc": "2026-09-12T09:06:46.252701+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-25_bHAuH5U4NYI_2725\\short.mp4",
+          "bytes": 25572974,
+          "modified_at_utc": "2026-09-12T09:12:42.021513+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "bHAuH5U4NYI",
+      "case_key": "bHAuH5U4NYI:4383",
+      "cause_number": "2022-CR-7775",
+      "source_windows": [
+        [
+          4383.0,
+          4998.0
+        ]
+      ],
+      "remote_ids": [
+        "7DUgxKQNBfE",
+        "WLK5P-I03sg",
+        "o4Erfkx211o"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:bHAuH5U4NYI:4383:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:bHAuH5U4NYI:4383:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr7775:bHAuH5U4NYI:4383.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-25_bHAuH5U4NYI_4383\\longform.mp4",
+          "bytes": 118045573,
+          "modified_at_utc": "2026-09-06T23:01:04.272648+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-25_bHAuH5U4NYI_4383\\short.mp4",
+          "bytes": 22990028,
+          "modified_at_utc": "2026-09-06T23:03:05.466193+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "bHAuH5U4NYI",
+      "case_key": "bHAuH5U4NYI:8338",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:bHAuH5U4NYI:8338:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-25_bHAuH5U4NYI_8338_short_only\\short.mp4",
+          "bytes": 11845893,
+          "modified_at_utc": "2026-09-29T14:33:17.860785+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "cj9gKdNcJdk",
+      "case_key": "cj9gKdNcJdk:5277",
+      "cause_number": "2024 CR 3533",
+      "source_windows": [
+        [
+          5277.0,
+          8700.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:cj9gKdNcJdk:5277:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:cj9gKdNcJdk:5277:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr3533:cj9gKdNcJdk:5277.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-28_cj9gKdNcJdk_5277\\longform.mp4",
+          "bytes": 194188982,
+          "modified_at_utc": "2026-09-06T23:39:10.057093+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-28_cj9gKdNcJdk_5277\\short.mp4",
+          "bytes": 26645420,
+          "modified_at_utc": "2026-09-06T23:52:45.915663+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8340",
+      "cause_number": "2023 CR 10327",
+      "source_windows": [
+        [
+          8340.0,
+          9465.0
+        ]
+      ],
+      "remote_ids": [
+        "H9q-LcYqHZg",
+        "fml1wsqWN5I"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:dAKO7myCd-g:8340:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:dAKO7myCd-g:8340:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2023cr10327:dAKO7myCd-g:8340.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-07_dAKO7myCd-g_8340\\longform.mp4",
+          "bytes": 227672419,
+          "modified_at_utc": "2026-09-06T23:05:30.575354+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-07_dAKO7myCd-g_8340\\short.mp4",
+          "bytes": 43444479,
+          "modified_at_utc": "2026-09-06T23:09:09.886301+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8929",
+      "cause_number": "unknown",
+      "source_windows": [
+        [
+          8929.0,
+          9469.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:dAKO7myCd-g:8929:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:dAKO7myCd-g:8929:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2023cr10327:dAKO7myCd-g:8929.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-07_dAKO7myCd-g_8929\\longform.mp4",
+          "bytes": 209067091,
+          "modified_at_utc": "2026-09-17T00:05:04.193661+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-03-07_dAKO7myCd-g_8929\\short.mp4",
+          "bytes": 72104312,
+          "modified_at_utc": "2026-09-17T00:06:13.716747+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "dKkp-5UvZQs",
+      "case_key": "dKkp-5UvZQs:9795",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:dKkp-5UvZQs:9795:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-06-13_dKkp-5UvZQs_9795_short_only\\short.mp4",
+          "bytes": 23590059,
+          "modified_at_utc": "2026-09-29T18:12:20.929066+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "dxpgWApXbzs",
+      "case_key": "dxpgWApXbzs:5073",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "fZGAY6YlfDg"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:dxpgWApXbzs:5073:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-08-01_dxpgWApXbzs_5073_short_only\\short.mp4",
+          "bytes": 121671579,
+          "modified_at_utc": "2026-10-12T05:46:29.832778+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "eWsve0icYUk",
+      "case_key": "eWsve0icYUk:2284",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "-6cZsTtZQxc",
+        "IUeMUrAz__c"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:eWsve0icYUk:2284:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:eWsve0icYUk:2284:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_eWsve0icYUk_2284\\longform.mp4",
+          "bytes": 310949426,
+          "modified_at_utc": "2026-09-28T17:32:55.347315+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-21_eWsve0icYUk_2284_short_only\\short.mp4",
+          "bytes": 16506801,
+          "modified_at_utc": "2026-09-28T17:51:43.347979+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "h0UH9b8ymco",
+      "case_key": "h0UH9b8ymco:11381",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:h0UH9b8ymco:11381:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-14_h0UH9b8ymco_11381_short_only\\short.mp4",
+          "bytes": 22708281,
+          "modified_at_utc": "2026-10-01T17:15:15.820246+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "h0UH9b8ymco",
+      "case_key": "h0UH9b8ymco:2000",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:h0UH9b8ymco:2000:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:h0UH9b8ymco:2000:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-14_h0UH9b8ymco_2000\\short.mp4",
+          "bytes": 13104669,
+          "modified_at_utc": "2026-09-29T13:38:16.751943+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-14_h0UH9b8ymco_2000\\longform.mp4",
+          "bytes": 182632475,
+          "modified_at_utc": "2026-09-29T13:42:31.625073+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "h0UH9b8ymco",
+      "case_key": "h0UH9b8ymco:6582",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "l3TuDJT7Xjs"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:h0UH9b8ymco:6582:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-14_h0UH9b8ymco_6582_short_only\\short.mp4",
+          "bytes": 7545484,
+          "modified_at_utc": "2026-09-29T15:38:05.844044+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "jdzBCVXENUk",
+      "case_key": "jdzBCVXENUk:3840",
+      "cause_number": "2020 CR 11865",
+      "source_windows": [
+        [
+          3840.0,
+          5465.0
+        ]
+      ],
+      "remote_ids": [
+        "69cPhCx65FY",
+        "UEqhw3ZfsrU",
+        "USDlwLIGwRA"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:jdzBCVXENUk:3840:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:jdzBCVXENUk:3840:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2020cr11865:jdzBCVXENUk:3840.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-07-30_jdzBCVXENUk_3840\\longform.mp4",
+          "bytes": 233123051,
+          "modified_at_utc": "2026-09-06T22:45:19.935329+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-07-30_jdzBCVXENUk_3840\\short.mp4",
+          "bytes": 39082391,
+          "modified_at_utc": "2026-09-06T22:49:58.165285+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "kL-bERpmFww",
+      "case_key": "kL-bERpmFww:3159",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:kL-bERpmFww:3159:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-07-28_kL-bERpmFww_3159\\longform.mp4",
+          "bytes": 245937922,
+          "modified_at_utc": "2026-09-29T10:42:48.952341+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "lEK1mxSSOnw",
+      "case_key": "lEK1mxSSOnw:6797",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:lEK1mxSSOnw:6797:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-08-07_lEK1mxSSOnw_6797_short_only\\short.mp4",
+          "bytes": 56988166,
+          "modified_at_utc": "2026-10-02T02:23:55.285536+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "lp5dYPkvM3U",
+      "case_key": "lp5dYPkvM3U:9397",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:lp5dYPkvM3U:9397:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2023-02-27_lp5dYPkvM3U_9397_short_only_repair_67038ef978\\short.mp4",
+          "bytes": 115062944,
+          "modified_at_utc": "2026-10-08T06:15:14.004318+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "mvGmUbuS0sU",
+      "case_key": "mvGmUbuS0sU:1358",
+      "cause_number": "2025 CR001529",
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:mvGmUbuS0sU:1358:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:mvGmUbuS0sU:1358:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr001529:mvGmUbuS0sU:1358.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-04_mvGmUbuS0sU_1358\\longform.mp4",
+          "bytes": 142670517,
+          "modified_at_utc": "2026-08-14T10:56:25.551043+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-04_mvGmUbuS0sU_1358\\short.mp4",
+          "bytes": 14987310,
+          "modified_at_utc": "2026-08-17T01:52:23.874945+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "mvGmUbuS0sU",
+      "case_key": "mvGmUbuS0sU:6650",
+      "cause_number": "2024 CR5668",
+      "source_windows": [
+        [
+          6650.0,
+          7529.0
+        ]
+      ],
+      "remote_ids": [
+        "A__5ADe36Ys",
+        "GVazdCWksVU",
+        "f9M1gD41vMw"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:mvGmUbuS0sU:6650:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:mvGmUbuS0sU:6650:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr5668:mvGmUbuS0sU:6650.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-04_mvGmUbuS0sU_6650\\longform.mp4",
+          "bytes": 205299917,
+          "modified_at_utc": "2026-09-07T00:04:39.069901+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-04_mvGmUbuS0sU_6650\\short.mp4",
+          "bytes": 48564921,
+          "modified_at_utc": "2026-09-07T00:07:28.944922+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "mvGmUbuS0sU",
+      "case_key": "mvGmUbuS0sU:7565",
+      "cause_number": "2022 CR7545 and 2026 CR005580",
+      "source_windows": [
+        [
+          7565.0,
+          8736.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:mvGmUbuS0sU:7565:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:mvGmUbuS0sU:7565:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr7545+2026cr005580:mvGmUbuS0sU:7565.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-04_mvGmUbuS0sU_7565\\longform.mp4",
+          "bytes": 217544139,
+          "modified_at_utc": "2026-08-18T05:44:33.988576+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-04_mvGmUbuS0sU_7565\\short.mp4",
+          "bytes": 11488930,
+          "modified_at_utc": "2026-08-18T05:44:47.021702+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "n93PBmrmJio",
+      "case_key": "n93PBmrmJio:5742",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:n93PBmrmJio:5742:longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-06-16_n93PBmrmJio_5742\\longform.mp4",
+          "bytes": 19720155,
+          "modified_at_utc": "2026-09-22T10:09:55.067600+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "oL6lV6gCyOc",
+      "case_key": "oL6lV6gCyOc:736",
+      "cause_number": "2025CR005793",
+      "source_windows": [
+        [
+          736.0,
+          1616.0
+        ]
+      ],
+      "remote_ids": [
+        "gh2Z3hrLxqs",
+        "qLhDyrD1f4M"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:oL6lV6gCyOc:736:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:oL6lV6gCyOc:736:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr005793:oL6lV6gCyOc:736.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-30_oL6lV6gCyOc_736\\longform.mp4",
+          "bytes": 166368108,
+          "modified_at_utc": "2026-09-12T20:31:17.637285+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-30_oL6lV6gCyOc_736\\short.mp4",
+          "bytes": 66747857,
+          "modified_at_utc": "2026-09-12T23:33:17.599395+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "qSyaR2dc_WU",
+      "case_key": "qSyaR2dc_WU:8644",
+      "cause_number": "2019CR1152 and 2019CR1153",
+      "source_windows": [
+        [
+          8644.0,
+          8955.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:qSyaR2dc_WU:8644:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:qSyaR2dc_WU:8644:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2019cr1152+2019cr1153:qSyaR2dc_WU:8644.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-26_qSyaR2dc_WU_8644\\longform.mp4",
+          "bytes": 53686013,
+          "modified_at_utc": "2026-08-18T06:13:56.133057+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-05-26_qSyaR2dc_WU_8644\\short.mp4",
+          "bytes": 18541587,
+          "modified_at_utc": "2026-08-18T06:14:16.430611+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "sB8Y8G05m2k",
+      "case_key": "sB8Y8G05m2k:2943",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:sB8Y8G05m2k:2943:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:sB8Y8G05m2k:2943:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-10-22_sB8Y8G05m2k_2943\\longform.mp4",
+          "bytes": 383542721,
+          "modified_at_utc": "2026-09-29T10:29:47.517641+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-10-22_sB8Y8G05m2k_2943_short_only\\short.mp4",
+          "bytes": 41578262,
+          "modified_at_utc": "2026-09-29T16:13:56.911305+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "t99ncB_5tw4",
+      "case_key": "t99ncB_5tw4:5707",
+      "cause_number": "2025 CR 004128",
+      "source_windows": [
+        [
+          5707.0,
+          6418.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:t99ncB_5tw4:5707:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:t99ncB_5tw4:5707:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr004128:t99ncB_5tw4:5707.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-17_t99ncB_5tw4_5707\\longform.mp4",
+          "bytes": 85106831,
+          "modified_at_utc": "2026-08-18T14:25:22.239197+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2026-04-17_t99ncB_5tw4_5707\\short.mp4",
+          "bytes": 3992664,
+          "modified_at_utc": "2026-08-18T14:25:34.578779+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "tLU1eJWHqs8",
+      "case_key": "tLU1eJWHqs8:6000",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:tLU1eJWHqs8:6000:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2024-01-05_tLU1eJWHqs8_6000_short_only_repair_5246455faf\\short.mp4",
+          "bytes": 159491630,
+          "modified_at_utc": "2026-10-08T05:44:07.376930+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "ycXsNBnijBg",
+      "case_key": "ycXsNBnijBg:2330",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:ycXsNBnijBg:2330:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-07-14_ycXsNBnijBg_2330_short_only_repair_15a5037a71\\short.mp4",
+          "bytes": 138408684,
+          "modified_at_utc": "2026-10-08T07:30:41.691921+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "zHchVGBX9iA",
+      "case_key": "zHchVGBX9iA:10740",
+      "cause_number": "",
+      "source_windows": [
+        [
+          10739.52,
+          10797.52
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:zHchVGBX9iA:10740:short",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:zHchVGBX9iA:10740:longform",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:window:zHchVGBX9iA:10740:zHchVGBX9iA:10739.52"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-08-19_zHchVGBX9iA_10740\\short.mp4",
+          "bytes": 25025325,
+          "modified_at_utc": "2026-08-20T19:00:42.941578+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-08-19_zHchVGBX9iA_10740\\longform.mp4",
+          "bytes": 21050144,
+          "modified_at_utc": "2026-09-22T08:44:22.576283+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "zHchVGBX9iA",
+      "case_key": "zHchVGBX9iA:3129",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#clips:zHchVGBX9iA:3129:short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-08-19_zHchVGBX9iA_3129_short_only\\short.mp4",
+          "bytes": 35232378,
+          "modified_at_utc": "2026-09-29T17:54:52.125967+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "finished",
+      "source_video_id": "TI8CT3gNQhk",
+      "case_key": "TI8CT3gNQhk:6771",
+      "cause_number": null,
+      "source_windows": [
+        [
+          6771.0,
+          8293.0
+        ]
+      ],
+      "remote_ids": [
+        "GM6t6qxzTuQ",
+        "vpsVpnSnXMo"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2021-12-07_TI8CT3gNQhk_6771_short_only_repair_4c8dec7edc\\manifest.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "baseline_artifacts": [
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2021-12-07_TI8CT3gNQhk_6771_short_only_repair_4c8dec7edc\\short.mp4",
+          "bytes": 274830917,
+          "modified_at_utc": "2026-10-13T04:51:14.841500+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2021-12-07_TI8CT3gNQhk_6771_short_only_repair_4c8dec7edc\\short_1x.mp4",
+          "bytes": 216239785,
+          "modified_at_utc": "2026-10-13T04:49:51.220688+00:00",
+          "exists": true
+        },
+        {
+          "path": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2021-12-07_TI8CT3gNQhk_6771_short_only_repair_4c8dec7edc\\short_raw.mp4",
+          "bytes": 274815602,
+          "modified_at_utc": "2026-10-13T04:50:45.788970+00:00",
+          "exists": true
+        }
+      ],
+      "baseline_hash_verified": false,
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "published",
+      "source_video_id": "3FMy2Kvu3UA",
+      "case_key": "3FMy2Kvu3UA:3703",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "kQ0O7Rj6YXY",
+        "lwpngpcZvd0"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/lwpngpcZvd0",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:167",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/kQ0O7Rj6YXY",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:150"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "46Rh2_yk2kg",
+      "case_key": "46Rh2_yk2kg:11004",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "9tDv-bduGIA",
+        "kVGo8o4ZW0A"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/5/longform",
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/5/short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "published",
+      "source_video_id": "EwwnbiAQtFk",
+      "case_key": "EwwnbiAQtFk:3574",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "jfaco56-J8o",
+        "vLCkL_X1tWE"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/vLCkL_X1tWE",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:166",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/jfaco56-J8o",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:149"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "GUOzwzGiPYU",
+      "case_key": "GUOzwzGiPYU:4669.6",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "BmM4AsCk86g",
+        "irWd-f4jK-M"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/BmM4AsCk86g",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:164",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/irWd-f4jK-M",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:147"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "H_hXwF2dl7E",
+      "case_key": "H_hXwF2dl7E:3540",
+      "cause_number": "2025 CR012572-02",
+      "source_windows": [
+        [
+          3540.0,
+          4722.0
+        ]
+      ],
+      "remote_ids": [
+        "DghBzSuQmJg",
+        "PlyDJ-7zCUU",
+        "lvvPd7URzr8"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:156",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:139",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/DghBzSuQmJg/evidence",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr01257202:H_hXwF2dl7E:3540.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "Nx6emAYfHGE",
+      "case_key": "Nx6emAYfHGE:10312",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "jseaeJ1vmn8"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/4/longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "Nx6emAYfHGE",
+      "case_key": "Nx6emAYfHGE:11697",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "mOL0nonNfR0"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/4/short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "published",
+      "source_video_id": "QzcSk3BNYqI",
+      "case_key": "QzcSk3BNYqI:3484.2",
+      "cause_number": "2026 CR4753",
+      "source_windows": [],
+      "remote_ids": [
+        "7bzmB2KX0uk",
+        "9mrARjeKJd8"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/9mrARjeKJd8",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:163",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/7bzmB2KX0uk",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:146",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2026cr4753:QzcSk3BNYqI:3484.64"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "TI8CT3gNQhk",
+      "case_key": "TI8CT3gNQhk:6771",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "GM6t6qxzTuQ",
+        "vpsVpnSnXMo"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/3/longform",
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/3/short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "published",
+      "source_video_id": "TZsrm_Kwx2s",
+      "case_key": "TZsrm_Kwx2s:11060.4",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "RnWXzuD5D_k",
+        "yL4Ylx15HIY"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/yL4Ylx15HIY",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:162",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/RnWXzuD5D_k",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:145"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "Y3UGSc7Cx3Q",
+      "case_key": "Y3UGSc7Cx3Q:7723",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "AFlXF1ez68Q",
+        "wG49Nlf1pdo"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:137",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:154"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "Y3UGSc7Cx3Q",
+      "case_key": "Y3UGSc7Cx3Q:8659",
+      "cause_number": null,
+      "source_windows": [
+        [
+          8659.0,
+          9043.0
+        ]
+      ],
+      "remote_ids": [
+        "6zc39IsZg9E",
+        "EPK7BJoPn5M"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:136",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:153",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:window:Y3UGSc7Cx3Q:8659:Y3UGSc7Cx3Q:8659.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "bHAuH5U4NYI",
+      "case_key": "bHAuH5U4NYI:4383",
+      "cause_number": "2022-CR-7775",
+      "source_windows": [
+        [
+          4383.0,
+          4998.0
+        ]
+      ],
+      "remote_ids": [
+        "7DUgxKQNBfE",
+        "WLK5P-I03sg",
+        "o4Erfkx211o"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:158",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:141",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/o4Erfkx211o/evidence",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr7775:bHAuH5U4NYI:4383.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "dAKO7myCd-g",
+      "case_key": "dAKO7myCd-g:8340",
+      "cause_number": "2023 CR 10327",
+      "source_windows": [
+        [
+          8340.0,
+          9465.0
+        ]
+      ],
+      "remote_ids": [
+        "H9q-LcYqHZg",
+        "fml1wsqWN5I"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:160",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:143",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2023cr10327:dAKO7myCd-g:8340.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "dxpgWApXbzs",
+      "case_key": "dxpgWApXbzs:5073",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "fZGAY6YlfDg"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/2/longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "dxpgWApXbzs",
+      "case_key": "dxpgWApXbzs:5408",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "VRENStS0-Bg"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/2/short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "published",
+      "source_video_id": "eWsve0icYUk",
+      "case_key": "eWsve0icYUk:2284",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "-6cZsTtZQxc",
+        "IUeMUrAz__c"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/-6cZsTtZQxc",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:161",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/IUeMUrAz__c",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:144"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "g8D85ATxkGk",
+      "case_key": "g8D85ATxkGk:10463",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "NL19OJ3YhTk"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:135"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "h0UH9b8ymco",
+      "case_key": "h0UH9b8ymco:6582",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "l3TuDJT7Xjs"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/l3TuDJT7Xjs"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "jdzBCVXENUk",
+      "case_key": "jdzBCVXENUk:3840",
+      "cause_number": "2020 CR 11865",
+      "source_windows": [
+        [
+          3840.0,
+          5465.0
+        ]
+      ],
+      "remote_ids": [
+        "69cPhCx65FY",
+        "UEqhw3ZfsrU",
+        "USDlwLIGwRA"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:159",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:142",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/69cPhCx65FY/evidence",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2020cr11865:jdzBCVXENUk:3840.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "l19Ijva3Rsk",
+      "case_key": "l19Ijva3Rsk:10570",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "ESSF8lSkNN4",
+        "LqAneu_GSOM"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/ESSF8lSkNN4",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:165",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/LqAneu_GSOM",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:148"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "mvGmUbuS0sU",
+      "case_key": "mvGmUbuS0sU:6650",
+      "cause_number": "2024 CR5668",
+      "source_windows": [
+        [
+          6650.0,
+          7529.0
+        ]
+      ],
+      "remote_ids": [
+        "A__5ADe36Ys",
+        "GVazdCWksVU",
+        "f9M1gD41vMw"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:157",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:140",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/f9M1gD41vMw/evidence",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2024cr5668:mvGmUbuS0sU:6650.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "oL6lV6gCyOc",
+      "case_key": "oL6lV6gCyOc:736",
+      "cause_number": "2025CR005793",
+      "source_windows": [
+        [
+          736.0,
+          1616.0
+        ]
+      ],
+      "remote_ids": [
+        "gh2Z3hrLxqs",
+        "qLhDyrD1f4M"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:155",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:138",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr005793:oL6lV6gCyOc:736.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local posting map or historical outcomes receipt only; may include scheduled, inferred or superseded IDs",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "w2TCZ6P6Y0s",
+      "case_key": "w2TCZ6P6Y0s:10692",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "bEGc5AktlN4"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/6/short"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "w2TCZ6P6Y0s",
+      "case_key": "w2TCZ6P6Y0s:9676",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "iYEbiP6FuxY"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/6/longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "xks19yN2uQg",
+      "case_key": "xks19yN2uQg:5010",
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "YlUpaM0uBbA"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/1/longform"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "published",
+      "source_video_id": "oL6lV6gCyOc",
+      "case_key": "oL6lV6gCyOc:736",
+      "cause_number": "2025CR005793",
+      "source_windows": [
+        [
+          736.0,
+          1616.0
+        ]
+      ],
+      "remote_ids": [
+        "gh2Z3hrLxqs",
+        "qLhDyrD1f4M"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:cause:2025cr005793",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2025cr005793:oL6lV6gCyOc:736.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local DB story status only",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "JgvW7oCQxuI",
+      "case_key": "JgvW7oCQxuI:6698",
+      "cause_number": "2022 CR0273",
+      "source_windows": [
+        [
+          6698.0,
+          6958.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:cause:2022cr0273",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:cause:2022cr0273:JgvW7oCQxuI:6698.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local DB story status only",
+      "revision_allowed": false
+    },
+    {
+      "kind": "published",
+      "source_video_id": "Y3UGSc7Cx3Q",
+      "case_key": "Y3UGSc7Cx3Q:8659",
+      "cause_number": null,
+      "source_windows": [
+        [
+          8659.0,
+          9043.0
+        ]
+      ],
+      "remote_ids": [
+        "6zc39IsZg9E",
+        "EPK7BJoPn5M"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:window:Y3UGSc7Cx3Q:8659",
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#story_sources:window:Y3UGSc7Cx3Q:8659:Y3UGSc7Cx3Q:8659.0"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "publication_claim": "local DB story status only",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "uh1SU4uK5uk",
+      "case_key": "uh1SU4uK5uk:1699",
+      "cause_number": null,
+      "source_windows": [
+        [
+          1435,
+          2137
+        ],
+        [
+          1700.0,
+          2140.0
+        ],
+        [
+          1925.0,
+          2140.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\test_cases\\allegedly\\src_1680.00-2160.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\uh1SU4uK5uk_1699\\src_1905.00-2160.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "existing current work; do not rediscover as new",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "CfPsASi2fdU",
+      "case_key": "CfPsASi2fdU:8614",
+      "cause_number": null,
+      "source_windows": [
+        [
+          8705.0,
+          8760.0
+        ],
+        [
+          9040.0,
+          9460.0
+        ],
+        [
+          9480.0,
+          9640.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\thumbfirst\\CfPsASi2fdU_8633\\src_8685.00-8780.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\CfPsASi2fdU_8633\\src_9020.00-9480.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\CfPsASi2fdU_8633\\src_9460.00-9660.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "existing current work; 8614 task alias and 8633 artifact-directory alias require reconciliation",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "CfPsASi2fdU",
+      "case_key": "CfPsASi2fdU:8633",
+      "cause_number": null,
+      "source_windows": [
+        [
+          8705.0,
+          8760.0
+        ],
+        [
+          9040.0,
+          9460.0
+        ],
+        [
+          9480.0,
+          9640.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\thumbfirst\\CfPsASi2fdU_8633\\src_8685.00-8780.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\CfPsASi2fdU_8633\\src_9020.00-9480.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\CfPsASi2fdU_8633\\src_9460.00-9660.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "existing current work; 8614 task alias and 8633 artifact-directory alias require reconciliation",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "PPoxJB2Baa4",
+      "case_key": "PPoxJB2Baa4:10096",
+      "cause_number": null,
+      "source_windows": [
+        [
+          10096,
+          10229
+        ],
+        [
+          10040.0,
+          10270.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\thumbfirst\\PPoxJB2Baa4_10096\\src_10020.00-10290.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "existing current work; do not rediscover as new",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "d3RTFROyuBw",
+      "case_key": "d3RTFROyuBw:9332",
+      "cause_number": null,
+      "source_windows": [
+        [
+          10690.0,
+          11095.0
+        ],
+        [
+          9330.0,
+          9495.0
+        ],
+        [
+          10683.0,
+          11100.0
+        ],
+        [
+          9325.0,
+          9495.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\test_cases\\consequences\\src_10690_10670.00-11115.00.mp4.section.json",
+        "D:\\Boyd Clips\\test_cases\\consequences\\src_9330_9310.00-9515.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\d3RTFROyuBw_10581\\src_10663.00-11120.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\d3RTFROyuBw_10581\\src_9305.00-9515.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "two current source windows; artifact-directory start 10581 is an alias, not a new story",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "d3RTFROyuBw",
+      "case_key": "d3RTFROyuBw:10693",
+      "cause_number": null,
+      "source_windows": [
+        [
+          10690.0,
+          11095.0
+        ],
+        [
+          9330.0,
+          9495.0
+        ],
+        [
+          10683.0,
+          11100.0
+        ],
+        [
+          9325.0,
+          9495.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\test_cases\\consequences\\src_10690_10670.00-11115.00.mp4.section.json",
+        "D:\\Boyd Clips\\test_cases\\consequences\\src_9330_9310.00-9515.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\d3RTFROyuBw_10581\\src_10663.00-11120.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\d3RTFROyuBw_10581\\src_9305.00-9515.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "two current source windows; artifact-directory start 10581 is an alias, not a new story",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "d3RTFROyuBw",
+      "case_key": "d3RTFROyuBw:10581",
+      "cause_number": null,
+      "source_windows": [
+        [
+          10690.0,
+          11095.0
+        ],
+        [
+          9330.0,
+          9495.0
+        ],
+        [
+          10683.0,
+          11100.0
+        ],
+        [
+          9325.0,
+          9495.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\test_cases\\consequences\\src_10690_10670.00-11115.00.mp4.section.json",
+        "D:\\Boyd Clips\\test_cases\\consequences\\src_9330_9310.00-9515.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\d3RTFROyuBw_10581\\src_10663.00-11120.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\d3RTFROyuBw_10581\\src_9305.00-9515.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "two current source windows; artifact-directory start 10581 is an alias, not a new story",
+      "revision_allowed": "only a named revision bound to the same identity and verified baseline receipt"
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "RyvEQ6E7LZY",
+      "case_key": "RyvEQ6E7LZY:11460",
+      "cause_number": null,
+      "source_windows": [
+        [
+          11440.0,
+          11710.0
+        ],
+        [
+          11455.0,
+          11710.0
+        ]
+      ],
+      "remote_ids": [],
+      "evidence_refs": [
+        "explicit delegated task identity guard",
+        "D:\\Boyd Clips\\steakhouse_test\\src_11440_11710_11420.00-11730.00.mp4.section.json",
+        "D:\\Boyd Clips\\thumbfirst\\RyvEQ6E7LZY_11460\\src_11435.00-11730.00.mp4.section.json"
+      ],
+      "status_scope": "dated local metadata; live status unverified",
+      "reason": "rejected steakhouse cut; no automatic recut or new selection",
+      "revision_allowed": false
+    },
+    {
+      "kind": "current",
+      "source_video_id": "uh1SU4uK5uk",
+      "case_key": "uh1SU4uK5uk:1720",
+      "source_windows": null,
+      "evidence": "Current delegated task restrictions/current draft cohort"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "CfPsASi2fdU",
+      "case_key": "CfPsASi2fdU:8650",
+      "source_windows": null,
+      "evidence": "Current delegated task restrictions/current draft cohort"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "PPoxJB2Baa4",
+      "case_key": "PPoxJB2Baa4:10096",
+      "source_windows": null,
+      "evidence": "Current delegated task restrictions/current draft cohort"
+    },
+    {
+      "kind": "current",
+      "source_video_id": "d3RTFROyuBw",
+      "case_key": "d3RTFROyuBw:9332",
+      "source_windows": null,
+      "evidence": "Current delegated task restrictions/current draft cohort"
+    },
+    {
+      "kind": "rejected",
+      "source_video_id": "RyvEQ6E7LZY",
+      "case_key": "RyvEQ6E7LZY:11460",
+      "source_windows": null,
+      "evidence": "Current delegated task restrictions/current draft cohort"
+    },
+    {
+      "kind": "held",
+      "source_video_id": "-2mn6E0yv4I",
+      "case_key": "-2mn6E0yv4I:8203",
+      "source_windows": null,
+      "evidence": "Current delegated task restrictions/current draft cohort"
+    }
+  ],
+  "unresolved": [
+    {
+      "kind": "published",
+      "story_id": "archive:teen-shot-his-friend-in-the-face",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:archive:teen-shot-his-friend-in-the-face"
+      ],
+      "reason": "published story lacks canonical source identity in inspected DB metadata",
+      "status_scope": "local story status; live unverified"
+    },
+    {
+      "kind": "published",
+      "story_id": "archive:spider-monkey",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Documents\\Codex\\2026-10-14\\task\\opus-batch-20261016\\scouting\\pool-snapshot.sqlite3#stories:archive:spider-monkey"
+      ],
+      "reason": "published story lacks canonical source identity in inspected DB metadata",
+      "status_scope": "local story status; live unverified"
+    },
+    {
+      "kind": "published",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "fvpAA5dzC8Q"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\config\\posted_videos.json#/videos/fvpAA5dzC8Q",
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:151"
+      ],
+      "reason": "remote identity has no exact canonical source/case mapping in inspected local records",
+      "status_scope": "local record only; not cleared for reuse"
+    },
+    {
+      "kind": "current",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "5HM0Shccvk0"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/0/longform"
+      ],
+      "reason": "remote identity has no exact canonical source/case mapping in inspected local records",
+      "status_scope": "local record only; not cleared for reuse"
+    },
+    {
+      "kind": "current",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "3LtvCXbpXOw"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/0/short"
+      ],
+      "reason": "remote identity has no exact canonical source/case mapping in inspected local records",
+      "status_scope": "local record only; not cleared for reuse"
+    },
+    {
+      "kind": "current",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "BoMKqNRJnC8"
+      ],
+      "evidence_refs": [
+        "D:\\Boyd Clips\\thumbfirst\\longform_upgrade\\batch\\SCHEDULE.json#/slots/8/longform"
+      ],
+      "reason": "remote identity has no exact canonical source/case mapping in inspected local records",
+      "status_scope": "local record only; not cleared for reuse"
+    },
+    {
+      "kind": "published",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "2cHOGjygdqk"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:152"
+      ],
+      "reason": "remote identity has no exact canonical source/case mapping in inspected local records",
+      "status_scope": "local record only; not cleared for reuse"
+    },
+    {
+      "kind": "published",
+      "source_video_id": null,
+      "case_key": null,
+      "cause_number": null,
+      "source_windows": [],
+      "remote_ids": [
+        "gMdQwkaFGMw"
+      ],
+      "evidence_refs": [
+        "C:\\Users\\natha\\Projects\\boyd-clips\\state\\outcomes.jsonl:168"
+      ],
+      "reason": "remote identity has no exact canonical source/case mapping in inspected local records",
+      "status_scope": "local record only; not cleared for reuse"
+    }
+  ]
+}

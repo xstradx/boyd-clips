@@ -1,0 +1,14 @@
+{
+  "id": "9A_qbSxjs1g",
+  "said_0_3s": "please i know what i'm looking at i know what i'm looking",
+  "speaker_0_3s": "judge",
+  "opening_kind": "other",
+  "stake_in_first_sentence": "none: \"I know what I'm looking at\" names no stake; \"that charge\" is referenced but not named within 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Please. (word caption on the panel border); \"GG\" logo mid-right; court-name ticker at bottom",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in a dark suit and bow tie at the bench, name bar partly visible. Bottom: a woman in an orange jumpsuit with printed \"COUNTY\" lettering standing with hands at her waist; a man in a dark suit beside her and an officer at left. The caption sits on the panel border, so the speaker is not confirmed.",
+  "visual_motion_0_3s": "No cut. Both panels hold; the woman's head tilts; captions advance (\"Please.\" at 0.3 s, \"I'm looking at.\" at 1.5 s, \"looking at.\" at 3.0 s).",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "null (no heatmap in meta)"
+}

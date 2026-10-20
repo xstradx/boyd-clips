@@ -1,0 +1,15 @@
+{
+  "id": "6zc39IsZg9E",
+  "opening_0_3s": {
+    "said": "now you're going to prison because you continue to contact this person",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: top, defendant in orange jumpsuit with neck and arm tattoos, seated in the courtroom; bottom, judge in black robe with red-framed glasses under the county seal and flag. No caption at 0.3 s; 'NOW YOU'RE GOING TO PRISON' (PRISON in red) at 1.5 s; 'BECAUSE YOU CONTINUE' (CONTINUE in red) at 3.0 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man is going to prison for repeatedly contacting someone who no longer wants contact.",
+    "tension_present": "explicit - prison for violating a protective order by contacting someone."
+  },
+  "cliffs": [],
+  "end_behavior": "Last 3 s (31-34 s): 'the court will sentence you to four years in prison' lands at 31-32 s; the curve holds 92 to 87 with no loop exit and no cliff. The video ends on the sentence.",
+  "notes": "No cliffs anywhere; the audience stays above 100 for the first 29 s, so the hook and the protective-order exchange carry it. The sentence lands about 2 s before the end, so the final frame is the payoff; keep that tail tight."
+}

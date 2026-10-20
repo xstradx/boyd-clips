@@ -1,0 +1,15 @@
+SHORT-ONLY REVIEW — ZoWTH78M-RE
+Case: ZoWTH78M-RE:7327
+Source ranges kept: 7847.939-7850.171s, 7853.094-7853.983s, 7859.390-7862.874s, 7865.217-7871.481s, 7873.287-7881.457s, 7901.299-7903.330s, 7906.586-7910.615s, 7915.430-7919.560s, 7919.560-7920.000s
+Source: https://www.youtube.com/watch?v=ZoWTH78M-RE
+Source section: D:\Boyd Clips\research\top-five-2026-10-06\robbery\source.mp4 (offset 7828.000s)
+Short: short.mp4 (30.466s)
+Title candidate: 
+Cover: HELD - Held attempt has no final cover record; packaging remains pending.
+Vertical source: not requested for this repair
+Edit plan: short_plan.json and short_plan.txt
+Opening line stranger test: PASS - "Why are you pointing guns in people's faces?" (A stranger can picture the situation: a defendant ('you') is being asked why they threatened people by pointing guns at their faces.)
+Visual QC: C:\Users\natha\Projects\boyd-clips\out\review\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\visual_qc_contact.jpg
+  watch: PASS - A clean render. In every sampled frame the defendant stays in the top tile and Boyd in the bottom, faces are readable and roughly centred, centred captions never cover eyes or mouths, and the TEXAS TRIAL TRACKER end card comes in after the '22 years… credit for any time served' payoff. The tan envelope in the source evidence comes before the hook and isn't promised by the story, so its absence from the opening isn't a defect; moments between sampled frames weren't seen.
+  first second: stops a scroller - Both faces are clearly framed from frame one: the defendant in orange with his mask pulled down on top, the robed judge mid-sentence below. By 0.33-0.67s the caption already reads 'WHY ARE YOU POINTING / GUNS IN PEOPLE'S FACES?', with 'GUNS' in big red, which is a strong hook.
+  minor 19.5s: Bottom half (Boyd): her gesturing hand is motion-blurred across her chest and brooch in this one sampled frame. Her face stays sharp. This is webcam motion, not a lasting fault.

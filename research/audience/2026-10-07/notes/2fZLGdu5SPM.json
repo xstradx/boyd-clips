@@ -1,0 +1,24 @@
+{
+  "id": "2fZLGdu5SPM",
+  "opening_0_3s": {
+    "said": "you shot somebody in the face are you ... you proceeding with sentencing",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: top, young defendant in orange jumpsuit with a bailiff in a dark suit behind him, '187TH DC' tag, green frame border; bottom, judge at bench with 'Judge Boyd' label. Yellow bold karaoke captions, one or two words at a time ('YOU' at 0.3 s, 'FACE' at 1.5 s). The 3.0 s frame shows no caption.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A teen shot someone in the face, and the judge is moving to sentencing.",
+    "tension_present": "explicit - a shooting victim, and sentencing has started."
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 13.2,
+     "happening": "3-5 s: 'are you proceeding with sentencing / yes judge anything you wish to say' - routine sentencing preamble. The 3.0 s frame has no caption on screen.",
+     "likely_reason": "The shooting hook is answered and the next seconds are routine procedure, so the viewer's reason to stay is gone; the missing caption at 3 s makes the lull worse.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 8.9,
+     "happening": "5-7 s: lawyer line 'on behalf of your client, I just actually follow the agreement' (plea-deal boilerplate).",
+     "likely_reason": "Plea-agreement talk is legal boilerplate with no new facts, so it reads as dead air after the hook.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (54-57 s): curve drifts 53 to 49 with no loop exit or cliff. The video ends mid-recital of the crime ('pointing at your friend'), not on a payoff.",
+  "notes": "The 54 s Whisper line 'Thorns are not toils.' does not fit the courtroom and is likely a transcription error; check the audio before captions ship. The source title in the packet has broken characters (replacement symbols in place of punctuation), so check the title text too."
+}

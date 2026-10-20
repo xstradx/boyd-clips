@@ -497,7 +497,7 @@ def prep_refusal(hdir: Path) -> str | None:
         return None
 
 
-def length_note(duration_s: float | None, min_s: float = 480.0, max_s: float = 1200.0) -> str | None:
+def length_note(duration_s: float | None, min_s: float = 0.0, max_s: float = 1200.0) -> str | None:
     """SPEC section 4: a long-form is 8-20 minutes (output.longform.min_duration_s / max_duration_s). The house
     route had no length check at all - the 2026-10-04 pizza sequel rendered 5:24 and nothing said so. A note for the
     reviewer, not a refusal: an entertaining short hearing can still be the right pick."""

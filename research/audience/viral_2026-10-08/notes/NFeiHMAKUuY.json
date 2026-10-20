@@ -1,0 +1,14 @@
+{
+  "id": "NFeiHMAKUuY",
+  "said_0_3s": "you have had from no it's not a good",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "none concrete in the first sentence. The offer to dismiss the case is said at 4.86-5.72 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "You have had from",
+  "text_overlay_style": "captions only",
+  "first_frame": "Two-panel vertical split. Top: judge in a light-blue suit and bow tie with glasses, seated in a green leather chair, nameplate bottom-left. Bottom: wide courtroom with a man in a brown suit at the right edge. Judge looks serious.",
+  "visual_motion_0_3s": "Top judge stays seated and speaking. Bottom: a man in a plaid shirt walks into the center by 1.5 s and stands there at 3.0 s. No cut; captions change ('not a good morning.' at 3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start; 0.4 at 6%; 0.1 at 30%; near 0 from 85%"
+}

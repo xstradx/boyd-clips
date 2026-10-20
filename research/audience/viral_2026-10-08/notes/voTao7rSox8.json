@@ -1,0 +1,14 @@
+{
+  "id": "voTao7rSox8",
+  "said_0_3s": "How has it been driving in Houston? It's been pretty difficult.",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "A question about driving in Houston; the drunk-driving stake is not spoken in the first 3 s.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "How has it been not (caption on screen; the words file transcribes 'How has it been driving in Houston?')",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge Fleischer in a light pink suit and blue shirt with a bow tie, seated at the bench, mid-speech. Bottom: a young man in a tan shirt standing at the defense table, a man in a dark suit at right. Judge looks calm and direct; defendant looks neutral.",
+  "visual_motion_0_3s": "No cut; top and bottom hold position. Captions change: 'How has it been not' (0.3 s), 'driving in Houston?' (1.5 s), 'It's been pretty difficult.' (3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, low through the middle (about 0.01 by 20%), climbs to about 0.22 at the end"
+}

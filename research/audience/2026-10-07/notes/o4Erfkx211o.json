@@ -1,0 +1,15 @@
+{
+  "id": "o4Erfkx211o",
+  "opening_0_3s": {
+    "said": "i was supposed to be in custody and y'all let me out so we we",
+    "speaker": "unclear",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen. Top: judge at the bench, hand on chin, courthouse seal in the corner, red roses at left. Bottom: defendant in blue jail scrubs with a man in a suit and red tie behind her. Captions: 'I WAS SUPPOSED' (0.3 s), 'AND Y'ALL LET ME OUT.' (1.5 s), 'SO WE LET' (3.0 s). The judge is on screen for the whole opening.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "Someone was supposed to stay in custody and was let out; it is not clear who is speaking or why.",
+    "tension_present": "implied - a release from custody that someone is complaining about, with the judge on screen"
+  },
+  "cliffs": [],
+  "end_behavior": "Last 3 s (45-47 s): 'in custody' then two blank-transcript seconds. Curve falls steadily from 66 to 65 with no loop exit and no cliff; the video just runs out.",
+  "notes": "Curve shows no cliff, only a slow steady decline (about 3% per 2 s, the typical rate); the 69.7% stayed-to-watch is the story. Speaker attribution is unclear because the defendant's line at 0-1 s runs over a judge-framed shot; check the source before captioning. Blank transcript at 46-47 s."
+}

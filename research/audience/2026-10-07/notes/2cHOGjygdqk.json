@@ -1,0 +1,20 @@
+{
+  "id": "2cHOGjygdqk",
+  "opening_0_3s": {
+    "said": "Wait, you're saying your ex-wife and your children were killed? Yes, including my sister.",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen: top, defendant in orange jumpsuit holding a large white paper cutout, '187TH DC' tag; bottom, judge in chair under the county seal. Burned-in white caps captions ('WAIT, YOU'RE SAYING' at 0.3 s, 'YOUR CHILDREN WERE' at 1.5 s, 'YES, INCLUDING MY' at 3.0 s).",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man says his ex-wife, children and sister were killed, and the judge is doubting him.",
+    "tension_present": "explicit - whether the claimed family killings are true, with the judge disbelieving."
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 11.2,
+     "happening": "3-6 s: defendant answers 'Yes, including my sister'; the judge follows with 'While you were on probation?' (frame 1.5 and 3.0 show the captions).",
+     "likely_reason": "The shock of the killings already landed with 'Yes, including my sister'; the next line is a probation/legal-status question, which is less gripping than the opening claim.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (30-33 s): judge's 'I don't believe it' with the curve drifting 87 to 84. No loop exit and no cliff; the video ends on her doubt with most of the audience still watching.",
+  "notes": "The middle (asking for names, 'we'll Google') holds the audience with no cliff after 4 s. Transcript looks correct in the sampled seconds; the opening split-screen captions are clean."
+}

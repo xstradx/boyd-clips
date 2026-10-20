@@ -1,0 +1,24 @@
+{
+  "id": "jfaco56-J8o",
+  "opening_0_3s": {
+    "said": "So what are you doing with your life other than evading? Why are you doing nothing",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen: judge with glasses and purple flowers top half, defendant in orange jumpsuit bottom half, white word-by-word captions, no watermark visible.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is grilling a defendant about why they are doing nothing with their life.",
+    "tension_present": "explicit - judge pressing a defendant on evading and wasted time"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 12.2,
+     "happening": "Judge repeats 'Why are you doing nothing with your life?' - the same question the hook already asked.",
+     "likely_reason": "The question is restated right after the hook, so it feels like a repeated beat with nothing new.",
+     "confidence": "medium"},
+    {"second": 8, "loss_pct": 11.0,
+     "happening": "Defendant starts the answer: 'hanging around, being around the right friends.'",
+     "likely_reason": "The question is answered with a vague excuse, and viewers leave before the judge's rebuttal lands at 10 s.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (32-35) are the judge's 'your consequences so far?' followed by silence at 34-35 s. Curve drifts 68 to 65 with no loop exit and no cliff.",
+  "notes": "Transcript is blank at 20 s and 34 s, and the 21 s 'I'm sorry, what?' line may be misattributed. The 4 s and 8 s cliffs are both repetition or excuse beats, not a dead-air problem."
+}

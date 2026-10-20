@@ -1,0 +1,28 @@
+{
+  "id": "yab_N6VlZzE",
+  "opening_0_3s": {
+    "said": "you're lucky that your attorney was able to get nine years",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: defendant in orange jail jumpsuit on top with TTT watermark; judge in dark robe with glasses and the county seal on bottom. Large white captions with red highlights ('YOU'RE LUCKY THAT' at 0.3 s, 'YOUR ATTORNEY WAS ABLE' at 3 s).",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge tells a defendant in orange that he is lucky to get nine years.",
+    "tension_present": "explicit - a sentence hangs over the defendant and the judge is scolding him"
+  },
+  "cliffs": [
+    {"second": 7, "loss_pct": 8.2,
+     "happening": "About 6-8 s: 'three people's lives in danger so um', then the judge pivots to 'from the stipulations' (legal procedure). The judge stumbles on 'um' while speaking.",
+     "likely_reason": "The emotional beat ('lives in danger') has already landed and the lecture slides into procedure with a verbal stall, so the viewer leaves.",
+     "confidence": "medium"},
+    {"second": 6, "loss_pct": 8.1,
+     "happening": "About 5-6 s: 'three people's lives in danger'. Caption 'LIVES IN DANGER.' is on screen at 5 s.",
+     "likely_reason": "The strongest line of the lecture lands here, and the viewer has the point already. Repeating the lecture beat is what drives people out.",
+     "confidence": "medium"},
+    {"second": 4, "loss_pct": 7.5,
+     "happening": "About 4-5 s: 'because' hangs alone before 'you put three people's lives in danger'.",
+     "likely_reason": "The one-word stall before the stakes line reads as hesitation, and the viewer does not yet know what is at stake.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 4 s (71-75 s): the judge says 'there's no way you can give me seven years, no ... I'll tell you this.' The curve drops from 73 to 62 with no loop exit. The clip ends on a dangling tease.",
+  "notes": "The clip is one long lecture with no visible change from the judge at 3-8 s. The restitution answer comes at about 30-35 s, so the title's question is answered in the middle, not the end. End the clip on the verdict or the answer rather than 'I'll tell you this.'"
+}

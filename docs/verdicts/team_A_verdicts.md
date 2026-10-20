@@ -1,5 +1,21 @@
 # Team A — Nathan's verdict ledger (thumbnails)
 
+## 2026-10-17 22:50 CT - Banger grill: Wade "allegedly" (Claude session db9fdf73)
+
+Request: "run a team in parallel to make a boyd banger ... get a short and long form done please grill me". Choice-card picks (all the recommended option unless quoted):
+
+- Case: **"Allegedly" (Wade)**, uh1SU4uK5uk 1700-2140 (Monica Wade, records-verified; rival upload 652k).
+- Short hook: **3 hooks, you tap one** -> he tapped **"...don't commit new offenses. Allegedly."** (Boyd, 2068.2-2075.3).
+- Short ending: **"You're going into custody today"** (2112.9-2120.6), the payoff.
+- Long-form: **Oct 14 recipe + fixes** (panels, Boyd right, case-card intro, push-ins, light word pops, sting, question end card; narration says name + charges; Boyd silent under narration).
+- Release: **Phone link, yes/skip**. Nothing uploads until he says yes.
+- Wade v1 (Oct 14): **"Haven't seen it"**.
+- Mugshot: **"it does not take days it take 10 AT MOST u jst dont check correctly"**. Interpretation: send the Records@bexar.org request now (SO 855357) and check the inbox ~10 minutes later; use the real mugshot in the intro.
+- Phone review 2026-10-18: **"yes to both videos, use thumbnail B as main, get them ready to upload"** (long-form wade_v2 + Short wade_short_v1; B = "YOU KNOW WHAT YOU'RE NOT ON TOP OF?" with title "Woman Arrested on Probation Tells Judge She's Doing Everything Right").
+- Then: **"i think the second one should say "no reporting?" and then under it it days "jail today""**; asked which, he answered **"both"** = thumbnails B and C both read NO REPORTING? / JAIL TODAY (B still main, A and Short cover unchanged).
+- 2026-10-19: **"i dont like the second long form thumbnail btw i just like the one that says no reporting jail today"** (the second image sent was C.try2). Long-form ships with B.try2 only (both faces, NO REPORTING? / JAIL TODAY); no A/B/C test.
+- Found in Claude's own check (not his note): the long-form had no captions on the payoff line ("I'm not giving you credit for the 25 days. You're going to go into custody today.", 5:28.9-5:36.1); sent back for a caption-layer fix before upload. Correction: false alarm - the line is on screen as the red-bar quote highlight (5:28.8-5:36.9, OCR read it); only captions.txt omitted it. Fixed the lowercase "no" caption; added a speech-with-nothing-on-screen check.
+
 ## 2026-10-14 08:45 CT - Grill round 1 (Claude session e7de9cd3)
 
 Asked as choice cards after a dry-run judgment of "make me a video right now". His selections, verbatim where he typed:
@@ -34,6 +50,48 @@ Round 5 (same session, choice cards):
 
 - What goes wrong in the weaker Shorts: he selected **all four**: Weak/confusing hook, Wrong person on screen, Captions, Drags/too long.
 - Night-before phone check: **"Push + YouTube link (Recommended)"**. A Claude app push notification with the private YouTube link; "skip" (here or via Grok) holds that release.
+
+Steakhouse test previews (same session). Three stripped-back openings of RyvEQ6E7LZY 11465-11514 were sent (D:/Boyd Clips/steakhouse_test/previews: P1 narrated setup then exchange in Zoom speaker view; P2 split with the non-speaker held dimmed; P3 cold open "Who does that?" / "No one does at all." then setup then exchange). Local checks only (decode, -15.4 LUFS, OCR: no Zoom label/logo/name, captions present); no model looked at them.
+
+- Nathan: **"yeah p3 would be the best but the bigger problem is is that thisd video just sucks"**.
+- Why, selected: **Boring case, Looks cheap, Narration is bad, Too slow**, and typed: **"and i also think the real court room in person footage is better"**.
+- Interpretation for selection: prefer in-person courtroom footage over Zoom-era speaker view; a transcript that reads funny is not proof the footage plays (same lesson as the 2026-10-11 games case: "no visible action"). The cold-open-first structure (P3) is the preferred opening. Narration specifics (voice vs script) are not yet known. The steakhouse case is dropped as the test case.
+
+Replacement test cases (same session). Offered three in-person, rival-proven hearings (local OCR on probe frames: Boyd's "Judge Boyd" tile beside the "187th Court" courtroom camera, i.e. the Target/knife layout; none found among posted titles): Louis Vuitton d3RTFROyuBw:10558 (rival 851k), "Allegedly" uh1SU4uK5uk:1435 (rival 710k), $2 Coke CfPsASi2fdU:8614 (rival 329k). Nathan: **"all"**. Interpretation: all three are test cases for the fixed pipeline; the earlier test-case-only spend OK (narration + thumbnail generation) carries to these three in place of the dropped steakhouse case. Order: Louis Vuitton, Allegedly, $2 Coke.
+
+Test 1 "consequences" (Satara P., d3RTFROyuBw 9332-9492 + 10693-11090; the hearing behind the 853k Court Trials TV Network upload IyKVBeuqs_g, matched by caption alignment). Built by tools/clean_cut.py: cold open (inmate-advice line), 16.5 s ElevenLabs setup over real footage, part 1 rejection of the deal, lawyer plea, Boyd lecture, "these are called consequences", five years; pauses over 1.2 s trimmed; side-by-side panels; 4:44; -14.6 LUFS; local OCR found no Zoom labels/logo/names. Sent as 1080p (desktop) plus a 720p phone copy, with 32 s samples of two other looks.
+
+- Nathan: **"what happened to all the motion things?? i liked that but theres a couple things i see that dont look perfect just little things i could point out nothing serious but boyd should be on the right side"**.
+- Look: **"Panels (Recommended)"**.
+- Narration problem on the steakhouse take: **"1 and 2"** = the voice AND the script.
+- Interpretation: direction is close; motion should come back (which pieces is being asked, since the grill rated the old intro/zooms/cards cheap); Boyd goes on the right in this layout (consistent with his 2026-10-12 facing rule); a new narration voice and better scripts are needed.
+
+Follow-up (same session): four ElevenLabs voices read one new plain script ("...Now she's facing up to life in prison, and suddenly she wants rehab.").
+
+- Motion to bring back: **Animated intro, Push-ins on big lines, Moving text / highlights, Smooth transitions** (all four).
+- Voice: **"a and 1.2x"** = Derek - Captivating News Anchor (YgrS0YQVeTTwGJKRYx5E) at 1.2x speed.
+- Script: **"More attitude"** (still true facts only).
+- Then, unprompted: **"i liked it but i dont want it to be exact u should gril me to get it better"**. Interpretation: the old motion pieces were liked, but the new version should be an improved design reached by grilling him, not a copy of the old house intro/cards.
+
+Motion grill (same session, choice cards with storyboards; three text-style stills on real frames were sent):
+
+- Intro: **"Case card, real frames (Recommended)"** (real freeze frame, facts animate in on the narration's words, mugshot only if records have one, dissolve into court; no fake desk).
+- Push-ins: **"Slow, big lines only (Recommended)"** (6-8% over 2-3 s on 4-6 lines).
+- Moving text: **Key word pop, Number callouts, Quote highlight, Context labels** (all four); amount **"Light (Recommended)"**.
+- Transitions: **"Sting + quick flows (Recommended)"**.
+- Text style: **"3 headline red"** (TTT headline font with red bars).
+- Script attitude: **"Medium (Recommended)"**.
+- Ending: **"Question card (Recommended)"**.
+- Recipe for v2 confirmed: **"Yes, build it (Recommended)"**.
+
+Consequences v2 feedback and intro grill (same session). v2 (5:06; tools/clean_cut.py: cold open, sting, real-frame case card, courtroom left / Boyd right, push-ins, red headline pops/numbers, quote highlight, labels, question end card) was sent.
+
+- Nathan (voice message, verbatim excerpts): **"the little motion green thing ... I kind of like that"**; **"I like where it took the picture of the face of the defendant with like the red box"**; **"I like how it makes the little sound effects. And then it shows like something on the screen explaining it"**; **"pull like realer looking information from you know the files of like the, her info and stuff like the formal looking charges on the piece of paper"**; **"I like the highlighting stuff"**; **"I like what you just did right now, and I like the other one a little better. I'm not saying use the same exact templates"**; **"you completely forgot to add the mugshots ... zoom into their face like the freeze frame and then do like a transition where like it like starts pulling to the right of the screen and then it turns into their mugshot and then like on the left side where you were listing all their charges but like behind that blur the box a little bit darker so you could read it easier and then turn Judge Void down because I could still hear it in the background"**.
+- "Little motion green thing" identified in code: the old intro's sliding lower-third (green dot + 187TH DISTRICT COURT / SAN ANTONIO, TEXAS) over the REC viewfinder (tools/house_intro.py draw_piece "live").
+- Grill picks (all the recommended option): **Cleaner REC + green tag**; **Grey freeze + red brackets** (typed THE DEFENDANT tag until records confirm her name); **Slide right + morph** into the real mugshot with charges on a darker blurred box at left; **Real court paper** charges with marker swipes as the narrator says each line.
+- Records: the Bexar court portal now shows a CAPTCHA to scripts (records.hearings raised CaptchaWall); the jail search found no matching booking under "Portillo", so the captioned name is likely wrong. Nathan chose **"Open it in my Chrome (Recommended)"**: he clicks the CAPTCHA, Claude reads the page.
+- Mugshot email: **"Yes, test cases (Recommended)"**: send the joseibarra72y -> Records@bexar.org "mug shot" / "SID <number>" request for the three test cases once each SID is confirmed; nothing else.
+- Fix requested: Boyd's courtroom audio must be silent under the narration.
 
 Observed at 08:35 CT the same morning (oEmbed): Target long-form YlUpaM0uBbA is publicly viewable, so the pending 8-to-10 AM move is moot; knife fZGAY6YlfDg and the held 5uEuEMxDCrY are not public.
 

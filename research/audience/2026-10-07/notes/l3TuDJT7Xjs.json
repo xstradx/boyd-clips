@@ -1,0 +1,15 @@
+{
+  "id": "l3TuDJT7Xjs",
+  "opening_0_3s": {
+    "said": "deputy laura could you do me a favor could you place the handcuffs on him please why",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen: young man in red polo standing in court top half, judge in dark robe bottom half; yellow-red highlighted word captions; 'DEPUTY LAURA' label on the judge's half at 0.3 s; faint watermark top-right.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "The judge is ordering a deputy to handcuff a young man in court.",
+    "tension_present": "explicit - a sudden arrest order with the reason still unsaid at 3 s"
+  },
+  "cliffs": [],
+  "end_behavior": "Last 3 s (34-37) follow the judge's 'up to 10 years in the prison' landing at 34 s, then silence. Curve eases 70 to 66 with no loop exit and no cliff, a quiet fall-off.",
+  "notes": "No cliffs detected; 22k views and 71.2% stayed, so the arrest-order opener holds. The 'DEPUTY LAURA' label sits over the judge's shot while she speaks to the deputy, so a stranger may read the judge as Laura."
+}

@@ -1,0 +1,14 @@
+{
+  "id": "dpmnzoIZDrY",
+  "said_0_3s": "what'd you do that makes you think that you're",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "judge asks what the defendant did; 'guilty' starts at about 3.08 s and the offense is not named within 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: close-up of judge in a black robe, hand raised to his forehead, mouth open, source bar 'dric Simpson--14A-1 District Co...'. Bottom: wide courtroom with the judge seated at the bench, nameplate 'HONORABLE J. CEDRIC SIMPSON'. Top judge looks exasperated.",
+  "visual_motion_0_3s": "No cut. Top judge hand stays near the forehead at 0.3 s and 1.5 s, then moves to a clenched hand near his face at 3.0 s. Bottom wide shot static.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, fast decay to a low flat tail (about 0.04-0.05) from about 35% to 80%"
+}

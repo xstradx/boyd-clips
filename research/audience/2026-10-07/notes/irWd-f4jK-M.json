@@ -1,0 +1,28 @@
+{
+  "id": "irWd-f4jK-M",
+  "opening_0_3s": {
+    "said": "You haven't reported since March. So why are you",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen: judge in dark robe top half, defendant in blue scrubs bottom half, white word-by-word captions, partly cropped channel watermark bottom-left.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is scolding someone for not reporting since March.",
+    "tension_present": "explicit - judge confronting a probationer who has stopped reporting"
+  },
+  "cliffs": [
+    {"second": 6, "loss_pct": 8.3,
+     "happening": "Defendant begins: 'it was my fault because' and the judge's question is being answered with an excuse.",
+     "likely_reason": "The question is answered with a self-excuse, and viewers wait for the consequence instead of hearing the excuse.",
+     "confidence": "medium"},
+    {"second": 7, "loss_pct": 8.6,
+     "happening": "'because I was concentrated' - defendant still explaining; caption on the defendant's half.",
+     "likely_reason": "Same beat as 6 s: a long excuse with no new information, so people leave before the judge reacts.",
+     "confidence": "medium"},
+    {"second": 10, "loss_pct": 8.6,
+     "happening": "'to get my nursing license back as my job' - defendant still on the excuse; judge's rebuttal only starts at 13 s.",
+     "likely_reason": "The excuse runs about 6 s past the hook's payoff, and the judge's rebuttal arrives after the drop.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (55-58) are the defendant's plea 'Please, Your Honor, please.' Curve drifts 55 to 54 with no loop exit and no cliff.",
+  "notes": "Transcript at 51-52 s is garbled ('I don't think you're You're a'). Frames at 0.3-11 s match the captions; the hook holds (71.5% stayed), and the damage is the defendant's excuse run at 6-10 s."
+}

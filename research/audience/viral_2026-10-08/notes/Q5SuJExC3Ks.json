@@ -1,0 +1,14 @@
+{
+  "id": "Q5SuJExC3Ks",
+  "said_0_3s": "Why does this keep happening over and",
+  "speaker_0_3s": "judge",
+  "opening_kind": "question",
+  "stake_in_first_sentence": "repeated conduct: the judge asks why this keeps happening over and over",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'Why does this' (caption). Source labels: '...vid Fleischer' name bar and 'Criminal Court at Law No. 05 [Courtroom]'.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a judge in a dark suit and striped bow tie, seated, speaking, leaning to one side. Bottom: an older man in an orange jumpsuit at the defense table, looking forward with a neutral-to-troubled face.",
+  "visual_motion_0_3s": "No cut from 0.3 to 3.0 s. The judge's head moves slightly and the defendant stays still; captions change 'Why does this' -> 'keep happening' -> 'over and over and over?'.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, about 0.13 by segment 20, near 0 after about 70 percent"
+}

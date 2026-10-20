@@ -1,0 +1,14 @@
+{
+  "id": "A8-OlmnmaUc",
+  "said_0_3s": "Why haven't you been here? Why haven't you paid these? You've",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "A man is asked why he has not come to court and has not paid 'these' (the amount is not named in the first sentence).",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "WHY HAVEN'T YOU BEEN HERE (read from the 0.3 s frame; no frame at 0 s was provided)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a judge in a black robe with glasses at the bench, US flag at left, face turned toward the defendant, expression stern; a red question-mark graphic sits above him. Bottom: a man in a light jacket standing at a wooden podium in a courtroom with empty gallery seats. Large white caps caption with WHY in green.",
+  "visual_motion_0_3s": "No cut. Split layout stays. Caption changes at 1.5 s (WHY HAVEN'T YOU PAID THESE) and at 3.0 s (YOU HAD 8 MONTHS). Bottom man stays at the podium, paper in hand; judge's head tilts slightly.",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

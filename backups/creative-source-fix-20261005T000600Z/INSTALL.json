@@ -1,0 +1,150 @@
+{
+  "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z",
+  "files": [
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\authority\\CLAUDE.md",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\CLAUDE.md",
+      "baseline_sha256": "B0D47F8B545701D7CBFBA3852E54CB23AD412FDD37E71404CD93ED45B56F97B5",
+      "staged_sha256": "562b637f124529d9883aadfab904ff0b32f1313e0c63387c1eb6de080518e5ed",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\00-CLAUDE.md"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\authority\\editorial_direction.md",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\prompts\\editorial_direction.md",
+      "baseline_sha256": "D978AE85BBF1381F3207A1040C5BB072C4F28A965D658C3DAF5034693D43027D",
+      "staged_sha256": "7931ea4625409b4be285ea65fdca17c20f39b6806cc824df068b3752e4dd7d90",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\01-editorial_direction.md"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\authority\\claude-thumbnail-SKILL.md",
+      "destination": "C:\\Users\\natha\\.claude\\skills\\boyd-thumbnail\\SKILL.md",
+      "baseline_sha256": "E3E5E758C0F81EB1FDF7ABF561FADD21B67056AA858282FD7A5A3734F22C23DC",
+      "staged_sha256": "6288a78e13cb16519e4e709b0f16569d7b3d7a92ac1d73d513d1c34c4ab43a04",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\02-SKILL.md"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\authority\\agents-thumbnail-SKILL.md",
+      "destination": "C:\\Users\\natha\\.agents\\skills\\boyd-thumbnail\\SKILL.md",
+      "baseline_sha256": "CF2FE379D3321B9C65B44B7DA6EDC3B9D6CFABA004F0EFCB496FCF869E24BE43",
+      "staged_sha256": "6288a78e13cb16519e4e709b0f16569d7b3d7a92ac1d73d513d1c34c4ab43a04",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\03-SKILL.md"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\authority\\poll-worker-CASE_FILE.md",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-10-06_QfKjHJ1A4KM_8182_package\\CASE_FILE.md",
+      "baseline_sha256": "604BBF6CC6C7373675615C57822EF4BB3A5041D6F3437C53537EE588846CCF60",
+      "staged_sha256": "44e9ab221fe0039bdd8606b58b0cb976b791681606682f2af1a3818777deb924",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\04-CASE_FILE.md"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\renderer\\tools\\package_case.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tools\\package_case.py",
+      "baseline_sha256": "181706f64dcf9f1fa0849571eb4cd83ec7e6465690a9983c4d49cbe289553ef0",
+      "staged_sha256": "06a49834cc6cbc9725865e2f91012ef5d0aac29b64d5cceec5a487b2cd321a02",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\05-package_case.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\renderer\\tools\\feed_check.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tools\\feed_check.py",
+      "baseline_sha256": "3ed7d0f74c959cd9991cfd206096f459716fda2592b5da6769ee91b6cce9406d",
+      "staged_sha256": "cab4aec2a685cdf92efb976bcf9ff37b3882cba78ca0f7259d23a0c22b7f8065",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\06-feed_check.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\visual-hook\\src\\boydclips\\payoff_editor.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\src\\boydclips\\payoff_editor.py",
+      "baseline_sha256": "D388AE4F63D3722FBB8D0F3D90CDC8B16B16393CD49AC4BBBC2AD9E9BEF9E978",
+      "staged_sha256": "7878edef505b0d96a5f083ac7fc2fa770e2ab2f37a338f9a677a4d9efbbe2535",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\07-payoff_editor.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\visual-hook\\tools\\house_plan.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tools\\house_plan.py",
+      "baseline_sha256": "B6C0CED5F182BEF19C9D8A759AF0A299D26B861BA9D7014BEE51313043E4CB9D",
+      "staged_sha256": "2b1038573365260f815c0e17bd87e2b32dc69585ea8ec5456928a466b2a746fe",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\08-house_plan.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\visual-hook\\tests\\test_editor_casefile.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tests\\test_editor_casefile.py",
+      "baseline_sha256": "86f4195c2941a24e7853e2b224e11a4add82517b7238c1d5d8012cd2c5ad8530",
+      "staged_sha256": "beaf3fdc7d3c7b0c333a2a59472d0aaf3273f1d605a46c63e145cbc104c261ae",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\09-test_editor_casefile.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\visual-hook\\tests\\test_banger_short.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tests\\test_banger_short.py",
+      "baseline_sha256": "896a14de6ede121a4ea018cb9748f7ec5a322a52043b5d00c15a95655bb01b9d",
+      "staged_sha256": "e4beafbd16b1026090f4843c2c33a2e63f8f53cb33783562879bdb9a603f570c",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\10-test_banger_short.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\render-review\\src\\boydclips\\render_watch.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\src\\boydclips\\render_watch.py",
+      "baseline_sha256": "85504C6CD10E0DF4A071586F7D899151AAAABC36AFADCB964CECE9514E609280",
+      "staged_sha256": "4a5f5dea21175d511a9f93e6180573cc12bf2d6da2b762b8d4dfea91b566c248",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\11-render_watch.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\held-repair\\src\\boydclips\\short_repair.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\src\\boydclips\\short_repair.py",
+      "baseline_sha256": "35AAA7C109E7E7D5D0C21BEFAD5DB0A64128EE800311801DFDB6FE4220F3103E",
+      "staged_sha256": "1475ba150d6a3c5cc5416aa9487855e0d620743077c470b0ee86323810a01fbd",
+      "backup": "C:\\Users\\natha\\Projects\\boyd-clips\\backups\\creative-source-fix-20261005T000600Z\\12-short_repair.py"
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\renderer\\tests\\test_producer_promise.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tests\\test_producer_promise.py",
+      "baseline_sha256": null,
+      "staged_sha256": "b501956b0f84e9c26e0e21e80845589f5a31f87089f90ac5f8b727311baef7b1",
+      "backup": null
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\held-repair\\tests\\test_held_short_repair.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tests\\test_held_short_repair.py",
+      "baseline_sha256": null,
+      "staged_sha256": "40ee0efb7da98452d2600d3cc2067b871f515092c794ee3c7421b97a3735c7b8",
+      "backup": null
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\visual-hook\\tests\\test_visual_hook_context.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tests\\test_visual_hook_context.py",
+      "baseline_sha256": null,
+      "staged_sha256": "ceb78214030971066db21b2843916cd5382ba16b6eafe9f11cbeab28bc08bd97",
+      "backup": null
+    },
+    {
+      "staged": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-source-fix-2026-10-04\\render-review\\tests\\test_render_visual_story.py",
+      "destination": "C:\\Users\\natha\\Projects\\boyd-clips\\tests\\test_render_visual_story.py",
+      "baseline_sha256": null,
+      "staged_sha256": "e9c012a4202b67122746d5ba2bd376b750ee03338317fcba1b85cf5c0ddb7a39",
+      "backup": null
+    }
+  ],
+  "status": "installed_and_verified",
+  "verification": {
+    "installed_files_match": 17,
+    "backups_match": true,
+    "editor_version": "brain-edit-2026-10-04-v25-visual-context",
+    "render_review_version": "render-watch-2026-10-04-v5",
+    "actual_visual_events": 1,
+    "actual_context_lines": 8,
+    "actual_evidence_links": 2,
+    "wrong_video_rejected": true,
+    "source_image_accepted_by_review": "C:\\Users\\natha\\OneDrive\\Documents\\ChatGPT\\New project\\boyd-creative-proof-2026-10-04\\law-exchange\\source8605.4-upper-arm-contact.jpg",
+    "review_timeline_mapping": [
+      [
+        0.0,
+        9.46
+      ]
+    ],
+    "verification_scope": "saved source evidence and installed data flow; no model call or new video render",
+    "pytest": {
+      "passed": 1456,
+      "skipped": 3,
+      "seconds": 256.01
+    },
+    "required_selftests": "29/29 ALL_OK",
+    "rules_references": "ALL_OK"
+  }
+}

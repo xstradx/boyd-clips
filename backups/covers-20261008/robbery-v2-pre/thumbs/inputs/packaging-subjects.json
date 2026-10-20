@@ -1,0 +1,45 @@
+{
+  "faces": {
+    "boyd": [
+      293.816650390625,
+      73.1474609375,
+      73.08356475830078,
+      102.24686431884766
+    ],
+    "defendant": [
+      292.705078125,
+      72.60548400878906,
+      45.46296691894531,
+      60.44968795776367
+    ]
+  },
+  "source_frame": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\packaging-source.png",
+  "source_search_anchor_s": 7859.9,
+  "boyd": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\packaging-boyd.png",
+  "defendant": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc\\thumbs\\inputs\\packaging-defendant.png",
+  "subject_side": "left",
+  "side_source": "identity, cosine 0.39",
+  "defendant_side": "right",
+  "tiles": {
+    "boyd": [
+      612,
+      338,
+      18,
+      12
+    ],
+    "defendant": [
+      620,
+      338,
+      644,
+      12
+    ]
+  },
+  "frame_size": [
+    1280,
+    720
+  ],
+  "frame_video_s": 31.85,
+  "frame_source_s": 7859.85,
+  "source_video": "D:\\Boyd Clips\\research\\top-five-2026-10-06\\robbery\\source.mp4",
+  "expression": null
+}

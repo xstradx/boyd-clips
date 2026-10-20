@@ -1,0 +1,24 @@
+{
+  "id": "kQ0O7Rj6YXY",
+  "opening_0_3s": {
+    "said": "know why you're having a hard time with your son because you're not in his life",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: judge in dark robe with yellow purse and flowers top half, defendant in blue scrubs bottom half, white captions; yellow 'FULL VIDEO OUT NOW' banner appears on the defendant's half from about 1 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is telling a woman that her son is struggling because she is absent from his life.",
+    "tension_present": "explicit - judge's direct accusation about a parent's absence"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 16.1,
+     "happening": "Defendant gives a brush-off reply ('Yeah, well,') right after the judge's 'exactly'; the 'FULL VIDEO OUT NOW' banner has been up since about 1 s.",
+     "likely_reason": "The exchange is a dodge plus a repeated 'exactly' with no new information, and the banner reads as an ad for the full clip. Confidence is low because the banner was already up at 1-3 s with no cliff.",
+     "confidence": "low"},
+    {"second": 5, "loss_pct": 12.1,
+     "happening": "Judge restates 'exactly' and the defendant's reply continues on the banner.",
+     "likely_reason": "The same accusation is repeated with no new fact, so the beat feels like a loop.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (47-50) are the judge's 'you're in and out of his life.' Curve drifts 42 to 38, flat, with no loop exit and no cliff.",
+  "notes": "Transcript runs about 1 s behind the captions (0 s transcript 'know why' vs caption 'with your son?' at 0.3 s). Transcript has a doubled 'Because Because' at 47 s."
+}

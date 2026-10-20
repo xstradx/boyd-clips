@@ -1,0 +1,28 @@
+{
+  "id": "mgGRdGq9j2M",
+  "opening_0_3s": {
+    "said": "This is why you're going in and cussing. You are extremely high today.",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen. Top: defendant (woman in striped shirt, arms behind back) with TTT logo and 'Court' label. Bottom: judge in robe at bench. Bold white captions with a red highlighted word ('THIS IS WHY', then 'HIGH TODAY.'). Judge is the one speaking in the 0.3 s frame.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is scolding a defendant who is in court high and cussing.",
+    "tension_present": "explicit - the judge is calling out the defendant's drug use in open court and the defendant is about to lose her freedom"
+  },
+  "cliffs": [
+    {"second": 24, "loss_pct": 17.3,
+     "happening": "22-24 s: the judge repeats 'This is why you're going in and cussing. You are extremely high' (the same line as 0-3 s, and the transcript repeats it word for word; the 'HIGH TODAY.' caption is on screen again at 25 s).",
+     "likely_reason": "The accusation repeats the 0-3 s beat instead of advancing; viewers who already heard 'extremely high' leave while the judge re-lectures.",
+     "confidence": "medium"},
+    {"second": 25, "loss_pct": 17.8,
+     "happening": "24-27 s: 'high today. And if I allow you to walk out of here...' - a judge lecture starts with the threat still unresolved; the frame shows the judge speaking, caption still 'HIGH TODAY.'",
+     "likely_reason": "Repeated accusation plus the start of a long procedural lecture; the custody question from the opening is not answered yet.",
+     "confidence": "medium"},
+    {"second": 26, "loss_pct": 11.1,
+     "happening": "26-28 s: 'if I allow you to walk out of here, what's going to end up happening is you're going to use more meth' - a prediction about future drug use, delivered as a lecture.",
+     "likely_reason": "Lecture-style speech with no new visual or fact; the cliff continues the same lull as 24-25 s.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (42-45 s): 'How long do I have to be gone?' then two blank-transcript seconds. Curve falls gently from 62 to 58 with no loop exit; the video ends on the defendant's question with no answer.",
+  "notes": "Transcript repeats the 0-1 s line at 22-23 s and the caption 'HIGH TODAY.' sits on screen at 3, 25 and 26 s; check whether the source rewinds or Whisper duplicated the line. Blank transcript at 16-17 s and 43-44 s; treat those as unclear, not as silence."
+}

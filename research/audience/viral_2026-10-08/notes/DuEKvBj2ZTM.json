@@ -1,0 +1,14 @@
+{
+  "id": "DuEKvBj2ZTM",
+  "said_0_3s": "I'm telling you, the only thing you did on probation was have,",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "The judge tells her the only thing she did on probation was become pregnant.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I'm telling you, the (blue caption)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: a woman judge in a black robe with glasses and hair pulled back, speaking, expression stern. Bottom: a woman in a yellow jumpsuit at a table in a courtroom, looking forward with a neutral expression.",
+  "visual_motion_0_3s": "No cut. Split layout stays. Captions advance: 'only thing you did on' at 1.5 s, 'probation was have,' at 3.0 s. Judge's head tilts slightly; defendant's posture unchanged.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, then falls (0.26 at 10%, near zero by 70%)"
+}

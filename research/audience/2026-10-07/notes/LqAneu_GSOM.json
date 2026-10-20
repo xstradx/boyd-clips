@@ -1,0 +1,15 @@
+{
+  "id": "LqAneu_GSOM",
+  "opening_0_3s": {
+    "said": "an offer up for a vehicle and there's no and the steering column is damaged that didn't give",
+    "speaker": "defendant",
+    "is_question_or_statement": "fragment",
+    "on_screen": "Split screen: bearded defendant in orange jumpsuit on top, judge in red-framed glasses with hand to her face on bottom. Captions: 0.3 s 'go and offer', 1.5 s 'and there's no', 3.0 s 'column is damaged'.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "A man is making an excuse about a car with a damaged steering column, and the words do not say what the charge is.",
+    "tension_present": "explicit - a stolen-car excuse that the judge is about to challenge (the title names the charge)"
+  },
+  "cliffs": [],
+  "end_behavior": "Last 3 s (36-39 s): the defendant's 'steering column that's stolen... that's where we are', then 1 s of silence. The curve drifts from 47 to 44 and flattens, with no loop bump and no cliff.",
+  "notes": "No cliff is detected; the loss is steepest in the first 10 s (142 to 86) and then runs even. The transcript opens 'an offer up for a vehicle' but the on-screen caption reads 'go and offer', so check the audio before trusting the first words."
+}

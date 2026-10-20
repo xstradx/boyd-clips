@@ -1,0 +1,14 @@
+{
+  "id": "PWYL-3PIa7w",
+  "said_0_3s": "You are on bond for an assault in this case and",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "the man is on bond for an assault and has picked up a new case while on bond",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'You're on' (caption). Source lower-third labels only: 'Judge David Fle...' and 'rt at Law No. 05 [Courtroom]'.",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: the judge in profile at the bench, face partly out of frame, with a name label along the bottom edge. Bottom: a man in a black shirt standing at the defense table, a woman in a beige jacket beside him, and a uniformed officer behind. Expressions neutral and serious.",
+  "visual_motion_0_3s": "No cut from 0.3 to 3.0 s. The judge's head angle shifts slightly and the defendant stays still; only the captions change ('You're on', 'bond for an assault', 'in this case,').",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to near 0 by about segment 20, small bumps around 30-50 percent and a rise at the end (0.21)"
+}

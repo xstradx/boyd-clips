@@ -1,0 +1,14 @@
+{
+  "id": "cB--k4VqsT0",
+  "said_0_3s": "30 -year -old Asia Outerbridge has been charged with having an open",
+  "speaker_0_3s": "narrator",
+  "opening_kind": "narration",
+  "stake_in_first_sentence": "a 30-year-old charged with having an open container of alcohol in a vehicle (the sentence runs past 4.6 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'ASJA OUTERBRIDGE' (card header) and '30-year-old Asja Outerbridge' (card sub-line). The words file has 'Asia' where the card says 'Asja'.",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Graphic card layout, not courtroom footage. A small inset of a woman with shoulder-length dark hair and a pink-and-brown top sits above a black card on a dark textured background. The card reads 'ASJA OUTERBRIDGE' and '30-year-old Asja Outerbridge'. The woman's expression is neutral.",
+  "visual_motion_0_3s": "The inset and background hold from 0.3 to 3.0 s. The card swaps once between 0.3 s and 1.5 s: from name and age to 'CHARGES - Having An Open Container Of Alcohol In A Vehicle'. Captions: 'has been charged with having an' (1.5 s), 'open container of alcohol' (3.0 s).",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "no heatmap (null)"
+}

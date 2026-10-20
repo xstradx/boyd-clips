@@ -1,0 +1,155 @@
+{
+ "case": "Caleb Flynn",
+ "checked": "2026-09-28 09:47",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=-4lquHm5myY",
+   "title": "American Idol singer(Caleb Flynn) body cam ",
+   "channel": "DaFoe11 City of win",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 317.0,
+   "kind": "official",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=jQdXI5Gi7YE",
+   "title": "Caleb Flynn Trial Day 6: FBI hit tip, affair investigation and revealing police interviews",
+   "channel": "East Idaho News",
+   "types": [
+    "interrogation",
+    "court"
+   ],
+   "duration": 3691.0,
+   "kind": "news",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=mbMcuxqT7Ic",
+   "title": "Caleb Flynn's 911 Call: What a Dispatcher Hears That the Jury Won't",
+   "channel": "The Comm Center",
+   "types": [
+    "911"
+   ],
+   "duration": 2102.0,
+   "kind": "other",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=bgg-c_aPKwo",
+   "title": "FULL TESTIMONY: Neighbor\u2019s Surveillance Video Tracks Caleb Flynn's Mistress on the Night Ashley Died",
+   "channel": "Docket Unsealed",
+   "types": [
+    "surveillance"
+   ],
+   "duration": 405.0,
+   "kind": "other",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=7cXM8FN4Mko",
+   "title": "Caleb Flynn Trial Day 1: Mistress, 911 call, police body cam, jury house visit and more",
+   "channel": "East Idaho News",
+   "types": [
+    "bodycam",
+    "911",
+    "court"
+   ],
+   "duration": 5655.0,
+   "kind": "news",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=NBSra7yOmgU",
+   "title": "Prosecutors play police interviews during Day 7 of Caleb Flynn Murder Trial | WHIO-TV",
+   "channel": "WHIO",
+   "types": [
+    "interrogation",
+    "court"
+   ],
+   "duration": 218.0,
+   "kind": "news",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=vcdlL4D_z7g",
+   "title": "\"IS SHE GONE?\": Bodycam shows Caleb Flynn sobbing, throwing up after wife found shot in bed",
+   "channel": "LOCAL 12",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 1124.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=ZXMggUWqmOE",
+   "title": "Jurors hear texts from Ashley Flynn\u2019s phone, watch Caleb Flynn\u2019s police interviews",
+   "channel": "WLWT",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 164.0,
+   "kind": "news",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=N7DqUpDXTCE",
+   "title": "Raw Bodycam Video Captures Scene At Center Of Caleb Flynn Murder Trial",
+   "channel": "KEZI 9",
+   "types": [
+    "bodycam",
+    "court"
+   ],
+   "duration": 73.0,
+   "kind": "news",
+   "analysed": false
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=H74B2aw1Bj0",
+   "title": "Former American Idol Contestant Caleb Flynn\u2019s Police Interview Played in Court",
+   "channel": "WVLT News",
+   "types": [
+    "interrogation",
+    "court"
+   ],
+   "duration": 295.0,
+   "kind": "news",
+   "analysed": false
+  }
+ ],
+ "download_errors": {
+  "https://www.youtube.com/watch?v=-4lquHm5myY": "ERROR: [youtube] -4lquHm5myY: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=jQdXI5Gi7YE": "ERROR: [youtube] jQdXI5Gi7YE: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=mbMcuxqT7Ic": "ERROR: [youtube] mbMcuxqT7Ic: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=bgg-c_aPKwo": "ERROR: [youtube] bgg-c_aPKwo: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=7cXM8FN4Mko": "ERROR: [youtube] 7cXM8FN4Mko: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=NBSra7yOmgU": "ERROR: [youtube] NBSra7yOmgU: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=ZXMggUWqmOE": "ERROR: [youtube] ZXMggUWqmOE: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=N7DqUpDXTCE": "ERROR: [youtube] N7DqUpDXTCE: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl",
+  "https://www.youtube.com/watch?v=H74B2aw1Bj0": "ERROR: [youtube] H74B2aw1Bj0: Sign in to confirm you\u2019re not a bot. Use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dl"
+ },
+ "edges": [],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=vcdlL4D_z7g"
+   ],
+   "titles": [
+    "\"IS SHE GONE?\": Bodycam shows Caleb Flynn sobbing, throwing up after wife found shot in bed"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=vcdlL4D_z7g",
+   "duration": 1124.0
+  }
+ ],
+ "scene_links": []
+}

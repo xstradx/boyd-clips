@@ -1,0 +1,731 @@
+[
+ {
+  "reel": "1666797181825265",
+  "views": 94000,
+  "page": "courtroom uncut",
+  "title": "Judge tell her the shocking truth",
+  "video_id": "OPquk1zQij8",
+  "start_s": 4773.6,
+  "end_s": 4792.0,
+  "docket_date": "2025-06-26",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 4731.52,
+    "end_s": 4794.08,
+    "score": 8,
+    "flavour": "caught_lie",
+    "why": "She blames her missed drug tests on night shifts and two kids, then admits she'd test dirty, and Boyd says she has time for drugs but not for testing, tells her drug users aren't good parents and jails her on the spot."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "OPquk1zQij8:4636",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1042312402174114",
+  "views": 83000,
+  "page": "courtroom uncut",
+  "title": "The Judge Destroyed His Ego In 30 Seconds 😱",
+  "video_id": "ucEysyE4EuY",
+  "start_s": 6253.0,
+  "end_s": 6279.2,
+  "docket_date": "2025-02-27",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 6253.04,
+    "end_s": 6294.12,
+    "score": 6,
+    "flavour": "boyd_lecture",
+    "why": "Instead of a generic warning, Boyd tells a 35-year-old caught in a stolen car that if he loves his hair, prison will shave it and the jail has lice."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "ucEysyE4EuY:5775",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1021626540755854",
+  "views": 64000,
+  "page": "Law Justice",
+  "title": "“You only get one mom!” -Judge Boyd CALLS OUT a failure of a son. #LawAndJustice #Courtroo",
+  "video_id": "lp5dYPkvM3U",
+  "start_s": 10093.3,
+  "end_s": 10161.2,
+  "docket_date": "2023-02-27",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "2024212418232600",
+  "views": 63000,
+  "page": "Courtroom Reports",
+  "title": "Prosecutor Wants 18 Years — But Judge Saw One Detail That Changed Everything #USCourt #Cou",
+  "video_id": "DE17FBqkySA",
+  "start_s": 4232.4,
+  "end_s": 5254.8,
+  "docket_date": "2025-12-09",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 4494.08,
+    "end_s": 4680.08,
+    "score": 7,
+    "flavour": "caught_lie",
+    "why": "He blames two years of no-shows and new cases on grief and his ex, and Boyd takes apart each excuse while the state is asking for 18 years."
+   },
+   {
+    "start_s": 4791.12,
+    "end_s": 4828.959,
+    "score": 6,
+    "flavour": "caught_lie",
+    "why": "Boyd catches him breaking a no-contact order, and he blames his sister, an excuse people will argue about."
+   },
+   {
+    "start_s": 4987.679,
+    "end_s": 5015.2,
+    "score": 7,
+    "flavour": "boyd_lecture",
+    "why": "Boyd turns on the defendant's 19-year-old girlfriend in the courtroom and asks why she had a child with a man on probation for aggravated robbery, a call-out people will argue about in the comments."
+   },
+   {
+    "start_s": 5106.32,
+    "end_s": 5181.999,
+    "score": 6,
+    "flavour": "caught_lie",
+    "why": "He blames Boyd's own warning for skipping probation for two years, she shuts that excuse down, and moments later gives him 14 years in prison."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "DE17FBqkySA:4221",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1720323905789797",
+  "views": 61000,
+  "page": "Courtroom Reports",
+  "title": "He Took An Innocent Life Then Smiled In Court — Judge Ended Him With Maximum Sentence #USC",
+  "video_id": "QmvEfrMMru4",
+  "start_s": 5666.0,
+  "end_s": 6468.1,
+  "docket_date": "2022-08-30",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1383915389806811",
+  "views": 51000,
+  "page": "courtroom uncut",
+  "title": "Mother tortured his son 😱",
+  "video_id": "JE1O726RNkc",
+  "start_s": 5223.9,
+  "end_s": 5326.5,
+  "docket_date": "2022-08-31",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1086091797710853",
+  "views": 44000,
+  "page": "Law Justice",
+  "title": "“I don’t understand…” -Careless woman confuses Judge Boyd. #judgeboyd #CourtroomDrama #cou",
+  "video_id": "K5qQyyhH_00",
+  "start_s": 3737.1,
+  "end_s": 3771.9,
+  "docket_date": "2024-05-02",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 3581.559,
+    "end_s": 3869.3590000000004,
+    "score": 9,
+    "flavour": "boyd_lecture",
+    "why": "Boyd keeps pressing a woman who got kicked out of drug court over a jobless man she'd known two weeks and let move in, then tears into her for risking state jail for him, with quotable lines like 'walking Lifetime movie' and 'you got a law named after you'."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "K5qQyyhH_00:3277",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1713613296356170",
+  "views": 43384,
+  "page": "courtroom uncut",
+  "title": "Judge couldn’t believe a little boy in c****  interprose",
+  "video_id": "F8XrPJKyRE0",
+  "start_s": 10977.2,
+  "end_s": 11032.6,
+  "docket_date": "2023-11-06",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1398785495149658",
+  "views": 36000,
+  "page": "courtroom uncut",
+  "title": "He disrespecte the court 😡😡",
+  "video_id": "5Kj4wFtBthE",
+  "start_s": 5316.0,
+  "end_s": 5351.7,
+  "docket_date": "2024-03-04",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-07-v6",
+  "bangers_near": [
+   {
+    "start_s": 5251.76,
+    "end_s": 5340.6,
+    "score": 6,
+    "flavour": "argues_back",
+    "why": "A defendant turns away from the judge on camera and blames the police for his attitude, and Boyd calls out his disrespect, so viewers will argue about whether he has a point."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "5Kj4wFtBthE:5203",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1638434877666067",
+  "views": 31000,
+  "page": "Justice Record",
+  "title": "Six Years Wasn't The Answer #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "oA94a0pW5yI",
+  "start_s": 2034.8,
+  "end_s": 2089.3,
+  "docket_date": "2026-09-25",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "caught_rival_proof"
+ },
+ {
+  "reel": "4430658137150344",
+  "views": 28000,
+  "page": "Real Trial Files",
+  "title": "Judge Rejects Sweet Plea & Doubles Prison Sentence! #explore #trendingnow #explorepage #fb",
+  "video_id": "_PFkxHV5LOw",
+  "start_s": 9686.8,
+  "end_s": 11356.3,
+  "docket_date": "2025-04-14",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 9922.8,
+    "end_s": 10007.118999999999,
+    "score": 8,
+    "flavour": "boyd_lecture",
+    "why": "Boyd spots the defendant's 17-year-old son watching him get sentenced and asks the family why he's in court instead of class, which will split the comments."
+   },
+   {
+    "start_s": 10147.52,
+    "end_s": 10230.8,
+    "score": 7,
+    "flavour": "caught_lie",
+    "why": "He blames the drugs on the mother of his kids, then gets tangled up over which woman is his wife and which is his girlfriend while both may be watching, and Boyd calls out the juggling act."
+   },
+   {
+    "start_s": 10313.279,
+    "end_s": 10358.88,
+    "score": 6,
+    "flavour": "boyd_lecture",
+    "why": "Boyd tells a man with a wife and a girlfriend that he has to pick one, and her 'hang her moon and her stars on you' line is something people will quote and argue about."
+   },
+   {
+    "start_s": 10593.68,
+    "end_s": 10768.8,
+    "score": 8,
+    "flavour": "boyd_lecture",
+    "why": "Boyd grills a 21-year-old over racing at night with his headlights off through stop signs, then rejects the agreed deal, has him taken into custody and bans him from driving."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "_PFkxHV5LOw:9490",
+    "eligible": true,
+    "why_not": ""
+   },
+   {
+    "case_key": "_PFkxHV5LOw:10450",
+    "eligible": true,
+    "why_not": ""
+   },
+   {
+    "case_key": "_PFkxHV5LOw:10389",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   },
+   {
+    "case_key": "_PFkxHV5LOw:10862",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   },
+   {
+    "case_key": "_PFkxHV5LOw:10904",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   },
+   {
+    "case_key": "_PFkxHV5LOw:10967",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   },
+   {
+    "case_key": "_PFkxHV5LOw:11006",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "2194784724792275",
+  "views": 26000,
+  "page": "courtroom uncut",
+  "title": "Judge Was Stunned by his Crime 😱",
+  "video_id": "ZoWTH78M-RE",
+  "start_s": 7531.0,
+  "end_s": 7919.3,
+  "docket_date": "2022-08-16",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1061492453299107",
+  "views": 25000,
+  "page": "courtroom uncut",
+  "title": "2 year old shot himself 😱",
+  "video_id": "aMvv2DoIMEg",
+  "start_s": 3982.7,
+  "end_s": 4056.0,
+  "docket_date": "2023-12-14",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1113180031660956",
+  "views": 22000,
+  "page": "Law Justice",
+  "title": "“I’m going to be a better person.” -Defendant fails to talk his way out of prison with Jud",
+  "video_id": "hbeaPdz_OWY",
+  "start_s": 7694.4,
+  "end_s": 7789.9,
+  "docket_date": "2023-04-10",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "2835940113445084",
+  "views": 21000,
+  "page": "Justice Record",
+  "title": "Ten Years Suspended #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "oA94a0pW5yI",
+  "start_s": 2115.8,
+  "end_s": 2164.6,
+  "docket_date": "2026-09-25",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "caught_rival_proof"
+ },
+ {
+  "reel": "2677248682732938",
+  "views": 20000,
+  "page": "courtroom uncut",
+  "title": "Most ! Disgusting 🤮 excuse 😡",
+  "video_id": "ycXsNBnijBg",
+  "start_s": 3753.0,
+  "end_s": 3800.6,
+  "docket_date": "2025-07-14",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 3691.04,
+    "end_s": 3822.0,
+    "score": 8,
+    "flavour": "what_they_did",
+    "why": "A 19-year-old describes grabbing a gun, driving three minutes to shoot up a house for a friend's revenge, then going back to playing video games like nothing happened, while Boyd walks him through every step in disbelief."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "ycXsNBnijBg:2314",
+    "eligible": true,
+    "why_not": ""
+   },
+   {
+    "case_key": "ycXsNBnijBg:2330",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "2410346822704415",
+  "views": 19000,
+  "page": "courtroom uncut",
+  "title": "Judge boyd lost all patent 😡",
+  "video_id": "5Kj4wFtBthE",
+  "start_s": 5259.1,
+  "end_s": 5302.6,
+  "docket_date": "2024-03-04",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-07-v6",
+  "bangers_near": [
+   {
+    "start_s": 5251.76,
+    "end_s": 5340.6,
+    "score": 6,
+    "flavour": "argues_back",
+    "why": "A defendant turns away from the judge on camera and blames the police for his attitude, and Boyd calls out his disrespect, so viewers will argue about whether he has a point."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "5Kj4wFtBthE:5203",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1398582515782614",
+  "views": 18000,
+  "page": "Law Justice",
+  "title": "“You can’t own a goldfish!” -Judge Boyd’s sentence a reckless pet owner. #judgeboyd #lawan",
+  "video_id": "V6Rl8aveN-c",
+  "start_s": 2921.0,
+  "end_s": 3051.3,
+  "docket_date": "2025-10-28",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 3038.24,
+    "end_s": 3196.7200000000003,
+    "score": 6,
+    "flavour": "boyd_lecture",
+    "why": "Boyd tells a woman convicted of animal cruelty that losing her patience with a pet means she can't babysit kids for eight years, and the woman pushes back about her nieces and nephews and asks about having her own baby, which viewers will argue about."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "V6Rl8aveN-c:2748",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "2139116336648493",
+  "views": 18000,
+  "page": "Akizea Geior",
+  "title": "Murderer Killed 3 People In Park Just For Fun — Judge's Sentence Left His Family in Tears",
+  "video_id": "hbeaPdz_OWY",
+  "start_s": 5953.4,
+  "end_s": 8111.0,
+  "docket_date": "2023-04-10",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1391871185993612",
+  "views": 16000,
+  "page": "courtroom uncut",
+  "title": "Courtroom emotional 🥺",
+  "video_id": "nu13XEjoRCE",
+  "start_s": 9406.6,
+  "end_s": 9437.0,
+  "docket_date": "2025-03-17",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "finder_missed"
+ },
+ {
+  "reel": "1585532436598548",
+  "views": 14000,
+  "page": "Law Justice",
+  "title": "“Sentenced to 25 years in prison.” -Judge Boyd gives a defendant advice for his time in pr",
+  "video_id": "hbeaPdz_OWY",
+  "start_s": 7792.1,
+  "end_s": 8013.2,
+  "docket_date": "2023-04-10",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1549107210300516",
+  "views": 14000,
+  "page": "courtroom uncut",
+  "title": "He kidnapped and tortured 😱",
+  "video_id": "46Rh2_yk2kg",
+  "start_s": 15040.7,
+  "end_s": 15111.8,
+  "docket_date": "2023-05-01",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1584868499774692",
+  "views": 12000,
+  "page": "courtroom uncut",
+  "title": "Judge shocked brother shot and ran 😱",
+  "video_id": "GAR8JZ8Afv8",
+  "start_s": 12509.0,
+  "end_s": 12582.0,
+  "docket_date": "2023-02-03",
+  "docket_status": "transcribed",
+  "stage": "not_analyzed"
+ },
+ {
+  "reel": "1852432239506067",
+  "views": 11000,
+  "page": "Justice Record",
+  "title": "Judge Catches Her Dodging Questions #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "5C7tH8UVWPk",
+  "start_s": 5833.0,
+  "end_s": 5910.1,
+  "docket_date": "2026-09-15",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 5833.04,
+    "end_s": 5949.039,
+    "score": 6,
+    "flavour": "caught_lie",
+    "why": "She tells the judge under oath she's never used drugs while on probation for drug possession, gets called out for being dishonest, then retreats to 'at parties' and 'every once in a while.'"
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "5C7tH8UVWPk:5670",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1491270129427713",
+  "views": 10000,
+  "page": "Justice Record",
+  "title": "JUDGE GIVES AUNT A REALITY CHECK #judgeboyd #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "9TQcWf_XA_Q",
+  "start_s": 1891.4,
+  "end_s": 1940.6,
+  "docket_date": "2026-09-03",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 1894.559,
+    "end_s": 1942.24,
+    "score": 6,
+    "flavour": "boyd_lecture",
+    "why": "An aunt who vouched for her nephew didn't know about his felony record and prison time, and Boyd gently tells her love is blinding her while she pleads that she is all he has."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "9TQcWf_XA_Q:1351",
+    "eligible": true,
+    "why_not": ""
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "2220354018524377",
+  "views": 8900,
+  "page": "Justice Record",
+  "title": "Family Violence Changes Everything #judgeboyd #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "oA94a0pW5yI",
+  "start_s": 2737.5,
+  "end_s": 2902.7,
+  "docket_date": "2026-09-25",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "caught_rival_proof"
+ },
+ {
+  "reel": "1619833643259258",
+  "views": 8600,
+  "page": "Courtroom Reports",
+  "title": "😳 Arrogant Woman's Attitude Vanished After Hearing Her Massive Sentence! She entered the c",
+  "video_id": "eq0SEC3rUak",
+  "start_s": 7036.2,
+  "end_s": 8221.8,
+  "docket_date": "2025-08-14",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [
+   {
+    "start_s": 7863.84,
+    "end_s": 7957.519,
+    "score": 5,
+    "flavour": "argues_back",
+    "why": "Given a choice between rehab in prison or 5 years, she insists she's been doing great, and Boyd finds the record says she stopped reporting once she knew she had a warrant."
+   }
+  ],
+  "ungrounded_near": 0,
+  "cases": [
+   {
+    "case_key": "eq0SEC3rUak:7169",
+    "eligible": true,
+    "why_not": ""
+   },
+   {
+    "case_key": "eq0SEC3rUak:6204",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   },
+   {
+    "case_key": "eq0SEC3rUak:8158",
+    "eligible": false,
+    "why_not": "no banger in this hearing (finder)"
+   }
+  ],
+  "stage": "caught"
+ },
+ {
+  "reel": "1390412159437225",
+  "views": 6700,
+  "page": "Justice Record",
+  "title": "Judge Says He Won't Leave #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "oA94a0pW5yI",
+  "start_s": 1743.9,
+  "end_s": 1797.7,
+  "docket_date": "2026-09-25",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "caught_rival_proof"
+ },
+ {
+  "reel": "1610680837184558",
+  "views": 5000,
+  "page": "Justice Record",
+  "title": "The Judge Takes A Chance #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "oA94a0pW5yI",
+  "start_s": 2345.9,
+  "end_s": 2387.7,
+  "docket_date": "2026-09-25",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "caught_rival_proof"
+ },
+ {
+  "reel": "1653891392969745",
+  "views": 3700,
+  "page": "Justice Record",
+  "title": "Judge Blasts Mental Health Funding #judgeboyd #CourtroomDrama #Crime #judge #courtroom",
+  "video_id": "5C7tH8UVWPk",
+  "start_s": 3732.2,
+  "end_s": 3775.2,
+  "docket_date": "2026-09-15",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "finder_missed"
+ },
+ {
+  "reel": "1431253525740105",
+  "views": 1400,
+  "page": "Justice Record",
+  "title": "Judge Digs Into Her Past #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "oA94a0pW5yI",
+  "start_s": 1263.0,
+  "end_s": 1627.4,
+  "docket_date": "2026-09-25",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "finder_missed"
+ },
+ {
+  "reel": "1450434173774038",
+  "views": 1400,
+  "page": "Justice Record",
+  "title": "Defendant Blames Police For Escalation #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "d4mMB89SK6U",
+  "start_s": 484.0,
+  "end_s": 529.9,
+  "docket_date": "2026-09-24",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "finder_missed"
+ },
+ {
+  "reel": "2145773246014230",
+  "views": 1000,
+  "page": "Justice Record",
+  "title": "Judge Calms Down Terrified Defendant #courtroom #CourtroomDrama #Crime #judge",
+  "video_id": "d4mMB89SK6U",
+  "start_s": 459.2,
+  "end_s": 504.5,
+  "docket_date": "2026-09-24",
+  "docket_status": "analyzed",
+  "finder_version": "banger-finder-2026-10-05-v5",
+  "bangers_near": [],
+  "ungrounded_near": 0,
+  "stage": "finder_missed"
+ }
+]

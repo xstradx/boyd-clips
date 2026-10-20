@@ -1,0 +1,12 @@
+[
+  {
+    "path": "tools\\house_arc.py",
+    "backup": "backups\\audio-checker-20261014\\tools__house_arc.py",
+    "sha256": "0EA6CA117C2B60201C8869CD47A9D8F4D24BDB9F5F094AD33ECFF255B98A0958"
+  },
+  {
+    "path": "tests\\test_house_arc_comparison.py",
+    "backup": "backups\\audio-checker-20261014\\tests__test_house_arc_comparison.py",
+    "sha256": "92249A7F6246022C4AC88EBD4A5AE2D4A6DE977265BA0B520DAAF6ADC4F48531"
+  }
+]

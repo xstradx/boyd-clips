@@ -1,0 +1,14 @@
+{
+  "id": "Frip0HGFfIo",
+  "said_0_3s": "This has not stopped at all and these are just the things that I have",
+  "speaker_0_3s": "other",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "The conduct has not stopped and the speaker says she has caught him doing these things (the conduct is not named in the first sentence).",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none (white subtitle only)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked layout. Top: a solid black static band. Lower: a wide courtroom shot with a blurred woman at left, a uniformed deputy in a vest standing centre, and a man in a grey hooded jacket at right. White subtitle over the lower courtroom shot. No face is readable.",
+  "visual_motion_0_3s": "No cut across 0.3, 1.5 and 3.0 s. The static band and wide shot stay; the blurred woman's hand moves slightly. The subtitle is the same across the three frames.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "sharp peak at start, then near zero (0.05 at 10%)"
+}

@@ -1,0 +1,436 @@
+{
+ "case": "Jeffrey Epstein",
+ "checked": "2026-09-28 11:03",
+ "thresholds": {
+  "R_SAME": 0.85,
+  "Z_ACCEPT": 10.0,
+  "MIN_OVERLAP": 0.15
+ },
+ "uploads": [
+  {
+   "url": "https://www.youtube.com/watch?v=PQNCb6YNqx8",
+   "title": "Jeffrey Epstein jail video: New documents show FBI destroyed master copy of surveillance video",
+   "channel": "KHOU 11",
+   "types": [
+    "surveillance",
+    "jail"
+   ],
+   "duration": 30.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=vQYPb1KVOt8",
+   "title": "No \"missing minute\" in other version of Jeffrey Epstein jail video, source says",
+   "channel": "CBS News",
+   "types": [
+    "jail"
+   ],
+   "duration": 334.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=ynMg7-QfL10",
+   "title": "CIA Spy on 9/11, Enhanced Interrogation, AI, Jeffrey Epstein | John Kiriakou | Part 2",
+   "channel": "Dalton Fischer Podcast",
+   "types": [
+    "interrogation"
+   ],
+   "duration": 10548.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=kgIIT_xjjp8",
+   "title": "HEAVILY REDACTED Raw Bodycam: Cops Search Jeffrey Epstein\u2019s Zorro Ranch",
+   "channel": "Sgt. Pepperspray",
+   "types": [
+    "bodycam"
+   ],
+   "duration": 9270.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=4vs6Vdft6_0",
+   "title": "NEW Brian Laundrie 911 Call From Saturday, Katie Couric's Jeffrey Epstein Eyes Wide Shut Party",
+   "channel": "Anthony OnAir",
+   "types": [
+    "911"
+   ],
+   "duration": 7039.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=3oxcY2yzaiY",
+   "title": "JEFFREY EPSTEIN DASHCAM",
+   "channel": "The Truth",
+   "types": [
+    "dashcam"
+   ],
+   "duration": 25.0,
+   "kind": "other",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=uqcLDQxX7rg",
+   "title": "Justice Department has copy of \"missing minute\" from Jeffrey Epstein jail video, source says",
+   "channel": "CBS News",
+   "types": [
+    "jail"
+   ],
+   "duration": 262.0,
+   "kind": "news",
+   "analysed": true
+  },
+  {
+   "url": "https://www.youtube.com/watch?v=3OrBn_Jc9f0",
+   "title": "CBS News investigation finds inconsistencies with Jeffrey Epstein jail video",
+   "channel": "CBS News",
+   "types": [
+    "jail"
+   ],
+   "duration": 250.0,
+   "kind": "news",
+   "analysed": true
+  }
+ ],
+ "download_errors": {},
+ "bot_blocked": false,
+ "complete": true,
+ "edges": [
+  {
+   "a": 0,
+   "b": 1,
+   "offset": 24.71,
+   "z": 7.2,
+   "r": 0.295,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 2,
+   "offset": 18.01,
+   "z": 7.4,
+   "r": 0.314,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 3,
+   "offset": -1407.43,
+   "z": 7.8,
+   "r": 0.423,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 4,
+   "offset": 21.4,
+   "z": 6.9,
+   "r": 0.277,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 5,
+   "offset": 25.69,
+   "z": 5.4,
+   "r": 0.334,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 6,
+   "offset": -254.55,
+   "z": 6.6,
+   "r": 0.274,
+   "rel": "none"
+  },
+  {
+   "a": 0,
+   "b": 7,
+   "offset": 23.23,
+   "z": 9.3,
+   "r": 0.372,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 2,
+   "offset": -2329.97,
+   "z": 9.9,
+   "r": 0.129,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 3,
+   "offset": 207.88,
+   "z": 6.6,
+   "r": 0.108,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 4,
+   "offset": -2325.45,
+   "z": 9.7,
+   "r": 0.121,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 5,
+   "offset": 329.03,
+   "z": 8.4,
+   "r": 0.317,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 6,
+   "offset": 292.54,
+   "z": 7.7,
+   "r": 0.136,
+   "rel": "none"
+  },
+  {
+   "a": 1,
+   "b": 7,
+   "offset": -212.54,
+   "z": 7.0,
+   "r": 0.131,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 3,
+   "offset": -1958.44,
+   "z": 7.6,
+   "r": 0.096,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 4,
+   "offset": -1949.81,
+   "z": 9.8,
+   "r": 0.074,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 5,
+   "offset": 2394.34,
+   "z": 7.0,
+   "r": 0.303,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 6,
+   "offset": -218.0,
+   "z": 10.6,
+   "r": 0.168,
+   "rel": "none"
+  },
+  {
+   "a": 2,
+   "b": 7,
+   "offset": -186.66,
+   "z": 12.2,
+   "r": 0.205,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 4,
+   "offset": 2053.48,
+   "z": 7.6,
+   "r": 0.107,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 5,
+   "offset": 1386.67,
+   "z": 9.1,
+   "r": 0.703,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 6,
+   "offset": -195.63,
+   "z": 6.3,
+   "r": 0.182,
+   "rel": "none"
+  },
+  {
+   "a": 3,
+   "b": 7,
+   "offset": -201.2,
+   "z": 9.1,
+   "r": 0.238,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 5,
+   "offset": 2387.38,
+   "z": 10.7,
+   "r": 0.439,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 6,
+   "offset": -207.58,
+   "z": 9.4,
+   "r": 0.14,
+   "rel": "none"
+  },
+  {
+   "a": 4,
+   "b": 7,
+   "offset": -201.6,
+   "z": 13.0,
+   "r": 0.197,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 6,
+   "offset": -255.61,
+   "z": 10.5,
+   "r": 0.418,
+   "rel": "none"
+  },
+  {
+   "a": 5,
+   "b": 7,
+   "offset": -242.32,
+   "z": 10.7,
+   "r": 0.479,
+   "rel": "none"
+  },
+  {
+   "a": 6,
+   "b": 7,
+   "offset": -201.04,
+   "z": 6.9,
+   "r": 0.163,
+   "rel": "none"
+  }
+ ],
+ "recordings": [
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=PQNCb6YNqx8"
+   ],
+   "titles": [
+    "Jeffrey Epstein jail video: New documents show FBI destroyed master copy of surveillance video"
+   ],
+   "types": [
+    "surveillance"
+   ],
+   "rep": "https://www.youtube.com/watch?v=PQNCb6YNqx8",
+   "duration": 30.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=vQYPb1KVOt8"
+   ],
+   "titles": [
+    "No \"missing minute\" in other version of Jeffrey Epstein jail video, source says"
+   ],
+   "types": [
+    "jail"
+   ],
+   "rep": "https://www.youtube.com/watch?v=vQYPb1KVOt8",
+   "duration": 334.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=ynMg7-QfL10"
+   ],
+   "titles": [
+    "CIA Spy on 9/11, Enhanced Interrogation, AI, Jeffrey Epstein | John Kiriakou | Part 2"
+   ],
+   "types": [
+    "interrogation"
+   ],
+   "rep": "https://www.youtube.com/watch?v=ynMg7-QfL10",
+   "duration": 10548.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=kgIIT_xjjp8"
+   ],
+   "titles": [
+    "HEAVILY REDACTED Raw Bodycam: Cops Search Jeffrey Epstein\u2019s Zorro Ranch"
+   ],
+   "types": [
+    "bodycam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=kgIIT_xjjp8",
+   "duration": 9270.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=4vs6Vdft6_0"
+   ],
+   "titles": [
+    "NEW Brian Laundrie 911 Call From Saturday, Katie Couric's Jeffrey Epstein Eyes Wide Shut Party"
+   ],
+   "types": [
+    "911"
+   ],
+   "rep": "https://www.youtube.com/watch?v=4vs6Vdft6_0",
+   "duration": 7039.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=3oxcY2yzaiY"
+   ],
+   "titles": [
+    "JEFFREY EPSTEIN DASHCAM"
+   ],
+   "types": [
+    "dashcam"
+   ],
+   "rep": "https://www.youtube.com/watch?v=3oxcY2yzaiY",
+   "duration": 25.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=uqcLDQxX7rg"
+   ],
+   "titles": [
+    "Justice Department has copy of \"missing minute\" from Jeffrey Epstein jail video, source says"
+   ],
+   "types": [
+    "jail"
+   ],
+   "rep": "https://www.youtube.com/watch?v=uqcLDQxX7rg",
+   "duration": 262.0
+  },
+  {
+   "members": [
+    "https://www.youtube.com/watch?v=3OrBn_Jc9f0"
+   ],
+   "titles": [
+    "CBS News investigation finds inconsistencies with Jeffrey Epstein jail video"
+   ],
+   "types": [
+    "jail"
+   ],
+   "rep": "https://www.youtube.com/watch?v=3OrBn_Jc9f0",
+   "duration": 250.0
+  }
+ ],
+ "shared_links": []
+}

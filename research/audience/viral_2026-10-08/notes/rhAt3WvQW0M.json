@@ -1,0 +1,14 @@
+{
+  "id": "rhAt3WvQW0M",
+  "said_0_3s": "you're incapable of staying out of trouble just incapable of",
+  "speaker_0_3s": "judge",
+  "opening_kind": "outburst/reaction",
+  "stake_in_first_sentence": "A judge says the defendant is incapable of staying out of trouble; no offense is named in the first 3 s",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "You're incapable of",
+  "text_overlay_style": "captions only",
+  "first_frame": "Split screen. Top: judge in a purple suit and dark tie seated at a bench, looking to his left, stern. Bottom: man in a gray t-shirt standing in a courtroom, looking up toward the bench.",
+  "visual_motion_0_3s": "No cut or zoom; judge and defendant hold position across the frames. Caption changes: 'You're incapable of' (0.3 s), 'out of trouble,' (1.5 s), 'just incapable of' (3.0 s).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, falls to about 0.09 by 25%, near 0 after"
+}

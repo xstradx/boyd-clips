@@ -1,0 +1,116 @@
+# Robbery Short: final title and cover
+
+State: Candidate. **2026-10-08 update: local candidates A, C1, C2, C3 (real frame) and B (AI + grain) wait for Nathan's pick; see "Real-face redo" and "In-between candidates" below.** The original AI cover has one QC flag on the defendant's face (see "What was generated"). The cover has been generated. Nathan has not reviewed it yet (`boyd thumbs --reviewed` was not run). Nothing has been uploaded, scheduled or committed.
+
+Short: `out/review/2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc/short.mp4` (30.47 s)
+Cover: `out/team-2026-10-07/covers-final/robbery-cover.png` (1080x1920), with a phone preview at `robbery-cover-phone.png` (540x960). The pipeline copy is `<review dir>/short_cover.jpg`.
+
+## Final
+
+- **Title (59 chars):** Man Who Robbed Someone Working Two Jobs: "I Have No Excuse"
+- **Cover text:** POINTING GUNS IN PEOPLE'S FACES? (white POINTING GUNS IN, red PEOPLE'S FACES?)
+- **Cover frame:** Short 3.58 s, which is hearing 7859.85 s (source video 31.85 s). Boyd is mid-question ("why are you TAKING money from somebody who's working two jobs") with her index finger raised at him and her mouth open. He stands in the orange jumpsuit with his mask under his chin, looking toward her. The defendant is on top and Boyd is on the bottom, both taken from that same real source frame. The expression search was turned off, so neither face was pulled from a different line.
+
+## Why
+
+- **Cover (stranger test, no title):** a man in an orange jail jumpsuit, a judge jabbing a finger at him, and "POINTING GUNS IN PEOPLE'S FACES?" A cold viewer can say who is involved (a jailed defendant and a judge) and what situation they are in (he is accused of armed threats, and she is confronting him). What he says back and what happens to him are left for the Short. The words are Boyd's opening line in the Short (0.0-1.5 s, hearing 7847.65-7849.75), the line that passed the Short's opening stranger test.
+- **Why this frame and not the hook frame:** at the hook (Short 0.0-1.5 s) Boyd is speaking but her hands are down, and her face is calm. At 3.3-3.6 s she raises the finger, which is the revealing gesture that makes "who is confronting whom" readable at feed size. It is the same interrogation, about 10 seconds later in the hearing, with no other speaker between. I am not pairing her face with words she never said near it: the cover words are her question to him in this exchange, and the title is not claimed as a caption of this exact frame.
+- **Title ("their words" bet, now possible because the repaired cut includes his reply):**
+  - "I have no excuse": his reply, Short 2.23-3.12 s (hearing 7852.95-7853.65). I checked the audio myself. faster-whisper large-v3 heard "I have no excuse." four times (two clip windows, beam 1 and 5, probability 0.55-0.67). A spectrogram check shows one vowel after the "ks", then a single final "s" at 25.98-26.06 s and silence, with no second "-es" syllable. So the title says "Excuse", singular. **The burnt caption in the Short says "I HAVE NO EXCUSES" (plural). The audio does not support the plural, so that is a caption defect for whoever owns the Short. I did not touch it.**
+  - "Someone working two jobs": Boyd, Short 3.12-6.04 s: "why are you taking money from somebody who's working two jobs to support themselves?"
+  - "Robbed": she asks why he points guns in people's faces and takes their money, and the Short ends on "the court is going to sentence you to 22 years in the prison" (27.2-30.9 s). This is a conviction on the record (guilty pleas per titles-and-covers.md), so stating the robbery is allowed under SAFETY_RULES R1. "Woman" is not used because no "her" survives in this cut (R6).
+- **Title and cover together:** the cover holds the accusation and the judge's challenge. The title adds who got hurt (someone working two jobs) and his answer, which sounds wrong next to it. Both lead with the person. The 22 years stays as the payoff, and nothing hints at a reaction-driven sentence (it was the negotiated cap).
+- **Avoided:** the old "KILLING HER" frame and wording. "You could end up killing her" is not in this cut, and nothing on the cover or in the title suggests a death. No names appear and there is no profanity.
+
+## Credible alternatives
+
+- **Frame:** the hook moment, Short 0.4-1.4 s (hearing about 7848.2-7849.4). Boyd is mid-word looking at him. It is the exact line the cover prints, but there is no gesture, and her face is calmer. That makes it weaker at feed size.
+- **Title:** Man Who Pointed Guns in People's Faces: "I Have No Excuse" (58 chars). Every word in it is spoken. It is weaker because it repeats the cover and drops the victim stake.
+- **Title (fact bet, older recommendation):** Man Robbed a Woman Working Two Jobs at Gunpoint - Gets 22 Years. This was written for the older cut. "A Woman" is no longer audible in the repaired cut, and it gives away the payoff.
+
+## What was generated
+
+- **Count:** 2 images (2 model calls, codex_cli:gpt-6-astra), which is the authorized limit of 2. The pipeline kept the second image. The first is still at `C:\Users\natha\.codex\generated_images\01a11a4c-26b7-78f1-b642-a51b9c545b7b\exec-ca889525-cea7-49ae-813a-5def8c65e542.png`. It looks nearly the same and has the same issue.
+- **QC passed:** text present, inside the frame, size and readability (OCR read "POINTING GUNS IN / PEOPLE'S FACES?" at 336 px), Boyd's identity (SFace 0.73, and +0.26 over the style reference, so she is the hearing's Boyd), defendant on top, text clear of faces.
+- **QC failed:** `identity_defendant` (SFace 0.62, pass mark 0.70) and `faces_natural` (the judge called him "likely a lookalike: noticeably older, longer and fuller face, pronounced moustache").
+
+## My inspection (full size, 540x960 phone, 180x320 feed)
+
+- **Defendant:** I compared him with real crops at source 24.5, 31.85, 40 and 60 s. These match: gold-and-clear rectangular glasses, mask hanging under his chin, short hair, thin moustache line, orange jumpsuit, and the clock and EXIT sign behind him. The rebuilt face reads somewhat older and longer than the real young, slim-faced man. The source face is only about 45x60 px, so the model had to invent the fine detail. I agree with the QC: it is a plausible likeness, not a certified one. **Nathan should look at his face first.** If it reads as a different person to him, the fix is one remake (new authorization needed) or a cover from a real frame without AI rebuilding.
+- **Boyd:** the dark blue frame glasses, auburn bob, hoop earring, gold dragonfly brooch, raised index finger, open mouth, robe and red roses behind her all match the source frame. She does nothing on the cover that she did not do in court.
+- **Legibility:** the text reads clearly at phone size and feed size and does not cover either face. The red circle around him is the house default (`cover_circle: true`).
+
+## Files changed
+
+- **Manifest:** `manifest.json` in the review dir. I set `packaging.short_title`, `packaging.short_cover_text`, `outputs.short.title` and bound the cover pending record, and `boyd thumbs --approve` then recorded the generated cover. Backup of the original: `backups/covers-20261008/robbery-manifest.json`.
+- **Pending package:** I made `thumbs/PENDING.json` with `cover_gen.prepare` (no spend), using the scratch script `prep_robbery_cover.py` (a copy of the mother script). It used frame 7859.9, a 0.1 s window with 3 samples, the expression search off and the defendant face hint [935, 85, 55, 65].
+- **Side effect:** `boyd thumbs --approve` refreshed the local review copy at `OneDrive\Desktop\BOYD TODAY\2022-08-16_ZoWTH78M-RE_7327_short_only_repair_7ed5eb83cc`. This is a local folder, not an upload.
+
+## Problems / open
+
+- **Code defect found, not fixed here:** `render.detect_tile_crops` (used by `thumbnail.prepare_packaging_frames`) gets this 3-tile Zoom grid wrong. It paired the jail-camera inmate tile ("187th Beltran", crop 612:338:334:368) with the courtroom, so `prepare` rejected every frame ("No open-eye, forward-facing Boyd frame"). Left uncorrected, it would have built the cover from the wrong person. In the scratch script I overrode it with the tiles the Short itself rendered (short_tiles.py, `short_render_result.json`): Boyd `crop=612:338:18:12`, courtroom `crop=620:338:644:12`. The cover path should pick tiles by role, the way short_tiles.py does.
+- **Caption defect:** the Short's caption reads "I HAVE NO EXCUSES", but the audio says "excuse" (see above).
+- **Review still needed:** after Nathan's full-size and phone look, record it with `boyd thumbs --manifest ... --reviewed`.
+
+## Real-face redo (2026-10-08, no generation, no spend)
+
+Nathan's direction: "just make it look realistic with some grain same way we do with the long form thumbnails to make them look real but better". The AI cover's defendant read older and longer than the real young, slim man.
+
+- **A (recommended), `robbery-cover-A-real.png`** (phone `robbery-cover-A-real-phone.png`): built from the real source frame at source 31.833 s (hearing 7859.83, Short about 3.57 s), the same pointing moment. Both people come from that one frame. I looked at a burst of 54 frames (source 31.0-32.8 s). The defendant barely moves and the sharpness is the same across the burst, so I used the frame nearest the chosen moment. That frame also had Boyd's sharpest face (Laplacian 250 against 166-233). Upscaling: his face is about 43x60 px, enlarged 5.2x; Boyd is enlarged 3.55x. Each is 50% lanczos and 50% realesr-general-x4v3 (local, BSD-3), followed by a mild unsharp mask. ESRGAN alone smeared his eyes, and 4xNomosWebPhoto invented eyelid and moustache detail, so I rejected both. Then I applied `tools/realify.py` level 1 grain to the photo only. The type and red circle go on after the grain so they stay crisp. The layout matches the current cover: defendant on top with the red circle on him, then "POINTING GUNS IN" in white and "PEOPLE'S FACES?" in red (TTT Headline, condensed 0.86, black outline and shadow), then Boyd at the bottom.
+- **B, `robbery-cover-B-ai-grain.png`** (phone `robbery-cover-B-ai-grain-phone.png`): the existing AI cover with realify level 1 only. The face is still the AI's, so it is still wrong.
+- **Side by side:** `robbery-AB.png`. The build script and source frame are in `robbery-build/`.
+
+**Face scores (SFace cosine, defendant):**
+
+| Cover | Project QC vs identity crop | Real frame 24.5 s | 40 s | 60 s |
+|---|---|---|---|---|
+| A real | **0.92** (pass) | **0.73** | **0.76** | **0.79** |
+| B AI + grain | 0.64 (fail) | 0.45 | 0.47 | 0.54 |
+| Original AI | 0.62 (fail) | 0.42 | 0.44 | 0.50 |
+
+The project QC compares against a crop of A's own source frame, so A's 0.92 is high by construction. The 24.5, 40 and 60 s frames are independent real frames, and they are the fairer test.
+
+**Project QC (`cover_gen.quality_checks`):** A passes every gate at full size and at 540x960. OCR reads "POINTING GUNS IN / PEOPLE'S FACES?" at 336 px, the text block is 5.6% of the height (minimum 5%), and Boyd's SFace score is 0.75. B fails `identity_defendant`, and grain over its baked-in text also makes `text_present` fail, although OCR still reads 100%.
+
+**My inspection (full size and phone):** In A he is clearly the real young, slim man: the gold-and-clear rectangular glasses, the mask under his chin, the thin moustache, the wire across the wall, the EXIT sign and the clock. His face is softer than in the AI cover, because there are only about 45 px of real detail. With the light grain it reads as a real zoomed courtroom still, not a smear. Boyd is recognisable with her raised finger, open mouth, glasses, hoop earring and dragonfly brooch. In A the finger sits in front of her chin as it does in the source, so it is less "jabbing at him" than the AI's version. The text is crisp and reads at phone size. Trade-off: A is softer but true to life. B is sharper but shows a different-looking man.
+
+**Not done (waiting for Nathan's pick):** I did not touch the manifest cover, `short_cover.jpg` or the BOYD TODAY copy. After he picks, bind the chosen file and run `boyd thumbs --manifest ... --reviewed`.
+
+## In-between candidates C1-C3 (2026-10-08, after Nathan: "i would said somewhere in between a and b")
+
+All three use the same real frame, layout and text as A. Each has realify level 1 grain on the photo only, and Boyd gets a light extra unsharp (radius 1.5, 30%). Build script: `robbery-build/build_c.py`.
+
+- **C1, `robbery-cover-C1.png`:** lanczos plus 35% 4xNomosWebPhoto_RealPLKSR, with a stronger unsharp on the eye and glasses band only (found from YuNet eye landmarks, feathered).
+- **C2, `robbery-cover-C2.png`:** lanczos plus 45% Nomos, with no extra eye pass.
+- **C3, `robbery-cover-C3.png`:** A's face plus 30% of B's high-frequency detail. B's face was warped onto A's 5 face landmarks with a similarity transform, so his face shape stays A's. Only the texture is borrowed.
+- Phone versions are `-phone.png`. The side by side is `robbery-ABC.png` (A | C1 | C2 | C3 | B).
+
+**Defendant face scores vs independent real frames (SFace; drop below 0.70, or below 0.72 for C3):**
+
+| Cover | 24.5 s | 40 s | 60 s | Project QC |
+|---|---|---|---|---|
+| A | 0.734 | 0.762 | 0.792 | pass (0.92) |
+| C1 | 0.709 | 0.752 | 0.761 | pass (0.92) |
+| C2 | 0.720 | 0.748 | 0.757 | pass (0.92) |
+| C3 | 0.723 | 0.785 | 0.813 | pass (0.88) |
+| B | 0.446 | 0.471 | 0.541 | fail (0.64) |
+
+**Dropped variants** (moved to the session scratchpad, not kept):
+- 60% Nomos: 0.674 / 0.689 / 0.727.
+- 45% Nomos with the eye pass: 0.689 at 24.5 s.
+- 20% B-detail with the eye pass: 0.689.
+- A face-only local-contrast ("clarity") pass: 0.637-0.672 on Nomos 45% and 0.672 on C3.
+
+So pushing sharpness further moves him away from the real man.
+
+**Face restoration (GFPGAN/CodeFormer):** none is installed. The pip list and a model-file search of C:/Users/natha and D:/ both found nothing. The project's model licence notes (scratchpad `head_export/assets/models/LICENCES.md`) also list both as non-commercial and "DO NOT USE on this channel". I skipped this option and downloaded nothing.
+
+**Licence note:** C1 and C2 use 4xNomosWebPhoto_RealPLKSR, which is CC BY 4.0. It needs the credit "4xNomosWebPhoto_RealPLKSR by Philip Hofmann (CC BY 4.0)" wherever credits go. A and C3 use only realesr-general-x4v3 (BSD-3).
+
+**My inspection:**
+- C1-C3 are only slightly crisper than A. C3 has the most defined glasses, brows and moustache, and it scores best. C1 has the crispest glasses edges.
+- None reaches B's look. Most of B's "clean" look is detail the model invented: eyelids, skin texture and a sharper jaw. That invented detail is exactly what made him a different man. The real frame only has about 45 px of face.
+- My pick among the in-betweens is **C3**: it is closest to "between A and B" and has the best identity score.
+- Text and the circle are crisp in all of them. Every C passes every project QC gate.
+
+**Not done:** no manifest binding. Nathan picks first.

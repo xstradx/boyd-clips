@@ -1,0 +1,876 @@
+{
+ "case": "QfKjHJ1A4KM:8182",
+ "source": "work/QfKjHJ1A4KM/QfKjHJ1A4KM_8182_8158.00-9318.00.mp4",
+ "offset": 8158.0,
+ "speakers_words": "out/review/2025-10-06_QfKjHJ1A4KM_8182_short_only/speakers_words.json",
+ "tiles": {
+  "boyd": [
+   712,
+   189,
+   560,
+   315
+  ],
+  "defendant": [
+   8,
+   188,
+   560,
+   315
+  ]
+ },
+ "face_priors": {
+  "boyd": [
+   1078.6,
+   596.2,
+   422.4
+  ],
+  "defendant": [
+   696.3,
+   211.9,
+   283.2
+  ]
+ },
+ "face_x_limits": {
+  "defendant": [
+   0.0,
+   1141.1
+  ]
+ },
+ "speakers_words_range": [
+  8182.41,
+  9293.12
+ ],
+ "trim_edge_db": -50.0,
+ "span": [
+  8179.0,
+  9298.0
+ ],
+ "story": [
+  [
+   8882.2,
+   8890.5,
+   "hook",
+   "Boyd tells a 64-year-old man he is up here fighting, and says the report never even says the other man hit him back."
+  ],
+  [
+   8546.4,
+   8580,
+   "stakes",
+   "Boyd finds the evidence sufficient and defers a finding of guilt. She asks what his issues were that day. He says all he wanted to do was vote, and she tells him she teaches campaign and election law."
+  ],
+  [
+   8580,
+   8682,
+   "build",
+   "Boyd explains the polling-place rule on campaign gear. She says his wife even tried to stop him. He calls the report all incorrect, and she offers him a jury trial."
+  ],
+  [
+   8682.8,
+   8730,
+   "build",
+   "He gives his version: a 45-minute line, he took the hat off, and the same man had harassed him before and would not let him walk away."
+  ],
+  [
+   8735,
+   8836,
+   "build",
+   "Boyd reads the police report: he put the hat back on, refused to comply, and struck the worker on the chest and face several times with his fist."
+  ],
+  [
+   8836,
+   8920,
+   "climax",
+   "Boyd asks his age. She tells him the worker never hit back and that it appears he has anger issues. He says he walked away twice."
+  ],
+  [
+   8945,
+   9095,
+   "build",
+   "Boyd reads back the confession he signed. He asks about the worker punching first and says it is on video, then turns down a second jury-trial offer. His lawyer calls it a miscommunication."
+  ],
+  [
+   9095,
+   9124,
+   "resolution",
+   "Boyd follows the plea: a $500 fine, two years of deferred adjudication, community service and a hostility management course."
+  ],
+  [
+   9155.5,
+   9292.0,
+   "resolution",
+   "He still calls it self-defense. Boyd says tempers run high but her job is to follow the law. He brings up other states, she answers 'Well, this is Texas', and he grins as he is dismissed."
+  ]
+ ],
+ "edit": [
+  8548.7,
+  9292.32
+ ],
+ "edit_why": "The story starts when Boyd accepts the evidence and asks what happened; the admonishments and waivers before that are paperwork. It ends on his grin and the thank-you, before he walks off.",
+ "cuts": [
+  [
+   8618.3,
+   8630.36,
+   "Hand trim 2026-10-04 from watch-back round 2 (REVISE): staffing explanation; 'it says you were walking in' -> 'they told you you needed to remove your hat'"
+  ],
+  [
+   8638.25,
+   8663.0,
+   "Hand trim 2026-10-04 from watch-back round 2 (REVISE): repeated hat rule (merged with the earlier T-shirt/hundred-yard cut); one 'that's the law', then 'you can't start hitting somebody'"
+  ],
+  [
+   8740.5,
+   8764.5,
+   "The report's opening restates the worker's duties and the hat rule again. Boyd's 'let me tell you what it says in here' now leads into the instruction to take the hat off, then compliance, the hat back on, the refusal and the punch."
+  ],
+  [
+   8783.0,
+   8793.2,
+   "Hand trim 2026-10-04 from watch-back round 2 (REVISE): report repeats that he was still within the premises; reaches the second warning and refusal sooner"
+  ],
+  [
+   8804.3,
+   8809.4,
+   "Hand trim 2026-10-04 from watch-back round 2 (REVISE): 5 s of dead air on the report page before the assault allegation"
+  ],
+  [
+   8843.5,
+   8874.0,
+   "The complain-to-your-legislator speech is a fourth pass at the rule and drops the tension just before the climax. It keeps 'you can't do something, you can't do it ... you need to follow the rules', then 'How old are you?'"
+  ],
+  [
+   9021.6,
+   9044.1,
+   "Hand trim 2026-10-04 from watch-back round 2 (REVISE): lawyer's hesitant preamble; keeps his mitigation (told to remove it while voting, thought he could put it back on at the doors)"
+  ],
+  [
+   9061.5,
+   9092.5,
+   "The lawyer's second half restates the misunderstanding, the wait and the exit. It keeps his point that his client thought he could put the hat back on at the doors and that this still broke the law, then goes to Boyd's 'my viewpoint is the stipulations' and the sentence."
+  ],
+  [
+   9124.0,
+   9155.5,
+   "Reporting, drug tests, field visits and the complainant's name are probation paperwork after the sentence has landed. The cut goes straight to 'anything else you need', which draws out his self-defense line."
+  ],
+  [
+   9182.6,
+   9248.7,
+   "Hand trim 2026-10-04 from watch-back round 2 (REVISE): general examples about explaining rules (merged with the earlier campaign-line cut); 'tempers run high, right?' -> 'My job is just to follow the law.'"
+  ],
+  [
+   9265.0,
+   9288.0,
+   "The appeal-rights certification is paperwork on a subject the video never explains. Cutting it lets 'this is Texas' run straight into his dismissal and grin."
+  ]
+ ],
+ "cold_open": [
+  8882.06,
+  8890.52
+ ],
+ "cold_open_why": "'You're 64 and you're up here fighting... he never even hit you back' makes a stranger ask what this man did and what the judge will do with him.",
+ "react": [
+  [
+   8813.4,
+   8836.0,
+   "Hold his stone face while the report says he struck the worker with his fist, so the proof lands on him."
+  ],
+  [
+   8903.0,
+   8920.0,
+   "His face right after 'anger issues', then his denial that he walked away twice."
+  ],
+  [
+   9160.4,
+   9174.0,
+   "After the sentence he presses a hand to his chest and calls it self-defense."
+  ],
+  [
+   9288.2,
+   9292.0,
+   "The payoff: he breaks into a wide grin as he is dismissed to probation."
+  ]
+ ],
+ "two_shots": [
+  [
+   8879.5,
+   8890.92,
+   "Hook: both faces for the cold open."
+  ],
+  [
+   8995.0,
+   9012.0,
+   "Boyd offers a self-defense jury trial while he says it is on video and he cannot afford to fight it."
+  ],
+  [
+   9253.5,
+   9265.0,
+   "His Georgia and South Carolina line against Boyd's flat 'Well, this is Texas'."
+  ]
+ ],
+ "pushes": [
+  [
+   8700.0,
+   8725.0,
+   "Lean in as he argues the worker harassed him and would not let him walk away. This is his side at its strongest."
+  ],
+  [
+   8887.0,
+   8903.0,
+   "A slow push on Boyd as she builds to 'you do have anger issues', the climax."
+  ]
+ ],
+ "punches": [
+  [
+   8575.0,
+   8578.0,
+   "'I teach campaign and election law': he picked the wrong judge to argue the rule with."
+  ],
+  [
+   8904.0,
+   8906.5,
+   "His look the instant he hears 'anger issues'."
+  ],
+  [
+   9288.3,
+   9290.5,
+   "Snap in on the grin, the image that ends the story."
+  ]
+ ],
+ "replays": [],
+ "defendant_leaves": 9293.0,
+ "pages": [
+  {
+   "on": 8779.0,
+   "off": 8804.6,
+   "spans": [
+    [
+     8779.0,
+     8783.0
+    ],
+    [
+     8793.2,
+     8804.1
+    ]
+   ],
+   "title": "POLICE REPORT",
+   "subtitle": "As read by the Court",
+   "why": "Shows the part of the report that matters (the hat back on inside the building, the second warning, the refusal) so the viewer follows the build. The punch line then lands on his face."
+  },
+  {
+   "on": 8963.0,
+   "off": 8990.5,
+   "spans": [
+    [
+     8964.0,
+     8990.0
+    ]
+   ],
+   "title": "JUDICIAL CONFESSION",
+   "subtitle": "As read by the Court",
+   "why": "His own signed confession, read back to him. It is what his self-defense claim runs into."
+  }
+ ],
+ "overlays": [
+  {
+   "kind": "tag",
+   "at": null,
+   "dur": 3.4,
+   "payload": [
+    "boyd",
+    "JUDGE STEPHANIE BOYD",
+    "187TH DISTRICT COURT"
+   ],
+   "why": "who is judging (standard)"
+  },
+  {
+   "kind": "tag",
+   "at": null,
+   "dur": 3.0,
+   "payload": [
+    "defendant",
+    "THE DEFENDANT",
+    "ASSAULT AT A POLLING PLACE"
+   ],
+   "why": "who is on trial and for what"
+  },
+  {
+   "kind": "brackets",
+   "at": 8823.0,
+   "dur": 4.5,
+   "payload": [
+    "defendant",
+    "STRUCK WITH HIS FIST"
+   ],
+   "said_at": 8826.0,
+   "why": "Marks the act, from the report he stipulated was true, on his still face.",
+   "support": [
+    "fist",
+    "struck"
+   ]
+  },
+  {
+   "kind": "brackets",
+   "at": 9163.0,
+   "dur": 4.0,
+   "payload": [
+    "defendant",
+    "MY SELF-DEFENSE"
+   ],
+   "said_at": 9164.0,
+   "why": "Marks his claim, which contradicts the confession he signed.",
+   "support": [
+    "defense",
+    "self"
+   ]
+  },
+  {
+   "kind": "popup",
+   "at": 8559.5,
+   "dur": 4.5,
+   "payload": [
+    "DEFERRED ADJUDICATION",
+    "The court holds off on a guilty",
+    "finding while probation runs"
+   ],
+   "said_at": 8553.0,
+   "why": "Explains the deal he applied for as the hearing opens, without saying whether Boyd will grant it.",
+   "support": [
+    "adjudication",
+    "deferr"
+   ]
+  }
+ ],
+ "caption_fixes": [
+  [
+   8546.375,
+   8548.735,
+   "[inaudible] of review and states exhibits having attachments"
+  ],
+  [
+   8566.775,
+   8570.715,
+   "yes well I couldn't believe it was happening because all"
+  ],
+  [
+   8604.295,
+   8609.595,
+   "i'm explaining my situation it doesn't seem that"
+  ],
+  [
+   8673.595,
+   8678.235,
+   "ma'am that's all incorrect do you want to"
+  ],
+  [
+   8703.675,
+   8706.515,
+   "that already harassed me in 2 other previous"
+  ],
+  [
+   8711.675,
+   8713.855,
+   "walked away from them twice 2 other times"
+  ],
+  [
+   8796.895,
+   8801.015,
+   "on the premises the male then explained"
+  ],
+  [
+   8802.615,
+   8804.06,
+   "and refused to comply"
+  ],
+  [
+   8874.295,
+   8876.275,
+   "The area while i'm voting but"
+  ],
+  [
+   8934.675,
+   8938.215,
+   "within that 100 line you are not allowed"
+  ],
+  [
+   8971.675,
+   8974.575,
+   "knowingly in Bexar county texas on or about the"
+  ],
+  [
+   8995.655,
+   8999.235,
+   "you're saying this is true you've stipulated to"
+  ],
+  [
+   9007.655,
+   9011.76,
+   "to continue or of course i will defend myself all right does he [inaudible]"
+  ],
+  [
+   9101.575,
+   9106.755,
+   "2 years deferred adjudication 200 hours of"
+  ],
+  [
+   9160.415,
+   9162.275,
+   "No, I would like to say that"
+  ],
+  [
+   9253.515,
+   9255.895,
+   "It always happened in Georgia and"
+  ],
+  [
+   9258.735,
+   9261.36,
+   "And the people still got the ballot and went on their way."
+  ]
+ ],
+ "names_masked": {
+  "Jesse": "[his name]",
+  "Lutzenberger": "",
+  "Luxenberger": "",
+  "jesse": "[his name]",
+  "lutzenberger": "",
+  "John": "[his lawyer]",
+  "Whalen": "",
+  "Mario": "[the complainant]",
+  "Montemayor": "",
+  "mario": "[the complainant]",
+  "mati(?)": "",
+  "maura(?)": "",
+  "Abrams": "[the probation officer]"
+ },
+ "word_fixes": {
+  "mail": "male",
+  "billing": "building",
+  "bear": "Bexar",
+  "phil": "field",
+  "wasted": "[inaudible]"
+ },
+ "word_fixes_why": {
+  "mail": "The police report says 'the male', and the captions mishear it during the report reading.",
+  "billing(?)": "The report says he was 'still inside the building'.",
+  "bear": "The confession says 'in Bexar County, Texas'.",
+  "phil(?)": "The condition is 'field visits'.",
+  "wasted(?)": "The case file says this audio is unclear and must never be quoted."
+ },
+ "context_prompt": "Judge Stephanie Boyd, 187th District Court, Bexar County, Texas. Probation, plea bargain, no contest, sentencing, jury trial, deferred adjudication. Assault, misdemeanor. Probation officer, community service, restitution, employment, random UAs, field visits, no contact. Custody, jail, deputy.",
+ "intro": {
+  "date": "OCTOBER 6, 2025",
+  "name": "Jesse Lutzenberger",
+  "name_verified": true,
+  "age": 64,
+  "vo_script": "Jesse Lutzenberger is sixty-four. He went to vote, and a worker at the polls told him to take off his campaign hat. The police report says he struck that worker with his fist. Today he pleads no contest to assault, punishable by up to a year in jail. Yet he calls the report all incorrect.",
+  "scenes": [
+   {
+    "kind": "live",
+    "at": "",
+    "why": "Puts the 64-year-old voter at the podium before the judge."
+   },
+   {
+    "kind": "freeze",
+    "at": "went",
+    "why": "Freezes on his face as his name and age type on."
+   },
+   {
+    "kind": "replay",
+    "at": "struck",
+    "why": "His stone face as the report says he struck the worker shows more than a paper would.",
+    "a": 8819.0,
+    "b": 8825.0,
+    "tile": "defendant"
+   },
+   {
+    "kind": "desk",
+    "at": "Today",
+    "why": "The case file circles the maximum he faces as the plea is stated."
+   },
+   {
+    "kind": "card",
+    "at": "Yet",
+    "why": "Ends on the contradiction the hearing tests: no contest, yet he says the report is wrong."
+   }
+  ],
+  "beats": {
+   "freeze": "went",
+   "desk": "Today",
+   "card": "Yet"
+  },
+  "file_lines": [
+   [
+    null,
+    "DEFENDANT AGE: 64"
+   ],
+   [
+    null,
+    "ASSAULT BODILY INJURY - CLASS A"
+   ],
+   [
+    null,
+    "PLEA: NO CONTEST"
+   ],
+   [
+    null,
+    "STATE RECOMMENDS: $500 FINE, DEFERRED"
+   ],
+   [
+    "rng",
+    "RANGE: UP TO 1 YEAR JAIL, $4,000 FINE"
+   ]
+  ],
+  "circle": "rng",
+  "paper_title": "",
+  "paper_lines": [],
+  "note": "",
+  "card": [
+   "HE SAYS THE POLICE REPORT IS",
+   "ALL INCORRECT",
+   "HE PLEADS NO CONTEST ANYWAY"
+  ],
+  "bg_span": [
+   8220.0,
+   8260.0
+  ],
+  "still_def": 8821.0,
+  "still_boyd": 8905.0,
+  "sources": {
+   "You're 64": "8880.0-8885.0",
+   "all I wanted to do was go vote": "8563.0-8572.0",
+   "as part of his duties he is supposed to advise voters; campaign material which was your hat; refrain from wearing the hat": "8740.0-8770.5",
+   "struck him on the chest and facial area several times with your fist": "8813.4-8829.1",
+   "how do you plead ... no contest": "8437.7-8442.4",
+   "less included offense of assault bodily injury as a Class A misdemeanor": "8276.0-8282.4",
+   "up to one year in the Bexar County Jail, $4,000 fine": "8282.4-8288.0",
+   "$500 fine and the state recommends deferred adjudication": "8381.7-8390.3",
+   "your wife even tried to stop you ... that's all incorrect": "8668.0-8682.0",
+   "date": "stream date"
+  },
+  "name_record": {
+   "name": "Jesse Lutzenberger",
+   "age": 64,
+   "source": "Bexar County jail search (SO 247980): the name read on the record, age 64 on 2025-10-06",
+   "heard": "Jesse Lutzenberger",
+   "age_heard": null
+  },
+  "sources_checked": [
+   {
+    "fact": "You're 64",
+    "window": [
+     8880.0,
+     8885.0
+    ],
+    "ok": true,
+    "shared_terms": [
+     "64",
+     "you're"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "all I wanted to do was go vote",
+    "window": [
+     8563.0,
+     8572.0
+    ],
+    "ok": true,
+    "shared_terms": [
+     "vote",
+     "want"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "as part of his duties he is supposed to advise voters; campaign material which was your hat; refrain from wearing the hat",
+    "window": [
+     8740.0,
+     8770.5
+    ],
+    "ok": true,
+    "shared_terms": [
+     "advise",
+     "campaign",
+     "duti",
+     "hat",
+     "material",
+     "part",
+     "refrain",
+     "suppos",
+     "voter",
+     "wear"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "struck him on the chest and facial area several times with your fist",
+    "window": [
+     8813.4,
+     8829.1
+    ],
+    "ok": true,
+    "shared_terms": [
+     "area",
+     "chest",
+     "facial",
+     "fist",
+     "several",
+     "struck",
+     "time"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "how do you plead ... no contest",
+    "window": [
+     8437.7,
+     8442.4
+    ],
+    "ok": true,
+    "shared_terms": [
+     "contest",
+     "plead"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "less included offense of assault bodily injury as a Class A misdemeanor",
+    "window": [
+     8276.0,
+     8282.4
+    ],
+    "ok": true,
+    "shared_terms": [
+     "assault",
+     "bodily",
+     "clas",
+     "includ",
+     "injury",
+     "less",
+     "misdemeanor"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "up to one year in the Bexar County Jail, $4,000 fine",
+    "window": [
+     8282.4,
+     8288.0
+    ],
+    "ok": true,
+    "shared_terms": [
+     "1",
+     "4000",
+     "bexar",
+     "county",
+     "fine",
+     "jail",
+     "year"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "$500 fine and the state recommends deferred adjudication",
+    "window": [
+     8381.7,
+     8390.3
+    ],
+    "ok": true,
+    "shared_terms": [
+     "500",
+     "adjudication",
+     "deferr",
+     "fine",
+     "recommend",
+     "state"
+    ],
+    "problem": ""
+   },
+   {
+    "fact": "your wife even tried to stop you ... that's all incorrect",
+    "window": [
+     8668.0,
+     8682.0
+    ],
+    "ok": true,
+    "shared_terms": [
+     "incorrect",
+     "stop",
+     "that",
+     "tried",
+     "wife"
+    ],
+    "problem": ""
+   }
+  ]
+ },
+ "editor_notes": "Drag at 8638-8666: cut 8641-8663 (T-shirt example, hundred-yard line), keeping 'always been the law', 'you can't start hitting somebody', his wife and 'all incorrect'. Drag in the report at 8733-8813: cut 8740.5-8764.5 (duties and hat rule restated), so 'let me tell you what it says in here' leads into the instruction, compliance, hat back on and refusal. The police report page now covers only 8779-8804.1 and shows the hat going back on, the second warning and the refusal. That also fixes the check that the 8772.8-8804.1 page was too tall, because this 25 s span rendered at a legal height before. The compliance line plays on captions. Drag at 8844-8880: cut 8843.5-8874 (complain to your legislator), keeping 'you need to follow the rules' into 'How old are you?'. Drag at 9062-9095: cut 9061.5-9092.5, keeping the lawyer's 'double doors' point and his admission that it still broke the law, then Boyd's 'my viewpoint is the stipulations' and the sentence. Ending: removed the dismissal replay; the video now ends on 'this is Texas', the grin with its punch-in, and the thank-you at 9292. Everything else is unchanged.",
+ "watch_revision": {
+  "watch": "C:\\Users\\natha\\Projects\\boyd-clips\\out\\review\\2025-10-06_QfKjHJ1A4KM_8182_house\\_watch\\WATCH.json",
+  "verdict": "revise",
+  "notes_in": 5
+ },
+ "caption_fixes_why": [
+  {
+   "a": 8546.375,
+   "b": 8548.735,
+   "line": "L001",
+   "heard": "Out of review and states exhibits having attachments",
+   "kind": "unintelligible",
+   "why": "'Out' scored 0.02 and medium.en heard 'How to'. Neither pass or the context settles the first word, so it is marked rather than guessed.",
+   "evidence": ""
+  },
+  {
+   "a": 8566.775,
+   "b": 8570.715,
+   "line": "L010",
+   "heard": "yes well my family was happy because all",
+   "kind": "misheard",
+   "why": "The case file says this line (8568) is 'I couldn't believe it was happening', not 'my family/penalty was happy'.",
+   "evidence": ""
+  },
+  {
+   "a": 8604.295,
+   "b": 8609.595,
+   "line": "L026",
+   "heard": "i'm explaining my situations that doesn't seem that",
+   "kind": "misheard",
+   "why": "medium.en heard 'situation. It doesn't'. 'situations that doesn't' was a split of the same sounds.",
+   "evidence": ""
+  },
+  {
+   "a": 8673.595,
+   "b": 8678.235,
+   "line": "L043",
+   "heard": "man that's all incorrect do you want to",
+   "kind": "misheard",
+   "why": "The defendant is answering the judge ('that's all incorrect', 8676). 'ma'am' fits the sound; 'man' does not fit the speaker.",
+   "evidence": ""
+  },
+  {
+   "a": 8703.675,
+   "b": 8706.515,
+   "line": "L055",
+   "heard": "that already harassed me in two other previous",
+   "kind": "other",
+   "why": "Numbers as digits.",
+   "evidence": ""
+  },
+  {
+   "a": 8711.675,
+   "b": 8713.855,
+   "line": "L058",
+   "heard": "walked away from them twice two other times",
+   "kind": "other",
+   "why": "Numbers as digits.",
+   "evidence": ""
+  },
+  {
+   "a": 8796.895,
+   "b": 8801.015,
+   "line": "L082",
+   "heard": "on the premises the male that you explained",
+   "kind": "misheard",
+   "why": "Boyd is reading the report: 'the male then explained that he was on his way out'. 'that you explained' makes no sense there.",
+   "evidence": ""
+  },
+  {
+   "a": 8802.615,
+   "b": 8804.06,
+   "line": "L084",
+   "heard": "of the polling premises and refused to comply",
+   "kind": "hallucinated",
+   "why": "'of the polling premises' scored 0.00-0.02, and medium.en heard only 'his way out and refused'. The line is too short to hold those words.",
+   "evidence": ""
+  },
+  {
+   "a": 8874.295,
+   "b": 8876.275,
+   "line": "L094",
+   "heard": "The area why i'm voting but",
+   "kind": "misheard",
+   "why": "'why i'm voting' makes no sense. 'while I'm voting' fits both the sound and Boyd's explanation of the rule.",
+   "evidence": ""
+  },
+  {
+   "a": 8934.675,
+   "b": 8938.215,
+   "line": "L121",
+   "heard": "within that hundred line you are not allowed",
+   "kind": "other",
+   "why": "Numbers as digits.",
+   "evidence": ""
+  },
+  {
+   "a": 8971.675,
+   "b": 8974.575,
+   "line": "L133",
+   "heard": "knowingly in Bexar county texas honor about the",
+   "kind": "misheard",
+   "why": "This is standard confession wording, and medium.en heard 'on or about'.",
+   "evidence": ""
+  },
+  {
+   "a": 8995.655,
+   "b": 8999.235,
+   "line": "L141",
+   "heard": "you're staying this is true you've stipulated to",
+   "kind": "misheard",
+   "why": "'staying' is a mishearing of 'saying'.",
+   "evidence": ""
+  },
+  {
+   "a": 9007.655,
+   "b": 9011.76,
+   "line": "L147-L148",
+   "heard": "to continue or of course that would be kind of all right does he all right",
+   "kind": "misheard",
+   "why": "The case file has the verified quote 'or of course I will defend myself' (9005). The trailing words are unclear: medium.en heard 'does he have a great'.",
+   "evidence": ""
+  },
+  {
+   "a": 9101.575,
+   "b": 9106.755,
+   "line": "L167",
+   "heard": "two years deferred adjudication 200 hours of",
+   "kind": "other",
+   "why": "Numbers as digits. The case file confirms 200 hours of community service.",
+   "evidence": ""
+  },
+  {
+   "a": 9160.415,
+   "b": 9162.275,
+   "line": "L174",
+   "heard": "No, I was about to say that",
+   "kind": "misheard",
+   "why": "'was' was low confidence, and medium.en heard 'No, I would like to', which fits him going on to make a statement.",
+   "evidence": ""
+  },
+  {
+   "a": 9253.515,
+   "b": 9255.895,
+   "line": "L192-L193",
+   "heard": "Yes. It always happened in Georgia and",
+   "kind": "hallucinated",
+   "why": "'Yes.' scored 0.41, and medium.en heard 'It always' in that window, which is the start of the next line. 'Yes.' was never said.",
+   "evidence": ""
+  },
+  {
+   "a": 9258.735,
+   "b": 9261.36,
+   "line": "L195-L196",
+   "heard": "And the people still got to vote and went on a wave.",
+   "kind": "misheard",
+   "why": "The case file has 'the people still got the ballot and went on their way'. medium.en heard 'got the ball and went on a waste'.",
+   "evidence": ""
+  }
+ ],
+ "plan_check": {
+  "tool": "tools/house_plan.py",
+  "written": "2026-10-04 17:23",
+  "brain": "claude_cli claude-opus-5-5",
+  "blockers": [],
+  "placement_runs": 19,
+  "caption_lines": 199,
+  "planner_sha256": "a9893f19fc382c7923b414f41a95d9510a3d8179ef42280f5d0347fdffa5c844"
+ }
+}

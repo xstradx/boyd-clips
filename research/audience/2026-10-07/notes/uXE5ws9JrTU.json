@@ -1,0 +1,28 @@
+{
+  "id": "uXE5ws9JrTU",
+  "opening_0_3s": {
+    "said": "yeah because nobody buys a vehicle when the ignition is",
+    "speaker": "defendant",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen. Top: young man in a black t-shirt standing in court, older man in a tan suit at right, 'th Court' label and TTT logo. Bottom: judge at the bench looking at the defendant. Yellow/white bold captions with a red highlighted word: 'YEAH. BECAUSE NOBODY BUYS' (0.3 s), 'A VEHICLE' (1.5 s), 'WHEN THE IGNITION IS' (3 s). The captions sit over the judge's panel but the words are the defendant's answer.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "A young man is being asked about a vehicle and says nobody buys one when the ignition is missing; the premise (stolen car) is not stated yet.",
+    "tension_present": "implied - the answer hints the car was stolen, but the viewer does not yet know why he is in court"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 11.2,
+     "happening": "3-5 s: 'is missing why are you driving around stolen vehicles' - the judge's question, caption 'WHY ARE YOU DRIVING' on the judge's panel at 5 s.",
+     "likely_reason": "The question lands on the very phrase the viewer just heard at 0-3 s; the premise (stolen car) is stated as fact before the viewer knows the case, so the opening feels like mid-conversation.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 9.1,
+     "happening": "5-6 s: the judge looks down, no caption on screen; the transcript repeats 'driving' and 'driving around and stolen vehicles'.",
+     "likely_reason": "Judge looks down with no caption and a repeated word; a dead beat in the first 6 s with nothing new to watch.",
+     "confidence": "medium"},
+    {"second": 23, "loss_pct": 10.1,
+     "happening": "20-24 s: the transcript repeats 'because nobody buys a vehicle when the ignition is ... is missing the ignition', the same words as 0-3 s.",
+     "likely_reason": "The opening line plays again, so viewers who saw it at 0 s recognise a replay and leave.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (100-103 s): 'don't even have a high school diploma' then two blank-transcript seconds. Curve drifts from 37 to 34 with no loop exit and no cliff; at 103 s the video ends on the judge.",
+  "notes": "Transcript repeats the 0-3 s line at 20-24 s ('because nobody buys a vehicle when the ignition is'), and the captions sit over the judge's panel while the defendant is talking; check whether the source replays the clip or Whisper duplicated it before trusting the 23 s cliff. Transcript gaps at 10 s, 37 s, 65 s and 89 s. A 103-second video with a 58-second average view; the slow 40-50% middle is the main retention issue, not a single cliff."
+}

@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 import os
 import re
 import shutil
@@ -105,6 +106,21 @@ def model_vision_enabled() -> bool:
     from yaml import YAMLError
     try:
         return load_config().get("analysis.model_vision.enabled", False) is True
+    except (OSError, ValueError, TypeError, KeyError, YAMLError):
+        return False
+
+
+def thumbnail_generation_enabled() -> bool:
+    """Codex may receive real case frames to generate a thumbnail.
+
+    Nathan 2026-10-14 allowed this one route while model vision stays off for
+    review and judging (analysis.model_vision.thumbnail_generation). Missing or
+    unreadable policy fails closed, like model_vision_enabled().
+    """
+    from .config import load_config
+    from yaml import YAMLError
+    try:
+        return load_config().get("analysis.model_vision.thumbnail_generation", False) is True
     except (OSError, ValueError, TypeError, KeyError, YAMLError):
         return False
 
@@ -917,9 +933,13 @@ def usage_usd(usage: dict[str, Any], model: str, prices: dict[str, Any] | None =
 def _read_ledger(path: Path) -> dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
+    except FileNotFoundError:
         return {}
+    except (OSError,ValueError) as exc:
+        raise ApiCapError('Per-case accounting is unreadable; inspect before paid use') from exc
+    if not isinstance(data,dict) or any(not isinstance(row,dict) or not isinstance(row.get('usd'),(int,float)) or not math.isfinite(row['usd']) or row['usd']<0 for row in data.values()):
+        raise ApiCapError('Per-case accounting is malformed; inspect before paid use')
+    return data
 
 
 def ledger_total(key: str, path: Path | None = None) -> float:
@@ -949,10 +969,11 @@ class SdkBackend:
                  prices: dict[str, Any] | None = None, cap_usd: float = 0.0,
                  cap_unscoped_usd: float = 0.0, ledger: Path | None = None,
                  cache_user_min_chars: int = 40000, client: Any = None):
-        if client is None:
-            import anthropic  # imported lazily so the CLI path needs no SDK creds
-            client = anthropic.Anthropic()
+        # Client construction waits until shared accounting accepts capacity.
+        # Actual transport waits until the reservation is durable.
         self.client = client
+        from .shared_budget import SharedBudget
+        self.shared_budget = SharedBudget('ttt')
         self.model = model
         self.effort = effort
         self.max_tokens = max_tokens
@@ -982,54 +1003,34 @@ class SdkBackend:
     def complete(self, system: str, user: str, schema: dict[str, Any], label: str) -> dict[str, Any]:
         key = self._check_cap(label)
         user_block: dict[str, Any] = {"type": "text", "text": user}
-        if len(user) >= self.cache_user_min_chars:
-            user_block["cache_control"] = {"type": "ephemeral"}
         kwargs: dict[str, Any] = dict(
             model=self.model,
             max_tokens=self.max_tokens,
-            system=[{
-                "type": "text",
-                "text": system,
-                "cache_control": {"type": "ephemeral"},
-            }],
+            system=[{"type": "text", "text": system}],
             messages=[{"role": "user", "content": [user_block]}],
+            service_tier="standard_only",inference_geo="global",
             output_config={
                 "effort": self.effort,
                 "format": {"type": "json_schema", "schema": schema},
             },
         )
-        use_fb = self.model in _FALLBACK_MODELS
-        if use_fb:
-            kwargs.update(betas=["server-side-fallback-2026-07-01"], fallbacks="default")
-
-        self.cli_runs += 1
-        free_json = False
-        try:
-            try:
-                message = self._stream(self.client.beta.messages if use_fb else self.client.messages, kwargs)
-            except TypeError:
-                kwargs.pop("betas", None)
-                kwargs.pop("fallbacks", None)
-                message = self._stream(self.client.messages, kwargs)
-        except Exception as exc:  # noqa: BLE001 - only the grammar-size 400 is retried, everything else re-raises
-            if "grammar is too large" not in str(exc):
-                raise
-            # A large schema (the house plan) exceeds the constrained-decoding grammar limit. Retry once with the
-            # schema stated in the prompt instead; the caller's own checks still validate the result.
-            free_json = True
-            kwargs["output_config"] = {"effort": self.effort}
-            kwargs["messages"] = [{"role": "user", "content": [user_block, {"type": "text", "text": (
-                "Reply with ONE JSON object only (no prose, no code fence) that conforms to this JSON schema:\n"
-                + json.dumps(schema, separators=(",", ":")))}]}]
-            if self.log:
-                self.log.info("  %s: schema too large for constrained output - retrying with the schema in the prompt",
-                              label)
-            try:
-                message = self._stream(self.client.beta.messages if use_fb else self.client.messages, kwargs)
-            except TypeError:
-                kwargs.pop("betas", None)
-                kwargs.pop("fallbacks", None)
-                message = self._stream(self.client.messages, kwargs)
+        def prepare_once():
+            if os.environ.get('ANTHROPIC_BASE_URL'):
+                raise BackendError('Shared budget permits the existing first-party Anthropic route only')
+            if self.client is None:
+                import anthropic
+                self.client=anthropic.Anthropic(max_retries=0,timeout=600)
+            elif type(self.client).__module__.split('.')[0]=='anthropic':
+                if str(self.client.base_url).rstrip('/')!='https://api.anthropic.com':
+                    raise BackendError('Unexpected Anthropic destination')
+                self.client=self.client.with_options(max_retries=0,timeout=600)
+            # Reject unsupported installed-SDK arguments while provably unsent.
+            import inspect
+            inspect.signature(self.client.messages.stream).bind(**kwargs)
+        def request_once():
+            self.cli_runs += 1
+            return self._stream(self.client.messages,kwargs)
+        message=self.shared_budget.execute(self.model,self.max_tokens,label,kwargs,request_once,prepare=prepare_once)
 
         _log_api_usage(self.model, label, message)
         u = message.usage
@@ -1038,11 +1039,13 @@ class SdkBackend:
                  "cache_write": getattr(u, "cache_creation_input_tokens", 0) or 0,
                  "cache_read": getattr(u, "cache_read_input_tokens", 0) or 0}
         served = getattr(message, "model", None)
-        usd = usage_usd(usage, served if isinstance(served, str) and served else self.model, self.prices)
+        # The shared standard-route accounting owns the billed tier (including
+        # Haiku's whole-request >100k tier); local custom prices cannot lower it.
+        usd = float(self.shared_budget.last_receipt['actual_usd'])
         total = ledger_add(key, usd, self.ledger)
         self.last_usage = {**usage, "input_tokens": usage["input"], "output_tokens": usage["output"],
                            "usd": round(usd, 6), "case": key, "case_total_usd": total,
-                           "model": self.model}
+                           "model": self.model,"shared_budget":dict(self.shared_budget.last_receipt)}
         if self.log:
             self.log.debug("  %s: $%.4f (case %s total $%.2f)", label, usd, key, total)
         if message.stop_reason == "refusal":
@@ -1057,11 +1060,6 @@ class SdkBackend:
         text = next((b.text for b in message.content if b.type == "text"), None)
         if not text:
             raise BackendError(f"{label}: no text block in response")
-        if free_json:
-            text = "".join(b.text for b in message.content if b.type == "text").strip()
-            if text.startswith("```"):
-                text = text.split("\n", 1)[1].rsplit("```", 1)[0]
-            return json.loads(text[text.find("{"): text.rfind("}") + 1])
         return json.loads(text)
 
     @staticmethod

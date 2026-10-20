@@ -1,0 +1,925 @@
+[
+ {
+  "id": "6zc39IsZg9E",
+  "format": "boyd",
+  "title": "�She Doesn�t Want You Anymore� � Judge Boyd Sentences Him to",
+  "views": "22000",
+  "stayed_pct": 81.3,
+  "keep10_pct": 66,
+  "opening_3s": "now you're going to prison because you continue to contact",
+  "next_beat_3_9s": "this person who says they don't want you anymore is there a reason you don't understand that all right",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": []
+ },
+ {
+  "id": "Zl0i8N8botY",
+  "format": "boyd",
+  "title": "Stalker Ex Boyfriend BEGS Judge Boyd To Not Send Him To Pris",
+  "views": "16000",
+  "stayed_pct": 80.7,
+  "keep10_pct": 69,
+  "opening_3s": "And now you're asking me for mercy, which I'm fine with",
+  "next_beat_3_9s": "people asking me for mercy. Did she ask you for mercy? Did she say, would you please just leave me alone?",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    6.6,
+    "The opening line already set up the refusal and the next lines restate it before the payoff ('no, and here's why') arrives, so a viewer who got the premise leaves. Loss is about 3x the typical 2 s loss, but the sample is 16k views.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "2cHOGjygdqk",
+  "format": "boyd",
+  "title": "Judge Boyd checks his story: \"I don't believe it\"",
+  "views": "5400",
+  "stayed_pct": 80.2,
+  "keep10_pct": 63,
+  "opening_3s": "Wait, you're saying your ex -wife and your children were killed? Yes, including my",
+  "next_beat_3_9s": "sister. While you were on probation? Yes. So your ex -wife, your children, and your sister were",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    11.2,
+    "The shock of the killings already landed with 'Yes, including my sister'; the next line is a probation/legal-status question, which is less gripping than the opening claim.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "mgGRdGq9j2M",
+  "format": "boyd",
+  "title": "She Showed Up to Court High on Meth",
+  "views": "8200",
+  "stayed_pct": 80.0,
+  "keep10_pct": 80,
+  "opening_3s": "This is why you're going in and cussing. You are extremely high today. And when you're",
+  "next_beat_3_9s": "drug tested today, what are you going to be positive for? And what else? That's not just about it.",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    24,
+    17.3,
+    "The accusation repeats the 0-3 s beat instead of advancing; viewers who already heard 'extremely high' leave while the judge re-lectures.",
+    "medium"
+   ],
+   [
+    25,
+    17.8,
+    "Repeated accusation plus the start of a long procedural lecture; the custody question from the opening is not answered yet.",
+    "medium"
+   ],
+   [
+    26,
+    11.1,
+    "Lecture-style speech with no new visual or fact; the cliff continues the same lull as 24-25 s.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "3Ikn5PaVulI",
+  "format": "boyd",
+  "title": "64-Year-Old Assaults a Poll Worker Over His Trump Hat",
+  "views": "2800",
+  "stayed_pct": 80.0,
+  "keep10_pct": 72,
+  "opening_3s": "This 64 -year -old man assaulted a voting poll worker because he refused",
+  "next_beat_3_9s": "to remove his Trump hat. So it appears to me you do have anger issues. I don't have anger. Like I said,",
+  "opening_speaker": "narrator",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    5,
+    10.6,
+    "The judge gives her opinion of the defendant before the viewer has seen or heard the assault facts, so the hook's promise is replaced by a personality judgment.",
+    "medium"
+   ],
+   [
+    6,
+    7.7,
+    "A denial-and-reply exchange with no new facts; the viewer is still waiting for the incident.",
+    "low"
+   ],
+   [
+    8,
+    7.4,
+    "Defendant's rambling, partly inaudible account of the walk-away (transcript gaps at 11 s and 20 s) reads as low-energy filler.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "upjOR9Tr0P8",
+  "format": "boyd",
+  "title": "Judge Boyd Sentences San Antonio Rapper \"IZZY93\" To PRISON!",
+  "views": "40000",
+  "stayed_pct": 79.3,
+  "keep10_pct": 67,
+  "opening_3s": "have a very big following and i feel like that is the reason i get harassed",
+  "next_beat_3_9s": "what's probation harassing because all they wanted you to do was report on a regular basis what has he completed since",
+  "opening_speaker": "defendant",
+  "understandable_cold": false,
+  "cliffs": [
+   [
+    6,
+    7.4,
+    "Dry procedural explanation of probation reporting. The hook's stakes (harassment) have not paid off and the explanation has no visual change.",
+    "medium"
+   ],
+   [
+    4,
+    6.2,
+    "The transition is a mumbled half-sentence ('probation harassing'), so the question is hard to follow and the viewer loses the thread.",
+    "low"
+   ],
+   [
+    9,
+    5.6,
+    "Repeated 'probation' beat with no new information. Viewers who already got the topic leave.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "uXE5ws9JrTU",
+  "format": "boyd",
+  "title": "He Bought a Stolen Car From Kids in an Instagram Group Chat",
+  "views": "1300",
+  "stayed_pct": 78.5,
+  "keep10_pct": 71,
+  "opening_3s": "yeah because nobody buys a vehicle when the ignition is missing",
+  "next_beat_3_9s": "why are you driving around and stolen vehicles i have",
+  "opening_speaker": "defendant",
+  "understandable_cold": false,
+  "cliffs": [
+   [
+    4,
+    11.2,
+    "The question lands on the very phrase the viewer just heard at 0-3 s; the premise (stolen car) is stated as fact before the viewer knows the case, so the opening feels like mid-conversation.",
+    "medium"
+   ],
+   [
+    5,
+    9.1,
+    "Judge looks down with no caption and a repeated word; a dead beat in the first 6 s with nothing new to watch.",
+    "medium"
+   ],
+   [
+    23,
+    10.1,
+    "The opening line plays again, so viewers who saw it at 0 s recognise a replay and leave.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "sp3IXJYBFwY",
+  "format": "trial_recap",
+  "title": "Day 1: The family found them in a locked car � Savanah Soto ",
+  "views": "865000",
+  "stayed_pct": 77.7,
+  "keep10_pct": 65,
+  "opening_3s": "those screams are the family of",
+  "next_beat_3_9s": "savannah soto she was 18 years old nine months pregnant her and her boyfriend matthew guetta went to buy marijuana",
+  "opening_speaker": "narrator",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    8.8,
+    "The screaming hook is replaced by a plain identity explanation before any image of the incident lands; the cut from footage to background reads as slow.",
+    "medium"
+   ],
+   [
+    5,
+    9.8,
+    "Static photo with exposition ('18', 'nine months pregnant') replaces the motion of the bodycam; viewers who came for the scene leave when the picture stops moving.",
+    "medium"
+   ],
+   [
+    16,
+    8.1,
+    "A shift from bodycam to a low-quality filmed screen of testimony with a new label; the viewer loses the thread of the locked car.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "Usxub-MQm9k",
+  "format": "boyd",
+  "title": "Judge Boyd Sentences Father Who STARVED his 10-Year Old Daug",
+  "views": "22000",
+  "stayed_pct": 77.5,
+  "keep10_pct": 63,
+  "opening_3s": "so you realize the judge is probably going to send you to prison this",
+  "next_beat_3_9s": "man thought there was nothing wrong when authorities found his 10 year old daughter weighing only 27 pounds are",
+  "opening_speaker": "narrator",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    12.0,
+    "The premise (sentence coming, 'nothing wrong') is delivered in about four seconds, before any visible evidence. Viewers who got the gist leave while the court picture is still a static wide.",
+    "low"
+   ],
+   [
+    5,
+    11.9,
+    "A second drop on the same beat: the overlay switches to emoji icons over the same wide shot, which reads as a repackaged template.",
+    "low"
+   ],
+   [
+    8,
+    9.6,
+    "The 27-pound fact is the strongest reveal and it lands here. Once it is stated the viewer has its point, and the curve drops as the story moves on to repeated detail.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "dAI3GNmNt_s",
+  "format": "boyd",
+  "title": "Family Starting Drama In Judge Boyds Court Room! WITH FULL N",
+  "views": "61000",
+  "stayed_pct": 76.2,
+  "keep10_pct": 69,
+  "opening_3s": "Because we're not going to have a brawl in the 187th District Court.",
+  "next_beat_3_9s": "I had made a counter offer to Jason. Excuse me.",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    10.2,
+    "The brawl stake is dropped for a legal-procedure detail (a counter offer) and a name the stranger does not know. The new face and the shackled defendant arrive with no explanation of who Jason is.",
+    "medium"
+   ],
+   [
+    6,
+    7.3,
+    "Second drop on the same unexplained procedural beat. Still no answer to the brawl question.",
+    "medium"
+   ],
+   [
+    5,
+    7.1,
+    "Overlaps the 4 s and 6 s drops. Same cause: procedure with no stakes.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "Z6xw2FGUCsc",
+  "format": "trial_recap",
+  "title": "Day 5 \"The Angles Don't Match.\" Detective Catches Every Lie.",
+  "views": "4100",
+  "stayed_pct": 76.0,
+  "keep10_pct": 74,
+  "opening_3s": "The evidence, let's let you know, the evidence tells us",
+  "next_beat_3_9s": "the story. And what you're saying of pushing the weapon, it doesn't add up. Although he",
+  "opening_speaker": "narrator",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    58,
+    14.8,
+    "The verdict line lands and the video's thesis is delivered at 58 s. Viewers who wanted the reveal have it, and what remains is repetition on the same static shot.",
+    "medium"
+   ],
+   [
+    5,
+    8.0,
+    "The narrator calls the suspect's self-defense account a mismatch before any question has been shown on screen. The viewer hears the answer before the evidence.",
+    "low"
+   ],
+   [
+    10,
+    7.7,
+    "The speaker switches mid-thought with no label while the camera stays locked, so the viewer loses track of who is talking. Unclear, confidence low.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "H9q-LcYqHZg",
+  "format": "boyd",
+  "title": "\"Which Do You Choose?\" Judge Boyd Offers Jail or a Convictio",
+  "views": "3300",
+  "stayed_pct": 75.5,
+  "keep10_pct": 78,
+  "opening_3s": "you're going to the bear county jail today in handcuffs for 30",
+  "next_beat_3_9s": "days or you will have a guilty conviction on your record which do you choose",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    16,
+    8.2,
+    "The defendant gives a stammering, unfinished answer ('um it was') to the question the viewer has been waiting on, and the judge's reaction only comes a second later, so the drop lands on a weak beat.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "kQ0O7Rj6YXY",
+  "format": "boyd",
+  "title": "Judge Boyd tells her why her son is struggling #shorts",
+  "views": "2000",
+  "stayed_pct": 74.9,
+  "keep10_pct": 60,
+  "opening_3s": "know why you're having a hard time with your son because you're not in his life exactly",
+  "next_beat_3_9s": "yeah well you're saying exactly but all you had to do was complete this probation and",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    16.1,
+    "The exchange is a dodge plus a repeated 'exactly' with no new information, and the banner reads as an ad for the full clip. Confidence is low because the banner was already up at 1-3 s with no cliff.",
+    "low"
+   ],
+   [
+    5,
+    12.1,
+    "The same accusation is repeated with no new fact, so the beat feels like a loop.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "f9M1gD41vMw",
+  "format": "boyd",
+  "title": "�Don�t Put Jesus On Me� Judge Boyd Shows No Mercy. #judgeboy",
+  "views": "3800",
+  "stayed_pct": 72.9,
+  "keep10_pct": 68,
+  "opening_3s": "you've been missing for a long time. The only reason you're",
+  "next_beat_3_9s": "before me is because you had a vape pen, so you got arrested, and that's how you ended",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    17,
+    7.1,
+    "The judge already made the point at 3-9 s (the vape-pen arrest is the only reason he was found). The defendant's rambling excuse is the viewer's cue that the story is over and the verdict is known, so they leave.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "RnWXzuD5D_k",
+  "format": "boyd",
+  "title": "\"What Do You Want, a Cookie?\" � Judge Boyd",
+  "views": "2800",
+  "stayed_pct": 72.8,
+  "keep10_pct": 73,
+  "opening_3s": "This is what I don't understand. When you are on paper and you're looking at",
+  "next_beat_3_9s": "potentially going to prison for 10 years and probation tells you, you need to do A, B, and C.",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    56,
+    8.3,
+    "The judge shuts down the defendant's objection with a dismissive line, and the FULL VIDEO OUT NOW promo box arrives in the same second, which reads as the clip ending. The viewer gets the dismissal before any ruling.",
+    "medium"
+   ],
+   [
+    4,
+    6.4,
+    "The early stakes are abstract procedure, not a person or event, and the defendant is small in frame. Viewers who came for drama leave early.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "DghBzSuQmJg",
+  "format": "boyd",
+  "title": "He Thought Sounding Smart Would Change the Judge�s Mind #cou",
+  "views": "4100",
+  "stayed_pct": 72.5,
+  "keep10_pct": 65,
+  "opening_3s": "this was all planned out for you to come in and take money a gun",
+  "next_beat_3_9s": "is pulled on the guy and he did tell the guy hey no i'm not going to shoot you but i will beat you with this gun",
+  "opening_speaker": "judge",
+  "understandable_cold": false,
+  "cliffs": [
+   [
+    4,
+    15.5,
+    "The robbery is told in fragments with no clear actor or stakes, over two static talking heads, so the viewer does not know what is happening yet.",
+    "medium"
+   ],
+   [
+    5,
+    9.4,
+    "Same cause as the 4 s drop; the second drop is the rest of the loss while the story is still unclear.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "2fZLGdu5SPM",
+  "format": "boyd",
+  "title": "Teen Shot His Friend In The Face � Judge Boyd Turns On His M",
+  "views": "1100",
+  "stayed_pct": 72.1,
+  "keep10_pct": 66,
+  "opening_3s": "you shot somebody in the face are you proceeding",
+  "next_beat_3_9s": "with sentencing yes judge anything you wish to say on behalf of your client i just actually follow the agreement judge all right",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    13.2,
+    "The shooting hook is answered and the next seconds are routine procedure, so the viewer's reason to stay is gone; the missing caption at 3 s makes the lull worse.",
+    "medium"
+   ],
+   [
+    5,
+    8.9,
+    "Plea-agreement talk is legal boilerplate with no new facts, so it reads as dead air after the hook.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "irWd-f4jK-M",
+  "format": "boyd",
+  "title": "Judge Boyd To The Nurse On Probation: \"That's A No.\"",
+  "views": "1800",
+  "stayed_pct": 71.5,
+  "keep10_pct": 69,
+  "opening_3s": "You haven't reported since March. So why are you not reporting?",
+  "next_beat_3_9s": "That's the easiest thing to do. My, it was my fault because I was concentrated on trying to",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    6,
+    8.3,
+    "The question is answered with a self-excuse, and viewers wait for the consequence instead of hearing the excuse.",
+    "medium"
+   ],
+   [
+    7,
+    8.6,
+    "Same beat as 6 s: a long excuse with no new information, so people leave before the judge reacts.",
+    "medium"
+   ],
+   [
+    10,
+    8.6,
+    "The excuse runs about 6 s past the hook's payoff, and the judge's rebuttal arrives after the drop.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "l3TuDJT7Xjs",
+  "format": "boyd",
+  "title": "Judge Boyd Has a 20-Year-Old Probationer Handcuffed and Sent",
+  "views": "22000",
+  "stayed_pct": 71.2,
+  "keep10_pct": 71,
+  "opening_3s": "deputy laura could you do me a favor could you place the handcuffs on him please why",
+  "next_beat_3_9s": "are you doing nothing on this probation in this court other than using drugs i have",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": []
+ },
+ {
+  "id": "7bzmB2KX0uk",
+  "format": "boyd",
+  "title": "Judge Boyd Wanted Proof He Was Shot: \"Well, Let's Google.\"",
+  "views": "1600",
+  "stayed_pct": 71.1,
+  "keep10_pct": 61,
+  "opening_3s": "oh well let's google let me google it and was that",
+  "next_beat_3_9s": "before this off that was off -road no no no my",
+  "opening_speaker": "judge",
+  "understandable_cold": false,
+  "cliffs": [
+   [
+    5,
+    15.6,
+    "The question is garbled and has no visible payoff yet; a cold viewer cannot tell what she is asking or why it matters.",
+    "medium"
+   ],
+   [
+    6,
+    13.3,
+    "Same cause: fragments with no shooting fact yet.",
+    "medium"
+   ],
+   [
+    7,
+    12.6,
+    "Viewers who were already unsure what was being asked leave when the judge starts rejecting something they cannot hear the other side of.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "9sPIAJDtrCY",
+  "format": "other_judge",
+  "title": "Teen Steals His Moms PILLS Then SLAPS Her! - Judge Fleischer",
+  "views": "7900",
+  "stayed_pct": 71.1,
+  "keep10_pct": 63,
+  "opening_3s": "Mr. Westbrook, you're charged with assault of a family member you're facing up to a",
+  "next_beat_3_9s": "year in jail and or a $4 ,000 fine. The complainant stated the defendant, the complainant's",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    8.4,
+    "Standard charge and penalty recital that reads like paperwork; the viewer has no reason yet to care about the people involved.",
+    "medium"
+   ],
+   [
+    5,
+    7.9,
+    "Same cause: penalty recital with no scene.",
+    "medium"
+   ],
+   [
+    8,
+    7.0,
+    "Several new roles (complainant, son, friend) arrive faster than a cold viewer can place them, so the story reads as a recital.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "78F7VBVbUps",
+  "format": "boyd",
+  "title": "Drug Dealer BEGS Judge Boyd To Not Send Him To Prison",
+  "views": "2900",
+  "stayed_pct": 70.9,
+  "keep10_pct": 67,
+  "opening_3s": "I've never gotten a new case or anything, honor, please. I understand what",
+  "next_beat_3_9s": "you're saying. There are many people that come before me. Guess what? They've never been in trouble before. This is their first case",
+  "opening_speaker": "unclear",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    5,
+    9.0,
+    "The plea payoff landed in the first 2 s; the judge's next beat is a general lecture about other people with no new fact, so the viewer reads it as a repeat of the plea.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "wG49Nlf1pdo",
+  "format": "boyd",
+  "title": "Boyd: \"Reporting Is So Easy\" � Then 8 Months in Jail",
+  "views": "1500",
+  "stayed_pct": 70.2,
+  "keep10_pct": 65,
+  "opening_3s": "didn't you report that's the easiest thing to do this defendant says probation",
+  "next_beat_3_9s": "told him not to turn himself in judge boyd challenges that explanation i got the warrant and then",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    6,
+    10.0,
+    "A long, meandering excuse with no answer yet. The judge's challenge is the payoff the viewer wants, and the story keeps going instead.",
+    "medium"
+   ],
+   [
+    9,
+    9.2,
+    "Sequence-heavy narration (warrant, then probation, then the kids) is hard to follow without a visual anchor, and the viewer leaves before the point is made.",
+    "medium"
+   ],
+   [
+    4,
+    8.3,
+    "Repeats the 'probation told him' setup from the first seconds with no new information, so the viewer disengages.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "o4Erfkx211o",
+  "format": "boyd",
+  "title": "Judge Boyd Gave Her a YEAR� She Did NOTHING #judgeboyd",
+  "views": "2900",
+  "stayed_pct": 69.7,
+  "keep10_pct": 71,
+  "opening_3s": "i was supposed to be in custody and y 'all let me out so we we let her",
+  "next_beat_3_9s": "out of custody and then you go use drugs or whatever you get",
+  "opening_speaker": "unclear",
+  "understandable_cold": false,
+  "cliffs": []
+ },
+ {
+  "id": "fvpAA5dzC8Q",
+  "format": "boyd",
+  "title": "Judge Boyd Stops a Plea to Ask About a Spider Monkey #shorts",
+  "views": "1300",
+  "stayed_pct": 68.7,
+  "keep10_pct": 73,
+  "opening_3s": "so there are some things that i can just let go",
+  "next_beat_3_9s": "then there are other things that i cannot so with this case i'm gonna know where is cash the",
+  "opening_speaker": "judge",
+  "understandable_cold": false,
+  "cliffs": [
+   [
+    4,
+    9.5,
+    "A generic philosophical preface with no visible subject. The stranger has no idea what 'things' means and no image to anchor it, so they swipe before the spider monkey is named at about 8 s.",
+    "medium"
+   ],
+   [
+    5,
+    9.3,
+    "Same window as the 4 s drop: the reveal is delayed for another 3-4 s after the stranger has already decided.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "yab_N6VlZzE",
+  "format": "boyd",
+  "title": "He Robbed Drug Dealers at Gunpoint, Then Asked the Judge for",
+  "views": "1100",
+  "stayed_pct": 66.5,
+  "keep10_pct": 73,
+  "opening_3s": "you're lucky that your attorney was able to get nine years",
+  "next_beat_3_9s": "for you because you put three people's lives in danger so um from",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    7,
+    8.2,
+    "The emotional beat ('lives in danger') has already landed and the lecture slides into procedure with a verbal stall, so the viewer leaves.",
+    "medium"
+   ],
+   [
+    6,
+    8.1,
+    "The strongest line of the lecture lands here, and the viewer has the point already. Repeating the lecture beat is what drives people out.",
+    "medium"
+   ],
+   [
+    4,
+    7.5,
+    "The one-word stall before the stakes line reads as hesitation, and the viewer does not yet know what is at stake.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "xkqLo0bFzY8",
+  "format": "boyd",
+  "title": "He Told the Judge His Drug Test Would Come Back Dirty",
+  "views": "1100",
+  "stayed_pct": 64.9,
+  "keep10_pct": 67,
+  "opening_3s": "you don't have money for that but all you do is have this criminal case how far did you go in",
+  "next_beat_3_9s": "school senior year why i didn't graduate why i had wanted",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    5,
+    10.1,
+    "The judge's question stalls on a repeated 'why' with dead air, and the answer is delayed. The viewer waits and leaves.",
+    "medium"
+   ],
+   [
+    4,
+    9.8,
+    "The viewer came for the money/case jab, and the school-history question is a new, slower thread with no visible stakes yet.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "gh2Z3hrLxqs",
+  "format": "boyd",
+  "title": "Judge Boyd Tests Her Story About a Stolen Bracelet #Shorts",
+  "views": "1300",
+  "stayed_pct": 63.7,
+  "keep10_pct": 60,
+  "opening_3s": "This is the bracelet. I need you to pawn it. Like I said, when",
+  "next_beat_3_9s": "I made them choices back then, it ain't nothing like now. This woman thought two years would make Judge Boyd go",
+  "opening_speaker": "unclear",
+  "understandable_cold": false,
+  "cliffs": [
+   [
+    4,
+    14.6,
+    "A self-justifying monologue from an unidentified woman, with no bracelet visible, no label telling the viewer who she is, and no reason to care, arrives right after the 'pawn it' hook. The stranger does not know who she is or why the choices matter, so the largest drop in this set comes here.",
+    "medium"
+   ],
+   [
+    5,
+    10.7,
+    "Same window as the 4 s drop. Still no identifier for the woman.",
+    "medium"
+   ],
+   [
+    6,
+    9.5,
+    "The first identifying label arrives at 7 s, after three seconds of drops. The woman-on-screen has no name or role for the first 6 s.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "LqAneu_GSOM",
+  "format": "boyd",
+  "title": "Judge Boyd: \"Then Why Are You Stealing Cars?\" #Shorts",
+  "views": "1500",
+  "stayed_pct": 63.3,
+  "keep10_pct": 61,
+  "opening_3s": "an offer up for a vehicle and there's no and the steering column is damaged that",
+  "next_beat_3_9s": "didn't give red flags the steering column i did it because i lost the key file that's",
+  "opening_speaker": "defendant",
+  "understandable_cold": false,
+  "cliffs": []
+ },
+ {
+  "id": "oJvViwEhFyk",
+  "format": "boyd",
+  "title": "Thug In Disbelief After Judge Boyd Sentences Him To Prison.",
+  "views": "28000",
+  "stayed_pct": 62.6,
+  "keep10_pct": 65,
+  "opening_3s": "on the last question sure why am i going to prison why",
+  "next_beat_3_9s": "are you going to prison all right let me explain something to you and i'm sure",
+  "opening_speaker": "defendant",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    7.4,
+    "The question was asked and the judge starts a long explanation of a protective order; the defendant's reaction is gone and the lecture has no new visual.",
+    "medium"
+   ],
+   [
+    6,
+    7.1,
+    "A second lecture beat right after the first; the judge is explaining procedure before any stakes are shown.",
+    "medium"
+   ],
+   [
+    55,
+    11.4,
+    "The sentence was already read (five years, 49-51 s), and the 'FULL VIDEO OUT NOW' promo overlay at 56 s reads as the clip ending, so the remaining viewers leave.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "NL19OJ3YhTk",
+  "format": "boyd",
+  "title": "He Says He Found Another Man in Her Bedroom. Judge Boyd Asks",
+  "views": "1400",
+  "stayed_pct": 62.0,
+  "keep10_pct": 67,
+  "opening_3s": "i found that there was another man inside her bedroom and",
+  "next_beat_3_9s": "he confronted me and asked who i was so therefore that's what i said i'm her husband he freaked out and said i",
+  "opening_speaker": "defendant",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    10.4,
+    "The hook already landed in 0-2 s, but the pronouns (he, me, her) stack up with no visible who-is-who. The backstory reads as an unlabeled monologue with the stakes still unclear.",
+    "medium"
+   ],
+   [
+    5,
+    8.6,
+    "A second drop inside the same unresolved setup. The question of who he is to her is raised and not answered on screen.",
+    "low"
+   ],
+   [
+    44,
+    8.6,
+    "The 'I don't know why' non-answer comes after the drunk and repeated-visit beats (30-43 s) already landed. The same excuse loop runs about 15 s before the sentence arrives at 49-53 s.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "69cPhCx65FY",
+  "format": "boyd",
+  "title": "�She Left Him To Rot.� Judge Boyd Shows No Mercy. #judgeboyd",
+  "views": "1800",
+  "stayed_pct": 61.6,
+  "keep10_pct": 61,
+  "opening_3s": "Not only did Ms. Diaz shoot Christopher Jones in the back,",
+  "next_beat_3_9s": "she left him to rot, Your Honor. She left him alone in that house for the",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    8.6,
+    "The hook's payoff ('left him to rot') lands at 4-5 s, and the following line starts a flat recital of the stipulations; the viewer got the shocker and has no further reason to stay.",
+    "medium"
+   ],
+   [
+    7,
+    7.9,
+    "Repeated 'She' recital of the neglect, delivered flat by the judge, with no cutaway or reaction shot; it restates the rot beat rather than adding a new fact.",
+    "medium"
+   ],
+   [
+    8,
+    7.3,
+    "A list of stolen items is recited with no visual change, a repeated beat that signals more of the same.",
+    "low"
+   ]
+  ]
+ },
+ {
+  "id": "IUeMUrAz__c",
+  "format": "boyd",
+  "title": "Judge Boyd: \"It Takes More Knowledge To Commit A Crime.\"",
+  "views": "1800",
+  "stayed_pct": 61.6,
+  "keep10_pct": 58,
+  "opening_3s": "You don't do anything on your probation. And once you're",
+  "next_beat_3_9s": "brought back for a motion to revoke, then it's, well, I can do this and I can do that. Why can",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": []
+ },
+ {
+  "id": "jfaco56-J8o",
+  "format": "boyd",
+  "title": "He told the judge it was funny #shorts",
+  "views": "1600",
+  "stayed_pct": 58.9,
+  "keep10_pct": 64,
+  "opening_3s": "So what are you doing with your life other than evading? Why are",
+  "next_beat_3_9s": "you doing nothing with your life? Just the thing is, hanging around, being around the right friends.",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    4,
+    12.2,
+    "The question is restated right after the hook, so it feels like a repeated beat with nothing new.",
+    "medium"
+   ],
+   [
+    8,
+    11.0,
+    "The question is answered with a vague excuse, and viewers leave before the judge's rebuttal lands at 10 s.",
+    "medium"
+   ]
+  ]
+ },
+ {
+  "id": "AQSXir0b4Tc",
+  "format": "boyd",
+  "title": "Judge Boyd SHUTS DOWN Gang Members Request for Early Probati",
+  "views": "2600",
+  "stayed_pct": 42.1,
+  "keep10_pct": 63,
+  "opening_3s": "are you a gang member no ma 'am they have me down affiliated",
+  "next_beat_3_9s": "as a gang member because they say this is the Alamo and it's the White House ma 'am look it's the White House",
+  "opening_speaker": "judge",
+  "understandable_cold": true,
+  "cliffs": [
+   [
+    27,
+    17.2,
+    "The question was already closed: the judge's 'okay that makes sense' at 22-23 s accepted the tattoo explanation. This restates it with a stutter and a new prison argument, so the viewer is hearing a repeat.",
+    "medium"
+   ],
+   [
+    4,
+    11.4,
+    "The Alamo versus White House tattoo story is told in words before anything is shown, so a cold viewer has nothing to hook the explanation on.",
+    "low"
+   ],
+   [
+    26,
+    10.9,
+    "Same cause as 27 s.",
+    "medium"
+   ]
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "78F7VBVbUps",
+  "opening_0_3s": {
+    "said": "I've never gotten a new case, honor, please. I understand what you're saying.",
+    "speaker": "unclear",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen. Top: judge in black robe at bench with flowers and a flag, 'Judge Boyd' tag. Bottom: man in orange jail jumpsuit holding a white paper, man in dark suit beside him. Caption 'I'VE NEVER' then 'NEW CASE OR ANYTHING' with emoji stickers.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man in an orange jumpsuit is pleading with a judge that he has never had a case before.",
+    "tension_present": "implied - a plea to a judge; the stakes (prison) are not stated until about 9 s"
+  },
+  "cliffs": [
+    {"second": 5, "loss_pct": 9.0,
+     "happening": "3-6 s: the judge starts 'There are many people that come before me. Guess what?' Frame at 6 s shows her lecturing with the caption 'THAT COME BEFORE ME'. The defendant is silent in frame.",
+     "likely_reason": "The plea payoff landed in the first 2 s; the judge's next beat is a general lecture about other people with no new fact, so the viewer reads it as a repeat of the plea.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (57-60 s): 'I have never even been in trouble' lines. Curve slides gently from 65 to 61 with no loop exit and no cliff.",
+  "notes": "The transcript is mostly right, but who speaks the first line is not clear from the frames (judge on top, defendant at bottom). The hook is strong; the drop is in the judge's lecture right after it."
+}

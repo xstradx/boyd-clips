@@ -531,6 +531,7 @@ def test_a_cover_face_that_stays_uncanny_is_kept_only_as_failed_qc(tmp_path, fra
 def test_paid_cover_preflight_preserves_pending_and_art_without_calling_runner(tmp_path, frames, monkeypatch):
     from boydclips import llm
     monkeypatch.setattr(llm, "model_vision_enabled", lambda: False)
+    monkeypatch.setattr(llm, "thumbnail_generation_enabled", lambda: False)
     manifest = make_bundle(tmp_path)
     pending = manifest.parent / "thumbs/PENDING.json"
     prior_pending, prior_manifest = pending.read_bytes(), manifest.read_bytes()

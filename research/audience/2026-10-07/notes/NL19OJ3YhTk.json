@@ -1,0 +1,28 @@
+{
+  "id": "NL19OJ3YhTk",
+  "opening_0_3s": {
+    "said": "I found that there was another man inside her bedroom",
+    "speaker": "defendant",
+    "is_question_or_statement": "statement",
+    "on_screen": "Top: judge at the bench, silent and listening. Bottom: man in a dark blazer (the defendant) in a courtroom wide. Red and white word-by-word captions: WAS ANOTHER MAN at 1.5 s, INSIDE HER BEDROOM at 3 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man says he found another man in his wife's bedroom, and a judge is listening.",
+    "tension_present": "explicit - a confrontation over another man in her bedroom"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 10.4,
+     "happening": "3-5 s: 'her bedroom and he confronted me and asked'. Captions INSIDE HER BEDROOM at 3 s, AND ASKED WHO I WAS at 5 s. The judge stays silent.",
+     "likely_reason": "The hook already landed in 0-2 s, but the pronouns (he, me, her) stack up with no visible who-is-who. The backstory reads as an unlabeled monologue with the stakes still unclear.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 8.6,
+     "happening": "4-6 s: 'asked who I was so therefore'. Caption SO THEREFORE at 6 s. Same defendant monologue, no cut to the judge or to evidence.",
+     "likely_reason": "A second drop inside the same unresolved setup. The question of who he is to her is raised and not answered on screen.",
+     "confidence": "low"},
+    {"second": 44, "loss_pct": 8.6,
+     "happening": "42-45 s: 'I was very intoxicated and I don't know why I went over there'. Caption WHY I WENT OVER THERE at 45 s. Judge silent, defendant still explaining.",
+     "likely_reason": "The 'I don't know why' non-answer comes after the drunk and repeated-visit beats (30-43 s) already landed. The same excuse loop runs about 15 s before the sentence arrives at 49-53 s.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (52-55 s): judge says he is sentenced to five years, then silence. Curve falls 51 to 38 with a sharp drop at 55 s. No loop bump; the end is a drop-off.",
+  "notes": "Whisper at 14-15 s ('we started getting certified', 'she started stopping me') looks misheard; unverified. The sentence only lands at 52 s, after about 45 s of backstory, which is the long wait behind the cliffs."
+}

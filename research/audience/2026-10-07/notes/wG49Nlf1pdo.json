@@ -1,0 +1,28 @@
+{
+  "id": "wG49Nlf1pdo",
+  "opening_0_3s": {
+    "said": "didn't you report that's the easiest thing to do this defendant",
+    "speaker": "judge",
+    "is_question_or_statement": "question",
+    "on_screen": "Split screen: defendant in orange jail jumpsuit with long locs on top; judge in dark robe on bottom with the county seal and flag. Bold caption words in white and red ('SO WHY DIDN'T YOU REPORT?' at 0.3 s, 'THAT'S THE EASIEST' at 1.5 s). From about 3 s the defendant is circled in red and an arrow points to the judge at 7 s.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge asks a man in orange why he didn't report, saying reporting is the easiest thing to do.",
+    "tension_present": "explicit - the judge is accusing the defendant of ignoring an easy duty"
+  },
+  "cliffs": [
+    {"second": 6, "loss_pct": 10.0,
+     "happening": "About 4-6 s the defendant says probation told him not to turn himself in, and the judge starts to challenge that explanation ('judge boyd challenges that explanation'). Defendant is still talking at 6 s with the red circle on him.",
+     "likely_reason": "A long, meandering excuse with no answer yet. The judge's challenge is the payoff the viewer wants, and the story keeps going instead.",
+     "confidence": "medium"},
+    {"second": 9, "loss_pct": 9.2,
+     "happening": "About 7-10 s: 'I got the warrant and then I told the probation'. Caption 'AND THEN I TOLD THE PROBATION' appears at 10 s.",
+     "likely_reason": "Sequence-heavy narration (warrant, then probation, then the kids) is hard to follow without a visual anchor, and the viewer leaves before the point is made.",
+     "confidence": "medium"},
+    {"second": 4, "loss_pct": 8.3,
+     "happening": "About 3-5 s: 'defendant says probation told him not to turn himself in'. The same probation-told-him line is set up as the cliff approaches.",
+     "likely_reason": "Repeats the 'probation told him' setup from the first seconds with no new information, so the viewer disengages.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (56-59 s): the judge sentences him to eight months in the Bexar County Jail. The curve slides from 49 to 45 with no loop exit and no cliff; the sentence lands at 54 s and the decay is gradual.",
+  "notes": "Burned-in caption at 0.3 s ('SO WHY DIDN'T YOU REPORT?') does not match the Whisper line ('didn't you report that's the'); check the transcript. Red circle and arrow overlays on the defendant (3-7 s) and judge (7 s) are editor annotations and may distract."
+}

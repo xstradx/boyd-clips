@@ -1,0 +1,14 @@
+{
+  "id": "5qa2tpJ373g",
+  "said_0_3s": "i don't want to have any of those reports of that behavior",
+  "speaker_0_3s": "judge",
+  "opening_kind": "accusation",
+  "stake_in_first_sentence": "Judge says he does not want reports of a behavior he has been told the person is doing (the clause ends at 3.5 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "I don't want (word caption); lower-third name bar for the judge; name bar on bottom panel",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top: judge in profile at left, hand raised near his mouth, lower-third name bar. Bottom: a man in a black jacket with a white hood and a dark face covering, seated in a grey room.",
+  "visual_motion_0_3s": "No cut. Judge's hand moves from the mouth to the chin; bottom man holds still; captions advance (\"those reports of\" at 1.5 s, \"of that behavior\" at 3.0 s).",
+  "heatmap_peak_segment": null,
+  "heatmap_shape": "null (no heatmap in meta)"
+}

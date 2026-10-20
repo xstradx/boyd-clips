@@ -1,0 +1,14 @@
+{
+  "id": "cPBjejvPTQU",
+  "said_0_3s": "we want to just resolve this dwi deal today probably",
+  "speaker_0_3s": "lawyer",
+  "opening_kind": "excuse/plea",
+  "stake_in_first_sentence": "a DWI deal to be resolved today (the 'jail' outcome comes later in the same speech, past 4.6 s)",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "none",
+  "text_overlay_style": "captions only",
+  "first_frame": "Stacked split screen. Top panel: close-up of a man in a dark suit and bow tie seated in a dark judge's chair, with a US flag at right and a label 'avid Fleischer' at lower left. Bottom panel: courtroom wide shot of a man in a blue suit gesturing with an open hand, beside a man in a black shirt. Caption 'We want to just' at 0.3 s.",
+  "visual_motion_0_3s": "No cut across 0.3, 1.5 and 3.0 s; both panels hold. The bottom attorney's gesture changes from an open hand raised (0.3 s) to a finger at his lips (1.5 and 3.0 s). Captions: 'We want to just' (0.3), 'resolve this' (1.5), 'today probably.' (3.0).",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, long slow decline, under 0.1 after ~67%"
+}

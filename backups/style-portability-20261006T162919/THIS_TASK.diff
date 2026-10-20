@@ -1,0 +1,606 @@
+--- before/src/boydclips/llm.py
++++ after/src/boydclips/llm.py
+@@ -25,6 +25,7 @@
+ import shutil
+ import subprocess
+ import tempfile
++import time
+ from pathlib import Path
+ from typing import Any, Protocol
+ 
+@@ -89,6 +90,92 @@
+ 
+ class RefusalError(BackendError):
+     """The model declined the request outright."""
++
++
++class UsageLimitError(BackendError):
++    """Explicit subscription exhaustion; never a policy or content refusal."""
++
++
++def usage_exhausted(message: str) -> bool:
++    return bool(re.search(
++        r"you(?:'|’)?ve hit your limit|you(?:'|’)?ve reached your (?:usage )?limit|"
++        r"usage limit(?: has been| is)? (?:reached|exceeded)|"
++        r"(?:weekly|session|subscription) limit (?:reached|exceeded)|"
++        r"out of (?:extra )?usage|rate_limit_error|usage_limit_reached",
++        message, re.I))
++
++
++class UsageFallbackBackend:
++    """Pass the identical creative contract to a second authenticated CLI.
++
++    A short-lived marker prevents each separate tool from hitting exhausted
++    Opus again. Only explicit usage exhaustion activates it. Safety refusals,
++    bad JSON, timeouts and unknown failures remain failures.
++    """
++    def __init__(self, primary, fallback, state: Path, cooldown_s=1800):
++        self.primary, self.fallback = primary, fallback
++        self.state, self.cooldown_s = Path(state), float(cooldown_s)
++        self.active = primary
++        self.last_route = {}
++        self.on_fallback = None
++
++    @property
++    def name(self):
++        return self.active.name
++
++    @property
++    def model(self):
++        return self.active.model
++
++    @property
++    def supports_images(self):
++        return self.primary.supports_images and self.fallback.supports_images
++
++    @property
++    def cli_runs(self):
++        return self.primary.cli_runs + self.fallback.cli_runs
++
++    @property
++    def last_usage(self):
++        return getattr(self.active, "last_usage", {})
++
++    def _limited(self):
++        try:
++            data = json.loads(self.state.read_text(encoding="utf-8"))
++            return (data.get("primary") == self.primary.model
++                    and float(data["until"]) > time.time())
++        except (OSError, ValueError, KeyError, TypeError):
++            return False
++
++    def mark_limited(self):
++        self.state.parent.mkdir(parents=True, exist_ok=True)
++        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8",
++                dir=self.state.parent, delete=False) as f:
++            json.dump({"primary": self.primary.model,
++                       "until": time.time() + self.cooldown_s}, f)
++            tmp = Path(f.name)
++        os.replace(tmp, self.state)
++
++    def complete(self, system, user, schema, label, images=None):
++        limited = self._limited()
++        self.active = self.fallback if limited else self.primary
++        self.last_route = {"primary_model": self.primary.model,
++                           "fallback_model": self.fallback.model,
++                           "reason": "subscription_usage_exhausted" if limited else "primary"}
++        kwargs = {"images": images} if images else {}
++        try:
++            result = self.active.complete(system, user, schema, label, **kwargs)
++        except UsageLimitError:
++            if self.active is self.fallback:
++                raise
++            self.mark_limited()
++            if self.on_fallback:
++                self.on_fallback()  # reserve its real additional model call
++            self.active = self.fallback
++            self.last_route["reason"] = "subscription_usage_exhausted"
++            result = self.active.complete(system, user, schema, label, **kwargs)
++        self.last_route.update(backend=self.name, model=self.model)
++        return result
+ 
+ 
+ class Backend(Protocol):
+@@ -297,6 +384,7 @@
+         # stops at the model's output ceiling looks exactly like a truncated
+         # one, and the usage numbers are the difference).
+         self.last_usage: dict[str, Any] = {}
++        self.cli_runs = 0
+         self.provider = dict(provider or {})
+         # images only on the ChatGPT login's own models; a configured API provider (DeepSeek) is text-only
+         self.supports_images = not self.provider
+@@ -352,6 +440,7 @@
+             raw = ""
+             self.last_usage = {}
+             try:
++                self.cli_runs += 1
+                 raw = self._invoke(prompt, schema, label, attempt)
+                 data = prune_unknown(extract_json(raw), schema)
+                 errors = validate(data, schema)
+@@ -674,9 +763,18 @@
+             system_path.unlink(missing_ok=True)
+ 
+         if proc.returncode != 0:
++            diagnostic = (proc.stderr or "") + "\n" + (proc.stdout or "")
++            try:
++                failed = json.loads(proc.stdout)
++            except (ValueError, TypeError):
++                failed = None
++            if isinstance(failed, dict) and failed.get("stop_reason") == "refusal":
++                raise RefusalError(f"{label}: model declined the request")
++            if usage_exhausted(diagnostic):
++                raise UsageLimitError(f"{label}: Claude subscription usage exhausted")
+             raise BackendError(
+                 f"{label}: claude CLI exited {proc.returncode}: "
+-                f"{(proc.stderr or '').strip()[:400]}"
++                f"{(proc.stderr or proc.stdout or '').strip()[:400]}"
+             )
+ 
+         try:
+@@ -691,10 +789,15 @@
+                 f"{label}: CLI did not return a JSON envelope: {proc.stdout[:300]!r}"
+             ) from exc
+ 
+-        if envelope.get("is_error"):
+-            raise BackendError(f"{label}: CLI reported an error: {envelope.get('result')}")
+         if envelope.get("stop_reason") == "refusal":
+             raise RefusalError(f"{label}: model declined the request")
++        if envelope.get("is_error"):
++            message = str(envelope.get("result") or envelope.get("error") or "")
++            if usage_exhausted(message):
++                raise UsageLimitError(f"{label}: Claude subscription usage exhausted")
++            raise BackendError(f"{label}: CLI reported an error: {message}")
++
++        self.last_usage = dict(envelope.get("usage") or {})
+ 
+         if self.log:
+             usage = envelope.get("usage") or {}
+@@ -782,10 +885,22 @@
+             provider=cfg.get("analysis.provider"),
+         )
+     if kind == "claude_cli":
+-        return ClaudeCliBackend(
++        primary = ClaudeCliBackend(
+             model=model, timeout_s=cfg.get("analysis.cli_timeout_s", 1800), log=log,
+             attempts=int(cfg.get("analysis.claude_cli_attempts", MAX_ATTEMPTS)),
+         )
++        if cfg.get("analysis.fallback.enabled", False):
++            # Deliberately exclude analysis.provider: this uses ChatGPT login,
++            # never the old separately billed DeepSeek API configuration.
++            fallback = CodexCliBackend(
++                model=cfg.require("analysis.fallback.model"),
++                effort=cfg.get("analysis.fallback.effort", "high"),
++                timeout_s=cfg.get("analysis.cli_timeout_s", 1800),
++                attempts=1, log=log, provider=None)
++            return UsageFallbackBackend(primary, fallback,
++                Path(__file__).resolve().parents[2] / "work" / "opus_usage_limit.json",
++                cfg.get("analysis.fallback.cooldown_s", 1800))
++        return primary
+     if kind == "sdk":
+         return SdkBackend(
+             model=model,
+--- before/src/boydclips/analyze.py
++++ after/src/boydclips/analyze.py
+@@ -208,6 +208,8 @@
+         if backend is not self.backend:
+             event["model"] = str(getattr(backend, "model", "") or event["model"])
+         runs_before = int(getattr(backend, "cli_runs", 0))
++        if hasattr(backend, "on_fallback"):
++            backend.on_fallback = (lambda: self._reserve_call(label + ":fallback")) if reserve else None
+         if images:
+             event["images"] = [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in images]
+         try:
+@@ -218,11 +220,20 @@
+             else:
+                 result = backend.complete(system, user_text, schema, label)
+         except Exception as exc:
++            if hasattr(backend, "on_fallback"):
++                backend.on_fallback = None
+             event["status"] = "failed"
+             event["error"] = f"{type(exc).__name__}: {str(exc).splitlines()[0]}"
+             event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
+             raise
+         event["status"] = "complete"
++        if hasattr(backend, "on_fallback"):
++            backend.on_fallback = None
++        event["backend"] = str(getattr(backend, "name", event["backend"]))
++        event["model"] = str(getattr(backend, "model", event["model"]))
++        if getattr(backend, "last_route", None):
++            event["route"] = dict(backend.last_route)
++        event["token_usage"] = getattr(backend, "last_usage", None) or None
+         # Actual model runs behind this request (JSON-repair retries included).
+         event["cli_runs"] = int(getattr(backend, "cli_runs", 0)) - runs_before
+         return result
+--- before/src/boydclips/house.py
++++ after/src/boydclips/house.py
+@@ -141,8 +141,17 @@
+     folder, default the house folder itself)."""
+     plan = str(Path(wdir or hdir).resolve() / PLAN_NAME)
+     renderer = str(TOOLS / "house_longform.py")
++    opening_steps = []
++    if Path(plan).is_file():
++        try:
++            chosen = json.loads(Path(plan).read_text(encoding="utf-8")).get("opening") or {}
++        except (ValueError, OSError):
++            chosen = {}  # the check step reports the malformed plan first
++        if chosen.get("mode") == "narrated":
++            opening_steps = [("opening", [sys.executable, str(TOOLS / "build_opening.py"), "--house-plan", plan]
++                              + (["--approve-voice"] if approve_voice else []))]
+     return [("check", check_cmd(hdir)),
+-            ("preflight", [sys.executable, str(RUN_CHUNKS), renderer, "--plan", plan, "--out", out, "--preflight"]),
++            ("preflight", [sys.executable, str(RUN_CHUNKS), renderer, "--plan", plan, "--out", out, "--preflight"])] + opening_steps + [
+             ("intro", [sys.executable, str(TOOLS / "house_intro.py"), "--plan", plan]
+              + (["--approve-voice"] if approve_voice else [])),
+             ("layers", [sys.executable, renderer, "layers", "--plan", plan]),
+--- before/src/boydclips/readiness.py
++++ after/src/boydclips/readiness.py
+@@ -275,7 +275,17 @@
+         raise ReadinessError("editorial review has unresolved blockers: " + "; ".join(map(str, blockers)))
+     want_model = _configured_model("analysis.model")
+     got_model = str((data.get("models") or {}).get("analysis_model") or "")
+-    if got_model != want_model:
++    from .config import load_config
++    cfg = load_config()
++    fallback_model = str(cfg.get("analysis.fallback.model", ""))
++    calls = (data.get("usage") or {}).get("model_calls") or []
++    recorded_fallback = (bool(cfg.get("analysis.fallback.enabled", False))
++        and bool(fallback_model) and got_model == fallback_model
++        and any(x.get("status") == "complete" and x.get("model") == fallback_model
++                and (x.get("route") or {}).get("primary_model") == want_model
++                and (x.get("route") or {}).get("reason") == "subscription_usage_exhausted"
++                for x in calls))
++    if got_model != want_model and not recorded_fallback:
+         raise ReadinessError(
+             f"production reasoning model is {got_model or 'unrecorded'}, "
+             f"but this project is configured for {want_model}"
+@@ -287,6 +297,9 @@
+     short_editor = data.get("short_editor") or {}
+     if not bool(short_editor.get("ok")):
+         raise ReadinessError("Short editor did not pass")
++    opening = short_editor.get("opening") or {}
++    if opening.get("mode") == "narrated" and not bool((opening.get("joined_review") or {}).get("ok")):
++        raise ReadinessError("complete joined Short has no passing review; body review alone is insufficient")
+     if short_editor.get("producer_brain_source"):
+         raise ReadinessError(LEGACY_ROUTE.format(what="Producer Brain Short plan"))
+     render_qc = short_editor.get("render_qc") or []
+--- before/src/boydclips/payoff_editor.py
++++ after/src/boydclips/payoff_editor.py
+@@ -1026,7 +1026,7 @@
+ # from (Of3WRJrWw0U:6925 opened on "This is why you're going in custody."
+ # without "You are extremely high today." until Nathan forced it with --hook);
+ # rival examples are evidence only, listed last.
+-EDIT_VERSION = "brain-edit-2026-10-04-v25-visual-context"
++EDIT_VERSION = "brain-edit-2026-10-06-v26-story-opening"
+ EDIT_SCHEMA = {
+     "type": "object", "additionalProperties": False,
+     "properties": {
+@@ -1050,6 +1050,9 @@
+     },
+     "required": ["strategy", "hook_line", "hook_end", "keep", "reason"],
+ }
++from .narrated_open import OPENING_SCHEMA, OPENING_BRIEF
++EDIT_SCHEMA["properties"]["strategy"]["properties"]["opening"] = OPENING_SCHEMA
++EDIT_SCHEMA["properties"]["strategy"]["required"].append("opening")
+ # The brain's edit. It cuts from what is known about the WHOLE hearing: the
+ # numbered lines and, when the case has one, the case file (CASE_FILE.md,
+ # tools/package_case.py) - the story, the shocking facts with proof, Boyd's
+@@ -1060,7 +1063,7 @@
+ # The viewer pass (WATCH_PROMPT) is advisory.
+ from .creative_direction import current as creative_direction
+ 
+-EDIT_PROMPT = creative_direction() + "\n\n" + """You cut a YouTube Short from Judge Boyd's courtroom livestream.
++EDIT_PROMPT = creative_direction() + "\n\n" + OPENING_BRIEF + "\n\n" + """You cut a YouTube Short from Judge Boyd's courtroom livestream.
+ 
+ `case_file`, when present, is the case file for this hearing, written by
+ someone who read the whole transcript and looked at the frames: the story,
+@@ -1780,6 +1783,15 @@
+                                                     for k in hook_ids)) if hook_ids
+                                     else job_text("hook", [order[0]])),
+                       "payoff_line": job_text("payoff", list(range(ending, ending_last + 1)))}
++        if strategy.get("opening"):
++            opening = dict(strategy["opening"])
++            if opening.get("mode") == "narrated":
++                support = opening.get("support_lines") or []
++                if not support or any(type(k) is not int or not 0 <= k < len(lines) for k in support):
++                    raise ValueError("narrated opening needs valid source lines from this hearing")
++                opening["source_evidence"] = [{"line": k, "start_s": lines[k].start,
++                    "end_s": lines[k].end, "text": censor(lines[k].text)} for k in support]
++            plan.story["opening"] = opening
+         visual_moments = [
+             {"start_s": event["start_s"], "end_s": event["end_s"],
+              "detail": censor(_CF_LINK.sub("[source evidence]", event["text"])), "evidence": event["evidence"]}
+--- before/src/boydclips/pipeline.py
++++ after/src/boydclips/pipeline.py
+@@ -1869,6 +1869,26 @@
+         log.info("  plan: %.1fs around the banger, %d line(s), %d cut(s), ending on the %s",
+                  plan.duration_s, len(plan.beats), len(plan.interior_cuts), plan.anchor.get("kind"))
+ 
++        # Optional opening, chosen for the story rather than attached to every
++        # case. Prepare before body rendering so missing voice approval does
++        # not waste an expensive render. Dialogue mode performs no asset work.
++        from . import narrated_open
++        opening_choice = plan.story.get("opening") or {"mode": "dialogue", "reason": "source exchange"}
++        opening_path = None
++        rec["opening"] = dict(opening_choice)
++        if opening_choice.get("mode") == "narrated":
++            try:
++                manifest = narrated_open.prepare(opening_choice, review_dir / "narrated_open",
++                    source, offset, plan.segments[0].start_s,
++                    {"defendant": [tiles.defendant.x, tiles.defendant.y, tiles.defendant.w, tiles.defendant.h],
++                     "boyd": [tiles.boyd.x, tiles.boyd.y, tiles.boyd.w, tiles.boyd.h]},
++                    {"defendant": tiles.defendant_face, "boyd": tiles.boyd_face},
++                    sh_cfg["watermark"], approve_voice=bool(getattr(self, "_approve_opening_voice", False)))
++                opening_path = review_dir / "narrated_open" / "opening_vertical.mp4"
++                rec["opening"]["render"] = narrated_open.render(manifest, opening_path, "vertical")
++            except Exception as exc:
++                return hold(f"chosen narrated opening unavailable ({exc})", plan)
++
+         # 6. the composition: defendant top, Boyd bottom; punch-ins; the end card
+         tile_map = tiles.tile_map
+         anchors = self._subject_anchors(source, offset, plan, tiles.crops, review_dir, tile_map,
+@@ -2137,6 +2157,29 @@
+             log.info("  short: x%.2f -> %.2fs%s (1x kept as short_1x.mp4)", speed, sh_duration,
+                      ", delivered {width}x{height} crf {crf} {preset}".format(**rec["delivery"])
+                      if delivery else "")
++        if opening_path:
++            body = sh_path.with_name("short_body.mp4")
++            sh_path.replace(body)
++            try:
++                rec["opening"]["assembly"] = narrated_open.prepend(opening_path, body, sh_path)
++                sh_duration = float(rec["opening"]["assembly"]["duration_s"])
++                final_problems = short_validator.problems(rec["validator"]["evidence"], sh_duration)
++                if final_problems:
++                    return hold("joined Short validation: " + "; ".join(final_problems), plan)
++                if sh_cfg.get("render_watch", True):
++                    shift = float(rec["opening"]["assembly"]["opening_duration_s"])
++                    final_plan = narrated_open.joined_watch_plan(plan.as_dict(), manifest, speed, shift)
++                    final_review = review_dir / "narrated_open" / "joined_review"
++                    final_review.mkdir(exist_ok=True)
++                    watched = render_watch.watch(self.analyzer, sh_path, final_plan, sh_duration, final_review,
++                        end_card_s=shift + float(card.get("start_s", 0.)) / speed)
++                    rec["opening"]["joined_review"] = watched
++                    if not watched["ok"]:
++                        return hold("joined Short review: " + render_watch.hold_reason(watched), plan)
++            except Exception as exc:
++                # Preserve the checked body, but do not mislabel it as the
++                # completed narrated version after an assembly failure.
++                return hold(f"opening assembly failed ({exc}); body preserved at {body}", plan)
+         rec["ok"] = True
+         rec["floor"] = render.stamp_floor(sh_path)
+         log.info("  short: %.2fs PASS - Boyd bottom (cos %.2f), %d cards %s, sides %s, %d punch-in(s), "
+@@ -3138,7 +3181,8 @@
+             # approval and publish use for the long-form.
+             "case_package": result.get("case_package"),
+             "models": {
+-                "analysis_model": self.cfg.require("analysis.model"),
++                "analysis_model": getattr(getattr(self.analyzer, "backend", None), "model", self.cfg.require("analysis.model")),
++                "configured_analysis_model": self.cfg.require("analysis.model"),
+                 "effort": self.cfg.get("analysis.effort"),
+                 "prompt_versions": dict(self.analyzer.prompt_versions),
+             },
+--- before/tools/package_case.py
++++ after/tools/package_case.py
+@@ -302,7 +302,10 @@
+         prompt += "\nWrite only CASE_FILE.md and its evidence frames. Do not write or modify concepts, titles, thumbnails or other case assets."
+     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Glob Grep", "--output-format", "text"]
+     print(f"case file -> {out} (headless Claude; a few minutes)")
+-    res = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=3600)
++    from boydclips.config import load_config
++    from boydclips.planning_agent import run as run_planning_agent
++    res = run_planning_agent(cmd, load_config(), ROOT, out, "casefile", timeout=3600, case_context=info,
++                             permitted_files=["CASE_FILE.md", "concepts.json"] if concepts else ["CASE_FILE.md"])
+     (out / "casefile_run.log").write_text((res.stdout or "") + NL + (res.stderr or ""), encoding="utf-8")
+     expected = out / ("concepts.json" if concepts else "CASE_FILE.md")
+     if res.returncode or not expected.is_file():
+@@ -544,9 +547,9 @@
+ 
+ def _critics(schema: dict = STRANGER_SCHEMA) -> list:
+     from boydclips.config import load_config
+-    from boydclips.llm import ClaudeCliBackend
++    from boydclips.llm import build_backend
+     cfg = load_config()
+-    be = ClaudeCliBackend(model=str(cfg.get("analysis.model")), timeout_s=600)
++    be = build_backend(cfg)
+     critics = [("claude", lambda prompt, opts: be.complete(
+         prompt, json.dumps(opts, ensure_ascii=False, indent=1), schema, "package_stranger_check"))]
+     if cfg.get("analysis.grok_critic") is True:
+@@ -596,7 +599,10 @@
+ No defendant names; censor profanity; titles at most 70 characters."""
+     cmd = ["claude", "-p", prompt, "--allowedTools", "Bash Read Write Edit Glob Grep", "--output-format", "text"]
+     print(f"stranger test failed for {', '.join(failed)}: rewriting (headless Claude)")
+-    res_run = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=1800)
++    from boydclips.config import load_config
++    from boydclips.planning_agent import run as run_planning_agent
++    res_run = run_planning_agent(cmd, load_config(), ROOT, out, "rewrite", timeout=1800, case_context=lambda: _load(review),
++                                 permitted_files=["concepts.json"])
+     (out / "rewrite_run.log").write_text((res_run.stdout or "") + NL + (res_run.stderr or ""), encoding="utf-8")
+ 
+ 
+--- before/tools/house_plan.py
++++ after/tools/house_plan.py
+@@ -55,6 +55,7 @@
+ import house_trim  # noqa: E402  (the renderer's silence trims, shared)
+ from boydclips.house import plan_fingerprint, plan_reviewed  # noqa: E402
+ from intro_scenes import SCENE_KINDS, problems as scene_problems, scenes_of  # noqa: E402
++from boydclips.narrated_open import OPENING_SCHEMA, OPENING_BRIEF
+ 
+ LOG = logging.getLogger("house_plan")
+ RENDERER = ROOT / "tools" / "house_longform.py"
+@@ -1530,6 +1531,8 @@
+     }),
+ }, req=["story", "edit", "cold_open", "react", "two_shots", "pushes", "punches", "replays", "defendant_leaves", "pages", "defendant_tag_line",
+         "brackets", "popups", "banners", "names_masked", "word_fixes", "intro"])      # "cuts" is optional
++PLAN_SCHEMA["properties"]["opening"] = OPENING_SCHEMA
++PLAN_SCHEMA["required"].append("opening")
+ 
+ 
+ def spec_rules() -> str:
+@@ -1542,7 +1545,7 @@
+ 
+ from boydclips.creative_direction import current as creative_direction
+ 
+-PLAN_SYSTEM = creative_direction() + "\n\n" + """You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
++PLAN_SYSTEM = creative_direction() + "\n\n" + OPENING_BRIEF + "\nFor the long-form, include opening. In narrated mode opening.script must equal intro.vo_script so every fact passes the existing hearing-source checks. In dialogue mode no narrated intro is rendered. The intro block remains source-check metadata.\n\n" + """You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
+ Zoom-streamed hearings (187th District Court, Bexar County, Texas) into documentary-style long-form videos. You plan ONE
+ case from its own case file and its own transcript. There is no template and no example to copy: every choice comes
+ from this case's story.
+@@ -1808,6 +1811,13 @@
+     plan["word_fixes_why"] = {x["heard"]: x["why"] for x in b["word_fixes"]}
+     plan["context_prompt"] = prep.get("context_prompt", "")
+     it = b["intro"]
++    if b.get("opening"):
++        opening = dict(b["opening"])
++        if opening.get("mode") == "narrated":
++            if " ".join(opening["script"].split()) != " ".join(it["vo_script"].split()):
++                raise ValueError("long-form opening narration must use the source-checked intro script")
++            opening["source_evidence"] = list(it["sources"])
++        plan["opening"] = opening
+     rec = prep.get("name_record") or {}
+     verified = bool(rec.get("name") and rec.get("source"))       # only a record-checked spelling goes on the tag
+     plan["intro"] = {
+@@ -2491,7 +2501,9 @@
+         res = backend.complete(sys_, user_, schema, label)
+         times[label] = time.time() - t0
+         LOG.info("brain call %s done in %.0f s", label, times[label])
+-        cp.write_text(json.dumps({"prompt_sha256": sha, "label": label, "answer": res}, indent=1), encoding="utf-8")
++        cp.write_text(json.dumps({"prompt_sha256": sha, "label": label, "answer": res,
++            "backend": backend.name, "model": backend.model,
++            "route": getattr(backend, "last_route", None)}, indent=1), encoding="utf-8")
+         return res
+ 
+     if base_answer is not None:                            # 1c. revise the rendered plan from the watch-back
+--- before/tools/house_intro.py
++++ after/tools/house_intro.py
+@@ -42,6 +42,9 @@
+ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+ 
+ PLAN = json.load(open(_PLAN_PATH, encoding="utf-8"))
++if PLAN.get("opening"):
++    print("case-file intro omitted: this plan chose its opening for the story")
++    sys.exit(0)
+ IN = PLAN["intro"]
+ REPO = _P(__file__).resolve().parents[1]
+ os.chdir(_PLAN_PATH.parent)                               # every asset below is read / written in the case's house/
+@@ -519,7 +522,7 @@
+ 
+ 
+ # the freeze tag beside the boxed face: the record-checked name and the age, else THE DEFENDANT
+-TAG = ((IN["name"].upper(), f"AGE {IN['age']}" if IN.get("age") else "") if IN.get("name_verified")
++TAG = ((IN["name"].upper(), f"AGE {IN['age']}" if IN.get("age") and IN.get("show_age", False) else "") if IN.get("name_verified")
+        else ("THE DEFENDANT", ""))
+ 
+ 
+--- before/tools/house_longform.py
++++ after/tools/house_longform.py
+@@ -65,6 +65,9 @@
+ COLD_CLIP = (Path(ARGS.plan).resolve().parent / PLAN["cold_open_clip"]) if PLAN.get("cold_open_clip") else None
+ WORDS_FILE, TRACK_FILE = SCR / "words_large.json", SCR / "track.npz"
+ INTRO = SCR / "casefile_intro.mp4"
++INTRO_ENABLED = not bool(PLAN.get("opening"))
++if (PLAN.get("opening") or {}).get("mode") == "narrated":
++    COLD_CLIP = SCR / "narrated_open" / "opening_landscape.mp4"
+ 
+ GROUND, INK, ACCENT, MUTED = (0x15, 0x18, 0x1D), (0xF2, 0xEE, 0xE3), (0xD4, 0x2B, 0x2B), (0xA8, 0xA4, 0x9C)
+ MARKER = (255, 222, 60)
+@@ -1248,7 +1251,7 @@
+     the plan in source seconds. Measured from the files that went into the final concat."""
+     cold = _media_dur(COLD_CLIP) if COLD_CLIP else sum(out_of(b_) - out_of(a_) for a_, b_ in COLD_PARTS)
+     sting_s = _media_dur(sting)
+-    intro_s = _media_dur(SCR / "casefile_intro.mp4") / INTRO_SPEED   # the finish plays the intro at INTRO_SPEED
++    intro_s = (_media_dur(SCR / "casefile_intro.mp4") / INTRO_SPEED if INTRO_ENABLED else 0.)   # the finish plays the intro at INTRO_SPEED
+     total = _media_dur(final)
+     b0 = cold + sting_s + intro_s
+     # the parts must add up to the file: a video rendered from another version of the plan (another cold open,
+@@ -1336,7 +1339,7 @@
+ STING = BRAND["sting"]
+ if not ARGS.parts:
+     sys.exit("finish: no --parts given (run_chunks passes the rendered parts)")
+-if not (SCR / "casefile_intro.mp4").is_file():
++if INTRO_ENABLED and not (SCR / "casefile_intro.mp4").is_file():
+     sys.exit(f"finish: {SCR / 'casefile_intro.mp4'} is missing - run tools/house_intro.py first")
+ try:
+     LAY_REC = json.load(open(SCR / "layers.json"))
+@@ -1521,7 +1524,7 @@
+ # than the body on both builds, so the level jumped when the hearing started)
+ def intro_out_lufs(gain):
+     """Loudness of the intro's audio exactly as the final chain plays it (tempo, gain, limiter)."""
+-    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(SCR / "casefile_intro.mp4"), "-vn", "-af",
++    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(INTRO if INTRO_ENABLED else BODY_FILE), "-vn", "-af",
+                         f"atempo={INTRO_SPEED},volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled,ebur128", "-f", "null",
+                         "-"], capture_output=True, text=True, errors="replace")
+     m = re.findall(r"I:\s*(-?[\d.]+) LUFS", r.stderr or "")
+@@ -1530,13 +1533,15 @@
+     return float(m[-1])
+ 
+ 
+-intro_gain0 = intro_gain = -14.0 - lufs(load(SCR / "casefile_intro.mp4"))
+-for _ in range(2):                         # the limiter eats part of a big gain (music + booms): measure the output
+-    intro_gain += -14.0 - intro_out_lufs(intro_gain)
+-# ... but never more than 2 dB past the plain gain: past that the limiter only flattens the booms (jumpsuit: +5.7 dB
+-# measured -16.1, +7.7 about -14.8, +9.0 reached -14.0 by limiting the effects ~9 dB)
+-intro_gain = min(intro_gain, intro_gain0 + 2.0)
+-print(f"intro gain {intro_gain:+.1f} dB -> {intro_out_lufs(intro_gain):.1f} LUFS (body -14.0)")
++intro_gain = 0.
++if INTRO_ENABLED:
++    intro_gain0 = intro_gain = -14.0 - lufs(load(SCR / "casefile_intro.mp4"))
++    for _ in range(2):                         # the limiter eats part of a big gain (music + booms): measure the output
++        intro_gain += -14.0 - intro_out_lufs(intro_gain)
++    # ... but never more than 2 dB past the plain gain: past that the limiter only flattens the booms (jumpsuit: +5.7 dB
++    # measured -16.1, +7.7 about -14.8, +9.0 reached -14.0 by limiting the effects ~9 dB)
++    intro_gain = min(intro_gain, intro_gain0 + 2.0)
++    print(f"intro gain {intro_gain:+.1f} dB -> {intro_out_lufs(intro_gain):.1f} LUFS (body -14.0)")
+ 
+ # cold open (from the finished body) -> sting -> case-file intro -> body -> outro
+ if COLD_CLIP:
+@@ -1573,7 +1578,7 @@
+ LF_W, LF_H = int(LF_DELIVERY.get("width") or W), int(LF_DELIVERY.get("height") or H)
+ LF_SCALE = "" if (LF_W, LF_H) == (W, H) else f";[v]scale={LF_W}:{LF_H}:flags={LF_DELIVERY['scale_flags']},setsar=1[vd]"
+ subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *cold_in,
+-                "-i", str(STING), "-i", str(BODY_FILE), "-i", str(SCR / "casefile_intro.mp4"),
++                "-i", str(STING), "-i", str(BODY_FILE), "-i", str(INTRO if INTRO_ENABLED else BODY_FILE),
+                 "-i", str(SCR / "outro.mp4"), "-i", str(SCR / "ttt_bug.png"),
+                 "-filter_complex",
+                 "[0:v]fps=30,format=yuv420p,setsar=1,fade=t=out:st=%.3f:d=0.25[v0];"
+@@ -1583,11 +1588,13 @@
+                 "[2:v][5:v]overlay=%d:%d,fade=t=out:st=%.3f:d=0.5:color=0x15181D,fps=30,format=yuv420p,setsar=1[v2];"
+                 "[2:a]afade=t=out:st=%.3f:d=0.5,aformat=sample_rates=48000:channel_layouts=stereo[a2];"
+                 "[4:v]fps=30,format=yuv420p,setsar=1[v4];[4:a]aformat=sample_rates=48000:channel_layouts=stereo[a4];"
+-                "[3:v]setpts=PTS/%s,fps=30,format=yuv420p,setsar=1[v3];"          # Nathan: "speed up the motion video a tad"
+-                "[3:a]atempo=%s,volume=%.2fdB,alimiter=limit=0.84:level=disabled,aresample=48000,"
+-                "aformat=sample_rates=48000:channel_layouts=stereo[a3];"
+-                "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
+-                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END, INTRO_SPEED, INTRO_SPEED, intro_gain)
++                % (c1 - c0 - 0.25, c1 - c0 - 0.25, BX, BY, BODY_END, BODY_END)
++                + (("[3:v]setpts=PTS/%s,fps=30,format=yuv420p,setsar=1[v3];"
++                    "[3:a]atempo=%s,volume=%.2fdB,alimiter=limit=0.84:level=disabled,aresample=48000,"
++                    "aformat=sample_rates=48000:channel_layouts=stereo[a3];"
++                    "[v0][a0][v1][a1][v3][a3][v2][a2][v4][a4]concat=n=5:v=1:a=1[v][a]"
++                    % (INTRO_SPEED, INTRO_SPEED, intro_gain)) if INTRO_ENABLED else
++                    "[v0][a0][v1][a1][v2][a2][v4][a4]concat=n=4:v=1:a=1[v][a]")
+                 + LF_SCALE,
+                 "-map", "[vd]" if LF_SCALE else "[v]", "-map", "[a]", *_render.delivery_encode_args(LF_DELIVERY, FPS),
+                 "-c:a", "aac", "-b:a", str(LF_DELIVERY["audio_bitrate"]), "-ar", "48000", "-ac", "2",
+--- before/config/pipeline.yaml
++++ after/config/pipeline.yaml
+@@ -478,6 +478,13 @@
+   # 2026-09-28; rollback: backups/codex-handback-20260928/pipeline.yaml).
+   backend: claude_cli
+   model: "claude-opus-5-5"     # swap to claude-sonnet-5 to stretch usage
++  # Same prompts, edit schema and renderer; switch only on explicit usage
++  # exhaustion. Uses the installed Codex CLI and ChatGPT login, no API key.
++  fallback:
++    enabled: true
++    model: "gpt-6.1-sol"
++    effort: high
++    cooldown_s: 1800
+   # Grok (installed CLI, Nathan's login, no credits) re-scores every title +
+   # thumbnail click check cold; each piece keeps the lower score. false = Claude only.
+   grok_critic: true
+--- before/prompts/editorial_direction.md
++++ after/prompts/editorial_direction.md
+@@ -15,3 +15,5 @@
+ Use Nathan's feedback first, comparable audience results next, and AI ratings as fallible advice. A low AI score can raise a question; it cannot require a rewrite or spend. A high score cannot prove entertainment or polished visual craft. Inspect the finished image or moving video; check what attracts attention, what distracts, and whether the promised story is actually communicated. Propose a specific experiment and its reason in the existing review notes, then use observed results to keep, revise or drop it. Do not invent audience evidence or turn one result into a universal rule.
+ 
+ Accuracy and source attribution, real identities and expressions, readable synchronized captions, text censorship and publishing/spending permissions remain binding. Creative freedom does not relax those checks. A candidate is still a candidate until the relevant review is complete.
++
++Nathan clarified on 2026-10-06: preserve the judgment behind the final poll-worker edit, not a fixed recipe. First compare the strongest complete courtroom exchange with a concise narrated setup. Start directly with the exchange when it carries the story; use narration when necessary context earns that time. Age tags are optional and need both verification and a reason they help this story. Do not repeat the hat, age, effects, card grouping or cut sequence on other cases. Preserve whole thoughts, meaningful responses and the consequential ending; cut each omission for a stated story reason. The shared glide renderer is a reproducible visual baseline, not proof that the edit is compelling. Review the actual result against the strongest alternative, and identify uncertainty rather than claiming the fallback has identical creative judgment to Opus.

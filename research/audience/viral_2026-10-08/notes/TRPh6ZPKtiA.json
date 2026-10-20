@@ -1,0 +1,14 @@
+{
+  "id": "TRPh6ZPKtiA",
+  "said_0_3s": "Good morning, Mr. Kabir. Sir,",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "none",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "'Good morning, Mr.' (caption). Judge-side banner, partly cut off: '...id Fleischer **DO NOT RECORD**'.",
+  "text_overlay_style": "headline + captions",
+  "first_frame": "Split screen. Top: a judge in a light blue suit and red bow tie, turned to his left, seated in front of a green chair. Bottom: a young man in a white shirt and dark trousers standing at a defense table in a courtroom. Judge stern; defendant neutral.",
+  "visual_motion_0_3s": "Layout unchanged. The judge turns his head from profile at 0.3 s to a more frontal angle at 1.5 s; the defendant stays in the same standing position. Captions: 'Good morning, Mr.' at 0.3 s, none at 1.5 s, 'Sir, I'm up here.' at 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, about 0.31 by segment 5, about 0.1 by 20, near 0 after 90"
+}

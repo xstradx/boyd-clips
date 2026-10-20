@@ -1,0 +1,24 @@
+{
+  "id": "DghBzSuQmJg",
+  "opening_0_3s": {
+    "said": "this was all planned out for you to come in and take money a gun is pulled",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: defendant in orange jumpsuit with hands clasped on top, judge in glasses on bottom. Yellow captions: 0.3 s 'THIS WAS ALL', 1.5 s 'FOR YOU TO COME IN AND', 3.0 s 'TAKE MONEY.' TTT logo top right.",
+    "understandable_cold": false,
+    "what_a_stranger_learns_in_3s": "Someone planned a robbery and a gun came into it, but who did what is not clear.",
+    "tension_present": "explicit - a planned robbery at gunpoint, though the words are fragments with no named people"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 15.5,
+     "happening": "3-4 s: 'a gun is pulled on the guy and'. 4-6 s: 'and he did tell the guy hey no I'm not'. Frames show the judge talking over a static defendant in orange.",
+     "likely_reason": "The robbery is told in fragments with no clear actor or stakes, over two static talking heads, so the viewer does not know what is happening yet.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 9.4,
+     "happening": "Same stretch continues: 'and he did tell' then the defendant's 'I'm not going to shoot you but I will beat you with this gun'.",
+     "likely_reason": "Same cause as the 4 s drop; the second drop is the rest of the loss while the story is still unclear.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (35-38 s) are the judge's verdict: 'not going to grant your application for deferred adjudication'. The curve drifts from 73 to 68 with no loop bump and no cliff.",
+  "notes": "The Whisper transcript is garbled in places (for example 'problemated mr wood' and 'subject to inevitable evolution' at 10-31 s), so do not trust those lines. The 165% at 0 s shows the opening replays strongly, and stayed-to-watch is 72.5%, so the hook holds even though the first 6 s lose people."
+}

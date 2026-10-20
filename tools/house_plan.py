@@ -420,7 +420,9 @@ def caption_model(plan: dict, raw_words: list[dict], speaker_rows: list[dict], d
     e0, e1 = plan["edit"]
     shown = [x for x in tw if not in_mute(x, mutes)] if mutes else tw     # the silence trims still see every word
     ew = [x for x in shown if e0 <= x["t"] < e1]
-    segs = house_trim.segments(tw, e0, e1, GAP, KEEP)
+    from boydclips.source_selection import protected_story_spans
+    segs = house_trim.segments(tw, e0, e1, GAP, KEEP,
+                               protected=protected_story_spans(plan.get("source_selection")))
     if plan.get("trim_edge_db") is not None:
         segs = house_trim.widen(segs, plan_loudness(plan) if db is None else db, plan["span"][0],
                                 float(plan["trim_edge_db"]))
@@ -876,6 +878,9 @@ def check_cold_open_replay(plan: dict, n: Notes):
     plays the whole edit, so a cold open inside it is heard again in full unless a cut takes it out. Plans stamped
     COLD_OPEN_RULE (Nathan 2026-10-10: no replay) BLOCK on a replay; older, already-reviewed plans only warn, so their
     folders stay renderable."""
+    if plan.get("cold_open_rule") == "declared_longform_preview_preserve_chronology":
+        plan["preview_replay_status"] = "Declared LF preview; chronological body retains the original exchange."
+        return
     c0, c1 = plan["cold_open"]
     e0, e1 = plan["edit"]
     if c1 <= c0 or c0 < e0 or c1 > e1:
@@ -1696,6 +1701,14 @@ def run_checks(plan: dict, words: list[dict], extra_names: set[str]) -> Notes:
     fix_brackets(plan, n)
     normalise_shots(plan, n)
     check_names(plan, terms, n)
+    from boydclips.source_selection import require_house_plan,SelectionHold
+    from boydclips.creative_direction import current
+    try:
+        plan["source_selection_check"] = require_house_plan(plan,current())
+    except SelectionHold as exc:
+        n.blockers.append("source selection: " + str(exc))
+    if (plan.get("opening") or {}).get("mode") == "dialogue":
+        return n  # No absent narration/card may be resurrected or linted as mandatory.
     it = plan["intro"]
     check_scenes(it, plan, n)
     check_intro_layout(it, n)
@@ -1713,6 +1726,8 @@ def check_narration(intro: dict, plan: dict, words: list[dict], n: Notes):
     intro.record_sheet, and no word-for-word repeat of the cold open. Blockers here; check_existing lists them as
     REVIEW-REQUIRED instead, because the hard stop is the voice take (house_intro / narrated_open refuse to voice a
     script that fails them)."""
+    if (plan.get("opening") or {}).get("mode") == "dialogue":
+        return
     co = plan.get("cold_open") or {}
     a, b = (co.get("a"), co.get("b")) if isinstance(co, dict) else (list(co) + [None, None])[:2]
     cold = text_between(words, float(a), float(b)) if a is not None and b is not None else ""
@@ -1766,7 +1781,7 @@ PLAN_SCHEMA = _obj({
                                                 "cold_open_says", "first_line")}),
     }),
 }, req=["story", "edit", "cold_open", "react", "two_shots", "pushes", "punches", "replays", "defendant_leaves", "pages", "defendant_tag_line",
-        "brackets", "popups", "banners", "names_masked", "word_fixes", "intro"])      # "cuts" is optional
+        "brackets", "popups", "banners", "names_masked", "word_fixes"])      # "cuts" and inactive "intro" are optional
 PLAN_SCHEMA["properties"]["opening"] = OPENING_SCHEMA
 # Existing alternate-opening plans remain readable. New case-file plans omit
 # this override; requiring it forced the renderer to bypass their intro scenes.
@@ -1791,13 +1806,14 @@ def _broll_catalog_text() -> str:
         text = f"  (unreadable: {type(exc).__name__}; use no broll)"
     return "\n".join("    " + line.strip() for line in text.splitlines()).replace("{", "{{").replace("}", "}}")
 
-PLAN_SYSTEM = creative_direction() + "\n\n" + """LONG-FORM INTRO ROUTE: use the case-file intro described below. Omit the optional opening field.
-The intro block is rendered: its narration, name cue and chosen scenes must reach the finished video. The shared
-direction's dialogue-versus-narrated Short opening does not replace this long-form's cold open, sting and case-file
-intro. Write intro.vo_script using the NARRATION brief below. Only retain an alternate opening object when the
-current request explicitly selects it or a bounded revision must preserve an already approved alternate opening;
-it bypasses the entire case-file intro, including its name, mugshot and desk scenes. For such an existing narrated
-opening, opening.script must equal intro.vo_script so the source checks still apply.
+PLAN_SYSTEM = creative_direction() + "\n\n" + """LONG-FORM OPENING: choose from this hearing's complete exchanges.
+Use opening.mode='dialogue' when the source itself makes the goal, disagreement and stakes clear; intro may then
+be omitted. A sourced context label may explain the situation without replacing a speaker's argument. Any speaker
+may open. Use the case-file narration route only when it adds necessary clarity; then supply intro and follow the
+narration/source checks below. Do not add narration, cards, a minimum duration, or a stock setup merely to fill a
+schema. Preserve an explicitly approved component in a bounded revision. An explicitly requested mugshot/name
+component cannot silently disappear into an alternate opening. Existing narrated alternate openings keep their
+source-checked script in intro.vo_script as well as opening.script.
 
 You are the editor of Texas Trial Tracker, a YouTube channel that turns Judge Stephanie Boyd's
 Zoom-streamed hearings (187th District Court, Bexar County, Texas) into documentary-style long-form videos. You plan ONE
@@ -1820,16 +1836,15 @@ Then edit THIS hearing: decide where a stranger would get bored or confused and 
 face, show both faces, push in, explain a term, show what is being read, mark the proof, state the stakes - or do
 nothing because the moment carries itself). Every move has a reason in this story; a move with no reason is
 clutter. The tools below are a toolbox, not a checklist: no field has to be used, and the counts given are
-legibility limits, not targets. The house look (sting, case-file intro, captions, colours) stays the same on every
-video so the channel reads as one network; the editing decisions inside it are yours, fresh for every case.
+legibility limits, not targets. Real court footage, readable captions and the channel identity remain consistent;
+the opening/context devices are chosen for this story.
 
-THE PARTS (the order is fixed by the renderer; what happens inside each is yours):
+THE AVAILABLE PARTS (use only the components this story needs):
 1. Cold open: 3-10 s cut from the hearing - the moment that makes a stranger need to know what happens. Often the
    climax line, but not always: sometimes the best hook is a question or a reaction, and the climax is saved.
 2. Channel sting.
-3. Case-file intro: a calm documentary narrator (described under "intro" below). The current narration validator
-   requires 42-58 words (roughly 14-20 s); that is the active production contract, not proof of the best retention.
-   Give each sentence a context or stakes job and do not pad it to imitate an old intro.
+3. Optional case-file intro: a calm documentary narrator only when selected. The narration validator applies to
+   that route, not dialogue openings. Give each sentence a context/stakes job; do not pad an intro or hearing.
 4. The hearing from edit.a to edit.b, in order. Silences over 1 s are trimmed automatically. Both faces stay on
    screen the whole way: the body is a two-shot (the defendant and Boyd side by side, each on the side that faces the
    other, measured per courtroom) whoever speaks - Nathan 2026-10-12: "i dont like how you switch it back and fourth
@@ -2105,9 +2120,20 @@ def brain_backend():
 def assemble(prep: dict, b: dict, date: str) -> dict:
     """The brain's structured answer -> EDIT_PLAN.json (spec/HOUSE_EDIT.md schema; "why" kept beside each choice)."""
     plan = {"case": prep["case"], "source": prep["source"], "offset": float(prep["offset"]),
+            "source_selection": prep.get("source_selection"),
+            "source_selection_artifact": prep.get("source_selection_artifact"),
             "speakers_words": prep["speakers_words"], "tiles": prep["tiles"],
             "cold_open_rule": COLD_OPEN_RULE}
-    for k in ("face_priors", "face_x_limits", "boyd_off", "fullcam", "sides"):
+    for key in ("source_contract_required", "source_contract", "source_contract_artifact", "source_words",
+                "legacy_source_evidence"):
+        if prep.get(key) is not None:
+            plan[key] = prep[key]
+    from boydclips.source_selection import require_house_plan
+    from boydclips.creative_direction import current
+    require_house_plan(plan, current(), evidence_only=True)
+    if prep.get("source_selection"):
+        plan["cold_open_rule"] = "declared_longform_preview_preserve_chronology"
+    for k in ("face_priors", "face_x_limits", "boyd_off", "fullcam", "sides", "source_tiles"):
         if prep.get(k) not in (None, [], {}):
             plan[k] = prep[k]                               # sides: tools/house_facing.py (Boyd looks toward him)
     if len(prep.get("fullcam_all") or []) > 1:              # the renderer shows one; the checks know them all
@@ -2150,7 +2176,13 @@ def assemble(prep: dict, b: dict, date: str) -> dict:
     plan["word_fixes"] = {x["heard"]: x["said"] for x in b["word_fixes"]}
     plan["word_fixes_why"] = {x["heard"]: x["why"] for x in b["word_fixes"]}
     plan["context_prompt"] = prep.get("context_prompt", "")
-    it = b["intro"]
+    it = b.get("intro")
+    if it is None:
+        if (b.get("opening") or {}).get("mode") != "dialogue":
+            raise ValueError("choose a dialogue opening or supply a source-backed intro")
+        it = {"vo_script":"","scenes":[],"file_lines":[],"circle":"","paper_title":"","paper_lines":[],
+              "note":"","card":[],"bg_span":{"a":b["edit"]["a"],"b":b["edit"]["a"]},
+              "still_def":b["edit"]["a"],"still_boyd":b["edit"]["a"],"sources":[]}
     if b.get("opening"):
         opening = dict(b["opening"])
         if opening.get("mode") == "narrated":

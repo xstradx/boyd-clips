@@ -1,0 +1,54 @@
+{
+ "H_hXwF2dl7E_2834": {
+  "median_db": -32.3,
+  "spikes": 15,
+  "spike_times": [
+   0,
+   52,
+   528,
+   544,
+   722,
+   893,
+   1452,
+   1586,
+   1635,
+   1648,
+   1653,
+   1810
+  ],
+  "layout": "Two side-by-side Zoom tiles: a wide courtroom view with a defendant and attorney on the left, and the seated judge on the right; large black margins below.",
+  "people_visible": 3,
+  "defendant_face_clear": true,
+  "visible_reactions": "Defendants wear orange jail clothing. An early defendant stands mostly still beside an attorney; a later defendant clasps hands, turns sideways, and turns away in the final sample. The judge looks down, speaks, and rests her chin or cheek on her hand. Attorneys look toward the defendants or judge. Additional people are visible in the courtroom background. No clear crying, eye-roll, or outburst.",
+  "visual_score": 3,
+  "sheet": "av/H_hXwF2dl7E_2834_sheet.jpg"
+ },
+ "H_hXwF2dl7E_1541": {
+  "median_db": -32.4,
+  "spikes": 5,
+  "spike_times": [
+   68,
+   76,
+   220,
+   332,
+   1266
+  ],
+  "layout": "Two side-by-side Zoom tiles: wide courtroom view on the left and seated judge on the right, with large black margins below.",
+  "people_visible": 3,
+  "defendant_face_clear": true,
+  "visible_reactions": "Defendant in orange jail clothing stands beside a suited attorney, holds hands together and gestures in later frames. A woman in black speaks and gestures in other frames. Judge raises a hand, looks down, wears glasses in some frames and rests her chin or cheek on her hand. Attorney folds his arms, looks down and touches his face. Several distant people sit in the courtroom background. No clear crying or outburst.",
+  "visual_score": 4,
+  "sheet": "av/H_hXwF2dl7E_1541_sheet.jpg"
+ },
+ "mvGmUbuS0sU_6656": {
+  "median_db": -27.8,
+  "spikes": 0,
+  "spike_times": [],
+  "layout": "Mostly two side-by-side Zoom tiles: judge close-up and a wide courtroom view with a defendant and attorney; one sample includes a third remote participant tile.",
+  "people_visible": 3,
+  "defendant_face_clear": true,
+  "visible_reactions": "Orange-clad man stands beside a suited attorney and turns sideways in one sample. Judge looks down, looks up, and speaks. Later, a woman looks down or toward an older suited man who appears to speak. Background attendees are visible; no clear crying, eye-roll, smirk, or outburst.",
+  "visual_score": 3,
+  "sheet": "av/mvGmUbuS0sU_6656_sheet.jpg"
+ }
+}

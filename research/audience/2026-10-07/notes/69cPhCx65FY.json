@@ -1,0 +1,28 @@
+{
+  "id": "69cPhCx65FY",
+  "opening_0_3s": {
+    "said": "Not only did Ms. Diaz shoot Christopher Jones in the back, she",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: top, judge at bench with the county seal; bottom, defendant standing at a mic in a dark blazer over a purple top, courtroom behind her. Yellow bold captions: 'NOT ONLY' (0.3 s), 'DIAZ SHOOT CHRISTOPHER' (1.5 s), 'JONES IN THE BACK,' (3.0 s). The captions name the defendant and the victim.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A woman allegedly shot a man in the back, and the judge is describing what she did afterward.",
+    "tension_present": "explicit - a shooting in the back, then 'left him to rot'."
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 8.6,
+     "happening": "3-5 s: 'she left him to rot, your honor' (frame 5.0 shows the caption 'SHE LEFT HIM TO ROT').",
+     "likely_reason": "The hook's payoff ('left him to rot') lands at 4-5 s, and the following line starts a flat recital of the stipulations; the viewer got the shocker and has no further reason to stay.",
+     "confidence": "medium"},
+    {"second": 7, "loss_pct": 7.9,
+     "happening": "6-8 s: 'She left him alone in that house for the better part of a month' (frames 8.0 'IN THAT HOUSE').",
+     "likely_reason": "Repeated 'She' recital of the neglect, delivered flat by the judge, with no cutaway or reaction shot; it restates the rot beat rather than adding a new fact.",
+     "confidence": "medium"},
+    {"second": 8, "loss_pct": 7.3,
+     "happening": "8-10 s: 'for the better part of a month', then the list of taken items (phone, wallet, watch, dog, car).",
+     "likely_reason": "A list of stolen items is recited with no visual change, a repeated beat that signals more of the same.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (50-53 s): 'The court will sentence you to 25 years in prison' with the curve flat near 66. No loop exit and no cliff; the video ends on the sentence.",
+  "notes": "Captions put the defendant's name ('Ms. Diaz') and the victim's name ('Christopher Jones') on screen at 0-3 s, which breaks the rule against names in captions; remove them. The judge's long recital runs with no cutaway, so the middle needs a visual change or tighter trims."
+}

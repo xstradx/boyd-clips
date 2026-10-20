@@ -1,0 +1,14 @@
+{
+  "id": "CoOu0Bq-rEc",
+  "said_0_3s": "kevin andino he's driving a car",
+  "speaker_0_3s": "judge",
+  "opening_kind": "procedure",
+  "stake_in_first_sentence": "A named person (Kevin Andino) is said to be driving a car; no charge or outcome is stated.",
+  "resolved_within_3s": false,
+  "on_screen_text_0s": "Kevin Andino. (blue caption)",
+  "text_overlay_style": "captions only",
+  "first_frame": "Single shot. A judge in a black robe and white collared shirt behind a glass partition at the bench, looking down at papers; US flag at right; 'Court 434' label at lower left. Neutral, focused expression.",
+  "visual_motion_0_3s": "No cut. Same shot throughout. Caption is 'Kevin Andino.' at 0.3 s and 1.5 s, then 'He's driving a car.' at 3.0 s. Judge looks down at 0.3 and 1.5 s and looks up to speak at 3.0 s.",
+  "heatmap_peak_segment": 0,
+  "heatmap_shape": "peak at start, then falls (0.29 at 10%, near zero by 60%)"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "H9q-LcYqHZg",
+  "opening_0_3s": {
+    "said": "you're going to the bear county county jail today in handcuffs for 30 days or",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: judge in robe on top, defendant in light-blue shirt with hands clasped on bottom. Yellow captions: 0.3 s 'YOU'RE GOING', 1.5 s 'JAIL TODAY', 3.0 s 'JAIL TODAY IN HANDCUFFS'.",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A judge is offering a man a choice: 30 days in jail today or a conviction on his record.",
+    "tension_present": "explicit - jail today versus a conviction, a choice the defendant has to make"
+  },
+  "cliffs": [
+    {"second": 16, "loss_pct": 8.2,
+     "happening": "13-16 s: judge asks 'why were you tasing cadet' and the defendant answers 'your honor um it was'. Frame at 17 s: judge in robe, defendant in blue shirt, caption 'YOUR HONOR, IT WAS,'. Next line at 17-18 s: 'doesn't make it right'.",
+     "likely_reason": "The defendant gives a stammering, unfinished answer ('um it was') to the question the viewer has been waiting on, and the judge's reaction only comes a second later, so the drop lands on a weak beat.",
+     "confidence": "medium"}
+  ],
+  "end_behavior": "Last 3 s (52-55 s) are the verdict 'I'm going to give you a conviction', then silence. The curve drifts from 54 to 52 with no loop bump and no cliff, so the end just holds.",
+  "notes": "Whisper says 'bear county', almost certainly Bexar County, so check the caption before trusting it. The 2-s loss at 16 s (8.2%) is about 2.6 times the typical 3.2%, but this clip has the highest stayed-to-watch rate of the four (75.5%)."
+}

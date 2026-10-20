@@ -1,0 +1,28 @@
+{
+  "id": "9sPIAJDtrCY",
+  "opening_0_3s": {
+    "said": "Mr. Westbrook, you're charged with assault of a family member, you're facing up to a year in",
+    "speaker": "judge",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen with CapCut logo. Top: man in black t-shirt standing at a defense table, strip reading 'ounty Criminal Court at Law No. 05'. Bottom: judge at bench in light suit and glasses, tag 'Judge David Fleischer'. Captions 'ASSAULT' (1.5 s) and 'YOU'RE FACING' (3 s).",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "A man is being formally charged with assaulting a family member and could face a year in jail.",
+    "tension_present": "implied - the charge itself; the victim and the story arrive only after 8 s"
+  },
+  "cliffs": [
+    {"second": 4, "loss_pct": 8.4,
+     "happening": "3-5 s: the judge reads the penalty ('up to a year in jail and or a $4,000 fine'). At 5 s the judge is looking down at paper, no caption.",
+     "likely_reason": "Standard charge and penalty recital that reads like paperwork; the viewer has no reason yet to care about the people involved.",
+     "confidence": "medium"},
+    {"second": 5, "loss_pct": 7.9,
+     "happening": "Same recital; caption '$4,000' at 6 s.",
+     "likely_reason": "Same cause: penalty recital with no scene.",
+     "confidence": "medium"},
+    {"second": 8, "loss_pct": 7.0,
+     "happening": "8-9 s: 'the complainant's son, and the defendant's friend had broken a window'. Caption 'THE COMPLAINANT'S' at 9 s.",
+     "likely_reason": "Several new roles (complainant, son, friend) arrive faster than a cold viewer can place them, so the story reads as a recital.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (58-60 s): 'it most certainly is' judge ruling on threatening or harassing. Curve slides from 66 to 63 with no loop exit and no cliff.",
+  "notes": "This packet is not a Judge Boyd video: the bottom panel and captions say Judge David Fleischer, County Criminal Court at Law No. 05, and the file is a CapCut reupload, so check the source before it is used in the Boyd set. The transcript looks right."
+}

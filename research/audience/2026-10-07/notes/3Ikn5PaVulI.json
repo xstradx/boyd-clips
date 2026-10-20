@@ -1,0 +1,28 @@
+{
+  "id": "3Ikn5PaVulI",
+  "opening_0_3s": {
+    "said": "This 64-year-old man assaulted a voting poll worker because he refused to remove his",
+    "speaker": "narrator",
+    "is_question_or_statement": "statement",
+    "on_screen": "Split screen: top, a man in a navy work shirt with a star badge, labelled 'AGE 64' in red at 0.3 s; bottom, judge in chair with a hand to her face. Big red-and-white caps captions: 'THIS 64-YEAR-OLD MAN' (0.3 s), 'ASSAULTED' (1.5 s), 'BECAUSE HE REFUSED' (3.0 s).",
+    "understandable_cold": true,
+    "what_a_stranger_learns_in_3s": "An older man allegedly assaulted a poll worker over a Trump hat.",
+    "tension_present": "explicit - an assault charge over a campaign hat."
+  },
+  "cliffs": [
+    {"second": 5, "loss_pct": 10.6,
+     "happening": "4-7 s: judge says 'So it appears to me you do have anger issues' (frames 6.0 'TO ME', 7.0 'ANGER ISSUES'). No footage of the assault is shown.",
+     "likely_reason": "The judge gives her opinion of the defendant before the viewer has seen or heard the assault facts, so the hook's promise is replaced by a personality judgment.",
+     "confidence": "medium"},
+    {"second": 6, "loss_pct": 7.7,
+     "happening": "6-8 s: judge's 'anger issues' line continues into the defendant's 'I don't have anger, like I said'.",
+     "likely_reason": "A denial-and-reply exchange with no new facts; the viewer is still waiting for the incident.",
+     "confidence": "low"},
+    {"second": 8, "loss_pct": 7.4,
+     "happening": "8-10 s: defendant 'I walked away twice'; the transcript has gaps at 11 s and 20 s.",
+     "likely_reason": "Defendant's rambling, partly inaudible account of the walk-away (transcript gaps at 11 s and 20 s) reads as low-energy filler.",
+     "confidence": "low"}
+  ],
+  "end_behavior": "Last 3 s (110-113 s): curve drifts 48 to 46 with no loop exit or cliff. The final transcript line ('Well, this Texas.') is garbled and the tail fades out.",
+  "notes": "Transcript is unreliable in the stipulation reading (37-60 s) and at the end ('always happened in georgia', 'well, this Texas'); the defendant's full name is spoken at 42-43 s, so mask it in captions. The cliffs sit on the judge's opinion and the defendant's denial, before the viewer has the assault facts."
+}

@@ -2,7 +2,8 @@
 
     build_longform(source, offset, windows, words, cfg, out_path, case=...)
 
-SPEC §4 (2026-09-28): 8-20 minutes; the branded sting fades in, then the
+Current duration rule (2026-10-16): story decides length, up to 20 minutes.
+Legacy branded route: the sting fades in, then the
 hearing starts at "court is calling"; the Zoom logo is cropped out; high
 bitrate; chronological, never reordered; PAUSES STAY - "only cut if the screen
 goes black or she says shes gonna call them back in a couple min"; the
@@ -14,13 +15,13 @@ build_arc.py, build_thompson_longform.py, build_compilation.py), each with its
 own constants, its own sting path, its own dead-air rule and no check on what
 it wrote. Every rule below now lives here once, and the finished file is
 measured (post_render_gate) before anything downstream sees it: a gate failure
-raises LongformGateError; a hearing too short for the 8-minute floor is an
-editorial LongformHold with the reason, not a crash.
+raises LongformGateError. There is no eight-minute padding requirement.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import logging
 import subprocess
 from pathlib import Path
@@ -33,7 +34,9 @@ log = logging.getLogger("boydclips.longform")
 
 # SPEC §4: "8-20 minutes". Config output.longform.min/max_duration_s may only
 # tighten these, and the gate reads the config numbers.
-SPEC_MIN_S, SPEC_MAX_S = 480.0, 1200.0
+# Current direction: a complete story may be shorter than eight minutes.
+# Keep the upper cap and configurable technical lower bound, with no padding.
+SPEC_MIN_S, SPEC_MAX_S = 0.0, 1200.0
 
 # Post-render gate defaults (config output.longform.gate overrides).
 GATE_DEFAULTS: dict[str, float] = {
@@ -184,10 +187,11 @@ def post_render_gate(path: Path, record: dict[str, Any], lf_cfg: dict[str, Any])
     floor = float(lf_cfg.get("min_duration_s", SPEC_MIN_S))
     cap = float(lf_cfg.get("max_duration_s", SPEC_MAX_S))
     if record.get("is_moment"):
-        check("duration", dur <= cap + 0.5, round(dur, 2),
+        check("duration", math.isfinite(dur) and 0 < dur <= cap + 0.5, round(dur, 2),
               f"<= {cap:.0f}s (moment: the 8-minute floor does not apply)")
     else:
-        check("duration", floor - 0.5 <= dur <= cap + 0.5, round(dur, 2), f"{floor:.0f}-{cap:.0f}s")
+        check("duration", math.isfinite(dur) and 0 < dur and floor - 0.5 <= dur <= cap + 0.5,
+              round(dur, 2), f"positive duration, {floor:.0f}-{cap:.0f}s")
 
     w, h = render.probe_dimensions(path)
     want_wh = list(lf_cfg.get("resolution", [1920, 1080]))
@@ -379,6 +383,13 @@ def build_longform(
     if starts != sorted(starts):
         raise LongformGateError("long-form pieces are out of chronological order; "
                                 "refusing to render reordered proceedings")
+    selection = case.get("source_selection_receipt") or {}
+    if selection:
+        from .source_selection import SelectionHold, require_story_spans
+        try:
+            require_story_spans(selection, [[p.start_s,p.end_s] for p in pieces])
+        except SelectionHold as exc:
+            raise LongformHold(str(exc)) from exc
 
     # 5. Cold open (R49), when enabled.
     coldopen = None
