@@ -51,6 +51,11 @@ class FakeStore:
         return [r for r in self.bank
                 if not prior.block(r["video_id"], r["start_s"], r["end_s"], None)][:limit]
 
+    def source_candidates(self, limit, prior, excluded=()):
+        # Store.source_candidates (state.py) replaced banked_cases as the daily bank read.
+        return [r for r in self.banked_cases(limit, prior)
+                if self.case_key(r["video_id"], r["start_s"]) not in set(excluded or ())]
+
 
     def get_docket_row(self, video_id):
         for row in self.bank:
