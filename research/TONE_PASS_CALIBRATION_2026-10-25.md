@@ -66,6 +66,8 @@ moment is the defendant's answer). Run: `D:\Boyd Clips\research\tone_runs\y3WgzO
 ## Limits
 
 18 cases. The Shorts' "money line" is the hook we chose, so it partly measures our own past choice. The words-only
-scorer was written after seeing one case (R1) and was not tuned on the rest, but it has not been tried on fresh hearings.
+scorer's word lists were written with the ten rival reels in view (5 of 10 in the top 5) and then checked on the eight
+Shorts it had not seen (5 of 8), so the 10 of 18 is partly in-sample. One fresh hearing has been tried (the shorts case
+above).
 Misses under every scorer: goldfish (said while reading conditions), aunt, "I got life", four-word answer, grown men,
 mercy. Those moments live in the other person's answer or in delivery a meter cannot hear. Nobody listened by ear.

@@ -11,7 +11,7 @@ old score (punch words x loudness/pitch spike) found the money line in its top 5
 about chance. Boyd's money lines are ordinary in volume and pitch; what marks them is her words
 aimed at the person ("why are you...", "let me tell you...", "you only...") and the stakes (mom,
 kids, job, prison). The score is now words only, with docket, plea and oath reading muted: top 5
-for 9 of 18, first for 2. It is a shortlist to read and watch, not a picker. The audio columns
+for 10 of 18, first for 2. It is a shortlist to read and watch, not a picker. The audio columns
 stay for who said it (each peak's "who") and for edit timing (tools/tone_edit.py reads "delivery").
 
     python tools/tone_pass.py SRC.mp4 --t0 1620 --words work/ID/ID.transcript.json \
