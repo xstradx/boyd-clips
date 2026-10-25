@@ -1,84 +1,57 @@
-# Boyd Clips - start here
+# Boyd Clips — start here
 
-Texas Trial Tracker: Judge Stephanie Boyd's 187th District Court livestream, cut into long-forms and Shorts.
-Rewritten 2026-10-18 around Nathan's 2026-10-14 decisions. Previous entry points:
-`docs/archive/CLAUDE-before-2026-10-18.md` and `docs/archive/CLAUDE-before-2026-10-04.md`.
+Read `CODEX_HANDOFF.md` first, then this file. Nathan's current request governs; the handoff overrides older memory, backups, archives, STATE entries and conflicting specifications. This file supplies working details, not a competing creative recipe.
 
-## Read only what the task needs
+## Current direction
 
-1. `STATE.md`: current work, newest first. Older history is in `docs/archive/STATE-history-2026-10-18.md`;
-   open it only to answer a specific question.
-2. `docs/verdicts/team_A_verdicts.md`, top entries: Nathan's latest choices, verbatim.
-3. `prompts/editorial_direction.md`: creative direction, shared with the pipeline's prompts. Tool choice:
-   `docs/VIDEO-TOOLS.md`.
-4. `spec/SPEC.md` and `spec/SAFETY_RULES.md` for product and safety rules; `README.md` for commands.
+Texas Trial Tracker is built around Boyd's personality landing on someone, with a clear consequence. Everyday cases are the core. Choose only clear winners; do not fill a quota or hunt for big trials. Plan the package before selecting the clip. Ignore model scores; Nathan decides.
 
-Nathan's current words outrank old approvals, memories and model-written summaries. An accepted example is
-evidence about that artifact, not a template. Do not bulk-load old examples or turn each correction into a rule.
+Judgment, not templates. Nathan (2026-10-25) liked Grok's 2026-10-22 thumbnails (`D:\Boyd Clips\test_cases\gun\out\gun_thumb_v2.png`, `vape\out\vape_thumb_v2.png`) for the thinking behind them, not as a look to copy: know the case, put the real defendant and Boyd at the money moment, and let the consequence be the words. Every title, thumbnail, hook and cut should be reasoned from the case the same way.
 
-## How videos are made now (Nathan's 2026-10-14 grill, verdict ledger)
+The handoff is the source of truth for titles, thumbnails, descriptions, editing, narration and Shorts. In particular:
 
-- **Fix first.** The new long-form recipe is proven case by case on the test cases ("consequences", Wade
-  "allegedly"; $2 Coke not started). Porting it into the planner is still to do.
-- **Long-form look: strip back.** Real in-person court-cam footage. Cold open, sting, a case card on a real
-  frame (booking photo when records give one), then the hearing: courtroom on the left, Boyd on the right,
-  the other side follows whoever she is talking to. Slow push-ins only on the biggest lines; light word pops,
-  number callouts, one quote highlight, labels when someone new speaks; flow dissolves; a question end card.
-  No desk/paper intro, banners or zoom tricks. Renderer: `tools/clean_cut.py` (plan JSON in, video out; see
-  its docstring), intro: `tools/clean_intro.py`. The `boyd house` route and `spec/HOUSE_EDIT.md` describe the
-  pre-Oct-14 look; use them only where Nathan asks for it.
-- **Narration:** about 15-20 s of setup (who, what, what is at stake), Boyd muted under it; one bridging line
-  only where a cut needs context. Names said aloud are records-verified.
-- **Length:** the story decides. No eight-minute floor.
-- **Shorts:** from `boyd run`. The weak spots he named: confusing hook, wrong person on screen, captions,
-  drag. The hook is the strongest clear line from any speaker that makes sense to a stranger cold.
-- **Case pick:** three picks with a one-line pitch each go to his phone; he taps one. In-person courtroom
-  footage beats Zoom. A big live Texas trial with public footage jumps the line. `docs/VIDEO_QUEUE.md`
-  (2026-10-04) is a candidate pool, not the order. Check `config/posted_videos.json` and the story ledger
-  before cutting a case again.
-- **Thumbnails:** real cut-outs and Codex image generation fed real frames. Three angles for the long-form
-  plus a Short cover; stranger test with no title. Skill `boyd-thumbnail`; SPEC section 5.
+- Titles lead with consequence or confrontation in a viewer's voice. No forced character count, movie joke, pun, invented quote or procedure-only headline. Defendant names appear in titles only for famous or already-newsworthy cases.
+- Thumbnails are a real 2-up frame of the defendant and Boyd at the money moment with 2–4 words of verdict/consequence text (`D:\Boyd Clips\test_cases\thumbs.py` made the ones Nathan liked); `thumbgen/make.py` (gpt-image-2 via Codex) is an option, not the rule. Look at every thumbnail by eye: the 10-21 ones had the lawyer. The text is 2–4 consequence words and/or Boyd's verbatim grilling question in quotation marks with a question mark (Nathan 2026-10-11, confirmed 2026-10-25); nothing invented or reworded. No arrows, heavy filters or red highlights.
+- Keep courtroom and Boyd together throughout. Use Gold Word captions, smooth push-ins, source-backed information cards and one consequence stamp. No red word pops or timelines. Music never plays under Boyd.
+- Long-form: Boyd cold open of 15–35 seconds, one 10–15 second setup ending on a question, mugshot intro under 10 seconds, then mostly the raw hearing with chapters and lower thirds. Story decides length; no minimum or padding.
+- Each strong moment gets a long-form and a Short. The Short opens on the strongest clear line, ends on the consequence, then “FULL HEARING ON THE CHANNEL.”
+- Descriptions are at most two sentences. Narration is a consistent court-watcher voice with opinions, short teases before tone peaks, never a recap or over Boyd.
 
-## Release
+## Read only what this task needs
 
-- Nothing posts unseen. The night before, he gets a phone push with the private YouTube link and answers
-  yes or skip. One post daily at 10 AM America/Chicago: long-form first, its Short the next day, once the
-  long-form is public and set as the Short's Related video. Plan: `state/release_plan_2026-10.json`, run by
-  the `ttt-release-nightly` Claude scheduled task (8 PM). Details: SPEC section 6, `docs/RELEASE_WORKFLOW.md`,
-  skill `youtube-channel`.
-- Never duplicate or move an existing public release. Holds in STATE stay until he lifts them.
-- States are precise: Candidate / Ready locally / Uploaded-private / Scheduled / Published. A Windows path
-  or localhost link is not delivery; he reviews on his phone.
+- `STATE.md`: current delivery facts and holds. Older entries are history, not new work orders or standing creative rules.
+- `docs/verdicts/team_A_verdicts.md`: source feedback for the relevant case. Preserve exact user quotes; do not generalize past approvals.
+- `prompts/editorial_direction.md`: concise direction consumed by the planner.
+- `spec/SPEC.md`: workflow and evidence requirements; `spec/SAFETY_RULES.md`: applicable source-integrity and redaction checks, subordinate to the handoff.
+- `docs/VIDEO-TOOLS.md` and `README.md`: commands and tool details, verified before use. `docs/NARRATOR.md`: voice guidance.
+- `spec/HOUSE_EDIT.md` and `spec/NATHAN_RULES.md`: legacy renderer/checker references only. Do not load their old creative recipes as current instructions.
 
-## Standing rules
+## Work sequence
 
-- Nathan, 2026-10-14: "please do not use vision with claude or codex anymore". Keep
-  `analysis.model_vision.enabled: false`; `thumbnail_generation: true` opens only the image-generation
-  session, never model review. Use transcripts, local OCR/OpenCV and DOM text. A skipped visual review is
-  pending, not a pass, and not a reason to rerender.
-- Image credits and ElevenLabs narration are spent only on his request for that video.
-- Never "Made for Kids". Profanity stays in the audio and is censored in all text (ass, damn, hell, piss stay).
-- No defendant or third-party names in titles, thumbnails or captions. Minors' names must not be audible
-  either (SAFETY_RULES). `tools/clean_cut.py` has no audio mute step (checked 2026-10-18), so check the
-  case's `safety.mute_spans` before rendering with it.
-- Court footage is public record. Do not invent rights or privacy restrictions.
-- Entertaining beats correct. Never swap a case down for convenience.
-- Match the requested scope: one Short's correction uses `boyd repair-short DIR --reason "..."`; a recurring
-  defect is fixed at its code layer.
-- Record a durable rule only when Nathan makes one. His picks go to `docs/verdicts/team_A_verdicts.md` the
-  same turn.
-- Before showing a build: `python tools/check_rules_refs.py` and `python tools/selftest_all.py` both print
-  `ALL_OK` (run selftest with `ANTHROPIC_BASE_URL` unset).
+1. Check `git status`; preserve other sessions' edits. Commit named paths only, never `git add -A`.
+2. Check `config/posted_videos.json` and the story ledger before choosing or recutting a case. Never duplicate or move a public release.
+3. Review inbox: `C:\Users\natha\Desktop\Boyd Clips\01 - Ready to Review`. Recut from `vertical_source.mp4`. If `PACKAGING.txt` exists, rewrite from it without waiting for perfect prose. Its retired A/B/C styles do not apply.
+4. Read the hearing and check its audio. `tools/tone_pass.py` gives a shortlist of spots to read and watch: it ranks by Boyd's words aimed at the person (docket, plea and oath reading muted) and labels who is speaking with the ECAPA voice check. On 18 known hits it put the money line in its top 5 for 10 and ranked it first for 2, so read the whole hearing too; it is not a picker or a score gate (`research/TONE_PASS_CALIBRATION_2026-10-25.md`). Loudness and pitch did not mark money moments; use them for edit timing only.
+5. Write `PACKAGE.md` before rendering: title and two alternates, thumbnail concept and exact text, cold-open line, narration beats, sourced information cards, Short hook and final consequence line. Quotes must be verbatim with source timestamps. Skip a case that cannot carry a strong package.
+6. Build with the current local renderer contract (`tools/clean_cut.py`, `tools/clean_intro.py`; local Shorts can use `tools/short_cut.py`). Verify tool capabilities before relying on them. An existing route is not proof it implements the handoff. The legacy `boyd house` look requires Nathan to request it.
+7. Verify captions, speaker identities, sources and mute spans. Minors' names must be muted and checked by hand. Confirm the selected renderer actually applies required mutes before rendering.
+8. Before presenting a build, run `python tools/check_rules_refs.py` and `python tools/selftest_all.py` (with `ANTHROPIC_BASE_URL` unset). Both must print `ALL_OK`. Then look at the thumbnail, the Short cover and sample frames of the cold open, intro and payoff by eye, as a stranger would, and say what was looked at. Technical checks do not prove entertainment, sound quality or visual acceptance.
 
-## Machine facts (checked 2026-10-18)
+## Permissions and delivery
 
-- Launcher: `python -m boydclips.cli ...` (pythoncore-3.14; the repo `.venv` lacks pytest, numpy and cv2).
-  Media on `D:\Boyd Clips`; test cases in `D:\Boyd Clips\test_cases`; sting
-  `D:\Boyd Clips\boyd-brand\sting_topple.mp4`.
-- `config/pipeline.yaml`: `analysis.profile: api` (model `claude-opus-5-5`, billed to the API key). Claude Code
-  plugins do not run inside the SDK route. Do not switch the profile as part of a media fix.
-- Codex automations `boyd-*` are PAUSED; leave them. Windows tasks "Boyd Local Daily Jobs" and "Ollama Serve
-  (Boyd)" are disabled; "Boyd Judge Watch" runs daily at 9 PM. Facebook reels, stories and comments run as
-  Claude scheduled tasks (`ttt-facebook-*`).
-- The GitHub repo is public and other sessions work here: `git status` first, commit named paths only, never
-  `git add -A`.
+- No paid Claude/OpenAI/LLM API calls. Keep the cost ledger halted. Codex subscription use is allowed but limited.
+- ElevenLabs is allowed within existing credit. Buying more credit needs authorization.
+- Looking is on (Nathan, 2026-10-25, lifted the 2026-10-14 no-vision rule everywhere): before a build, thumbnail or Short cover goes to Nathan, look at its frames by eye and say what was checked. `analysis.model_vision.enabled` stays `false` only because it is the pipeline's paid-API vision stage (the spend rule above), not because looking is banned. Claude cannot hear audio: delivery is judged from the transcript, the frames, `tools/tone_pass.py`'s who-said-it labels and Nathan's ear. Nathan's own review is still the acceptance; report it as pending until it happens.
+- Censor profanity in text; leave it in audio. Never Made for Kids. Do not invent or alter quotes.
+- No defendant or third-party names in thumbnails, captions or descriptions. The title exception above does not authorize names there. Narration does say the records-verified defendant name and charges (Nathan 2026-10-14 and 2026-10-17; `docs/NARRATOR.md`), never a victim's or a minor's. Preserve applicable privacy mutes.
+- Do not evade YouTube bot checks with browser or cookie tricks.
+- No upload, scheduling or publishing without the applicable Nathan authorization. Nothing posts or schedules without his yes after watching it. Preserve holds.
+- Existing cadence: approved long-form first, matching Short the following day, at 10 AM America/Chicago. Timing alone is not approval. Verify the matching public long-form and native Related video before release.
+- Report exact state: Candidate / Ready locally / Uploaded-private / Scheduled / Published. A local file is not phone delivery or human acceptance.
+- Daily message: under 150 words, one next action.
+
+## Local implementation notes
+
+Media normally lives under `D:\Boyd Clips`; verify the task's actual paths. Use `python -m boydclips.cli` only after checking the selected route's costs and behavior. Do not switch `config/pipeline.yaml` profiles as an incidental fix. Leave paused automations paused; inspect live state before reporting a schedule.
+
+Boyd's term ends December 31, 2026. Preserve the back catalogue under the handoff's archive direction; the post-term content plan remains undecided.
