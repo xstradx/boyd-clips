@@ -1,3 +1,7 @@
+> **READ `docs/WHAT_WORKS.md` FIRST (Nov 2, 2026). It overrides every older conflicting rule below and elsewhere** (length targets over 8 min, titles with sentence numbers or ", Then", "never open with Judge Boyd", the defendant-left/Boyd-right thumbnail template). Every video's packaging file must carry its ticked checklist.
+
+> Historical implementation/reference material. Read `../CODEX_HANDOFF.md`, then `../CLAUDE.md` first. Conflicting creative recipes, spending permissions and route claims below are superseded. Retain this file for technical references and historical evidence only.
+
 # Nathan's rules — every one he has had to state, and what checks it
 
 He said, 2026-08-29:

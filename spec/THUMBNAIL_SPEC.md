@@ -1,3 +1,5 @@
+> **READ `docs/WHAT_WORKS.md` FIRST (Nov 2, 2026). It overrides every older conflicting rule below and elsewhere** (length targets over 8 min, titles with sentence numbers or ", Then", "never open with Judge Boyd", the defendant-left/Boyd-right thumbnail template). Every video's packaging file must carry its ticked checklist.
+
 > **ARCHIVED ROUTE (2026-09-29).** This is the spec of the local compositor
 > (`tools/thumb_pipeline.py` / `tools/thumb.py` and their gates), rejected
 > 2026-09-24 and archived to `archive/2026-09-29-old-packaging/`. It does not

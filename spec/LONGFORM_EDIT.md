@@ -1,3 +1,5 @@
+> **READ `docs/WHAT_WORKS.md` FIRST (Nov 2, 2026). It overrides every older conflicting rule below and elsewhere** (length targets over 8 min, titles with sentence numbers or ", Then", "never open with Judge Boyd", the defendant-left/Boyd-right thumbnail template). Every video's packaging file must carry its ticked checklist.
+
 # Long-form editing: the plan (2026-09-29, draft for Nathan)
 
 **Status 2026-10-04:** phase 1 (one hearing) is built as the house pipeline; its format is
@@ -5,7 +7,7 @@
 
 **Status 2026-10-18: history.** On 2026-10-14 Nathan chose a stripped-back long-form (SPEC section 4,
 `tools/clean_cut.py`): story decides length with no eight-minute floor, and no evidence desk, papers or
-banners. The 8-20 minute length and the case-file intro below are superseded.
+banners. The 8-20 minute length and the case-file intro below are superseded. **[SUPERSEDED 2026-11-02 by docs/WHAT_WORKS.md: long-forms 5-8 min, cap 8:30]**
 
 ## Why
 
@@ -24,7 +26,7 @@ weak link. (out/outcomes/2026-09-28.md)
 - **Opening: cold open on the best moment, then the sting, then the story.**
 - This replaces the SPEC §4 long-form rule *"only cut if the screen goes black
   or she says shes gonna call them back"*. SPEC §4 is updated when phase 1 ships.
-- Unchanged: 8-20 min finished length, sting, Zoom logo crop, watermark on the
+- Unchanged: 8-20 min finished length, sting, Zoom logo crop, watermark on the **[SUPERSEDED 2026-11-02 by docs/WHAT_WORKS.md: long-forms 5-8 min, cap 8:30]**
   body only, profanity in audio and censored in text, no reordering except the
   one cold open.
 
@@ -165,13 +167,13 @@ moves are available inside the tightened hearing (e.g. brackets on the defendant
 ## Phase 1: one hearing
 
 - Input: a case the pipeline already renders.
-- Output: 8-20 min. A hearing that tightens to under 8 min is not padded; it
+- Output: 8-20 min. A hearing that tightens to under 8 min is not padded; it **[SUPERSEDED 2026-11-02 by docs/WHAT_WORKS.md: long-forms 5-8 min, cap 8:30]**
   becomes a saga or compilation candidate (the handcuffs case is 7 min).
 - **Checks (tools/check_longform.py, a pass is required before review):**
   cold open present and from the story; sting follows it; no cut inside a word
   (-30 dB at every join); no silence over 2.5 s; no paperwork stretch over
   20 s (the same paperwork patterns the Short editor refuses); ends on the
-  ruling or its aftermath; 8-20 min; -14 LUFS; watermark on the body only.
+  ruling or its aftermath; 8-20 min; -14 LUFS; watermark on the body only. **[SUPERSEDED 2026-11-02 by docs/WHAT_WORKS.md: long-forms 5-8 min, cap 8:30]**
   Negative controls: the old raw long-form must FAIL the paperwork and dead-air
   checks.
 - First targets: crowbar (2ke8yWbgfnk:5258) and one probation revocation,

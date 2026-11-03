@@ -1,3 +1,5 @@
+> **READ `docs/WHAT_WORKS.md` FIRST (Nov 2, 2026). It overrides every older conflicting rule below and elsewhere** (length targets over 8 min, titles with sentence numbers or ", Then", "never open with Judge Boyd", the defendant-left/Boyd-right thumbnail template). Every video's packaging file must carry its ticked checklist.
+
 # Thumbnail craft beyond court clips
 
 Written 2026-10-10 (the slot A / Boyd's question line added 2026-10-11). Nathan: *"make sure whatever you're trying the thumbnails with actually understand the thumbnail

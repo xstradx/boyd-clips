@@ -1,3 +1,5 @@
+> **READ `docs/WHAT_WORKS.md` FIRST (Nov 2, 2026). It overrides every older conflicting rule below and elsewhere** (length targets over 8 min, titles with sentence numbers or ", Then", "never open with Judge Boyd", the defendant-left/Boyd-right thumbnail template). Every video's packaging file must carry its ticked checklist.
+
 # CODEX HANDOFF — read before anything else (Nathan, 2026-10-22)
 
 This file overrides every older rule in Claude/Codex memory, backups/, archive/, and old STATE notes. If something conflicts, THIS wins, then CLAUDE.md.

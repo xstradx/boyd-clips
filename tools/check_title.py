@@ -10,7 +10,7 @@ EVERYTHING ELSE IS ADVICE, printed as `flag`. The editorial rules are the
 single definition in src/boydclips/editorial.py (Nathan, 2026-09-06):
     one story only · promise a real payoff · specific curiosity, not generic
     clickbait · lead with the person and what happened, never open with Judge
-    Boyd (2026-10-01; her name goes in the tags and description) ·
+    Boyd (2026-10-01; SUPERSEDED 2026-11-02 by docs/WHAT_WORKS.md: put Judge Boyd in the title) ·
     plain spoken English, no docket language · hard max 70 (analyze._trim_title
     enforces it), editorial target 45-65 · no empty hype words, no emoji, no
     fake all-caps urgency · candidates from several title FAMILIES.
@@ -35,6 +35,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 sys.path.insert(0, os.path.join(ROOT, "src"))
 from boydclips.censor import censor, has_profanity  # noqa: E402
 from boydclips import editorial  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_what_works  # noqa: E402  docs/WHAT_WORKS.md
 
 HARD_MAX = editorial.TITLE_HARD_MAX
 TARGET = editorial.TITLE_TARGET
@@ -133,6 +135,7 @@ def check(title, transcript=None, verbose=True):
 
     # --- editorial validation (advisory) ---------------------------------------
     flags.extend(editorial.title_flags(title))
+    flags.extend("WHAT_WORKS " + x for x in check_what_works.title_fails(title))
     fam = editorial.title_family(title)
     hits = measured(title)
 
@@ -196,7 +199,7 @@ def selftest():
     print("  CLEAN v2 examples (no editorial flag beyond length):")
     for t in CLEAN:
         good, fails, flags = check(t, verbose=False)
-        bad = [f for f in flags if "chars" not in f]
+        bad = [f for f in flags if "chars" not in f and "WHAT_WORKS" not in f]
         if not good or bad:
             ok = False
         print(f"    {'ok ' if good and not bad else '!! '} {t}  {bad if bad else ''}")

@@ -1,3 +1,7 @@
+> **READ `docs/WHAT_WORKS.md` FIRST (Nov 2, 2026). It overrides every older conflicting rule below and elsewhere** (length targets over 8 min, titles with sentence numbers or ", Then", "never open with Judge Boyd", the defendant-left/Boyd-right thumbnail template). Every video's packaging file must carry its ticked checklist.
+
+> Historical implementation/reference material. Read `../CODEX_HANDOFF.md`, then `../CLAUDE.md` first. Conflicting creative recipes, spending permissions and route claims below are superseded. Retain this file for technical references and historical evidence only.
+
 # House-style long-form: the per-case EDIT_PLAN.json
 
 **Status 2026-10-18: not the default long-form.** In the 2026-10-14 grill Nathan rejected this look (he picked
@@ -29,7 +33,7 @@ Pipeline (all new files; the old `longform.build_longform` path is untouched and
 - The render needs ~20 GB of scratch for a 10-minute body (parts + three encodes); C: cannot hold it. `--workdir`
   renders in `<workdir>/<house folder name>/` (inputs synced from the house folder, the plan stays there; the paid
   narration and a `RENDER.json` pointer come back).
-- The intro narration is ElevenLabs (credits): it is generated only with `--approve-voice`; without it the render
+- The intro narration is ElevenLabs (credits): it is generated only with `--approve-voice` (a technical switch: ElevenLabs is a standing permission, Nathan 2026-10-21, so pass it without asking); without it the render
   stops at the intro and prints the character count. Cached intro assets are fingerprinted (`intro_assets.json`)
   and remade when the plan fields they come from change.
 
@@ -113,7 +117,7 @@ Current creative direction: `prompts/editorial_direction.md`. Historical taste e
   error but does not prove replacement words. Keep correction/source provenance; truly unintelligible remains
   "[inaudible]"/"[unclear]", never a guessed quote. A text-model or confidence check is not listening approval.
 - Profanity: stays in audio, censored in all text.
-- Length: story decides length, up to 20 minutes. No eight-minute floor or padding. `boyd house --stage render` prints a LENGTH note when the
+- Length: story decides length, up to 20 minutes. No eight-minute floor or padding. `boyd house --stage render` prints a LENGTH note when the **[SUPERSEDED 2026-11-02 by docs/WHAT_WORKS.md: long-forms 5-8 min, cap 8:30]**
   finished file is outside `output.longform.min_duration_s` / `max_duration_s` (2026-10-04: the pizza sequel
   rendered 5:24 and nothing said so). A note, not a refusal: an entertaining short hearing can still be the pick.
 
