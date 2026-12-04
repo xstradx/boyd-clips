@@ -42,12 +42,12 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 
 - **[D1]** 2026-12-04 5:38 PM CT: “I feel like you’re missing out on a lot of context I’ve told codex and Claude over time and especially the latest things I was complaining about like a few months ago I was under the impression you were taking all those older contexts into consideration”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
-- **[D2]** 2026-12-04 (afternoon CT): “No I want the judge at the top and person on the bottom”  
+- **[D2]** 2026-12-04 (time not kept): “No I want the judge at the top and person on the bottom”  
   _Note: Said right after the assistant proposed 'speaker centered, shot follows whoever is speaking'. Exact time approximate (between 5:20 and 5:38 PM CT)._  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
-- **[D4]** 2026-12-04 (afternoon CT): “I noticed that you’re cropping and putting captions wrong”  
+- **[D4]** 2026-12-04 (time not kept): “I noticed that you’re cropping and putting captions wrong”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
-- **[D8]** 2026-12-04: “Yes, take the three slop Reels off the Page”  
+- **[D8]** 2026-12-04 (time not kept): “Yes, take the three slop Reels off the Page”  
   _Note: Widget answer. The three Reels: aI3qcZzAhTk, v4u5vb1cjIQ, 8IUDDYT3A4c (never reuse)._  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
 - **[D7]** 2026-12-04 4:46 AM CT: “We need to continue making shorts I’m not sure who’s in charge but I think fable working with codex is best but I stopped the auto posting because it was producing slop idk I think there was way too much anchoring … actually make sure quality content is being posting with quality control checks”  
@@ -126,10 +126,10 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 
 ## Layout and framing
 
-- **[D2]** 2026-12-04 (afternoon CT): “No I want the judge at the top and person on the bottom”  
+- **[D2]** 2026-12-04 (time not kept): “No I want the judge at the top and person on the bottom”  
   _Note: Said right after the assistant proposed 'speaker centered, shot follows whoever is speaking'. Exact time approximate (between 5:20 and 5:38 PM CT)._  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
-- **[D4]** 2026-12-04 (afternoon CT): “I noticed that you’re cropping and putting captions wrong”  
+- **[D4]** 2026-12-04 (time not kept): “I noticed that you’re cropping and putting captions wrong”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
 - **[N9]** 2026-11-11 10:06 AM CT: “Also, the defendant and the judge, they're just not centered on their own sides.”  
   _Source: Claude Code session a3d17089 (~/.claude/projects/C--Users-natha-Projects-boyd-clips)_
@@ -160,7 +160,7 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 
 ## Captions
 
-- **[D4]** 2026-12-04 (afternoon CT): “I noticed that you’re cropping and putting captions wrong”  
+- **[D4]** 2026-12-04 (time not kept): “I noticed that you’re cropping and putting captions wrong”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
 - **[B7]** 2026-10-22 8:44 PM CT: “you can make the phone, like, full size, like, as long as it doesn't hit the captions, you know? … the four years, it was, like, placed, like, at the top, like, I don't know, I thought that was really random. And then, something else, it was kinda, like, placed, like, over them, I don't know, just never placed it over their face. Just always placed stuff well thought out.”  
   _Source: Grok Bot teammate 'Boyd Bot' (f3219989), message pos 185_
@@ -581,7 +581,7 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 
 ## What he hated (slop examples)
 
-- **[D8]** 2026-12-04: “Yes, take the three slop Reels off the Page”  
+- **[D8]** 2026-12-04 (time not kept): “Yes, take the three slop Reels off the Page”  
   _Note: Widget answer. The three Reels: aI3qcZzAhTk, v4u5vb1cjIQ, 8IUDDYT3A4c (never reuse)._  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
 - **[D7]** 2026-12-04 4:46 AM CT: “We need to continue making shorts I’m not sure who’s in charge but I think fable working with codex is best but I stopped the auto posting because it was producing slop idk I think there was way too much anchoring … actually make sure quality content is being posting with quality control checks”  
@@ -671,7 +671,7 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 
 - **[D1]** 2026-12-04 5:38 PM CT: “I feel like you’re missing out on a lot of context I’ve told codex and Claude over time and especially the latest things I was complaining about like a few months ago I was under the impression you were taking all those older contexts into consideration”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
-- **[D3]** 2026-12-04 (afternoon CT): “prompt yourself the correct way to get this done correctly”  
+- **[D3]** 2026-12-04 (time not kept): “prompt yourself the correct way to get this done correctly”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
 - **[D5]** 2026-12-04 9:19 AM CT: “Please do not stop working until you have a full complete system that puts out quality content in an intelligent way with Claude and codex pls”  
   _Source: Grok Bot 'Facebook' agent chat (Dec 4, sent from Nathan's phone/PC)_
