@@ -284,7 +284,7 @@ def render_segments(src, segs, mode, work: Path, tag: str, roles=None, words=Non
     return clips, lays, shots
 
 
-def role_extras(lays, roles: dict, mode, t0, t1, track, judge_win=None):
+def role_extras(lays, roles: dict, mode, t0, t1, track, judge_win=None, roles_shot_t0=None):
     """One tag per person, once: under (or above) their face, never on a face."""
     ex = []
     if not lays:
@@ -300,10 +300,22 @@ def role_extras(lays, roles: dict, mode, t0, t1, track, judge_win=None):
         jp, jpp = lay["left"], g["left"]
     people = sorted(lay["room_people"], key=lambda p: p[0])
     items = [("JUDGE STEPHANIE BOYD", [map_box(b, jp, jpp[0], jpp[1], jpp[2], jpp[3]) for b in lay["judge_box"]][:1], jpp)]
-    for k, p in enumerate(people, 1):
-        r = (roles or {}).get(f"P{k}")
-        if r:
-            mb = map_box(p, room_panel, rp[0], rp[1], rp[2], rp[3])
+    n_roles = sum(1 for k in range(1, 6) if (roles or {}).get(f"P{k}"))
+    # P1..Pn are numbered left to right on the planner's still; if this shot sees a different number of people the numbering
+    # no longer matches (Dec 8: a third person made "HER LAWYER" land on the defendant), so only the judge is tagged
+    if len(people) == n_roles:
+        for k, p in enumerate(people, 1):
+            r = (roles or {}).get(f"P{k}")
+            if not r:
+                continue
+            if room_panel.get("keys"):    # the panel follows the talker: map through the window actually on screen then
+                x0, y0, x1, y1 = compose.window_at(room_panel, t0 - roles_shot_t0) if roles_shot_t0 is not None else compose.window_at(room_panel, 0.0)
+                sx, sy = rp[2] / (x1 - x0), rp[3] / (y1 - y0)
+                if not (p[0] >= x0 - 2 and p[2] <= x1 + 2 and p[1] >= y0 - 2 and p[3] <= y1 + 2):
+                    continue              # not in the picture: no tag pointing at nobody
+                mb = (rp[0] + (p[0] - x0) * sx, rp[1] + (p[1] - y0) * sy, rp[0] + (p[2] - x0) * sx, rp[1] + (p[3] - y0) * sy)
+            else:
+                mb = map_box(p, room_panel, rp[0], rp[1], rp[2], rp[3])
             if rp[0] <= (mb[0] + mb[2]) / 2 <= rp[0] + rp[2]:   # only tag people who are actually in the panel
                 items.append((r.upper(), [mb], rp))
     st = captions.STYLE[mode]
@@ -456,7 +468,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     roles_at = (0.0, 2.8) if mode == "short" else (hearing_t0, hearing_t0 + 3.5)
     # Short: the room tags say who is in trouble right away; the judge's tag follows, so 0:00 isn't cluttered
     tags = role_extras(lays, P.get("roles") or {}, mode, roles_at[0], roles_at[1], track,
-                       judge_win=(3.0, 5.6) if mode == "short" else None)
+                       judge_win=(3.0, 5.6) if mode == "short" else None, roles_shot_t0=roles_at[0])
     extras += tags
     for jt, gap in jumps:
         e = later_tag(jt, gap, mode, track)
