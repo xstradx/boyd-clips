@@ -77,7 +77,7 @@ def finish_format(mode, info, P, work, vid, scene):
     g = gates.check(info, P, work / mode, vid, scene)
     title = (P.get(mode) or {}).get("title", "")
     try:
-        r = reviewer.review(Path(info["final"]), mode, title, work / mode)
+        r = reviewer.review(Path(info["final"]), mode, title, work / mode, facts=reviewer.facts_text(info, g))
     except (Exception, SystemExit) as e:  # noqa: BLE001  (advisory: never blocks delivery)
         r = {"verdict": None, "error": str(e), "advisory": True}
     return g, r
@@ -141,10 +141,17 @@ def tray(out: dict, pick: dict | None, day: str) -> Path:
         for d in (tdir, pdir):
             shutil.copy2(info["final"], d / name)
         thumb = ""
-        if mode == "long" and info.get("thumbnail"):
+        tp = info.get("thumb_plan")
+        if mode == "long" and tp:
+            # thumbnails are made by hand in ChatGPT: the tray gets the plan, the prompts and the sharp reference frames
             for d in (tdir, pdir):
-                shutil.copy2(info["thumbnail"]["path"], d / f"THUMB_{out['vid']}_{int(out['scene'][0])}.jpg")
-            thumb = f"THUMB_{out['vid']}_{int(out['scene'][0])}.jpg"
+                shutil.copy2(tp["plan"], d / f"THUMB_PLAN_{out['vid']}_{int(out['scene'][0])}.md")
+                rd = d / f"thumb_refs_{out['vid']}_{int(out['scene'][0])}"
+                rd.mkdir(exist_ok=True)
+                for rp in tp.get("refs", []):
+                    shutil.copy2(rp, rd / Path(rp).name)
+                (d / f"thumb_options_{out['vid']}_{int(out['scene'][0])}").mkdir(exist_ok=True)
+            thumb = f"THUMB_PLAN_{out['vid']}_{int(out['scene'][0])}.md (type: {tp['type']})"
         status = "READY FOR YOUR LOOK" if not g["blockers"] else "HELD - " + "; ".join(g["blockers"])[:200]
         lines += [f"## {label}: {status}", f"- File: `{pdir / name}`", f"- Length: {info['duration']:.0f} s",
                   f"- Title: {(P.get(mode) or {}).get('title', '')}",
@@ -155,7 +162,7 @@ def tray(out: dict, pick: dict | None, day: str) -> Path:
         if o.get("fix"):
             lines.append(f"- One fix round was tried ({'kept' if o.get('chosen') == 'fix1' else 'first cut kept'}).")
         if thumb:
-            lines.append(f"- Thumbnail: `{pdir / thumb}`")
+            lines.append(f"- Thumbnail: make it in ChatGPT with `{pdir / thumb}` (prompts + reference frames inside; save the options in the thumb_options folder)")
         if info.get("chapters"):
             lines.append("- Chapters: " + " | ".join(f"{a} {b}" for a, b in info["chapters"]))
         if g["warnings"]:

@@ -73,6 +73,9 @@ def resolve(seg: dict, words: list[dict], lead=0.12, tail=0.30) -> dict:
             "text": " ".join(w["word"] for w in words[i0:i1 + 1])}
 
 
+DRAG_S = 22.0
+
+
 def check(plan: dict, words: list[dict]) -> tuple[dict, list[str]]:
     errs, warns = [], []
     if not plan.get("worth_it", True):
@@ -105,6 +108,21 @@ def check(plan: dict, words: list[dict]) -> tuple[dict, list[str]]:
         tot = sum(s["end"] - s["start"] for s in segs)
         if fmt == "short" and segs and not 35 <= tot <= 62:
             errs.append(f"short totals {tot:.0f} s; aim 45-50 s (40-55 ok)")
+        if fmt == "long":      # a single voice talking for a long stretch is a read-out: Nathan, Dec 8 ("police-report drag")
+            for k, s in enumerate(segs):
+                ws_ = [w for w in words if s["start"] - 0.02 <= w["start"] and w["end"] <= s["end"] + 0.1 and w.get("spk")]
+                run = best = 0.0
+                prev = None
+                for w in ws_:
+                    if prev and w["spk"] == prev["spk"] and w["start"] - prev["end"] < 1.2:
+                        run += w["end"] - prev["end"]
+                    else:
+                        run = w["end"] - w["start"]
+                    best = max(best, run)
+                    prev = w
+                if best > DRAG_S:
+                    errs.append(f"DRAG: long segment {k} ({s['start']:.0f}-{s['end']:.0f} s) has a {best:.0f} s read-out by one voice; "
+                                f"cut it to the sentences that matter (at most {DRAG_S:.0f} s in a row, split the segment and skip the repeats), but keep the sentence itself")
         if fmt == "long" and segs and tot < 90:
             errs.append(f"long-form hearing is only {tot:.0f} s")
         res[fmt] = {**{k: v for k, v in plan.get(fmt, {}).items() if k != "segments"}, "segments": segs, "total": round(tot, 1)}
@@ -123,8 +141,8 @@ def check(plan: dict, words: list[dict]) -> tuple[dict, list[str]]:
         res["short"]["hook_at"] = None if at is None else round(at, 2)
     # narration and facts
     nar = plan.get("long", {}).get("narration", "")
-    if len(nar.split()) > 45:
-        errs.append(f"narration has {len(nar.split())} words; max 45")
+    if len(nar.split()) > 14:
+        errs.append(f"narration has {len(nar.split())} words; max 14")
     facts = [("narration", c.get("claim"), c.get("quote"), c.get("near")) for c in plan.get("long", {}).get("narration_support", [])]
     facts += [("card", f"{r.get('label')}: {r.get('value')}", r.get("quote"), r.get("near"))
               for r in plan.get("long", {}).get("case_card", {}).get("rows", [])]
@@ -189,6 +207,9 @@ def make_plan(work: Path, words: list[dict], picker_notes: str, still: Path | No
         if plan is None:
             raise RuntimeError("plan: no JSON after retry")
         res, errs = check(plan, words)
+        drag = [e for e in errs if e.startswith("DRAG:")]
+        errs = [e for e in errs if not e.startswith("DRAG:")]
+        res.setdefault("warnings", []).extend(drag)       # second time round a long read-out is only a warning
     lib.jsave(work / "plan_raw.json", plan)
     res["problems"] = errs
     lib.jsave(work / "plan.json", res)

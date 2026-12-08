@@ -16,7 +16,7 @@ FILLER = {"um", "uh", "uh,", "um,", "mm", "hmm"}
 
 STYLE = {
     "short": {"size": 92, "outline": 6, "shadow": 3, "max_line": 20, "max_chars": 36, "max_words": 8,
-              "safe": (60, 230, 940, 1344), "pref_y": 884, "W": 1080, "H": 1920},
+              "safe": (60, 230, 940, 1480), "pref_y": 884, "W": 1080, "H": 1920},
     "long": {"size": 58, "outline": 4, "shadow": 2, "max_line": 34, "max_chars": 62, "max_words": 13,
              "safe": (90, 20, 1830, 1060), "pref_y": 915, "W": 1920, "H": 1080},
 }
@@ -66,13 +66,22 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
             if re.search(r"\b" + re.escape(k) + r"\b", low):
                 key = k
                 break
-        out.append({"start": c[0]["start"], "end": c[-1]["end"], "lines": lines, "key": key})
-    # timing: show from the first word to the last word (+ a little), never overlapping the next card
-    for c in out:
-        c["start"] = max(0.0, c["start"] - 0.05)
+        wt = [(re.sub(r"[^a-z0-9']", "", x["word"].lower()), x["start"], x["end"]) for x in c]
+        key_t = None
+        if key:
+            kt = [re.sub(r"[^a-z0-9']", "", z) for z in key.split()]
+            for ii in range(len(wt) - len(kt) + 1):
+                if [q[0] for q in wt[ii:ii + len(kt)]] == kt:
+                    key_t = (wt[ii][1], wt[ii + len(kt) - 1][2])
+                    break
+        out.append({"start": c[0]["start"], "end": c[-1]["end"], "lines": lines, "key": key, "key_t": key_t,
+                    "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt})
+    # timing (forced-aligned word times): a card appears on its first word's onset and clears at its last word's end
+    # (+ a 60 ms tail), never shorter than MIN_SHOW (a one-word card must still be readable) and never over the next card
     for i, c in enumerate(out):
         nxt = out[i + 1]["start"] - 0.02 if i + 1 < len(out) else c["end"] + 0.6
-        c["end"] = min(max(c["end"] + 0.35, c["start"] + 0.5), nxt)
+        c["end"] = min(max(c["end"] + 0.06, c["start"] + MIN_SHOW), nxt)
+        c["end"] = max(c["end"], c["start"] + 0.2)
     # a card too short to read (rapid "Yes. / No.") joins the next one instead of flashing or overlapping
     merged = []
     for c in out:
@@ -80,12 +89,16 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
                 and len(merged[-1]["lines"][0]) + len(c["lines"][0]) <= STYLE[mode]["max_chars"]:
             m = merged[-1]
             m["lines"] = [m["lines"][0], c["lines"][0]]
-            m["end"] = c["end"]; m["key"] = m["key"] or c["key"]
+            m["end"] = c["end"]; m["last_end"] = c["last_end"]; m["words"] = m["words"] + c["words"]
+            if not m["key"] and c["key"]:
+                m["key"], m["key_t"] = c["key"], c["key_t"]
         else:
             merged.append(c)
     return merged
 
 
+MIN_SHOW = 0.45
+BG_FACE = 0.4   # a face shorter than this fraction of the biggest face in the frame is background
 _FONT_CACHE = {}
 
 
@@ -123,7 +136,11 @@ class FaceTrack:
             img = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
             fs = lib.faces_out(img, up=3.0, min_score=0.7)
             self.t.append((k + 0.5) * step)
-            self.boxes.append([(x0 / scale, y0 / scale, x1 / scale, y1 / scale) for x0, y0, x1, y1 in fs])
+            bx = [(x0 / scale, y0 / scale, x1 / scale, y1 / scale) for x0, y0, x1, y1 in fs]
+            if bx:   # tiny faces far behind the main people (spectators) don't block a caption; the main faces always do
+                hm = max(b[3] - b[1] for b in bx)
+                bx = [b for b in bx if (b[3] - b[1]) >= BG_FACE * hm]
+            self.boxes.append(bx)
             k += 1
         p.wait()
         self.step = step
@@ -172,7 +189,10 @@ def place_all(cards, track: FaceTrack, mode: str, extra_avoid=lambda a, b: []):
             size = int(st["size"] * 0.66)
             w, h = text_box(c["lines"], size, st["outline"], mode)
             placed = ((st["safe"][0] + st["safe"][2]) / 2, st["pref_y"], size, w, h)
-            flags.append({"t": c["start"], "text": " / ".join(c["lines"]), "why": "no face-free spot"})
+            bx = (placed[0] - w / 2, placed[1] - h / 2, placed[0] + w / 2, placed[1] + h / 2)
+            # no spot clear of the PADDED faces; still fine if it touches no actual face (the exported-file gate is the judge)
+            if any(lib.inter(bx, f) for f in faces) or any(lib.inter(bx, a) for a in extra_avoid(c["start"], c["end"])):
+                flags.append({"t": c["start"], "text": " / ".join(c["lines"]), "why": "no face-free spot"})
         c["cx"], c["cy"], c["size"], c["w"], c["h"] = [round(v, 1) if isinstance(v, float) else v for v in placed]
     return flags
 
@@ -204,7 +224,14 @@ def card_text(c):
         if c.get("key") and not done:
             m = re.search(r"\b" + re.escape(c["key"]) + r"\b", ln, re.I)
             if m:
-                ln = ln[:m.start()] + "{\\c&H0000E6FF&}" + ln[m.start():m.end()] + "{\\c&H00FFFFFF&}" + ln[m.end():]
+                if c.get("key_t"):
+                    on = max(0, int(round((c["key_t"][0] - c["start"]) * 1000)))
+                    off = max(on + 80, int(round((c["key_t"][1] - c["start"]) * 1000)))
+                    # white until the key word is SPOKEN, yellow while it is spoken, white again after
+                    tag = (f"{{\\c&H00FFFFFF&\\t({on},{on + 50},\\c&H0000E6FF&)\\t({off},{off + 50},\\c&H00FFFFFF&)}}")
+                else:
+                    tag = "{\\c&H0000E6FF&}"
+                ln = ln[:m.start()] + tag + ln[m.start():m.end()] + "{\\c&H00FFFFFF&}" * (0 if c.get("key_t") else 1) + ln[m.end():]
                 done = True
         out.append(ln.replace("{", "{").replace("\\N", " "))
     return "\\N".join(out)

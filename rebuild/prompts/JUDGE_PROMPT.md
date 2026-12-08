@@ -19,3 +19,5 @@ Examples of the feel (not rules):
 - A clash that works: "I would be negative." "No, no, no. You just told me you used drugs."
 
 Finally rank all clips from most to least likely to be watched to the end by a stranger (shorts and long-forms together), and say SHIP / NOT YET for each (SHIP only if a stranger would stay past 0:03 and get a payoff). Be blunt. Don't reward polish, graphics or length; reward people.
+
+Outcome spoilers are NOT a problem (Nathan, Dec 8, 2026): a Short may open on, or end with, the sentence or ruling even when a long-form of the case exists. Never mark a Short down for showing or saying the outcome.

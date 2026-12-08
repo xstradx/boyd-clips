@@ -84,6 +84,7 @@ This time you judge ONE finished {kind} ({dur:.0f} s), the actual render, the wa
   voice / jolt; long silences are listed). Treat it as what you hear.
 {hearing}
 
+{facts}
 Title it would go out with: {title}
 
 Answer in the order of the stranger test (quote words, name seconds), then ONE JSON object:
@@ -94,7 +95,7 @@ Answer in the order of the stranger test (quote words, name seconds), then ONE J
 """
 
 
-def review(final: Path, mode: str, title: str, work: Path, tag="review") -> dict:
+def review(final: Path, mode: str, title: str, work: Path, tag="review", facts: str = "") -> dict:
     d = work / f"_{tag}_{mode}"
     if d.exists():
         shutil.rmtree(d)
@@ -104,7 +105,7 @@ def review(final: Path, mode: str, title: str, work: Path, tag="review") -> dict
     (d / "hearing.txt").write_text(hear, encoding="utf-8")
     judge = (lib.PROMPTS / "JUDGE_PROMPT.md").read_text(encoding="utf-8")
     prompt = PROMPT.format(judge=judge, kind="YouTube Short (9:16)" if mode == "short" else "YouTube long-form (16:9)",
-                           dur=lib.probe(final)["duration"], sheets=", ".join(p.name for p in sh), hearing=hear, title=title)
+                           dur=lib.probe(final)["duration"], sheets=", ".join(p.name for p in sh), hearing=hear, title=title, facts=facts)
     raw = lib.claude(prompt, d, "judge", read_dirs=[d])
     js = {}
     i = raw.rfind('"HOOK"')
@@ -120,3 +121,33 @@ def review(final: Path, mode: str, title: str, work: Path, tag="review") -> dict
     lib.jsave(work / f"{mode}_{tag}.json", res)
     lib.log(f"reviewer {mode}: {res['verdict']} {res['total']}/10 - {res['friend_sentence']}")
     return res
+
+
+FACTS_HEAD = """Nathan's Dec 8 notes: judge each of these four SPECIFICALLY (PASS/FAIL, with seconds), in addition to the stranger test.
+ 1. CHOPPY / JUMPY: does the picture jump, snap or flicker anywhere other than a clean cut on a phrase boundary? Are there too many
+    hard cuts for the length? (measured numbers below; the contact sheets are sampled every ~2 s, so also trust the numbers)
+ 2. THE TALKER IS ON SCREEN: at each moment the voice belongs to the judge, the lawyer or the defendant; the person shown big
+    must be that person. The timeline below says who the soundtrack says is talking and which person the room panel was
+    framed on; check it against the frames. A lawyer talking while only the defendant is shown is a FAIL.
+ 3. CAPTION SYNC: the words on screen appear on the word they start with and the yellow word lands on that word (measured below).
+ 4. SEAM: the two stacked pictures touch edge to edge with no dark/blurred gap between them.
+Outcome spoilers are fine (Nathan, Dec 8): never mark down a Short for showing or saying the sentence.
+"""
+
+
+def facts_text(info: dict, gates_res: dict) -> str:
+    C = (gates_res or {}).get("checks", {})
+    mo, sy = C.get("motion") or {}, C.get("caption_sync") or {}
+    out = [FACTS_HEAD, "MEASURED (the file itself):"]
+    out.append(f"- hard cuts: {mo.get('hard_cuts')} ({mo.get('cuts_per_10s')} per 10 s); frame-rate irregular frames: {mo.get('vfr_frames')}; "
+               f"repeated frames: {mo.get('repeated_pct')}%; unplanned picture jumps: {len(mo.get('unplanned_jumps') or [])} "
+               f"{[j['t'] for j in (mo.get('unplanned_jumps') or [])][:6]}; panel gap: {mo.get('panel_gap_px')} px")
+    if sy.get("cards"):
+        out.append(f"- caption timing vs the voice: median onset offset {sy['median_abs_start_ms']} ms, p90 {sy['p90_abs_start_ms']} ms, "
+                   f"{sy['flagged']} of {sy['cards']} cards over 150 ms, {sy['within_80ms']} within 80 ms")
+    tl = info.get("speaker_timeline") or []
+    if tl:
+        out.append("TALKER TIMELINE (output seconds: who talks -> whose face the room panel is framed on; the judge panel always shows the judge):")
+        for r in tl[:40]:
+            out.append(f"  {r['t0']:6.1f}-{r['t1']:6.1f}  {r['talking']:<18} room panel: {r['room_panel_shows']}")
+    return "\n".join(out)

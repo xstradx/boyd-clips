@@ -7,12 +7,12 @@ import lib
 VOICE = "en-US-ChristopherNeural"   # free Microsoft voice via edge-tts; ElevenLabs "Derek" needs Nathan's OK for credits
 
 
-def tts(text: str, out_mp3: Path) -> list[dict]:
+def tts(text: str, out_mp3: Path, rate: str = "+4%") -> list[dict]:
     """Speak `text`; returns word timings [{'start','end','word'}] (seconds from the start of the mp3)."""
     import edge_tts
 
     async def go():
-        com = edge_tts.Communicate(text, VOICE, rate="+4%", boundary="WordBoundary")
+        com = edge_tts.Communicate(text, VOICE, rate=rate, boundary="WordBoundary")
         words = []
         with open(out_mp3, "wb") as f:
             async for ch in com.stream():
@@ -36,6 +36,15 @@ def tts(text: str, out_mp3: Path) -> list[dict]:
             w["word"] = toks[j]
             j += 1
     return words
+
+
+def tighten_voice(mp3: Path, out: Path, keep=0.12, thresh="-42dB") -> Path:
+    """Speech synthesis leaves 0.7-0.8 s of silence at every full stop; a viewer hears that as dead air. Squeeze every pause
+    longer than 0.25 s down to `keep` s and strip the lead/tail silence (caption times are re-found by forced alignment)."""
+    lib.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-af",
+             f"silenceremove=start_periods=1:start_threshold={thresh}:start_silence=0.03:stop_periods=-1:stop_duration=0.25:stop_threshold={thresh}:stop_silence={keep}",
+             "-c:a", "libmp3lame", "-q:a", "2", str(out)])
+    return out
 
 
 def _font(name, size):
@@ -81,7 +90,7 @@ def narration_clip(bg_still: Path, card_png: Path, voice_mp3: Path, out: Path, W
     vd = lib.probe(voice_mp3)["duration"]
     if voice_end:
         vd = min(vd, voice_end + 0.15)
-    d = round((vd + 0.6) * 30) / 30
+    d = round((vd + 0.35) * 30) / 30      # case card on screen ~ voice + 0.25 s lead + 0.35 s tail (3-4 s total)
     fc = (f"[0:v]scale={W}:{H},boxblur=18:2,eq=brightness=-0.22:saturation=0.6,"
           f"zoompan=z='1+0.0004*on':d={int(d * 30)}:s={W}x{H}:fps=30[bg];"
           f"[bg][1:v]overlay=0:0,format=yuv420p,setsar=1[vo];"

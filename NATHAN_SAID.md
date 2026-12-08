@@ -724,3 +724,9 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 - **Auto-posting:** ~~[B5] 'always post something at 10 AM'~~ is superseded by [D7] (he stopped auto-posting because of slop).
 - **Old rules in general:** on 11-11 [N10] he said to forget his old rules and do it from scratch if that maximizes results. This file is his taste, not a template.
 
+
+## Added Dec 8, 2026 (add-only; Nathan's words from the rebuild review, ~3:37-3:41 AM CT)
+- **[R1]** 2026-12-08 3:37 AM CT, answering the rebuild review: **"Shorts can show the sentence"** (the outcome/sentence may be shown or said in a Short even when a long-form of that case exists). This **replaces** the 2026-09-13/14 rule [H2] ("stop adding the outcome at the end because then people wont watch the long form"). [H2] stays above as his history; the rebuild no longer enforces it (see `rebuild/RETIRED_RULES.md`).
+- **[R2]** 2026-12-08 3:37 AM CT: "Yes, fix it" on the long-form notes: the narrated case card should be about 3-4 s, the defendant should get the Short's zoom/framing (not tiny), and the police-report drag near the end should be trimmed.
+- **[R3]** 2026-12-08 3:37 AM CT: "Turn on the nightly builder" (it only fills the tray; it never uploads or posts).
+- **[R4]** 2026-12-08 3:38-3:41 AM CT, on the test Short and thumbnail (as relayed): the thumbnail is "slop"; the Short is "choppy and jumpy"; "I don't like how there's a small gap between them" (the stacked panels); "when the lawyer talks it doesn't show lawyer"; "Thumbnails should be generated with chat gpt image newest version" (then: made by hand in ChatGPT, not through the API); "Make it to where you know exactly how you should do the thumbnail based on what kind of video, the title and what it's about"; "Captions aren't matching exactly, like timing of them."

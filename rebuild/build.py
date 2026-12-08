@@ -6,7 +6,7 @@
 from __future__ import annotations
 import argparse, json, shutil, time
 from pathlib import Path
-import lib, compose, captions, graphics, plan as planmod
+import lib, compose, captions, graphics, thumbplan, plan as planmod
 
 W_OF = {"short": (1080, 1920), "long": (1920, 1080)}
 
@@ -15,7 +15,7 @@ def seg_words(words, a, b, o, k):
     out = []
     for w in words:
         if w["start"] >= a - 0.05 and w["end"] <= b + 0.12:
-            out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k})
+            out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk")})
     return out
 
 
@@ -34,7 +34,47 @@ def silences(src, a, b, min_d, noise_db=-48):
     return out
 
 
-def tighten(segs, words, max_gap, src=None):
+def snap_segments(segs, words, max_move=3.0):
+    """Start and end every segment on a phrase boundary (a real pause or sentence end in the speech), never mid-phrase."""
+    ws = [w for w in words]
+
+    def starts_phrase(i):
+        if i <= 0:
+            return True
+        p, q = ws[i - 1], ws[i]
+        return q["start"] - p["end"] >= 0.3 or p["word"].rstrip().endswith((".", "?", "!"))
+
+    out = []
+    for s in segs:
+        a, b = s["start"], s["end"]
+        i = next((k for k, w in enumerate(ws) if w["end"] > a + 0.02), None)
+        j = next((k for k in range(len(ws) - 1, -1, -1) if ws[k]["start"] < b - 0.02), None)
+        if i is None or j is None or j < i:
+            out.append(s); continue
+        if ws[i]["start"] < a + 0.02 and not starts_phrase(i):      # starts inside a word / phrase: back up to the phrase start
+            k = i
+            while k > 0 and not starts_phrase(k):
+                k -= 1
+            if a - ws[k]["start"] <= max_move:
+                a = ws[k]["start"] - 0.12
+        elif not starts_phrase(i):
+            k = i
+            while k > 0 and not starts_phrase(k):
+                k -= 1
+            if ws[i]["start"] - ws[k]["start"] <= max_move:
+                a = min(a, ws[k]["start"] - 0.12)
+        e_ok = lambda k: k + 1 >= len(ws) or starts_phrase(k + 1)
+        if not e_ok(j):
+            k = j
+            while k + 1 < len(ws) and not e_ok(k):
+                k += 1
+            if ws[k]["end"] - b <= max_move:
+                b = ws[k]["end"] + 0.25
+        out.append({**s, "start": round(max(0.0, a), 3), "end": round(b, 3)})
+    return out
+
+
+def tighten(segs, words, max_gap, src=None, min_piece=1.0):
     """Real viewers hear a long silence as 'nothing is happening'. Cut out in-segment gaps longer than max_gap (s):
     word gaps from the ASR, plus true silences measured on the audio (ASR word times can stretch over silence).
     Each kept piece keeps a small lead-in and decay tail."""
@@ -62,6 +102,15 @@ def tighten(segs, words, max_gap, src=None):
             pieces.append((a, c0)); a = c1
         pieces.append((a, s["end"]))
         kept = [(x, y) for x, y in pieces if y - x >= 0.35]
+        # hard cuts are what makes a Short feel choppy: a piece shorter than min_piece is folded back into its neighbour
+        # (the pause between them stays) instead of becoming a flash of its own
+        while len(kept) > 1:
+            k = min(range(len(kept)), key=lambda i: kept[i][1] - kept[i][0])
+            if kept[k][1] - kept[k][0] >= min_piece:
+                break
+            j = k - 1 if k > 0 and (k == len(kept) - 1 or kept[k][0] - kept[k - 1][1] <= kept[k + 1][0] - kept[k][1]) else k + 1
+            lo, hi = min(k, j), max(k, j)
+            kept[lo:hi + 1] = [(kept[lo][0], kept[hi][1])]
         if len(kept) <= 1 and not merged:
             out.append({**s, "orig": oi}); continue
         for x, y in kept:
@@ -119,18 +168,108 @@ def focus_idx(roles):
     return None
 
 
-def render_segments(src, segs, mode, work: Path, tag: str, roles=None):
+def smooth_runs(ws, min_dwell=1.4):
+    """Per-word speaker labels -> runs [label, t0, t1] where nobody holds the picture for less than min_dwell seconds."""
+    runs = []
+    for w in ws:
+        l = w.get("spk") or "judge"
+        if runs and runs[-1][0] == l:
+            runs[-1][2] = w["end"]
+        else:
+            runs.append([l, w["start"], w["end"]])
+    changed = True
+    while changed and len(runs) > 1:
+        changed = False
+        for i, r in enumerate(runs):
+            if r[2] - r[1] < min_dwell:
+                j = i - 1 if i > 0 else i + 1
+                lo, hi = min(i, j), max(i, j)
+                runs[lo] = [runs[j][0] if j == lo else runs[j][0], runs[lo][1], runs[hi][2]]
+                del runs[hi]
+                k = 1
+                while k < len(runs):
+                    if runs[k][0] == runs[k - 1][0]:
+                        runs[k - 1][2] = runs[k][2]; del runs[k]
+                    else:
+                        k += 1
+                changed = True
+                break
+    return runs
+
+
+def room_plan(seg, words, lay):
+    """Who the room panel shows, and when it glides: [(t_rel, person_idx)]. It follows whoever speaks in the room, holds
+    while the judge talks, and starts on the person who speaks first (or the defendant)."""
+    ws = [w for w in words if w["start"] >= seg["start"] - 0.05 and w["end"] <= seg["end"] + 0.12 and w.get("spk")]
+    n = len(lay["room_people"])
+    default = lay.get("default_idx", 0)
+    runs = smooth_runs(ws)
+    keys, cur = [], None
+    for lab, t0, t1 in runs:
+        if not lab.startswith("room") or n == 0:
+            continue
+        idx = min(int(lab[4:]), n - 1)
+        if idx != cur:
+            keys.append((max(0.0, t0 - seg["start"] - 0.25), idx)); cur = idx
+    if not keys:
+        return [(0.0, default)], runs
+    if keys[0][0] > 0.8:
+        keys.insert(0, (0.0, default if default != keys[0][1] else keys[0][1]))
+    else:
+        keys[0] = (0.0, keys[0][1])
+    return keys, runs
+
+
+def speaker_visible(seg, words, lay, mode):
+    """Planned check: at every word, is the person talking inside the panel window (face centre and most of the face)?"""
+    ws = [w for w in words if w["start"] >= seg["start"] - 0.05 and w["end"] <= seg["end"] + 0.12 and w.get("spk")]
+    rk = lay["room_key"]
+    jk = "top" if mode == "short" else "left"
+    people = sorted(lay["room_people"], key=lambda p: p[0])
+    ok = n = 0
+    miss = []
+    for w in ws:
+        t = (w["start"] + w["end"]) / 2 - seg["start"]
+        lab = w["spk"]
+        if lab == "judge":
+            box, panel = (lay["judge_box"][0] if lay["judge_box"] else None), lay[jk]
+        elif people:
+            box, panel = people[min(int(lab[4:]), len(people) - 1)], lay[rk]
+        else:
+            continue
+        if box is None:
+            continue
+        n += 1
+        x0, y0, x1, y1 = compose.window_at(panel, t)
+        inside = (box[0] >= x0 - 2 and box[2] <= x1 + 2 and box[1] >= y0 - 2 and box[3] <= y1 + 2) or \
+                 (x0 <= (box[0] + box[2]) / 2 <= x1 and y0 <= (box[1] + box[3]) / 2 <= y1 and
+                  (min(box[2], x1) - max(box[0], x0)) >= 0.7 * (box[2] - box[0]))
+        if inside:
+            ok += 1
+        else:
+            miss.append({"t": round(w["start"], 2), "who": lab, "word": w["word"]})
+    return {"words": n, "on_screen": ok, "misses": miss[:12]}
+
+
+def render_segments(src, segs, mode, work: Path, tag: str, roles=None, words=None):
     """Each segment is its own shot: measured, framed, rendered clean. Returns (clips, layouts, shots)."""
     clips, lays, shots = [], [], []
     for k, s in enumerate(segs):
         shot = compose.scan_shot(src, s["start"], s["end"])
-        lay = compose.plan_layout(shot, mode, focus_idx(roles) if mode == "short" else None)
+        lay = compose.plan_layout(shot, mode, focus_idx(roles))
+        runs = []
+        if words:
+            keys, runs = room_plan(s, words, lay)
+            compose.set_room_keys(lay, keys)
+            lay["speaker_keys"] = keys
+            lay["speaker_check"] = speaker_visible(s, words, lay, mode)
         g = compose.seg_gain(src, s["start"], s["end"])
         p = work / f"{tag}_{k:02d}.mkv"
         compose.render_shot(src, s["start"], s["end"], lay, p, gain_db=g)
         clips.append(p); lays.append(lay); shots.append(shot)
         lib.log(f"  {tag} {k}: {s['start']:.1f}-{s['end']:.1f} judge tile {shot['judge_tile']} (SFace {shot['judge_sface']:.2f}) "
-                f"room {shot['room_tile']}, people {len(lay['room_people'])}, gain {g:+.1f} dB {shot['warn'] or ''}")
+                f"room {shot['room_tile']}, people {len(lay['room_people'])}, gain {g:+.1f} dB, room keys "
+                f"{[(round(a, 1), b) for a, b in lay.get('speaker_keys', [])]} {shot['warn'] or ''}")
     return clips, lays, shots
 
 
@@ -177,18 +316,72 @@ def role_extras(lays, roles: dict, mode, t0, t1, track, judge_win=None):
     return ex
 
 
+def align_caption_words(clean, ranges, cap_words, work):
+    """Mutates cap_words: start/end become the forced-aligned times in `clean`'s audio (original kept as src_start/src_end)."""
+    import align
+    pieces = []
+    for key, t0, t1 in ranges:
+        pieces.append({"t0": t0, "t1": t1, "words": [w for w in cap_words if w.get("seg") == key]})
+    try:
+        n_ok, n_all = align.align_words(clean, pieces, work / "align", bias=(-0.03, 0.0))
+    except Exception as e:                      # falls back to the ASR times, and says so
+        lib.log(f"forced alignment failed ({e}); caption times fall back to ASR word times")
+        return {"ok": False, "error": str(e)[:200]}
+    shifts = []
+    for w in cap_words:
+        if "a_start" in w:
+            w["src_start"], w["src_end"] = w["start"], w["end"]
+            w["start"], w["end"] = round(w["a_start"], 3), round(max(w["a_end"], w["a_start"] + 0.04), 3)
+            shifts.append(w["start"] - w["src_start"])
+    import statistics
+    return {"ok": True, "aligned": n_ok, "of": n_all,
+            "median_shift_ms": round(1000 * statistics.median(shifts)) if shifts else 0,
+            "p90_abs_shift_ms": round(1000 * sorted(abs(x) for x in shifts)[int(0.9 * len(shifts))]) if shifts else 0}
+
+
+def speaker_timeline(cap_words, lays, pieces, roles):
+    """Who talks when (output seconds) and which person the room panel is showing then; for the reviewer and the gates."""
+    names = {"judge": "JUDGE BOYD"}
+    for k in range(1, 6):
+        r = roles.get(f"P{k}")
+        names[f"room{k - 1}"] = (r or f"person {k}").upper()
+    hp = [p for p in pieces if p["what"].startswith(("scene", "hearing"))]
+
+    def shown(t):
+        for p, lay in zip(hp, lays):
+            if p["at"] <= t < p["at"] + p["dur"]:
+                keys = lay.get("speaker_keys") or [(0.0, lay.get("default_idx", 0))]
+                cur = keys[0][1]
+                for kt, ki in keys:
+                    if kt + compose.PAN_DUR * 0.5 <= t - p["at"]:
+                        cur = ki
+                return names.get(f"room{cur}", f"person {cur + 1}")
+        return None
+    runs = smooth_runs([w for w in cap_words if w.get("spk")], 1.0)
+    return [{"t0": round(a, 1), "t1": round(b, 1), "talking": names.get(l, l), "room_panel_shows": shown((a + b) / 2)} for l, a, b in runs]
+
+
 def build_format(mode, src, words, P, work: Path, scene_label: str):
     work.mkdir(parents=True, exist_ok=True)
     W, H = W_OF[mode]
+    if words and not words[0].get("spk"):          # a re-run (e.g. the fix round) re-reads the ASR: put the talker labels back
+        sp = src.parent / "spk.json"
+        if sp.exists():
+            d = lib.jload(sp, {})
+            if d.get("n") == len(words):
+                for w, l in zip(words, d["labels"]):
+                    w["spk"] = l
     parts, cap_words, t = [], [], 0.0
+    ranges = []   # (seg key, output t0, t1): where each group of caption words sits in the final audio
     jumps = []   # (output time, seconds skipped in the source) where the edit leaps ahead
     info = {"mode": mode, "pieces": []}
     if mode == "short":
-        segs = tighten(P["short"]["segments"], words, 0.9, src)
-        clips, lays, shots = render_segments(src, segs, "short", work, "s", P.get("roles"))
+        segs = tighten(snap_segments(P["short"]["segments"], words), words, 1.4, src, min_piece=1.5)
+        clips, lays, shots = render_segments(src, segs, "short", work, "s", P.get("roles"), words)
         for k, (s, c) in enumerate(zip(segs, clips)):
             d = compose.duration(c)
             cap_words += seg_words(words, s["start"], s["end"], t, k)
+            ranges.append((k, t, t + d))
             if k and s["orig"] != segs[k - 1]["orig"] and s["start"] - segs[k - 1]["end"] > 60:
                 jumps.append((t, s["start"] - segs[k - 1]["end"]))
             info["pieces"].append({"what": f"scene {s['start']:.1f}-{s['end']:.1f}", "at": round(t, 2), "dur": round(d, 2)})
@@ -199,6 +392,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         hclips, hlays, _ = render_segments(src, [hk], "long", work, "hook")
         d = compose.duration(hclips[0])
         cap_words += seg_words(words, hk["start"], hk["end"], 0, 0)
+        ranges.append((0, 0.0, d))
         parts.append(hclips[0]); info["pieces"].append({"what": "cold open", "at": 0, "dur": round(d, 2)}); t = d
         lastf = graphics.still(hclips[0], max(0, d - 0.05), work / "hook_last.png")
         sd = graphics.sting_clip(lastf, work / "sting.mkv")
@@ -206,20 +400,29 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         # narration + case card over a blurred real frame
         nar = P["long"].get("narration", "").strip()
         if nar:
-            vw = graphics.tts(nar, work / "narration.mp3")
+            vw = graphics.tts(nar, work / "narration.mp3", rate="+8%")
+            tight = graphics.tighten_voice(work / "narration.mp3", work / "narration_t.mp3")
+            if lib.probe(tight)["duration"] > 3.4:      # the case card is on screen 3-4 s (Nathan, Dec 8): speak faster, never longer
+                vw = graphics.tts(nar, work / "narration.mp3", rate="+28%")
+                tight = graphics.tighten_voice(work / "narration.mp3", work / "narration_t.mp3")
+            vdur = lib.probe(tight)["duration"]
+            if vw and vw[-1]["end"] > 0:       # rough word times inside the tightened audio; forced alignment sets the real ones
+                f = vdur / vw[-1]["end"]
+                vw = [{**w, "start": w["start"] * f, "end": w["end"] * f} for w in vw]
             graphics.case_card_png(P["long"].get("case_card", {}).get("rows", []), work / "case_card.png")
             nd, lead = graphics.narration_clip(graphics.still(hclips[0], d / 2, work / "bg.png"), work / "case_card.png",
-                                               work / "narration.mp3", work / "narration.mkv",
-                                               voice_end=(vw[-1]["end"] if vw else None))
+                                               tight, work / "narration.mkv", voice_end=None)
             cap_words += [{"start": w["start"] + lead + t, "end": w["end"] + lead + t, "word": w["word"], "seg": "n"} for w in vw]
             parts.append(work / "narration.mkv"); info["pieces"].append({"what": "narration + case card", "at": round(t, 2), "dur": nd})
+            ranges.append(("n", t, t + nd))
             t += nd
         hearing_t0 = t
-        segs = tighten(P["long"]["segments"], words, 1.2, src)
-        clips, lays, shots = render_segments(src, segs, "long", work, "l")
+        segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.8, src, min_piece=1.5)
+        clips, lays, shots = render_segments(src, segs, "long", work, "l", P.get("roles"), words)
         for k, (s, c) in enumerate(zip(segs, clips)):
             d = compose.duration(c)
             cap_words += seg_words(words, s["start"], s["end"], t, k + 1)
+            ranges.append((k + 1, t, t + d))
             if k and s["orig"] != segs[k - 1]["orig"] and s["start"] - segs[k - 1]["end"] > 60:
                 jumps.append((t, s["start"] - segs[k - 1]["end"]))
             info["pieces"].append({"what": f"hearing {s['start']:.1f}-{s['end']:.1f}", "at": round(t, 2), "dur": round(d, 2)})
@@ -231,6 +434,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     t += hd
     clean = compose.concat(parts, work / "clean.mkv")
     total = compose.duration(clean)
+    # caption timing: find every caption word in the FINAL cut's audio (forced alignment), never trust source timestamps
+    info["align"] = align_caption_words(clean, ranges, cap_words, work)
     # captions placed around the faces actually on screen
     track = captions.FaceTrack(clean)
     cards = captions.chunk(cap_words, mode, P.get("keywords") or [])
@@ -288,6 +493,10 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
              "-movflags", "+faststart", str(final)])
     info.update({"final": str(final), "clean": str(clean), "duration": round(total, 2), "cards": cards, "extras": extras,
                  "caption_flags": flags, "hearing_t0": hearing_t0, "layouts": lays})
+    info["speaker_timeline"] = speaker_timeline(cap_words, lays, info["pieces"], P.get("roles") or {})
+    sc = [l.get("speaker_check") for l in lays if l.get("speaker_check")]
+    info["speaker_check"] = {"words": sum(c["words"] for c in sc), "on_screen": sum(c["on_screen"] for c in sc),
+                             "misses": [m for c in sc for m in c["misses"]][:20]}
     # chapters / thumbnail (long-form)
     if mode == "long":
         ch = [("0:00", "Cold open and the case")]
@@ -307,18 +516,47 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             n = float(tq.get("near") or -1)
             if s["start"] <= n <= s["end"]:
                 tt = p["at"] + (n - s["start"]) + 0.6
+        # the finished thumbnail is made by hand in ChatGPT from the real frames: the build writes the plan, the prompts and the
+        # reference frames (thumbplan.py). The old frame-and-text composite stays only as a rough DRAFT in the work folder.
+        try:
+            info["thumb_plan"] = thumbplan.make(src, words, P, work / "thumb", scene_label)
+        except Exception as e:  # noqa: BLE001
+            lib.log(f"thumbplan failed: {e}")
         fr = graphics.still(clean, min(tt, total - 2), work / "thumb_frame.png")
-        info["thumbnail"] = graphics.thumbnail(fr, tq.get("text") or P["hook"]["text"][:30], work / "thumbnail.jpg", lays[0],
-                                               P.get("roles"))
+        info["thumbnail_draft"] = graphics.thumbnail(fr, tq.get("text") or P["hook"]["text"][:30], work / "thumbnail_DRAFT.jpg", lays[0],
+                                                     P.get("roles"))
     lib.jsave(work / f"{mode}_build.json", info)
     lib.log(f"{mode}: built {final.name} {total:.1f}s, {len(cards)} caption cards, {len(flags)} placement flags")
     return info
+
+
+def label_speakers(src, words, a, b, off, work):
+    """Who talks at every word (judge / room0 / room1 ...): voices clustered, matched to the faces whose mouths move."""
+    import speakers
+    try:
+        mid = (a + b) / 2 - off
+        shot = compose.scan_shot(src, max(0, mid - 20), mid + 20)
+        lay = compose.plan_layout(shot, "short")
+        people = {"judge": tuple(lay["judge_box"][0])} if lay["judge_box"] else {}
+        for i, p in enumerate(sorted(lay["room_people"], key=lambda q: q[0])[:3]):
+            people[f"room{i}"] = tuple(int(v) for v in p)
+        dur = lib.probe(src)["duration"]
+        mo = speakers.mouth_scores(src, 0.0, dur, people)
+        labs = speakers.diarize(src, 0.0, dur, words, work, 5, mo)
+        for w, l in zip(words, labs):
+            w["spk"] = l
+        lib.jsave(src.parent / "spk.json", {"n": len(words), "labels": labs})
+        from collections import Counter
+        lib.log(f"speakers: {dict(Counter(labs))}")
+    except Exception as e:
+        lib.log(f"speaker detection failed ({e}); framing stays on the default person")
 
 
 def build(vid, a, b, out: Path, notes="", only=None, P=None):
     out.mkdir(parents=True, exist_ok=True)
     src, off = lib.get_scene(vid, a, b)
     words = lib.asr(src, src.parent / "asr")["words"]
+    label_speakers(src, words, a, b, off, out / "_speakers")     # who talks when: framing, the read-out check, the thumbnail type
     if P is None:
         # what's on screen, for the editor
         mid = (a + b) / 2 - off

@@ -10,6 +10,7 @@ from __future__ import annotations
 import difflib, json, re, subprocess
 from pathlib import Path
 import lib, plan as planmod
+import captions as captions_mod
 
 STEP = 0.25
 
@@ -38,7 +39,11 @@ def face_overlap(final: Path, clean: Path, out_dir: Path, scale=0.5):
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)
         if mask.sum() < 20:
             continue
-        for (x0, y0, x1, y1) in lib.faces_out(a, up=3.0, min_score=0.7):
+        fl = list(lib.faces_out(a, up=3.0, min_score=0.7))
+        if fl:
+            hm = max(f[3] - f[1] for f in fl)
+            fl = [f for f in fl if (f[3] - f[1]) >= captions_mod.BG_FACE * hm]
+        for (x0, y0, x1, y1) in fl:
             gx0, gy0, gx1, gy1 = [int(round(v)) for v in lib.grow((x0, y0, x1, y1), 0.08, 0.15)]
             gx0, gy0 = max(0, gx0), max(0, gy0)
             px = int(mask[gy0:gy1, gx0:gx1].sum())
@@ -79,6 +84,116 @@ def wave(final: Path, work: Path):
         d = np.diff(np.concatenate([[0], hot.astype(int), [0]]))
         clip_runs = int(np.sum((np.where(d == -1)[0] - np.where(d == 1)[0]) >= 3))
     return db, clip_runs
+
+
+def caption_sync(info: dict, final: Path, gdir: Path) -> dict:
+    """Per caption card: forced-align its words in the final audio; offset = card start minus the first word's onset
+    (positive = late), end_linger = card end minus the last word's end. Same 27 ms aligner bias as the build."""
+    import statistics
+    import soundfile as sf
+    import align
+    wavp = align.wav16(final, gdir / "sync16k.wav")
+    wav, _ = sf.read(str(wavp), dtype="float32")
+    rows = []
+    cards = [c for c in info["cards"] if c.get("words")]
+    # group neighbouring cards into runs of continuous speech and align each run as one piece: aligning a lone card lets the
+    # aligner latch onto the previous sentence's words (measured: 300+ ms false offsets), a whole run cannot
+    runs, cur = [], []
+    for c in cards:
+        if cur and c["start"] - cur[-1].get("last_end", cur[-1]["end"]) > 1.0:
+            runs.append(cur); cur = []
+        cur.append(c)
+    if cur:
+        runs.append(cur)
+    for run in runs:
+        flat = [(ci, w[0]) for ci, c in enumerate(run) for w in c["words"]]
+        res = align.align_piece(wav, max(0.0, run[0]["start"] - 0.4), run[-1]["end"] + 0.4, [w for _, w in flat])
+        pos = 0
+        for ci, c in enumerate(run):
+            n = len(c["words"])
+            r = [x for x in res[pos:pos + n] if x]
+            pos += n
+            if not r:
+                continue
+            f0, l1 = r[0][0] - 0.03, r[-1][1]
+            rows.append({"t": round(c["start"], 2), "text": " ".join(c["lines"])[:40], "start_off_ms": round(1000 * (c["start"] - f0)),
+                         "end_linger_ms": round(1000 * (c["end"] - l1))})
+    if not rows:
+        return {"cards": 0}
+    so = [abs(r["start_off_ms"]) for r in rows]
+    el = [r["end_linger_ms"] for r in rows]
+    return {"cards": len(rows), "median_abs_start_ms": int(statistics.median(so)), "p90_abs_start_ms": sorted(so)[int(0.9 * len(so))],
+            "max_abs_start_ms": max(so), "within_80ms": sum(1 for x in so if x <= 80), "flagged": sum(1 for x in so if x > 150),
+            "median_end_linger_ms": int(statistics.median(el)), "worst": sorted(rows, key=lambda r: -abs(r["start_off_ms"]))[:5]}
+
+
+def motion_check(info: dict, final: Path, gdir: Path) -> dict:
+    """Frame timing + motion of the exported file: frame times on the 30 fps grid, repeated frames, picture jumps that are NOT
+    a planned cut or caption change, hard cuts per 10 s, and whether the stacked panels touch (no dark seam)."""
+    import numpy as np
+    pr = lib.probe(final)
+    W, H = pr["width"], pr["height"]
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "frame=pts_time", "-of", "csv=p=0",
+                          str(final)], capture_output=True, text=True).stdout.split()
+    ts = np.array([float(x) for x in out if x.replace(".", "", 1).isdigit()])
+    dts = np.diff(ts)
+    vfr = int(np.sum(np.abs(dts - 1 / 30) > 0.004)) if len(dts) else 0
+    w, h = (108, 192) if W < H else (192, 108)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", str(final), "-vf", f"fps=30,scale={w}:{h}:flags=area,format=gray", "-f", "rawvideo", "-"],
+                         stdout=subprocess.PIPE)
+    fr = []
+    while True:
+        b = p.stdout.read(w * h)
+        if len(b) < w * h:
+            break
+        fr.append(np.frombuffer(b, np.uint8).astype(np.float32).reshape(h, w))
+    p.wait()
+    d = np.array([np.abs(fr[i + 1] - fr[i]).mean() for i in range(len(fr) - 1)])
+    cut_t = [pc["at"] for pc in info["pieces"]]
+    planned = set()
+    for ct in cut_t:
+        k = int(round(ct * 30))
+        planned.update(range(k - 2, k + 2))
+    dup = int(np.sum(d < 0.05))
+    jumps = []
+    for i in range(len(d)):
+        if i in planned:
+            continue
+        lo, hi = max(0, i - 8), min(len(d), i + 9)
+        base = float(np.median(np.delete(d[lo:hi], i - lo)))
+        if d[i] > max(4.0, 4.0 * base) and d[i] > d[max(0, i - 1)] * 1.5:
+            jumps.append({"t": round(i / 30, 2), "diff": round(float(d[i]), 1), "local_median": round(base, 2)})
+    # captions change the picture too; a jump on a frame where a caption card starts or ends is not a picture jump
+    ev = [c["start"] for c in info["cards"]] + [c["end"] for c in info["cards"]] + [e["start"] for e in info["extras"]] + [e["end"] for e in info["extras"]]
+    jumps = [j for j in jumps if not any(abs(j["t"] - e) < 0.12 for e in ev)]
+    hard = max(0, len(info["pieces"]) - 3)   # pieces minus hold, sting, narration are not hard cuts of the hearing
+    hard = len([pc for pc in info["pieces"] if pc["what"].startswith(("scene", "hearing"))]) - 1
+    # panel gap: sample frames, look for dark, flat rows/columns at the seam
+    gap = 0
+    samples = [int(len(fr) * q) / 30 for q in (0.1, 0.3, 0.5, 0.7, 0.9)]
+    for t in samples:
+        img = lib.frame_at(final, t)
+        if img is None:
+            continue
+        g = img.mean(axis=2)
+        if W < H:
+            seam = 820
+            rows = [(r, g[r].mean(), g[r].std()) for r in range(seam - 6, seam + 6)]
+            run = best = 0
+            for r, m, sd in rows:
+                run = run + 1 if (m < 22 and sd < 10) else 0
+                best = max(best, run)
+        else:
+            seam = 960
+            cols = [(c, g[90:750, c].mean(), g[90:750, c].std()) for c in range(seam - 6, seam + 6)]
+            run = best = 0
+            for c, m, sd in cols:
+                run = run + 1 if (m < 22 and sd < 10) else 0
+                best = max(best, run)
+        gap = max(gap, best)
+    return {"frames": len(fr), "vfr_frames": vfr, "repeated_frames": dup, "repeated_pct": round(100 * dup / max(1, len(d)), 1),
+            "unplanned_jumps": jumps[:12], "hard_cuts": hard, "cuts_per_10s": round(10 * hard / max(1, len(fr) / 30), 2),
+            "panel_gap_px": gap, "max_frame_diff_non_cut": round(float(max([d[i] for i in range(len(d)) if i not in planned] or [0])), 1)}
 
 
 def check(info: dict, P: dict, work: Path, vid: str, scene_src_s: tuple) -> dict:
@@ -178,28 +293,58 @@ def check(info: dict, P: dict, work: Path, vid: str, scene_src_s: tuple) -> dict
         C["first3s_jolt_db"] = round(jolt, 1)
         if jolt < 4:
             Wn.append(f"no loud jolt in the first 3 s (+{jolt:.1f} dB over median; rival winners had +5.5 to +6.8)")
-    # caption timing (warning): each card's first word vs when it's heard
-    offs = []
+    # caption timing: forced-align each card's words in the FINISHED file's audio and measure the offsets
+    try:
+        sy = caption_sync(info, final, gdir)
+        C["caption_sync"] = sy
+        if sy.get("cards"):
+            if sy["median_abs_start_ms"] > 120 or sy["flagged"] > max(2, 0.2 * sy["cards"]):
+                B.append(f"caption sync: median onset offset {sy['median_abs_start_ms']} ms, {sy['flagged']} of {sy['cards']} "
+                         f"cards off by more than 150 ms")
+            elif sy["flagged"]:
+                Wn.append(f"{sy['flagged']} of {sy['cards']} caption cards start more than 150 ms off their first word")
+    except Exception as e:  # noqa: BLE001
+        Wn.append(f"caption sync check skipped: {e}")
+    # independent cross-check with the Whisper word times on the same file (informational: Whisper times are coarser)
+    wo = []
     for c in info["cards"]:
         first = lib.norm(c["lines"][0])[:1]
-        if not first:
-            continue
-        near = [w for w in hw if abs(w["start"] - c["start"]) < 1.5 and lib.norm(w["word"])[:1] == first]
-        if near:
-            offs.append(min(abs(w["start"] - c["start"] - 0.05) for w in near))
-    if offs:
-        offs.sort()
-        C["caption_timing_median_s"] = round(offs[len(offs) // 2], 3)
-        if offs[len(offs) // 2] > 0.25:
-            Wn.append(f"captions run {offs[len(offs) // 2]:.2f} s off the voice (median)")
+        if first:
+            near = [w for w in hw if abs(w["start"] - c["start"]) < 1.0 and lib.norm(w["word"])[:1] == first]
+            if near:
+                wo.append(min((c["start"] - w["start"] for w in near), key=abs))
+    if wo:
+        C["caption_vs_whisper_median_ms"] = round(1000 * sorted(abs(x) for x in wo)[len(wo) // 2])
+    # smoothness: constant frame rate, no unplanned jumps, how many hard cuts, panels touching, talker on screen
+    try:
+        mo = motion_check(info, final, gdir)
+        C["motion"] = mo
+        if mo.get("vfr_frames"):
+            B.append(f"{mo['vfr_frames']} frames are not on the 30 fps grid (variable frame rate)")
+        if mo.get("unplanned_jumps"):
+            Wn.append(f"{len(mo['unplanned_jumps'])} unplanned picture jump(s), first at {mo['unplanned_jumps'][0]['t']} s")
+        if mode == "short" and mo.get("cuts_per_10s", 0) > 2.2:
+            Wn.append(f"{mo['cuts_per_10s']} hard cuts per 10 s (target <= 2.2)")
+        if mo.get("panel_gap_px"):
+            B.append(f"{mo['panel_gap_px']} px dark gap between the panels")
+    except Exception as e:  # noqa: BLE001
+        Wn.append(f"motion check skipped: {e}")
+    sc = info.get("speaker_check") or {}
+    if sc.get("words"):
+        frac = sc["on_screen"] / sc["words"]
+        C["speaker_on_screen"] = {"words": sc["words"], "on_screen": sc["on_screen"], "pct": round(100 * frac, 1), "misses": sc["misses"][:6]}
+        if frac < 0.9:
+            B.append(f"the person talking is on screen for only {100 * frac:.0f}% of the words")
+        elif frac < 0.98:
+            Wn.append(f"the person talking is off screen for {sc['words'] - sc['on_screen']} words")
     # face sharpness + judge on top/left (warnings)
     try:
         import cv2
         lays = info.get("layouts") or []
         zooms = [max((l.get("top") or l.get("left"))["scale"], (l.get("bot") or l.get("right"))["scale"]) for l in lays]
         C["max_zoom"] = max(zooms) if zooms else None
-        if zooms and max(zooms) > 2.5:
-            Wn.append(f"zoom {max(zooms):.2f}x on some shot (target <= 2.5x)")
+        if zooms and max(zooms) > 3.3:
+            Wn.append(f"zoom {max(zooms):.2f}x on some shot (target <= 3.3x)")
         js = [s for s in (info.get("judge_sface") or []) if s is not None]
         if js and min(js) < 0.35:
             Wn.append(f"judge panel identity weak on a shot (SFace {min(js):.2f})")

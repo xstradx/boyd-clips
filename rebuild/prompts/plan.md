@@ -34,17 +34,24 @@ Decide, and answer with ONE JSON object only (no prose before or after), exactly
         // which must START within the first 3 s of the Short. Never open on a judge lecture, a plea read-out, crying/pleading
         // or a calm recap. Then keep the back-and-forth (keep what each reply answers) and END on the outcome in the room.
         // The hook line should be inside the opening; do not repeat it later.
+        // FEW, LONG CUTS (Nathan: "choppy and jumpy"): at most 5 segments, each at least 4 s, ideally one or two continuous
+        // stretches of the exchange (whole back-and-forth) plus the ending. Never a montage of 1-3 s snippets. A segment starts
+        // at the first word of a sentence and ends at the last word of a sentence (never mid-phrase).
+        // The outcome / sentence MAY be shown or said anywhere in the Short, including the opening (Nathan, Dec 8: spoilers are fine).
    "setup_line": "",                      // <= 9 words shown at the top for the first 3 s ONLY if the hook does not explain itself; else ""
    "title": "..."                         // names the person by role, the act and the twist. No names, no cause numbers.
  }},
  "long": {{
    "segments": [{{"first_words": "...", "last_words": "...", "near": 0.0}}],  // the hearing in source order, paperwork trimmed
-        // (call-in, admonishments, waivers, scheduling). Keep every clash, the explanation of the deal, the facts of the
-        // offense if the judge reads them, and the sentence. Usually 3-8 minutes. Start right where the drama starts.
-   "narration": "...",                    // <= 45 words, said once after the cold open. Dry, plain, no hype words. Who, the charge,
-                                          // the stakes / the deal. ONLY facts said in the transcript. No names.
+        // (call-in, admonishments, waivers, scheduling). Keep every clash, the explanation of the deal, and the sentence.
+        // POLICE-REPORT READ-OUTS DRAG (Nathan, Dec 8): when the judge reads the facts of the offense, keep at most 20-25 s
+        // total (the two or three sentences that tell a stranger what she did); cut the rest and every repeat. Never let the
+        // last third be paperwork: the Long ends on the clash and the sentence, not on a recap. Usually 3-6 minutes.
+        // Start right where the drama starts.
+   "narration": "...",                    // AT MOST 12 WORDS (it must be spoken in 3-4 s), said once after the cold open. Dry, plain,
+                                          // no hype words. Who + the charge or the stakes. ONLY facts said in the transcript. No names.
    "narration_support": [{{"claim": "...", "quote": "exact transcript words", "near": 0.0}}],
-   "case_card": {{"rows": [{{"label": "CHARGE", "value": "...", "quote": "exact transcript words", "near": 0.0}}]}},  // 2-4 rows
+   "case_card": {{"rows": [{{"label": "CHARGE", "value": "...", "quote": "exact transcript words", "near": 0.0}}]}},  // EXACTLY 2 short rows (shown ~3-4 s)
    "title": "...",
    "chapters": ["The deal", "..."],       // one short title per long segment group; the code places them
    "thumb_quote": {{"text": "...", "quote": "exact transcript words", "near": 0.0}}  // thumbnail: a big FIRST-PERSON quote,

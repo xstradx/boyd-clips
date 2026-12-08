@@ -13,11 +13,15 @@ import lib
 
 MAX_SCALE = 2.5
 
-# output geometry
-SHORT = {"W": 1080, "H": 1920, "top": (0, 0, 1080, 880), "div": (0, 880, 1080, 8), "bot": (0, 888, 1080, 1032),
-         "bot_align": "top"}
-LONG = {"W": 1920, "H": 1080, "topband": (0, 0, 1920, 90), "left": (0, 90, 956, 660), "div": (956, 90, 8, 660),
-        "right": (964, 90, 956, 660), "band": (0, 750, 1920, 330)}
+# output geometry. Panels TOUCH edge to edge (no divider, no blurred filler inside a panel); the only soft band is the
+# bottom strip of the Short, under the Shorts buttons.
+SHORT = {"W": 1080, "H": 1920, "top": (0, 0, 1080, 820), "bot": (0, 820, 1080, 820), "band": (0, 1640, 1080, 280)}
+LONG = {"W": 1920, "H": 1080, "topband": (0, 0, 1920, 90), "left": (0, 90, 960, 660), "right": (960, 90, 960, 660),
+        "band": (0, 750, 1920, 330)}
+ROOM_ZOOM = 2.6        # the person speaking in the room panel (Short and long-form)
+JUDGE_ZOOM = {"short": 2.5, "long": 2.0}
+PAN_DUR = 0.55         # seconds a pan takes (smoothstep, no snapping)
+HEAD_AT = 0.10         # head top sits this far down a panel when there is room to choose
 
 
 def _samples(src: Path, a: float, b: float, fps: float):
@@ -112,56 +116,26 @@ def _people(faces, n_samples, min_seen=0.25):
     return out
 
 
-def frame_panel(tile, people, out_w, out_h, max_scale=MAX_SCALE, torso=2.2, side=0.7, focus=None):
-    """Crop (x,y,w,h) in source px + how the content sits in the panel.
-    Includes every person with headroom and some torso; uniform scale; never above max_scale."""
+def _window(tile, S, ow, oh, face, head_at=HEAD_AT):
+    """Top-left (x, y) of an ow x oh window inside the tile scaled by S, centred on `face` (source px box), clamped so the
+    window never leaves the tile (so a panel is ALWAYS fully covered by picture)."""
     tx, ty, tw, th = tile
-    A = out_w / out_h
-    if people:
-        x0 = min(p[0] for p in people); x1 = max(p[2] for p in people)
-        y0 = min(p[1] for p in people); y1 = max(p[3] for p in people)
-        fw = max(p[2] - p[0] for p in people); fh = max(p[3] - p[1] for p in people)
-        want = (x0 - side * fw, y0 - 0.8 * fh, x1 + side * fw, y1 + torso * fh)
-    else:
-        want = (tx, ty, tx + tw, ty + th)
-    ww, wh = want[2] - want[0], min(want[3] - want[1], th)   # can't show more torso than the tile has
-    w = max(ww, wh * A, out_w / max_scale)
-    w = min(w, tw)
-    h = w / A
-    cx = (want[0] + want[2]) / 2
-    x = min(max(tx, cx - w / 2), tx + tw - w)
-    if h <= th:
-        cy = (want[1] + want[3]) / 2
-        y = min(max(ty, cy - h / 2), ty + th - h)
-        return {"crop": [round(x), round(y), round(w), round(h)], "scale": round(out_w / w, 3), "fill": False}
-    if focus is not None:
-        # a phone viewer needs the person in trouble big, not a wide two-shot: zoom to max on the focus person
-        # and slide the crop toward them while staying inside the group
-        w2 = max(min(th, tw / A) * A, out_w / max_scale)
-        if w2 < w:
-            fc = (focus[0] + focus[2]) / 2
-            lo, hi = max(tx, want[0]), min(tx + tw, want[2]) - w2
-            x2 = min(max(fc - w2 / 2, lo), max(lo, hi))
-            pad = 0.35 * (focus[2] - focus[0])
-            x2 = min(max(x2, focus[2] + pad - w2), focus[0] - pad)   # never cut the focus face
-            x2 = min(max(tx, x2), tx + tw - w2)
-            sc = out_w / w2
-            # drop the ceiling: start just above the heads, so the faces sit high in the panel (inside the safe zone)
-            ffh = focus[3] - focus[1]
-            # ~300 output px above the focus head: room for a 2-line caption over the back wall, not over a face
-            y2 = min(max(ty, focus[1] - max(0.6 * ffh, 300 / sc)), ty + th - 1)
-            h2 = min(w2 / A, ty + th - y2)
-            if h2 >= w2 / A - 1:
-                return {"crop": [round(x2), round(y2), round(w2), round(w2 / A)], "scale": round(sc, 3), "fill": False}
-            return {"crop": [round(x2), round(y2), round(w2), round(h2)], "scale": round(sc, 3), "fill": True,
-                    "content_h": round(h2 * sc)}
-    # too tall for the tile: keep the width (everyone in), use the full tile height, blur-fill the rest
-    scale = out_w / w
-    return {"crop": [round(x), ty, round(w), th], "scale": round(scale, 3), "fill": True, "content_h": round(th * scale)}
+    cx = (face[0] + face[2]) / 2
+    x = (cx - tx) * S - ow / 2
+    y = (face[1] - ty) * S - head_at * oh
+    return (min(max(0.0, x), max(0.0, tw * S - ow)), min(max(0.0, y), max(0.0, th * S - oh)))
+
+
+def _panel(tile, S, ow, oh, x, y):
+    tx, ty, tw, th = tile
+    return {"tile": [int(tx), int(ty), int(tw), int(th)], "S": round(S, 4), "ow": ow, "oh": oh, "fill": False,
+            "keys": [(0.0, round(x, 1), round(y, 1))], "scale": round(S, 3),
+            "crop": [round(tx + x / S), round(ty + y / S), round(ow / S), round(oh / S)]}
 
 
 def plan_layout(shot: dict, mode: str, focus_role_idx=None) -> dict:
-    """focus_role_idx: index (people sorted left->right) of the person the Short should favour, e.g. the defendant."""
+    """Both panels are full-height covers of their Zoom tile: the judge panel on the judge, the room panel on one person
+    at a time (keys are added later by `set_room_keys`, following whoever is speaking)."""
     tiles = shot["tiles"]
     jt, rt = shot["judge_tile"], shot["room_tile"]
     fj = [tuple(f) for f in shot["faces"][str(jt)]]
@@ -169,35 +143,81 @@ def plan_layout(shot: dict, mode: str, focus_role_idx=None) -> dict:
     judge = _people(fj, shot["n"], 0.25)
     judge = [max(judge, key=lambda p: (p[2] - p[0]) * (p[3] - p[1]))] if judge else []
     room = _people(fr, shot["n"], 0.25)
-    if mode == "short":
-        g = SHORT
-        top = frame_panel(tiles[jt], judge, g["top"][2], g["top"][3], torso=1.6)
-        srt = sorted(room, key=lambda p: p[0])
-        foc = srt[focus_role_idx] if focus_role_idx is not None and 0 <= focus_role_idx < len(srt) else None
-        bot = frame_panel(tiles[rt], room, g["bot"][2], g["bot"][3], torso=2.6, focus=foc)
-        return {"mode": mode, "top": top, "bot": bot, "judge_tile": tiles[jt], "room_tile": tiles[rt],
-                "room_people": room, "judge_box": judge}
-    g = LONG
-    left = frame_panel(tiles[jt], judge, g["left"][2], g["left"][3], torso=1.6)
-    right = frame_panel(tiles[rt], room, g["right"][2], g["right"][3], torso=2.6)
-    return {"mode": mode, "left": left, "right": right, "judge_tile": tiles[jt], "room_tile": tiles[rt],
-            "room_people": room, "judge_box": judge}
+    g = SHORT if mode == "short" else LONG
+    (jn, rn) = ("top", "bot") if mode == "short" else ("left", "right")
+    jw, jh = g[jn][2], g[jn][3]
+    rw, rh = g[rn][2], g[rn][3]
+    jtile, rtile = tiles[jt], tiles[rt]
+    sj = max(jh / jtile[3], jw / jtile[2], JUDGE_ZOOM[mode])
+    jface = judge[0] if judge else (jtile[0] + jtile[2] / 2 - 40, jtile[1], jtile[0] + jtile[2] / 2 + 40, jtile[1] + 100)
+    jx, jy = _window(jtile, sj, jw, jh, jface, 0.10)
+    sr = max(rh / rtile[3], rw / rtile[2], ROOM_ZOOM)
+    srt = sorted(room, key=lambda p: p[0])
+    foc = srt[focus_role_idx] if focus_role_idx is not None and 0 <= focus_role_idx < len(srt) else None
+    if foc is None and srt:
+        foc = max(srt, key=lambda p: (p[2] - p[0]) * (p[3] - p[1]))
+    rface = foc or (rtile[0] + rtile[2] / 2 - 40, rtile[1] + rtile[3] * 0.3, rtile[0] + rtile[2] / 2 + 40, rtile[1] + rtile[3] * 0.5)
+    rx, ry = _window(rtile, sr, rw, rh, rface)
+    return {"mode": mode, jn: _panel(jtile, sj, jw, jh, jx, jy), rn: _panel(rtile, sr, rw, rh, rx, ry),
+            "judge_tile": jtile, "room_tile": rtile, "room_people": room, "judge_box": judge, "room_key": rn,
+            "default_idx": (srt.index(foc) if foc in srt else 0)}
+
+
+def set_room_keys(lay: dict, runs: list[tuple[float, int]]):
+    """runs: [(t_rel_seconds, person_index_sorted_left_to_right)] - the room panel pans to that person starting at t_rel."""
+    p = lay[lay["room_key"]]
+    srt = sorted(lay["room_people"], key=lambda q: q[0])
+    if not srt:
+        return
+    keys = []
+    for t, i in runs:
+        face = srt[min(max(i, 0), len(srt) - 1)]
+        x, y = _window(p["tile"], p["S"], p["ow"], p["oh"], face)
+        if keys and abs(keys[-1][1] - x) < 2 and abs(keys[-1][2] - y) < 2:
+            continue
+        keys.append((round(t, 3), round(x, 1), round(y, 1)))
+    if keys:
+        keys[0] = (0.0, keys[0][1], keys[0][2])
+        p["keys"] = keys
+        tx, ty = p["tile"][0], p["tile"][1]
+        p["crop"] = [round(tx + keys[0][1] / p["S"]), round(ty + keys[0][2] / p["S"]), round(p["ow"] / p["S"]), round(p["oh"] / p["S"])]
+
+
+def window_at(p: dict, t: float):
+    """(x0, y0, x1, y1) in SOURCE px that the panel shows at time t (s from the start of the shot)."""
+    def val(k):
+        v = p["keys"][0][k]
+        for i in range(1, len(p["keys"])):
+            u = min(1.0, max(0.0, (t - p["keys"][i][0]) / PAN_DUR))
+            v += (p["keys"][i][k] - p["keys"][i - 1][k]) * u * u * (3 - 2 * u)
+        return v
+    S = p["S"]
+    x, y = val(1), val(2)
+    tx, ty = p["tile"][0], p["tile"][1]
+    return (tx + x / S, ty + y / S, tx + (x + p["ow"]) / S, ty + (y + p["oh"]) / S)
+
+
+def _expr(p: dict, k: int) -> str:
+    e = f"{p['keys'][0][k]:.2f}"
+    for i in range(1, len(p["keys"])):
+        d = p["keys"][i][k] - p["keys"][i - 1][k]
+        if abs(d) < 0.5:
+            continue
+        u = f"clip((t-{p['keys'][i][0]:.3f})/{PAN_DUR},0,1)"
+        e += f"+({d:.2f})*({u}*{u}*(3-2*{u}))"
+    return e
 
 
 HL = "lutyuv=y='if(gt(val,200),200+(val-200)*0.4,val)'"   # roll off blown ceiling lights only; faces untouched
 
 
-def _panel_chain(inp: str, p: dict, ow: int, oh: int, tag: str) -> str:
-    x, y, w, h = p["crop"]
-    if not p["fill"]:
-        return (f"[{inp}]crop={w}:{h}:{x}:{y},scale={ow}:{oh}:flags=lanczos,{HL},"
-                f"eq=contrast=1.03:saturation=1.05,setsar=1[{tag}]")
-    ch = min(oh, p["content_h"])
-    return (f"[{inp}]crop={w}:{h}:{x}:{y},split[{tag}a][{tag}b];"
-            f"[{tag}a]scale={ow}:{oh}:force_original_aspect_ratio=increase,crop={ow}:{oh},boxblur=24:2,"
-            f"eq=brightness=-0.18:saturation=0.7[{tag}bg];"
-            f"[{tag}b]scale={ow}:{ch}:flags=lanczos,{HL},eq=contrast=1.03:saturation=1.05[{tag}fg];"
-            f"[{tag}bg][{tag}fg]overlay=0:{0 if p.get('align') == 'top' else (oh - ch) // 2},setsar=1[{tag}]")
+def _panel_chain(inp: str, p: dict, tag: str) -> str:
+    """Tile -> scaled up by S (whole pixels move smoothly) -> a window that glides between keys (never snaps)."""
+    tx, ty, tw, th = p["tile"]
+    S = p["S"]
+    sw, sh = int(round(tw * S / 2)) * 2, int(round(th * S / 2)) * 2
+    return (f"[{inp}]crop={tw}:{th}:{tx}:{ty},scale={sw}:{sh}:flags=lanczos,{HL},eq=contrast=1.03:saturation=1.05,"
+            f"crop={p['ow']}:{p['oh']}:x='{_expr(p, 1)}':y='{_expr(p, 2)}':exact=1,setsar=1[{tag}]")
 
 
 def seg_gain(src: Path, a: float, b: float, target=-18.0, cap=8.0) -> float:
@@ -217,17 +237,14 @@ def render_shot(src: Path, a: float, b: float, lay: dict, out: Path, afade=0.04,
     d = round((b - a) * 30) / 30
     if lay["mode"] == "short":
         g = SHORT
-        lay["bot"]["align"] = g["bot_align"]
-        fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["top"], g["top"][2], g["top"][3], "top") + ";"
-              + _panel_chain("v2", lay["bot"], g["bot"][2], g["bot"][3], "bot") + ";"
-              f"color=c=0x0d0d0d:s={g['W']}x{g['div'][3]}:r={lib.FPS}[div];"
-              "[top][div][bot]vstack=3,fps=30,format=yuv420p[vo]")
+        fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["top"], "top") + ";" + _panel_chain("v2", lay["bot"], "bot0") + ";"
+              "[bot0]split[bot][bb];"
+              f"[bb]crop={g['W']}:{g['band'][3]}:0:{g['bot'][3] - g['band'][3]},boxblur=24:3,eq=brightness=-0.28:saturation=0.55[band];"
+              "[top][bot][band]vstack=3,fps=30,format=yuv420p[vo]")
     else:
         g = LONG
-        fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["left"], g["left"][2], g["left"][3], "lt") + ";"
-              + _panel_chain("v2", lay["right"], g["right"][2], g["right"][3], "rt") + ";"
-              f"color=c=0x0d0d0d:s={g['div'][2]}x{g['div'][3]}:r={lib.FPS}[dv];"
-              "[lt][dv][rt]hstack=3[tiles];"
+        fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["left"], "lt") + ";" + _panel_chain("v2", lay["right"], "rt") + ";"
+              "[lt][rt]hstack=2[tiles];"
               f"color=c=0x0b0b0d:s={g['W']}x{g['topband'][3]}:r={lib.FPS}[tb];"
               f"color=c=0x0b0b0d:s={g['W']}x{g['band'][3]}:r={lib.FPS}[band];"
               "[tb][tiles][band]vstack=3,fps=30,format=yuv420p[vo]")
