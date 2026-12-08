@@ -110,14 +110,14 @@ def tighten(segs, words, max_gap, src=None, min_piece=1.0):
         # (the pause between them stays) instead of becoming a flash of its own
         while len(kept) > 1:
             k = min(range(len(kept)), key=lambda i: kept[i][1] - kept[i][0])
-            if kept[k][1] - kept[k][0] >= min_piece:
+            if kept[k][1] - kept[k][0] >= min_piece - 1e-3:
                 break
             j = k - 1 if k > 0 and (k == len(kept) - 1 or kept[k][0] - kept[k - 1][1] <= kept[k + 1][0] - kept[k][1]) else k + 1
             # first try to grow the short piece into the removed pause (a short answer like "Yes, ma'am" keeps a little
             # breath instead of bringing the whole dead pause back, which the dead-air gate fails)
             need = min_piece - (kept[k][1] - kept[k][0])
             gap = (kept[k][0] - kept[j][1]) if j < k else (kept[j][0] - kept[k][1])
-            if gap - need >= 0.3:
+            if gap - need >= 0.3 and need > 1e-3:
                 kept[k] = (kept[k][0] - need, kept[k][1]) if j < k else (kept[k][0], kept[k][1] + need)
                 continue
             lo, hi = min(k, j), max(k, j)
