@@ -116,6 +116,24 @@ def _people(faces, n_samples, min_seen=0.25):
     return out
 
 
+def _merge_overlaps(people: list) -> list:
+    """Two detections of the SAME person (boxes that overlap horizontally (in v16 the two defendant boxes overlapped by 27% of the smaller one; separate people never overlap), e.g.
+    the defendant leaning, detected at two positions) become one person. Otherwise the speaker labels (room0 =
+    defendant, room1 = lawyer, left to right) point at the wrong box: Dec 8 v16 16-19 s, 3 'people' = defendant,
+    defendant again, lawyer, so the lawyer's line showed the defendant."""
+    ppl = sorted([tuple(p) for p in people], key=lambda q: q[0])
+    out = []
+    for p in ppl:
+        if out:
+            q = out[-1]
+            ov = min(q[2], p[2]) - max(q[0], p[0])
+            if ov > 0.2 * min(q[2] - q[0], p[2] - p[0]):
+                out[-1] = (min(q[0], p[0]), min(q[1], p[1]), max(q[2], p[2]), max(q[3], p[3]))
+                continue
+        out.append(p)
+    return out
+
+
 def _window(tile, S, ow, oh, face, head_at=HEAD_AT):
     """Top-left (x, y) of an ow x oh window inside the tile scaled by S, centred on `face` (source px box), clamped so the
     window never leaves the tile (so a panel is ALWAYS fully covered by picture)."""
@@ -142,7 +160,7 @@ def plan_layout(shot: dict, mode: str, focus_role_idx=None) -> dict:
     fr = [tuple(f) for f in shot["faces"][str(rt)]]
     judge = _people(fj, shot["n"], 0.25)
     judge = [max(judge, key=lambda p: (p[2] - p[0]) * (p[3] - p[1]))] if judge else []
-    room = _people(fr, shot["n"], 0.25)
+    room = _merge_overlaps(_people(fr, shot["n"], 0.25))
     g = SHORT if mode == "short" else LONG
     (jn, rn) = ("top", "bot") if mode == "short" else ("left", "right")
     jw, jh = g[jn][2], g[jn][3]

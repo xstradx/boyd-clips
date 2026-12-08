@@ -87,45 +87,67 @@ def wave(final: Path, work: Path):
 
 
 def caption_sync(info: dict, final: Path, gdir: Path) -> dict:
-    """Per caption card: forced-align its words in the final audio; offset = card start minus the first word's onset
-    (positive = late), end_linger = card end minus the last word's end. Same 27 ms aligner bias as the build."""
+    """Per caption card: forced-align its words in the final audio, piece by piece (the edit pieces in info["pieces"],
+    the same windows the build aligned), with the same onset correction as the build (align.correct_onsets: silence snap,
+    island start after a pause, star-token check for repeated phrases). offset = card start minus the corrected first-word
+    onset (-30 ms bias). positive = card late."""
     import statistics
     import soundfile as sf
     import align
     wavp = align.wav16(final, gdir / "sync16k.wav")
-    wav, _ = sf.read(str(wavp), dtype="float32")
+    wav, sr = sf.read(str(wavp), dtype="float32")
     rows = []
     cards = [c for c in info["cards"] if c.get("words")]
-    # group neighbouring cards into runs of continuous speech and align each run as one piece: aligning a lone card lets the
-    # aligner latch onto the previous sentence's words (measured: 300+ ms false offsets), a whole run cannot
-    runs, cur = [], []
-    for c in cards:
-        if cur and c["start"] - cur[-1].get("last_end", cur[-1]["end"]) > 1.0:
-            runs.append(cur); cur = []
-        cur.append(c)
-    if cur:
-        runs.append(cur)
-    for run in runs:
-        flat = [(ci, w[0]) for ci, c in enumerate(run) for w in c["words"]]
-        res = align.align_piece(wav, max(0.0, run[0]["start"] - 0.4), run[-1]["end"] + 0.4, [w for _, w in flat])
-        pos = 0
-        for ci, c in enumerate(run):
-            n = len(c["words"])
-            r = [x for x in res[pos:pos + n] if x]
-            pos += n
-            if not r:
-                continue
-            f0, l1 = r[0][0] - 0.03, r[-1][1]
-            rows.append({"t": round(c["start"], 2), "text": " ".join(c["lines"])[:40], "start_off_ms": round(1000 * (c["start"] - f0)),
-                         "end_linger_ms": round(1000 * (c["end"] - l1))})
+    pcs = info.get("pieces") or []
+    bounds = [(p["at"], p["at"] + p["dur"]) for p in pcs] or [(0.0, len(wav) / sr)]
+    flat = []   # (card index, word index in card, word tuple)
+    for ci, c in enumerate(cards):
+        for wi, w in enumerate(c["words"]):
+            flat.append([ci, wi, w])
+
+    def piece_of(w):
+        mid = (w[1] + w[2]) / 2
+        for k, (a, b) in enumerate(bounds):
+            if a - 0.01 <= mid < b + 0.01:
+                return k
+        return min(range(len(bounds)), key=lambda k: min(abs(mid - bounds[k][0]), abs(mid - bounds[k][1])))
+
+    groups: dict = {}
+    for idx, (ci, wi, w) in enumerate(flat):
+        groups.setdefault(piece_of(w), []).append(idx)
+    ref = [None] * len(flat)
+    for k, idxs in groups.items():
+        a, b = bounds[k]
+        words = [flat[i][2][0] for i in idxs]
+        r0 = align.align_piece(wav, a, b, words)
+        try:
+            r1 = align.align_piece_star(wav, a, b, words)
+        except Exception:  # noqa: BLE001
+            r1 = [None] * len(words)
+        for i, q0, q1 in zip(idxs, r0, r1):
+            if q0:
+                ref[i] = {"start": q0[0], "end": q0[1], "star_start": q1[0] if q1 else None, "piece": k, "word": flat[i][2][0]}
+    ok = [i for i in range(len(flat)) if ref[i]]
+    order = sorted(ok, key=lambda i: ref[i]["start"])
+    align.correct_onsets(wav, sr, [ref[i] for i in order])
+    first = {}
+    for i in ok:
+        ci, wi, w = flat[i]
+        if wi == 0:
+            first[ci] = ref[i]
+    for ci, c in enumerate(cards):
+        r = first.get(ci)
+        if not r:
+            continue
+        f0 = r["c_start"] + align.BIAS
+        rows.append({"t": round(c["start"], 2), "text": " ".join(c["lines"])[:40], "start_off_ms": round(1000 * (c["start"] - f0)),
+                     "ref_onset": round(f0, 3)})
     if not rows:
         return {"cards": 0}
     so = [abs(r["start_off_ms"]) for r in rows]
-    el = [r["end_linger_ms"] for r in rows]
     return {"cards": len(rows), "median_abs_start_ms": int(statistics.median(so)), "p90_abs_start_ms": sorted(so)[int(0.9 * len(so))],
             "max_abs_start_ms": max(so), "within_80ms": sum(1 for x in so if x <= 80), "flagged": sum(1 for x in so if x > 150),
-            "median_end_linger_ms": int(statistics.median(el)), "worst": sorted(rows, key=lambda r: -abs(r["start_off_ms"]))[:5]}
-
+            "worst": sorted(rows, key=lambda r: -abs(r["start_off_ms"]))[:6], "method": "per-piece alignment + onset correction (same as build)"}
 
 def motion_check(info: dict, final: Path, gdir: Path) -> dict:
     """Frame timing + motion of the exported file: frame times on the 30 fps grid, repeated frames, picture jumps that are NOT

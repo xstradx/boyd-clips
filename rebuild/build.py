@@ -15,7 +15,7 @@ def seg_words(words, a, b, o, k):
     out = []
     for w in words:
         if w["start"] >= a - 0.05 and w["end"] <= b + 0.12:
-            out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk")})
+            out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk"), "sent_end": w.get("sent_end", False)})
     return out
 
 
@@ -433,10 +433,19 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             if vw and vw[-1]["end"] > 0:       # rough word times inside the tightened audio; forced alignment sets the real ones
                 f = vdur / vw[-1]["end"]
                 vw = [{**w, "start": w["start"] * f, "end": w["end"] * f} for w in vw]
-            graphics.case_card_png(P["long"].get("case_card", {}).get("rows", []), work / "case_card.png")
-            nd, lead = graphics.narration_clip(graphics.still(hclips[0], d / 2, work / "bg.png"), work / "case_card.png",
-                                               tight, work / "narration.mkv", voice_end=None)
-            cap_words += [{"start": w["start"] + lead + t, "end": w["end"] + lead + t, "word": w["word"], "seg": "n"} for w in vw]
+            # lower-third case card over the LIVE picture (Nathan/reviewer Dec 8: the full-frame blurred card hid both faces).
+            # The picture continues the cold open (same shot, from where the hook stopped), muted; the narration is the audio.
+            graphics.case_card_lower_png(P["long"].get("case_card", {}).get("rows", []), work / "case_card.png")
+            live = work / "narration_live.mkv"
+            try:
+                hk_end = float(hk["end"])
+                compose.render_shot(src, hk_end, hk_end + 6.0, hlays[0], live)
+            except Exception as e:  # noqa: BLE001
+                lib.log(f"live narration picture failed ({e}); using the cold open itself")
+                live = hclips[0]
+            nd, lead = graphics.narration_clip_live(live, work / "case_card.png", tight, work / "narration.mkv")
+            info["narration_captions_dropped"] = True
+            # no narration captions: the lower-third case card sits in the caption band and carries the same facts
             parts.append(work / "narration.mkv"); info["pieces"].append({"what": "narration + case card", "at": round(t, 2), "dur": nd})
             ranges.append(("n", t, t + nd))
             t += nd
@@ -511,7 +520,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     ass = work / f"{mode}.ass"
     ass.write_text(captions.ass_header(mode) + "\n" + "\n".join(captions.ass_events(cards, extras)) + "\n", encoding="utf-8")
     final = work / f"{mode}_final.mp4"
-    af = "acompressor=threshold=-22dB:ratio=2.5:attack=8:release=200,loudnorm=I=-14:TP=-1.5:LRA=11"
+    import align
+    af = align.FINAL_AF
     lib.run(["ffmpeg", "-v", "error", "-y", "-i", str(clean), "-vf",
              f"ass='{lib.ffesc(ass)}':fontsdir='{lib.ffesc(lib.FONTS)}'", "-af", af, "-c:v", "libx264", "-preset", "medium",
              "-crf", "18", "-pix_fmt", "yuv420p", "-r", "30", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
@@ -581,6 +591,8 @@ def build(vid, a, b, out: Path, notes="", only=None, P=None):
     out.mkdir(parents=True, exist_ok=True)
     src, off = lib.get_scene(vid, a, b)
     words = lib.asr(src, src.parent / "asr")["words"]
+    import punct
+    punct.mark_sentence_ends(words, src, src.parent / "asr")
     label_speakers(src, words, a, b, off, out / "_speakers")     # who talks when: framing, the read-out check, the thumbnail type
     if P is None:
         # what's on screen, for the editor

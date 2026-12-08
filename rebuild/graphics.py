@@ -102,6 +102,54 @@ def narration_clip(bg_still: Path, card_png: Path, voice_mp3: Path, out: Path, W
     return d, 0.25
 
 
+def case_card_lower_png(rows: list[dict], out: Path, W=1920, band_top=750, band_h=330, H=1080):
+    """Compact lower-third case card for the long-form's caption band (under the live two-panel picture, so both faces
+    stay visible). One line: THE CASE | CHARGE value | DEAL value."""
+    from PIL import Image, ImageDraw
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    fh, fl, fv = _font("ArchivoBlack-Regular.ttf", 40), _font("Barlow-SemiBold.ttf", 30), _font("Barlow-ExtraBold.ttf", 50)
+    rows = rows[:3]
+    gap = 70
+    parts = [("THE CASE", fh, (255, 214, 0, 255))]
+    widths = [fh.getlength("THE CASE")]
+    for r in rows:
+        lab, val = str(r.get("label", "")).upper(), str(r.get("value", ""))
+        widths.append(fl.getlength(lab) + 18 + fv.getlength(val))
+    pw = int(sum(widths) + gap * len(rows) + 96)
+    ph = 120
+    x0 = (W - pw) // 2
+    y0 = band_top + (band_h - ph) // 2 - 10
+    d.rounded_rectangle([x0, y0, x0 + pw, y0 + ph], 20, fill=(16, 16, 20, 236), outline=(255, 214, 0, 255), width=4)
+    x = x0 + 48
+    d.text((x, y0 + (ph - 40) // 2 - 6), "THE CASE", font=fh, fill=(255, 214, 0, 255))
+    x += widths[0] + gap
+    for k, r in enumerate(rows, 1):
+        lab, val = str(r.get("label", "")).upper(), str(r.get("value", ""))
+        d.text((x, y0 + (ph - 30) // 2), lab, font=fl, fill=(190, 190, 200, 255))
+        d.text((x + fl.getlength(lab) + 18, y0 + (ph - 50) // 2 - 6), val, font=fv, fill=(255, 255, 255, 255))
+        x += widths[k] + gap
+    img.save(out)
+    return out
+
+
+def narration_clip_live(live: Path, card_png: Path, voice_mp3: Path, out: Path, voice_end=None):
+    """Live two-panel picture (`live`, a rendered long-form shot, its own audio dropped) + the case card as a lower third
+    in the caption band + the narration voice. Returns (duration, voice lead-in)."""
+    vd = lib.probe(voice_mp3)["duration"]
+    if voice_end:
+        vd = min(vd, voice_end + 0.15)
+    d = round((vd + 0.35) * 30) / 30
+    fc = ("[0:v]fps=30,scale=1920:1080,setsar=1[bg];"
+          "[bg][1:v]overlay=0:0:shortest=1,format=yuv420p[vo];"
+          f"[2:a]aresample=48000,adelay=250|250,apad,atrim=0:{d:.3f},loudnorm=I=-16:TP=-2:LRA=7[ao]")
+    lib.run(["ffmpeg", "-v", "error", "-y", "-stream_loop", "-1", "-i", str(live), "-loop", "1", "-i", str(card_png),
+             "-i", str(voice_mp3), "-filter_complex", fc, "-map", "[vo]", "-map", "[ao]", "-t", f"{d:.3f}",
+             "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-r", "30", "-c:a", "pcm_s16le", "-ar", "48000",
+             "-ac", "2", str(out)])
+    return d, 0.25
+
+
 def sting_clip(last_frame: Path, out: Path, W=1920, H=1080, d=0.7):
     """<= 1 s: the last cold-open frame darkens, the channel name punches in, one low hit (no music)."""
     fc = (f"[0:v]scale={W}:{H},eq=brightness=-0.35:saturation=0.4,"

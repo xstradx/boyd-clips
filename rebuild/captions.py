@@ -22,6 +22,77 @@ STYLE = {
 }
 
 
+def _clen(words) -> int:
+    return len(" ".join(w["word"] for w in words))
+
+
+def _split_balanced(words: list[dict], n: int, cap2: int) -> list[list[dict]]:
+    """Split one sentence's words into as few cards as possible (at least... no more than n) so each fits in 2 lines
+    (cap2 chars); among the splits, prefer balanced lengths and avoid breaking after a function word."""
+    import itertools
+    m = len(words)
+    k = n
+    while k > 1:
+        best = None
+        for cuts in itertools.combinations(range(1, m), k - 1):
+            idx = (0,) + cuts + (m,)
+            parts = [words[idx[i]:idx[i + 1]] for i in range(k)]
+            if any(_clen(p) > cap2 for p in parts):
+                continue
+            lens = [_clen(p) for p in parts]
+            score = max(lens) - min(lens)
+            score += 8 * sum(1 for p in parts[:-1] if p[-1]["word"].lower().strip(",.?!") in FUNC)
+            score += 20 * sum(1 for p in parts if len(p) == 1)
+            if best is None or score < best[0]:
+                best = (score, parts)
+        if best:
+            return best[1]
+        k -= 1
+    if k == 1 and _clen(words) <= cap2:
+        return [words]
+    # cannot fit even with n parts: fall back to greedy by cap2
+    parts, cur = [], []
+    for w in words:
+        if cur and _clen(cur + [w]) > cap2:
+            parts.append(cur); cur = []
+        cur.append(w)
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def _mk_card(c: list[dict], mode: str, keywords=()) -> dict:
+    st = STYLE[mode]
+    kw = [k.lower() for k in keywords if k]
+    toks = [lib.L.censor(x["word"]) if hasattr(lib.L, "censor") else x["word"] for x in c]
+    toks = [re.sub(r"^i(?=$|'|[,.?!])", "I", t) for t in toks]
+    toks[0] = toks[0][:1].upper() + toks[0][1:]
+    text = " ".join(toks)
+    lines = [text]
+    if len(text) > st["max_line"] and len(toks) > 1:
+        best = min(range(1, len(toks)), key=lambda i: (abs(len(" ".join(toks[:i])) - len(" ".join(toks[i:]))) +
+                                                      (6 if toks[i - 1].lower().strip(",.?!") in FUNC | NUMS else 0)))
+        lines = [" ".join(toks[:best]), " ".join(toks[best:])]
+    key = None
+    low = text.lower()
+    for k in kw:
+        if re.search(r"\b" + re.escape(k) + r"\b", low):
+            key = k
+            break
+    wt = [(re.sub(r"[^a-z0-9']", "", x["word"].lower()), x["start"], x["end"]) for x in c]
+    key_t = None
+    if key:
+        kt = [re.sub(r"[^a-z0-9']", "", z) for z in key.split()]
+        for ii in range(len(wt) - len(kt) + 1):
+            if [q[0] for q in wt[ii:ii + len(kt)]] == kt:
+                key_t = (wt[ii][1], wt[ii + len(kt) - 1][2])
+                break
+    return {"start": c[0]["start"], "end": c[-1]["end"], "lines": lines, "key": key, "key_t": key_t,
+            "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt, "seg": c[0].get("seg"),
+            "sent_end": bool(c[-1].get("sent_end") or re.search(r"[.?!]$", c[-1]["word"])), "_ws": list(c)}
+
+
+
 def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
     """words: [{'start','end','word'}] on the OUTPUT timeline -> cards [{'start','end','lines':[..],'key':word or None}]."""
     st = STYLE[mode]
@@ -52,8 +123,8 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
         elif cur and len(cand) > st["max_chars"] + 8:
             flush()
         cur.append(w)
-        if re.search(r"[.?!]$", w["word"]) or (re.search(r",$", w["word"]) and len(cur) >= 4):
-            flush()
+        if re.search(r"[.?!]$", w["word"]) or w.get("sent_end") or (re.search(r",$", w["word"]) and len(cur) >= 4):
+            flush()   # a card never runs across a sentence end (punct.py marks sent_end)
     flush()
     out = []
     kw = [k.lower() for k in keywords if k]
@@ -82,8 +153,43 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
                     key_t = (wt[ii][1], wt[ii + len(kt) - 1][2])
                     break
         out.append({"start": c[0]["start"], "end": c[-1]["end"], "lines": lines, "key": key, "key_t": key_t,
-                    "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt, "seg": c[0].get("seg")})
-    # timing (forced-aligned word times): a card appears on its first word's onset and clears at its last word's end
+                    "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt, "seg": c[0].get("seg"),
+                    "sent_end": bool(c[-1].get("sent_end") or re.search(r"[.?!]$", c[-1]["word"])), "_ws": list(c)})
+    # sentence-aware tidy-up (round 3): a tiny fragment (1-2 words) that a sentence end or the length limit left on its
+    # own joins a SAME-SENTENCE neighbour when the result still fits in 2 lines (2 x max_line + 4 chars). It never joins
+    # across a sentence end, a cut (seg) or a pause > 0.7 s. Cards that are fine are left exactly as they were.
+    cap2 = max(2 * st["max_line"] + 4, int(st["max_chars"] * 1.4))
+    # Long-form frames are 1920 px wide: the caption band fits ~2 lines of 40 chars at full size, so allow a little more.
+    if mode == "long":
+        cap2 = max(cap2, 80)
+
+    def _joins(prev, c):
+        return (not prev.get("sent_end")) and prev.get("seg") == c.get("seg") \
+            and c["_ws"][0]["start"] - prev["_ws"][-1]["end"] <= 0.7 \
+            and _clen(prev["_ws"] + c["_ws"]) <= cap2
+
+    changed = True
+    while changed and len(out) > 1:
+        changed = False
+        for i, c in enumerate(out):
+            if len(c["_ws"]) > 2:
+                continue
+            back = i > 0 and _joins(out[i - 1], c)
+            fwd = i + 1 < len(out) and not c.get("sent_end") and _joins(c, out[i + 1])
+            if back and fwd:   # prefer the neighbour that keeps cards balanced
+                back = len(out[i - 1]["_ws"]) <= len(out[i + 1]["_ws"])
+                fwd = not back
+            if back:
+                out[i - 1] = _mk_card(out[i - 1]["_ws"] + c["_ws"], mode, keywords); del out[i]
+            elif fwd:
+                out[i] = _mk_card(c["_ws"] + out[i + 1]["_ws"], mode, keywords); del out[i + 1]
+            else:
+                continue
+            changed = True
+            break
+    for c in out:
+        c.pop("_ws", None)
+
     # (+ a 60 ms tail), never shorter than MIN_SHOW (a one-word card must still be readable) and never over the next card
     for i, c in enumerate(out):
         nxt = out[i + 1]["start"] - 0.02 if i + 1 < len(out) else c["end"] + 0.6
@@ -93,7 +199,7 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
     merged = []
     for c in out:
         # never across a cut (a "Yes, sir." from one moment glued to a line from minutes later shows 0.8 s early)
-        if merged and merged[-1].get("seg") == c.get("seg") and c["first_start"] - merged[-1]["last_end"] <= 0.35 \
+        if merged and not merged[-1].get("sent_end") and merged[-1].get("seg") == c.get("seg") and c["first_start"] - merged[-1]["last_end"] <= 0.35 \
                 and merged[-1]["end"] - merged[-1]["start"] < 0.45 and len(merged[-1]["lines"]) == 1 and len(c["lines"]) == 1 \
                 and len(merged[-1]["lines"][0]) + len(c["lines"][0]) <= STYLE[mode]["max_chars"]:
             m = merged[-1]
