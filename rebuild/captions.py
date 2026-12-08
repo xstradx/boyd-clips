@@ -25,7 +25,14 @@ STYLE = {
 def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
     """words: [{'start','end','word'}] on the OUTPUT timeline -> cards [{'start','end','lines':[..],'key':word or None}]."""
     st = STYLE[mode]
-    ws = [w for w in words if w["word"].strip().lower().strip(",.") not in FILLER]
+    ws = []
+    for w in words:
+        if w["word"].strip().lower().strip(",.") in FILLER:
+            continue
+        if w["word"].startswith("-") and ws and w.get("seg") == ws[-1].get("seg"):   # ASR splits "four -year -old"
+            ws[-1] = {**ws[-1], "word": ws[-1]["word"] + w["word"], "end": w["end"]}
+            continue
+        ws.append(w)
     cards, cur = [], []
 
     def flush():
@@ -75,7 +82,7 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
                     key_t = (wt[ii][1], wt[ii + len(kt) - 1][2])
                     break
         out.append({"start": c[0]["start"], "end": c[-1]["end"], "lines": lines, "key": key, "key_t": key_t,
-                    "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt})
+                    "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt, "seg": c[0].get("seg")})
     # timing (forced-aligned word times): a card appears on its first word's onset and clears at its last word's end
     # (+ a 60 ms tail), never shorter than MIN_SHOW (a one-word card must still be readable) and never over the next card
     for i, c in enumerate(out):
@@ -85,7 +92,9 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
     # a card too short to read (rapid "Yes. / No.") joins the next one instead of flashing or overlapping
     merged = []
     for c in out:
-        if merged and merged[-1]["end"] - merged[-1]["start"] < 0.45 and len(merged[-1]["lines"]) == 1 and len(c["lines"]) == 1 \
+        # never across a cut (a "Yes, sir." from one moment glued to a line from minutes later shows 0.8 s early)
+        if merged and merged[-1].get("seg") == c.get("seg") and c["first_start"] - merged[-1]["last_end"] <= 0.35 \
+                and merged[-1]["end"] - merged[-1]["start"] < 0.45 and len(merged[-1]["lines"]) == 1 and len(c["lines"]) == 1 \
                 and len(merged[-1]["lines"][0]) + len(c["lines"][0]) <= STYLE[mode]["max_chars"]:
             m = merged[-1]
             m["lines"] = [m["lines"][0], c["lines"][0]]
@@ -98,6 +107,13 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
 
 
 MIN_SHOW = 0.45
+TAG_SIZE = {"short": 56, "long": 40}   # Short tags were too small to read on a phone (reviewer, Dec 8)
+
+
+def tag_wh(text, mode):
+    """Box of a Tag (opaque box style) for placement."""
+    k = TAG_SIZE[mode] / 40
+    return len(text) * 24 * k + 40 * k, 62 * k
 BG_FACE = 0.4   # a face shorter than this fraction of the biggest face in the frame is background
 _FONT_CACHE = {}
 
@@ -211,7 +227,7 @@ def ass_header(mode):
         "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Cap,Barlow ExtraBold,{st['size']},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,0,0,1,"
         f"{st['outline']},{st['shadow']},5,0,0,0,1",
-        "Style: Tag,Barlow ExtraBold,40,&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1,0,3,10,0,5,0,0,0,1",
+        f"Style: Tag,Barlow ExtraBold,{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1,0,3,10,0,5,0,0,0,1",
         "Style: Card,Archivo Black,60,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,0,0,0,0,100,100,0,0,3,26,0,5,0,0,0,1",
         "Style: Top,Barlow ExtraBold,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,0,0,0,1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"])

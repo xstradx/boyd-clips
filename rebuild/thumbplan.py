@@ -96,16 +96,16 @@ def classify(P: dict, words: list[dict]) -> dict:
     text = " ".join([P.get("story", ""), (P.get("long") or {}).get("title", ""), (P.get("short") or {}).get("title", ""),
                      tq.get("text", ""), (P.get("hook") or {}).get("text", ""), (P.get("outcome_card") or {}).get("main", ""),
                      " ".join(P.get("keywords") or [])]).lower()
-    score = {t: len(re.findall(k, text)) for t, k in KEYS.items()}
+    score = {t: min(3, len(re.findall(k, text))) for t, k in KEYS.items()}   # presence, not repetition ("years" x9 is not 9x more)
     ev = {}
     who = _who_said(words, tq.get("near"), tq.get("quote") or tq.get("text"))
     if who == "judge":
-        score["judge clapback"] += 3; ev["quote_said_by"] = "judge"
+        score["judge clapback"] += 4; ev["quote_said_by"] = "judge"   # the thumbnail is built on this quote: its speaker leads
     elif who and who.startswith("room"):
         roles = P.get("roles") or {}
         r = str(roles.get(f"P{int(who[4:]) + 1}", "")).upper()
         ev["quote_said_by"] = r or who
-        score["lawyer clash" if ("LAWYER" in r or "ATTORNEY" in r) else "defendant meltdown / excuse"] += 3
+        score["lawyer clash" if ("LAWYER" in r or "ATTORNEY" in r) else "defendant meltdown / excuse"] += 4
     # sentencing is in almost every video's outcome: it is a supporting type unless it is all there is
     if any(score[t] for t in PRIORITY if t != "sentencing / outcome"):
         score["sentencing / outcome"] = max(0, score["sentencing / outcome"] - 2)
@@ -176,8 +176,11 @@ def _opts(P):
     if tq.get("text"):
         out.append(("A", tq["text"].upper(), "the verbatim quote from the plan (lead option)"))
     if oc:
-        out.append(("B", " ".join(oc.upper().split()[:3]), "the outcome, 2-3 words (use with a title that does not state the sentence)"))
-    if hook:
+        ws = oc.upper().split()[:4]
+        while len(ws) > 2 and ws[-1].lower() in {"in", "of", "to", "for", "the", "a", "and", "with", "on"}:
+            ws = ws[:-1]
+        out.append(("B", " ".join(ws), "the outcome, 2-4 words (use with a title that does not state the sentence)"))
+    if hook and " ".join(hook.upper().replace(",", "").split()[:5]) not in [o[1] for o in out]:
         out.append(("C", " ".join(hook.upper().replace(",", "").split()[:5]), "the first line a viewer hears, 5 words max"))
     return out[:3]
 

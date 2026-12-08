@@ -122,7 +122,7 @@ def later_tag(t, gap_s, mode, track):
     """A small 'N MINUTES LATER' tag where the edit jumps far ahead in the hearing, so the jump isn't a mystery."""
     m = max(1, round(gap_s / 60))
     text = f" {m} MINUTE{'S' if m > 1 else ''} LATER "
-    w, h = len(text) * 24 + 40, 62
+    w, h = captions.tag_wh(text, mode)
     st = captions.STYLE[mode]
     if mode == "short":
         pos = captions.place_box(w, h, track.during(t, t + 1.6), st["safe"], 300)
@@ -300,7 +300,7 @@ def role_extras(lays, roles: dict, mode, t0, t1, track, judge_win=None):
     for text, fb, panel in items:
         a, b = (judge_win if (judge_win and "JUDGE" in text) else (t0, t1))
         faces = track.during(a, b)   # the faces on screen while THIS tag is up
-        w, h = len(text) * 24 + 40, 62
+        w, h = captions.tag_wh(text, mode)
         cx = (fb[0][0] + fb[0][2]) / 2 if fb else panel[0] + panel[2] / 2
         cx = min(max(cx, panel[0] + w / 2 + 10), panel[0] + panel[2] - w / 2 - 10)
         if mode == "short":
@@ -389,7 +389,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         hearing_t0 = 0.0
     else:
         hk = P["hook"]
-        hclips, hlays, _ = render_segments(src, [hk], "long", work, "hook")
+        # the hook follows the talker too; while the judge talks the room panel holds on the person she is talking to (defendant)
+        hclips, hlays, _ = render_segments(src, [hk], "long", work, "hook", P.get("roles"), words)
         d = compose.duration(hclips[0])
         cap_words += seg_words(words, hk["start"], hk["end"], 0, 0)
         ranges.append((0, 0.0, d))
@@ -417,7 +418,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             ranges.append(("n", t, t + nd))
             t += nd
         hearing_t0 = t
-        segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.8, src, min_piece=1.5)
+        # 1.3 s: the dead-air gate fails at 1.5 s of true quiet, and ASR gaps under-measure silence (Dec 8 v11: 3 dead-air hits)
+        segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.3, src, min_piece=0.9)
         clips, lays, shots = render_segments(src, segs, "long", work, "l", P.get("roles"), words)
         for k, (s, c) in enumerate(zip(segs, clips)):
             d = compose.duration(c)
