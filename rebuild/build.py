@@ -89,6 +89,10 @@ def tighten(segs, words, max_gap, src=None, min_piece=1.0):
             for a, b in silences(src, s["start"], s["end"], max_gap):
                 if a > s["start"] + 0.2 and b < s["end"] - 0.2:
                     cuts.append((a + 0.25, b - 0.25))
+                elif a <= s["start"] + 0.2 and b < s["end"] - 0.2:      # the segment opens on silence (a stretched ASR word)
+                    cuts.append((s["start"], b - 0.25))
+                elif b >= s["end"] - 0.2 and a > s["start"] + 0.2:      # ... or ends on it
+                    cuts.append((a + 0.25, s["end"]))
         cuts = sorted(c for c in cuts if c[1] - c[0] > 0.2)
         merged = []
         for c in cuts:
@@ -109,6 +113,13 @@ def tighten(segs, words, max_gap, src=None, min_piece=1.0):
             if kept[k][1] - kept[k][0] >= min_piece:
                 break
             j = k - 1 if k > 0 and (k == len(kept) - 1 or kept[k][0] - kept[k - 1][1] <= kept[k + 1][0] - kept[k][1]) else k + 1
+            # first try to grow the short piece into the removed pause (a short answer like "Yes, ma'am" keeps a little
+            # breath instead of bringing the whole dead pause back, which the dead-air gate fails)
+            need = min_piece - (kept[k][1] - kept[k][0])
+            gap = (kept[k][0] - kept[j][1]) if j < k else (kept[j][0] - kept[k][1])
+            if gap - need >= 0.3:
+                kept[k] = (kept[k][0] - need, kept[k][1]) if j < k else (kept[k][0], kept[k][1] + need)
+                continue
             lo, hi = min(k, j), max(k, j)
             kept[lo:hi + 1] = [(kept[lo][0], kept[hi][1])]
         if len(kept) <= 1 and not merged:

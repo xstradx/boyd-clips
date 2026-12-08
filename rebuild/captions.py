@@ -17,7 +17,7 @@ FILLER = {"um", "uh", "uh,", "um,", "mm", "hmm"}
 STYLE = {
     "short": {"size": 92, "outline": 6, "shadow": 3, "max_line": 20, "max_chars": 36, "max_words": 8,
               "safe": (60, 230, 940, 1480), "pref_y": 884, "W": 1080, "H": 1920},
-    "long": {"size": 58, "outline": 4, "shadow": 2, "max_line": 34, "max_chars": 62, "max_words": 13,
+    "long": {"size": 72, "outline": 5, "shadow": 2, "max_line": 28, "max_chars": 50, "max_words": 11,
              "safe": (90, 20, 1830, 1060), "pref_y": 915, "W": 1920, "H": 1080},
 }
 
