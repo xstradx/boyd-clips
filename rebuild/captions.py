@@ -30,8 +30,8 @@ STYLE = {
     "short": {"size": 92, "outline": 6, "shadow": 3, "box": False, "one_line": True, "max_line": 24, "max_chars": 24,
               "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 850, "W": 1080, "H": 1920, "highlight": True,
               "seam": "h", "cx": 540},
-    "long": {"size": 72, "outline": 5, "shadow": 2, "box": False, "one_line": False, "max_line": 34, "max_chars": 56,
-             "max_words": 9, "safe": (90, 20, 1830, 1066), "pref_y": 420, "W": 1920, "H": 1080,
+    "long": {"size": 80, "outline": 5, "shadow": 2, "box": False, "one_line": False, "max_line": 21, "max_chars": 42,
+             "max_words": 7, "safe": (90, 20, 1830, 1066), "pref_y": 420, "W": 1920, "H": 1080,
              "highlight": True, "seam": "v", "cx": 960, "seam_w": 1000, "seam_lines": 4},
 }
 

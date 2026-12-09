@@ -733,3 +733,7 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 
 ## Rebuild round 5 feedback
 - **[R3]** 2026-12-08 8:46 PM CT: "I don't like the box around the words. I kinda like our old style. And what I told the, whoever was doing it before, to always put the captions like right in the line between the judge and the defendant."
+
+## Tag note (added round 6, Dec 8 ~9:30 PM CT; clarifies, changes nothing above)
+- The tag **[R3]** is used twice in this file. The first one (line ~731, 3:37 AM CT, 'Turn on the nightly builder') is the original **[R3]**. The one under 'Rebuild round 5 feedback' (8:46 PM CT, the box around the words / captions on the line between the judge and the defendant) is a different quote. To tell them apart, call that one **[R3b]** (rebuild round 5 captions) - and the round 4 note (Dec 8 evening, 'Kinda boring beginning sounds like ai and the words placing and font looks like ai slop') is **[R2b]**. Neither earlier line was edited; this note only adds the names.
+- Correction to the line above: the round 4 quote ('Kinda boring beginning...') is NOT written anywhere else in this PC copy; it exists in the other copy (the box's edit-audit NATHAN_SAID.md, tagged [R2] there). So **[R2b]** is only the proposed name for it if it is ever added here. Nothing was changed in the existing lines.

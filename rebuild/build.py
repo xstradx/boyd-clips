@@ -479,7 +479,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             parts.append(c); t += d
     # a short hold on the last real frame so the outcome card lands
     last = graphics.still(parts[-1], max(0, compose.duration(parts[-1]) - 0.05), work / "last.png")
-    hd = graphics.hold_clip(last, work / "hold.mkv", d=1.6, W=W, H=H)
+    hd = graphics.hold_clip(last, work / "hold.mkv", d=3.4 if mode == "long" else 1.6, W=W, H=H)
     parts.append(work / "hold.mkv"); info["pieces"].append({"what": "hold on outcome", "at": round(t, 2), "dur": hd})
     t += hd
     clean = compose.concat(parts, work / "clean.mkv")
@@ -533,6 +533,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             last = max((c["end"] for c in cards), default=0.0)
             if total - (last + 0.05) >= 1.2:
                 o0 = max(o0, last + 0.05)
+            # round 6: after "three years in prison" the picture holds ~1.8 s on her face with nothing on top, then the card
+            o0 = max(o0, (total - hd) + 1.8)
             ch = 150
             cw = max(len(main) * 44, len(sub) * 21) + 80
             # round 5: captions sit on the seam in the middle of the picture, so the end card goes back to the bottom band
