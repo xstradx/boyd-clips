@@ -153,7 +153,7 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
                 cur[-1]["word"].lower().strip(",.?!") not in FUNC and \
                 not (cur[-1]["word"].lower().strip(",.?!") in NUMS or re.fullmatch(r"\d[\d,.]*", cur[-1]["word"].strip(",.?!"))):
             flush()
-        elif cur and len(cand) > st["max_chars"] + 8:
+        elif cur and len(cand) > st["max_chars"] + (3 if st.get("one_line") else 8):
             flush()
         cur.append(w)
         pw = w["word"] + (w.get("punct") or "")
@@ -327,7 +327,30 @@ def place_all(cards, track: FaceTrack, mode: str, extra_avoid=lambda a, b: []):
             if any(lib.inter(bx, f) for f in faces) or any(lib.inter(bx, a) for a in extra_avoid(c["start"], c["end"])):
                 flags.append({"t": c["start"], "text": " / ".join(c["lines"]), "why": "no face-free spot"})
         c["cx"], c["cy"], c["size"], c["w"], c["h"] = [round(v, 1) if isinstance(v, float) else v for v in placed]
+    if st.get("one_line") and cards:
+        _lane(cards, track, st, extra_avoid)
     return flags
+
+
+def _lane(cards, track, st, extra_avoid):
+    """Short (round 4): one steady caption line. Per-card placement left each card a few px higher/lower (864-930 in
+    v19), which reads as jittery. Pick the single y (from the seam down) that is face-free for the most cards and put every
+    card there that is clear at that y; a card that would touch a face there keeps its own spot."""
+    def free(c, y):
+        box = (c["cx"] - c["w"] / 2, y - c["h"] / 2, c["cx"] + c["w"] / 2, y + c["h"] / 2)
+        pads = [lib.grow(f) for f in track.during(c["start"], c["end"])] + list(extra_avoid(c["start"], c["end"]))
+        return not any(lib.inter(box, p) for p in pads)
+    full = [c for c in cards if c["size"] == st["size"]]
+    best = None
+    for y in range(int(st["pref_y"]), int(st["safe"][3] - 60), 4):
+        n = sum(1 for c in full if free(c, y))
+        if best is None or n > best[0]:
+            best = (n, y)
+    if not best or best[0] == 0:
+        return
+    for c in full:
+        if free(c, best[1]):
+            c["cy"] = best[1]
 
 
 def ts(x):
@@ -353,8 +376,8 @@ def ass_header(mode):
         "Style: Box,Arial,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
         f"Style: Top,{FONT_NAME},62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,0,0,0,1",
         # context lower-third (long, round 4): small, left-aligned, no box; a thin accent bar is drawn as a separate event
-        f"Style: Lower,{FONT_NAME},{46 if mode == 'long' else 46},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,1.5,1,4,0,0,0,1",
-        f"Style: LowerSub,Fira Sans Extra Condensed Medium,{34 if mode == 'long' else 38},&H00D8D8D8,&H00D8D8D8,&H00000000,&H90000000,0,0,0,0,100,100,0.5,0,1,1.5,1,4,0,0,0,1",
+        f"Style: Lower,{FONT_NAME},{56 if mode == 'long' else 56},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,1.5,1,4,0,0,0,1",
+        f"Style: LowerSub,Fira Sans Extra Condensed Medium,{40 if mode == 'long' else 42},&H00D8D8D8,&H00D8D8D8,&H00000000,&H90000000,0,0,0,0,100,100,0.5,0,1,1.5,1,4,0,0,0,1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"])
 
 

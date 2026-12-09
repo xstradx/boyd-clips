@@ -413,14 +413,14 @@ def context_extras(P, t0, dur=4.5) -> list[dict]:
     a, b = t0 + 0.3, t0 + 0.3 + dur
     x = 110
     fad = "\\fad(200,250)"
-    ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 988, "text": main, "tags": fad, "an": 4,
-            "box": (90, 960, 1300, 1052), "layer": 4},
-           {"start": a, "end": b, "style": "Box", "cx": 90, "cy": 960, "layer": 4, "box": (90, 960, 1300, 1052),
+    ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 984, "text": main, "tags": fad, "an": 4,
+            "box": (90, 950, 1500, 1062), "layer": 4},
+           {"start": a, "end": b, "style": "Box", "cx": 90, "cy": 954, "layer": 4, "box": (90, 950, 1500, 1062),
             "drawing": True, "an": 7,
-            "text": "{\\p1}m 0 0 l 6 0 l 6 92 l 0 92{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
+            "text": "{\\p1}m 0 0 l 7 0 l 7 104 l 0 104{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
     if sub:
-        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1032, "text": sub, "tags": fad, "an": 4,
-                    "box": (90, 960, 1300, 1052), "layer": 4})
+        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1036, "text": sub, "tags": fad, "an": 4,
+                    "box": (90, 950, 1500, 1062), "layer": 4})
     return ext
 
 
@@ -488,11 +488,13 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     track = captions.FaceTrack(clean)
     cards = captions.chunk(cap_words, mode, P.get("keywords") or [])
     extras = []
-    # long: the context lower-third owns the first ~4.5 s of the hearing; the name tags follow it (no 3 labels at once)
-    roles_at = (0.0, 2.8) if mode == "short" else (hearing_t0 + 4.9, hearing_t0 + 8.1)
+    # long (round 4): the name tags sit on the cold open (0.3-2.9 s, same shot as the hook, like the Short) and the
+    # context lower-third owns the first ~4.5 s of the hearing, so there are never 3 labels at once. v19 put the tags at
+    # 8-11 s and 'THE DEFENDANT' landed on the lawyer when the room panel followed him (reviewer, Dec 8 v19).
+    roles_at = (0.0, 2.8) if mode == "short" else (0.3, 2.9)
     # Short: the room tags say who is in trouble right away; the judge's tag follows, so 0:00 isn't cluttered
-    tags = role_extras(lays, P.get("roles") or {}, mode, roles_at[0], roles_at[1], track,
-                       judge_win=(3.0, 5.6) if mode == "short" else None, roles_shot_t0=roles_at[0])
+    tags = role_extras(lays if mode == "short" else hlays, P.get("roles") or {}, mode, roles_at[0], roles_at[1], track,
+                       judge_win=(3.0, 5.6) if mode == "short" else None, roles_shot_t0=0.0 if mode == "long" else roles_at[0])
     extras += tags
     if mode == "long":
         extras += context_extras(P, hearing_t0)
@@ -605,13 +607,46 @@ def label_speakers(src, words, a, b, off, work):
         lib.log(f"speaker detection failed ({e}); framing stays on the default person")
 
 
+def apply_word_fixes(words, fixes):
+    """Plan 'word_fixes' (round 4): the word-timestamp ASR sometimes mishears a phrase that the other models agree on
+    (Dec 8: large-v3 full pass 'i'm just like our 10th time', vs medium.en + large-v3 on the clip 'This is like our 10th
+    time', small.en 'It's like'). Each fix {near, from, to, start, end} swaps the SAME number of words in place (speaker
+    labels are per word index), with times spread over [start, end] measured from the clip pass. Captions must be the words
+    heard."""
+    for f in fixes:
+        frm, to = f["from"].lower().split(), f["to"].split()
+        if len(frm) != len(to):
+            lib.log(f"word fix skipped (word count differs): {f}"); continue
+        best = None
+        for i in range(len(words) - len(frm) + 1):
+            if [lib.norm(w["word"]) for w in words[i:i + len(frm)]] == [lib.norm(x) for x in frm]:
+                d = abs(words[i]["start"] - float(f["near"]))
+                if d < 5 and (best is None or d < best[0]):
+                    best = (d, i)
+        if best is None:
+            lib.log(f"word fix not found: {f}"); continue
+        i = best[1]; a, b = float(f["start"]), float(f["end"]); step = (b - a) / len(to)
+        for k, t in enumerate(to):
+            words[i + k] = {**words[i + k], "word": t, "start": round(a + k * step, 3), "end": round(a + (k + 1) * step - 0.02, 3)}
+        lib.log(f"word fix at {a:.2f}: {f['from']!r} -> {f['to']!r}")
+
+
 def build(vid, a, b, out: Path, notes="", only=None, P=None):
     out.mkdir(parents=True, exist_ok=True)
     src, off = lib.get_scene(vid, a, b)
     words = lib.asr(src, src.parent / "asr")["words"]
     import punct
     punct.mark_sentence_ends(words, src, src.parent / "asr")
+    apply_word_fixes(words, (P or {}).get("word_fixes") or [])
     label_speakers(src, words, a, b, off, out / "_speakers")     # who talks when: framing, the read-out check, the thumbnail type
+    for f in (P or {}).get("spk_fixes") or []:
+        # plan override of the talker label where the voice clustering was wrong, checked on pitch (Dec 8: 'I think so.
+        # I don't know.' 14.9-16.1 median F0 265 Hz = the defendant (251 Hz), not the lawyer (164 Hz))
+        n = 0
+        for w in words:
+            if float(f["from"]) <= w["start"] < float(f["to"]):
+                w["spk"] = f["spk"]; n += 1
+        lib.log(f"speaker fix {f['from']}-{f['to']} -> {f['spk']} ({n} words)")
     if P is None:
         # what's on screen, for the editor
         mid = (a + b) / 2 - off
