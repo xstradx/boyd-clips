@@ -22,7 +22,7 @@ J = 4 / 30
 XF = 0.06
 SR = 48000
 LEVELS = {"short": {"judge": (3.0, 3.45), "room": (4.2, 4.8)},
-          "long": {"judge": (2.6, 2.98), "room": (2.6, 2.98)}}
+          "long": {"judge": (2.6, 2.98), "room": (3.3, 3.8)}}   # round 8b: long room punched in harder (defendant face ~20% -> ~28% of frame)
 MAX_STATIC = {"short": 6.0, "long": 7.5}
 
 

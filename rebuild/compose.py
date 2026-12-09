@@ -289,8 +289,12 @@ def render_shot(src: Path, a: float, b: float, lay: dict, out: Path, afade=0.04,
         fc += f";[0:a]aresample=48000,volume={gain_db:.2f}dB,afade=t=in:d={afade},afade=t=out:st=0.05:d={ad}:curve=qsin[ao]"
     else:
         fc += f";[0:a]aresample=48000,volume={gain_db:.2f}dB,afade=t=in:d={afade},afade=t=out:st={max(0, d - afade):.3f}:d={afade}[ao]"
-    lib.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", str(src), "-t", f"{d:.3f}", "-filter_complex", fc,
-             "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-r", "30",
+    # round 8: exact frame count. "-t d" alone sometimes gave one extra frame (start off the 30 fps grid), and those
+    # frames added up to a 2-5 frame drift between the planned picture cuts / sound slots and the real picture.
+    nf = int(round(d * 30))
+    fc = fc.replace("[0:a]aresample=48000,", f"[0:a]atrim=0:{d:.4f},asetpts=PTS-STARTPTS,aresample=48000,")
+    lib.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", str(src), "-t", f"{d + 0.2:.3f}", "-filter_complex", fc,
+             "-map", "[vo]", "-map", "[ao]", "-frames:v", str(nf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-r", "30",
              "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)])
     return out
 

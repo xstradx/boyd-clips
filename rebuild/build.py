@@ -14,6 +14,10 @@ W_OF = {"short": (1080, 1920), "long": (1920, 1080)}
 def seg_words(words, a, b, o, k):
     out = []
     for w in words:
+        if w["end"] - w["start"] > 0.7:
+            # round 8: an ASR word stretched over a gated (digital) silence - "just" 16.38-17.50, really ~17.45 - starts
+            # near its END; leaving the smeared start made a caption show up 0.4 s before the word was heard
+            w = dict(w, start=w["end"] - 0.3)
         if w["start"] < a - 0.05 and w["end"] > a + 0.05 and w["end"] <= b + 0.12:
             # an ASR word whose START is smeared back over a gated silence (Zoom noise gate: "you" 8.94-10.54, really
             # ~10.5) still belongs to the piece that starts inside it; forced alignment sets its real time afterwards
@@ -638,14 +642,14 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         hlays, body_lays = lays[:n_co], lays[n_co:]
     info["picture_cuts"] = pcuts
     # the tail: REAL footage straight on from the last word, same framing. Short: 0.6 s on the faces, only room tone
-    # under it (the judge's next words must not be heard), no fade, no card (playbook R7: stop within ~1 s). Long: 2.8 s,
+    # under it (the judge's next words must not be heard), no fade, no card (playbook R7: stop within ~1 s). Long: 2.2 s,
     # the sound dips away and the picture fades under the outcome card (round 7 end, kept).
     ls, ld = segs[-1], ds[-1]
     tail = work / "tail.mkv"
     import copy
     tl = copy.deepcopy(lays[-1])
-    hd_want = 2.8 if mode == "long" else 0.6
-    compose.render_shot(src, ls["start"] + ld, ls["start"] + ld + hd_want, tl, tail, tail_out=(0.6, 0.7) if mode == "long" else None)
+    hd_want = 2.2 if mode == "long" else 0.6   # round 8: long 2.8 -> 2.2 (cleaner end, card still readable)
+    compose.render_shot(src, ls["start"] + ld, ls["start"] + ld + hd_want, tl, tail, tail_out=(0.6, 0.5) if mode == "long" else None)
     hd = compose.duration(tail)
     parts.append(tail); info["pieces"].append({"what": "tail (real footage)", "at": round(t, 2), "dur": round(hd, 2)})
     gains, prev_g = [], 0.0
