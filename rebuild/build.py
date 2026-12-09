@@ -157,7 +157,9 @@ def later_tag(t, gap_s, mode, track):
     w, h = captions.tag_wh(text, mode)
     st = captions.STYLE[mode]
     if mode == "short":
-        pos = captions.place_box(w, h, track.during(t, t + 1.6), st["safe"], 300)
+        # round 8: at the top over the wall (where the hook line sat), never in the caption lane on the seam - in r8_s4 it
+        # landed at y 956 on top of the captions and still read as small
+        pos = (540, 240)
     else:
         pos = (960, 46)   # the empty band above the panels (y 0-90)
         w, h = w * 1.3, h * 1.3   # v28 reviewer: "unreadably small on a phone" -> 52 px (band is 90 px tall)

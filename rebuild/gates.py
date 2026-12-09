@@ -26,6 +26,11 @@ def face_overlap(final: Path, clean: Path, out_dir: Path, scale=0.5):
                       "-pix_fmt", "bgr24", "-"]
     pa, pb = subprocess.Popen(args(clean), stdout=subprocess.PIPE), subprocess.Popen(args(final), stdout=subprocess.PIPE)
     hits, n, worst = [], 0, None
+    try:
+        dur_f = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(final)],
+                                     capture_output=True, text=True).stdout.strip())
+    except Exception:  # noqa: BLE001
+        dur_f = None
     k = np.ones((3, 3), np.uint8)
     while True:
         A, B = pa.stdout.read(w * h * 3), pb.stdout.read(w * h * 3)
@@ -35,6 +40,8 @@ def face_overlap(final: Path, clean: Path, out_dir: Path, scale=0.5):
         b = np.frombuffer(B, np.uint8).reshape(h, w, 3)
         t = (n + 0.5) * STEP
         n += 1
+        if dur_f and t > dur_f - 0.2:
+            continue   # round 8: the two files end a frame apart, so the very last sample compared different frames (false hit at 26.12 s)
         mask = (np.abs(a.astype(np.int16) - b.astype(np.int16)).max(axis=2) > 60).astype(np.uint8)
         mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k)
         if mask.sum() < 20:
