@@ -146,11 +146,12 @@ def later_tag(t, gap_s, mode, track):
     if mode == "short":
         pos = captions.place_box(w, h, track.during(t, t + 1.6), st["safe"], 300)
     else:
-        pos = (960, 45)   # the empty band above the panels
+        pos = (960, 46)   # the empty band above the panels (y 0-90)
+        w, h = w * 1.3, h * 1.3   # v28 reviewer: "unreadably small on a phone" -> 52 px (band is 90 px tall)
     if not pos:
         return None
     return {"start": t, "end": t + 1.6, "style": "Tag", "cx": pos[0], "cy": pos[1], "text": text,
-            "box": (pos[0] - w / 2, pos[1] - h / 2, pos[0] + w / 2, pos[1] + h / 2), "tags": ""}
+            "box": (pos[0] - w / 2, pos[1] - h / 2, pos[0] + w / 2, pos[1] + h / 2), "tags": "" if mode == "short" else "\\fs52"}
 
 
 def map_box(box, panel, px0, py0, ow, oh):
@@ -413,14 +414,14 @@ def context_extras(P, t0, dur=4.5) -> list[dict]:
     a, b = t0 + 0.3, t0 + 0.3 + dur
     x = 110
     fad = "\\fad(200,250)"
-    bx = (90, 950, 1700, 1074)                    # round 4b: bigger (reviewer: "too small to read"), same spot
+    bx = (90, 950, 1700, 1078)                    # round 4b: bigger (reviewer: "too small to read"), same spot
     ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 985, "text": main, "tags": fad, "an": 4,
             "box": bx, "layer": 4},
            {"start": a, "end": b, "style": "Box", "cx": 90, "cy": 952, "layer": 4, "box": bx,
             "drawing": True, "an": 7,
-            "text": "{\\p1}m 0 0 l 8 0 l 8 118 l 0 118{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
+            "text": "{\\p1}m 0 0 l 8 0 l 8 122 l 0 122{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
     if sub:
-        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1043, "text": sub, "tags": fad, "an": 4,
+        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1047, "text": sub, "tags": fad, "an": 4,
                     "box": bx, "layer": 4})
     return ext
 
