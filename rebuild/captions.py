@@ -30,7 +30,8 @@ STYLE = {
               "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 820, "W": 1080, "H": 1920, "highlight": False},
     # Long: 1-2 lines in the black band under the two panels (panels end at y 750), top edge fixed at y 778 so the text
     # never jumps; up to 9 words (Court Tapes: 5-9).
-    "long": {"size": 62, "outline": 2, "shadow": 1, "box": False, "one_line": False, "max_line": 40, "max_chars": 62,
+    # size 74 (was 62 in v19-v22: reviewer 'small for a phone, the band has room'; Nathan D9 wants bigger words)
+    "long": {"size": 74, "outline": 2, "shadow": 1, "box": False, "one_line": False, "max_line": 34, "max_chars": 56,
              "max_words": 9, "safe": (90, 20, 1830, 1066), "pref_y": 915, "top": 778, "W": 1920, "H": 1080,
              "highlight": False},
 }
@@ -92,6 +93,34 @@ def _disp_tokens(c: list[dict]) -> list[str]:
     return toks
 
 
+def _split_line(words: list[dict], cap: int, max_words: int) -> list[list[dict]]:
+    """One phrase -> the fewest one-line cards (<= cap chars, <= max_words), never ending a card on a function word or
+    leaving a single word alone when avoidable, lengths balanced (round 4: greedy cuts gave 'because that's not the' /
+    'agreement.'). Dynamic programming over cut points."""
+    n = len(words)
+    if n == 0:
+        return []
+    INF = float("inf")
+    cost, back = [0.0] + [INF] * n, [0] * (n + 1)
+    for i in range(1, n + 1):
+        for j in range(max(0, i - max_words), i):
+            part = words[j:i]
+            ln = _clen(part)
+            if ln > cap and i - j > 1:
+                continue
+            c = cost[j] + 100 + (cap - ln) ** 2 / 40.0
+            if i < n and part[-1]["word"].lower().strip(",.?!") in FUNC:
+                c += 60
+            if i - j == 1 and n > 1:
+                c += 45
+            if c < cost[i]:
+                cost[i], back[i] = c, j
+    parts, i = [], n
+    while i > 0:
+        parts.append(words[back[i]:i]); i = back[i]
+    return parts[::-1]
+
+
 def _mk_card(c: list[dict], mode: str, keywords=()) -> dict:
     st = STYLE[mode]
     kw = [k.lower() for k in keywords if k] if st.get("highlight", True) else []
@@ -145,9 +174,16 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
             cards.append(cur)
         cur = []
 
+    one = st.get("one_line")
     for w in ws:
         if cur and (w["start"] - cur[-1]["end"] > 0.7 or w.get("seg") != cur[-1].get("seg")):
             flush()
+        if True:     # round 4: collect the whole phrase (to a sentence end / comma / pause / cut), split it below
+            cur.append(w)
+            pw = w["word"] + (w.get("punct") or "")
+            if re.search(r"[.?!,]$", pw) or w.get("sent_end"):
+                flush()
+            continue
         cand = " ".join(x["word"] for x in cur + [w])
         if cur and (len(cur) >= st["max_words"] or len(cand) > st["max_chars"]) and \
                 cur[-1]["word"].lower().strip(",.?!") not in FUNC and \
@@ -160,6 +196,9 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
         if re.search(r"[.?!]$", pw) or w.get("sent_end") or (re.search(r",$", pw) and len(cur) >= (3 if st.get("one_line") else 4)):
             flush()   # a card never runs across a sentence end (punct.py marks sent_end)
     flush()
+    # Short: one-line cards; long: 2-line cards (<= 2 x max_line). Never ending on a function word when avoidable
+    # (reviewer, Dec 8 v22: long cards '...or do you want', '...not just going to').
+    cards = [part for c in cards for part in _split_line(c, st["max_line"] + 3 if one else 2 * st["max_line"], st["max_words"])]
     out = [_mk_card(c, mode, keywords) for c in cards]
     # sentence-aware tidy-up (round 3): a tiny fragment (1-2 words) that a sentence end or the length limit left on its
     # own joins a SAME-SENTENCE neighbour when the result still fits in 2 lines (2 x max_line + 4 chars). It never joins
