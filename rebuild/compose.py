@@ -250,8 +250,19 @@ def seg_gain(src: Path, a: float, b: float, target=-18.0, cap=8.0) -> float:
     return max(-cap, min(cap, target - i)) if i > -70 else 0.0
 
 
-def render_shot(src: Path, a: float, b: float, lay: dict, out: Path, afade=0.04, gain_db=0.0):
-    """One shot, clean (no text): layout + audio with tiny fades at both joins (no clicks)."""
+def lock_panel(lay: dict, key: str, S: float, x: float, y: float):
+    """Round 7 (long): replace a panel with a FIXED window (same zoom and spot in every shot, no pans)."""
+    p = lay[key]
+    tx, ty, tw, th = p["tile"]
+    x = min(max(0.0, x), max(0.0, tw * S - p["ow"]))
+    y = min(max(0.0, y), max(0.0, th * S - p["oh"]))
+    lay[key] = _panel(p["tile"], S, p["ow"], p["oh"], x, y)
+
+
+def render_shot(src: Path, a: float, b: float, lay: dict, out: Path, afade=0.04, gain_db=0.0, tail_out=None):
+    """One shot, clean (no text): layout + audio with tiny fades at both joins (no clicks).
+    tail_out (round 7, the long's last shot): (audio fade-out seconds, picture fade-to-black seconds) - the real footage
+    keeps running after the last line while the sound dips away and the picture fades out (no frozen still)."""
     d = round((b - a) * 30) / 30
     if lay["mode"] == "short":
         g = SHORT
@@ -266,7 +277,12 @@ def render_shot(src: Path, a: float, b: float, lay: dict, out: Path, afade=0.04,
               f"color=c=0x0b0b0d:s={g['W']}x{g['topband'][3]}:r={lib.FPS}[tb];"
               f"color=c=0x0b0b0d:s={g['W']}x{g['band'][3]}:r={lib.FPS}[band];"
               "[tb][tiles][band]vstack=3,fps=30,format=yuv420p[vo]")
-    fc += f";[0:a]aresample=48000,volume={gain_db:.2f}dB,afade=t=in:d={afade},afade=t=out:st={max(0, d - afade):.3f}:d={afade}[ao]"
+    if tail_out:
+        ad, vd = tail_out
+        fc = fc.replace("format=yuv420p[vo]", f"format=yuv420p,fade=t=out:st={max(0, d - vd):.3f}:d={vd}[vo]")
+        fc += f";[0:a]aresample=48000,volume={gain_db:.2f}dB,afade=t=in:d={afade},afade=t=out:st=0.05:d={ad}:curve=qsin[ao]"
+    else:
+        fc += f";[0:a]aresample=48000,volume={gain_db:.2f}dB,afade=t=in:d={afade},afade=t=out:st={max(0, d - afade):.3f}:d={afade}[ao]"
     lib.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a:.3f}", "-i", str(src), "-t", f"{d:.3f}", "-filter_complex", fc,
              "-map", "[vo]", "-map", "[ao]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "15", "-r", "30",
              "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)])
@@ -282,3 +298,61 @@ def concat(parts: list[Path], out: Path):
 
 def duration(p: Path) -> float:
     return lib.probe(p)["duration"]
+
+
+def find_glitches(src: Path, a: float, b: float, tiles, fps=30.0):
+    """Round 7: Zoom-feed stutters inside a shot (a tile freezes, then jumps). Returns [(t0, t1, tile_index)] source
+    seconds of frames to smooth: a frame-to-frame change > 3.5x the local median and > 4 (0-255 gray, 320 px wide)."""
+    import numpy as np
+    W, H = 320, 180
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", str(src), "-t", f"{b - a:.3f}", "-vf",
+                          f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    f = np.frombuffer(raw, np.uint8)
+    n = len(f) // (W * H)
+    if n < 8:
+        return []
+    f = f[:n * W * H].reshape(n, H, W).astype(np.float32)
+    pr = lib.probe(src)
+    sx, sy = W / pr["width"], H / pr["height"]
+    out = []
+    for ti, (tx, ty, tw, th) in enumerate(tiles):
+        x0, x1, y0, y1 = int(tx * sx), int((tx + tw) * sx), int(ty * sy), int((ty + th) * sy)
+        d = np.abs(np.diff(f[:, y0:y1, x0:x1], axis=0)).mean(axis=(1, 2))
+        for i in range(len(d)):
+            loc = np.median(d[max(0, i - 15):i + 16])
+            if d[i] > 4.0 and d[i] > 3.5 * max(loc, 0.3):
+                t = a + (i + 1) / fps
+                if out and out[-1][2] == ti and t - out[-1][1] <= 0.25:
+                    out[-1] = (out[-1][0], t, ti)
+                else:
+                    out.append((t - 1 / fps, t, ti))
+    return out
+
+
+def smooth_glitches(src: Path, a: float, b: float, glitches, tiles, out: Path, fps=30.0):
+    """Write a copy of src[a:b] where each stutter's frames (inside its tile only) are replaced by a straight blend from
+    the last good frame before it to the first good frame after it, so a freeze-then-jump plays as quick motion."""
+    import numpy as np
+    pr = lib.probe(src)
+    W, H = pr["width"], pr["height"]
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{a:.3f}", "-i", str(src), "-t", f"{b - a:.3f}", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+    n = len(raw) // (W * H * 3)
+    fr = np.frombuffer(raw[:n * W * H * 3], np.uint8).reshape(n, H, W, 3).copy()
+    for t0, t1, ti in glitches:
+        i0 = max(1, int(round((t0 - a) * fps)))
+        i1 = min(n - 2, int(round((t1 - a) * fps)) + 1)
+        if i1 <= i0:
+            continue
+        tx, ty, tw, th = [int(v) for v in tiles[ti]]
+        A = fr[i0 - 1, ty:ty + th, tx:tx + tw].astype(np.float32)
+        B = fr[i1 + 1, ty:ty + th, tx:tx + tw].astype(np.float32)
+        for k, i in enumerate(range(i0, i1 + 1), 1):
+            u = k / (i1 - i0 + 2)
+            fr[i, ty:ty + th, tx:tx + tw] = (A * (1 - u) + B * u).astype(np.uint8)
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", f"{fps}",
+                          "-i", "-", "-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(src), "-map", "0:v", "-map", "1:a",
+                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", "yuv420p", "-c:a", "pcm_s16le",
+                          str(out)], stdin=subprocess.PIPE)
+    p.stdin.write(fr.tobytes()); p.stdin.close(); p.wait()
+    return out

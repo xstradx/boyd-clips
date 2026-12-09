@@ -87,7 +87,9 @@ def tighten(segs, words, max_gap, src=None, min_piece=1.0):
     word gaps from the ASR, plus true silences measured on the audio (ASR word times can stretch over silence).
     Each kept piece keeps a small lead-in and decay tail."""
     out = []
+    base_gap = max_gap
     for oi, s in enumerate(segs):
+        max_gap = s.get("max_gap", base_gap)   # round 7: a plan segment can ask for a tighter gap (one dead hole) without re-cutting every line
         ws = [w for w in words if w["start"] >= s["start"] - 0.05 and w["end"] <= s["end"] + 0.12]
         cuts = []   # (from, to) source seconds to remove
         for p, q in zip(ws, ws[1:]):
@@ -151,7 +153,7 @@ def later_tag(t, gap_s, mode, track):
     if not pos:
         return None
     return {"start": t, "end": t + 1.6, "style": "Tag", "cx": pos[0], "cy": pos[1], "text": text,
-            "box": (pos[0] - w / 2, pos[1] - h / 2, pos[0] + w / 2, pos[1] + h / 2), "tags": "" if mode == "short" else "\\fs52"}
+            "box": (pos[0] - w / 2, pos[1] - h / 2, pos[0] + w / 2, pos[1] + h / 2), "tags": "" if mode == "short" else "\\fad(150,150)\\fs52"}
 
 
 def map_box(box, panel, px0, py0, ow, oh):
@@ -271,21 +273,155 @@ def speaker_visible(seg, words, lay, mode):
     return {"words": n, "on_screen": ok, "misses": miss[:12]}
 
 
-def render_segments(src, segs, mode, work: Path, tag: str, roles=None, words=None):
-    """Each segment is its own shot: measured, framed, rendered clean. Returns (clips, layouts, shots)."""
+def long_lock(src, segs, roles):
+    """Round 7 (long): one fixed window per Zoom layout for the whole video. Both panels at the SMALLEST zoom that fills
+    them (sharper than the old 2.0x judge / 2.6x room push-ins); the judge panel on the judge's usual spot; the room panel
+    on the main people (defendant + whoever stands with her) if they fit, else on the defendant."""
+    import statistics as stt
+    by = {}
+    for s in segs:
+        shot = compose.scan_shot(src, s["start"], s["end"])
+        lay = compose.plan_layout(shot, "long", focus_idx(roles))
+        key = (tuple(lay["judge_tile"]), tuple(lay["room_tile"]))
+        d = by.setdefault(key, {"lay": lay, "j": [], "r": [], "foc": []})
+        if lay["judge_box"]:
+            d["j"].append(lay["judge_box"][0])
+        d["r"] += [tuple(p) for p in lay["room_people"]]
+        srt = sorted(lay["room_people"], key=lambda p: p[0])
+        if srt:
+            d["foc"].append(srt[min(lay.get("default_idx", 0), len(srt) - 1)])
+    g = compose.LONG
+    jw, jh, rw, rh = g["left"][2], g["left"][3], g["right"][2], g["right"][3]
+    fixed = {}
+    for key, d in by.items():
+        jt, rt = key
+        Sj = max(jh / jt[3], jw / jt[2])
+        Sr = max(rh / rt[3], rw / rt[2])
+        if d["j"]:
+            cx = stt.median((b[0] + b[2]) / 2 for b in d["j"]); top = stt.median(b[1] for b in d["j"])
+            jx, jy = compose._window(jt, Sj, jw, jh, (cx - 1, top, cx + 1, top + 1), 0.10)
+        else:
+            jx, jy = (jt[2] * Sj - jw) / 2, 0.0
+        R = d["r"]
+        if R:
+            hm = max(b[3] - b[1] for b in R)
+            R = [b for b in R if (b[3] - b[1]) >= 0.6 * hm]
+            x0, x1 = min(b[0] for b in R), max(b[2] for b in R)
+            top = stt.median(b[1] for b in R)
+            if (x1 - x0) * Sr <= rw * 0.92 or not d["foc"]:
+                cx = (x0 + x1) / 2
+            else:
+                cx = stt.median((b[0] + b[2]) / 2 for b in d["foc"])
+            rx, ry = compose._window(rt, Sr, rw, rh, (cx - 1, top, cx + 1, top + 1))
+        else:
+            rx, ry = (rt[2] * Sr - rw) / 2, 0.0
+        fixed[key] = {"Sj": round(Sj, 4), "jx": round(jx, 1), "jy": round(jy, 1), "Sr": round(Sr, 4), "rx": round(rx, 1), "ry": round(ry, 1)}
+        lib.log(f"long framing locked for tiles {key}: {fixed[key]}")
+    return fixed
+
+
+_AUD = {}
+
+
+def snap_quiet(segs, words, src, reach=0.2):
+    """Round 7 (long): move every cut onto the quietest 20 ms between the kept word and its neighbour (a cut in the
+    middle of a breath or a word onset is the click/clipped-word sound of an amateur edit)."""
+    import numpy as np, subprocess
+    key = str(src)
+    if key not in _AUD:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(src), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                             capture_output=True).stdout
+        _AUD[key] = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    x, sr = _AUD[key], 16000
+
+    def quietest(lo, hi):
+        best, t = None, lo
+        while t + 0.02 <= hi:
+            q = x[int(t * sr):int((t + 0.02) * sr)]
+            e = float(np.mean(q * q)) if len(q) else 0.0
+            if best is None or e < best[0]:
+                best = (e, t + 0.01)
+            t += 0.005
+        return None if best is None else best[1]
+    idx = {id(w): i for i, w in enumerate(words)}
+    out = []
+    for s in segs:
+        # every word the segment touches (a word that starts a hair before the segment start is still kept whole)
+        ws = [w for w in words if w["end"] > s["start"] + 0.04 and w["start"] < s["end"] - 0.04]
+        if not ws:
+            out.append(s); continue
+        i0, i1 = idx[id(ws[0])], idx[id(ws[-1])]
+        prev_end = words[i0 - 1]["end"] if i0 > 0 else 0.0
+        next_start = words[i1 + 1]["start"] if i1 + 1 < len(words) else ws[-1]["end"] + 1.0
+        a = quietest(max(prev_end - 0.02, ws[0]["start"] - reach, s["start"] - reach), ws[0]["start"] + 0.03) or s["start"]
+        b = quietest(ws[-1]["end"] - 0.03, min(next_start + 0.03, ws[-1]["end"] + reach, s["end"] + reach)) or s["end"]
+        out.append({**s, "start": round(a, 3), "end": round(b, 3)} if b - a >= 0.3 else s)
+    return out
+
+
+def short_judge_x(src, segs, roles):
+    """Round 7 (Short): the judge panel keeps ONE spot for the whole Short (v30 jumped 130 px at the 0:18 cut)."""
+    import statistics as stt
+    xs = []
+    for s in segs:
+        lay = compose.plan_layout(compose.scan_shot(src, s["start"], s["end"]), "short", focus_idx(roles))
+        xs.append(lay["top"]["keys"][0][1])
+    return stt.median(xs) if xs else None
+
+
+def render_segments(src, segs, mode, work: Path, tag: str, roles=None, words=None, fixed=None, judge_x=None):
+    """Each segment is its own shot: measured, framed, rendered clean. Returns (clips, layouts, shots).
+    fixed (round 7, long): {(judge tile, room tile): window} - every shot uses the SAME zoom and spot (no per-cut reframing,
+    no pans), and Zoom-feed stutters inside a shot are smoothed (compose.find_glitches / smooth_glitches)."""
     clips, lays, shots = [], [], []
     for k, s in enumerate(segs):
         shot = compose.scan_shot(src, s["start"], s["end"])
         lay = compose.plan_layout(shot, mode, focus_idx(roles))
         runs = []
-        if words:
+        if judge_x is not None and mode == "short":
+            compose.lock_panel(lay, "top", lay["top"]["S"], judge_x, lay["top"]["keys"][0][2])
+        fx = (fixed or {}).get((tuple(lay["judge_tile"]), tuple(lay["room_tile"]))) if fixed is not None else None
+        if fx:
+            compose.lock_panel(lay, "left", fx["Sj"], fx["jx"], fx["jy"])
+            rx = fx["rx"]
+            # same zoom always; the room window only moves AT A CUT, to the room person who talks in this shot (the
+            # lawyer), the way a second camera angle would - never a pan inside a shot
+            if words and lay["room_people"]:
+                srt = sorted(lay["room_people"], key=lambda q: q[0])
+                cnt = {}
+                for w in words:
+                    if w["start"] >= s["start"] - 0.05 and w["end"] <= s["end"] + 0.12 and str(w.get("spk", "")).startswith("room"):
+                        i = min(int(w["spk"][4:]), len(srt) - 1)
+                        cnt[i] = cnt.get(i, 0) + 1
+                if cnt:
+                    who = max(cnt, key=cnt.get)
+                    if who != lay.get("default_idx", 0):
+                        x0 = min(srt[who][0], srt[lay.get("default_idx", 0)][0]); x1 = max(srt[who][2], srt[lay.get("default_idx", 0)][2])
+                        rt = lay["room_tile"]
+                        box = (x0, srt[who][1], x1, srt[who][3]) if (x1 - x0) * fx["Sr"] <= compose.LONG["right"][2] * 0.95 else srt[who]
+                        rx, _ = compose._window(rt, fx["Sr"], compose.LONG["right"][2], compose.LONG["right"][3], box)
+                        lay["room_reframe"] = {"to": who, "x": round(rx, 1)}
+            compose.lock_panel(lay, "right", fx["Sr"], rx, fx["ry"])
+            lay["speaker_keys"] = [(0.0, lay.get("default_idx", 0))]
+            if words:
+                lay["speaker_check"] = speaker_visible(s, words, lay, mode)
+        elif words:
             keys, runs = room_plan(s, words, lay)
             compose.set_room_keys(lay, keys)
             lay["speaker_keys"] = keys
             lay["speaker_check"] = speaker_visible(s, words, lay, mode)
         g = compose.seg_gain(src, s["start"], s["end"])
         p = work / f"{tag}_{k:02d}.mkv"
-        compose.render_shot(src, s["start"], s["end"], lay, p, gain_db=g)
+        srcp, a_, b_ = src, s["start"], s["end"]
+        if fixed is not None and b_ - a_ <= 14:
+            gl = compose.find_glitches(src, a_, b_, [lay["judge_tile"], lay["room_tile"]])
+            if gl:
+                sm = work / f"{tag}_{k:02d}_smooth.mkv"
+                compose.smooth_glitches(src, a_, b_, gl, [lay["judge_tile"], lay["room_tile"]], sm)
+                lib.log(f"  {tag} {k}: smoothed Zoom stutter(s) {[(round(x, 2), round(y, 2), t) for x, y, t in gl]}")
+                lay["smoothed"] = [(round(x, 3), round(y, 3), t) for x, y, t in gl]
+                srcp, a_, b_ = sm, 0.0, b_ - a_
+        compose.render_shot(srcp, a_, b_, lay, p, gain_db=g)
         clips.append(p); lays.append(lay); shots.append(shot)
         lib.log(f"  {tag} {k}: {s['start']:.1f}-{s['end']:.1f} judge tile {shot['judge_tile']} (SFace {shot['judge_sface']:.2f}) "
                 f"room {shot['room_tile']}, people {len(lay['room_people'])}, gain {g:+.1f} dB, room keys "
@@ -344,7 +480,7 @@ def role_extras(lays, roles: dict, mode, t0, t1, track, judge_win=None, roles_sh
         if pos:
             placed.append((pos[0] - w / 2, pos[1] - h / 2, pos[0] + w / 2, pos[1] + h / 2))
             ex.append({"start": a, "end": b, "style": "Tag", "cx": pos[0], "cy": pos[1], "text": f" {text} ",
-                       "box": placed[-1], "tags": "\\3c&H002A2AD6&" if "JUDGE" not in text else ""})
+                       "box": placed[-1], "tags": ("\\3c&H002A2AD6&" if "JUDGE" not in text else "") if mode == "short" else "\\fad(150,200)"})
     return ex
 
 
@@ -414,6 +550,10 @@ def context_extras(P, t0, dur=4.5) -> list[dict]:
     a, b = t0 + 0.3, t0 + 0.3 + dur
     x = 110
     fad = "\\fad(200,250)"
+    # round 7: one clean line in the black bar ABOVE the pictures, same white outlined type as the captions and tags; no
+    # red accent bar, no second line (the bottom band belongs to the captions again)
+    return [{"start": a, "end": b, "style": "Tag", "cx": 960, "cy": 46, "text": main, "tags": f"{fad}\\fs52", "an": 5,
+             "box": (120, 8, 1800, 84), "layer": 4}]
     bx = (90, 950, 1700, 1078)                    # round 4b: bigger (reviewer: "too small to read"), same spot
     ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 985, "text": main, "tags": fad, "an": 4,
             "box": bx, "layer": 4},
@@ -441,8 +581,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     jumps = []   # (output time, seconds skipped in the source) where the edit leaps ahead
     info = {"mode": mode, "pieces": []}
     if mode == "short":
-        segs = tighten(snap_segments(P["short"]["segments"], words), words, 1.4, src, min_piece=1.5)
-        clips, lays, shots = render_segments(src, segs, "short", work, "s", P.get("roles"), words)
+        segs = tighten(snap_segments(P["short"]["segments"], words), words, 1.4, src, min_piece=1.5)   # round 7: global 1.0 put a jump mid-"Court will find you guilty"; the car line gets max_gap 1.0 in the plan instead
+        clips, lays, shots = render_segments(src, segs, "short", work, "s", P.get("roles"), words, judge_x=short_judge_x(src, segs, P.get("roles")))
         for k, (s, c) in enumerate(zip(segs, clips)):
             d = compose.duration(c)
             cap_words += seg_words(words, s["start"], s["end"], t, k)
@@ -454,8 +594,13 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         hearing_t0 = 0.0
     else:
         hk = P["hook"]
-        # the hook follows the talker too; while the judge talks the room panel holds on the person she is talking to (defendant)
-        hclips, hlays, _ = render_segments(src, [hk], "long", work, "hook", P.get("roles"), words)
+        # round 7: cuts on the quietest point, one fixed framing for the whole video (no per-cut reframing, no pans)
+        hk = snap_quiet([hk], words, src)[0]
+        segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.3, src, min_piece=1.2)
+        segs = snap_quiet(segs, words, src)
+        fixed = long_lock(src, [hk] + segs, P.get("roles"))
+        info["framing"] = {str(k): v for k, v in fixed.items()}
+        hclips, hlays, _ = render_segments(src, [hk], "long", work, "hook", P.get("roles"), words, fixed=fixed)
         d = compose.duration(hclips[0])
         cap_words += seg_words(words, hk["start"], hk["end"], 0, 0)
         ranges.append((0, 0.0, d))
@@ -467,8 +612,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             info["narration_dropped"] = "round 4: no synthesized voice in the opening"
         hearing_t0 = t
         # 1.3 s: the dead-air gate fails at 1.5 s of true quiet, and ASR gaps under-measure silence (Dec 8 v11: 3 dead-air hits)
-        segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.3, src, min_piece=0.9)
-        clips, lays, shots = render_segments(src, segs, "long", work, "l", P.get("roles"), words)
+        clips, lays, shots = render_segments(src, segs, "long", work, "l", P.get("roles"), words, fixed=fixed)
         for k, (s, c) in enumerate(zip(segs, clips)):
             d = compose.duration(c)
             cap_words += seg_words(words, s["start"], s["end"], t, k + 1)
@@ -477,10 +621,25 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
                 jumps.append((t, s["start"] - segs[k - 1]["end"]))
             info["pieces"].append({"what": f"hearing {s['start']:.1f}-{s['end']:.1f}", "at": round(t, 2), "dur": round(d, 2)})
             parts.append(c); t += d
-    # a short hold on the last real frame so the outcome card lands
-    last = graphics.still(parts[-1], max(0, compose.duration(parts[-1]) - 0.05), work / "last.png")
-    hd = graphics.hold_clip(last, work / "hold.mkv", d=3.4 if mode == "long" else 1.6, W=W, H=H)
-    parts.append(work / "hold.mkv"); info["pieces"].append({"what": "hold on outcome", "at": round(t, 2), "dur": hd})
+    if True:
+        # round 7: no frozen still. The REAL footage keeps running straight on from the last word (same framing, no cut):
+        # her face after "three years in prison", the judge's next words dip away, the card comes up, the picture fades out.
+        ls = segs[-1]
+        tail = work / "tail.mkv"
+        import copy
+        tl = copy.deepcopy(lays[-1])       # the tail starts where the last shot's window ENDED (a pan has settled by then)
+        for pk in ("left", "right", "top", "bot"):
+            if pk in tl and len(tl[pk].get("keys", [])) > 1:
+                tl[pk]["keys"] = [(0.0, tl[pk]["keys"][-1][1], tl[pk]["keys"][-1][2])]
+        compose.render_shot(src, ls["end"], ls["end"] + (2.8 if mode == "long" else 2.0), tl, tail, gain_db=compose.seg_gain(src, ls["start"], ls["end"]),
+                            tail_out=(0.6, 0.7))
+        hd = compose.duration(tail)
+        parts.append(tail); info["pieces"].append({"what": "tail (real footage, sound dips, fade out)", "at": round(t, 2), "dur": round(hd, 2)})
+    else:
+        # a short hold on the last real frame so the outcome card lands
+        last = graphics.still(parts[-1], max(0, compose.duration(parts[-1]) - 0.05), work / "last.png")
+        hd = graphics.hold_clip(last, work / "hold.mkv", d=1.6, W=W, H=H)
+        parts.append(work / "hold.mkv"); info["pieces"].append({"what": "hold on outcome", "at": round(t, 2), "dur": hd})
     t += hd
     clean = compose.concat(parts, work / "clean.mkv")
     total = compose.duration(clean)
@@ -533,8 +692,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             last = max((c["end"] for c in cards), default=0.0)
             if total - (last + 0.05) >= 1.2:
                 o0 = max(o0, last + 0.05)
-            # round 6: after "three years in prison" the picture holds ~1.8 s on her face with nothing on top, then the card
-            o0 = max(o0, (total - hd) + 1.8)
+            # round 7: ~0.9 s of her real reaction with nothing on top, then the card (the picture fades out under it)
+            o0 = max(o0, (total - hd) + 0.9)
             ch = 150
             cw = max(len(main) * 44, len(sub) * 21) + 80
             # round 5: captions sit on the seam in the middle of the picture, so the end card goes back to the bottom band
@@ -544,7 +703,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             if pos:
                 break
         if pos:
-            txt = (f"{{\\bord16\\fs84}}{main}" + (f"\\N{{\\fs40}}{sub}" if sub else "")) if mode == "long" else \
+            txt = (f"{{\\fad(250,0)\\fs84}}{main}" + (f"\\N{{\\fs40\\c&H00DDDDDD&}}{sub}" if sub else "")) if mode == "long" else \
                 main + (f"\\N{{\\fs38}}{sub}" if sub else "")
             extras.append({"start": o0, "end": total, "style": "Card", "cx": pos[0], "cy": pos[1], "text": txt, "layer": 3,
                            "box": (pos[0] - cw / 2, pos[1] - ch / 2, pos[0] + cw / 2, pos[1] + ch / 2)})

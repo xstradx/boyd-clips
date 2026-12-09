@@ -19,7 +19,7 @@ FILLER = {"um", "uh", "uh,", "um,", "mm", "hmm"}
 # style. And what I told the, whoever was doing it before, to always put the captions like right in the line between the
 # judge and the defendant." -> back to the pre-round-4 look (v16 Short / v18 long): Barlow ExtraBold, white, black outline
 # + soft shadow, NO box/strip behind the words, at most one yellow key word (from the plan's keywords, lit while spoken).
-# Placement: ON the seam between the judge and the defendant, centred on it (NATHAN_SAID summary 4 [B7, E4, P2]:
+# Placement (SHORTS ONLY since round 7, [R5]): ON the seam between the judge and the defendant, centred on it (NATHAN_SAID summary 4 [B7, E4, P2]:
 # "Captions go mid-screen on the seam between the two halves, not at the bottom."; [P2] "CAPTIONS LIVE ON THE DIVIDER").
 #   Short (stacked, seam y 820): one steady lane just under the seam (the judge's chin reaches the seam in places).
 #   Long (side by side, seam x 960): the caption block is centred ON the vertical seam, in the gap between the two faces,
@@ -30,9 +30,12 @@ STYLE = {
     "short": {"size": 92, "outline": 6, "shadow": 3, "box": False, "one_line": True, "max_line": 24, "max_chars": 24,
               "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 850, "W": 1080, "H": 1920, "highlight": True,
               "seam": "h", "cx": 540},
-    "long": {"size": 80, "outline": 5, "shadow": 2, "box": False, "one_line": False, "max_line": 21, "max_chars": 42,
-             "max_words": 7, "safe": (90, 20, 1830, 1066), "pref_y": 420, "W": 1920, "H": 1080,
-             "highlight": True, "seam": "v", "cx": 960, "seam_w": 1000, "seam_lines": 4},
+    # long (round 7, Nathan [R5]: "for the captions to be between them i meant on the shorts"): the seam rule is SHORTS
+    # ONLY. The long goes back to the v18 look and spot: Barlow ExtraBold white, black outline + soft shadow, no box, in
+    # the black band under the pictures (y 760-1075), 1-2 clean lines, centred on y 915 like v18 (commit a9495c0).
+    "long": {"size": 72, "outline": 5, "shadow": 2, "box": False, "one_line": False, "max_line": 34, "max_chars": 56,
+             "max_words": 9, "safe": (90, 758, 1830, 1076), "pref_y": 915, "W": 1920, "H": 1080,
+             "highlight": True},
 }
 
 
@@ -522,8 +525,13 @@ def ass_header(mode):
         # Cap (round 5): the old look, Barlow ExtraBold white, black outline (#101010) + soft shadow, no box (BorderStyle 1)
         f"Style: Cap,{FONT_NAME},{st['size']},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,0,0,1,"
         f"{st['outline']},{st['shadow']},5,0,0,0,1",
-        f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1.5,0,3,10,0,5,0,0,0,1",
-        "Style: Card,Fira Sans Extra Condensed,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,-1,0,0,0,100,100,0.5,0,3,26,0,5,0,0,0,1",
+        # round 7 long: name tags, 'LATER' tags and the end card in the SAME look as the captions (no boxes, no red)
+        (f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,1,0,1,3,1.5,5,0,0,0,1"
+         if mode == "long" else
+         f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1.5,0,3,10,0,5,0,0,0,1"),
+        (f"Style: Card,{FONT_NAME},84,&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,1,0,1,5,2,5,0,0,0,1"
+         if mode == "long" else
+         "Style: Card,Fira Sans Extra Condensed,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,-1,0,0,0,100,100,0.5,0,3,26,0,5,0,0,0,1"),
         "Style: Box,Arial,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
         f"Style: Top,{FONT_NAME},62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,0,0,0,1",
         # context lower-third (long, round 4): small, left-aligned, no box; a thin accent bar is drawn as a separate event
