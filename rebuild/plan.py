@@ -164,7 +164,7 @@ def check(plan: dict, words: list[dict]) -> tuple[dict, list[str]]:
     # never-show rules in text we write
     texts = " ".join(str(x) for x in [plan.get("short", {}).get("title"), plan.get("long", {}).get("title"), nar,
                                       plan.get("short", {}).get("setup_line"), json.dumps(plan.get("long", {}).get("case_card", {})),
-                                      json.dumps(oc), json.dumps(tq)])
+                                      json.dumps(plan.get("long", {}).get("context", {})), json.dumps(oc), json.dumps(tq)])
     if CAUSE_NO.search(texts):
         errs.append("a cause number appears in our text")
     for nm in plan.get("never_show", []):

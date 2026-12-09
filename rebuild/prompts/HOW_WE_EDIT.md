@@ -15,15 +15,15 @@ A stranger on a phone, with sound, can say in one sentence **who is in trouble, 
 ## How it looks
 - **Layout:** judge on top (880 px), thin divider, the room on the bottom (1032 px). Frame the bottom for what's being reacted to (him *and* his lawyer, the deputy walking up, the family), not one face blown up. Don't zoom past ~2.5×. A slow push-in on the key line is fine.
 - **Captions:** each card is a whole phrase you can read in one glance: *"I don't have to / follow this agreement"*, not *"SPRAYING THE"*.
-  - **Font:** Barlow ExtraBold, ~70 px letters (about 3.5–4% of the screen height). White, black outline, at most one yellow key word.
-  - **Placement:** sitting just above the seam, never on a face.
-  - **Alternative:** if Nathan wants to keep one line and 1–3 words, use the same font and break only where a phrase ends.
+  - **Font (round 4, Dec 8 — Nathan: "the words placing and font looks like ai slop"):** Fira Sans Extra Condensed SemiBold, white, sentence case with normal punctuation, NO key-word highlight, no outline blob, no pop-in, one fixed size. Matched to the 5.3M-view Judging Judges Short and the 2.1M Court Tapes long-form (frames in `caption_refs_2026-12-08`).
+  - **Placement:** Short = ONE line (2–5 words) centred on the seam between the tiles on a dark box; long = 1–2 lines (≤ 9 words) in the black band under the panels, top edge fixed. Never on a face (the card moves only if a face is there).
+  - (Old: Barlow ExtraBold + yellow key word, floating 2-line blocks that changed size — retired as the "AI caption" look.)
 - **Extras:** one role tag each, an outcome card, and at most one circle or arrow when it's unclear who's being talked about. No sound effects or music under the court audio.
 - **Sound:** clean joins (already good), no clipped yells, loud enough (−14 LUFS).
 
 ## A long-form (example: the meth hit, 97k)
 1. **0–3 s:** a consequence line: *"This is why you're going into custody. You are extremely high today."*
-2. **A ≤ 1 s sting**, then **≤ 45 words** of narration with one case card (charge, deal, what she can do). Facts checked.
+2. **Round 4 (Dec 8): no sting, no TTS narration, no case card.** Hard cut from the cold open into the hearing; the context comes as one small silent lower-third over the live hearing for ~4.5 s (plan `long.context` {main, sub}, else built from the case-card rows). Facts checked. (Old: ≤ 1 s sting + narration + case card — Nathan: "sounds like ai".)
 3. **Then the hearing,** mostly raw. Tiles filling the frame, lower thirds once, 2-line captions at the bottom.
 4. **Outcome card, chapters,** a title that names the person, the act and the twist, and a thumbnail with Boyd's real reaction plus the person (≤ 3 words, nothing on faces).
 5. **5–10 min** unless the story keeps going (the dealer hit ran 16 min).

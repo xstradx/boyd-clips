@@ -1,5 +1,5 @@
-"""Whole-phrase captions (Nathan, Dec 7): one thought per card, 1-2 lines, Barlow ExtraBold, white with a black outline,
-at most one yellow key word. Placement is decided PER CARD from the faces actually on screen in the clean render
+"""Whole-phrase captions (Nathan, Dec 7; restyled round 4 Dec 8, see STYLE): one thought per card, sentence-aware,
+no key-word highlight (round 4: the yellow word was an AI-caption tell). Placement is decided PER CARD from the faces actually on screen in the clean render
 (every 0.25 s of the card), inside the platform safe zone, never on a face. If nothing is clear, the card shrinks;
 if it still can't fit, it is flagged (and the face-overlap gate fails the video)."""
 from __future__ import annotations
@@ -14,11 +14,25 @@ NUMS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", 
         "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "no", "not", "never", "i", "you", "she", "he", "we"}
 FILLER = {"um", "uh", "uh,", "um,", "mm", "hmm"}
 
+# Caption look (round 4, Dec 8 evening). Nathan: "the words placing and font looks like ai slop". Rebuilt from real frames
+# of the top Boyd channels (rebuild/caption_refs_2026-12-08): the 5.3M-view Short (Judging Judges) and the 2.1M long-form
+# (Court Tapes) both use plain white sentence-case text in a condensed humanist sans with normal punctuation, ONE line on
+# the seam between the tiles (Short) / 1-2 lines in the black band under the picture (long), no per-word highlight, no
+# outline blob, no pop-in, a fixed spot that never jumps around. Font: Fira Sans Extra Condensed SemiBold (closest match on
+# the box to the 5.3M Short; exact rival font UNVERIFIED). The Barlow ExtraBold + yellow key-word + floating 2-line block
+# look was the 'AI caption' tell. Size is fixed per format (never shrinks: Nathan P5/D9 - split earlier instead).
+FONT_NAME = "Fira Sans Extra Condensed SemiBold"
+FONT_FILE = "FiraSansExtraCondensed-SemiBold.ttf"
 STYLE = {
-    "short": {"size": 92, "outline": 6, "shadow": 3, "max_line": 20, "max_chars": 36, "max_words": 8,
-              "safe": (60, 230, 940, 1480), "pref_y": 884, "W": 1080, "H": 1920},
-    "long": {"size": 72, "outline": 5, "shadow": 2, "max_line": 28, "max_chars": 50, "max_words": 11,
-             "safe": (90, 20, 1830, 1060), "pref_y": 915, "W": 1920, "H": 1080},
+    # Short: one line, 2-5 words, centred ON the seam between the judge tile (0-820) and the room tile (820-1640), on a
+    # dark box (the Judging Judges black seam band). Faces are still avoided: the box moves off the seam only if a face is there.
+    "short": {"size": 82, "outline": 14, "shadow": 0, "box": True, "one_line": True, "max_line": 24, "max_chars": 24,
+              "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 820, "W": 1080, "H": 1920, "highlight": False},
+    # Long: 1-2 lines in the black band under the two panels (panels end at y 750), top edge fixed at y 778 so the text
+    # never jumps; up to 9 words (Court Tapes: 5-9).
+    "long": {"size": 62, "outline": 2, "shadow": 1, "box": False, "one_line": False, "max_line": 40, "max_chars": 62,
+             "max_words": 9, "safe": (90, 20, 1830, 1066), "pref_y": 915, "top": 778, "W": 1920, "H": 1080,
+             "highlight": False},
 }
 
 
@@ -61,15 +75,30 @@ def _split_balanced(words: list[dict], n: int, cap2: int) -> list[list[dict]]:
     return parts
 
 
+def _disp_tokens(c: list[dict]) -> list[str]:
+    """Words as shown: normal punctuation from medium.en (punct.py sets w['punct']), 'I' capitalised, a capital only where
+    a sentence starts (w['sent_start']: after a sentence end or at a cut), so a card that continues a sentence reads like a
+    real subtitle instead of Title-Casing every card."""
+    toks = []
+    for x in c:
+        t = lib.L.censor(x["word"]) if hasattr(lib.L, "censor") else x["word"]
+        t = re.sub(r"^i(?=$|'|[,.?!])", "I", t)
+        if x.get("sent_start"):
+            t = t[:1].upper() + t[1:]
+        pu = x.get("punct") or ""
+        if pu and not re.search(r"[,.?!]$", t):
+            t += pu
+        toks.append(t)
+    return toks
+
+
 def _mk_card(c: list[dict], mode: str, keywords=()) -> dict:
     st = STYLE[mode]
-    kw = [k.lower() for k in keywords if k]
-    toks = [lib.L.censor(x["word"]) if hasattr(lib.L, "censor") else x["word"] for x in c]
-    toks = [re.sub(r"^i(?=$|'|[,.?!])", "I", t) for t in toks]
-    toks[0] = toks[0][:1].upper() + toks[0][1:]
+    kw = [k.lower() for k in keywords if k] if st.get("highlight", True) else []
+    toks = _disp_tokens(c)
     text = " ".join(toks)
     lines = [text]
-    if len(text) > st["max_line"] and len(toks) > 1:
+    if len(text) > st["max_line"] and len(toks) > 1 and not st.get("one_line"):
         best = min(range(1, len(toks)), key=lambda i: (abs(len(" ".join(toks[:i])) - len(" ".join(toks[i:]))) +
                                                       (6 if toks[i - 1].lower().strip(",.?!") in FUNC | NUMS else 0)))
         lines = [" ".join(toks[:best]), " ".join(toks[best:])]
@@ -104,6 +133,10 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
             ws[-1] = {**ws[-1], "word": ws[-1]["word"] + w["word"], "end": w["end"]}
             continue
         ws.append(w)
+    for i, w in enumerate(ws):   # sentence starts, for the capital letter (see _disp_tokens)
+        prev = ws[i - 1] if i else None
+        ws[i] = {**w, "sent_start": prev is None or prev.get("seg") != w.get("seg") or bool(prev.get("sent_end"))
+                 or bool(re.search(r"[.?!]$", (prev.get("punct") or prev["word"])))}
     cards, cur = [], []
 
     def flush():
@@ -123,45 +156,19 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
         elif cur and len(cand) > st["max_chars"] + 8:
             flush()
         cur.append(w)
-        if re.search(r"[.?!]$", w["word"]) or w.get("sent_end") or (re.search(r",$", w["word"]) and len(cur) >= 4):
+        pw = w["word"] + (w.get("punct") or "")
+        if re.search(r"[.?!]$", pw) or w.get("sent_end") or (re.search(r",$", pw) and len(cur) >= (3 if st.get("one_line") else 4)):
             flush()   # a card never runs across a sentence end (punct.py marks sent_end)
     flush()
-    out = []
-    kw = [k.lower() for k in keywords if k]
-    for c in cards:
-        toks = [lib.L.censor(x["word"]) if hasattr(lib.L, "censor") else x["word"] for x in c]
-        toks = [re.sub(r"^i(?=$|'|[,.?!])", "I", t) for t in toks]   # ASR writes "i don't know"
-        toks[0] = toks[0][:1].upper() + toks[0][1:]
-        text = " ".join(toks)
-        lines = [text]
-        if len(text) > st["max_line"] and len(toks) > 1:
-            best = min(range(1, len(toks)), key=lambda i: (abs(len(" ".join(toks[:i])) - len(" ".join(toks[i:]))) +
-                                                          (6 if toks[i - 1].lower().strip(",.?!") in FUNC | NUMS else 0)))
-            lines = [" ".join(toks[:best]), " ".join(toks[best:])]
-        key = None
-        low = text.lower()
-        for k in kw:
-            if re.search(r"\b" + re.escape(k) + r"\b", low):
-                key = k
-                break
-        wt = [(re.sub(r"[^a-z0-9']", "", x["word"].lower()), x["start"], x["end"]) for x in c]
-        key_t = None
-        if key:
-            kt = [re.sub(r"[^a-z0-9']", "", z) for z in key.split()]
-            for ii in range(len(wt) - len(kt) + 1):
-                if [q[0] for q in wt[ii:ii + len(kt)]] == kt:
-                    key_t = (wt[ii][1], wt[ii + len(kt) - 1][2])
-                    break
-        out.append({"start": c[0]["start"], "end": c[-1]["end"], "lines": lines, "key": key, "key_t": key_t,
-                    "last_end": c[-1]["end"], "first_start": c[0]["start"], "words": wt, "seg": c[0].get("seg"),
-                    "sent_end": bool(c[-1].get("sent_end") or re.search(r"[.?!]$", c[-1]["word"])), "_ws": list(c)})
+    out = [_mk_card(c, mode, keywords) for c in cards]
     # sentence-aware tidy-up (round 3): a tiny fragment (1-2 words) that a sentence end or the length limit left on its
     # own joins a SAME-SENTENCE neighbour when the result still fits in 2 lines (2 x max_line + 4 chars). It never joins
     # across a sentence end, a cut (seg) or a pause > 0.7 s. Cards that are fine are left exactly as they were.
     cap2 = max(2 * st["max_line"] + 4, int(st["max_chars"] * 1.4))
-    # Long-form frames are 1920 px wide: the caption band fits ~2 lines of 40 chars at full size, so allow a little more.
-    if mode == "long":
-        cap2 = max(cap2, 80)
+    if st.get("one_line"):      # Short: a card is one line, so a join must still fit one line (+3 chars of slack)
+        cap2 = st["max_line"] + 3
+    elif mode == "long":        # 2 lines of max_line in the band under the picture
+        cap2 = 2 * st["max_line"] + 2
 
     def _joins(prev, c):
         return (not prev.get("sent_end")) and prev.get("seg") == c.get("seg") \
@@ -199,11 +206,12 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
     merged = []
     for c in out:
         # never across a cut (a "Yes, sir." from one moment glued to a line from minutes later shows 0.8 s early)
+        one = STYLE[mode].get("one_line")
         if merged and not merged[-1].get("sent_end") and merged[-1].get("seg") == c.get("seg") and c["first_start"] - merged[-1]["last_end"] <= 0.35 \
                 and merged[-1]["end"] - merged[-1]["start"] < 0.45 and len(merged[-1]["lines"]) == 1 and len(c["lines"]) == 1 \
-                and len(merged[-1]["lines"][0]) + len(c["lines"][0]) <= STYLE[mode]["max_chars"]:
+                and len(merged[-1]["lines"][0]) + len(c["lines"][0]) <= (STYLE[mode]["max_line"] + 3 if one else STYLE[mode]["max_chars"]):
             m = merged[-1]
-            m["lines"] = [m["lines"][0], c["lines"][0]]
+            m["lines"] = [m["lines"][0] + " " + c["lines"][0]] if one else [m["lines"][0], c["lines"][0]]
             m["end"] = c["end"]; m["last_end"] = c["last_end"]; m["words"] = m["words"] + c["words"]
             if not m["key"] and c["key"]:
                 m["key"], m["key_t"] = c["key"], c["key_t"]
@@ -230,13 +238,13 @@ def text_box(lines, size, outline, mode) -> tuple[float, float]:
     from PIL import ImageFont
     key = size
     if key not in _FONT_CACHE:
-        f = ImageFont.truetype(str(lib.FONTS / "Barlow-ExtraBold.ttf"), 100)
+        f = ImageFont.truetype(str(lib.FONTS / FONT_FILE), 100)
         asc, desc = f.getmetrics()
-        _FONT_CACHE[key] = ImageFont.truetype(str(lib.FONTS / "Barlow-ExtraBold.ttf"), max(8, int(round(size * 100 / (asc + desc)))))
+        _FONT_CACHE[key] = ImageFont.truetype(str(lib.FONTS / FONT_FILE), max(8, int(round(size * 100 / (asc + desc)))))
     f = _FONT_CACHE[key]
     w = max(f.getlength(l) for l in lines)
     h = size * len(lines)
-    return 0.92 * w + 2 * outline + 8, h + 2 * outline + 6
+    return w + 2 * outline + 8, h + 2 * outline + 6
 
 
 class FaceTrack:
@@ -300,10 +308,13 @@ def place_all(cards, track: FaceTrack, mode: str, extra_avoid=lambda a, b: []):
     for c in cards:
         faces = track.during(c["start"], c["end"])
         placed = None
+        # round 4: one fixed size (a card that shrinks to fit looks generated); only if NO face-free spot exists at full
+        # size does it fall back to smaller. Long: the TOP edge is fixed (st['top']) so 1- and 2-line cards share a line.
         for k in (1.0, 0.88, 0.76, 0.66):
             size = int(st["size"] * k)
             w, h = text_box(c["lines"], size, st["outline"], mode)
-            pos = place_box(w, h, faces, st["safe"], st["pref_y"], avoid=extra_avoid(c["start"], c["end"]))
+            py = st["top"] + h / 2 if st.get("top") else st["pref_y"]
+            pos = place_box(w, h, faces, st["safe"], py, avoid=extra_avoid(c["start"], c["end"]), step=2)
             if pos:
                 placed = (pos[0], pos[1], size, w, h)
                 break
@@ -331,11 +342,19 @@ def ass_header(mode):
         "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
         "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-        f"Style: Cap,Barlow ExtraBold,{st['size']},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,0,0,1,"
-        f"{st['outline']},{st['shadow']},5,0,0,0,1",
-        f"Style: Tag,Barlow ExtraBold,{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1,0,3,10,0,5,0,0,0,1",
-        "Style: Card,Archivo Black,60,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,0,0,0,0,100,100,0,0,3,26,0,5,0,0,0,1",
-        "Style: Top,Barlow ExtraBold,62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,0,0,0,1",
+        # Cap: white, no highlight. Short = dark box behind the line (BorderStyle 3, Outline = box padding); long = plain
+        # text with a hairline dark edge + soft shadow in the black band.
+        (f"Style: Cap,{FONT_NAME},{st['size']},&H00FFFFFF,&H00FFFFFF,&H2A000000,&H00000000,0,0,0,0,100,100,0.5,0,3,"
+         f"{st['outline']},0,5,0,0,0,1") if st.get("box") else
+        (f"Style: Cap,{FONT_NAME},{st['size']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0.5,0,1,"
+         f"{st['outline']},{st['shadow']},5,0,0,0,1"),
+        f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1.5,0,3,10,0,5,0,0,0,1",
+        "Style: Card,Fira Sans Extra Condensed,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,-1,0,0,0,100,100,0.5,0,3,26,0,5,0,0,0,1",
+        "Style: Box,Arial,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
+        f"Style: Top,{FONT_NAME},62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,0,0,0,1",
+        # context lower-third (long, round 4): small, left-aligned, no box; a thin accent bar is drawn as a separate event
+        f"Style: Lower,{FONT_NAME},{46 if mode == 'long' else 46},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,1.5,1,4,0,0,0,1",
+        f"Style: LowerSub,Fira Sans Extra Condensed Medium,{34 if mode == 'long' else 38},&H00D8D8D8,&H00D8D8D8,&H00000000,&H90000000,0,0,0,0,100,100,0.5,0,1,1.5,1,4,0,0,0,1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"])
 
 
@@ -343,7 +362,7 @@ def card_text(c):
     out = []
     done = False
     for ln in c["lines"]:
-        if c.get("key") and not done:
+        if c.get("key") and not done and STYLE.get(c.get("_mode", ""), {}).get("highlight", False):
             m = re.search(r"\b" + re.escape(c["key"]) + r"\b", ln, re.I)
             if m:
                 if c.get("key_t"):
@@ -365,6 +384,7 @@ def ass_events(cards, extras):
         ev.append(f"Dialogue: 1,{ts(c['start'])},{ts(c['end'])},Cap,,0,0,0,,{{\\an5\\pos({c['cx']:.0f},{c['cy']:.0f})"
                   f"\\fs{c['size']}}}{card_text(c)}")
     for e in extras:
+        an = e.get("an", 5)   # libass uses the FIRST \\an in a line, so the alignment must come from here, not from tags
         ev.append(f"Dialogue: {e.get('layer', 2)},{ts(e['start'])},{ts(e['end'])},{e['style']},,0,0,0,,"
-                  f"{{\\an5\\pos({e['cx']:.0f},{e['cy']:.0f}){e.get('tags', '')}}}{e['text']}")
+                  f"{{\\an{an}\\pos({e['cx']:.0f},{e['cy']:.0f}){e.get('tags', '')}}}{e['text']}")
     return ev

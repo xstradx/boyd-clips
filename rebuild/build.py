@@ -14,8 +14,14 @@ W_OF = {"short": (1080, 1920), "long": (1920, 1080)}
 def seg_words(words, a, b, o, k):
     out = []
     for w in words:
-        if w["start"] >= a - 0.05 and w["end"] <= b + 0.12:
-            out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk"), "sent_end": w.get("sent_end", False)})
+        if w["start"] < a - 0.05 and w["end"] > a + 0.08 and w["end"] <= b + 0.12:
+            # an ASR word whose START is smeared back over a gated silence (Zoom noise gate: "you" 8.94-10.54, really
+            # ~10.5) still belongs to the piece that starts inside it; forced alignment sets its real time afterwards
+            out.append({"start": o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk"),
+                        "sent_end": w.get("sent_end", False), "punct": w.get("punct")})
+        elif w["start"] >= a - 0.05 and w["end"] <= b + 0.12:
+            out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk"), "sent_end": w.get("sent_end", False),
+                        "punct": w.get("punct")})
     return out
 
 
@@ -51,7 +57,9 @@ def snap_segments(segs, words, max_move=3.0):
         j = next((k for k in range(len(ws) - 1, -1, -1) if ws[k]["start"] < b - 0.02), None)
         if i is None or j is None or j < i:
             out.append(s); continue
-        if ws[i]["start"] < a + 0.02 and not starts_phrase(i):      # starts inside a word / phrase: back up to the phrase start
+        if s.get("start_exact"):     # the plan measured this start on the audio itself (round 4 hearing start): keep it
+            pass
+        elif ws[i]["start"] < a + 0.02 and not starts_phrase(i):      # starts inside a word / phrase: back up to the phrase start
             k = i
             while k > 0 and not starts_phrase(k):
                 k -= 1
@@ -384,6 +392,38 @@ def speaker_timeline(cap_words, lays, pieces, roles):
     return [{"t0": round(a, 1), "t1": round(b, 1), "talking": names.get(l, l), "room_panel_shows": shown((a + b) / 2)} for l, a, b in runs]
 
 
+def context_strap(P) -> tuple[str, str]:
+    """Two short lines of context for the long-form lower-third: plan long.context {main, sub} if given, else built from the
+    fact-checked case card rows (DEAL / CHARGE)."""
+    c = (P.get("long") or {}).get("context") or {}
+    if c.get("main"):
+        return c["main"], c.get("sub", "")
+    rows = {r.get("label", "").upper(): r.get("value", "") for r in (P.get("long") or {}).get("case_card", {}).get("rows", [])}
+    main = rows.get("CHARGE", "")
+    sub = " \u00b7 ".join(x for x in [("Offer: " + rows["DEAL"]) if rows.get("DEAL") else "", "Judge Stephanie Boyd"] if x)
+    return main, sub
+
+
+def context_extras(P, t0, dur=4.5) -> list[dict]:
+    """Silent lower-third over the live hearing (round 4): a thin red bar + two lines, bottom-left of the band under the
+    panels (y 960-1050, below the caption line, never on a face), soft 0.2 s fade. Replaces the TTS narration + case card."""
+    main, sub = context_strap(P)
+    if not main:
+        return []
+    a, b = t0 + 0.3, t0 + 0.3 + dur
+    x = 110
+    fad = "\\fad(200,250)"
+    ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 988, "text": main, "tags": fad, "an": 4,
+            "box": (90, 960, 1300, 1052), "layer": 4},
+           {"start": a, "end": b, "style": "Box", "cx": 90, "cy": 960, "layer": 4, "box": (90, 960, 1300, 1052),
+            "drawing": True, "an": 7,
+            "text": "{\\p1}m 0 0 l 6 0 l 6 92 l 0 92{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
+    if sub:
+        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1032, "text": sub, "tags": fad, "an": 4,
+                    "box": (90, 960, 1300, 1052), "layer": 4})
+    return ext
+
+
 def build_format(mode, src, words, P, work: Path, scene_label: str):
     work.mkdir(parents=True, exist_ok=True)
     W, H = W_OF[mode]
@@ -418,37 +458,11 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         cap_words += seg_words(words, hk["start"], hk["end"], 0, 0)
         ranges.append((0, 0.0, d))
         parts.append(hclips[0]); info["pieces"].append({"what": "cold open", "at": 0, "dur": round(d, 2)}); t = d
-        lastf = graphics.still(hclips[0], max(0, d - 0.05), work / "hook_last.png")
-        sd = graphics.sting_clip(lastf, work / "sting.mkv")
-        parts.append(work / "sting.mkv"); info["pieces"].append({"what": "sting", "at": round(t, 2), "dur": sd}); t += sd
-        # narration + case card over a blurred real frame
-        nar = P["long"].get("narration", "").strip()
-        if nar:
-            vw = graphics.tts(nar, work / "narration.mp3", rate="+8%")
-            tight = graphics.tighten_voice(work / "narration.mp3", work / "narration_t.mp3")
-            if lib.probe(tight)["duration"] > 3.4:      # the case card is on screen 3-4 s (Nathan, Dec 8): speak faster, never longer
-                vw = graphics.tts(nar, work / "narration.mp3", rate="+28%")
-                tight = graphics.tighten_voice(work / "narration.mp3", work / "narration_t.mp3")
-            vdur = lib.probe(tight)["duration"]
-            if vw and vw[-1]["end"] > 0:       # rough word times inside the tightened audio; forced alignment sets the real ones
-                f = vdur / vw[-1]["end"]
-                vw = [{**w, "start": w["start"] * f, "end": w["end"] * f} for w in vw]
-            # lower-third case card over the LIVE picture (Nathan/reviewer Dec 8: the full-frame blurred card hid both faces).
-            # The picture continues the cold open (same shot, from where the hook stopped), muted; the narration is the audio.
-            graphics.case_card_lower_png(P["long"].get("case_card", {}).get("rows", []), work / "case_card.png")
-            live = work / "narration_live.mkv"
-            try:
-                hk_end = float(hk["end"])
-                compose.render_shot(src, hk_end, hk_end + 6.0, hlays[0], live)
-            except Exception as e:  # noqa: BLE001
-                lib.log(f"live narration picture failed ({e}); using the cold open itself")
-                live = hclips[0]
-            nd, lead = graphics.narration_clip_live(live, work / "case_card.png", tight, work / "narration.mkv")
-            info["narration_captions_dropped"] = True
-            # no narration captions: the lower-third case card sits in the caption band and carries the same facts
-            parts.append(work / "narration.mkv"); info["pieces"].append({"what": "narration + case card", "at": round(t, 2), "dur": nd})
-            ranges.append(("n", t, t + nd))
-            t += nd
+        # Round 4 (Nathan, Dec 8 evening: "Kinda boring beginning sounds like ai"): NO sting, NO TTS narration, NO case card
+        # before or after the hook. The cold open (the strongest real line) cuts straight into the hearing; the context
+        # arrives as a small silent lower-third over the live hearing (context_extras below). plan 'narration' is ignored.
+        if (P["long"].get("narration") or "").strip():
+            info["narration_dropped"] = "round 4: no synthesized voice in the opening"
         hearing_t0 = t
         # 1.3 s: the dead-air gate fails at 1.5 s of true quiet, and ASR gaps under-measure silence (Dec 8 v11: 3 dead-air hits)
         segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.3, src, min_piece=0.9)
@@ -474,17 +488,21 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     track = captions.FaceTrack(clean)
     cards = captions.chunk(cap_words, mode, P.get("keywords") or [])
     extras = []
-    roles_at = (0.0, 2.8) if mode == "short" else (hearing_t0, hearing_t0 + 3.5)
+    # long: the context lower-third owns the first ~4.5 s of the hearing; the name tags follow it (no 3 labels at once)
+    roles_at = (0.0, 2.8) if mode == "short" else (hearing_t0 + 4.9, hearing_t0 + 8.1)
     # Short: the room tags say who is in trouble right away; the judge's tag follows, so 0:00 isn't cluttered
     tags = role_extras(lays, P.get("roles") or {}, mode, roles_at[0], roles_at[1], track,
                        judge_win=(3.0, 5.6) if mode == "short" else None, roles_shot_t0=roles_at[0])
     extras += tags
+    if mode == "long":
+        extras += context_extras(P, hearing_t0)
     for jt, gap in jumps:
         e = later_tag(jt, gap, mode, track)
         if e:
             extras.append(e)
     st = captions.STYLE[mode]
-    setup = (P.get("short", {}).get("setup_line") or "").strip() if mode == "short" else ""
+    # round 4: no templated text over the Short's cold open (the hook line speaks for itself); setup_line is ignored
+    setup = ""
     if setup:
         lines_ = [setup] if len(setup) <= 22 else [setup[:setup.rfind(" ", 0, len(setup) // 2 + 6)], setup[setup.rfind(" ", 0, len(setup) // 2 + 6) + 1:]]
         w, h = captions.text_box(lines_, 62, 6, mode)

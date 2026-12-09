@@ -45,6 +45,9 @@ def mark_sentence_ends(words: list[dict], src: Path, cache_dir: Path) -> int:
     for a0, m0, size in sm.get_matching_blocks():
         for k in range(size):
             a, m = words[a0 + k], pw[m0 + k]
+            pm = re.search(r"([,.?!])[\"')\]]*$", m["word"])
+            if pm and abs(a["start"] - m["start"]) < 3.0:
+                a["punct"] = pm.group(1)       # round 4: shown on the caption (normal subtitle punctuation)
             if re.search(r"[.?!][\"')\]]*$", m["word"]) and abs(a["start"] - m["start"]) < 3.0:
                 if not a.get("sent_end"):
                     a["sent_end"] = True
@@ -62,6 +65,8 @@ def mark_sentence_ends(words: list[dict], src: Path, cache_dir: Path) -> int:
         if nx["start"] - w["end"] <= 0.06 and after >= 0.3:
             w["sent_end"] = False
             nx["sent_end"] = True
+            if w.get("punct") in (".", "?", "!"):
+                nx["punct"] = w.pop("punct")
             moved += 1
     lib.log(f"sentence ends: {n} marked on {len(words)} words ({moved} moved to the next word)")
     return n

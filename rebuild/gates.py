@@ -246,7 +246,7 @@ def check(info: dict, P: dict, work: Path, vid: str, scene_src_s: tuple) -> dict
     if info.get("caption_flags"):
         B.append(f"{len(info['caption_flags'])} caption cards had no face-free spot")
     # text rules
-    texts = [" ".join(c["lines"]) for c in info["cards"]] + [e["text"] for e in info["extras"]]
+    texts = [" ".join(c["lines"]) for c in info["cards"]] + [e["text"] for e in info["extras"] if not e.get("drawing")]
     alltext = " ".join(texts)
     for tx in texts:   # per element and per token: a censored word ("f***") is fine, a raw one anywhere is not
         raw = " ".join(t for t in re.split(r"\s+", tx) if "*" not in t)

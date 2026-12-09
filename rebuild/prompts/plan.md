@@ -38,7 +38,7 @@ Decide, and answer with ONE JSON object only (no prose before or after), exactly
         // stretches of the exchange (whole back-and-forth) plus the ending. Never a montage of 1-3 s snippets. A segment starts
         // at the first word of a sentence and ends at the last word of a sentence (never mid-phrase).
         // The outcome / sentence MAY be shown or said anywhere in the Short, including the opening (Nathan, Dec 8: spoilers are fine).
-   "setup_line": "",                      // <= 9 words shown at the top for the first 3 s ONLY if the hook does not explain itself; else ""
+   "setup_line": "",                      // ALWAYS "" (round 4: no templated text over the cold open; the build ignores it)
    "title": "..."                         // names the person by role, the act and the twist. No names, no cause numbers.
  }},
  "long": {{
@@ -48,7 +48,8 @@ Decide, and answer with ONE JSON object only (no prose before or after), exactly
         // total (the two or three sentences that tell a stranger what she did); cut the rest and every repeat. Never let the
         // last third be paperwork: the Long ends on the clash and the sentence, not on a recap. Usually 3-6 minutes.
         // Start right where the drama starts.
-   "narration": "...",                    // AT MOST 12 WORDS (it must be spoken in 3-4 s), said once after the cold open. Dry, plain,
+   "context": {{"main": "...", "sub": "..."}},  // round 4: silent lower-third over the hearing start: main <= 8 words, sub <= 12 words, facts from case_card quotes, no names
+   "narration": "",                       // round 4: leave "" (no synthesized voice; the build ignores it). Old rule kept below for reference:                    // AT MOST 12 WORDS (it must be spoken in 3-4 s), said once after the cold open. Dry, plain,
                                           // no hype words. Who + the charge or the stakes. ONLY facts said in the transcript. No names.
    "narration_support": [{{"claim": "...", "quote": "exact transcript words", "near": 0.0}}],
    "case_card": {{"rows": [{{"label": "CHARGE", "value": "...", "quote": "exact transcript words", "near": 0.0}}]}},  // EXACTLY 2 short rows (shown ~3-4 s)
