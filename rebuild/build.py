@@ -527,15 +527,20 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         if mode == "long":
             # round 4: the outcome card sits at the BOTTOM of the black band (y 940-1060), under the caption line, so the
             # sentence caption keeps its fixed spot (v24: the card took the band and pushed the caption up onto the picture)
-            ch = 120
-            cw = max(len(main) * 34, len(sub) * 18) + 80
-            pos = (960, 1000)
+            # v27: even pinned low, 2-line sentence captions still got pushed onto the picture. Now the card only comes up
+            # once the last caption is gone (the hold on the outcome), centred in the empty band, big enough to read.
+            last = max((c["end"] for c in cards), default=0.0)
+            if total - (last + 0.05) >= 1.2:
+                o0 = max(o0, last + 0.05)
+            ch = 150
+            cw = max(len(main) * 44, len(sub) * 21) + 80
+            pos = (960, 905)
         for _ in range(2 if pos is None else 0):
             pos = captions.place_box(cw, ch, track.during(o0, total), st["safe"], st["pref_y"] + (260 if mode == "short" else -380))
             if pos:
                 break
         if pos:
-            txt = (f"{{\\bord14\\fs54}}{main}" + (f"\\N{{\\fs32}}{sub}" if sub else "")) if mode == "long" else \
+            txt = (f"{{\\bord16\\fs84}}{main}" + (f"\\N{{\\fs40}}{sub}" if sub else "")) if mode == "long" else \
                 main + (f"\\N{{\\fs38}}{sub}" if sub else "")
             extras.append({"start": o0, "end": total, "style": "Card", "cx": pos[0], "cy": pos[1], "text": txt, "layer": 3,
                            "box": (pos[0] - cw / 2, pos[1] - ch / 2, pos[0] + cw / 2, pos[1] + ch / 2)})
