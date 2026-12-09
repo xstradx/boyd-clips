@@ -15,9 +15,11 @@ MAX_SCALE = 2.5
 
 # output geometry. Panels TOUCH edge to edge (no divider, no blurred filler inside a panel); the only soft band is the
 # bottom strip of the Short, under the Shorts buttons.
-SHORT = {"W": 1080, "H": 1920, "top": (0, 0, 1080, 820), "bot": (0, 820, 1080, 820), "band": (0, 1640, 1080, 280)}
-LONG = {"W": 1920, "H": 1080, "topband": (0, 0, 1920, 90), "left": (0, 90, 960, 660), "right": (960, 90, 960, 660),
-        "band": (0, 750, 1920, 330)}
+# Round 8 (SHORTS_PLAYBOOK.md, craft.py): faces big, frame filled. Short: judge panel 0-900, room panel 900-1920, NO dead
+# band (the old 280 px blurred strip under the room panel is gone). Long: both panels fill everything above the caption
+# band (0-780), captions in the black band 780-1080 (old look, old bottom spot).
+SHORT = {"W": 1080, "H": 1920, "top": (0, 0, 1080, 900), "bot": (0, 900, 1080, 1020)}
+LONG = {"W": 1920, "H": 1080, "left": (0, 0, 960, 780), "right": (960, 0, 960, 780), "band": (0, 780, 1920, 300)}
 ROOM_ZOOM = 2.6        # the person speaking in the room panel (Short and long-form)
 JUDGE_ZOOM = {"short": 2.5, "long": 2.0}
 PAN_DUR = 0.55         # seconds a pan takes (smoothstep, no snapping)
@@ -234,7 +236,7 @@ def _panel_chain(inp: str, p: dict, tag: str) -> str:
     tx, ty, tw, th = p["tile"]
     S = p["S"]
     sw, sh = int(round(tw * S / 2)) * 2, int(round(th * S / 2)) * 2
-    return (f"[{inp}]crop={tw}:{th}:{tx}:{ty},scale={sw}:{sh}:flags=lanczos,{HL},eq=contrast=1.03:saturation=1.05,"
+    return (f"[{inp}]crop={tw}:{th}:{tx}:{ty},scale={sw}:{sh}:flags=lanczos,unsharp=5:5:{0.5 if S >= 2.4 else 0.0}:5:5:0,{HL},eq=contrast=1.03:saturation=1.05,"
             f"crop={p['ow']}:{p['oh']}:x='{_expr(p, 1)}':y='{_expr(p, 2)}':exact=1,setsar=1[{tag}]")
 
 
@@ -266,17 +268,21 @@ def render_shot(src: Path, a: float, b: float, lay: dict, out: Path, afade=0.04,
     d = round((b - a) * 30) / 30
     if lay["mode"] == "short":
         g = SHORT
-        fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["top"], "top") + ";" + _panel_chain("v2", lay["bot"], "bot0") + ";"
-              "[bot0]split[bot][bb];"
-              f"[bb]crop={g['W']}:{g['band'][3]}:0:{g['bot'][3] - g['band'][3]},boxblur=24:3,eq=brightness=-0.28:saturation=0.55[band];"
-              "[top][bot][band]vstack=3,fps=30,format=yuv420p[vo]")
+        if "band" in g:
+            fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["top"], "top") + ";" + _panel_chain("v2", lay["bot"], "bot0") + ";"
+                  "[bot0]split[bot][bb];"
+                  f"[bb]crop={g['W']}:{g['band'][3]}:0:{g['bot'][3] - g['band'][3]},boxblur=24:3,eq=brightness=-0.28:saturation=0.55[band];"
+                  "[top][bot][band]vstack=3,fps=30,format=yuv420p[vo]")
+        else:
+            fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["top"], "top") + ";" + _panel_chain("v2", lay["bot"], "bot") + ";"
+                  "[top][bot]vstack=2,fps=30,format=yuv420p[vo]")
     else:
         g = LONG
         fc = ("[0:v]split[v1][v2];" + _panel_chain("v1", lay["left"], "lt") + ";" + _panel_chain("v2", lay["right"], "rt") + ";"
               "[lt][rt]hstack=2[tiles];"
-              f"color=c=0x0b0b0d:s={g['W']}x{g['topband'][3]}:r={lib.FPS}[tb];"
               f"color=c=0x0b0b0d:s={g['W']}x{g['band'][3]}:r={lib.FPS}[band];"
-              "[tb][tiles][band]vstack=3,fps=30,format=yuv420p[vo]")
+              + (f"color=c=0x0b0b0d:s={g['W']}x{g['topband'][3]}:r={lib.FPS}[tb];[tb][tiles][band]vstack=3,fps=30,format=yuv420p[vo]"
+                 if "topband" in g else "[tiles][band]vstack=2,fps=30,format=yuv420p[vo]"))
     if tail_out:
         ad, vd = tail_out
         fc = fc.replace("format=yuv420p[vo]", f"format=yuv420p,fade=t=out:st={max(0, d - vd):.3f}:d={vd}[vo]")

@@ -9,7 +9,7 @@ opening line not landing in the first 3 s.
 from __future__ import annotations
 import difflib, json, re, subprocess
 from pathlib import Path
-import lib, plan as planmod
+import lib, compose, plan as planmod
 import captions as captions_mod
 
 STEP = 0.25
@@ -171,7 +171,7 @@ def motion_check(info: dict, final: Path, gdir: Path) -> dict:
         fr.append(np.frombuffer(b, np.uint8).astype(np.float32).reshape(h, w))
     p.wait()
     d = np.array([np.abs(fr[i + 1] - fr[i]).mean() for i in range(len(fr) - 1)])
-    cut_t = [pc["at"] for pc in info["pieces"]]
+    cut_t = [pc["at"] for pc in info["pieces"]] + list(info.get("picture_cuts") or [])   # round 8: J-cut picture cuts
     planned = set()
     for ct in cut_t:
         k = int(round(ct * 30))
@@ -199,7 +199,7 @@ def motion_check(info: dict, final: Path, gdir: Path) -> dict:
             continue
         g = img.mean(axis=2)
         if W < H:
-            seam = 820
+            seam = compose.SHORT["top"][3]
             rows = [(r, g[r].mean(), g[r].std()) for r in range(seam - 6, seam + 6)]
             run = best = 0
             for r, m, sd in rows:
@@ -207,7 +207,8 @@ def motion_check(info: dict, final: Path, gdir: Path) -> dict:
                 best = max(best, run)
         else:
             seam = 960
-            cols = [(c, g[90:750, c].mean(), g[90:750, c].std()) for c in range(seam - 6, seam + 6)]
+            y0, y1 = compose.LONG["left"][1], compose.LONG["left"][1] + compose.LONG["left"][3]
+            cols = [(c, g[y0:y1, c].mean(), g[y0:y1, c].std()) for c in range(seam - 6, seam + 6)]
             run = best = 0
             for c, m, sd in cols:
                 run = run + 1 if (m < 22 and sd < 10) else 0
@@ -345,8 +346,9 @@ def check(info: dict, P: dict, work: Path, vid: str, scene_src_s: tuple) -> dict
             B.append(f"{mo['vfr_frames']} frames are not on the 30 fps grid (variable frame rate)")
         if mo.get("unplanned_jumps"):
             Wn.append(f"{len(mo['unplanned_jumps'])} unplanned picture jump(s), first at {mo['unplanned_jumps'][0]['t']} s")
-        if mode == "short" and mo.get("cuts_per_10s", 0) > 2.2:
-            Wn.append(f"{mo['cuts_per_10s']} hard cuts per 10 s (target <= 2.2)")
+        # round 8: playbook hit range is 0.2-3.4 hard cuts / 10 s (p25-p75); above p75 starts to feel like a montage
+        if mode == "short" and mo.get("cuts_per_10s", 0) > 3.4:
+            Wn.append(f"{mo['cuts_per_10s']} hard cuts per 10 s (target <= 3.4, playbook p75)")
         if mo.get("panel_gap_px"):
             B.append(f"{mo['panel_gap_px']} px dark gap between the panels")
     except Exception as e:  # noqa: BLE001
@@ -365,8 +367,10 @@ def check(info: dict, P: dict, work: Path, vid: str, scene_src_s: tuple) -> dict
         lays = info.get("layouts") or []
         zooms = [max((l.get("top") or l.get("left"))["scale"], (l.get("bot") or l.get("right"))["scale"]) for l in lays]
         C["max_zoom"] = max(zooms) if zooms else None
-        if zooms and max(zooms) > 3.3:
-            Wn.append(f"zoom {max(zooms):.2f}x on some shot (target <= 3.3x)")
+        # round 8: faces must be big (playbook R4) so the Short room panel punches in to 4.8x on a 720p source;
+        # 4.8x was checked by eye (lanczos + light unsharp). Warn only past that.
+        if zooms and max(zooms) > 5.0:
+            Wn.append(f"zoom {max(zooms):.2f}x on some shot (target <= 5.0x; 720p source gets soft)")
         js = [s for s in (info.get("judge_sface") or []) if s is not None]
         if js and min(js) < 0.35:
             Wn.append(f"judge panel identity weak on a shot (SFace {min(js):.2f})")

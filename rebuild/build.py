@@ -6,7 +6,7 @@
 from __future__ import annotations
 import argparse, json, shutil, time
 from pathlib import Path
-import lib, compose, captions, graphics, thumbplan, plan as planmod
+import lib, compose, captions, graphics, thumbplan, craft, plan as planmod
 
 W_OF = {"short": (1080, 1920), "long": (1920, 1080)}
 
@@ -14,12 +14,12 @@ W_OF = {"short": (1080, 1920), "long": (1920, 1080)}
 def seg_words(words, a, b, o, k):
     out = []
     for w in words:
-        if w["start"] < a - 0.05 and w["end"] > a + 0.08 and w["end"] <= b + 0.12:
+        if w["start"] < a - 0.05 and w["end"] > a + 0.05 and w["end"] <= b + 0.12:
             # an ASR word whose START is smeared back over a gated silence (Zoom noise gate: "you" 8.94-10.54, really
             # ~10.5) still belongs to the piece that starts inside it; forced alignment sets its real time afterwards
             out.append({"start": o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk"),
                         "sent_end": w.get("sent_end", False), "punct": w.get("punct")})
-        elif w["start"] >= a - 0.05 and w["end"] <= b + 0.12:
+        elif w["start"] >= a - 0.05 and w["end"] <= b + 0.12 and w["start"] < b - 0.06:
             out.append({"start": w["start"] - a + o, "end": min(w["end"], b) - a + o, "word": w["word"], "seg": k, "spk": w.get("spk"), "sent_end": w.get("sent_end", False),
                         "punct": w.get("punct")})
     return out
@@ -72,7 +72,9 @@ def snap_segments(segs, words, max_move=3.0):
             if ws[i]["start"] - ws[k]["start"] <= max_move:
                 a = min(a, ws[k]["start"] - 0.12)
         e_ok = lambda k: k + 1 >= len(ws) or starts_phrase(k + 1)
-        if not e_ok(j):
+        if s.get("end_exact"):       # round 8: the plan measured this end (the next word must NOT be heard)
+            pass
+        elif not e_ok(j):
             k = j
             while k + 1 < len(ws) and not e_ok(k):
                 k += 1
@@ -134,8 +136,13 @@ def tighten(segs, words, max_gap, src=None, min_piece=1.0):
             kept[lo:hi + 1] = [(kept[lo][0], kept[hi][1])]
         if len(kept) <= 1 and not merged:
             out.append({**s, "orig": oi}); continue
-        for x, y in kept:
-            out.append({**s, "start": round(x, 3), "end": round(y, 3), "orig": oi})
+        for i_, (x, y) in enumerate(kept):
+            q = {**s, "start": round(x, 3), "end": round(y, 3), "orig": oi}
+            if i_ > 0:                      # round 8: a tighten cut is a real join (sound crossfade + J), not a split
+                q.pop("cont", None); q["start_exact"] = False
+            if i_ < len(kept) - 1:
+                q["end_exact"] = False
+            out.append(q)
     return out
 
 
@@ -355,6 +362,10 @@ def snap_quiet(segs, words, src, reach=0.2):
         next_start = words[i1 + 1]["start"] if i1 + 1 < len(words) else ws[-1]["end"] + 1.0
         a = quietest(max(prev_end - 0.02, ws[0]["start"] - reach, s["start"] - reach), ws[0]["start"] + 0.03) or s["start"]
         b = quietest(ws[-1]["end"] - 0.03, min(next_start + 0.03, ws[-1]["end"] + reach, s["end"] + reach)) or s["end"]
+        if s.get("start_exact"):     # round 8: the plan measured this cut on the audio envelope (ASR word edges smear)
+            a = s["start"]
+        if s.get("end_exact"):
+            b = s["end"]
         out.append({**s, "start": round(a, 3), "end": round(b, 3)} if b - a >= 0.3 else s)
     return out
 
@@ -580,68 +591,76 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     ranges = []   # (seg key, output t0, t1): where each group of caption words sits in the final audio
     jumps = []   # (output time, seconds skipped in the source) where the edit leaps ahead
     info = {"mode": mode, "pieces": []}
+    # ROUND 8 (craft.py, SHORTS_PLAYBOOK.md) - the nightly default for both formats: big faces, a framing change at every
+    # clean cut, pieces never static for more than ~6-7.5 s, reaction punch-ins, J-cuts, crossfaded sound + room tone.
     if mode == "short":
-        segs = tighten(snap_segments(P["short"]["segments"], words), words, 1.4, src, min_piece=1.5)   # round 7: global 1.0 put a jump mid-"Court will find you guilty"; the car line gets max_gap 1.0 in the plan instead
-        clips, lays, shots = render_segments(src, segs, "short", work, "s", P.get("roles"), words, judge_x=short_judge_x(src, segs, P.get("roles")))
-        for k, (s, c) in enumerate(zip(segs, clips)):
-            d = compose.duration(c)
-            cap_words += seg_words(words, s["start"], s["end"], t, k)
-            ranges.append((k, t, t + d))
-            if k and s["orig"] != segs[k - 1]["orig"] and s["start"] - segs[k - 1]["end"] > 60:
-                jumps.append((t, s["start"] - segs[k - 1]["end"]))
-            info["pieces"].append({"what": f"scene {s['start']:.1f}-{s['end']:.1f}", "at": round(t, 2), "dur": round(d, 2)})
-            parts.append(c); t += d
-        hearing_t0 = 0.0
-    else:
-        hk = P["hook"]
-        # round 7: cuts on the quietest point, one fixed framing for the whole video (no per-cut reframing, no pans)
-        hk = snap_quiet([hk], words, src)[0]
-        segs = tighten(snap_segments(P["long"]["segments"], words), words, 1.3, src, min_piece=1.2)
+        segs = tighten(snap_segments(P["short"]["segments"], words), words, 1.4, src, min_piece=1.5)
         segs = snap_quiet(segs, words, src)
-        fixed = long_lock(src, [hk] + segs, P.get("roles"))
-        info["framing"] = {str(k): v for k, v in fixed.items()}
-        hclips, hlays, _ = render_segments(src, [hk], "long", work, "hook", P.get("roles"), words, fixed=fixed)
-        d = compose.duration(hclips[0])
-        cap_words += seg_words(words, hk["start"], hk["end"], 0, 0)
-        ranges.append((0, 0.0, d))
-        parts.append(hclips[0]); info["pieces"].append({"what": "cold open", "at": 0, "dur": round(d, 2)}); t = d
-        # Round 4 (Nathan, Dec 8 evening: "Kinda boring beginning sounds like ai"): NO sting, NO TTS narration, NO case card
-        # before or after the hook. The cold open (the strongest real line) cuts straight into the hearing; the context
-        # arrives as a small silent lower-third over the live hearing (context_extras below). plan 'narration' is ignored.
+        segs = craft.split_long(segs, words, "short", src)
+        lays, shots = craft.plan_frames(src, segs, "short", words, P.get("roles"), P["short"].get("react") or [])
+        clips, ds, pcuts = craft.render_pieces(src, segs, lays, work, "s")
+        for k, (s, d) in enumerate(zip(segs, ds)):
+            cap_words += seg_words(words, s["start"], s["start"] + d, t, k)
+            ranges.append((k, t, t + d))
+            if k and not s.get("cont") and s["start"] - segs[k - 1]["end"] > 60:
+                jumps.append((t + craft.J, s["start"] - segs[k - 1]["end"]))
+            info["pieces"].append({"what": f"scene {s['start']:.1f}-{s['end']:.1f}", "at": round(t, 2), "dur": round(d, 3),
+                                   "craft": lays[k]["craft"]})
+            t += d
+        parts = list(clips)
+        hearing_t0 = 0.0
+        hlays, body_lays, n_co = lays[:1], lays, 0
+    else:
+        # cold open (round 8): the judge's line + what she did (the car), both straight from the hearing, before the hearing
+        co = P["long"].get("cold_open") or [P["hook"]]
+        co = tighten([dict(c) for c in co], words, 1.3, src, min_piece=1.0)
+        co = snap_quiet(co, words, src)
+        body = tighten(snap_segments(P["long"]["segments"], words), words, 1.3, src, min_piece=1.2)
+        body = snap_quiet(body, words, src)
+        co = craft.split_long(co, words, "long", src)
+        body = craft.split_long(body, words, "long", src)
+        n_co = len(co)
+        segs = co + body
         if (P["long"].get("narration") or "").strip():
             info["narration_dropped"] = "round 4: no synthesized voice in the opening"
-        hearing_t0 = t
-        # 1.3 s: the dead-air gate fails at 1.5 s of true quiet, and ASR gaps under-measure silence (Dec 8 v11: 3 dead-air hits)
-        clips, lays, shots = render_segments(src, segs, "long", work, "l", P.get("roles"), words, fixed=fixed)
-        for k, (s, c) in enumerate(zip(segs, clips)):
-            d = compose.duration(c)
-            cap_words += seg_words(words, s["start"], s["end"], t, k + 1)
-            ranges.append((k + 1, t, t + d))
-            if k and s["orig"] != segs[k - 1]["orig"] and s["start"] - segs[k - 1]["end"] > 60:
-                jumps.append((t, s["start"] - segs[k - 1]["end"]))
-            info["pieces"].append({"what": f"hearing {s['start']:.1f}-{s['end']:.1f}", "at": round(t, 2), "dur": round(d, 2)})
-            parts.append(c); t += d
+        lays, shots = craft.plan_frames(src, segs, "long", words, P.get("roles"), P["long"].get("react") or [])
+        clips, ds, pcuts = craft.render_pieces(src, segs, lays, work, "l")
+        for k, (s, d) in enumerate(zip(segs, ds)):
+            cap_words += seg_words(words, s["start"], s["start"] + d, t, k)
+            ranges.append((k, t, t + d))
+            if k > n_co and not s.get("cont") and s["start"] - segs[k - 1]["end"] > 60:
+                jumps.append((t + craft.J, s["start"] - segs[k - 1]["end"]))
+            what = "cold open" if k < n_co else f"hearing {s['start']:.1f}-{s['end']:.1f}"
+            info["pieces"].append({"what": what, "at": round(t, 2), "dur": round(d, 3), "craft": lays[k]["craft"]})
+            t += d
+        parts = list(clips)
+        hearing_t0 = round(sum(ds[:n_co]), 3)
+        hlays, body_lays = lays[:n_co], lays[n_co:]
+    info["picture_cuts"] = pcuts
+    # the tail: REAL footage straight on from the last word, same framing. Short: 0.6 s on the faces, only room tone
+    # under it (the judge's next words must not be heard), no fade, no card (playbook R7: stop within ~1 s). Long: 2.8 s,
+    # the sound dips away and the picture fades under the outcome card (round 7 end, kept).
+    ls, ld = segs[-1], ds[-1]
+    tail = work / "tail.mkv"
+    import copy
+    tl = copy.deepcopy(lays[-1])
+    hd_want = 2.8 if mode == "long" else 0.6
+    compose.render_shot(src, ls["start"] + ld, ls["start"] + ld + hd_want, tl, tail, tail_out=(0.6, 0.7) if mode == "long" else None)
+    hd = compose.duration(tail)
+    parts.append(tail); info["pieces"].append({"what": "tail (real footage)", "at": round(t, 2), "dur": round(hd, 2)})
+    gains, prev_g = [], 0.0
+    for s in segs:
+        g_ = prev_g if s.get("cont") else compose.seg_gain(src, s["start"], s["end"])
+        gains.append(g_); prev_g = g_
+    vclean = compose.concat(parts, work / "clean_v.mkv")
+    total_v = compose.duration(vclean)
+    wav = work / "sound.wav"
+    tail_spec = ("real", ls["start"] + ld, hd, 0.6) if mode == "long" else ("tone", hd)
+    info["sound"] = craft.assemble(src, segs, ds, gains, total_v, wav, tail=tail_spec)
     if True:
-        # round 7: no frozen still. The REAL footage keeps running straight on from the last word (same framing, no cut):
-        # her face after "three years in prison", the judge's next words dip away, the card comes up, the picture fades out.
-        ls = segs[-1]
-        tail = work / "tail.mkv"
-        import copy
-        tl = copy.deepcopy(lays[-1])       # the tail starts where the last shot's window ENDED (a pan has settled by then)
-        for pk in ("left", "right", "top", "bot"):
-            if pk in tl and len(tl[pk].get("keys", [])) > 1:
-                tl[pk]["keys"] = [(0.0, tl[pk]["keys"][-1][1], tl[pk]["keys"][-1][2])]
-        compose.render_shot(src, ls["end"], ls["end"] + (2.8 if mode == "long" else 2.0), tl, tail, gain_db=compose.seg_gain(src, ls["start"], ls["end"]),
-                            tail_out=(0.6, 0.7))
-        hd = compose.duration(tail)
-        parts.append(tail); info["pieces"].append({"what": "tail (real footage, sound dips, fade out)", "at": round(t, 2), "dur": round(hd, 2)})
-    else:
-        # a short hold on the last real frame so the outcome card lands
-        last = graphics.still(parts[-1], max(0, compose.duration(parts[-1]) - 0.05), work / "last.png")
-        hd = graphics.hold_clip(last, work / "hold.mkv", d=1.6, W=W, H=H)
-        parts.append(work / "hold.mkv"); info["pieces"].append({"what": "hold on outcome", "at": round(t, 2), "dur": hd})
+        clean = craft.mux(vclean, wav, work / "clean.mkv")
+    lays = body_lays
     t += hd
-    clean = compose.concat(parts, work / "clean.mkv")
     total = compose.duration(clean)
     # caption timing: find every caption word in the FINAL cut's audio (forced alignment), never trust source timestamps
     info["align"] = align_caption_words(clean, ranges, cap_words, work)
@@ -654,9 +673,23 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     # 8-11 s and 'THE DEFENDANT' landed on the lawyer when the room panel followed him (reviewer, Dec 8 v19).
     roles_at = (0.0, 2.8) if mode == "short" else (0.3, 2.9)
     # Short: the room tags say who is in trouble right away; the judge's tag follows, so 0:00 isn't cluttered
-    tags = role_extras(lays if mode == "short" else hlays, P.get("roles") or {}, mode, roles_at[0], roles_at[1], track,
-                       judge_win=(3.0, 5.6) if mode == "short" else None, roles_shot_t0=0.0 if mode == "long" else roles_at[0])
+    # round 8: the Short has no name tags (the one-line hook carries the who/what in 0-1 s; three labels at 0:00 was clutter)
+    tags = [] if mode == "short" else role_extras(hlays, P.get("roles") or {}, mode, roles_at[0], roles_at[1], track,
+                                                  judge_win=None, roles_shot_t0=0.0)
     extras += tags
+    hook_text = ((P.get(mode) or {}).get("hook_text") or "").strip() if mode == "short" else ""
+    if hook_text:
+        # round 8 (playbook R1): one line on screen from the first frame, our own words, the question the clip answers.
+        # Never a name, a cause number or "guilty". Above the judge's head, same type as the captions, no box, no fade-in.
+        hsz = int((P[mode].get("hook_size") or 60))
+        w, h = captions.text_box([hook_text], hsz, 6, mode)
+        hy = float(P[mode].get("hook_y") or 300)
+        h_end = min(float(P[mode].get("hook_until") or 4.0), total - 1)
+        if info.get("picture_cuts"):
+            h_end = min(h_end, info["picture_cuts"][0] - 0.04)   # the punch-in at the first cut lifts the judge's head
+        extras.append({"start": 0.0, "end": h_end, "style": "Top", "cx": 540, "cy": hy, "text": hook_text,
+                       "tags": f"\\fs{hsz}\\fad(0,200)", "layer": 4, "box": (540 - w / 2, hy - h / 2, 540 + w / 2, hy + h / 2)})
+        info["hook_text"] = {"text": hook_text, "y": hy, "until": h_end, "w": round(w), "h": round(h)}
     if mode == "long":
         extras += context_extras(P, hearing_t0)
     for jt, gap in jumps:
@@ -678,7 +711,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         else:
             info.setdefault("flags", []).append("setup line dropped: no face-free spot")
     oc = P.get("outcome_card") or {}
-    if oc.get("main"):
+    if oc.get("main") and mode == "long":      # round 8: no end card on the Short (playbook R7: land and stop)
         o0 = max(hearing_t0, total - hd - 4.5)
         main, sub = oc["main"].upper(), (oc.get("sub") or "").upper()
         cw = max(len(main) * 40, len(sub) * 26) + 80
@@ -697,7 +730,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
             ch = 150
             cw = max(len(main) * 44, len(sub) * 21) + 80
             # round 5: captions sit on the seam in the middle of the picture, so the end card goes back to the bottom band
-            pos = (960, 915)
+            pos = (960, 930)
         for _ in range(2 if pos is None else 0):
             pos = captions.place_box(cw, ch, track.during(o0, total), st["safe"], st["pref_y"] + (260 if mode == "short" else -380))
             if pos:

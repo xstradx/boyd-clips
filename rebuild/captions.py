@@ -21,20 +21,23 @@ FILLER = {"um", "uh", "uh,", "um,", "mm", "hmm"}
 # + soft shadow, NO box/strip behind the words, at most one yellow key word (from the plan's keywords, lit while spoken).
 # Placement (SHORTS ONLY since round 7, [R5]): ON the seam between the judge and the defendant, centred on it (NATHAN_SAID summary 4 [B7, E4, P2]:
 # "Captions go mid-screen on the seam between the two halves, not at the bottom."; [P2] "CAPTIONS LIVE ON THE DIVIDER").
-#   Short (stacked, seam y 820): one steady lane just under the seam (the judge's chin reaches the seam in places).
+#   Short (stacked, seam y 900 since round 8): one FIXED lane just under the seam (the judge's chin reaches the seam).
 #   Long (side by side, seam x 960): the caption block is centred ON the vertical seam, in the gap between the two faces,
 #   so its lines are narrow (seam_w px) and stack up to seam_lines. Faces are still never covered (face gate).
 FONT_NAME = "Barlow ExtraBold"
 FONT_FILE = "Barlow-ExtraBold.ttf"
 STYLE = {
-    "short": {"size": 92, "outline": 6, "shadow": 3, "box": False, "one_line": True, "max_line": 24, "max_chars": 24,
-              "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 850, "W": 1080, "H": 1920, "highlight": True,
-              "seam": "h", "cx": 540},
+    # round 8 (SHORTS_PLAYBOOK R5): 1-4 words per card (2-3 typical), one line, one highlighted word, ONE fixed y for every
+    # card (no drift). The seam is y 900 (judge panel 0-900, room panel 900-1920); the lane sits just under it, clear of
+    # the judge's chin, centred at 975 (51 % of the height, inside the hits' 45-62 % band).
+    "short": {"size": 92, "outline": 6, "shadow": 3, "box": False, "one_line": True, "max_line": 18, "max_chars": 18,
+              "max_words": 3, "safe": (30, 260, 1050, 1500), "pref_y": 975, "W": 1080, "H": 1920, "highlight": True,
+              "seam": "h", "cx": 540, "fixed_y": True},
     # long (round 7, Nathan [R5]: "for the captions to be between them i meant on the shorts"): the seam rule is SHORTS
     # ONLY. The long goes back to the v18 look and spot: Barlow ExtraBold white, black outline + soft shadow, no box, in
     # the black band under the pictures (y 760-1075), 1-2 clean lines, centred on y 915 like v18 (commit a9495c0).
     "long": {"size": 72, "outline": 5, "shadow": 2, "box": False, "one_line": False, "max_line": 34, "max_chars": 56,
-             "max_words": 9, "safe": (90, 758, 1830, 1076), "pref_y": 915, "W": 1920, "H": 1080,
+             "max_words": 9, "safe": (90, 788, 1830, 1076), "pref_y": 930, "W": 1920, "H": 1080,
              "highlight": True},
 }
 
@@ -214,7 +217,8 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
     def _joins(prev, c):
         return (not prev.get("sent_end")) and prev.get("seg") == c.get("seg") \
             and c["_ws"][0]["start"] - prev["_ws"][-1]["end"] <= 0.7 \
-            and _clen(prev["_ws"] + c["_ws"]) <= cap2
+            and _clen(prev["_ws"] + c["_ws"]) <= cap2 \
+            and (not st.get("one_line") or len(prev["_ws"]) + len(c["_ws"]) <= st["max_words"] + 1)
 
     changed = True
     while changed and len(out) > 1:
@@ -250,6 +254,7 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
         one = STYLE[mode].get("one_line")
         if merged and not merged[-1].get("sent_end") and merged[-1].get("seg") == c.get("seg") and c["first_start"] - merged[-1]["last_end"] <= 0.35 \
                 and merged[-1]["end"] - merged[-1]["start"] < 0.45 and len(merged[-1]["lines"]) == 1 and len(c["lines"]) == 1 \
+                and (not one or len(merged[-1]["words"]) + len(c["words"]) <= STYLE[mode]["max_words"] + 1) \
                 and len(merged[-1]["lines"][0]) + len(c["lines"][0]) <= (STYLE[mode]["max_line"] + 3 if one else STYLE[mode]["max_chars"]):
             m = merged[-1]
             m["lines"] = [m["lines"][0] + " " + c["lines"][0]] if one else [m["lines"][0], c["lines"][0]]
@@ -471,6 +476,16 @@ def _place_seam(cards, track, mode, extra_avoid):
                     break
                 c["lines"] = new_lines
                 c["w"], c["h"] = text_box(c["lines"], size, st["outline"], mode)
+    if st.get("fixed_y"):
+        # round 8: every card on the same y, always (a caption that hops up and down is an amateur tell). Anything that
+        # would touch a face there is flagged for the gates instead of being moved.
+        for c in cards:
+            c["cy"] = lane
+            if not clear(c, lane):
+                flags.append({"t": c["start"], "text": " / ".join(c["lines"]), "why": "touches a face at the fixed caption y"})
+        for c in cards:
+            c["w"], c["h"] = round(c["w"], 1), round(c["h"], 1)
+        return flags
     for c in cards:
         if clear(c, lane):
             c["cy"] = lane
@@ -528,7 +543,7 @@ def ass_header(mode):
         # round 7 long: name tags, 'LATER' tags and the end card in the SAME look as the captions (no boxes, no red)
         (f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,1,0,1,3,1.5,5,0,0,0,1"
          if mode == "long" else
-         f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1.5,0,3,10,0,5,0,0,0,1"),
+         f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,1,0,1,4,2,5,0,0,0,1"),   # round 8: no box on the Short either
         (f"Style: Card,{FONT_NAME},84,&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,1,0,1,5,2,5,0,0,0,1"
          if mode == "long" else
          "Style: Card,Fira Sans Extra Condensed,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,-1,0,0,0,100,100,0.5,0,3,26,0,5,0,0,0,1"),

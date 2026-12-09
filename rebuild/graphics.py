@@ -181,7 +181,9 @@ def thumbnail(frame_png: Path, quote: str, out: Path, lay: dict, roles: dict | N
     import numpy as np
     from PIL import Image, ImageDraw
     img = cv2.imread(str(frame_png))
-    tiles = img[90:750, :, :]
+    import compose
+    g = compose.LONG
+    tiles = img[g["left"][1]:g["left"][1] + g["left"][3], :, :]   # round 8: panels 0-780 (was 90-750)
     W, H = 1280, 720
     left, right = tiles[:, 0:956], tiles[:, 964:1920]
 

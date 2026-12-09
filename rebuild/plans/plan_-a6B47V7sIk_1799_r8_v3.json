@@ -1,0 +1,433 @@
+{
+ "worth_it": true,
+ "hook": {
+  "start": 128.02,
+  "end": 131.1,
+  "i0": 325,
+  "i1": 340,
+  "match": [
+   1.0,
+   1.0
+  ],
+  "text": "i don't see a tear falling from your eye so i don't know what you're doing"
+ },
+ "short": {
+  "setup_line": "",
+  "title": "Defendant Begs for Probation After Her Prison Deal: Judge Says 'I Don't See a Tear'",
+  "segments": [
+   {
+    "start": 128.17,
+    "end": 131.19,
+    "start_exact": true,
+    "end_exact": true,
+    "text": "i don't see a tear falling from your eye so i don't know what you're doing"
+   },
+   {
+    "start": 137.16,
+    "end": 147.14,
+    "start_exact": true,
+    "end_exact": true,
+    "text": "you can't come to me and say i want probation ... prison for three years"
+   },
+   {
+    "start": 570.53,
+    "end": 577.16,
+    "start_exact": true,
+    "end_exact": true,
+    "max_gap": 0.8,
+    "text": "he jumps out of the vehicle and you proceed to hit him with the vehicle"
+   },
+   {
+    "start": 593.49,
+    "end": 598.0,
+    "start_exact": true,
+    "end_exact": true,
+    "max_gap": 0.8,
+    "text": "court will find you guilty court will sentence you to three years in prison"
+   },
+   {
+    "start": 598.0,
+    "end": 601.15,
+    "start_exact": true,
+    "end_exact": true,
+    "cont": true,
+    "text": "you'll receive credit for any time served"
+   }
+  ],
+  "total": 32.9,
+  "hook_at": 0.0,
+  "react": [
+   [
+    144.3,
+    147.2
+   ],
+   [
+    597.9,
+    601.2
+   ]
+  ],
+  "hook_text": "She wants probation, not prison.",
+  "hook_y": 300,
+  "hook_until": 4.0,
+  "hook_size": 70,
+  "payoff": {
+   "word": "three",
+   "near": 596.82,
+   "why": "the sentence: 'court will sentence you to three years in prison'"
+  },
+  "story_round8": "r8: cold open 'I don't see a tear' -> her ask vs the deal (prison for three years) -> what she did (hit him with the car, 'All right, because in this evading arrest detention' dropped) -> the sentence -> 'credit for any time served' over her face, stop. Plea lecture ('either you want to do this plea or not...') cut."
+ },
+ "long": {
+  "narration": "",
+  "narration_support": [
+   {
+    "claim": "tenth court setting",
+    "quote": "we've been here 10 times",
+    "near": 240.1
+   },
+   {
+    "claim": "the deal is three years in prison",
+    "quote": "the agreement is for you to go to prison for three",
+    "near": 143.3
+   },
+   {
+    "claim": "the alternative is trial",
+    "quote": "not then you're going to trial",
+    "near": 24.3
+   }
+  ],
+  "case_card": {
+   "rows": [
+    {
+     "label": "CHARGE",
+     "value": "Evading arrest with a vehicle",
+     "quote": "evading an arrest detention with a vehicle",
+     "near": 100.8
+    },
+    {
+     "label": "DEAL",
+     "value": "3 years in prison",
+     "quote": "for you to go to prison for three",
+     "near": 143.3
+    }
+   ]
+  },
+  "title": "Woman Who Hit Her Passenger While Fleeing Police Begs for Probation: Judge Says 'I Don't See a Tear'",
+  "chapters": [
+   "Today is the day",
+   "Prison or trial",
+   "\"I don't see a tear\"",
+   "Her four-year-old",
+   "How two years became three",
+   "The state can revoke",
+   "Her lawyer's advice",
+   "She's been to prison before",
+   "The plea",
+   "No contest",
+   "What she did",
+   "The sentence"
+  ],
+  "thumb_quote": {
+   "text": "I DON'T SEE A TEAR",
+   "quote": "i don't see a tear falling from your",
+   "near": 125.7
+  },
+  "segments": [
+   {
+    "start": 10.42,
+    "end": 19.28,
+    "i0": 0,
+    "i1": 33,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "all right so you appear to be distraught so are we going forward with this plea or no i think so i don't know i'm just like our 10th time here on this case",
+    "start_exact": true
+   },
+   {
+    "start": 37.44,
+    "end": 40.84,
+    "i0": 93,
+    "i1": 107,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "so today is the day so are you going to enter this plea or no"
+   },
+   {
+    "start": 66.15,
+    "end": 74.92,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "but today is your day to be sure because we've been here since april so today is your day"
+   },
+   {
+    "start": 76.66,
+    "end": 87.95,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "so are you accepting this plea or do you want a jury trial i don't want to go to jury but all right so then you're accepting this plea because you're not just going to sit at the jail"
+   },
+   {
+    "start": 100.14,
+    "end": 105.3,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "i understand however this is an evading arrest detention with a vehicle"
+   },
+   {
+    "start": 137.16,
+    "end": 147.14,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "so you can't come to me and say i want probation because that's not the agreement the agreement is not for you to have probation the agreement is for you to go to prison for three years",
+    "end_exact": true,
+    "start_exact": true
+   },
+   {
+    "start": 152.46,
+    "end": 162.02,
+    "i0": 410,
+    "i1": 436,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "and where is your four -year -old right now with her dad all right there you go So, do you want to enter this plea or no?"
+   },
+   {
+    "start": 168.3,
+    "end": 170.37,
+    "start_exact": true,
+    "end_exact": true,
+    "text": "This morning, the offer was two."
+   },
+   {
+    "start": 172.2,
+    "end": 176.0,
+    "start_exact": true,
+    "end_exact": true,
+    "text": "But then at the very last minute, just before lunch, she said, I don't want it two."
+   },
+   {
+    "start": 184.7,
+    "end": 187.78,
+    "start_exact": true,
+    "end_exact": true,
+    "text": "It's going to be three. Two was a good offer. We're going to give you three."
+   },
+   {
+    "start": 217.4,
+    "end": 220.12,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "and so it's three years right that's correct that's what you have to make a choice do you want to take their deal out of trial you know what can happen in trials"
+   },
+   {
+    "start": 346.1,
+    "end": 350.4,
+    "match": [
+     1.0,
+     1.0
+    ],
+    "text": "did you go to prison before? Yes, sir."
+   },
+   {
+    "start": 578.24,
+    "end": 589.56,
+    "start_exact": true,
+    "end_exact": true,
+    "max_gap": 0.8,
+    "text": "then there's a pursuit where they say you're disregarding multiple red lights, multiple stop signs, driving in the wrong direction of travel on multiple occasions"
+   },
+   {
+    "start": 593.49,
+    "end": 598.0,
+    "start_exact": true,
+    "end_exact": true,
+    "max_gap": 0.8,
+    "text": "court will find you guilty court will sentence you to three years in prison"
+   },
+   {
+    "start": 598.0,
+    "end": 601.15,
+    "start_exact": true,
+    "end_exact": true,
+    "cont": true,
+    "text": "you'll receive credit for any time served"
+   }
+  ],
+  "total": 167.3,
+  "context": {
+   "main": "Facing 3 years in prison, she asks the judge for probation",
+   "sub": "Evading arrest with a vehicle \u00b7 her 10th court date on this case",
+   "quotes": [
+    "This is like our 10th time here on this case",
+    "evading an arrest detention with a vehicle",
+    "for you to go to prison for three",
+    "I want probation"
+   ]
+  },
+  "story_round6": "r6: cold-open line plays once (segment 128 now starts at 132.6 'you've made this agreement'); probation ask = judge quoting 'I want probation' (the defendant's own ask is not audible in the source: gated Zoom audio 88-92.3 s); plea paperwork 454-486 removed; 66-75 'today is your day' + 100-111 'range 2 to 10 years' added | v32: reviewer try 1 (7/10) wanted the judge's range-of-punishment/plea-terms read-out cut: 100.1-105.3 then straight to 'So you can't come to me and say I want probation' (136.85)",
+  "story_round7": "r7: lawyer's whole reveal 168.3-187.8 in one piece (adds 'the state cancelled the offer... after lunch... it's going to be three')",
+  "cold_open": [
+   {
+    "start": 128.17,
+    "end": 131.19,
+    "start_exact": true,
+    "end_exact": true,
+    "text": "i don't see a tear falling from your eye so i don't know what you're doing"
+   },
+   {
+    "start": 570.53,
+    "end": 577.16,
+    "start_exact": true,
+    "end_exact": true,
+    "max_gap": 0.8,
+    "text": "he jumps out of the vehicle and you proceed to hit him with the vehicle"
+   }
+  ],
+  "react": [
+   [
+    144.3,
+    147.2
+   ],
+   [
+    597.9,
+    601.2
+   ]
+  ],
+  "story_round8": "r8: cold open = 'I don't see a tear' + 'he jumps out of the vehicle and you proceed to hit him with the vehicle' (was at 1:29); lawyer stretch 168.3-187.8 (19.5 s) cut to three lines (offer was two / she backed out before lunch / two was a good offer, now three); the pursuit line (red lights, stop signs, wrong direction) added after 4 MINUTES LATER; 'credit for any time served' after the sentence."
+ },
+ "story": "You have to see this lady on her 10th court date who asks for probation instead of her 3-year prison deal, and the judge tells her 'I don't see a tear falling from your eye.'",
+ "roles": {
+  "P1": "THE DEFENDANT",
+  "P2": "HER LAWYER"
+ },
+ "outcome_card": {
+  "main": "3 YEARS IN PRISON",
+  "sub": "Evading arrest with a vehicle, 10th court date",
+  "quote": "court will sentence you to three years",
+  "near": 593.1
+ },
+ "keywords": [
+  "tear",
+  "three years",
+  "three",
+  "hit him",
+  "probation",
+  "prison",
+  "10 times",
+  "jury trial",
+  "wrong direction"
+ ],
+ "never_show": [
+  "2025 cr 014478",
+  "christine marino"
+ ],
+ "unverified": [
+  "Who says the garbled line at 47.2 ('I can't some of the two years... the offer was revoked and amended'): probably the judge or the defense lawyer",
+  "'Judge, may I just clarify for sure?' (165.3), 'This morning, the offer was two...' (168.3) and 'My recommendation has been that you take...' (293.4) are probably her lawyer (P2), but that's not confirmed",
+  "'with her dad' (155.7) is probably the defendant answering. 'all right there you go' is probably the judge",
+  "'right that's correct' (218.7) is probably the prosecutor, which is inside long segment 7",
+  "The speech-to-text is garbled around 116-121 s ('i wanted to say to see what no that's no'). That stretch is now skipped in both cuts",
+  "The date '8 18 26' (196.1) is how the speech-to-text heard it, so it may be wrong",
+  "'him' in the facts read-out is the passenger who jumped out. He is never named. Confirm no name is said in the muted stretch around 559-567 s",
+  "Several 'Yes, sir' replies to the judge in the plea section: probably mis-hearings or habit, so don't caption them as gendered"
+ ],
+ "facts": [
+  {
+   "kind": "narration",
+   "claim": "tenth court setting",
+   "quote": "we've been here 10 times",
+   "found": true,
+   "ratio": 1.0,
+   "at": 241.42
+  },
+  {
+   "kind": "narration",
+   "claim": "the deal is three years in prison",
+   "quote": "the agreement is for you to go to prison for three",
+   "found": true,
+   "ratio": 1.0,
+   "at": 143.96
+  },
+  {
+   "kind": "narration",
+   "claim": "the alternative is trial",
+   "quote": "not then you're going to trial",
+   "found": true,
+   "ratio": 1.0,
+   "at": 24.28
+  },
+  {
+   "kind": "card",
+   "claim": "CHARGE: Evading arrest with a vehicle",
+   "quote": "evading an arrest detention with a vehicle",
+   "found": true,
+   "ratio": 1.0,
+   "at": 103.3
+  },
+  {
+   "kind": "card",
+   "claim": "DEAL: 3 years in prison",
+   "quote": "for you to go to prison for three",
+   "found": true,
+   "ratio": 1.0,
+   "at": 144.82
+  },
+  {
+   "kind": "outcome",
+   "claim": "3 YEARS IN PRISON",
+   "quote": "court will sentence you to three years",
+   "found": true,
+   "ratio": 1.0,
+   "at": 595.74
+  },
+  {
+   "kind": "thumbnail",
+   "claim": "I DON'T SEE A TEAR",
+   "quote": "i don't see a tear falling from your",
+   "found": true,
+   "ratio": 1.0,
+   "at": 128.02
+  }
+ ],
+ "warnings": [
+  "long trimmed by hand (Nathan Dec 8: trim drag): police-report read-out cut to the hit-him line; 40-75 history, 190-203 paperwork, 248-268 trial scheduling cut",
+  "Short fix round (reviewer Dec 8): cut \"number two ... reached\", end on \"three years in prison\"",
+  "long fix round: cut 19.9-37.3 plea-deadline lecture (reviewer)",
+  "Short fix: four-year-old detour cut (reviewer)"
+ ],
+ "problems": [],
+ "word_fixes": [
+  {
+   "near": 16.0,
+   "from": "i'm just",
+   "to": "This is",
+   "start": 17.12,
+   "end": 17.6,
+   "why": "large-v3 full pass misheard; large-v3 clip pass + medium.en: 'This is like our 10th time'"
+  }
+ ],
+ "spk_fixes": [
+  {
+   "from": 14.85,
+   "to": 16.1,
+   "spk": "room0",
+   "why": "pitch 265 Hz = defendant (251), not lawyer (164)"
+  }
+ ]
+}
