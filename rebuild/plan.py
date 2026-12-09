@@ -163,10 +163,15 @@ def check(plan: dict, words: list[dict]) -> tuple[dict, list[str]]:
         errs.append("narration has no supporting quotes")
     # never-show rules in text we write
     texts = " ".join(str(x) for x in [plan.get("short", {}).get("title"), plan.get("long", {}).get("title"), nar,
-                                      plan.get("short", {}).get("setup_line"), json.dumps(plan.get("long", {}).get("case_card", {})),
+                                      plan.get("short", {}).get("setup_line"), plan.get("short", {}).get("hook_text"), json.dumps(plan.get("long", {}).get("case_card", {})),
                                       json.dumps(plan.get("long", {}).get("context", {})), json.dumps(oc), json.dumps(tq)])
     if CAUSE_NO.search(texts):
         errs.append("a cause number appears in our text")
+    ht = (plan.get("short", {}).get("hook_text") or "")
+    if re.search(r"\bguilty\b", ht, re.I):
+        errs.append("short.hook_text must not say 'guilty' (round 8 rule)")
+    if len(ht) > 44:
+        warns.append(f"short.hook_text is {len(ht)} chars; keep it to one short line")
     for nm in plan.get("never_show", []):
         if nm and len(nm) > 2 and nm.lower() in texts.lower():
             errs.append(f"never_show item {nm!r} appears in our text")

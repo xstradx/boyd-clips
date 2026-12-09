@@ -39,6 +39,9 @@ Decide, and answer with ONE JSON object only (no prose before or after), exactly
         // at the first word of a sentence and ends at the last word of a sentence (never mid-phrase).
         // The outcome / sentence MAY be shown or said anywhere in the Short, including the opening (Nathan, Dec 8: spoilers are fine).
    "setup_line": "",                      // ALWAYS "" (round 4: no templated text over the cold open; the build ignores it)
+   "hook_text": "...",                    // round 8: ONE short line (<= 36 chars) shown at the top for the first cut only. It sets up the
+                                          // question the Short answers, in our own words ("She wants probation, not prison."). Never a name,
+                                          // a cause number, or "guilty". Payoff (the sentence/outcome) should land at 55-85% of the Short.
    "title": "..."                         // names the person by role, the act and the twist. No names, no cause numbers.
  }},
  "long": {{

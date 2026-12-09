@@ -267,7 +267,7 @@ def chunk(words: list[dict], mode: str, keywords=()) -> list[dict]:
 
 
 MIN_SHOW = 0.45
-TAG_SIZE = {"short": 56, "long": 40}   # Short tags were too small to read on a phone (reviewer, Dec 8)
+TAG_SIZE = {"short": 72, "long": 40}   # round 8: Short "7 MINUTES LATER" still read as tiny on a phone (reviewer) -> 72 (captions are 92)
 
 
 def tag_wh(text, mode):

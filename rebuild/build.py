@@ -659,7 +659,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     vclean = compose.concat(parts, work / "clean_v.mkv")
     total_v = compose.duration(vclean)
     wav = work / "sound.wav"
-    tail_spec = ("real", ls["start"] + ld, hd, 0.6) if mode == "long" else ("tone", hd)
+    # round 8b: the long tail too gets room tone only (reviewer r8_l3: the real audio ran into "The court will..." and cut off)
+    tail_spec = ("tone", hd)
     info["sound"] = craft.assemble(src, segs, ds, gains, total_v, wav, tail=tail_spec)
     if True:
         clean = craft.mux(vclean, wav, work / "clean.mkv")

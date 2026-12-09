@@ -1,6 +1,19 @@
 # How we edit (draft for Nathan to OK)
 One page. If this page and an older file disagree, this page wins once Nathan says yes.
 
+## Round 8 (Dec 8 2026, late night CT): the craft playbook is the default
+Source of the numbers: `docs/SHORTS_PLAYBOOK.md` (28 measured hits). Code: `rebuild/craft.py` (used by every build, nightly included).
+Where this block disagrees with older lines lower on the page, this block wins.
+- **Short layout:** two panels touching (judge top 900 px, room bottom 1020 px), filling the whole frame, no dead band. Faces big:
+  judge ~3.0-3.45x, room ~4.2-4.8x (720p source, lanczos + light sharpen). The room panel follows whoever talks; on the line that lands it punches in on the person it lands on.
+- **Pacing:** something visible changes every 3-8 s (hard cap 6 s Short / 7.5 s long): a cut on a real pause, or a punch-in level change on the speaker. Never a zoom move or wobble. Cuts land in the quietest 70 ms+ gap between words.
+- **Hook line:** one small line at the top in the first second (`short.hook_text` in the plan), our own words, never a name, cause number or "guilty". It clears at the first cut.
+- **Payoff:** the sentence ("three years") lands at 55-85% of a Short; hold her reaction, stop about 0.6-1 s after the last word on real footage with room tone only. No end card, no name tags on Shorts.
+- **Captions (Short):** old look (Barlow ExtraBold, white, outline + shadow, no box), one line, 1-3 words (max 4), one yellow word, ONE fixed y on the seam (975) for every card.
+- **Captions (long):** unchanged old look, bottom band (y 930), 1-2 lines.
+- **Sound:** every trim gets a 120 ms crossfade; the picture cut lags the sound by 4 frames (J-cut); a real room-tone bed runs under the whole video (never digital silence); -14 LUFS, true peak <= -1.
+- **Long:** the same craft (speaker-follow punch-ins, change every few seconds, J-cuts, crossfades), the shocking fact in the cold open, payoff and a clean ~2 s end on real footage.
+
 ## The one test
 A stranger on a phone, with sound, can say in one sentence **who is in trouble, why, and what happened**, and wants to see the end.
 
