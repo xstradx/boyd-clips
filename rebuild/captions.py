@@ -9,31 +9,30 @@ import lib
 
 FUNC = {"the", "a", "an", "to", "of", "and", "or", "but", "so", "for", "with", "in", "on", "at", "your", "my", "her", "his",
         "their", "is", "are", "was", "were", "i", "you", "he", "she", "we", "they", "that", "this", "if", "because", "not",
-        "don't", "i'm", "it's", "going", "be", "have", "has", "just", "like", "as", "from", "by", "into", "than", "then"}
+        "don't", "i'm", "it's", "going", "be", "have", "has", "just", "like", "as", "from", "by", "into", "than", "then",
+        "you're", "we're", "they're", "that's", "there's", "what's", "didn't", "can't", "won't", "isn't"}
 NUMS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "fifteen",
         "twenty", "thirty", "forty", "fifty", "hundred", "thousand", "no", "not", "never", "i", "you", "she", "he", "we"}
 FILLER = {"um", "uh", "uh,", "um,", "mm", "hmm"}
 
-# Caption look (round 4, Dec 8 evening). Nathan: "the words placing and font looks like ai slop". Rebuilt from real frames
-# of the top Boyd channels (rebuild/caption_refs_2026-12-08): the 5.3M-view Short (Judging Judges) and the 2.1M long-form
-# (Court Tapes) both use plain white sentence-case text in a condensed humanist sans with normal punctuation, ONE line on
-# the seam between the tiles (Short) / 1-2 lines in the black band under the picture (long), no per-word highlight, no
-# outline blob, no pop-in, a fixed spot that never jumps around. Font: Fira Sans Extra Condensed SemiBold (closest match on
-# the box to the 5.3M Short; exact rival font UNVERIFIED). The Barlow ExtraBold + yellow key-word + floating 2-line block
-# look was the 'AI caption' tell. Size is fixed per format (never shrinks: Nathan P5/D9 - split earlier instead).
-FONT_NAME = "Fira Sans Extra Condensed SemiBold"
-FONT_FILE = "FiraSansExtraCondensed-SemiBold.ttf"
+# Caption look (round 5, Dec 8 8:46 PM CT). Nathan [R3]: "I don't like the box around the words. I kinda like our old
+# style. And what I told the, whoever was doing it before, to always put the captions like right in the line between the
+# judge and the defendant." -> back to the pre-round-4 look (v16 Short / v18 long): Barlow ExtraBold, white, black outline
+# + soft shadow, NO box/strip behind the words, at most one yellow key word (from the plan's keywords, lit while spoken).
+# Placement: ON the seam between the judge and the defendant, centred on it (NATHAN_SAID summary 4 [B7, E4, P2]:
+# "Captions go mid-screen on the seam between the two halves, not at the bottom."; [P2] "CAPTIONS LIVE ON THE DIVIDER").
+#   Short (stacked, seam y 820): one steady lane just under the seam (the judge's chin reaches the seam in places).
+#   Long (side by side, seam x 960): the caption block is centred ON the vertical seam, in the gap between the two faces,
+#   so its lines are narrow (seam_w px) and stack up to seam_lines. Faces are still never covered (face gate).
+FONT_NAME = "Barlow ExtraBold"
+FONT_FILE = "Barlow-ExtraBold.ttf"
 STYLE = {
-    # Short: one line, 2-5 words, centred ON the seam between the judge tile (0-820) and the room tile (820-1640), on a
-    # dark box (the Judging Judges black seam band). Faces are still avoided: the box moves off the seam only if a face is there.
-    "short": {"size": 82, "outline": 14, "shadow": 0, "box": True, "one_line": True, "max_line": 24, "max_chars": 24,
-              "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 820, "W": 1080, "H": 1920, "highlight": False},
-    # Long: 1-2 lines in the black band under the two panels (panels end at y 750), top edge fixed at y 778 so the text
-    # never jumps; up to 9 words (Court Tapes: 5-9).
-    # size 74 (was 62 in v19-v22: reviewer 'small for a phone, the band has room'; Nathan D9 wants bigger words)
-    "long": {"size": 74, "outline": 2, "shadow": 1, "box": False, "one_line": False, "max_line": 34, "max_chars": 56,
-             "max_words": 9, "safe": (90, 20, 1830, 1066), "pref_y": 915, "top": 778, "W": 1920, "H": 1080,
-             "highlight": False},
+    "short": {"size": 92, "outline": 6, "shadow": 3, "box": False, "one_line": True, "max_line": 24, "max_chars": 24,
+              "max_words": 5, "safe": (30, 230, 1050, 1600), "pref_y": 850, "W": 1080, "H": 1920, "highlight": True,
+              "seam": "h", "cx": 540},
+    "long": {"size": 72, "outline": 5, "shadow": 2, "box": False, "one_line": False, "max_line": 34, "max_chars": 56,
+             "max_words": 9, "safe": (90, 20, 1830, 1066), "pref_y": 420, "W": 1920, "H": 1080,
+             "highlight": True, "seam": "v", "cx": 960, "seam_w": 1000, "seam_lines": 4},
 }
 
 
@@ -345,6 +344,10 @@ def place_all(cards, track: FaceTrack, mode: str, extra_avoid=lambda a, b: []):
     st = STYLE[mode]
     flags = []
     for c in cards:
+        c["_mode"] = mode          # round 5: card_text needs the mode to know if the old yellow key word is on
+    if st.get("seam"):
+        return _place_seam(cards, track, mode, extra_avoid)
+    for c in cards:
         faces = track.during(c["start"], c["end"])
         placed = None
         # round 4: one fixed size (a card that shrinks to fit looks generated); only if NO face-free spot exists at full
@@ -368,6 +371,118 @@ def place_all(cards, track: FaceTrack, mode: str, extra_avoid=lambda a, b: []):
         c["cx"], c["cy"], c["size"], c["w"], c["h"] = [round(v, 1) if isinstance(v, float) else v for v in placed]
     if st.get("one_line") and cards:
         _lane(cards, track, st, extra_avoid)
+    return flags
+
+
+
+def _px(text, size) -> float:
+    from PIL import ImageFont
+    key = ("px", size)
+    if key not in _FONT_CACHE:
+        f = ImageFont.truetype(str(lib.FONTS / FONT_FILE), 100)
+        asc, desc = f.getmetrics()
+        _FONT_CACHE[key] = ImageFont.truetype(str(lib.FONTS / FONT_FILE), max(8, int(round(size * 100 / (asc + desc)))))
+    return _FONT_CACHE[key].getlength(text)
+
+
+def narrow_lines(lines, size, maxw, max_lines, outline) -> list[str]:
+    """Round 5 long: re-break a card's text into narrow lines (<= maxw px incl. outline) so the block fits in the gap
+    between the judge and the defendant on the vertical seam. Fewest lines, balanced, never ending a line on a function
+    word or leaving one word alone when avoidable."""
+    words = " ".join(lines).split()
+    n = len(words)
+    if n <= 1:
+        return [" ".join(words)]
+    W = lambda t: _px(t, size) + 2 * outline + 8
+    INF = float("inf")
+    cost, back = [0.0] + [INF] * n, [0] * (n + 1)
+    for i in range(1, n + 1):
+        for j in range(i):
+            t = " ".join(words[j:i])
+            if W(t) > maxw and i - j > 1:
+                continue
+            c = cost[j] + 1000 + W(t) ** 2 / 400
+            if i < n and words[i - 1].lower().strip(",.?!") in FUNC:
+                c += 300
+            if i - j == 1 and n > 1:
+                c += 150
+            if c < cost[i]:
+                cost[i], back[i] = c, j
+    out, i = [], n
+    while i > 0:
+        out.append(" ".join(words[back[i]:i])); i = back[i]
+    return out[::-1]
+
+
+def _place_seam(cards, track, mode, extra_avoid):
+    """Round 5 (Nathan [R3]): captions right on the seam between the judge and the defendant, one steady spot.
+    Short: horizontal seam y 820, block centred on cx. Long: vertical seam x 960, block centred on it at y pref_y.
+    One y for every card (no jitter): the y nearest the seam where the most cards are clear of the padded faces. A card
+    that is not clear there moves to its own nearest clear y. A long card too wide for the gap is re-broken narrower
+    first (narrow_lines); only if still too wide is it made smaller (last resort)."""
+    st = STYLE[mode]
+    flags = []
+    cx = st.get("cx", st["W"] / 2)
+    for c in cards:
+        size = st["size"]
+        if st["seam"] == "v":
+            # per card: the gap between the two faces while this card is on screen (gate padding), capped at seam_w
+            maxw = st["seam_w"]
+            faces = track.during(c["start"], c["end"])
+            L = [lib.grow(f, 0.08, 0.15)[2] for f in faces if (f[0] + f[2]) / 2 < cx]
+            R = [lib.grow(f, 0.08, 0.15)[0] for f in faces if (f[0] + f[2]) / 2 >= cx]
+            if L and R:
+                maxw = min(maxw, min(R) - max(L) - 16)
+            c["lines"] = narrow_lines(c["lines"], size, maxw, st.get("seam_lines", 4), st["outline"])
+        w, h = text_box(c["lines"], size, st["outline"], mode)
+        c["size"], c["w"], c["h"] = size, w, h
+        c["cx"] = cx
+
+    def clear(c, y):
+        box = (c["cx"] - c["w"] / 2, y - c["h"] / 2, c["cx"] + c["w"] / 2, y + c["h"] / 2)
+        # same padding as the exported-file face gate (0.08 side/bottom, 0.15 top); the default grow (0.25/0.45) is a
+        # generous margin that pushed every Short card 110 px below the seam
+        pads = [lib.grow(f, 0.08, 0.15) for f in track.during(c["start"], c["end"])] + list(extra_avoid(c["start"], c["end"]))
+        inside = box[1] >= 0 and box[3] <= st["H"]
+        return inside and not any(lib.inter(box, p) for p in pads)
+
+    pref = st["pref_y"]
+    lo, hi = (int(pref) - 60, int(pref) + 260) if st["seam"] == "h" else (int(pref) - 200, int(pref) + 200)
+    ys = sorted(range(lo, hi, 4), key=lambda y: abs(y - pref))
+    if st["seam"] == "h":
+        # Short: the lane IS the preferred spot just under the seam (the seam crosses the top of the words). Cards that
+        # would touch the judge's chin there step down a little on their own instead of dragging every card down.
+        lane = pref
+    else:
+        # Long: the lane is the middle of the picture on the seam; a card that is too wide there is re-broken narrower
+        # (or, last, moved on its own) instead of moving every card.
+        lane = pref
+        for c in cards:
+            size = c["size"]
+            for _ in range(6):
+                if clear(c, lane) or len(c["lines"]) >= st.get("seam_lines", 4) + 2:
+                    break
+                wmax = c["w"] * 0.82
+                new_lines = narrow_lines(c["lines"], size, wmax, 9, st["outline"])
+                if new_lines == c["lines"]:
+                    break
+                c["lines"] = new_lines
+                c["w"], c["h"] = text_box(c["lines"], size, st["outline"], mode)
+    for c in cards:
+        if clear(c, lane):
+            c["cy"] = lane
+            continue
+        alt = next((y for y in ys if clear(c, y)), None)
+        if alt is None:
+            c["cy"] = lane
+            faces = track.during(c["start"], c["end"])
+            box = (c["cx"] - c["w"] / 2, lane - c["h"] / 2, c["cx"] + c["w"] / 2, lane + c["h"] / 2)
+            if any(lib.inter(box, f) for f in faces):
+                flags.append({"t": c["start"], "text": " / ".join(c["lines"]), "why": "no face-free spot on the seam"})
+        else:
+            c["cy"] = alt
+    for c in cards:
+        c["w"], c["h"] = round(c["w"], 1), round(c["h"], 1)
     return flags
 
 
@@ -404,12 +519,9 @@ def ass_header(mode):
         "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
         "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
-        # Cap: white, no highlight. Short = dark box behind the line (BorderStyle 3, Outline = box padding); long = plain
-        # text with a hairline dark edge + soft shadow in the black band.
-        (f"Style: Cap,{FONT_NAME},{st['size']},&H00FFFFFF,&H00FFFFFF,&H2A000000,&H00000000,0,0,0,0,100,100,0.5,0,3,"
-         f"{st['outline']},0,5,0,0,0,1") if st.get("box") else
-        (f"Style: Cap,{FONT_NAME},{st['size']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,0,0,0,0,100,100,0.5,0,1,"
-         f"{st['outline']},{st['shadow']},5,0,0,0,1"),
+        # Cap (round 5): the old look, Barlow ExtraBold white, black outline (#101010) + soft shadow, no box (BorderStyle 1)
+        f"Style: Cap,{FONT_NAME},{st['size']},&H00FFFFFF,&H00FFFFFF,&H00101010,&H99000000,0,0,0,0,100,100,0,0,1,"
+        f"{st['outline']},{st['shadow']},5,0,0,0,1",
         f"Style: Tag,{FONT_NAME},{TAG_SIZE[mode]},&H00FFFFFF,&H00FFFFFF,&H00000000,&HC0000000,0,0,0,0,100,100,1.5,0,3,10,0,5,0,0,0,1",
         "Style: Card,Fira Sans Extra Condensed,64,&H00FFFFFF,&H00FFFFFF,&H00000000,&HD8000000,-1,0,0,0,100,100,0.5,0,3,26,0,5,0,0,0,1",
         "Style: Box,Arial,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
@@ -428,7 +540,8 @@ def card_text(c):
             m = re.search(r"\b" + re.escape(c["key"]) + r"\b", ln, re.I)
             if m:
                 if c.get("key_t"):
-                    on = max(0, int(round((c["key_t"][0] - c["start"]) * 1000)))
+                    ks = c.get("card_start", c["start"])   # round 5: the ASS event starts at card_start when set
+                    on = max(0, int(round((c["key_t"][0] - ks) * 1000)))
                     off = max(on + 80, int(round((c["key_t"][1] - c["start"]) * 1000)))
                     # white until the key word is SPOKEN, yellow while it is spoken, white again after
                     tag = (f"{{\\c&H00FFFFFF&\\t({on},{on + 50},\\c&H0000E6FF&)\\t({off},{off + 50},\\c&H00FFFFFF&)}}")

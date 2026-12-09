@@ -730,3 +730,6 @@ AI-written rules are left out. Items marked **SECONDARY** come from an AI file t
 - **[R2]** 2026-12-08 3:37 AM CT: "Yes, fix it" on the long-form notes: the narrated case card should be about 3-4 s, the defendant should get the Short's zoom/framing (not tiny), and the police-report drag near the end should be trimmed.
 - **[R3]** 2026-12-08 3:37 AM CT: "Turn on the nightly builder" (it only fills the tray; it never uploads or posts).
 - **[R4]** 2026-12-08 3:38-3:41 AM CT, on the test Short and thumbnail (as relayed): the thumbnail is "slop"; the Short is "choppy and jumpy"; "I don't like how there's a small gap between them" (the stacked panels); "when the lawyer talks it doesn't show lawyer"; "Thumbnails should be generated with chat gpt image newest version" (then: made by hand in ChatGPT, not through the API); "Make it to where you know exactly how you should do the thumbnail based on what kind of video, the title and what it's about"; "Captions aren't matching exactly, like timing of them."
+
+## Rebuild round 5 feedback
+- **[R3]** 2026-12-08 8:46 PM CT: "I don't like the box around the words. I kinda like our old style. And what I told the, whoever was doing it before, to always put the captions like right in the line between the judge and the defendant."

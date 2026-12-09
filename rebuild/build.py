@@ -535,7 +535,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
                 o0 = max(o0, last + 0.05)
             ch = 150
             cw = max(len(main) * 44, len(sub) * 21) + 80
-            pos = (960, 905)
+            # round 5: captions sit on the seam in the middle of the picture, so the end card goes back to the bottom band
+            pos = (960, 915)
         for _ in range(2 if pos is None else 0):
             pos = captions.place_box(cw, ch, track.during(o0, total), st["safe"], st["pref_y"] + (260 if mode == "short" else -380))
             if pos:

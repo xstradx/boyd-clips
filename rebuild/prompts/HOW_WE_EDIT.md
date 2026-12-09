@@ -15,9 +15,12 @@ A stranger on a phone, with sound, can say in one sentence **who is in trouble, 
 ## How it looks
 - **Layout:** judge on top (880 px), thin divider, the room on the bottom (1032 px). Frame the bottom for what's being reacted to (him *and* his lawyer, the deputy walking up, the family), not one face blown up. Don't zoom past ~2.5×. A slow push-in on the key line is fine.
 - **Captions:** each card is a whole phrase you can read in one glance: *"I don't have to / follow this agreement"*, not *"SPRAYING THE"*.
-  - **Font (round 4, Dec 8 — Nathan: "the words placing and font looks like ai slop"):** Fira Sans Extra Condensed SemiBold, white, sentence case with normal punctuation, NO key-word highlight, no outline blob, no pop-in, one fixed size. Matched to the 5.3M-view Judging Judges Short and the 2.1M Court Tapes long-form (frames in `caption_refs_2026-12-08`).
-  - **Placement:** Short = ONE line (2–5 words) centred on the seam between the tiles on a dark box; long = 1–2 lines (≤ 9 words) in the black band under the panels, top edge fixed. Never on a face (the card moves only if a face is there).
-  - (Old: Barlow ExtraBold + yellow key word, floating 2-line blocks that changed size — retired as the "AI caption" look.)
+  - **Font (round 5, Dec 8 8:46 PM CT — Nathan [R3]: "I don't like the box around the words. I kinda like our old style."):** back to the OLD look from before round 4 (v16 Short / v18 long): Barlow ExtraBold, white, black outline + soft shadow, NO box / strip / band behind the words, at most one yellow key word (plan keywords, lit while the word is spoken). The round-4 Fira condensed + dark-box look is retired (see RETIRED_RULES.md).
+  - **Placement (round 5 — Nathan [R3]: "always put the captions like right in the line between the judge and the defendant"; NATHAN_SAID summary 4 [B7, E4, P2]):** captions sit ON the seam between the judge and the defendant, in both videos.
+    - Short (judge top / room bottom, seam y 820): one steady lane at y 850, just under the seam (the seam crosses the top of the words); only a card that would touch the judge's chin steps down a little.
+    - Long (judge left / defendant right, seam x 960): the caption block is centred ON the vertical seam (x 960) at the middle of the picture (y 420), in the gap between the two faces. Lines are re-broken to fit that gap (per card), so a card can be 1–3 narrow lines.
+    - Never on a face (face gate on the exported file).
+  - Cards stay sentence-aware with phrase-boundary breaks and the timing from rounds 3–4 (forced alignment on the final audio).
 - **Extras:** one role tag each, an outcome card, and at most one circle or arrow when it's unclear who's being talked about. No sound effects or music under the court audio.
 - **Sound:** clean joins (already good), no clipped yells, loud enough (−14 LUFS).
 
