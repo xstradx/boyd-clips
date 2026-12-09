@@ -159,7 +159,8 @@ def later_tag(t, gap_s, mode, track):
     if mode == "short":
         # round 8: at the top over the wall (where the hook line sat), never in the caption lane on the seam - in r8_s4 it
         # landed at y 956 on top of the captions and still read as small
-        pos = (540, 240)
+        # face-aware inside the top panel only (y 150-880), so it never sits on the judge's face nor in the caption lane
+        pos = captions.place_box(w, h, track.during(t, t + 1.6), (30, 150, 1050, 880), 240)
     else:
         pos = (960, 46)   # the empty band above the panels (y 0-90)
         w, h = w * 1.3, h * 1.3   # v28 reviewer: "unreadably small on a phone" -> 52 px (band is 90 px tall)
@@ -569,8 +570,9 @@ def context_extras(P, t0, dur=4.5) -> list[dict]:
     fad = "\\fad(200,250)"
     # round 7: one clean line in the black bar ABOVE the pictures, same white outlined type as the captions and tags; no
     # red accent bar, no second line (the bottom band belongs to the captions again)
-    return [{"start": a, "end": b, "style": "Tag", "cx": 960, "cy": 46, "text": main, "tags": f"{fad}\\fs52", "an": 5,
-             "box": (120, 8, 1800, 84), "layer": 4}]
+    # round 8: 52 -> 64 px (reviewer r8_l4: "make the top text twice as large"); it now sits over the top of the pictures
+    return [{"start": a, "end": b, "style": "Tag", "cx": 960, "cy": 58, "text": main, "tags": f"{fad}\\fs64", "an": 5,
+             "box": (60, 8, 1860, 108), "layer": 4}]
     bx = (90, 950, 1700, 1078)                    # round 4b: bigger (reviewer: "too small to read"), same spot
     ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 985, "text": main, "tags": fad, "an": 4,
             "box": bx, "layer": 4},
