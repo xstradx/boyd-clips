@@ -413,14 +413,15 @@ def context_extras(P, t0, dur=4.5) -> list[dict]:
     a, b = t0 + 0.3, t0 + 0.3 + dur
     x = 110
     fad = "\\fad(200,250)"
-    ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 984, "text": main, "tags": fad, "an": 4,
-            "box": (90, 950, 1500, 1062), "layer": 4},
-           {"start": a, "end": b, "style": "Box", "cx": 90, "cy": 954, "layer": 4, "box": (90, 950, 1500, 1062),
+    bx = (90, 950, 1700, 1074)                    # round 4b: bigger (reviewer: "too small to read"), same spot
+    ext = [{"start": a, "end": b, "style": "Lower", "cx": x, "cy": 985, "text": main, "tags": fad, "an": 4,
+            "box": bx, "layer": 4},
+           {"start": a, "end": b, "style": "Box", "cx": 90, "cy": 952, "layer": 4, "box": bx,
             "drawing": True, "an": 7,
-            "text": "{\\p1}m 0 0 l 7 0 l 7 104 l 0 104{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
+            "text": "{\\p1}m 0 0 l 8 0 l 8 118 l 0 118{\\p0}", "tags": f"{fad}\\c&H3030E0&\\bord0\\shad0"}]
     if sub:
-        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1036, "text": sub, "tags": fad, "an": 4,
-                    "box": (90, 950, 1500, 1062), "layer": 4})
+        ext.append({"start": a, "end": b, "style": "LowerSub", "cx": x, "cy": 1043, "text": sub, "tags": fad, "an": 4,
+                    "box": bx, "layer": 4})
     return ext
 
 

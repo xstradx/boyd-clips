@@ -415,8 +415,8 @@ def ass_header(mode):
         "Style: Box,Arial,20,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
         f"Style: Top,{FONT_NAME},62,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,6,3,5,0,0,0,1",
         # context lower-third (long, round 4): small, left-aligned, no box; a thin accent bar is drawn as a separate event
-        f"Style: Lower,{FONT_NAME},{56 if mode == 'long' else 56},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,1.5,1,4,0,0,0,1",
-        f"Style: LowerSub,Fira Sans Extra Condensed Medium,{40 if mode == 'long' else 42},&H00D8D8D8,&H00D8D8D8,&H00000000,&H90000000,0,0,0,0,100,100,0.5,0,1,1.5,1,4,0,0,0,1",
+        f"Style: Lower,{FONT_NAME},{66 if mode == 'long' else 56},&H00FFFFFF,&H00FFFFFF,&H00000000,&H90000000,0,0,0,0,100,100,1,0,1,1.5,1,4,0,0,0,1",
+        f"Style: LowerSub,Fira Sans Extra Condensed Medium,{46 if mode == 'long' else 42},&H00D8D8D8,&H00D8D8D8,&H00000000,&H90000000,0,0,0,0,100,100,0.5,0,1,1.5,1,4,0,0,0,1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"])
 
 
