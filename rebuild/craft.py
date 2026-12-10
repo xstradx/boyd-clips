@@ -8,9 +8,8 @@ What it does that the old per-segment render did not:
     framing of at least one panel (a 13-15 % punch-in or punch-out, or the room panel moving to whoever talks). No animated
     zooms, no pans, no wobble. A piece longer than MAX_STATIC is split at the pause nearest its middle.
   * REACTION: plan "react" ranges (source seconds) punch the room panel in on the person the line lands on.
-  * SOUND: one continuous track built here - every join is an overlap-add crossfade (XF each side, Hann), the picture cut
-    lags the sound cut by J (a J-cut: the next line is heard 4 frames before it is seen), a constant room-tone bed sits
-    under the whole video (no digital silence at a cut), and the very end fades over 0.2 s.
+  * SOUND: every join is an overlap-add crossfade (XF each side, Hann). The picture cut lags the sound cut by J
+    (a J-cut: the next line is heard 4 frames before it is seen). Only the selected audio and its handles are mixed.
 """
 from __future__ import annotations
 import copy, re, subprocess
@@ -237,46 +236,11 @@ def _load(src, a, b):
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 
 
-def room_tone(src, segs, need_s):
-    """The quietest 1.2 s of real room sound near the used pieces (never digital silence), looped with crossfades."""
-    lo = max(0.0, min(s["start"] for s in segs) - 30)
-    hi = max(s["end"] for s in segs) + 30
-    best = None
-    for s in segs:
-        a0, b0 = max(lo, s["start"] - 8), min(hi, s["end"] + 8)
-        x = _load(src, a0, b0).mean(axis=1)
-        hop = int(0.05 * SR)
-        e = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2) + 1e-12) for i in range(0, len(x) - hop, hop)])
-        win = 24
-        for i in range(0, len(e) - win):
-            seg = e[i:i + win]
-            if seg.min() < 1e-4:
-                continue
-            m = float(seg.mean() + seg.std())
-            if best is None or m < best[0]:
-                best = (m, a0 + i * 0.05)
-    if best is None:
-        return None, None
-    tone = _load(src, best[1], best[1] + 1.2)
-    n = int(need_s * SR) + SR
-    xf = int(0.15 * SR)
-    out = np.zeros((n, 2), np.float32)
-    pos = 0
-    ramp = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
-    while pos < n:
-        t = tone.copy()
-        t[:xf] *= ramp
-        t[-xf:] *= ramp[::-1]
-        m = min(len(t), n - pos)
-        out[pos:pos + m] += t[:m]
-        pos += len(t) - xf
-    return out, {"from_s": round(best[1], 2), "rms_dbfs": round(20 * np.log10(best[0] + 1e-12), 1)}
-
-
 def assemble(src, segs, ds, gains, total, out: Path, tail=None):
-    """The whole sound track. segs/ds: the sound slots (source start, duration). gains: dB per slot.
-    tail: None, or ("real", start_s, dur, fade_s) = the source keeps running after the last slot and dips away,
-    or ("tone", dur) = only room tone (the next line must not be heard)."""
+    """Mix the source slots and their handles. Silence fills the rest of the picture.
+
+    An explicit ("real", start_s, dur, fade_s) tail continues the source before fading it out.
+    """
     n = int(round(total * SR))
     y = np.zeros((n + SR, 2), np.float32)
     t = 0.0
@@ -314,9 +278,6 @@ def assemble(src, segs, ds, gains, total, out: Path, tail=None):
         i0 = int(round(t * SR))
         b = min(len(y), i0 + m)
         y[i0:b] += x[:b - i0] * w[:b - i0, None]
-    bed, binfo = room_tone(src, segs, total)
-    if bed is not None:
-        y[:n] += bed[:n] * 0.8
     q = int(0.2 * SR)
     y[n - q:n] *= np.linspace(1, 0, q)[:, None]
     y = y[:n]
@@ -326,7 +287,7 @@ def assemble(src, segs, ds, gains, total, out: Path, tail=None):
     pcm = (np.clip(y, -1, 1) * 32767).astype("<i2").tobytes()
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-", str(out)],
                    input=pcm, check=True)
-    return {"slots": info, "room_tone": binfo, "xfade_ms": int(2000 * XF), "j_cut_frames": int(round(J * 30))}
+    return {"slots": info, "xfade_ms": int(2000 * XF), "j_cut_frames": int(round(J * 30))}
 
 
 def mux(video: Path, audio: Path, out: Path):

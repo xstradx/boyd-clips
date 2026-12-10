@@ -600,7 +600,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     jumps = []   # (output time, seconds skipped in the source) where the edit leaps ahead
     info = {"mode": mode, "pieces": []}
     # ROUND 8 (craft.py, SHORTS_PLAYBOOK.md) - the nightly default for both formats: big faces, a framing change at every
-    # clean cut, pieces never static for more than ~6-7.5 s, reaction punch-ins, J-cuts, crossfaded sound + room tone.
+    # clean cut, pieces never static for more than ~6-7.5 s, reaction punch-ins, J-cuts, crossfaded sound.
     if mode == "short":
         segs = tighten(snap_segments(P["short"]["segments"], words), words, 1.4, src, min_piece=1.5)
         segs = snap_quiet(segs, words, src)
@@ -645,9 +645,8 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
         hearing_t0 = round(sum(ds[:n_co]), 3)
         hlays, body_lays = lays[:n_co], lays[n_co:]
     info["picture_cuts"] = pcuts
-    # the tail: REAL footage straight on from the last word, same framing. Short: 0.6 s on the faces, only room tone
-    # under it (the judge's next words must not be heard), no fade, no card (playbook R7: stop within ~1 s). Long: 2.2 s,
-    # the sound dips away and the picture fades under the outcome card (round 7 end, kept).
+    # Both tails continue the picture after the last word. Audio ends with the last dialogue fade.
+    # Short: 0.6 s on the faces. Long: 2.2 s with a picture fade under the outcome card.
     ls, ld = segs[-1], ds[-1]
     tail = work / "tail.mkv"
     import copy
@@ -663,9 +662,7 @@ def build_format(mode, src, words, P, work: Path, scene_label: str):
     vclean = compose.concat(parts, work / "clean_v.mkv")
     total_v = compose.duration(vclean)
     wav = work / "sound.wav"
-    # round 8b: the long tail too gets room tone only (reviewer r8_l3: the real audio ran into "The court will..." and cut off)
-    tail_spec = ("tone", hd)
-    info["sound"] = craft.assemble(src, segs, ds, gains, total_v, wav, tail=tail_spec)
+    info["sound"] = craft.assemble(src, segs, ds, gains, total_v, wav)
     if True:
         clean = craft.mux(vclean, wav, work / "clean.mkv")
     lays = body_lays
